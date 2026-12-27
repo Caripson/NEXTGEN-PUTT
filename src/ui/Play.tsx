@@ -1,6 +1,6 @@
 import { strokeCount } from '../lang/counts'
 import { type Game } from '../game'
-import { active, current } from '../rules/match'
+import { active } from '../rules/match'
 import { MiniBall } from './BallPicker'
 import { Icon } from './Icon'
 import { Practice } from './Replay'
@@ -10,8 +10,8 @@ export function Play({ g }: { g: Game }) {
   const t = g.lang,
     r = g.round!,
     c = g.course!,
-    s = active(r),
-    p = current(r),
+    s = r.seats[g.displayTurn],
+    p = r.players[g.displayTurn],
     w = g.wind
   const charging = g.input?.charge.active
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot

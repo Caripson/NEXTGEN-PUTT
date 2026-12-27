@@ -18,6 +18,21 @@ const krabi = compile(original('krabi'))
 const direct = { yaw: -1.3, power: 0.8, tick: 120 }
 const drive = (power: number, yaw = 0): Shot => ({ power, yaw, tick: 120 })
 
+test('the first frame for a new player starts at tick zero even after a slow 4× frame', () => {
+  const clock = new StepClock()
+  let ticks = 0
+  const advance = () => {
+    ticks++
+    if (ticks === 12) return false
+  }
+  assert.equal(clock.advance(4 * 0.2 + 1 / 240, advance), 0)
+  assert.equal(ticks, 12)
+  assert.equal(clock.advance(1 / 240, advance), 0.5)
+  assert.equal(ticks, 12)
+  assert.equal(clock.advance(1 / 240, advance), 0)
+  assert.equal(ticks, 13)
+})
+
 test('Last Light jump, landing and one final cup event', () => {
   const s = simulate(krabi, startBall(krabi), direct)
   assert.equal(s.outcome, 'sunk')

@@ -15,6 +15,8 @@ test('A playoff can survive a reload, show both scorecards and rematch with ever
   for (let player = 1; player <= 2; player++) {
     await pull(page, 0.574)
     await ready.click()
+    await expect(strokes(page)).toHaveText('0')
+    expect(await page.locator('.toast').count(), 'no previous result after handoff').toBe(0)
   }
   await pull(page, 0.075)
   await expect(strokes(page)).toHaveText('1')

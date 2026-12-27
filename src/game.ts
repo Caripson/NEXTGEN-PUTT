@@ -87,7 +87,7 @@ export class Game {
   private recording?: Recorder
   private resumeAfterReplay?: Round
   private soundIndex = 0
-  private lastPlayer?: Player
+  private shotSeat = 0
   challenge?: Clip
   attempts: { name: string; remaining: number; outcome: Simulation['outcome'] }[] = []
   library = new Library(this.db)
@@ -144,6 +144,11 @@ export class Game {
       this.busy <= 0 &&
       !this.sim
     )
+  }
+  // The saved turn advances immediately on settlement. Keep the HUD, ghosts and
+  // playback speed with the visible ball until its final frame has been shown.
+  get displayTurn() {
+    return this.sim ? this.shotSeat : (this.round?.turn ?? 0)
   }
   get ball() {
     return (
@@ -301,7 +306,6 @@ export class Game {
     this.challenge = undefined
     this.attempts = []
     this.resumeAfterReplay = undefined
-    this.lastPlayer = undefined
   }
   async openReplays() {
     await this.archive.open()
@@ -771,7 +775,7 @@ export class Game {
         ? undefined
         : new Recorder(this.course!, r, s, this.number)
     this.soundIndex = 0
-    this.lastPlayer = current(r)
+    this.shotSeat = r.turn
     this.sounds(s)
   }
   private sounds(s: Simulation) {
@@ -814,7 +818,9 @@ export class Game {
                 : t.sunk
               : ''
     this.busy = s.outcome === 'sunk' ? 0.69 : s.outcome === 'water' ? 0.61 : 0.24
-    this.toastTime = 1.96
+    const sameTurn = r.stage === 'ready' && r.turn === index
+    if (!sameTurn && this.toast && s.outcome !== 'sunk') this.busy = 1.45
+    this.toastTime = sameTurn ? 1.96 : this.busy
     if (
       clip &&
       s.outcome === 'sunk' &&
@@ -828,12 +834,15 @@ export class Game {
   get transition() {
     return this.busy > 0
   }
-  private advance = () => {
+  private advance = (): void | false => {
     if (this.screen !== 'game' || !this.round || !this.course) return
     const r = this.round
     if (this.flying && r.stage === 'ready') {
       this.fly = Math.max(0, this.fly - DT)
-      if (!this.flying) this.changed()
+      if (!this.flying) {
+        this.changed()
+        return false
+      }
       return
     }
     if (this.toastTime > 0 && (this.toastTime -= DT) <= 0) {
@@ -847,6 +856,7 @@ export class Game {
         this.previous = undefined
         if (!this.challenge) this.resetView()
         this.changed()
+        return false
       }
       return
     }
@@ -946,7 +956,7 @@ export class Game {
         locked: !!this.input?.charge.active,
         reduced: this.prefs.reduced,
       },
-      style: this.sim && this.lastPlayer ? this.lastPlayer : r ? current(r) : classic,
+      style: r ? r.players[this.displayTurn] : classic,
       ball: interp,
       guide: this.canHit ? this.prefs.assist : 'off',
       aim: this.aim,
@@ -955,7 +965,7 @@ export class Game {
     if (r) {
       if (this.prefs.ghosts)
         frame.ghosts = r.seats.flatMap((seat, i) =>
-          i === r.turn || seat.done || distance(seat.ball, interp) < 0.14
+          i === this.displayTurn || seat.done || distance(seat.ball, interp) < 0.14
             ? []
             : [{ position: seat.ball, style: r.players[i] }],
         )
@@ -1024,7 +1034,7 @@ export class Game {
       }
     }
     if (this.screen === 'game') {
-      const fast = this.round && current(this.round).cpu && this.opponent.fast
+      const fast = this.round?.players[this.displayTurn].cpu && this.opponent.fast
       this.fraction = this.clock.advance(dt * (fast ? 4 : 1), this.advance)
     }
     const staticPage =

@@ -447,11 +447,18 @@ export function simulate(
 }
 export class StepClock {
   private remaining = 0
-  advance(seconds: number, fn: () => void) {
+  /** Return false at a presentation boundary to discard the rest of this frame.
+   * In particular, never spend a fast-forwarded CPU frame on the next player. */
+  advance(seconds: number, fn: () => void | false) {
     this.remaining += Math.max(0, seconds) * HZ
     const count = Math.floor(this.remaining + 1e-9)
     this.remaining -= count
-    for (let i = 0; i < count; i++) fn()
+    for (let i = 0; i < count; i++) {
+      if (fn() === false) {
+        this.reset()
+        break
+      }
+    }
     return Math.max(0, this.remaining)
   }
   reset() {
