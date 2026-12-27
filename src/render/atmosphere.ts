@@ -150,11 +150,18 @@ export class Atmosphere {
         uniforms: this.uniforms,
         side: T.BackSide,
         depthWrite: false,
-        vertexShader: `varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        vertexShader: `varying vec3 dir;
+        void main(){
+          dir=position;
+          vec4 pos=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          gl_Position=pos.xyww;
+        }`,
         fragmentShader: skyFragment,
       }),
     )
-    this.sky.renderOrder = -20
+    // Draw the opaque course first. Depth rejection then saves the procedural
+    // water and cloud shading on covered pixels, including in the reflection.
+    this.sky.renderOrder = 80
     markLayer(this.sky, WORLD_LAYER)
     this.water = new T.Mesh(
       new T.PlaneGeometry(340, 340),
@@ -170,6 +177,7 @@ export class Atmosphere {
         fragmentShader: oceanFragment,
       }),
     )
+    this.water.renderOrder = 70
     this.water.rotation.x = -Math.PI / 2
     this.water.position.y = WATER
     this.key.castShadow = true
