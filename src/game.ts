@@ -20,6 +20,7 @@ import { en } from './lang/en'
 import { sv } from './lang/sv'
 import { classic } from './render/ball'
 import { cupView, midPoint, type CameraMode } from './render/camera'
+import type { PlayableArea } from './render/framing'
 import { World, type Frame } from './render/world'
 import type { FrameIntervals } from './render/intervals'
 import {
@@ -74,6 +75,7 @@ export class Game {
   round?: Round
   view = neutral()
   aim = 0
+  area?: PlayableArea
   // Uncommitted slider settings belong to a player on one hole. A new tee,
   // practice attempt or match creates fresh seats and starts at neutral power.
   private dials = new WeakMap<Seat, number>()
@@ -965,6 +967,7 @@ export class Game {
         seconds,
         focus,
         fly: this.fly / 1.95,
+        area: r ? this.area : undefined,
         locked: !!this.input?.charge.active,
         reduced: this.prefs.reduced,
       },

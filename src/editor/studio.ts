@@ -22,7 +22,7 @@ import {
 } from '../course/model'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
-import type { CameraState } from '../render/camera'
+import { MAX_CAMERA_RANGE, baseFov, fitCourse, studioAngle, type CameraState } from '../render/camera'
 import { atSurface, Draft } from './draft'
 
 export type StudioTab = 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
@@ -126,7 +126,21 @@ export class Studio {
   fit() {
     const { w, h } = this.layout()
     this.d.fit(w / h)
-    this.d.view.distance = clamp((this.d.view.distance * innerHeight) / h, 3, 155)
+    const range = fitCourse(
+      this.d.course,
+      this.d.view.focus,
+      0,
+      studioAngle(this.d.view.inspect),
+      baseFov(innerWidth, innerHeight),
+      innerWidth / innerHeight,
+      (w * 0.9) / innerWidth,
+      (h * 0.9) / innerHeight,
+    )
+    this.d.view.distance = clamp(
+      Math.max(range, (this.d.view.distance * innerHeight) / h),
+      3,
+      MAX_CAMERA_RANGE,
+    )
     this.d.view.yaw = 0
     this.d.view.pitch = 0
     this.invalidate()
@@ -136,7 +150,7 @@ export class Studio {
     this.update()
   }
   zoom(factor: number) {
-    this.d.view.distance = clamp(this.d.view.distance * factor, 2, 155)
+    this.d.view.distance = clamp(this.d.view.distance * factor, 2, MAX_CAMERA_RANGE)
     this.invalidate()
   }
   inspect() {

@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef } from 'react'
+import { playableArea } from '../render/framing'
+import { readHud } from './hudLayout'
 import { strokeCount } from '../lang/counts'
 import { type Game } from '../game'
 import { active } from '../rules/match'
@@ -13,6 +16,29 @@ export function Play({ g }: { g: Game }) {
     s = r.seats[g.displayTurn],
     p = r.players[g.displayTurn],
     w = g.wind
+  const hud = useRef<HTMLElement>(null)
+  const ready = g.canHit
+  useLayoutEffect(() => {
+    const node = hud.current
+    if (!node) return
+    const measure = () => {
+      // Preserve the aim framing when the power control disappears during a shot.
+      if (
+        (g.round?.stage === 'ready' && !g.transition && !g.flying) ||
+        node.clientWidth !== g.area?.width ||
+        node.clientHeight !== g.area.height
+      )
+        g.area = playableArea(readHud(node))
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    for (const element of node.querySelectorAll(
+      '.hud-top, .hud-top > *, .stats, .fine, .pull, .dial, .back-editor, .practice',
+    ))
+      observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [g, ready, g.prefs.controls, g.prefs.side, c, p])
   const charging = g.input?.charge.active
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
   const units = Math.round(g.power * 1000)
@@ -24,7 +50,7 @@ export function Play({ g }: { g: Game }) {
       : 0
   const strokes = Math.min(8, s.strokes + (r.stage === 'moving' ? 1 : 0))
   return (
-    <main className={'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode'}>
+    <main ref={hud} className={'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode'}>
       <div className="hud-top">
         <div className="course-title glass">
           <strong>{String(g.number).padStart(2, '0')}</strong>

@@ -187,9 +187,13 @@ export function golfer() {
       depthTest: false,
       depthWrite: false,
       transparent: true,
+      fog: false,
     }),
   )
   locator.renderOrder = 12
+  const target = new T.Sprite(locator.material.clone())
+  target.material.color.set(0xff6859)
+  target.renderOrder = 11
   const ghosts = Array.from({ length: 7 }, () => {
     const mesh = new T.Mesh(
       new T.SphereGeometry(R, 16, 12),
@@ -199,11 +203,12 @@ export function golfer() {
     return mesh
   })
   let lastStyle = classic
-  group.add(ball, shadow, locator, ...ghosts)
+  group.add(ball, shadow, locator, target, ...ghosts)
   return {
     group,
     ball,
     locator,
+    target,
     update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
       ball.visible = !hidden
       ball.position.set(b.x, b.y, b.z)

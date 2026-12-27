@@ -10,7 +10,15 @@ import {
   point,
   type Point,
 } from '../course/model'
+import type { PlayableArea } from './framing'
 import { v3 } from './art'
+
+// At the size limit (130 m on each axis) a phone may need to back away
+// several hundred metres to fit the course between the panels.
+export const MAX_CAMERA_RANGE = 1200
+export const baseFov = (w: number, h: number) => (h > w ? 61 : 52)
+export const studioAngle = (inspect: boolean, pitch = 0) =>
+  inspect ? clamp(0.84 + pitch, 0.23, 1.54) : Math.PI / 2 - 0.00001
 
 export type CameraMode = 'menu' | 'preview' | 'shot' | 'overview' | 'top' | 'cup' | 'edit' | 'inspect'
 export interface CameraState {
@@ -26,6 +34,7 @@ export interface CameraState {
   offsetY?: number
   range?: number
   fly?: number
+  area?: PlayableArea
 }
 export function cupView(active: boolean, remaining: number, speed: number) {
   return active ? remaining < 2.1 : remaining < 1.38 && speed < 3.05
@@ -149,10 +158,11 @@ export class Rig {
     const vertical = h > w,
       aspect = w / h
     let yaw = frame.yaw,
-      fov = vertical ? 61 : 52
+      fov = baseFov(w, h)
     let start: Point, look: Point
     let shiftX = 0,
       shiftY = 0
+    const area = frame.area?.width === w && frame.area?.height === h ? frame.area : undefined
     const ball = frame.focus
     const zoom = frame.zoom
     const t = frame.reduced ? 0 : frame.seconds
@@ -200,6 +210,19 @@ export class Rig {
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
         shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : h < 395 ? 0.038 : 0)
+        if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
+          // Fitting the furthest direction (looking straight at the cup) keeps
+          // the field of view independent of horizontal aiming. Preserve ball Y.
+          const scale = 0.5 / Math.tan((fov * DEG) / 2)
+          const ballY = 0.5 - shiftY + Math.tan(0.229) * scale
+          const elevation = Math.atan2(start.y - c.cup.y, distance(start, ball) + distance(ball, c.cup))
+          const gap = Math.tan(0.229) + Math.tan(tilt - elevation)
+          if (gap > 0 && ballY - gap * scale < area.header / h) {
+            const fitted = clamp((ballY - area.header / h) / gap, 0.42, scale)
+            shiftY = 0.5 + Math.tan(0.229) * fitted - ballY
+            fov = (2 * Math.atan(0.5 / fitted)) / DEG
+          }
+        }
         if (frame.fly) {
           const a = clamp(frame.fly * 1.14, 0, 1)
           const u = a * a * (3 - 2 * a)
@@ -215,7 +238,13 @@ export class Rig {
       case 'overview': {
         const mid = frame.focus
         const a = clamp(0.87 + frame.pitch, 0.19, 1.52)
-        const dist = clamp(fitCourse(c, mid, yaw, a, fov, aspect, 0.78, 0.72) / zoom, 2, 219)
+        const dist = clamp(
+          fitCourse(c, mid, yaw, a, fov, aspect, area?.safeX ?? 0.78, area?.safeY ?? 0.72) / zoom,
+          2,
+          MAX_CAMERA_RANGE,
+        )
+        shiftX = area?.shiftX ?? 0
+        shiftY = area?.shiftY ?? 0
         start = offset(mid, yaw, -dist * Math.cos(a), 0, dist * Math.sin(a))
         look = mid
         break
@@ -223,14 +252,15 @@ export class Rig {
       case 'top':
       case 'edit':
       case 'inspect': {
-        const a = mode === 'inspect' ? clamp(0.84 + frame.pitch, 0.23, 1.54) : Math.PI / 2 - 0.00001
+        const a = studioAngle(mode === 'inspect', frame.pitch)
         const d = clamp(
-          frame.range ?? fitCourse(c, ball, yaw, a, fov, aspect, 0.76, 0.72) / zoom,
+          frame.range ??
+            fitCourse(c, ball, yaw, a, fov, aspect, area?.safeX ?? 0.76, area?.safeY ?? 0.72) / zoom,
           1.5,
-          219,
+          MAX_CAMERA_RANGE,
         )
-        shiftX = frame.offsetX ?? 0
-        shiftY = frame.offsetY ?? 0
+        shiftX = frame.offsetX ?? area?.shiftX ?? 0
+        shiftY = frame.offsetY ?? area?.shiftY ?? 0
         start = offset(ball, yaw, -d * Math.cos(a), 0, d * Math.sin(a))
         look = ball
         break
@@ -259,11 +289,16 @@ export class Rig {
         ? 1
         : 1 - Math.exp(-dt * (this.glide > 0 ? 5.8 : mode === 'shot' ? 11 : 8))
     this.desired.position.copy(v3(start))
-    this.desired.lookAt(v3(look))
+    this.focus.copy(look)
+    this.desired.lookAt(this.focus)
     cam.position.lerp(this.desired.position, k)
     cam.quaternion.slerp(this.desired.quaternion, k)
     cam.fov += (fov - cam.fov) * k
     cam.aspect = aspect
+    // Keep fine depth resolution by the cup. Once high above the entire
+    // course, scale both clipping planes before setViewOffset projects it.
+    cam.near = clamp((cam.position.y - c.bounds.maxY - 60) * 0.02, 0.022, 16)
+    cam.far = Math.max(265, cam.position.distanceTo(this.focus) * 3)
     this.shifted.lerp(new T.Vector2(shiftX, shiftY), k)
     cam.setViewOffset(w, h, this.shifted.x * w, this.shifted.y * h, w, h)
     cam.updateMatrixWorld()
@@ -274,6 +309,9 @@ export class Rig {
       if (screen.z >= 1 || screen.z < 0 || cam.position.distanceTo(v3(ball)) < 0.32) {
         cam.position.copy(this.desired.position)
         cam.quaternion.copy(this.desired.quaternion)
+        cam.near = 0.022
+        cam.far = 265
+        cam.updateProjectionMatrix()
         cam.updateMatrixWorld()
         screen.copy(v3(ball)).project(cam)
       }
@@ -284,7 +322,6 @@ export class Rig {
     }
     this.previous = mode
     this.snap = false
-    this.focus.copy(v3(look))
     return this.focus
   }
   ground(x: number, y: number, width: number, height: number, level: number) {

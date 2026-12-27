@@ -7,6 +7,12 @@ import { clearFoundation, groundShift } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
 import { launch, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
+import { obstructed } from './framing'
+import { validate } from '../src/course/validate'
+import { Draft } from '../src/editor/draft'
+import { Studio } from '../src/editor/studio'
+import type { World } from '../src/render/world'
+import { playableArea, type HudGeometry } from '../src/render/framing'
 import { lane, original } from './helpers'
 import fixture from './fixtures/tour.json'
 
@@ -128,4 +134,104 @@ test('Generated land and skyline foundations leave a lower playing layer unobstr
   const c = compile(h)
   assert.equal(clearFoundation(c, roof), false)
   for (const height of [-0.24, -0.397, -0.39]) assert.ok(groundShift(c, height) + height < -0.87 - DECK)
+})
+
+test('Narrow portrait framing keeps both markers clear of the HUD, including mirrored power', () => {
+  // CSS-pixel envelopes from the compact WebKit view. A height near 450 used
+  // to put the Krabi tee directly behind the power dial in the top view.
+  const hud: HudGeometry = {
+    width: 320,
+    height: 568,
+    boxes: [
+      { left: 16, right: 168, top: 16, bottom: 74, group: 'header' },
+      { left: 16, right: 130, top: 83, bottom: 121, group: 'header' },
+      { left: 210, right: 304, top: 16, bottom: 60, group: 'header' },
+      { left: 260, right: 304, top: 70, bottom: 114, group: 'header' },
+      { left: 16, right: 131, top: 405, bottom: 484, group: 'side' },
+      { left: 160, right: 304, top: 342, bottom: 496, group: 'side' },
+      { left: 70, right: 250, top: 504, bottom: 552, group: 'footer' },
+    ],
+  }
+  for (const copy of [
+    hud,
+    {
+      ...hud,
+      boxes: hud.boxes.map((b) =>
+        b.group === 'side' ? { ...b, left: hud.width - b.right, right: hud.width - b.left } : b,
+      ),
+    },
+  ]) {
+    for (const id of places)
+      for (const mode of ['shot', 'overview', 'top'] as const)
+        assert.deepEqual(obstructed(id, mode, copy), [])
+  }
+})
+
+test('A 128 m custom fairway fits the phone inspector, overhead cameras and the open Studio drawer', (t) => {
+  const width = 320,
+    height = 568
+  const area = playableArea({
+    width,
+    height,
+    boxes: [
+      { left: 16, right: 130, top: 83, bottom: 121, group: 'header' },
+      { left: 160, right: 304, top: 342, bottom: 496, group: 'side' },
+    ],
+  })
+  for (const [key, value] of Object.entries({ innerWidth: width, innerHeight: height })) {
+    const prev = Object.getOwnPropertyDescriptor(globalThis, key)
+    Object.defineProperty(globalThis, key, { configurable: true, value })
+    t.after(() => {
+      if (prev) Object.defineProperty(globalThis, key, prev)
+      else Reflect.deleteProperty(globalThis, key)
+    })
+  }
+  for (const across of [false, true]) {
+    const h = original('tylosand')
+    h.parts = [
+      ...Array.from({ length: 8 }, (_, i) => {
+        const f = 64 - i * 16
+        return {
+          ...part('straight', 'mat' + i, across ? -f : 0, across ? 0 : f, 0, across ? 90 : 0),
+          length: 16,
+        }
+      }),
+      part('tee', 'start', across ? -63 : 0, across ? 0 : 63, 0, across ? 90 : 0),
+      part('cup', 'end', across ? 63 : 0, across ? 0 : -63),
+    ]
+    assert.deepEqual(validate(h), [])
+    const draft = new Draft(h)
+    const c = draft.course
+    const studio = new Studio(draft, {} as World, () => {})
+    studio.zoom(1.05)
+    studio.fit()
+    const rig = new Rig()
+    for (const mode of ['edit', 'inspect', 'overview', 'top'] as const) {
+      const building = mode === 'edit' || mode === 'inspect'
+      if (mode === 'inspect') {
+        studio.inspect()
+        studio.fit()
+      }
+      const frame = building
+        ? studio.view(0)
+        : { ...state(midPoint(c), mode === 'overview' ? 19 : 0), mode, area }
+      rig.reset()
+      rig.update(c, frame, 1 / 60, width, height)
+      for (const q of c.faces.flatMap((f) => [f.a, f.b, f.c])) {
+        const p = v3(q).project(rig.camera)
+        const x = ((1 + p.x) * width) / 2,
+          y = ((1 - p.y) * height) / 2
+        const msg = mode + ' ' + x + '×' + y + ' depth ' + p.z
+        assert.ok(p.z > 0 && p.z < 1, msg)
+        if (building) {
+          assert.ok(x > 0 && x < width && y > 65 && y < height * 0.61 - 68, msg)
+          const cursor = rig.ground(x, y, width, height, 0)
+          assert.ok(cursor && cursor.distanceTo(v3(q)) < 0.00001)
+        } else {
+          assert.ok(Math.abs(p.x + area.shiftX * 2) <= area.safeX + 1e-6, msg)
+          assert.ok(Math.abs(p.y - area.shiftY * 2) <= area.safeY + 1e-6, msg)
+        }
+      }
+    }
+  }
 })

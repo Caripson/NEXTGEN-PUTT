@@ -198,7 +198,6 @@ export class Atmosphere {
     this.key.layers.enableAll()
     this.hemi.layers.enableAll()
     this.group.add(this.sky, this.water, this.hemi, this.key, this.key.target)
-    this.fog.density = this.place === 'vik' ? 0.024 : 0.011
   }
   // A low green may have its cup bottom below the sea plane. Only compile a
   // cutout for that case, keeping early depth rejection on ordinary courses.
@@ -213,6 +212,10 @@ export class Atmosphere {
     }
   }
   update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3) {
+    // Keep sea-level haze on the horizon. A camera lifted to inspect a small
+    // green should still be able to distinguish rail, turf and sand from above.
+    const altitude = Math.max(1, cam.position.y - focus.y)
+    this.fog.density = Math.min(this.place === 'vik' ? 0.024 : 0.011, 0.225 / altitude)
     const u = this.uniforms
     u.time.value = time.reduced ? 0 : time.seconds
     u.wind.value.set(time.wind.x, time.wind.z)
@@ -223,6 +226,10 @@ export class Atmosphere {
     this.sky.position.copy(cam.position)
     this.water.position.x = cam.position.x
     this.water.position.z = cam.position.z
+    // World-space sampling keeps waves the same size as the survey expands.
+    this.water.scale.setScalar(
+      Math.max(1, (cam.position.distanceTo(focus) * Math.max(cam.aspect, 1)) / 85),
+    )
     this.hemi.color.set(0xc0caff).lerp(new T.Color(0xfff6e8), day)
     this.hemi.groundColor.set(0x756184).lerp(new T.Color(0xd3a276), day)
     this.hemi.intensity = 1.48 + day * 0.71

@@ -266,16 +266,19 @@ export class World {
       frame.hidePole ?? (frame.view.mode !== 'menu' && distance(frame.ball, c.cup) < 1.9),
     )
     this.player.update(c, frame.ball, frame.style, frame.ghosts, !!frame.hidden)
-    const locator = this.player.locator
+    const { locator, target } = this.player
+    target.visible = false
     locator.visible = !frame.hidden && ['top', 'overview'].includes(frame.view.mode)
     if (locator.visible) {
       locator.position.copy(this.player.ball.position)
-      const pixelSize =
-        (2 *
-          locator.position.distanceTo(this.camera.position) *
-          Math.tan((this.camera.fov * Math.PI) / 360)) /
-        this.h
-      locator.scale.setScalar(Math.max(0.26, pixelSize * 29))
+      target.position.set(c.cup.x, c.cup.y, c.cup.z)
+      const pixel = (2 * Math.tan((this.camera.fov * Math.PI) / 360)) / this.h
+      const eye = this.camera.position
+      const ballSize = Math.max(0.26, pixel * 29 * locator.position.distanceTo(eye))
+      const targetSize = Math.max(0.53, pixel * 25 * target.position.distanceTo(eye))
+      locator.scale.setScalar(ballSize)
+      target.scale.setScalar(targetSize)
+      target.visible = distance(frame.ball, c.cup) > 0.56 * (ballSize + targetSize)
     }
     this.drawGuide(c, frame)
     const plan = frame.view.mode === 'edit'

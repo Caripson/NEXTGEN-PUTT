@@ -2,10 +2,8 @@
 import { mkdirSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
 import { places, type Place } from '../src/course/model'
-import { compile } from '../src/course/geometry'
-import { startBall } from '../src/simulation/physics'
-import { Rig, midPoint } from '../src/render/camera'
-import { v3 } from '../src/render/art'
+import { readHud } from '../src/ui/hudLayout'
+import { obstructed } from '../tests/framing'
 import { en } from '../src/lang/en'
 import { sv } from '../src/lang/sv'
 import { original } from '../tests/helpers'
@@ -25,12 +23,16 @@ const {
   GUIDE,
   DUSK,
   TOP,
+  CONTROLS,
+  SIDE,
+  TIPS,
 } = process.env
 const out = OUTPUT ?? '.artifacts/gallery'
 const width = Number(WIDTH ?? 1120),
   height = Number(HEIGHT ?? 680)
 const language = LANGUAGE === 'sv' ? 'sv' : 'en'
 const t = language === 'sv' ? sv : en
+const controls = CONTROLS === 'set' ? 'set' : 'pull'
 mkdirSync(out, { recursive: true })
 const browser =
   ENGINE === 'chromium'
@@ -54,7 +56,15 @@ page.on('response', (r) => {
 })
 await page.addInitScript(
   (settings) => localStorage.setItem('ngputt.preferences.v1', JSON.stringify(settings)),
-  { quality: DETAIL ?? 'medium', language, tips: false, autoReplay: false, muted: true },
+  {
+    quality: DETAIL ?? 'medium',
+    language,
+    controls,
+    side: SIDE === 'left' ? 'left' : 'right',
+    tips: !!TIPS,
+    autoReplay: false,
+    muted: true,
+  },
 )
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 async function capture(name: string) {
@@ -64,44 +74,14 @@ async function capture(name: string) {
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
 async function inspect(id: Place, mode: 'shot' | 'overview' | 'top') {
-  const c = compile(original(id)),
-    rig = new Rig(),
-    ball = startBall(c)
-  const focus = mode === 'shot' ? ball : midPoint(c)
-  const yaw = mode === 'shot' ? c.tee.yaw : mode === 'overview' ? 19 : 0
-  rig.update(
-    c,
-    { focus, mode, yaw, pitch: 0, zoom: 1, locked: false, reduced: false, seconds: 0 },
-    1 / 60,
-    width,
-    height,
+  const hud = await page.locator('.hud').evaluate(readHud)
+  const extras = await page.locator('.pin-hint,.help').evaluateAll((nodes) =>
+    nodes.map((el) => {
+      const { left, right, top, bottom } = el.getBoundingClientRect()
+      return { left, right, top, bottom, group: el.className }
+    }),
   )
-  const bounds = await page
-    .locator('.hud button,.course-title,.stats,.pull,.wind,.angle,.pin-hint')
-    .evaluateAll((nodes) =>
-      nodes.map((el) => {
-        const { left, right, top, bottom } = el.getBoundingClientRect()
-        return { left, right, top, bottom, name: el.getAttribute('aria-label') || el.className }
-      }),
-    )
-  for (const [name, q] of [
-    ['cup', c.cup],
-    ['ball', ball],
-  ] as const) {
-    const p = v3(q).project(rig.camera)
-    const x = ((p.x + 1) * width) / 2,
-      y = ((1 - p.y) * height) / 2
-    const context = `${id} ${mode} ${name} (${Math.round(x)}, ${Math.round(y)})`
-    if (Math.abs(p.x) >= 1 || Math.abs(p.y) >= 1 || p.z < 0 || p.z >= 1) {
-      if (mode !== 'shot' || name !== 'cup' || !bounds.some((b) => b.name.includes('pin-hint')))
-        errors.push(context + ' out of frame')
-      continue
-    }
-    for (const b of bounds) {
-      if (x >= b.left - 3 && x <= b.right + 3 && y >= b.top - 3 && y <= b.bottom + 3)
-        errors.push(context + ' covered by ' + b.name)
-    }
-  }
+  errors.push(...obstructed(id, mode, hud, extras))
 }
 try {
   await page.goto(GAME_URL ?? 'http://127.0.0.1:4187/', { waitUntil: 'domcontentloaded' })
@@ -123,10 +103,10 @@ try {
       await capture(id + '-preview')
       await button(t.start).click()
     }
-    await page.locator('[data-pull]').waitFor()
+    await page.locator(controls === 'set' ? '.dial' : '[data-pull]').waitFor()
     await capture(id)
     await inspect(id, 'shot')
-    if (GUIDE) {
+    if (GUIDE && !TOP) {
       await button(t.pause).click()
       await button(t.home).click()
       console.log(

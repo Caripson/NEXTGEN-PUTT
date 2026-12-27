@@ -55,13 +55,11 @@ test('Build a U from empty Studio, exchange it and complete it with the real Mas
   ])
   await page.screenshot({ path: info.outputPath('uturn.jpg'), quality: 90 })
   await button(page, 'Back').click()
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: file.suggestedFilename(),
-      mimeType: 'application/json',
-      buffer: Buffer.from(text),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: file.suggestedFilename(),
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  })
   await expect(page.getByRole('status')).toContainText('Imported')
   const copies = page.locator('.tile-open').filter({ hasText: 'North return' })
   await expect(copies).toHaveCount(2)
