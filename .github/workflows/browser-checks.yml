@@ -1,0 +1,64 @@
+name: Browser checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    name: Playwright · ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      BASE_PATH: /NEXTGEN-PUTT/
+      GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
+      ENGINE: ${{ matrix.engine }}
+      SOFTWARE_GL: "1"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      WEBKIT_FORCE_COMPOSITING_MODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser and software renderer
+        run: |
+          if [ "$ENGINE" = webkit ]; then
+            npx playwright install --with-deps webkit
+            sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xauth xvfb
+          else
+            npx playwright install --with-deps --only-shell chromium
+          fi
+      - name: Serve the Pages files and run the complete suite
+        run: |
+          mkdir -p "$RUNNER_TEMP/web/NEXTGEN-PUTT"
+          cp -R dist/. "$RUNNER_TEMP/web/NEXTGEN-PUTT/"
+          python3 -m http.server 4187 --directory "$RUNNER_TEMP/web" --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
+          npm run verify:deployment
+          args=(--project="$ENGINE" --trace off --max-failures=3)
+          if [ "$ENGINE" = webkit ]; then
+            xvfb-run -a npx playwright test "${args[@]}" --headed
+          else
+            npx playwright test "${args[@]}"
+          fi
+      - name: Keep the screenshots for review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-${{ matrix.engine }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
