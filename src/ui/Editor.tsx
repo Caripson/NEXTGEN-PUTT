@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
 import type { StudioTab } from '../editor/studio'
 import { kinds, type Kind } from '../course/model'
@@ -15,9 +15,38 @@ export function Editor({ g }: { g: Game }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const [notice, setNotice] = useState('')
   const small = s.small
+  useLayoutEffect(() => {
+    const root = ref.current?.parentElement
+    if (!root) return
+    const header = root.querySelector('.studio-header')!
+    const history = root.querySelector('.history-tools')!
+    const bar = root.querySelector('.studio-viewbar')!
+    const parts = root.querySelector('.panel-left')
+    const inspector = root.querySelector('.panel-right')!
+    const measure = () => {
+      const panel = inspector.getBoundingClientRect()
+      const side = !small || panel.width < root.clientWidth * 0.75
+      s.viewport({
+        width: root.clientWidth,
+        height: root.clientHeight,
+        left: parts?.getBoundingClientRect().right ?? 0,
+        right: side ? panel.left : root.clientWidth,
+        top: Math.max(
+          header.getBoundingClientRect().bottom + (small ? 7 : 10),
+          history.getBoundingClientRect().bottom + 6,
+        ),
+        bottom: bar.getBoundingClientRect().top - 6,
+      })
+    }
+    const observer = new ResizeObserver(measure)
+    for (const element of [root, header, history, bar, parts, inspector])
+      if (element) observer.observe(element)
+    measure()
+    return () => observer.disconnect()
+  }, [s, small, s.drawer])
   useEffect(() => {
     s.canvas = ref.current ?? undefined
-    const resize = () => s.fit()
+    const resize = () => s.invalidate()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).matches('input,select,textarea')) return
       if (e.metaKey || e.ctrlKey) {
@@ -74,6 +103,18 @@ export function Editor({ g }: { g: Game }) {
       <Icon name={symbol} size={20} />
     </button>
   )
+  const trace =
+    !!d.trace.length &&
+    tool(
+      'route',
+      t.trace,
+      () => {
+        d.showTrace = !d.showTrace
+        g.world?.setTrace(d.showTrace ? d.trace : [])
+        s.invalidate()
+      },
+      d.showTrace,
+    )
   const tabs: [StudioTab, SymbolName, string][] = [
     ['parts', 'layers', t.parts],
     ['properties', 'sliders', t.inspector],
@@ -141,6 +182,7 @@ export function Editor({ g }: { g: Game }) {
         <div className="history-tools">
           {tool('undo', t.undo, () => d.undo(), undefined, !d.canUndo)}
           {tool('redo', t.redo, () => d.redo(), undefined, !d.canRedo)}
+          {small && trace}
         </div>
         {tool('download', t.saveFile, exportNow)}
         <button
@@ -232,17 +274,7 @@ export function Editor({ g }: { g: Game }) {
         {tool('minus', t.zoomOut, () => s.zoom(1.24))}
         {tool('plus', t.zoomIn, () => s.zoom(1 / 1.24))}
         {tool('cube', '3D', inspect, d.view.inspect)}
-        {!!d.trace.length &&
-          tool(
-            'route',
-            t.trace,
-            () => {
-              d.showTrace = !d.showTrace
-              g.world?.setTrace(d.showTrace ? d.trace : [])
-              s.invalidate()
-            },
-            d.showTrace,
-          )}
+        {!small && trace}
       </div>
       {s.tool && (
         <button className="placement" onClick={() => s.selectTool(s.tool!)}>

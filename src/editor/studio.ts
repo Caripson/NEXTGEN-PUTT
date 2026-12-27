@@ -47,7 +47,17 @@ function inside(p: Point, q: Part) {
   )
 }
 
+interface Workspace {
+  width: number
+  height: number
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
 export class Studio {
+  private area?: Workspace
   canvas?: HTMLCanvasElement
   tab: StudioTab = 'parts'
   tool?: Kind
@@ -64,9 +74,7 @@ export class Studio {
     public d: Draft,
     private world: World,
     private update: () => void,
-  ) {
-    this.fit()
-  }
+  ) {}
   get issues() {
     if (!this.checks || this.checks.hole !== this.d.hole)
       this.checks = { hole: this.d.hole, issues: validate(this.d.hole, this.d.course) }
@@ -75,40 +83,23 @@ export class Studio {
   get small() {
     return innerWidth < 940 || innerHeight < 600
   }
-  get rightWidth() {
-    return Math.min(293, innerWidth * 0.245)
-  }
-  get leftWidth() {
-    return Math.min(252, innerWidth * 0.224)
-  }
-  private layout() {
-    const short = this.small && innerHeight <= 500 && innerWidth > innerHeight
-    const left = this.small ? 0 : this.leftWidth,
-      right = short
-        ? this.drawer
-          ? Math.min(262, innerWidth * 0.37)
-          : 60
-        : this.small
-          ? 0
-          : this.rightWidth
-    const top = this.small ? 65 : 86
-    const bottom = short
-      ? 72
-      : this.small
-        ? this.drawer
-          ? Math.min(innerHeight * 0.39, 320) + 68
-          : 120
-        : 80
-    return {
-      w: Math.max(150, innerWidth - left - right),
-      h: Math.max(170, innerHeight - top - bottom),
-      ox: (right - left) / 2 / innerWidth,
-      oy: (bottom - top) / 2 / innerHeight,
-    }
+  /** Panel positions include the browser's safe area. Recenter on drawer
+   * changes but retain the zoom, pan and orbit when returning from play. */
+  viewport(area: Workspace) {
+    const prev = this.area
+    this.area = area
+    if (!prev || prev.width !== area.width || prev.height !== area.height) this.fit()
+    else if (
+      prev.left !== area.left ||
+      prev.right !== area.right ||
+      prev.top !== area.top ||
+      prev.bottom !== area.bottom
+    )
+      this.invalidate()
   }
   view(seconds: number): CameraState {
     const v = this.d.view
-    const layout = this.layout()
+    const a = this.area
     return {
       mode: v.inspect ? 'inspect' : 'edit',
       focus: v.focus,
@@ -119,25 +110,28 @@ export class Studio {
       locked: false,
       reduced: true,
       range: v.distance,
-      offsetX: layout.ox,
-      offsetY: layout.oy,
+      offsetX: a ? (a.width - a.left - a.right) / (2 * a.width) : 0,
+      offsetY: a ? (a.height - a.top - a.bottom) / (2 * a.height) : 0,
     }
   }
   fit() {
-    const { w, h } = this.layout()
+    if (!this.area) return
+    const { width, height, left, right, top, bottom } = this.area
+    const w = Math.max(50, right - left),
+      h = Math.max(50, bottom - top)
     this.d.fit(w / h)
     const range = fitCourse(
       this.d.course,
       this.d.view.focus,
       0,
       studioAngle(this.d.view.inspect),
-      baseFov(innerWidth, innerHeight),
-      innerWidth / innerHeight,
-      (w * 0.9) / innerWidth,
-      (h * 0.9) / innerHeight,
+      baseFov(width, height),
+      width / height,
+      (w * 0.9) / width,
+      (h * 0.9) / height,
     )
     this.d.view.distance = clamp(
-      Math.max(range, (this.d.view.distance * innerHeight) / h),
+      Math.max(range, (this.d.view.distance * height) / h),
       3,
       MAX_CAMERA_RANGE,
     )

@@ -7,7 +7,7 @@
 1. Välj **Mallar → Första putten**. Startplattan och koppen finns redan på plats. Ge hålet ett eget namn.
 2. Öppna **Miljö** och välj vind **1 m/s**. Tryck på **Provspela**. På telefon kan du fälla ihop panelen för att se hela hålet.
 3. Sikta rakt fram och prova **46,7 %** kraft på den här mallen. Dra kraftkontrollen nedåt och släpp. Vill du ställa in slaget i förväg väljer du **Inställningar → Styrning → Kraft + knapp**. Knapparna **−** och **+** ändrar kraften med 0,1 procentenhet i taget.
-4. Välj **Tillbaka till editorn**. Med **Senaste slaget** kan du visa och dölja spåret. Flytta koppen en liten bit, provspela igen och se hur mycket du behöver ändra riktningen.
+4. Välj **Tillbaka till editorn**. Med **Senaste slaget** kan du visa och dölja spåret. På en liten skärm finns knappen bredvid **Ångra** och **Gör om**. Flytta koppen en liten bit, provspela igen och se hur mycket du behöver ändra riktningen.
 
 ![Första putten i den svenska editorn](screens/studio-start.jpg)
 

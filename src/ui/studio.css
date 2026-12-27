@@ -305,6 +305,7 @@
 }
 .part-btn[aria-pressed='true'],
 .studio-viewbar button[aria-pressed='true'],
+.history-tools button[aria-pressed='true'],
 .wall-buttons button[aria-pressed='true'] {
   background: #24625f;
   box-shadow: inset 0 0 0 1px #77deca8a;
@@ -541,7 +542,8 @@
 .editor.mini {
   --bar: calc(58px + env(safe-area-inset-top));
   --toolbottom: calc(59px + env(safe-area-inset-bottom));
-  --sheet: min(39vh, 320px);
+  /* Reserve room above the sheet for both the course and view controls. */
+  --sheet: min(39vh, 320px, max(132px, 100% - var(--bar) - var(--toolbottom) - 300px));
   --panelRight: 0px;
   --panelLeft: 0px;
 }
@@ -678,6 +680,9 @@
   .tile-actions .icon {
     width: 17px;
   }
+  .mini .studio-viewbar {
+    padding-inline: 1px;
+  }
   .mini .playtest > .icon {
     display: none;
   }
@@ -702,11 +707,17 @@
   }
 }
 @media (max-height: 500px) {
+  .editor.mini {
+    --side-space: calc(60px + env(safe-area-inset-right));
+  }
+  .editor.mini.expanded {
+    --side-space: min(262px, 37vw);
+  }
   .mini .panel-right,
   .mini.expanded .panel-right {
     top: var(--bar);
     left: auto;
-    width: min(262px, 37vw);
+    width: var(--side-space);
     height: auto;
     padding-right: env(safe-area-inset-right);
   }
@@ -736,6 +747,7 @@
   }
   .mini .studio-viewbar,
   .mini.expanded .studio-viewbar {
+    max-width: calc(100vw - var(--left) - var(--side-space) - 6px);
     bottom: max(7px, env(safe-area-inset-bottom));
     left: var(--left);
     transform: none;

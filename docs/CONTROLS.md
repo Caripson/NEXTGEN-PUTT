@@ -37,7 +37,7 @@ The scorecard keeps names, totals and the difference to par visible. On small sc
 
 ## Build a first hole
 
-Choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use the trace button to compare the last shot with your design.
+Choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use **Last shot** to compare the trace with your design. On small screens the button is next to Undo and Redo.
 
 A successful run stores the seed and release commands in the local version. Open **Checks** to see them. Changing the geometry or wind requires a fresh test. The browser keeps up to 18 earlier snapshots per hole under **Versions**. **Export** downloads an open file for another player. **Import** always creates a separate copy. You can also choose any original in **World Tour** from Studio and select **Remix**.
 

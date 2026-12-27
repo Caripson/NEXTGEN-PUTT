@@ -167,7 +167,7 @@ test('Narrow portrait framing keeps both markers clear of the HUD, including mir
   }
 })
 
-test('A 128 m custom fairway fits the phone inspector, overhead cameras and the open Studio drawer', (t) => {
+test('A 128 m custom fairway fits the phone inspector, overhead cameras and the open Studio drawer', () => {
   const width = 320,
     height = 568
   const area = playableArea({
@@ -178,14 +178,7 @@ test('A 128 m custom fairway fits the phone inspector, overhead cameras and the 
       { left: 160, right: 304, top: 342, bottom: 496, group: 'side' },
     ],
   })
-  for (const [key, value] of Object.entries({ innerWidth: width, innerHeight: height })) {
-    const prev = Object.getOwnPropertyDescriptor(globalThis, key)
-    Object.defineProperty(globalThis, key, { configurable: true, value })
-    t.after(() => {
-      if (prev) Object.defineProperty(globalThis, key, prev)
-      else Reflect.deleteProperty(globalThis, key)
-    })
-  }
+  const workspace = { width, height, left: 0, right: width, top: 115, bottom: 294 }
   for (const across of [false, true]) {
     const h = original('tylosand')
     h.parts = [
@@ -203,6 +196,7 @@ test('A 128 m custom fairway fits the phone inspector, overhead cameras and the 
     const draft = new Draft(h)
     const c = draft.course
     const studio = new Studio(draft, {} as World, () => {})
+    studio.viewport(workspace)
     studio.zoom(1.05)
     studio.fit()
     const rig = new Rig()
@@ -224,7 +218,7 @@ test('A 128 m custom fairway fits the phone inspector, overhead cameras and the 
         const msg = mode + ' ' + x + '×' + y + ' depth ' + p.z
         assert.ok(p.z > 0 && p.z < 1, msg)
         if (building) {
-          assert.ok(x > 0 && x < width && y > 65 && y < height * 0.61 - 68, msg)
+          assert.ok(x > 0 && x < width && y > workspace.top && y < workspace.bottom, msg)
           const cursor = rig.ground(x, y, width, height, 0)
           assert.ok(cursor && cursor.distanceTo(v3(q)) < 0.00001)
         } else {
