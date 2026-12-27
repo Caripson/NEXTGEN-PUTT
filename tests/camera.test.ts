@@ -56,7 +56,7 @@ test('Charging freezes projection and camera pose. A low tunnel shortens the boo
   assert.ok(rig.camera.position.y < 0.94 - DECK)
 })
 
-test('All fourteen routes keep the moving ball in shot through rebounds, inclines and crossings', () => {
+test('All saved routes keep the moving ball in shot through rebounds, inclines and crossings', () => {
   let samples = 0
   for (const { route, index, shots } of fixture.routes) {
     const c = compile(original(places[index]))

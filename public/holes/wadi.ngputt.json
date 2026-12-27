@@ -5,7 +5,7 @@
   "holes": [
     {
       "id": "wadi",
-      "revision": 1,
+      "revision": 2,
       "name": "Echo Canyon",
       "par": 3,
       "conditions": {
@@ -66,11 +66,11 @@
         {
           "id": "p5",
           "kind": "rail",
-          "x": 4.75,
+          "x": 4.075,
           "y": 0,
-          "z": -4.95,
-          "yaw": 45,
-          "length": 4.384062043356594,
+          "z": -4.275,
+          "yaw": 44.99999999999999,
+          "length": 2.474873734152917,
           "height": 0.28,
           "trim": "brass"
         },

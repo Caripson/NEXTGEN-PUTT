@@ -189,6 +189,38 @@
         }
       ],
       "route": "side channel"
+    },
+    {
+      "index": 1,
+      "shots": [
+        {
+          "power": 0.33,
+          "yaw": 0,
+          "tick": 120
+        },
+        {
+          "power": 0.41,
+          "yaw": 82.6,
+          "tick": 120
+        }
+      ],
+      "route": "boathouse layup"
+    },
+    {
+      "index": 5,
+      "shots": [
+        {
+          "power": 0.39,
+          "yaw": 90,
+          "tick": 120
+        },
+        {
+          "power": 0.57,
+          "yaw": -6.2,
+          "tick": 120
+        }
+      ],
+      "route": "desert detour"
     }
   ]
 }

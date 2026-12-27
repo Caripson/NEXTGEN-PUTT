@@ -44,6 +44,8 @@ function play(fps: number, alternate: boolean) {
     const { shots, route } = choices[alternate ? choices.length - 1 : 0]
     const touched = new Set<string>(),
       events: PhysicsEvent[] = []
+    let crossedOuterGap = false,
+      inSand = false
     for (const cmd of shots) {
       r.tick = cmd.tick
       const s = commit(r, c, cmd)
@@ -57,6 +59,8 @@ function play(fps: number, alternate: boolean) {
           const b = s.ball,
             f = floorAt(c, b.x, b.z, b.y)
           if (f && b.ground) touched.add(f.owner.id)
+          if (b.surface === 'sand') inSand = true
+          if (b.ground && b.x > 5.08 && Math.abs(b.z + 5.15) <= 0.08) crossedOuterGap = true
         })
       }
       assert.ok(settle(r, s, r.serial))
@@ -85,6 +89,11 @@ function play(fps: number, alternate: boolean) {
       assert.ok(touched.has('p4') && !touched.has('p6'))
     if (route === 'brass bank')
       assert.ok(events.some((e) => e.kind === 'bank' && e.material === 'brass'))
+    if (route === 'boathouse layup' || route === 'desert detour') {
+      assert.equal(events.filter((e) => e.kind === 'bank').length, 0)
+      assert.equal(shots.length, 2)
+    }
+    if (route === 'desert detour') assert.ok(crossedOuterGap && !inSand)
     if (route === 'canyon banks')
       assert.ok(events.filter((e) => e.kind === 'bank' && e.material === 'brass').length >= 2)
   }

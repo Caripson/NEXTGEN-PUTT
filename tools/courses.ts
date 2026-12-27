@@ -38,10 +38,16 @@ function rail(a: Point, b: Point, props: Partial<Part> = {}) {
     (a.y + b.y) / 2,
   )
 }
-function save(place: Place, name: string, par: number, changes: Partial<Conditions> = {}) {
+function save(
+  place: Place,
+  name: string,
+  par: number,
+  changes: Partial<Conditions> = {},
+  revision = 1,
+) {
   const hole = {
     id: place,
-    revision: 1,
+    revision,
     name,
     par,
     conditions: { ...defaults(place), ...changes },
@@ -210,7 +216,8 @@ function wadi() {
   add('straight', 2.4, 1.5, 0, { width: 7.8, length: 8.05, walls: 7, shelter: 0.54 })
   rail(point(-1.5, 0, -6.55), point(3.2, 0, -6.55), { trim: 'stone' })
   rail(point(-1.5, 0, -3.45), point(1.55, 0, -6.5), { trim: 'brass', height: 0.28 })
-  rail(point(3.2, 0, -3.4), point(6.3, 0, -6.5), { trim: 'brass', height: 0.28 })
+  // Stop short of the cliff wall. This keeps 1.35 m open for the route around the sand.
+  rail(point(3.2, 0, -3.4), point(4.95, 0, -5.15), { trim: 'brass', height: 0.28 })
   rail(point(1.25, 0, -3.36), point(2.84, 0, -3.36), { trim: 'stone', height: 0.27 })
   add('sand', 2.55, -1.51, 0, { length: 2.42, width: 2.28 })
   add('straight', 4.75, -6.55, 0, { width: 3.1, length: 5.05, shelter: 0.32 })
@@ -218,14 +225,20 @@ function wadi() {
   add('cup', 4.43, -11.89)
   add('decor', -2.17, -6.03, 0, { decor: 'rock', height: 1.06 })
   add('decor', 6.82, -4.03, 0, { decor: 'rock', height: 0.69 })
-  save('wadi', 'Echo Canyon', 3, {
-    wind: 3.5,
-    bearing: 62,
-    gust: 0.38,
-    turf: '#589862',
-    border: 'stone',
-    daylight: 0.64,
-  })
+  save(
+    'wadi',
+    'Echo Canyon',
+    3,
+    {
+      wind: 3.5,
+      bearing: 62,
+      gust: 0.38,
+      turf: '#589862',
+      border: 'stone',
+      daylight: 0.64,
+    },
+    2,
+  )
 }
 function kyoto() {
   add('tee', 0, 0, -18)
