@@ -4,6 +4,8 @@
 
 Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 72 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
 
+[Se delbiblioteket](screens/1.1/catalogue.jpg) · [Jämför pyramid och pyramidport på telefon](screens/1.1/catalogue-search.jpg)
+
 ## Första putten
 
 1. Välj **Mallar → Första putten**. Startplattan och koppen finns redan på plats. Ge hålet ett eget namn.
@@ -11,7 +13,7 @@ Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io
 3. Sikta rakt fram och prova **46,7 %** kraft på den här mallen. Dra kraftkontrollen nedåt och släpp. Vill du ställa in slaget i förväg väljer du **Inställningar → Styrning → Kraft + knapp**. Knapparna **−** och **+** ändrar kraften med 0,1 procentenhet i taget.
 4. Välj **Tillbaka till editorn**. Med **Senaste slaget** kan du visa och dölja spåret. På en liten skärm finns knappen bredvid **Ångra** och **Gör om**. Flytta koppen en liten bit, provspela igen och se hur mycket du behöver ändra riktningen.
 
-![Första putten i den svenska editorn](screens/studio-start.jpg)
+![Första putten i den svenska editorn](screens/1.1/studio-start.jpg)
 
 När ett provspel går i kopp sparar spelet slag, tidpunkter och slumpfrö lokalt. Editorn spelar igenom kommandona med samma fysik innan du får märket **Verifierad**. Ändrar du banans form eller vind behöver du provspela igen. Ett utkast kan alltid sparas och exporteras.
 
@@ -19,13 +21,15 @@ När ett provspel går i kopp sparar spelet slag, tidpunkter och slumpfrö lokal
 
 Öppna en redigerbar kopia av [Soltemplet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=temple), [Kristallagunen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon) eller [Havsborgen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=keep). Vill du börja från ett vanligt hål går samma delar att söka upp i **Delar**.
 
+Du kan även öppna en kopia med verktyget redan valt. Tryck bredvid banan för att [plantera en palm](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon&tool=palm) eller mitt på en ledig raksträcka för att [ställa ut en pyramidport](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=temple&tool=pyramidGate) eller [lägga till en grotta](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=keep&tool=cave). I **Egenskaper** kan du öppna byggtipset genom att trycka på delens namn.
+
 [![Kristallagunen med grotta, studspelare och lyktor](../src/welcome/pictures/lagoon.webp)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon)
 
 1. Välj **Miljö → Välj miljö**. Välj en av de nio tourplatserna eller **Gizaoasen**, **Den gömda grottsjön** eller **Höglandskusten**. Banan står kvar när du byter plats. I **3D** kan du se hur ljuset förändras.
 2. Välj **Atmosfär** för dimma, regn, snöfall, kronblad eller eldflugor. Vind och underlag påverkar bollens rörelse. Regnet ger våta reflexer. Aktivera minskad rörelse för att slippa rörliga partiklar.
 3. Sök på **Palm** i **Delar**. Tryck bredvid banan för att placera ett träd. Välj **Palm → Pensel** för att dra ut en hel rad. Släpp när du är nöjd. Du kan fortsätta plantera med nya drag eller enstaka tryck. Avsluta med krysset eller Esc. Ångra tar bort det senaste draget. Varje träd kan flyttas för sig.
 4. Välj en **Pyramid**. I **Egenskaper** kan du ändra läge, höjd, riktning, färg och fundament. Välj **Sandö**, **Stensockel**, **Träbrygga**, **Inget** eller låt spelet välja. När något skymmer banan, stäng av **Visa dekor i ritläge** i **Miljö** eller tryck D. Växla till **3D** för att se allt igen. Valet påverkar inte provspel eller export.
-5. Sök på **Grotta** och lägg den tvärs över en raksträcka. Justera **Fri bredd** och **Höjd i mitten**. Taket lyfts av i ritläge. Slå genom öppningen, prova sedan att träffa väggen. **Pyramidport** och **Borgport** är två andra spelbara passager.
+5. Sök på **Grotta** och lägg den längs en raksträcka med öppningen vänd mot startplattan. Justera **Fri bredd** och **Höjd i mitten**. Taket lyfts av i ritläge. Slå genom öppningen, prova sedan att träffa väggen. **Pyramidport** och **Borgport** är två andra spelbara passager.
 
 | Kategori | Exempel |
 | --- | --- |
@@ -41,7 +45,18 @@ Dekor har inga kollisioner. Välj en fysisk del under **Hinder** när du vill p�
 
 När ett provspel är verifierat finns frö och kommandon under **Kontroll → Exakta slag för holecheck**. [Modulguiden](EXTENDING.md) visar hur du upprepar provet med källkoden utan att starta 3D-vyn.
 
+## Flytta vyn och finjustera
+
+- Aktivera **Panorera** och dra över banan. Använd **+** och **−** eller nyp med två fingrar för att zooma. **Visa hela banan** tar dig tillbaka. Växla till **3D** och dra på en fri yta för att se en passage från sidan.
+- **Fäst** hjälper bandelar att mötas i rätt riktning och höjd. De turkosa prickarna visar anslutningar. Släpp en ny del vid en prick och inspektera skarven i 3D.
+- **Rutnät** visar två tydliga huvudaxlar och ändrar täthet när du zoomar. Med rutnätet på avrundas en ny fri placering till 10 cm och ett drag av en befintlig del till 5 cm. Stäng av **Fäst** och **Rutnät** för att flytta ett föremål nära en annan del helt fritt. Skriv in koordinaterna under **Egenskaper** för ett exakt läge.
+- Om en stor byggnad skymmer din bana, avmarkera **Miljö → Visa dekor i ritläge** eller tryck **D**. Hinder syns fortfarande. Gå till 3D för att se hur allt ser ut tillsammans.
+
 ## Bygg om Krabi
+
+| Ritläge med fästpunkter | Samma kopia i 3D |
+| --- | --- |
+| [![Start, kopp och fästpunkter ovanifrån](screens/1.1/krabi-grid.jpg)](screens/1.1/krabi-grid.jpg) | [![Bryggorna och genvägen över vattnet](screens/1.1/krabi-inspect.jpg)](screens/1.1/krabi-inspect.jpg) |
 
 Under **Bygg bana → Världstour**, leta upp **Last Light** och tryck på **Bygg om**. Originalet ligger kvar. Den här varianten har en kvarnport på vägen mot hoppet och en kopp strax till höger om mitten.
 
@@ -54,7 +69,7 @@ Under **Bygg bana → Världstour**, leta upp **Last Light** och tryck på **Byg
 - Placera **Port** före hopprampen. Ange läget i tabellen och höj **Hastighet** till 55. Vingarna börjar snurra. En port med hastighet noll har fri passage mellan stolparna.
 - Under **Miljö** väljer du vind **3,5 m/s**. Växla till **3D** och granska öppningen och var bollen kan landa.
 
-![En redigerbar kopia av Krabi med en port före hopprampen](screens/studio-gate.jpg)
+![En redigerbar kopia av Krabi med en port före hopprampen](screens/1.1/studio-gate.jpg)
 
 Tryck **Provspela** för att testa själv. Knappen med processorsymbolen bredvid startar ett **AI-test**. Under **Kontroll** kan du välja en varning för att hitta problemet i vyn. Efter ett lyckat provspel kan du välja **Utmana en vän**, fylla i två namn och starta en lokal match. Lämna över enheten mellan slagen. Nästa spelare trycker på **Jag är redo**.
 
@@ -62,13 +77,32 @@ Tryck **Provspela** för att testa själv. Knappen med processorsymbolen bredvid
 
 Öppna exemplet **Returen** nedan och tryck på **Visa hela banan**. Här går en bra första putt ofta bort från koppen. Greenen ligger nära startplattan, men spelvägen följer den bortre kurvan.
 
-![Returen med båda raksträckorna och kurvan](screens/studio-return.jpg)
+![Returen med båda raksträckorna och kurvan](screens/1.1/studio-return.jpg)
 
 Markera kurvan. En **båge på 180°** och **längd 8,796 m** ger en halvcirkel med 2,8 m radie längs mittlinjen. Pröva **Spegla** och sedan **Ångra**. När du förlänger en egen bana, slå på **Fäst**, välj en del och tryck på en turkos anslutningspunkt. Den nya delen får rätt riktning och höjd. Vill du bygga ett hopp kan du lägga in en **Hoppramp**, ta bort sargen vid rampens slut och sätta ut en **Landning** på andra sidan.
 
+## Faraos vik
+
+[Spela en match](https://caripson.github.io/NEXTGEN-PUTT/play/?match=faraos-vik) · [Redigera en kopia](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=faraos-vik) · [Hämta filen](https://caripson.github.io/NEXTGEN-PUTT/examples/faraos-vik.ngputt.json)
+
+Faraos vik har par 4. Det är byggt i Course Studio med **Returen** som utgångspunkt och Krabi som miljö.
+
+[![Faraos vik med två passager och palmer på öarna](screens/1.1/faraos-vik-whole.jpg)](screens/1.1/faraos-vik-whole.jpg)
+
+Prova att spela genom [pyramidporten vid utslaget](screens/1.1/faraos-vik-play.jpg). Ta hjälp av yttersargen för att hitta rätt vinkel in i grottan på andra sidan. Vill du göra passagen lättare, öka **Fri bredd** på grottan. Vill du göra den svårare, flytta den några centimeter i sidled. Slå ett nytt provslag och jämför med spåret från det förra.
+
+| Del | X i meter | Z i meter | Fri bredd | Fri höjd i mitten | Längd |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Pyramidport | 0 | −2,42 | 1,51 m | 1,31 m | 1,79 m |
+| Grotta | 5,60 | −1,55 | 1,60 m | 1,38 m | 2,65 m |
+
+De tre fristående pyramiderna står på sandöar. Sex palmer, fyra lyktor och två obelisker ger riktmärken. Bara porten och grottan påverkar bollen utöver själva banan. Välj **Miljö** och ändra tiden på dygnet för att se kvällsljuset falla genom öppningarna.
+
 ## Exempelfiler
 
-Öppna en fil och välj **Download raw file** på GitHub. Behåll filändelsen `.ngputt.json`. Välj sedan **Bygg bana → Importera** i spelet.
+[![Fler hål byggda i Course Studio](screens/1.1/bonus.jpg)](https://caripson.github.io/NEXTGEN-PUTT/#bonus)
+
+Välj ett av de fyra hålen i [exempelgalleriet](https://caripson.github.io/NEXTGEN-PUTT/#bonus) för att spela direkt eller hämta en fil med nedladdningsknappen under bilden. Om du använder tabellen nedan, öppna en fil och välj **Download raw file** på GitHub. Behåll filändelsen `.ngputt.json`. Välj sedan **Bygg bana → Importera** i spelet.
 
 | Fil | Öva på |
 | --- | --- |
@@ -78,6 +112,7 @@ Markera kurvan. En **båge på 180°** och **längd 8,796 m** ger en halvcirkel 
 | [Soltemplet](../public/examples/temple.ngputt.json) | Pyramidport mellan ruiner och palmer |
 | [Kristallagunen](../public/examples/lagoon.ngputt.json) | Grottvalv, vattenfall och studspelare |
 | [Havsborgen](../public/examples/keep.ngputt.json) | Borgport och tajmning för ett glidblock |
+| [Faraos vik](examples/faraos-vik.ngputt.json) | Två passager med en U-sväng emellan |
 | [Hela världstouren](../public/examples/world-tour.ngputt.json) | En ordnad runda med nio hål |
 
 Varje import skapar en ny lokal kopia. Kontrollera den med ett nytt provspel. Filen innehåller själva hålet och dess villkor. Sparade matcher, namnen på spelarna och verifieringar stannar i webbläsaren.

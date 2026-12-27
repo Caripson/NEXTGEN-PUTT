@@ -1,0 +1,418 @@
+[
+  {
+    "language": "sv",
+    "width": 980,
+    "height": 642,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      679,
+      586,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 320,
+    "height": 568,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      16,
+      498,
+      281,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 568,
+    "height": 320,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      471,
+      264,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 393,
+    "height": 852,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      16,
+      764,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 852,
+    "height": 393,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      712,
+      328,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 375,
+    "height": 812,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      16,
+      724,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 812,
+    "height": 375,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      687,
+      310,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 390,
+    "height": 685,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      16,
+      615,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 844,
+    "height": 328,
+    "label": "Rookie · Siktar1×",
+    "box": [
+      716,
+      272,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 820,
+    "height": 1180,
+    "label": "Rookie · Slag1×",
+    "box": [
+      16,
+      1106,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 1180,
+    "height": 820,
+    "label": "Rookie · Slag1×",
+    "box": [
+      871,
+      754,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 915,
+    "height": 602,
+    "label": "Rookie · Slag1×",
+    "box": [
+      614,
+      546,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "sv",
+    "width": 724,
+    "height": 596,
+    "label": "Rookie · Slag1×",
+    "box": [
+      627,
+      540,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 980,
+    "height": 642,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      679,
+      586,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 320,
+    "height": 568,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      16,
+      498,
+      281,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 568,
+    "height": 320,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      471,
+      264,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 393,
+    "height": 852,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      16,
+      764,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 852,
+    "height": 393,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      712,
+      328,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 375,
+    "height": 812,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      16,
+      724,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 812,
+    "height": 375,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      687,
+      310,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 390,
+    "height": 685,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      16,
+      615,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 844,
+    "height": 328,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      716,
+      272,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 820,
+    "height": 1180,
+    "label": "Rookie · Aiming1×",
+    "box": [
+      16,
+      1106,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 1180,
+    "height": 820,
+    "label": "Rookie · Stroke1×",
+    "box": [
+      871,
+      754,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 915,
+    "height": 602,
+    "label": "Rookie · Stroke1×",
+    "box": [
+      614,
+      546,
+      285,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  },
+  {
+    "language": "en",
+    "width": 724,
+    "height": 596,
+    "label": "Rookie · Stroke1×",
+    "box": [
+      627,
+      540,
+      81,
+      44
+    ],
+    "blocked": false,
+    "unsafe": false,
+    "over": [],
+    "clipped": false
+  }
+]

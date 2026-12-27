@@ -1,0 +1,301 @@
+{
+  "test": "axe-core",
+  "version": "4.14.1",
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa",
+    "best-practice"
+  ],
+  "engine": "WebKit 26.0",
+  "languages": [
+    "sv-SE",
+    "en-US"
+  ],
+  "platform": "macOS 13.7.8",
+  "build": "f5a6eb0d43d44cbc3ef8982125d09c668055518d",
+  "results": [
+    {
+      "stage": "intro",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 47,
+      "incomplete": [
+        [
+          "color-contrast",
+          52
+        ]
+      ]
+    },
+    {
+      "stage": "parts",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          21
+        ]
+      ]
+    },
+    {
+      "stage": "menu",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          13
+        ]
+      ]
+    },
+    {
+      "stage": "settings",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 31,
+      "incomplete": [
+        [
+          "color-contrast",
+          19
+        ]
+      ]
+    },
+    {
+      "stage": "gameplay",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        [
+          "color-contrast",
+          14
+        ]
+      ]
+    },
+    {
+      "stage": "pause",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 24,
+      "incomplete": [
+        [
+          "color-contrast",
+          4
+        ]
+      ]
+    },
+    {
+      "stage": "match",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 35,
+      "incomplete": [
+        [
+          "color-contrast",
+          19
+        ]
+      ]
+    },
+    {
+      "stage": "studio",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          24
+        ]
+      ]
+    },
+    {
+      "stage": "replays",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          3
+        ]
+      ]
+    },
+    {
+      "stage": "editor",
+      "width": 1280,
+      "height": 720,
+      "locale": "sv-SE",
+      "violations": [],
+      "passes": 35,
+      "incomplete": [
+        [
+          "color-contrast",
+          24
+        ]
+      ]
+    },
+    {
+      "stage": "intro",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 47,
+      "incomplete": [
+        [
+          "color-contrast",
+          43
+        ]
+      ]
+    },
+    {
+      "stage": "parts",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          22
+        ]
+      ]
+    },
+    {
+      "stage": "menu",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          12
+        ]
+      ]
+    },
+    {
+      "stage": "settings",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 31,
+      "incomplete": [
+        [
+          "color-contrast",
+          19
+        ]
+      ]
+    },
+    {
+      "stage": "gameplay",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        [
+          "color-contrast",
+          13
+        ]
+      ]
+    },
+    {
+      "stage": "pause",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 24,
+      "incomplete": [
+        [
+          "color-contrast",
+          4
+        ]
+      ]
+    },
+    {
+      "stage": "match",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 35,
+      "incomplete": [
+        [
+          "color-contrast",
+          18
+        ]
+      ]
+    },
+    {
+      "stage": "studio",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          23
+        ]
+      ]
+    },
+    {
+      "stage": "replays",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 30,
+      "incomplete": [
+        [
+          "color-contrast",
+          3
+        ]
+      ]
+    },
+    {
+      "stage": "editor",
+      "width": 390,
+      "height": 844,
+      "locale": "en-US",
+      "violations": [],
+      "passes": 35,
+      "incomplete": [
+        [
+          "color-contrast",
+          17
+        ]
+      ]
+    }
+  ]
+}

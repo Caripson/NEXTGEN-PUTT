@@ -1,0 +1,146 @@
+{
+  "engine": "webkit 26.0",
+  "entries": {
+    "desktop": {
+      "width": 1280,
+      "url": "/",
+      "total": 845968,
+      "files": [
+        {
+          "file": "assets/krabi-N_xY7U2D.webp",
+          "bytes": 546262
+        },
+        {
+          "file": "assets/physics-deuULl1R.js",
+          "bytes": 57707
+        },
+        {
+          "file": "assets/react-BWba8K6Y.js",
+          "bytes": 192363
+        },
+        {
+          "file": "assets/welcome-Bvbl8ijc.css",
+          "bytes": 20175
+        },
+        {
+          "file": "assets/welcome-fGS6IDlh.js",
+          "bytes": 28468
+        },
+        {
+          "file": "index.html",
+          "bytes": 993
+        }
+      ]
+    },
+    "phone": {
+      "width": 390,
+      "url": "/",
+      "total": 489546,
+      "files": [
+        {
+          "file": "assets/krabi-small-E-_veCHZ.webp",
+          "bytes": 189840
+        },
+        {
+          "file": "assets/physics-deuULl1R.js",
+          "bytes": 57707
+        },
+        {
+          "file": "assets/react-BWba8K6Y.js",
+          "bytes": 192363
+        },
+        {
+          "file": "assets/welcome-Bvbl8ijc.css",
+          "bytes": 20175
+        },
+        {
+          "file": "assets/welcome-fGS6IDlh.js",
+          "bytes": 28468
+        },
+        {
+          "file": "index.html",
+          "bytes": 993
+        }
+      ]
+    },
+    "menu": {
+      "width": 1280,
+      "url": "/play/",
+      "total": 2989423,
+      "files": [
+        {
+          "file": "assets/afterglow-DE5vnE5P.webp",
+          "bytes": 152560
+        },
+        {
+          "file": "assets/bougainvillea-CRdNtxFM.webp",
+          "bytes": 196802
+        },
+        {
+          "file": "assets/canopy-Bb7-DVGd.webp",
+          "bytes": 287624
+        },
+        {
+          "file": "assets/clouds-B93lmc_Q.webp",
+          "bytes": 122110
+        },
+        {
+          "file": "assets/frond-csWH20oR.webp",
+          "bytes": 173600
+        },
+        {
+          "file": "assets/jungle-x0kSDddQ.webp",
+          "bytes": 146842
+        },
+        {
+          "file": "assets/karst-CCtIpitN.webp",
+          "bytes": 277620
+        },
+        {
+          "file": "assets/krabi-Dkp4wGqd.js",
+          "bytes": 3085
+        },
+        {
+          "file": "assets/palette-B1XTZzLT.js",
+          "bytes": 1310
+        },
+        {
+          "file": "assets/physics-deuULl1R.js",
+          "bytes": 57707
+        },
+        {
+          "file": "assets/play-C8XhM-8x.js",
+          "bytes": 225216
+        },
+        {
+          "file": "assets/play-sRMlhr_r.css",
+          "bytes": 38833
+        },
+        {
+          "file": "assets/react-BWba8K6Y.js",
+          "bytes": 192363
+        },
+        {
+          "file": "assets/teak-BscoAuQQ.webp",
+          "bytes": 252554
+        },
+        {
+          "file": "assets/three-CKmbDCc3.js",
+          "bytes": 501053
+        },
+        {
+          "file": "assets/turf-DyeWV7ro.webp",
+          "bytes": 352706
+        },
+        {
+          "file": "holes/krabi.ngputt.json",
+          "bytes": 6365
+        },
+        {
+          "file": "play/index.html",
+          "bytes": 1073
+        }
+      ]
+    }
+  }
+}

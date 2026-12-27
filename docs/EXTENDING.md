@@ -2,7 +2,7 @@
 
 Den kortaste vägen är att [öppna Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio), välja en mall och exportera ett eget hål. Det behövs inget konto. Vill du skapa en ny typ av föremål, ett fysiskt hinder eller ett helt landskap är de separata delar av projektet.
 
-[Bygguide](STUDIO.md) · [Banformat](COURSE_FORMAT.md) · [Fysik](PHYSICS.md) · [Köra och publicera](PUBLISHING.md) · [Contributing](../CONTRIBUTING.md)
+[Interaktiv modulguide](https://caripson.github.io/NEXTGEN-PUTT/#develop) · [Bygguide](STUDIO.md) · [Banformat](COURSE_FORMAT.md) · [Fysik](PHYSICS.md) · [Köra och publicera](PUBLISHING.md) · [Contributing](../CONTRIBUTING.md)
 
 ## 1. Börja med en bana
 
@@ -25,9 +25,43 @@ npm run holecheck -- public/examples/temple.ngputt.json --sv --seed 1 --shot 1.0
 npm run holecheck -- public/examples/lagoon.ngputt.json --sv --shot 0 0.05 0
 ```
 
-Byt filnamnet till din egen export. En triangel är en varning och ett kryss betyder att kontrollen misslyckades. Med `--hole 2` väljer du det andra hålet i en spellista. Slag räknas från det valda hålets tee med samma villkor som i ett fristående provspel. Ange `--shot` en gång per försök och därefter riktning i grader medurs från −Z, kraft i intervallet (0, 1] och antalet steg om 1/120 sekund från att spelaren blev redo. Hämta kommandon och frö från ett genomfört provspel under **Kontroll → Exakta slag för holecheck**. Klistra in dem efter filnamnet. Värdena i sammanfattningen är avrundade. Utan slag kontrolleras filen och geometrin. Verktyget läser bara data. En verifiering i editorn kräver fortfarande ett genomfört lokalt provspel.
+Byt filnamnet till din egen export. Skriv `npm run holecheck -- --help --sv` för en påminnelse om argumenten. Ta bort `--sv` för att se resultat och filfel på engelska. En triangel är en varning och ett kryss betyder att kontrollen misslyckades. Med `--hole 2` väljer du det andra hålet i en spellista. Slag räknas från det valda hålets tee med samma villkor som i ett fristående provspel. Ange `--shot` en gång per försök och därefter riktning i grader medurs från −Z, kraft i intervallet (0, 1] och antalet steg om 1/120 sekund från att spelaren blev redo. Hämta kommandon och frö från ett genomfört provspel under **Kontroll → Exakta slag för holecheck**. Klistra in dem efter filnamnet. Värdena i sammanfattningen är avrundade. Utan slag kontrolleras filen och geometrin. Verktyget läser bara data. En verifiering i editorn kräver fortfarande ett genomfört lokalt provspel.
+
+### Låt alla sex datorerna prova din bana
+
+Kör [jämförelsen](../tools/benchmark.ts) med ett eller flera exporterade hål eller en spellista. Byt ut sökvägen här mot din egen fil. Om namnet innehåller mellanslag behöver du citattecken runt sökvägen.
+
+```sh
+npm run benchmark -- docs/examples/faraos-vik.ngputt.json --sv
+```
+
+Varje dator spelar hålet med samma 30 startfrön. Tabellen visar medelantal slag inklusive plikt, antalet försök i kopp och den längsta söktiden. Gränsen på åtta slag gäller även här. Jämför samma nivå före och efter att du ändrar hålet. Om en nybörjare ofta missar en smal passage kan du till exempel bredda den och prova igen. I terminalen får nivån göra alla sina provslag utan tidspress. I spelet kan en tidsgräns korta sökningen.
+
+Du får en rad per försök i `.artifacts/studio-results.json`. `source.file` anger vilken fil du skickade in och `source.position` vilket hål i filen som testades. Båda börjar på ett. `water` räknar vattenplikt, `shots` är resultatet med plikt och maxgräns, `finished` visar om bollen gick i kopp. Fältet `holecheck` innehåller argumenten för att upprepa just den serien. Här är Masters första försök på Faraos vik.
+
+```sh
+npm run holecheck -- docs/examples/faraos-vik.ngputt.json --sv --hole 1 --seed 1729 --shot -4.343739493344742 0.9643390327301854 139 --shot 160.35427948909796 0.6490198719194944 139
+```
+
+Spara en kopia av resultatfilen om du vill jämföra. Nästa lyckade körning med egna banor ersätter filen. Originalen och tourens resultat lämnas orörda. Utan filnamn kör `npm run benchmark` hela världstouren och uppdaterar dess [resultat](AI_RESULTS.md). [Exempel med sju exporter och alla provslag](QA-1.1.md#alla-sex-nivåer-på-egna-hål).
+
+### Lägg till ett spelbart hål på välkomstsidan
+
+Ett enda filbidrag räcker. I [exempelgalleriet](https://caripson.github.io/NEXTGEN-PUTT/#bonus) är varje bild ett lokalt matchval och **Redigera** öppnar en egen kopia. Testa [Faraos vik](https://caripson.github.io/NEXTGEN-PUTT/play/?match=faraos-vik) eller [bygg om hålet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=faraos-vik). Båda använder [samma fil](examples/faraos-vik.ngputt.json).
+
+1. Provspela ett eget hål till koppen och välj **Exportera**. Välj ett hål åt gången. Spara filen i [docs/examples/](examples/) som exempelvis `min-bana.ngputt.json`. Välj ett ledigt namn med små bokstäver a–z, siffror och ett bindestreck mellan ord. Delen före `.ngputt.json` får vara högst 64 tecken. Inuti filen kan banan heta exempelvis *Över ån*.
+2. Starta om `npm run dev` eller bygg med `npm run build`. [Filkontrollen](../tools/showcase.ts) använder projektets importör och validerar geometrin. Den stoppar ogiltiga filer, spellistor och namn som krockar med platser eller inbyggda mallar. Världstouren påverkas inte.
+3. Öppna `/#bonus` på din lokala server. Matchen finns nu på `/play/?match=min-bana` och editorn på `/play/?studio=min-bana`. Vid publicering under en projektmapp lägger du till prefixet framför dessa sökvägar. En direktlänk kan bara välja bland filer som ingick i bygget.
+4. Till en början visas en flagga. För en egen bild installerar du [verktygen för förhandsbilder](PUBLISHING.md#from-a-clean-checkout), kör `ONLY=bonus-min-bana npm run postcards` i ett skal som stöder den syntaxen och bygger om. Verktyget läser din export och renderar den i 3D. Lägg med `src/welcome/pictures/bonus-min-bana.webp` i bidraget och ta en ny bild om banan ändras.
+5. Kör `npm run check`. Bifoga gärna de provade slagkommandona i ändringsförslaget. Geometrikontrollen kan hitta en felplacerad kopp. Den kan inte avgöra om en spelare klarar ett svårt hopp.
+
+Så här såg det ut i en testklon när jag lade till ett femte hål med namnet *Över ån*. Jämför [filen ensam](screens/1.1/example-flag.jpg), [filen med den genererade bilden](screens/1.1/example-card.jpg) och [hålet från spelarens perspektiv](screens/1.1/example-play.jpg).
+
+Detta flöde gäller bidrag i en klon av koden. När du spelar på GitHub Pages förblir dina egna hål lokala tills du själv väljer att dela exporten. En export blir aldrig publicerad genom att du trycker på **Spara** eller **Provspela**.
 
 ## 2. Följ en del från fil till spel
+
+På [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#develop) kan du välja **Ett nytt hål**, **Ett miljöföremål**, **Ett spelbart hinder** eller **En ny miljö**. Varje val länkar till fem av projektets filer med ett kort råd om var du kan börja. Om du vill börja med en viss del kan du också öppna [delbiblioteket](https://caripson.github.io/NEXTGEN-PUTT/#studio), välja den och trycka på **Visa koden**. [Se en bild av guiden för spelbara hinder](screens/1.1/develop.jpg).
 
 [Soltemplet](../public/examples/temple.ngputt.json) har både dekorativa pyramider och en spelbar pyramidport. De visar två sätt att bygga på samma bana.
 
@@ -38,6 +72,46 @@ Byt filnamnet till din egen export. En triangel är en varning och ett kryss bet
 | Ett fysiskt hinder | [Hindermått](../src/course/obstacles.ts) | Spelaren, datorn, bollbanan och testerna använder samma kollisioner. |
 | En ny plats | [Miljöregister](../src/render/environments.ts) | Ett separat 3D-paket laddas när platsen öppnas. Tävlingsordningen styrs av en egen lista. |
 | En vy, meny eller övning | [Gränssnitt](../src/ui/) och [välkomstsida](../src/welcome/) | Välkomstsidans [övningsgreen](../src/welcome/green.ts) kör bollmodellen utan att starta 3D-spelet eller skriva till en match. |
+
+### Hur delarna samverkar
+
+```mermaid
+flowchart TD
+    A["Tourfil eller exporterat hål"] --> B["Läs och kontrollera banan"]
+    B --> C["Hålets data i meter"]
+    D["Course Studio"] --> C
+    C --> E["Spelytor, stöd, väggar och öppningar"]
+    C --> F["Plats, väder och dekor"]
+    E --> G["Bollfysik, 120 steg per sekund"]
+    E --> H["Fästpunkter i editorn"]
+    E --> I["3D-vy"]
+    F --> I
+    J["Spelarens slag"] --> G
+    K["Datorns provslag i en worker"] --> G
+    L["Välkomstsidans provputt"] --> G
+    G --> M["Händelser och bollens läge"]
+    M --> N["Spelregler och scorekort"]
+    M --> O["Inspelat slag"]
+    M --> I
+```
+
+Pilarna visar vilken information nästa steg använder. Varje provslag får en egen simulering. Bara slag som matchen har tagit emot ändrar turordningen. Vid repris läser [uppspelaren](../src/replay/timeline.ts) redan inspelade lägen.
+
+#### Var ska min ändring ligga?
+
+[Guiden](../src/welcome/index.tsx) och [spelet](../src/main.tsx) har egna ingångar. De delar exempelvis språkknapp, inställningar, banformat och bollmodell. [Spelets samordnare](../src/game.ts) växlar vy, tar emot kommandon och kopplar samman delarna. Lägg själva beräkningen eller regeln i modulen som äger den.
+
+| Om du vill ändra | Börja med | Kontrollera också |
+| --- | --- | --- |
+| Hur en spelare laddar ett slag | [Inmatning](../src/input/controls.ts) | [Avbrutna drag](../tests/browser/putt.spec.ts), [mellanslag och poäng](../tests/browser/matrix.spec.ts) |
+| Hur datorn hittar en väg och väljer tidpunkt | [Vägar](../src/ai/navigation.ts), [slagval](../src/ai/planner.ts) och [worker](../src/ai/worker.ts) | [Ett nytt U-format hål](../tests/browser/uturn.spec.ts) och [sex datornivåer](../tests/browser/levels.spec.ts) |
+| När en putt kostar plikt eller turen går över | [Match](../src/rules/match.ts) | [Regelprov](../tests/match.test.ts) och [sparad runda](../src/storage/rounds.ts) |
+| Hur ett bygge kan ångras eller sparas | [Utkast](../src/editor/draft.ts), [pensel](../src/editor/brush.ts) och [lokala banor](../src/storage/courses.ts) | [Versionsprov](../tests/browser/versions.spec.ts) |
+| Vad som syns eller hörs när bollen träffar något | [3D-värld](../src/render/world.ts) och [ljud](../src/audio/soundscape.ts) | [Inspelning](../src/replay/timeline.ts) och [reprisprov](../tests/replay.test.ts) |
+
+Ett slag är ett litet gränssnitt mellan modulerna. Både [människans styrning](../src/input/controls.ts) och [datorns styrning](../src/ai/opponent.ts) leder till samma [`Shot`](../src/simulation/physics.ts) med `yaw`, `power` och `tick`. Vid spel godkänner `commit` ett slag, ger det ett löpnummer och sparar startläget i matchen. När bollen stannat eller lämnat banan tar `settle` emot utfallet en gång för det numret. En ny styrmetod kan alltså använda samma regler, sparfiler och repriser.
+
+Även vyn i byggaren går att ändra fristående. [Rutnätet](../src/render/grid.ts) ligger i 3D-världen. [Markeringarna](../src/editor/guides.ts) ritas i SVG med koordinater från samma kamera. [Pekstyrningen](../src/editor/studio.ts) räknar tillbaka från skärmens pixlar till banans mått. [Webbläsartestet](../tests/browser/framing.spec.ts) drar en lång bana i sidled och jämför startpunkt, flagga och rutnät direkt i bilden.
 
 ### Lägg till en dekoration
 

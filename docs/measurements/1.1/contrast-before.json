@@ -1,0 +1,7337 @@
+[
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "krabi",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.42,
+        "p01": 4.83,
+        "p10": 5.25,
+        "median": 10.02,
+        "samples": 352,
+        "fail": 1
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 3.52,
+        "p01": 3.58,
+        "p10": 4.12,
+        "median": 4.68,
+        "samples": 296,
+        "fail": 112
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 3.45,
+        "p01": 3.46,
+        "p10": 3.58,
+        "median": 3.97,
+        "samples": 248,
+        "fail": 220
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.12,
+        "p01": 15.15,
+        "p10": 15.33,
+        "median": 15.66,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.78,
+        "p01": 14.94,
+        "p10": 15.29,
+        "median": 15.51,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.27,
+        "p01": 6.27,
+        "p10": 6.4,
+        "median": 7.11,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 9.49,
+        "p01": 9.71,
+        "p10": 10.13,
+        "median": 11.34,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.96,
+        "p01": 7.06,
+        "p10": 8.91,
+        "median": 15.22,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Krabi, Thailand",
+        "floor": 3,
+        "min": 11.69,
+        "p01": 11.96,
+        "p10": 12.57,
+        "median": 15.05,
+        "samples": 650,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.39,
+        "p01": 9.39,
+        "p10": 9.42,
+        "median": 9.64,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "09",
+        "floor": 4.5,
+        "min": 9.32,
+        "p01": 9.32,
+        "p10": 9.41,
+        "median": 9.5,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 8.97,
+        "p01": 8.97,
+        "p10": 9.21,
+        "median": 9.39,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.5,
+        "p01": 8.5,
+        "p10": 8.83,
+        "median": 9.1,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 8.3,
+        "p01": 8.3,
+        "p10": 8.52,
+        "median": 9.01,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "tylosand",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.41,
+        "p01": 5.46,
+        "p10": 5.54,
+        "median": 5.88,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 3.74,
+        "p01": 3.9,
+        "p10": 5.31,
+        "median": 5.78,
+        "samples": 296,
+        "fail": 8
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.38,
+        "p01": 5.43,
+        "p10": 12.47,
+        "median": 12.82,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 11.7,
+        "p01": 11.72,
+        "p10": 11.89,
+        "median": 12.42,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11,
+        "p01": 11.02,
+        "p10": 11.34,
+        "median": 12.03,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.5,
+        "p01": 7.5,
+        "p10": 7.53,
+        "median": 7.96,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.15,
+        "p01": 7.19,
+        "p10": 7.75,
+        "median": 8.78,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.79,
+        "p01": 5.01,
+        "p10": 6.86,
+        "median": 12.86,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Tylösand, Sverige",
+        "floor": 3,
+        "min": 12.15,
+        "p01": 12.47,
+        "p10": 13.11,
+        "median": 14.17,
+        "samples": 770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.05,
+        "p01": 9.05,
+        "p10": 9.13,
+        "median": 9.23,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "01",
+        "floor": 4.5,
+        "min": 8.89,
+        "p01": 8.89,
+        "p10": 9.05,
+        "median": 9.14,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "West Coast Welcome",
+        "floor": 4.5,
+        "min": 7.76,
+        "p01": 7.84,
+        "p10": 8.13,
+        "median": 8.71,
+        "samples": 568,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.13,
+        "p01": 7.13,
+        "p10": 7.5,
+        "median": 7.83,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 6.98,
+        "p01": 6.98,
+        "p10": 7.23,
+        "median": 7.78,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "stockholm",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.21,
+        "p01": 5.22,
+        "p10": 5.41,
+        "median": 5.75,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 3.95,
+        "p01": 4.03,
+        "p10": 4.79,
+        "median": 5.07,
+        "samples": 296,
+        "fail": 12
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 3.86,
+        "p01": 3.92,
+        "p10": 4.07,
+        "median": 4.27,
+        "samples": 248,
+        "fail": 222
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.51,
+        "p01": 15.52,
+        "p10": 15.66,
+        "median": 15.84,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.47,
+        "p01": 12.99,
+        "p10": 14.92,
+        "median": 15.78,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 11.89,
+        "p01": 11.89,
+        "p10": 12.26,
+        "median": 12.6,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.84,
+        "p01": 8.03,
+        "p10": 8.58,
+        "median": 9.62,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.33,
+        "p01": 5.78,
+        "p10": 7.53,
+        "median": 14.06,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Stockholm, Sverige",
+        "floor": 3,
+        "min": 11.95,
+        "p01": 12.33,
+        "p10": 13.18,
+        "median": 14.34,
+        "samples": 850,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.04,
+        "p01": 9.04,
+        "p10": 9.2,
+        "median": 9.31,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "02",
+        "floor": 4.5,
+        "min": 8.87,
+        "p01": 8.87,
+        "p10": 9.05,
+        "median": 9.23,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "The Bank Shot",
+        "floor": 4.5,
+        "min": 8.1,
+        "p01": 8.36,
+        "p10": 8.54,
+        "median": 8.91,
+        "samples": 392,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.58,
+        "p01": 7.58,
+        "p10": 7.95,
+        "median": 8.38,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 7.49,
+        "p01": 7.49,
+        "p10": 7.75,
+        "median": 8.19,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "vik",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.79,
+        "p01": 5.81,
+        "p10": 5.98,
+        "median": 6.29,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 5.18,
+        "p01": 5.25,
+        "p10": 5.79,
+        "median": 6.09,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 4.75,
+        "p01": 4.76,
+        "p10": 4.84,
+        "median": 5.04,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.3,
+        "p01": 15.32,
+        "p10": 15.48,
+        "median": 15.7,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.94,
+        "p01": 15.12,
+        "p10": 15.3,
+        "median": 15.52,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 8.22,
+        "p01": 8.22,
+        "p10": 8.88,
+        "median": 11.2,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 8.95,
+        "p01": 8.98,
+        "p10": 9.47,
+        "median": 10.4,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 6.16,
+        "p01": 6.52,
+        "p10": 7.72,
+        "median": 12.27,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Vík, Island",
+        "floor": 3,
+        "min": 14.94,
+        "p01": 14.96,
+        "p10": 15.28,
+        "median": 15.61,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.45,
+        "p01": 9.45,
+        "p10": 9.52,
+        "median": 9.61,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "03",
+        "floor": 4.5,
+        "min": 9.3,
+        "p01": 9.3,
+        "p10": 9.46,
+        "median": 9.53,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Black Sand",
+        "floor": 4.5,
+        "min": 9.04,
+        "p01": 9.06,
+        "p10": 9.22,
+        "median": 9.38,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.7,
+        "p01": 8.7,
+        "p10": 8.87,
+        "median": 9.06,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.7,
+        "p01": 8.7,
+        "p10": 8.81,
+        "median": 8.97,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "kinderdijk",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.04,
+        "p01": 5.07,
+        "p10": 5.25,
+        "median": 6.15,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.18,
+        "p01": 4.32,
+        "p10": 4.72,
+        "median": 7.7,
+        "samples": 296,
+        "fail": 6
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 4.51,
+        "p01": 4.77,
+        "p10": 5.08,
+        "median": 8.47,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.41,
+        "p01": 14.57,
+        "p10": 14.76,
+        "median": 15.75,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.45,
+        "p01": 14.57,
+        "p10": 14.76,
+        "median": 15.75,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.61,
+        "p01": 7.61,
+        "p10": 10.79,
+        "median": 12.26,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.42,
+        "p01": 6.6,
+        "p10": 7.08,
+        "median": 8.07,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.14,
+        "p01": 4.37,
+        "p10": 5.56,
+        "median": 10.16,
+        "samples": 3770,
+        "fail": 75
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kinderdijk, Nederlän",
+        "floor": 3,
+        "min": 9.35,
+        "p01": 9.97,
+        "p10": 11.07,
+        "median": 13.29,
+        "samples": 1140,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 8.89,
+        "p01": 8.89,
+        "p10": 8.98,
+        "median": 9.14,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "04",
+        "floor": 4.5,
+        "min": 8.55,
+        "p01": 8.55,
+        "p10": 8.81,
+        "median": 9.06,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Mill Timing",
+        "floor": 4.5,
+        "min": 8.12,
+        "p01": 8.19,
+        "p10": 8.42,
+        "median": 8.73,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.25,
+        "p01": 7.25,
+        "p10": 7.62,
+        "median": 8.11,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.52,
+        "p01": 7.52,
+        "p10": 7.61,
+        "median": 7.9,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "madeira",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.59,
+        "p01": 5.67,
+        "p10": 5.83,
+        "median": 6.18,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.43,
+        "p01": 4.45,
+        "p10": 5.26,
+        "median": 5.52,
+        "samples": 296,
+        "fail": 5
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 4.31,
+        "p01": 4.33,
+        "p10": 4.58,
+        "median": 4.79,
+        "samples": 248,
+        "fail": 12
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.05,
+        "p01": 14.22,
+        "p10": 14.26,
+        "median": 14.59,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 13.19,
+        "p01": 13.32,
+        "p10": 13.85,
+        "median": 14.44,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.04,
+        "p01": 6.04,
+        "p10": 6.13,
+        "median": 6.83,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.09,
+        "p01": 7.24,
+        "p10": 7.76,
+        "median": 8.87,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.61,
+        "p01": 5.03,
+        "p10": 6.6,
+        "median": 11.72,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Madeira, Portugal",
+        "floor": 3,
+        "min": 11.61,
+        "p01": 12.11,
+        "p10": 12.97,
+        "median": 14.13,
+        "samples": 770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 8.95,
+        "p01": 8.95,
+        "p10": 9.05,
+        "median": 9.22,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "05",
+        "floor": 4.5,
+        "min": 8.77,
+        "p01": 8.77,
+        "p10": 8.96,
+        "median": 9.13,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Atlantic Curve",
+        "floor": 4.5,
+        "min": 7.83,
+        "p01": 8.17,
+        "p10": 8.36,
+        "median": 8.8,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.38,
+        "p01": 7.38,
+        "p10": 7.78,
+        "median": 8.12,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.22,
+        "p01": 7.22,
+        "p10": 7.4,
+        "median": 7.88,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "wadi",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 8.23,
+        "p01": 8.49,
+        "p10": 8.93,
+        "median": 9.52,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 9.04,
+        "p01": 9.27,
+        "p10": 9.95,
+        "median": 10.6,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 8.2,
+        "p01": 9.02,
+        "p10": 9.9,
+        "median": 10.9,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.34,
+        "p01": 15.44,
+        "p10": 15.64,
+        "median": 15.96,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.99,
+        "p01": 15.19,
+        "p10": 15.39,
+        "median": 15.74,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 12.15,
+        "p01": 12.15,
+        "p10": 13.47,
+        "median": 14.15,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.71,
+        "p01": 8.07,
+        "p10": 8.58,
+        "median": 9.57,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.19,
+        "p01": 5.48,
+        "p10": 7.83,
+        "median": 14.52,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Wadi Rum, Jordanien",
+        "floor": 3,
+        "min": 11.63,
+        "p01": 12.19,
+        "p10": 13.2,
+        "median": 14.42,
+        "samples": 920,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.12,
+        "p01": 9.12,
+        "p10": 9.27,
+        "median": 9.37,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "06",
+        "floor": 4.5,
+        "min": 8.94,
+        "p01": 8.94,
+        "p10": 9.12,
+        "median": 9.29,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Echo Canyon",
+        "floor": 4.5,
+        "min": 8.4,
+        "p01": 8.5,
+        "p10": 8.69,
+        "median": 9.03,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.89,
+        "p01": 7.89,
+        "p10": 8.15,
+        "median": 8.44,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.71,
+        "p01": 7.71,
+        "p10": 8.15,
+        "median": 8.51,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "kyoto",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.44,
+        "p01": 5.35,
+        "p10": 5.91,
+        "median": 6.66,
+        "samples": 352,
+        "fail": 1
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.78,
+        "p01": 5.32,
+        "p10": 5.87,
+        "median": 7.33,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.34,
+        "p01": 5.54,
+        "p10": 6.39,
+        "median": 7.84,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.89,
+        "p01": 14.05,
+        "p10": 14.25,
+        "median": 14.93,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 13.36,
+        "p01": 13.5,
+        "p10": 13.89,
+        "median": 14.69,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.35,
+        "p01": 7.35,
+        "p10": 7.9,
+        "median": 8.8,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 9.57,
+        "p01": 9.84,
+        "p10": 10.62,
+        "median": 11.9,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 7.8,
+        "p01": 8.27,
+        "p10": 9.66,
+        "median": 13.73,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kyoto, Japan",
+        "floor": 3,
+        "min": 13.77,
+        "p01": 13.95,
+        "p10": 14.3,
+        "median": 15.15,
+        "samples": 560,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.22,
+        "p01": 9.22,
+        "p10": 9.37,
+        "median": 9.48,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "07",
+        "floor": 4.5,
+        "min": 9.2,
+        "p01": 9.2,
+        "p10": 9.22,
+        "median": 9.39,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Bamboo Split",
+        "floor": 4.5,
+        "min": 8.54,
+        "p01": 8.7,
+        "p10": 8.87,
+        "median": 9.07,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.48,
+        "p01": 8.48,
+        "p10": 8.73,
+        "median": 8.91,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.55,
+        "p01": 8.55,
+        "p10": 8.63,
+        "median": 8.84,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "singapore",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 3.48,
+        "p01": 3.59,
+        "p10": 3.78,
+        "median": 13.66,
+        "samples": 352,
+        "fail": 68
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 13.03,
+        "p01": 13.11,
+        "p10": 13.3,
+        "median": 14.12,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 13.63,
+        "p01": 13.7,
+        "p10": 13.96,
+        "median": 14.56,
+        "samples": 248,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.24,
+        "p01": 12.98,
+        "p10": 15.66,
+        "median": 16.33,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.26,
+        "p01": 14.54,
+        "p10": 15.97,
+        "median": 16.47,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 14.02,
+        "p01": 14.02,
+        "p10": 14.18,
+        "median": 14.91,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 11.64,
+        "p01": 12.12,
+        "p10": 12.59,
+        "median": 13.28,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 7.89,
+        "p01": 9.1,
+        "p10": 10.79,
+        "median": 15.52,
+        "samples": 3770,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Singapore",
+        "floor": 3,
+        "min": 15.22,
+        "p01": 15.24,
+        "p10": 15.42,
+        "median": 15.76,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.5,
+        "p01": 9.5,
+        "p10": 9.61,
+        "median": 9.69,
+        "samples": 80,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "08",
+        "floor": 4.5,
+        "min": 9.43,
+        "p01": 9.43,
+        "p10": 9.52,
+        "median": 9.62,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Skyline Drop",
+        "floor": 4.5,
+        "min": 9.1,
+        "p01": 9.18,
+        "p10": 9.35,
+        "median": 9.52,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.91,
+        "p01": 8.91,
+        "p10": 9.02,
+        "median": 9.26,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 8.86,
+        "p01": 8.86,
+        "p10": 8.93,
+        "median": 9.11,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 1280,
+    "height": 720,
+    "kind": "menu",
+    "result": [
+      {
+        "q": ".quick",
+        "label": "Snabbspel",
+        "floor": 3,
+        "min": 2.8,
+        "p01": 2.81,
+        "p10": 2.81,
+        "median": 2.88,
+        "samples": 612,
+        "fail": 612
+      },
+      {
+        "q": ".menu-row",
+        "label": "Världstour",
+        "floor": 4.5,
+        "min": 14.24,
+        "p01": 14.36,
+        "p10": 15.63,
+        "median": 16.06,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Lokal match",
+        "floor": 4.5,
+        "min": 12.97,
+        "p01": 14.33,
+        "p10": 14.7,
+        "median": 15.06,
+        "samples": 414,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 14.26,
+        "p01": 14.28,
+        "p10": 15.51,
+        "median": 15.69,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Repriser",
+        "floor": 4.5,
+        "min": 14.25,
+        "p01": 14.29,
+        "p10": 14.8,
+        "median": 16,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Inställningar",
+        "floor": 4.5,
+        "min": 13.69,
+        "p01": 13.71,
+        "p10": 14.06,
+        "median": 14.61,
+        "samples": 423,
+        "fail": 0
+      },
+      {
+        "q": ".spot b",
+        "label": "Last Light",
+        "floor": 3,
+        "min": 3.68,
+        "p01": 3.79,
+        "p10": 4.19,
+        "median": 4.59,
+        "samples": 676,
+        "fail": 0
+      },
+      {
+        "q": ".spot .location",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 4.3,
+        "p01": 4.36,
+        "p10": 4.64,
+        "median": 5.07,
+        "samples": 392,
+        "fail": 19
+      },
+      {
+        "q": ".language",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 9.17,
+        "p01": 9.17,
+        "p10": 9.19,
+        "median": 9.76,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".credit",
+        "label": "Created by Johan Car",
+        "floor": 4.5,
+        "min": 7.5,
+        "p01": 7.59,
+        "p10": 7.74,
+        "median": 8.08,
+        "samples": 560,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "krabi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.11,
+        "p01": 15.14,
+        "p10": 15.33,
+        "median": 15.64,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.63,
+        "p01": 14.75,
+        "p10": 15.16,
+        "median": 15.51,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 4.02,
+        "p01": 4.02,
+        "p10": 4.21,
+        "median": 4.72,
+        "samples": 72,
+        "fail": 23
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.66,
+        "p01": 8.02,
+        "p10": 9,
+        "median": 10.38,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.54,
+        "p01": 5.29,
+        "p10": 7.06,
+        "median": 12.48,
+        "samples": 2544,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 15.09,
+        "p01": 15.13,
+        "p10": 15.44,
+        "median": 15.84,
+        "samples": 400,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.58,
+        "p01": 9.58,
+        "p10": 9.68,
+        "median": 9.75,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "09",
+        "floor": 4.5,
+        "min": 9.56,
+        "p01": 9.56,
+        "p10": 9.64,
+        "median": 9.67,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 8.48,
+        "p01": 8.57,
+        "p10": 9.12,
+        "median": 9.49,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8,
+        "p01": 8,
+        "p10": 8.47,
+        "median": 9.13,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 8.53,
+        "p01": 8.53,
+        "p10": 8.69,
+        "median": 9.11,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "tylosand",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 11.2,
+        "p01": 11.2,
+        "p10": 11.53,
+        "median": 12.31,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 9.95,
+        "p01": 10.06,
+        "p10": 10.82,
+        "median": 12.98,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.35,
+        "p01": 7.35,
+        "p10": 7.53,
+        "median": 10.29,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.74,
+        "p01": 5.81,
+        "p10": 6.25,
+        "median": 7.51,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.63,
+        "p01": 3.86,
+        "p10": 4.81,
+        "median": 12.7,
+        "samples": 2544,
+        "fail": 185
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Tylösand, Sverige",
+        "floor": 4.5,
+        "min": 13.44,
+        "p01": 13.8,
+        "p10": 14.3,
+        "median": 14.95,
+        "samples": 472,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.46,
+        "p01": 9.46,
+        "p10": 9.54,
+        "median": 9.63,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "01",
+        "floor": 4.5,
+        "min": 9.36,
+        "p01": 9.36,
+        "p10": 9.45,
+        "median": 9.54,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "West Coast Welcome",
+        "floor": 4.5,
+        "min": 7.83,
+        "p01": 7.94,
+        "p10": 8.45,
+        "median": 9.05,
+        "samples": 568,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.08,
+        "p01": 7.08,
+        "p10": 7.6,
+        "median": 8.02,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 7.17,
+        "p01": 7.17,
+        "p10": 7.35,
+        "median": 8.04,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "stockholm",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.83,
+        "p01": 13.86,
+        "p10": 14.2,
+        "median": 16.39,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.18,
+        "p01": 12.22,
+        "p10": 13.69,
+        "median": 16.39,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 3.96,
+        "p01": 3.96,
+        "p10": 4.63,
+        "median": 5.2,
+        "samples": 72,
+        "fail": 6
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.26,
+        "p01": 6.34,
+        "p10": 6.93,
+        "median": 8.33,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.05,
+        "p01": 4.39,
+        "p10": 5.56,
+        "median": 13.89,
+        "samples": 2544,
+        "fail": 39
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Stockholm, Sverige",
+        "floor": 4.5,
+        "min": 13.51,
+        "p01": 13.96,
+        "p10": 14.34,
+        "median": 15.13,
+        "samples": 520,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.47,
+        "p01": 9.47,
+        "p10": 9.61,
+        "median": 9.69,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "02",
+        "floor": 4.5,
+        "min": 9.36,
+        "p01": 9.36,
+        "p10": 9.46,
+        "median": 9.61,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "The Bank Shot",
+        "floor": 4.5,
+        "min": 8.52,
+        "p01": 8.55,
+        "p10": 8.89,
+        "median": 9.3,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.93,
+        "p01": 7.95,
+        "p10": 8.21,
+        "median": 8.56,
+        "samples": 104,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 7.86,
+        "p01": 7.86,
+        "p10": 7.95,
+        "median": 8.36,
+        "samples": 24,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "vik",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.1,
+        "p01": 15.14,
+        "p10": 15.3,
+        "median": 15.66,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.94,
+        "p01": 15.08,
+        "p10": 15.15,
+        "median": 15.6,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.54,
+        "p01": 6.54,
+        "p10": 6.65,
+        "median": 7.05,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.35,
+        "p01": 7.42,
+        "p10": 8.07,
+        "median": 9.36,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.98,
+        "p01": 5.37,
+        "p10": 6.41,
+        "median": 10.98,
+        "samples": 2544,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Vík, Island",
+        "floor": 4.5,
+        "min": 15.4,
+        "p01": 15.41,
+        "p10": 15.62,
+        "median": 15.82,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.61,
+        "p01": 9.61,
+        "p10": 9.69,
+        "median": 9.76,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "03",
+        "floor": 4.5,
+        "min": 9.6,
+        "p01": 9.6,
+        "p10": 9.69,
+        "median": 9.76,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Black Sand",
+        "floor": 4.5,
+        "min": 9.29,
+        "p01": 9.29,
+        "p10": 9.46,
+        "median": 9.62,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.96,
+        "p01": 8.96,
+        "p10": 9.05,
+        "median": 9.29,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.89,
+        "p01": 8.89,
+        "p10": 8.97,
+        "median": 9.2,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "kinderdijk",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.25,
+        "p01": 14.43,
+        "p10": 14.59,
+        "median": 15.86,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.1,
+        "p01": 12.26,
+        "p10": 14.24,
+        "median": 15.74,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.99,
+        "p01": 6.99,
+        "p10": 10.03,
+        "median": 10.75,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.9,
+        "p01": 5.01,
+        "p10": 5.47,
+        "median": 6.82,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.01,
+        "p01": 3.23,
+        "p10": 4.2,
+        "median": 8.96,
+        "samples": 2544,
+        "fail": 311
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kinderdijk, Nederlän",
+        "floor": 4.5,
+        "min": 10.65,
+        "p01": 11.59,
+        "p10": 12.62,
+        "median": 14.31,
+        "samples": 696,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.32,
+        "p01": 9.32,
+        "p10": 9.48,
+        "median": 9.56,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "04",
+        "floor": 4.5,
+        "min": 9.21,
+        "p01": 9.21,
+        "p10": 9.31,
+        "median": 9.47,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Mill Timing",
+        "floor": 4.5,
+        "min": 8.38,
+        "p01": 8.55,
+        "p10": 8.9,
+        "median": 9.17,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.77,
+        "p01": 7.79,
+        "p10": 8.04,
+        "median": 8.48,
+        "samples": 104,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.6,
+        "p01": 7.6,
+        "p10": 7.78,
+        "median": 8.31,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "madeira",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.97,
+        "p01": 15.28,
+        "p10": 15.63,
+        "median": 15.97,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 13.91,
+        "p01": 14.6,
+        "p10": 15.52,
+        "median": 16.3,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 4.55,
+        "p01": 4.55,
+        "p10": 5.25,
+        "median": 5.82,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.48,
+        "p01": 5.64,
+        "p10": 6.18,
+        "median": 7.58,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.46,
+        "p01": 3.79,
+        "p10": 4.84,
+        "median": 10.99,
+        "samples": 2544,
+        "fail": 197
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Madeira, Portugal",
+        "floor": 4.5,
+        "min": 13.44,
+        "p01": 13.78,
+        "p10": 14.15,
+        "median": 14.95,
+        "samples": 472,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.38,
+        "p01": 9.38,
+        "p10": 9.54,
+        "median": 9.62,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "05",
+        "floor": 4.5,
+        "min": 9.28,
+        "p01": 9.28,
+        "p10": 9.38,
+        "median": 9.53,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Atlantic Curve",
+        "floor": 4.5,
+        "min": 8.35,
+        "p01": 8.43,
+        "p10": 8.79,
+        "median": 9.21,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.65,
+        "p01": 7.65,
+        "p10": 7.95,
+        "median": 8.45,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.58,
+        "p01": 7.58,
+        "p10": 7.82,
+        "median": 8.19,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "wadi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 15.13,
+        "p01": 15.34,
+        "p10": 15.44,
+        "median": 15.75,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 14.9,
+        "p01": 15.01,
+        "p10": 15.25,
+        "median": 15.78,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 11.34,
+        "p01": 11.34,
+        "p10": 12.9,
+        "median": 14.1,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.28,
+        "p01": 6.37,
+        "p10": 6.98,
+        "median": 8.33,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.84,
+        "p01": 4.21,
+        "p10": 5.26,
+        "median": 13.92,
+        "samples": 2544,
+        "fail": 82
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Wadi Rum, Jordanien",
+        "floor": 4.5,
+        "min": 13.52,
+        "p01": 13.86,
+        "p10": 14.39,
+        "median": 15.1,
+        "samples": 560,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.53,
+        "p01": 9.53,
+        "p10": 9.67,
+        "median": 9.7,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "06",
+        "floor": 4.5,
+        "min": 9.43,
+        "p01": 9.43,
+        "p10": 9.52,
+        "median": 9.61,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Echo Canyon",
+        "floor": 4.5,
+        "min": 8.67,
+        "p01": 8.78,
+        "p10": 9.04,
+        "median": 9.37,
+        "samples": 352,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.13,
+        "p01": 8.13,
+        "p10": 8.4,
+        "median": 8.72,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.06,
+        "p01": 8.06,
+        "p10": 8.35,
+        "median": 8.6,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "kyoto",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.13,
+        "p01": 12.15,
+        "p10": 12.34,
+        "median": 12.8,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.64,
+        "p01": 11.76,
+        "p10": 11.97,
+        "median": 12.43,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.48,
+        "p01": 6.48,
+        "p10": 7.43,
+        "median": 8.41,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 8.43,
+        "p01": 8.71,
+        "p10": 9.39,
+        "median": 10.43,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 6.42,
+        "p01": 6.87,
+        "p10": 8.09,
+        "median": 12.72,
+        "samples": 2544,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kyoto, Japan",
+        "floor": 4.5,
+        "min": 15.15,
+        "p01": 15.29,
+        "p10": 15.47,
+        "median": 15.81,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.63,
+        "p01": 9.63,
+        "p10": 9.7,
+        "median": 9.79,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "07",
+        "floor": 4.5,
+        "min": 9.61,
+        "p01": 9.61,
+        "p10": 9.63,
+        "median": 9.71,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Bamboo Split",
+        "floor": 4.5,
+        "min": 8.79,
+        "p01": 8.96,
+        "p10": 9.21,
+        "median": 9.39,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.37,
+        "p01": 8.37,
+        "p10": 8.65,
+        "median": 9.07,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.64,
+        "p01": 8.64,
+        "p10": 8.75,
+        "median": 9.07,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "singapore",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.35,
+        "p01": 14.49,
+        "p10": 15.62,
+        "median": 16.16,
+        "samples": 210,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 13.09,
+        "p01": 13.41,
+        "p10": 15.84,
+        "median": 16.37,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 9.81,
+        "p01": 9.81,
+        "p10": 12.52,
+        "median": 14.05,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 10.67,
+        "p01": 10.89,
+        "p10": 11.47,
+        "median": 12.43,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 8.53,
+        "p01": 9.07,
+        "p10": 10.07,
+        "median": 13.69,
+        "samples": 2544,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Singapore",
+        "floor": 4.5,
+        "min": 15.6,
+        "p01": 15.73,
+        "p10": 15.9,
+        "median": 16.09,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.69,
+        "p01": 9.69,
+        "p10": 9.82,
+        "median": 9.84,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "08",
+        "floor": 4.5,
+        "min": 9.67,
+        "p01": 9.67,
+        "p10": 9.75,
+        "median": 9.82,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Skyline Drop",
+        "floor": 4.5,
+        "min": 9.34,
+        "p01": 9.35,
+        "p10": 9.52,
+        "median": 9.67,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.02,
+        "p01": 9.02,
+        "p10": 9.19,
+        "median": 9.37,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 9.02,
+        "p01": 9.02,
+        "p10": 9.1,
+        "median": 9.28,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 844,
+    "height": 390,
+    "kind": "menu",
+    "result": [
+      {
+        "q": ".quick",
+        "label": "Snabbspel",
+        "floor": 3,
+        "min": 2.8,
+        "p01": 2.8,
+        "p10": 2.81,
+        "median": 2.85,
+        "samples": 528,
+        "fail": 528
+      },
+      {
+        "q": ".menu-row",
+        "label": "Världstour",
+        "floor": 4.5,
+        "min": 14.66,
+        "p01": 14.67,
+        "p10": 15.01,
+        "median": 15.33,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Lokal match",
+        "floor": 4.5,
+        "min": 6.74,
+        "p01": 6.85,
+        "p10": 7.18,
+        "median": 11.9,
+        "samples": 312,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 13.53,
+        "p01": 13.67,
+        "p10": 15.06,
+        "median": 15.46,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Repriser",
+        "floor": 4.5,
+        "min": 7.54,
+        "p01": 7.63,
+        "p10": 8.61,
+        "median": 9.53,
+        "samples": 216,
+        "fail": 0
+      },
+      {
+        "q": ".spot b",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 3.58,
+        "p01": 3.78,
+        "p10": 4.12,
+        "median": 4.74,
+        "samples": 390,
+        "fail": 139
+      },
+      {
+        "q": ".spot .location",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 4.37,
+        "p01": 4.53,
+        "p10": 4.85,
+        "median": 5.4,
+        "samples": 301,
+        "fail": 3
+      },
+      {
+        "q": ".language",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 9.23,
+        "p01": 9.23,
+        "p10": 9.63,
+        "median": 9.92,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".credit",
+        "label": "Created by Johan Car",
+        "floor": 4.5,
+        "min": 7.66,
+        "p01": 7.73,
+        "p10": 7.87,
+        "median": 8.18,
+        "samples": 340,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "krabi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 5.25,
+        "p01": 5.31,
+        "p10": 5.55,
+        "median": 8.94,
+        "samples": 204,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 4.22,
+        "p01": 4.32,
+        "p10": 4.45,
+        "median": 5,
+        "samples": 264,
+        "fail": 33
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 5.82,
+        "p01": 5.82,
+        "p10": 6.09,
+        "median": 6.31,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 448,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "09",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 217,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "tylosand",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 3.88,
+        "p01": 4.04,
+        "p10": 4.45,
+        "median": 5,
+        "samples": 204,
+        "fail": 23
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 3.85,
+        "p01": 3.86,
+        "p10": 4.2,
+        "median": 4.95,
+        "samples": 264,
+        "fail": 66
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.69,
+        "p01": 7.69,
+        "p10": 7.82,
+        "median": 8.17,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Tylösand, Sverige",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 528,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "01",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 49,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "West Coast Welcome",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 462,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "stockholm",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 4.3,
+        "p01": 4.49,
+        "p10": 5.32,
+        "median": 6.05,
+        "samples": 204,
+        "fail": 3
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 5.59,
+        "p01": 5.6,
+        "p10": 5.74,
+        "median": 6.07,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.14,
+        "p01": 7.14,
+        "p10": 7.24,
+        "median": 7.67,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Stockholm, Sverige",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 576,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "02",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "The Bank Shot",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 322,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "vik",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 5.32,
+        "p01": 5.34,
+        "p10": 5.64,
+        "median": 6.62,
+        "samples": 204,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 4.93,
+        "p01": 5.01,
+        "p10": 5.19,
+        "median": 6.09,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 8.45,
+        "p01": 8.45,
+        "p10": 8.47,
+        "median": 9.02,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Vík, Island",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 304,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "03",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Black Sand",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 238,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "kinderdijk",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 4.18,
+        "p01": 4.4,
+        "p10": 5.37,
+        "median": 6,
+        "samples": 204,
+        "fail": 4
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 5.36,
+        "p01": 5.42,
+        "p10": 5.57,
+        "median": 5.83,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.29,
+        "p01": 6.29,
+        "p10": 6.63,
+        "median": 8,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kinderdijk, Nederlän",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 784,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "04",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Mill Timing",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 238,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "madeira",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 4.64,
+        "p01": 4.91,
+        "p10": 5.7,
+        "median": 6.42,
+        "samples": 204,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 5.98,
+        "p01": 5.99,
+        "p10": 6.13,
+        "median": 6.41,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.46,
+        "p01": 7.46,
+        "p10": 7.66,
+        "median": 8.02,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Madeira, Portugal",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 528,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "05",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Atlantic Curve",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 308,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "wadi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 3.65,
+        "p01": 3.69,
+        "p10": 3.87,
+        "median": 4.2,
+        "samples": 204,
+        "fail": 167
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 2.26,
+        "p01": 2.34,
+        "p10": 2.61,
+        "median": 3.63,
+        "samples": 264,
+        "fail": 259
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.73,
+        "p01": 7.73,
+        "p10": 8.84,
+        "median": 11.22,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Wadi Rum, Jordanien",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 632,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "06",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Echo Canyon",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 287,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 77,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "kyoto",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 4.32,
+        "p01": 4.53,
+        "p10": 5.2,
+        "median": 5.99,
+        "samples": 204,
+        "fail": 2
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 2.75,
+        "p01": 3.14,
+        "p10": 4.55,
+        "median": 5.71,
+        "samples": 264,
+        "fail": 21
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.85,
+        "p01": 6.85,
+        "p10": 7.07,
+        "median": 7.55,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kyoto, Japan",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "07",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Bamboo Split",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 294,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 77,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "singapore",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 5.22,
+        "p01": 6.89,
+        "p10": 10.8,
+        "median": 11.75,
+        "samples": 204,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 4.75,
+        "p01": 4.95,
+        "p10": 5.69,
+        "median": 10.15,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 10.86,
+        "p01": 10.86,
+        "p10": 11.05,
+        "median": 11.58,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 16.17,
+        "p01": 16.17,
+        "p10": 16.17,
+        "median": 16.17,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Singapore",
+        "floor": 4.5,
+        "min": 16.13,
+        "p01": 16.13,
+        "p10": 16.13,
+        "median": 16.13,
+        "samples": 304,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "08",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Skyline Drop",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 9.71,
+        "p01": 9.71,
+        "p10": 9.71,
+        "median": 9.71,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "kind": "menu",
+    "result": [
+      {
+        "q": ".quick",
+        "label": "Snabbspel",
+        "floor": 3,
+        "min": 2.88,
+        "p01": 2.9,
+        "p10": 2.9,
+        "median": 2.95,
+        "samples": 550,
+        "fail": 453
+      },
+      {
+        "q": ".menu-row",
+        "label": "Världstour",
+        "floor": 4.5,
+        "min": 15.16,
+        "p01": 15.16,
+        "p10": 15.31,
+        "median": 15.45,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Lokal match",
+        "floor": 4.5,
+        "min": 14.98,
+        "p01": 14.98,
+        "p10": 14.98,
+        "median": 15.14,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 15.67,
+        "p01": 15.67,
+        "p10": 15.69,
+        "median": 15.84,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Repriser",
+        "floor": 4.5,
+        "min": 15.52,
+        "p01": 15.52,
+        "p10": 15.52,
+        "median": 15.67,
+        "samples": 224,
+        "fail": 0
+      },
+      {
+        "q": ".spot b",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 3.06,
+        "p01": 3.12,
+        "p10": 3.24,
+        "median": 7.07,
+        "samples": 400,
+        "fail": 94
+      },
+      {
+        "q": ".spot .location",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 2.7,
+        "p01": 2.79,
+        "p10": 4.69,
+        "median": 5.22,
+        "samples": 301,
+        "fail": 19
+      },
+      {
+        "q": ".language",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 9.42,
+        "p01": 9.42,
+        "p10": 9.42,
+        "median": 9.69,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".credit",
+        "label": "Created by Johan Car",
+        "floor": 4.5,
+        "min": 8.4,
+        "p01": 8.4,
+        "p10": 8.41,
+        "median": 8.46,
+        "samples": 444,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "krabi",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.43,
+        "p01": 5.48,
+        "p10": 5.77,
+        "median": 6.4,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.71,
+        "p01": 4.84,
+        "p10": 5.12,
+        "median": 5.57,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 4.15,
+        "p01": 4.51,
+        "p10": 4.64,
+        "median": 4.95,
+        "samples": 232,
+        "fail": 2
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.9,
+        "p01": 13.12,
+        "p10": 13.56,
+        "median": 14.17,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.25,
+        "p01": 11.33,
+        "p10": 12.42,
+        "median": 13.71,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.91,
+        "p01": 6.91,
+        "p10": 6.99,
+        "median": 7.27,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.02,
+        "p01": 6.45,
+        "p10": 7.24,
+        "median": 8.77,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.45,
+        "p01": 6.19,
+        "p10": 7.21,
+        "median": 12.37,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 12.8,
+        "p01": 13.22,
+        "p10": 13.91,
+        "median": 15.08,
+        "samples": 531,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.39,
+        "p01": 9.39,
+        "p10": 9.42,
+        "median": 9.56,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "09",
+        "floor": 4.5,
+        "min": 9.23,
+        "p01": 9.23,
+        "p10": 9.31,
+        "median": 9.47,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 8.42,
+        "p01": 8.53,
+        "p10": 8.72,
+        "median": 9.03,
+        "samples": 217,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.99,
+        "p01": 7.99,
+        "p10": 8.03,
+        "median": 8.52,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 7.82,
+        "p01": 7.82,
+        "p10": 7.94,
+        "median": 8.41,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "tylosand",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.14,
+        "p01": 6.14,
+        "p10": 6.32,
+        "median": 6.79,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 5.62,
+        "p01": 5.71,
+        "p10": 5.88,
+        "median": 6.24,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.71,
+        "p01": 5.73,
+        "p10": 5.86,
+        "median": 6.1,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 11.93,
+        "p01": 12.06,
+        "p10": 12.43,
+        "median": 12.81,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 10.87,
+        "p01": 10.98,
+        "p10": 11.42,
+        "median": 12.31,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 8.11,
+        "p01": 8.11,
+        "p10": 8.14,
+        "median": 12.99,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.77,
+        "p01": 4.88,
+        "p10": 5.18,
+        "median": 6.12,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.08,
+        "p01": 4.34,
+        "p10": 5.21,
+        "median": 13.64,
+        "samples": 3150,
+        "fail": 65
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Tylösand, Sverige",
+        "floor": 4.5,
+        "min": 10.89,
+        "p01": 11.23,
+        "p10": 12.18,
+        "median": 13.97,
+        "samples": 630,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.12,
+        "p01": 9.12,
+        "p10": 9.22,
+        "median": 9.31,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "01",
+        "floor": 4.5,
+        "min": 9.05,
+        "p01": 9.05,
+        "p10": 9.06,
+        "median": 9.22,
+        "samples": 49,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "West Coast Welcome",
+        "floor": 4.5,
+        "min": 7.01,
+        "p01": 7.18,
+        "p10": 7.59,
+        "median": 8.37,
+        "samples": 462,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.19,
+        "p01": 6.19,
+        "p10": 6.7,
+        "median": 7.19,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 6.29,
+        "p01": 6.29,
+        "p10": 6.55,
+        "median": 6.99,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "stockholm",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.28,
+        "p01": 6.35,
+        "p10": 6.54,
+        "median": 7.05,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 5.51,
+        "p01": 5.56,
+        "p10": 5.75,
+        "median": 6.16,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.13,
+        "p01": 5.13,
+        "p10": 5.28,
+        "median": 5.5,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.33,
+        "p01": 13.33,
+        "p10": 13.85,
+        "median": 14.76,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.3,
+        "p01": 12.49,
+        "p10": 12.83,
+        "median": 15.79,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.71,
+        "p01": 6.71,
+        "p10": 6.89,
+        "median": 7.11,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.07,
+        "p01": 5.3,
+        "p10": 5.82,
+        "median": 6.87,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.6,
+        "p01": 4.92,
+        "p10": 5.95,
+        "median": 14.66,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Stockholm, Sverige",
+        "floor": 4.5,
+        "min": 10.2,
+        "p01": 10.92,
+        "p10": 12.06,
+        "median": 14,
+        "samples": 684,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.03,
+        "p01": 9.03,
+        "p10": 9.23,
+        "median": 9.38,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "02",
+        "floor": 4.5,
+        "min": 8.95,
+        "p01": 8.95,
+        "p10": 9.12,
+        "median": 9.29,
+        "samples": 49,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "The Bank Shot",
+        "floor": 4.5,
+        "min": 7.65,
+        "p01": 7.76,
+        "p10": 8.11,
+        "median": 8.64,
+        "samples": 322,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.99,
+        "p01": 6.99,
+        "p10": 7.24,
+        "median": 7.71,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 6.65,
+        "p01": 6.65,
+        "p10": 7.16,
+        "median": 7.73,
+        "samples": 21,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "vik",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.68,
+        "p01": 6.71,
+        "p10": 6.99,
+        "median": 7.58,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 6.34,
+        "p01": 6.34,
+        "p10": 6.52,
+        "median": 6.89,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.56,
+        "p01": 5.63,
+        "p10": 5.79,
+        "median": 6.1,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.5,
+        "p01": 13.52,
+        "p10": 14.01,
+        "median": 14.58,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.58,
+        "p01": 12.75,
+        "p10": 13.13,
+        "median": 14.4,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.06,
+        "p01": 7.06,
+        "p10": 7.16,
+        "median": 7.4,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.43,
+        "p01": 6.56,
+        "p10": 6.95,
+        "median": 7.97,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.6,
+        "p01": 5.84,
+        "p10": 7.54,
+        "median": 13.2,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Vík, Island",
+        "floor": 4.5,
+        "min": 14.26,
+        "p01": 14.57,
+        "p10": 14.79,
+        "median": 15.43,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.52,
+        "p01": 9.52,
+        "p10": 9.54,
+        "median": 9.62,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "03",
+        "floor": 4.5,
+        "min": 9.37,
+        "p01": 9.37,
+        "p10": 9.45,
+        "median": 9.54,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Black Sand",
+        "floor": 4.5,
+        "min": 8.36,
+        "p01": 8.45,
+        "p10": 8.71,
+        "median": 9.1,
+        "samples": 245,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.94,
+        "p01": 7.94,
+        "p10": 8.09,
+        "median": 8.43,
+        "samples": 77,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.82,
+        "p01": 7.82,
+        "p10": 7.92,
+        "median": 8.3,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "kinderdijk",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.12,
+        "p01": 5.24,
+        "p10": 6.17,
+        "median": 6.84,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.96,
+        "p01": 4.99,
+        "p10": 5.24,
+        "median": 5.63,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 4.35,
+        "p01": 4.41,
+        "p10": 4.64,
+        "median": 8.02,
+        "samples": 232,
+        "fail": 8
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.79,
+        "p01": 13.3,
+        "p10": 13.68,
+        "median": 16.19,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.27,
+        "p01": 12.43,
+        "p10": 13.15,
+        "median": 15.5,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.48,
+        "p01": 7.48,
+        "p10": 8.51,
+        "median": 9.87,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 3.95,
+        "p01": 4.02,
+        "p10": 4.42,
+        "median": 5.34,
+        "samples": 328,
+        "fail": 43
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.43,
+        "p01": 3.65,
+        "p10": 4.47,
+        "median": 10.42,
+        "samples": 3150,
+        "fail": 324
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kinderdijk, Nederlän",
+        "floor": 4.5,
+        "min": 7.37,
+        "p01": 8.45,
+        "p10": 9.46,
+        "median": 12.37,
+        "samples": 927,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 8.87,
+        "p01": 8.87,
+        "p10": 9.06,
+        "median": 9.23,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "04",
+        "floor": 4.5,
+        "min": 8.8,
+        "p01": 8.8,
+        "p10": 8.9,
+        "median": 9.07,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Mill Timing",
+        "floor": 4.5,
+        "min": 7.42,
+        "p01": 7.53,
+        "p10": 7.94,
+        "median": 8.48,
+        "samples": 238,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.83,
+        "p01": 6.83,
+        "p10": 7.03,
+        "median": 7.47,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 6.75,
+        "p01": 6.75,
+        "p10": 6.78,
+        "median": 7.36,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "madeira",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.7,
+        "p01": 6.73,
+        "p10": 6.93,
+        "median": 7.45,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 5.93,
+        "p01": 5.99,
+        "p10": 6.23,
+        "median": 6.6,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.57,
+        "p01": 5.57,
+        "p10": 5.72,
+        "median": 5.95,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.48,
+        "p01": 13.5,
+        "p10": 13.86,
+        "median": 14.41,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.58,
+        "p01": 12.78,
+        "p10": 13.01,
+        "median": 14.07,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.29,
+        "p01": 7.29,
+        "p10": 7.4,
+        "median": 7.72,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.52,
+        "p01": 4.67,
+        "p10": 5.13,
+        "median": 6.12,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4,
+        "p01": 4.24,
+        "p10": 5.19,
+        "median": 11.76,
+        "samples": 3150,
+        "fail": 93
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Madeira, Portugal",
+        "floor": 4.5,
+        "min": 10.55,
+        "p01": 11.01,
+        "p10": 11.89,
+        "median": 13.8,
+        "samples": 630,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 8.92,
+        "p01": 8.92,
+        "p10": 9.13,
+        "median": 9.3,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "05",
+        "floor": 4.5,
+        "min": 8.86,
+        "p01": 8.86,
+        "p10": 9.03,
+        "median": 9.21,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Atlantic Curve",
+        "floor": 4.5,
+        "min": 7.14,
+        "p01": 7.48,
+        "p10": 7.91,
+        "median": 8.52,
+        "samples": 308,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.8,
+        "p01": 6.8,
+        "p10": 6.96,
+        "median": 7.44,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 6.31,
+        "p01": 6.31,
+        "p10": 6.56,
+        "median": 7.42,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "wadi",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 8.82,
+        "p01": 8.91,
+        "p10": 9.24,
+        "median": 9.78,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 8.53,
+        "p01": 8.63,
+        "p10": 9.12,
+        "median": 9.68,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 8.11,
+        "p01": 8.45,
+        "p10": 9.54,
+        "median": 10.42,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 11.3,
+        "p01": 11.45,
+        "p10": 11.99,
+        "median": 15.24,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 10.13,
+        "p01": 10.63,
+        "p10": 13.53,
+        "median": 14.86,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 10.98,
+        "p01": 10.98,
+        "p10": 11.47,
+        "median": 12.18,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.25,
+        "p01": 5.35,
+        "p10": 5.77,
+        "median": 6.74,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.39,
+        "p01": 4.64,
+        "p10": 5.63,
+        "median": 14.41,
+        "samples": 3150,
+        "fail": 4
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Wadi Rum, Jordanien",
+        "floor": 4.5,
+        "min": 10.55,
+        "p01": 10.94,
+        "p10": 12.04,
+        "median": 14.06,
+        "samples": 747,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.17,
+        "p01": 9.17,
+        "p10": 9.29,
+        "median": 9.45,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "06",
+        "floor": 4.5,
+        "min": 9.11,
+        "p01": 9.11,
+        "p10": 9.2,
+        "median": 9.35,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Echo Canyon",
+        "floor": 4.5,
+        "min": 7.79,
+        "p01": 7.95,
+        "p10": 8.33,
+        "median": 8.86,
+        "samples": 287,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.25,
+        "p01": 7.25,
+        "p10": 7.61,
+        "median": 7.97,
+        "samples": 77,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.27,
+        "p01": 7.27,
+        "p10": 7.44,
+        "median": 7.88,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "kyoto",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.39,
+        "p01": 4.62,
+        "p10": 5.16,
+        "median": 6.41,
+        "samples": 328,
+        "fail": 1
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 5.11,
+        "p01": 5.26,
+        "p10": 5.91,
+        "median": 6.83,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 5.01,
+        "p01": 5.29,
+        "p10": 5.7,
+        "median": 6.32,
+        "samples": 232,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.51,
+        "p01": 13.54,
+        "p10": 13.86,
+        "median": 15.13,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.77,
+        "p01": 13.03,
+        "p10": 13.48,
+        "median": 14.63,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.3,
+        "p01": 7.3,
+        "p10": 7.88,
+        "median": 8.89,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 6.08,
+        "p01": 6.53,
+        "p10": 8.12,
+        "median": 9.55,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 6.73,
+        "p01": 7.25,
+        "p10": 8.19,
+        "median": 14.39,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kyoto, Japan",
+        "floor": 4.5,
+        "min": 13.47,
+        "p01": 13.98,
+        "p10": 14.51,
+        "median": 15.31,
+        "samples": 459,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.38,
+        "p01": 9.38,
+        "p10": 9.53,
+        "median": 9.63,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "07",
+        "floor": 4.5,
+        "min": 9.38,
+        "p01": 9.38,
+        "p10": 9.46,
+        "median": 9.55,
+        "samples": 49,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Bamboo Split",
+        "floor": 4.5,
+        "min": 8.54,
+        "p01": 8.64,
+        "p10": 8.83,
+        "median": 9.15,
+        "samples": 294,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.12,
+        "p01": 8.12,
+        "p10": 8.3,
+        "median": 8.63,
+        "samples": 77,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 8.13,
+        "p01": 8.13,
+        "p10": 8.2,
+        "median": 8.49,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "singapore",
+    "result": [
+      {
+        "q": ".mast nav a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 7.05,
+        "p01": 7.34,
+        "p10": 9.3,
+        "median": 10.59,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 4.13,
+        "p01": 5.87,
+        "p10": 8.8,
+        "median": 14.02,
+        "samples": 280,
+        "fail": 1
+      },
+      {
+        "q": ".mast nav a",
+        "label": "Utveckla",
+        "floor": 4.5,
+        "min": 3.3,
+        "p01": 4.54,
+        "p10": 11.05,
+        "median": 15.6,
+        "samples": 232,
+        "fail": 2
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.1,
+        "p01": 13.26,
+        "p10": 15.17,
+        "median": 16.33,
+        "samples": 259,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.08,
+        "p01": 12.16,
+        "p10": 14.03,
+        "median": 16.33,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 5.47,
+        "p01": 5.47,
+        "p10": 5.58,
+        "median": 15.14,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 384,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 9.15,
+        "p01": 9.93,
+        "p10": 10.61,
+        "median": 11.49,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.08,
+        "p01": 6.22,
+        "p10": 10.23,
+        "median": 15.48,
+        "samples": 3150,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Singapore",
+        "floor": 4.5,
+        "min": 14.89,
+        "p01": 14.93,
+        "p10": 15.4,
+        "median": 15.76,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.58,
+        "p01": 9.58,
+        "p10": 9.66,
+        "median": 9.76,
+        "samples": 70,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "08",
+        "floor": 4.5,
+        "min": 9.51,
+        "p01": 9.51,
+        "p10": 9.52,
+        "median": 9.66,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Skyline Drop",
+        "floor": 4.5,
+        "min": 8.83,
+        "p01": 8.94,
+        "p10": 9.11,
+        "median": 9.36,
+        "samples": 280,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.42,
+        "p01": 8.42,
+        "p10": 8.67,
+        "median": 9.01,
+        "samples": 84,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 8.4,
+        "p01": 8.4,
+        "p10": 8.59,
+        "median": 8.84,
+        "samples": 28,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "kind": "menu",
+    "result": [
+      {
+        "q": ".quick",
+        "label": "Snabbspel",
+        "floor": 3,
+        "min": 2.9,
+        "p01": 2.9,
+        "p10": 2.91,
+        "median": 2.95,
+        "samples": 550,
+        "fail": 545
+      },
+      {
+        "q": ".menu-row",
+        "label": "Världstour",
+        "floor": 4.5,
+        "min": 15.16,
+        "p01": 15.29,
+        "p10": 15.32,
+        "median": 15.48,
+        "samples": 440,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Lokal match",
+        "floor": 4.5,
+        "min": 14.98,
+        "p01": 14.98,
+        "p10": 15.14,
+        "median": 15.17,
+        "samples": 510,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 15.69,
+        "p01": 15.83,
+        "p10": 15.84,
+        "median": 15.86,
+        "samples": 450,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Repriser",
+        "floor": 4.5,
+        "min": 15.65,
+        "p01": 15.65,
+        "p10": 15.67,
+        "median": 15.83,
+        "samples": 350,
+        "fail": 0
+      },
+      {
+        "q": ".spot b",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 7.43,
+        "p01": 7.54,
+        "p10": 8.06,
+        "median": 8.91,
+        "samples": 400,
+        "fail": 0
+      },
+      {
+        "q": ".spot .location",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 6.52,
+        "p01": 7.04,
+        "p10": 7.35,
+        "median": 8.13,
+        "samples": 301,
+        "fail": 0
+      },
+      {
+        "q": ".language",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 8.79,
+        "p01": 8.79,
+        "p10": 8.8,
+        "median": 8.94,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".credit",
+        "label": "Created by Johan Car",
+        "floor": 4.5,
+        "min": 8.41,
+        "p01": 8.41,
+        "p10": 8.46,
+        "median": 8.46,
+        "samples": 444,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "krabi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.06,
+        "p01": 14.34,
+        "p10": 14.73,
+        "median": 15.33,
+        "samples": 204,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.48,
+        "p01": 13.13,
+        "p10": 13.66,
+        "median": 14.96,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 4.86,
+        "p01": 4.86,
+        "p10": 4.89,
+        "median": 5.61,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.79,
+        "p01": 5.01,
+        "p10": 6.04,
+        "median": 7.47,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.88,
+        "p01": 4.44,
+        "p10": 5.65,
+        "median": 14.28,
+        "samples": 2528,
+        "fail": 29
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 11.14,
+        "p01": 11.64,
+        "p10": 12.73,
+        "median": 15.32,
+        "samples": 300,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "tylosand",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 8.5,
+        "p01": 8.69,
+        "p10": 9.04,
+        "median": 11.02,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 7.58,
+        "p01": 7.71,
+        "p10": 8.05,
+        "median": 9.9,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 12.86,
+        "p01": 12.86,
+        "p10": 12.86,
+        "median": 13.06,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 3.65,
+        "p01": 3.77,
+        "p10": 4.05,
+        "median": 4.93,
+        "samples": 328,
+        "fail": 100
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.16,
+        "p01": 3.36,
+        "p10": 4.01,
+        "median": 12.99,
+        "samples": 2528,
+        "fail": 416
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Tylösand, Sverige",
+        "floor": 4.5,
+        "min": 11.48,
+        "p01": 11.86,
+        "p10": 12.82,
+        "median": 14.35,
+        "samples": 472,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.31,
+        "p01": 9.31,
+        "p10": 9.46,
+        "median": 9.55,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "01",
+        "floor": 4.5,
+        "min": 9.13,
+        "p01": 9.13,
+        "p10": 9.3,
+        "median": 9.46,
+        "samples": 56,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "West Coast Welcome",
+        "floor": 4.5,
+        "min": 6.69,
+        "p01": 6.84,
+        "p10": 7.43,
+        "median": 8.38,
+        "samples": 568,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 5.55,
+        "p01": 5.55,
+        "p10": 6.24,
+        "median": 6.88,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 5.81,
+        "p01": 5.81,
+        "p10": 5.95,
+        "median": 6.8,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "stockholm",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.63,
+        "p01": 12.69,
+        "p10": 13.14,
+        "median": 15.66,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.12,
+        "p01": 11.47,
+        "p10": 14.67,
+        "median": 15.62,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 5.58,
+        "p01": 5.58,
+        "p10": 5.71,
+        "median": 6.02,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 3.99,
+        "p01": 4.16,
+        "p10": 4.51,
+        "median": 5.57,
+        "samples": 328,
+        "fail": 30
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.52,
+        "p01": 3.72,
+        "p10": 4.57,
+        "median": 13.4,
+        "samples": 2528,
+        "fail": 238
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Stockholm, Sverige",
+        "floor": 4.5,
+        "min": 11.41,
+        "p01": 11.72,
+        "p10": 12.52,
+        "median": 14.49,
+        "samples": 520,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.38,
+        "p01": 9.38,
+        "p10": 9.47,
+        "median": 9.61,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "02",
+        "floor": 4.5,
+        "min": 9.22,
+        "p01": 9.22,
+        "p10": 9.3,
+        "median": 9.47,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "The Bank Shot",
+        "floor": 4.5,
+        "min": 7.42,
+        "p01": 7.51,
+        "p10": 8.06,
+        "median": 8.8,
+        "samples": 392,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.6,
+        "p01": 6.6,
+        "p10": 7.02,
+        "median": 7.63,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "2",
+        "floor": 4.5,
+        "min": 6.52,
+        "p01": 6.52,
+        "p10": 6.62,
+        "median": 7.35,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "vik",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.8,
+        "p01": 12.92,
+        "p10": 13.13,
+        "median": 14.29,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.18,
+        "p01": 11.35,
+        "p10": 12.02,
+        "median": 13.66,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.23,
+        "p01": 6.23,
+        "p10": 6.33,
+        "median": 6.56,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 5.14,
+        "p01": 5.34,
+        "p10": 5.77,
+        "median": 6.78,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 4.53,
+        "p01": 4.78,
+        "p10": 6,
+        "median": 12.44,
+        "samples": 2528,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Vík, Island",
+        "floor": 4.5,
+        "min": 15.14,
+        "p01": 15.28,
+        "p10": 15.46,
+        "median": 15.8,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.61,
+        "p01": 9.61,
+        "p10": 9.69,
+        "median": 9.77,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "03",
+        "floor": 4.5,
+        "min": 9.53,
+        "p01": 9.53,
+        "p10": 9.6,
+        "median": 9.7,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Black Sand",
+        "floor": 4.5,
+        "min": 8.36,
+        "p01": 8.61,
+        "p10": 8.95,
+        "median": 9.37,
+        "samples": 296,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.67,
+        "p01": 7.67,
+        "p10": 8.01,
+        "median": 8.37,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.5,
+        "p01": 7.5,
+        "p10": 7.82,
+        "median": 8.27,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "kinderdijk",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.13,
+        "p01": 13.26,
+        "p10": 13.64,
+        "median": 15.43,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.69,
+        "p01": 12.13,
+        "p10": 13.96,
+        "median": 15.86,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.94,
+        "p01": 7.94,
+        "p10": 8.69,
+        "median": 9.54,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 2.9,
+        "p01": 3.01,
+        "p10": 3.28,
+        "median": 4.15,
+        "samples": 328,
+        "fail": 208
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 2.5,
+        "p01": 2.66,
+        "p10": 3.28,
+        "median": 8.97,
+        "samples": 2528,
+        "fail": 583
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kinderdijk, Nederlän",
+        "floor": 4.5,
+        "min": 7.6,
+        "p01": 8.29,
+        "p10": 9.7,
+        "median": 13.21,
+        "samples": 696,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.24,
+        "p01": 9.24,
+        "p10": 9.31,
+        "median": 9.48,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "04",
+        "floor": 4.5,
+        "min": 8.91,
+        "p01": 8.91,
+        "p10": 9.13,
+        "median": 9.32,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Mill Timing",
+        "floor": 4.5,
+        "min": 7.28,
+        "p01": 7.43,
+        "p10": 7.98,
+        "median": 8.73,
+        "samples": 288,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.24,
+        "p01": 6.24,
+        "p10": 6.7,
+        "median": 7.47,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 6.32,
+        "p01": 6.32,
+        "p10": 6.63,
+        "median": 7.15,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "madeira",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.16,
+        "p01": 12.42,
+        "p10": 12.63,
+        "median": 13.88,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 10.53,
+        "p01": 10.79,
+        "p10": 11.3,
+        "median": 12.79,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 6.07,
+        "p01": 6.07,
+        "p10": 6.21,
+        "median": 6.47,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 3.36,
+        "p01": 3.58,
+        "p10": 3.88,
+        "median": 4.82,
+        "samples": 328,
+        "fail": 127
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3,
+        "p01": 3.19,
+        "p10": 3.91,
+        "median": 11.29,
+        "samples": 2528,
+        "fail": 419
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Madeira, Portugal",
+        "floor": 4.5,
+        "min": 11.21,
+        "p01": 11.52,
+        "p10": 12.65,
+        "median": 14.33,
+        "samples": 472,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.29,
+        "p01": 9.29,
+        "p10": 9.38,
+        "median": 9.54,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "05",
+        "floor": 4.5,
+        "min": 9.04,
+        "p01": 9.04,
+        "p10": 9.22,
+        "median": 9.38,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Atlantic Curve",
+        "floor": 4.5,
+        "min": 7.33,
+        "p01": 7.42,
+        "p10": 7.86,
+        "median": 8.64,
+        "samples": 376,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 6.18,
+        "p01": 6.42,
+        "p10": 6.64,
+        "median": 7.34,
+        "samples": 104,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 6.36,
+        "p01": 6.36,
+        "p10": 6.44,
+        "median": 7.01,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "wadi",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 14.15,
+        "p01": 14.15,
+        "p10": 14.42,
+        "median": 15.2,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 12.95,
+        "p01": 13.22,
+        "p10": 13.76,
+        "median": 15.05,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 11,
+        "p01": 11,
+        "p10": 11.35,
+        "median": 12.08,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.13,
+        "p01": 4.26,
+        "p10": 4.66,
+        "median": 5.62,
+        "samples": 328,
+        "fail": 12
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.45,
+        "p01": 3.68,
+        "p10": 4.33,
+        "median": 14.19,
+        "samples": 2528,
+        "fail": 292
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Wadi Rum, Jordanien",
+        "floor": 4.5,
+        "min": 11.2,
+        "p01": 11.38,
+        "p10": 12.37,
+        "median": 14.57,
+        "samples": 560,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.45,
+        "p01": 9.45,
+        "p10": 9.53,
+        "median": 9.63,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "06",
+        "floor": 4.5,
+        "min": 9.21,
+        "p01": 9.21,
+        "p10": 9.37,
+        "median": 9.53,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Echo Canyon",
+        "floor": 4.5,
+        "min": 7.81,
+        "p01": 7.89,
+        "p10": 8.33,
+        "median": 8.96,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.09,
+        "p01": 7.09,
+        "p10": 7.35,
+        "median": 7.99,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 6.91,
+        "p01": 6.91,
+        "p10": 7.09,
+        "median": 7.65,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "kyoto",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 12.36,
+        "p01": 12.42,
+        "p10": 13.72,
+        "median": 14.69,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.59,
+        "p01": 12.3,
+        "p10": 13.18,
+        "median": 14.21,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 7.14,
+        "p01": 7.14,
+        "p10": 7.61,
+        "median": 8.71,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 4.06,
+        "p01": 4.29,
+        "p10": 5.55,
+        "median": 8.27,
+        "samples": 328,
+        "fail": 6
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 5.29,
+        "p01": 6.02,
+        "p10": 6.86,
+        "median": 14.43,
+        "samples": 2528,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Kyoto, Japan",
+        "floor": 4.5,
+        "min": 14.26,
+        "p01": 14.28,
+        "p10": 14.49,
+        "median": 15.33,
+        "samples": 344,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.38,
+        "p01": 9.38,
+        "p10": 9.54,
+        "median": 9.69,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "07",
+        "floor": 4.5,
+        "min": 9.29,
+        "p01": 9.29,
+        "p10": 9.37,
+        "median": 9.53,
+        "samples": 64,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Bamboo Split",
+        "floor": 4.5,
+        "min": 8.48,
+        "p01": 8.57,
+        "p10": 8.83,
+        "median": 9.18,
+        "samples": 360,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 7.85,
+        "p01": 7.85,
+        "p10": 8.15,
+        "median": 8.51,
+        "samples": 96,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "3",
+        "floor": 4.5,
+        "min": 7.61,
+        "p01": 7.61,
+        "p10": 7.96,
+        "median": 8.39,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "singapore",
+    "result": [
+      {
+        "q": ".tour-brand span",
+        "label": "Mini Golf",
+        "floor": 4.5,
+        "min": 13.68,
+        "p01": 14.56,
+        "p10": 15.27,
+        "median": 16.16,
+        "samples": 102,
+        "fail": 0
+      },
+      {
+        "q": ".tour-brand span",
+        "label": "World Tour",
+        "floor": 4.5,
+        "min": 11.79,
+        "p01": 12.55,
+        "p10": 14.88,
+        "median": 16.13,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".lang",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 5.13,
+        "p01": 5.13,
+        "p10": 5.14,
+        "median": 14.32,
+        "samples": 63,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Starta spelet",
+        "floor": 4.5,
+        "min": 5.09,
+        "p01": 5.09,
+        "p10": 5.09,
+        "median": 5.09,
+        "samples": 368,
+        "fail": 0
+      },
+      {
+        "q": ".launch a",
+        "label": "Så spelar du",
+        "floor": 4.5,
+        "min": 8.45,
+        "p01": 8.66,
+        "p10": 9.36,
+        "median": 10.36,
+        "samples": 328,
+        "fail": 0
+      },
+      {
+        "q": ".intro p",
+        "label": "Spela minigolf från ",
+        "floor": 4.5,
+        "min": 3.1,
+        "p01": 4.41,
+        "p10": 8.96,
+        "median": 15.3,
+        "samples": 2528,
+        "fail": 27
+      },
+      {
+        "q": ".tour-photo h2",
+        "label": "Singapore",
+        "floor": 4.5,
+        "min": 15.42,
+        "p01": 15.56,
+        "p10": 15.74,
+        "median": 16.08,
+        "samples": 264,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Hål",
+        "floor": 4.5,
+        "min": 9.69,
+        "p01": 9.69,
+        "p10": 9.75,
+        "median": 9.84,
+        "samples": 88,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "08",
+        "floor": 4.5,
+        "min": 9.6,
+        "p01": 9.6,
+        "p10": 9.69,
+        "median": 9.76,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Skyline Drop",
+        "floor": 4.5,
+        "min": 8.78,
+        "p01": 8.85,
+        "p10": 9.11,
+        "median": 9.45,
+        "samples": 336,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "Par",
+        "floor": 4.5,
+        "min": 8.22,
+        "p01": 8.31,
+        "p10": 8.51,
+        "median": 8.94,
+        "samples": 104,
+        "fail": 0
+      },
+      {
+        "q": ".tour-photo p",
+        "label": "4",
+        "floor": 4.5,
+        "min": 8.33,
+        "p01": 8.33,
+        "p10": 8.41,
+        "median": 8.84,
+        "samples": 32,
+        "fail": 0
+      }
+    ]
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "kind": "menu",
+    "result": [
+      {
+        "q": ".quick",
+        "label": "Snabbspel",
+        "floor": 3,
+        "min": 2.83,
+        "p01": 2.83,
+        "p10": 2.85,
+        "median": 2.91,
+        "samples": 528,
+        "fail": 509
+      },
+      {
+        "q": ".menu-row",
+        "label": "Världstour",
+        "floor": 4.5,
+        "min": 12.57,
+        "p01": 13.32,
+        "p10": 14.46,
+        "median": 15.06,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Lokal match",
+        "floor": 4.5,
+        "min": 5.03,
+        "p01": 5.16,
+        "p10": 5.66,
+        "median": 6.98,
+        "samples": 312,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Bygg bana",
+        "floor": 4.5,
+        "min": 12.71,
+        "p01": 12.95,
+        "p10": 13.68,
+        "median": 15.21,
+        "samples": 272,
+        "fail": 0
+      },
+      {
+        "q": ".menu-row",
+        "label": "Repriser",
+        "floor": 4.5,
+        "min": 5.58,
+        "p01": 5.76,
+        "p10": 6.44,
+        "median": 7.86,
+        "samples": 216,
+        "fail": 0
+      },
+      {
+        "q": ".spot b",
+        "label": "Last Light",
+        "floor": 4.5,
+        "min": 2.38,
+        "p01": 2.47,
+        "p10": 2.77,
+        "median": 3.45,
+        "samples": 390,
+        "fail": 387
+      },
+      {
+        "q": ".spot .location",
+        "label": "Krabi, Thailand",
+        "floor": 4.5,
+        "min": 3.49,
+        "p01": 3.56,
+        "p10": 3.77,
+        "median": 4.61,
+        "samples": 301,
+        "fail": 141
+      },
+      {
+        "q": ".language",
+        "label": "SV",
+        "floor": 4.5,
+        "min": 9.03,
+        "p01": 9.03,
+        "p10": 9.17,
+        "median": 9.46,
+        "samples": 72,
+        "fail": 0
+      },
+      {
+        "q": ".credit",
+        "label": "Created by Johan Car",
+        "floor": 4.5,
+        "min": 6.4,
+        "p01": 6.61,
+        "p10": 7.1,
+        "median": 7.89,
+        "samples": 340,
+        "fail": 0
+      }
+    ]
+  }
+]

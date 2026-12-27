@@ -1,0 +1,440 @@
+{
+  "browser": "WebKit 26",
+  "platform": "macOS",
+  "locale": "en-GB",
+  "size": [
+    980,
+    590
+  ],
+  "base": "/",
+  "sources": [
+    "docs/EXTENDING.md",
+    "CONTRIBUTING.md",
+    "docs/COURSE_FORMAT.md",
+    "docs/examples/faraos-vik.ngputt.json",
+    "tools/showcase.ts",
+    "src/course/format.ts",
+    "tests/tour.test.ts",
+    "src/course/objects.ts",
+    "src/render/objects/plants.ts",
+    "src/render/props.ts",
+    "src/lang/sv.ts",
+    "src/lang/en.ts",
+    "src/course/obstacles.ts",
+    "src/course/geometry.ts",
+    "src/render/objects/obstacles.ts",
+    "src/simulation/physics.ts",
+    "tests/objects.test.ts",
+    "src/course/model.ts",
+    "src/render/environments.ts",
+    "src/render/krabi.ts",
+    "src/render/atmosphere.ts",
+    "src/audio/soundscape.ts",
+    "LICENSE"
+  ],
+  "anchors": [
+    "#play",
+    "#start",
+    "#studio",
+    "#develop"
+  ],
+  "examples": [
+    "examples/lagoon.ngputt.json",
+    "examples/faraos-vik.ngputt.json",
+    "examples/lyktorna.ngputt.json",
+    "examples/putten.ngputt.json",
+    "examples/returen.ngputt.json",
+    "examples/temple.ngputt.json",
+    "examples/keep.ngputt.json"
+  ],
+  "destinations": [
+    {
+      "route": "play/",
+      "shown": "Quick Play"
+    },
+    {
+      "route": "play/?match=krabi",
+      "shown": "09  ·  Last Light"
+    },
+    {
+      "route": "play/?tour",
+      "shown": "Start tour"
+    },
+    {
+      "route": "play/?match",
+      "shown": "01  ·  West Coast Welcome"
+    },
+    {
+      "route": "play/?replays",
+      "shown": "Your first shot will appear here."
+    },
+    {
+      "route": "play/?studio",
+      "shown": "Course Studio"
+    },
+    {
+      "route": "play/?studio=lagoon",
+      "shown": "Crystal Lagoon"
+    },
+    {
+      "route": "play/?match=faraos-vik",
+      "shown": "Faraos vik"
+    },
+    {
+      "route": "play/?studio=faraos-vik",
+      "shown": "Faraos vik"
+    },
+    {
+      "route": "play/?match=lyktorna",
+      "shown": "Lyktorna i Krabi"
+    },
+    {
+      "route": "play/?studio=lyktorna",
+      "shown": "Lyktorna i Krabi"
+    },
+    {
+      "route": "play/?match=putten",
+      "shown": "Kvällsputten"
+    },
+    {
+      "route": "play/?studio=putten",
+      "shown": "Kvällsputten"
+    },
+    {
+      "route": "play/?match=returen",
+      "shown": "Returen"
+    },
+    {
+      "route": "play/?studio=returen",
+      "shown": "Returen"
+    },
+    {
+      "route": "play/?match=tylosand",
+      "shown": "01  ·  West Coast Welcome"
+    },
+    {
+      "route": "play/?match=stockholm",
+      "shown": "02  ·  The Bank Shot"
+    },
+    {
+      "route": "play/?match=vik",
+      "shown": "03  ·  Black Sand"
+    },
+    {
+      "route": "play/?match=kinderdijk",
+      "shown": "04  ·  Mill Timing"
+    },
+    {
+      "route": "play/?match=madeira",
+      "shown": "05  ·  Atlantic Curve"
+    },
+    {
+      "route": "play/?match=wadi",
+      "shown": "06  ·  Echo Canyon"
+    },
+    {
+      "route": "play/?match=kyoto",
+      "shown": "07  ·  Bamboo Split"
+    },
+    {
+      "route": "play/?match=singapore",
+      "shown": "08  ·  Skyline Drop"
+    },
+    {
+      "route": "play/?studio=temple",
+      "shown": "Temple of the Sun"
+    },
+    {
+      "route": "play/?studio=keep",
+      "shown": "The Sea Keep"
+    },
+    {
+      "route": "play/?studio=keep&tool=tee",
+      "shown": "The Sea Keep · Tee pad"
+    },
+    {
+      "route": "play/?studio=keep&tool=cup",
+      "shown": "The Sea Keep · Cup"
+    },
+    {
+      "route": "play/?studio=keep&tool=straight",
+      "shown": "The Sea Keep · Straight"
+    },
+    {
+      "route": "play/?studio=keep&tool=palm",
+      "shown": "The Sea Keep · Palm"
+    },
+    {
+      "route": "play/?studio=keep&tool=pyramid",
+      "shown": "The Sea Keep · Pyramid"
+    },
+    {
+      "route": "play/?studio=keep&tool=cave",
+      "shown": "The Sea Keep · Cave"
+    },
+    {
+      "route": "play/?studio=keep&tool=curve",
+      "shown": "The Sea Keep · Curve"
+    },
+    {
+      "route": "play/?studio=keep&tool=cross",
+      "shown": "The Sea Keep · Crossing"
+    },
+    {
+      "route": "play/?studio=keep&tool=fork",
+      "shown": "The Sea Keep · Junction"
+    },
+    {
+      "route": "play/?studio=keep&tool=hill",
+      "shown": "The Sea Keep · Hill"
+    },
+    {
+      "route": "play/?studio=keep&tool=bank",
+      "shown": "The Sea Keep · Banked turn"
+    },
+    {
+      "route": "play/?studio=keep&tool=ramp",
+      "shown": "The Sea Keep · Jump ramp"
+    },
+    {
+      "route": "play/?studio=keep&tool=bridge",
+      "shown": "The Sea Keep · Bridge"
+    },
+    {
+      "route": "play/?studio=keep&tool=tunnel",
+      "shown": "The Sea Keep · Tunnel"
+    },
+    {
+      "route": "play/?studio=keep&tool=green",
+      "shown": "The Sea Keep · Round green"
+    },
+    {
+      "route": "play/?studio=keep&tool=landing",
+      "shown": "The Sea Keep · Landing"
+    },
+    {
+      "route": "play/?studio=keep&tool=rail",
+      "shown": "The Sea Keep · Rail"
+    },
+    {
+      "route": "play/?studio=keep&tool=gate",
+      "shown": "The Sea Keep · Gate"
+    },
+    {
+      "route": "play/?studio=keep&tool=rotor",
+      "shown": "The Sea Keep · Spinner"
+    },
+    {
+      "route": "play/?studio=keep&tool=sand",
+      "shown": "The Sea Keep · Sand"
+    },
+    {
+      "route": "play/?studio=keep&tool=water",
+      "shown": "The Sea Keep · Water"
+    },
+    {
+      "route": "play/?studio=keep&tool=pyramidGate",
+      "shown": "The Sea Keep · Pyramid passage"
+    },
+    {
+      "route": "play/?studio=keep&tool=castleGate",
+      "shown": "The Sea Keep · Castle gate"
+    },
+    {
+      "route": "play/?studio=keep&tool=bumper",
+      "shown": "The Sea Keep · Bumper"
+    },
+    {
+      "route": "play/?studio=keep&tool=wedge",
+      "shown": "The Sea Keep · Wedge"
+    },
+    {
+      "route": "play/?studio=keep&tool=slider",
+      "shown": "The Sea Keep · Slider"
+    },
+    {
+      "route": "play/?studio=keep&tool=turnstile",
+      "shown": "The Sea Keep · Turnstile"
+    },
+    {
+      "route": "play/?studio=keep&tool=pine",
+      "shown": "The Sea Keep · Pine"
+    },
+    {
+      "route": "play/?studio=keep&tool=bamboo",
+      "shown": "The Sea Keep · Bamboo"
+    },
+    {
+      "route": "play/?studio=keep&tool=reeds",
+      "shown": "The Sea Keep · Reeds"
+    },
+    {
+      "route": "play/?studio=keep&tool=flowers",
+      "shown": "The Sea Keep · Flowers"
+    },
+    {
+      "route": "play/?studio=keep&tool=sakura",
+      "shown": "The Sea Keep · Cherry tree"
+    },
+    {
+      "route": "play/?studio=keep&tool=birch",
+      "shown": "The Sea Keep · Birch"
+    },
+    {
+      "route": "play/?studio=keep&tool=acacia",
+      "shown": "The Sea Keep · Acacia"
+    },
+    {
+      "route": "play/?studio=keep&tool=cactus",
+      "shown": "The Sea Keep · Cactus"
+    },
+    {
+      "route": "play/?studio=keep&tool=agave",
+      "shown": "The Sea Keep · Agave"
+    },
+    {
+      "route": "play/?studio=keep&tool=fern",
+      "shown": "The Sea Keep · Fern"
+    },
+    {
+      "route": "play/?studio=keep&tool=hedge",
+      "shown": "The Sea Keep · Hedge"
+    },
+    {
+      "route": "play/?studio=keep&tool=rock",
+      "shown": "The Sea Keep · Boulder"
+    },
+    {
+      "route": "play/?studio=keep&tool=basalt",
+      "shown": "The Sea Keep · Basalt"
+    },
+    {
+      "route": "play/?studio=keep&tool=cliff",
+      "shown": "The Sea Keep · Sea stack"
+    },
+    {
+      "route": "play/?studio=keep&tool=islet",
+      "shown": "The Sea Keep · Rocky islet"
+    },
+    {
+      "route": "play/?studio=keep&tool=dune",
+      "shown": "The Sea Keep · Dune"
+    },
+    {
+      "route": "play/?studio=keep&tool=waterfall",
+      "shown": "The Sea Keep · Waterfall"
+    },
+    {
+      "route": "play/?studio=keep&tool=geode",
+      "shown": "The Sea Keep · Crystals"
+    },
+    {
+      "route": "play/?studio=keep&tool=mesa",
+      "shown": "The Sea Keep · Sandstone"
+    },
+    {
+      "route": "play/?studio=keep&tool=obelisk",
+      "shown": "The Sea Keep · Obelisk"
+    },
+    {
+      "route": "play/?studio=keep&tool=ruins",
+      "shown": "The Sea Keep · Temple ruins"
+    },
+    {
+      "route": "play/?studio=keep&tool=torii",
+      "shown": "The Sea Keep · Torii"
+    },
+    {
+      "route": "play/?studio=keep&tool=pagoda",
+      "shown": "The Sea Keep · Pagoda"
+    },
+    {
+      "route": "play/?studio=keep&tool=castle",
+      "shown": "The Sea Keep · Castle"
+    },
+    {
+      "route": "play/?studio=keep&tool=hut",
+      "shown": "The Sea Keep · Beach hut"
+    },
+    {
+      "route": "play/?studio=keep&tool=redHouse",
+      "shown": "The Sea Keep · Boathouse"
+    },
+    {
+      "route": "play/?studio=keep&tool=tower",
+      "shown": "The Sea Keep · Beacon"
+    },
+    {
+      "route": "play/?studio=keep&tool=windmill",
+      "shown": "The Sea Keep · Windmill"
+    },
+    {
+      "route": "play/?studio=keep&tool=skyscraper",
+      "shown": "The Sea Keep · Skyscraper"
+    },
+    {
+      "route": "play/?studio=keep&tool=lotus",
+      "shown": "The Sea Keep · Water lilies"
+    },
+    {
+      "route": "play/?studio=keep&tool=parasol",
+      "shown": "The Sea Keep · Parasol"
+    },
+    {
+      "route": "play/?studio=keep&tool=lounger",
+      "shown": "The Sea Keep · Deck chair"
+    },
+    {
+      "route": "play/?studio=keep&tool=longtail",
+      "shown": "The Sea Keep · Longtail boat"
+    },
+    {
+      "route": "play/?studio=keep&tool=boat",
+      "shown": "The Sea Keep · Sailboat"
+    },
+    {
+      "route": "play/?studio=keep&tool=buoy",
+      "shown": "The Sea Keep · Buoy"
+    },
+    {
+      "route": "play/?studio=keep&tool=dock",
+      "shown": "The Sea Keep · Pontoon"
+    },
+    {
+      "route": "play/?studio=keep&tool=rope",
+      "shown": "The Sea Keep · Rope fence"
+    },
+    {
+      "route": "play/?studio=keep&tool=lantern",
+      "shown": "The Sea Keep · Lantern"
+    },
+    {
+      "route": "play/?studio=keep&tool=gardenLight",
+      "shown": "The Sea Keep · Stone lamp"
+    },
+    {
+      "route": "play/?studio=keep&tool=bench",
+      "shown": "The Sea Keep · Bench"
+    },
+    {
+      "route": "play/?studio=keep&tool=barrel",
+      "shown": "The Sea Keep · Barrel"
+    },
+    {
+      "route": "play/?studio=keep&tool=crate",
+      "shown": "The Sea Keep · Crate"
+    },
+    {
+      "route": "play/?studio=keep&tool=sign",
+      "shown": "The Sea Keep · Arrow sign"
+    },
+    {
+      "route": "play/?studio=keep&tool=fire",
+      "shown": "The Sea Keep · Campfire"
+    },
+    {
+      "route": "play/?studio=keep&tool=gong",
+      "shown": "The Sea Keep · Gong"
+    }
+  ]
+}

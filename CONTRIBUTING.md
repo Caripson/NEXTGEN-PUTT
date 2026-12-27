@@ -4,7 +4,9 @@ Use Node.js 22 (22.13+) or 24+ with npm. Run `npm ci`, then `npm run dev`. Keep 
 
 ## Build a first hole
 
-For a walkthrough with screenshots and six example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
+To add a playable example without editing code, drop a single verified hole export into `docs/examples/`, for instance `my-course.ngputt.json`. Restart Vite. At `/#bonus`, check its match and edit links and compare the download with your file. Optionally add the card by running `ONLY=bonus-my-course npm run postcards`. See [the module guide](docs/EXTENDING.md) for filenames, installation and the separate steps to contribute a World Tour hole.
+
+For a walkthrough with screenshots and seven example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
 
 1. Open [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio), choose **First putt** under templates and give it a name. For a remix, choose **World Tour**, then **Remix** on an original. Copies get their own local identity.
 2. Select the cup and drag it onto a different flat spot. Pick a rail or obstacle from the visual parts tray. Move it away from both markers. Select an existing part to edit dimensions, surface or rails. Drag an open end near a socket to align direction and height. Inspect the result in 3D.

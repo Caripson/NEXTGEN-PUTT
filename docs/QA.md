@@ -1,6 +1,6 @@
 # NEXTGEN PUTT 1.0 · Testprotokoll
 
-27 december 2026 · [Spela på GitHub Pages](https://caripson.github.io/NEXTGEN-PUTT/) · [Kör testerna själv](PUBLISHING.md)
+27 december 2026 · [Arkiv för 1.0](https://github.com/Caripson/NEXTGEN-PUTT/releases/tag/v1.0.0) · [Kör testerna för 1.0](https://github.com/Caripson/NEXTGEN-PUTT/blob/v1.0.0/docs/PUBLISHING.md) · [Testprotokoll för 1.1](QA-1.1.md)
 
 ## Produktionsbygge
 

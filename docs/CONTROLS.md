@@ -1,8 +1,8 @@
 # Playing NEXTGEN PUTT
 
-Choose the globe on the first screen to switch between Swedish and English. Tap the speaker to mute. The audio context starts on user interaction. Settings also has separate sliders for effects and ambience, graphics presets, aim aids, reduced motion and credits.
+Choose the globe on the welcome page or the main menu to switch between Swedish and English. On the main menu, tap the speaker to mute. The audio context starts on user interaction. Settings also has separate sliders for effects and ambience, graphics presets, aim aids, reduced motion and credits.
 
-The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. The welcome putt uses the game solver in isolation. It never advances a round.
+The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. The welcome putt uses the game solver in isolation. It never advances a round. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
 
 ## At the ball
 
@@ -42,6 +42,8 @@ The scorecard keeps names, totals and the difference to par visible. On small sc
 Choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use **Last shot** to compare the trace with your design. On small screens the button is next to Undo and Redo.
 
 A successful run stores the seed and release commands in the local version. Open **Checks** to see them. Changing the geometry or wind requires a fresh test. The browser keeps up to 18 earlier snapshots per hole under **Versions**. **Export** downloads an open file for another player. **Import** always creates a separate copy. You can also choose any original in **World Tour** from Studio and select **Remix**.
+
+When a palm, house or other scenery sits between a close camera and the ball, the foreground decoration is cut away in the aiming and cup views. Its shadow and reflections remain. The full model is still visible in the editor. Rails and playable gates keep their collision shapes.
 
 Search **Parts** by name or filter by category. Choose **Palm** and tap the plan for one tree. Toggle **Brush** and drag to plant several in a row. One undo removes the whole stroke. Each tree can still be moved separately. **Environment → Show scenery on plan** or D toggles decoration visibility while laying out the track. 3D inspection and play always show the finished scene. Use **Cave**, **Pyramid passage** or **Castle gate** over an existing lane to make a physical passage. A decorative pyramid or castle has no collision.
 

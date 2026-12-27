@@ -1,0 +1,93 @@
+{
+  "path": "public/holes/krabi.ngputt.json",
+  "start": {
+    "x": 0,
+    "y": 0.055,
+    "z": 0,
+    "vx": 0,
+    "vy": 0,
+    "vz": 0,
+    "omegaX": 0,
+    "omegaY": 0,
+    "omegaZ": 0,
+    "q": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "ground": true,
+    "surface": "wood",
+    "shelter": 0
+  },
+  "rows": [
+    {
+      "browser": "chromium",
+      "shot": {
+        "power": 1,
+        "yaw": 0,
+        "tick": 240
+      },
+      "seed": 535264404,
+      "outcome": "stopped",
+      "serial": 1,
+      "score": 1,
+      "expectedPosition": {
+        "x": -0.6357455078763553,
+        "y": 0.055,
+        "z": -14.054000879037275
+      }
+    },
+    {
+      "browser": "chromium",
+      "shot": {
+        "power": 0.6866851172126827,
+        "yaw": 0,
+        "tick": 165
+      },
+      "seed": 3082004541,
+      "outcome": "water",
+      "serial": 1,
+      "score": 2,
+      "expectedPosition": {
+        "x": 0,
+        "y": 0.055,
+        "z": 0
+      }
+    },
+    {
+      "browser": "webkit",
+      "shot": {
+        "power": 0.05359729705999115,
+        "yaw": 0,
+        "tick": 87
+      },
+      "seed": 926882344,
+      "outcome": "stopped",
+      "serial": 1,
+      "score": 1,
+      "expectedPosition": {
+        "x": 0.0016299673762852846,
+        "y": 0.055,
+        "z": -0.14167803688453048
+      }
+    },
+    {
+      "browser": "webkit",
+      "shot": {
+        "power": 0.053939117608195024,
+        "yaw": 0,
+        "tick": 69
+      },
+      "seed": 3462737926,
+      "outcome": "stopped",
+      "serial": 1,
+      "score": 1,
+      "expectedPosition": {
+        "x": 0.0016251953741001303,
+        "y": 0.055,
+        "z": -0.14295117736565804
+      }
+    }
+  ]
+}
