@@ -1,6 +1,6 @@
 # Contributing to NEXTGEN PUTT
 
-Use Node.js 22.12+ and npm. Run `npm ci`, then `npm run dev`. Keep game code, courses, art, sound and generators original and available under the project's [MIT licence](LICENSE). Keep runtime dependencies MIT-licensed. Include source for procedural work, update `tools/notices.ts` and regenerate notices with `npm run notices` when dependencies change. Keep the game fully static and self-contained.
+Use Node.js 22 (22.13+) or 24+ with npm. Run `npm ci`, then `npm run dev`. Keep game code, courses, art, sound and generators original and available under the project's [MIT licence](LICENSE). Keep runtime dependencies MIT-licensed. Include source for procedural work, update `tools/notices.ts` and regenerate notices with `npm run notices` when dependencies change. Keep the game fully static and self-contained.
 
 ## Build a first hole
 

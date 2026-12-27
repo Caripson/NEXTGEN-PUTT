@@ -2,7 +2,7 @@
 
 ## From a clean checkout
 
-Use Node.js 22.12+ and npm with the checked-in lockfile. No credentials are needed to build, test or play locally.
+Use Node.js 22 (22.13+) or 24+ with npm with the checked-in lockfile. No credentials are needed to build, test or play locally.
 
 ```sh
 git clone https://github.com/Caripson/NEXTGEN-PUTT.git

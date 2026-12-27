@@ -14,7 +14,7 @@ Nio 3D-hål, par 27. Spela ensam eller turas om på samma skärm med upp till å
 
 ## Run locally
 
-Use Node.js 22.12 or newer and npm. No keys, separate services or private repositories are needed.
+Use Node.js 22 (22.13+) or 24+ with npm. No keys, separate services or private repositories are needed.
 
 ```sh
 npm ci
