@@ -13,6 +13,9 @@ export interface CameraState {
   locked:boolean
   reduced:boolean
   seconds:number
+  offsetX?:number
+  offsetY?:number
+  range?:number
 }
 export function midPoint(c:Course){
   const bb=c.bounds
@@ -98,7 +101,8 @@ export class Rig {
         break
       }
       case 'top':case 'edit':case 'inspect':{
-        const d=clamp(frameDistance(c,aspect)*(mode==='top'?1:1.04)/zoom,1.5,160)
+        const d=clamp(frame.range??(frameDistance(c,aspect)*(mode==='top'?1:1.04)/zoom),1.5,160)
+        shiftX=frame.offsetX??0;shiftY=frame.offsetY??0
         const a=mode==='inspect'?clamp(.84+frame.pitch,.23,1.54):Math.PI/2-.00001
         start=offset(ball,yaw,-d*Math.cos(a),0,d*Math.sin(a))
         look=ball

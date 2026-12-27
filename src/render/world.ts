@@ -74,7 +74,9 @@ export class World {
   async load(course:Course,number:number,report:(n:number)=>void=()=>{}){
     const serial=++this.serial
     report(.12)
-    const {krabi:design}=await import('./krabi')
+    const design=course.hole.conditions.place==='tylosand'
+      ? (await import('./tylosand')).tylosand
+      : (await import('./krabi')).krabi
     if(serial!==this.serial)return
     report(.38)
     const field=track(course,this.detail,number)
@@ -89,6 +91,14 @@ export class World {
     this.rig.reset()
     this.guideKey=''
     report(.88)
+  }
+  rebuild(c:Course,number:number){
+    this.course=c
+    const next=track(c,this.detail,number)
+    if(this.field)disposeTree(this.field.group)
+    this.field=next
+    this.scene.add(next.group)
+    this.guideKey=''
   }
   setTrace(points:Point[]){
     if(this.trail){disposeTree(this.trail);this.trail=undefined}
@@ -143,7 +153,10 @@ export class World {
     this.field.update(t,frame.hidePole??(frame.view.mode!=='menu'&&distance(frame.ball,c.cup)<1.9))
     this.player.update(c,frame.ball,frame.style,frame.ghosts,!!frame.hidden)
     this.drawGuide(c,frame)
-    this.air.reflect(this.renderer,this.scene,this.camera,this.detail)
+    const plan=frame.view.mode==='edit'
+    this.env.group.visible=!plan
+    this.air.backdrop(!plan)
+    if(!plan)this.air.reflect(this.renderer,this.scene,this.camera,this.detail)
     this.renderer.render(this.scene,this.camera)
   }
   private clearStage(){

@@ -1,0 +1,102 @@
+import {useEffect,useRef,useState} from 'react'
+import {cities,fetchHole} from '../course/catalog'
+import {ImportError} from '../course/format'
+import {places,type Hole} from '../course/model'
+import {playable} from '../course/validate'
+import {copyOf,emptyHole} from '../editor/draft'
+import {template} from '../editor/templates'
+import {thumbnail} from '../editor/thumbnail'
+import type {Game} from '../game'
+import {classic} from '../render/ball'
+import {exportFile} from '../storage/courses'
+import {Icon} from './Icon'
+import './studio.css'
+
+export function fileMessage(g:Game,e:unknown){
+  if(e instanceof ImportError)return g.lang.formatErrors[e.reason]+(e.field?' ('+e.field+')':'')
+  return g.lang.invalidFile
+}
+const imgCache=new Map<string,string>()
+export function Plan({h}:{h:Hole}){
+  let image=imgCache.get(h.id)
+  if(!image||!places.some(id=>h.id===id)){
+    image=thumbnail(h)
+    if(places.some(id=>h.id===id))imgCache.set(h.id,image)
+  }
+  return <img alt="" className="thumb" src={image}/>
+}
+export function Gallery({g}:{g:Game}){
+  const [tab,setTab]=useState<'templates'|'myHoles'|'originals'|'playlists'>(g.library.holes.length?'myHoles':'templates')
+  const [originals,setOriginals]=useState<Hole[]>([])
+  const [notice,setNotice]=useState('')
+  const [remove,setRemove]=useState('')
+  const pick=useRef<HTMLInputElement>(null)
+  const t=g.lang
+  const [templates]=useState(()=>[emptyHole(t.newHole),template(t.starter,'line'),template(t.bend,'bend'),template(t.leap,'jump'),template(t.uTurn,'u')])
+  useEffect(()=>{
+    if(tab==='originals'&&!originals.length)Promise.all([fetchHole('tylosand'),fetchHole('krabi')]).then(setOriginals).catch(()=>setNotice(t.loadError))
+  },[tab,originals.length,t])
+  const open=(h:Hole)=>void g.edit({hole:h})
+  const copy=(h:Hole)=>open(copyOf(h,h.name+' · '+t.copy))
+  const play=(holes:Hole[])=>void g.start(holes.length===1?'quick':'local',holes,[{...classic,name:t.player+' 1'}])
+  const download=(holes:Hole[],name?:string)=>{
+    try{exportFile(holes,name);setNotice('')}catch(e){setNotice(fileMessage(g,e))}
+  }
+  async function importFile(file?:File){
+    if(!file)return
+    try{
+      const data=await g.library.importFile(file)
+      setNotice(t.imported+' · '+data.holes.length)
+      setTab(data.list?'playlists':'myHoles')
+      g.changed()
+    }catch(error){setNotice(t.invalidFile+' · '+fileMessage(g,error))}
+  }
+  return <main className="shade library">
+    <section className="panel library-panel">
+      <header className="panel-heading">
+        <button className="round secondary" aria-label={t.back} onClick={()=>void g.home()}><Icon name="back"/></button>
+        <div><small>NEXTGEN PUTT</small><h1>Course Studio</h1></div>
+        <button className="secondary file-btn" onClick={()=>pick.current?.click()}><Icon name="upload"/>{t.openFile}</button>
+        <input hidden ref={pick} type="file" accept=".json,.ngputt.json,application/json" onChange={e=>{void importFile(e.target.files?.[0]);e.target.value=''}}/>
+      </header>
+      <nav className="tabs library-tabs">{(['templates','myHoles','originals','playlists'] as const).map(item=><button key={item} onClick={()=>{setNotice('');setTab(item)}} aria-pressed={tab===item} className={tab===item?'selected':''}>{t[item]}</button>)}</nav>
+      {notice&&<p className="notice" role="status">{notice}</p>}
+      <div className="library-grid">
+        {tab==='templates'&&templates.map((h,i)=><button key={i} className="tile" onClick={()=>open(h)}>
+          {i?<Plan h={h}/>:<div className="new-thumb"><Icon name="plus" size={40}/></div>}
+          <span className="tile-title">{i?h.name:t.empty}<Icon name="arrow" size={18}/></span>
+          <small>{i?t.par+' '+h.par+' · '+h.parts.length+' '+t.parts.toLocaleLowerCase():t.blankDesc}</small>
+        </button>)}
+        {tab==='originals'&&originals.map(h=><article className="tile" key={h.id}>
+          <Plan h={h}/><strong>{h.name}</strong><small>{cities[places.indexOf(h.conditions.place)]} · {t.par} {h.par}</small>
+          <div className="tile-actions"><button className="secondary" onClick={()=>copy(h)}><Icon name="studio" size={18}/>{t.editCopy}</button><button className="solid-icon" aria-label={t.play+' '+h.name} onClick={()=>play([h])}><Icon name="play" size={18}/></button></div>
+        </article>)}
+        {tab==='myHoles'&&g.library.holes.map(({hole:h,thumbnail:img,proof,selected})=><article key={h.id} className="tile">
+          <button className="tile-open" onClick={()=>void g.edit({hole:h,proof,selected})}><img className="thumb" src={img} alt=""/><span className="tile-title">{h.name}<Icon name="pencil" size={18}/></span></button>
+          <small className={proof?'mint':''}>{proof?t.verified:t.draft} · v{h.revision} · {t.par} {h.par}</small>
+          <div className="tile-actions">
+            <button aria-label={t.saveFile+' '+h.name} onClick={()=>download([h])}><Icon name="download" size={19}/></button>
+            <button aria-label={t.duplicate+' '+h.name} onClick={()=>copy(h)}><Icon name="copy" size={19}/></button>
+            <button aria-label={t.remove+' '+h.name} onClick={()=>setRemove(h.id)}><Icon name="trash" size={19}/></button>
+            <button className="solid-icon" aria-label={t.play+' '+h.name} disabled={!playable(h)} onClick={()=>play([h])}><Icon name="play" size={18}/></button>
+          </div>
+        </article>)}
+        {tab==='playlists'&&g.library.playlists.map(list=><article className="tile" key={list.id}>
+          <Plan h={list.holes[0]}/><strong>{list.name}</strong><small>{list.holes.map(h=>h.name).join(' → ')}</small>
+          <div className="tile-actions">
+            <button aria-label={t.saveFile+' '+list.name} onClick={()=>download(list.holes,list.name)}><Icon name="download"/></button>
+            <button aria-label={t.remove+' '+list.name} onClick={()=>setRemove(list.id)}><Icon name="trash"/></button>
+            <button className="solid-icon" disabled={!list.holes.every(playable)} onClick={()=>play(list.holes)}><Icon name="play" size={18}/>{t.play}</button>
+          </div>
+        </article>)}
+        {(tab==='myHoles'&&!g.library.holes.length||tab==='playlists'&&!g.library.playlists.length)&&<p className="empty-note">{t.noSaved}</p>}
+      </div>
+      <footer><small>{t.fileHint}</small></footer>
+    </section>
+    {remove&&<div className="shade"><section className="panel compact" role="alertdialog"><h2>{t.confirmDelete}</h2><button className="primary" onClick={()=>{
+      if(tab==='myHoles')void g.library.remove(remove)
+      else void g.library.removeList(remove)
+      setRemove('');g.changed()
+    }}>{t.remove}</button><button className="secondary" onClick={()=>setRemove('')}>{t.cancel}</button></section></div>}
+  </main>
+}

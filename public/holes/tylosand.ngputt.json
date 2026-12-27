@@ -1,0 +1,168 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "West Coast Welcome",
+  "holes": [
+    {
+      "id": "tylosand",
+      "revision": 1,
+      "name": "West Coast Welcome",
+      "par": 2,
+      "conditions": {
+        "place": "tylosand",
+        "daylight": 0.74,
+        "cycle": false,
+        "wind": 1.18,
+        "bearing": 106,
+        "gust": 0.17,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#42a962",
+        "border": "stone"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.22,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 3.87,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "hill",
+          "x": 0,
+          "y": 0,
+          "z": -2.6500000000000004,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 4.7,
+          "height": 0.28,
+          "walls": 3
+        },
+        {
+          "id": "p4",
+          "kind": "straight",
+          "x": 0,
+          "y": 4.199327391453202e-33,
+          "z": -7.3500000000000005,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 2.9,
+          "walls": 3
+        },
+        {
+          "id": "p5",
+          "kind": "green",
+          "x": 0,
+          "y": 0,
+          "z": -10.65,
+          "yaw": 0,
+          "width": 4.04,
+          "turn": 254,
+          "walls": 3
+        },
+        {
+          "id": "p6",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -10.89,
+          "yaw": 0
+        },
+        {
+          "id": "p7",
+          "kind": "sand",
+          "x": -1.18,
+          "y": 0,
+          "z": -8.22,
+          "yaw": 0,
+          "width": 0.73,
+          "length": 1.52
+        },
+        {
+          "id": "p8",
+          "kind": "sand",
+          "x": 1.17,
+          "y": 0,
+          "z": -2.14,
+          "yaw": 0,
+          "width": 0.72,
+          "length": 0.94
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": -1.94,
+          "y": -0.28,
+          "z": -4.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.08
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": -1.94,
+          "y": -0.28,
+          "z": -5.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.32
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": -2.39,
+          "y": -0.18,
+          "z": -11.3,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.94
+        },
+        {
+          "id": "p12",
+          "kind": "decor",
+          "x": 1.94,
+          "y": -0.28,
+          "z": -4.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.08
+        },
+        {
+          "id": "p13",
+          "kind": "decor",
+          "x": 1.94,
+          "y": -0.28,
+          "z": -5.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.32
+        },
+        {
+          "id": "p14",
+          "kind": "decor",
+          "x": 2.39,
+          "y": -0.18,
+          "z": -11.3,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.94
+        }
+      ]
+    }
+  ]
+}

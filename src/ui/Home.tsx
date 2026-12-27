@@ -19,7 +19,7 @@ export function Home({g}:{g:Game}){
   const actions:[string,SymbolName,()=>void][]=[
     [t.tour,'trophy',()=>{}],
     [t.match,'players',()=>{}],
-    [t.studio,'studio',()=>{}],
+    [t.studio,'studio',()=>void g.openLibrary()],
     [t.replays,'replay',()=>{}],
     [t.settings,'settings',()=>g.settings()],
   ]

@@ -9,3 +9,16 @@
 ## Foundation
 
 Started in an empty workspace with independent history. Confirmed Caripson ownership, empty public remote, no fork. All game assets will be built here from source.
+
+## 1 · First putt
+
+- Created the format, shared surface compiler and sphere solver before building Last Light. Exercised both the jump and the longer pier route.
+- Implemented the low opening camera, sky and reflective sea, procedural karst, boats, palms, dimpled ball, bilingual UI and pointer/keyboard charge handling.
+- Initial captures showed too little of the sea and a palm blocking overview. Changed the starting deck, light direction, cameras and hint placement. Reduced instanced scenery and simplified the lower graphics levels.
+- Chromium and WebKit production flows passed. Covered a cancelled charge, another pointer, capture loss, blur, orientation, a penalty, jump, final putt and restart. During an early heavily loaded run an older Mac lost the GPU context. Added context recovery and repeated the controls on both rendering paths.
+
+## 2 · Build and play
+
+- Built West Coast Welcome with the public kit. Verified a normal shot over the crest using the shared physics.
+- Added the top and 3D Studio, snap points, part library, property panels, history, proof records, local thumbnails, import and export. Stored copies are independent of their source. A single drag becomes a single edit.
+- Exercised the full create, modify, undo, verify, revisit, export, import, reload and play flow. The narrow phone layout was tested across an orientation change. Adjusted the short landscape viewport to keep the surface inside the available space.

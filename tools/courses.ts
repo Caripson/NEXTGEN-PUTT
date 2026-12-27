@@ -46,5 +46,22 @@ function krabi(){
   add('decor',3.65,-16,-75,{decor:'palm',height:4.5},-0.49)
   save('krabi','Last Light',4,{wind:1.7,bearing:77,gust:0.32,turf:'#329963'})
 }
+function tylosand(){
+  add('tee',0,0)
+  const start=add('straight',0,1.22,0,{width:3.1,length:3.87,walls:7})
+  const crest=after(start,'hill',{width:3.1,length:4.7,height:.28})
+  after(crest,'straight',{width:3.1,length:2.9,walls:3})
+  add('green',0,-10.65,0,{width:4.04,turn:254})
+  add('cup',0,-10.89)
+  add('sand',-1.18,-8.22,0,{length:1.52,width:.73})
+  add('sand',1.17,-2.14,0,{length:.94,width:.72})
+  for(const s of [-1,1]){
+    add('decor',s*1.94,-4.7,0,{decor:'reeds',height:1.08},-.28)
+    add('decor',s*1.94,-5.7,0,{decor:'reeds',height:1.32},-.28)
+    add('decor',s*2.39,-11.3,0,{decor:'flowers',height:.94},-.18)
+  }
+  save('tylosand','West Coast Welcome',2,{wind:1.18,bearing:106,gust:.17,turf:'#42a962',border:'stone',daylight:.74})
+}
 krabi()
+tylosand()
 writeFileSync('docs/ngputt.schema.json',JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema',title:'NEXTGEN PUTT 1',...schema},null,2)+'\n')

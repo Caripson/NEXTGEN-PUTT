@@ -1,0 +1,112 @@
+import {useEffect,useRef,useState} from 'react'
+import type {Game} from '../game'
+import type {StudioTab} from '../editor/studio'
+import {kinds,type Kind} from '../course/model'
+import {exportFile} from '../storage/courses'
+import {Inspector,labelOf,Palette} from './Inspector'
+import {Icon,type SymbolName} from './Icon'
+import {TextField} from './Fields'
+import {fileMessage} from './Library'
+
+export function Editor({g}:{g:Game}){
+  const s=g.studio!,d=s.d,t=g.lang
+  const ref=useRef<HTMLCanvasElement>(null)
+  const [notice,setNotice]=useState('')
+  const small=s.small
+  useEffect(()=>{
+    s.canvas=ref.current??undefined
+    const resize=()=>s.fit()
+    const keyboard=(e:KeyboardEvent)=>{
+      if((e.target as HTMLElement).matches('input,select,textarea'))return
+      if(e.metaKey||e.ctrlKey){
+        if(e.code==='KeyZ'){e.preventDefault();if(e.shiftKey)d.redo();else d.undo()}
+        if(e.code==='KeyY'){e.preventDefault();d.redo()}
+        if(e.code==='KeyD'){e.preventDefault();d.duplicate()}
+      }else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();d.remove()}
+      else if(e.code==='KeyR'){e.preventDefault();d.rotate(e.shiftKey?-15:15)}
+      else if(e.code==='KeyF')s.fit()
+      else if(e.code==='KeyV')s.inspect()
+    }
+    const cancel=()=>s.cancel()
+    window.addEventListener('keydown',keyboard)
+    window.addEventListener('resize',resize)
+    window.addEventListener('blur',cancel)
+    s.invalidate()
+    return ()=>{
+      window.removeEventListener('keydown',keyboard)
+      window.removeEventListener('resize',resize)
+      window.removeEventListener('blur',cancel)
+      s.canvas=undefined
+    }
+  },[s,d])
+  const tool=(symbol:SymbolName,label:string,action:()=>void,pressed?:boolean,disabled=false)=><button type="button" className="studio-btn" onClick={action} aria-pressed={pressed} aria-label={label} title={label} disabled={disabled}><Icon name={symbol} size={20}/></button>
+  const tabs:[StudioTab,SymbolName,string][]=[['parts','layers',t.parts],['properties','sliders',t.inspector],['conditions','scene',t.environment],['validation',s.issues.length?'warning':'tick',t.validation],['versions','clock',t.versions]]
+  const current=tabs.find(([id])=>id===s.tab)!
+  const palette=small&&s.tab==='parts'
+  const toggleDrawer=()=>{s.drawer=!s.drawer;s.invalidate()}
+  const inspect=()=>s.inspect()
+  const run=(cpu:boolean)=>{
+    if(s.issues.some(i=>i.fatal)){s.activate('validation');return}
+    void g.testDraft(cpu)
+  }
+  const exportNow=()=>{
+    try{exportFile([d.hole])}catch(e){setNotice(fileMessage(g,e))}
+  }
+  return <main className={'editor '+(small?'mini ':'')+(s.drawer?'expanded':'')}>
+    <canvas className={'edit-surface '+(s.tool?'placing':s.pan?'panning':'')} ref={ref} aria-label="Course Studio 3D"
+      onPointerDown={e=>s.down(e.nativeEvent)} onPointerUp={e=>s.up(e.nativeEvent)}
+      onPointerMove={e=>s.move(e.nativeEvent)} onPointerCancel={()=>s.cancel()}
+      onContextMenu={e=>e.preventDefault()} onWheel={e=>s.zoom(Math.exp(e.deltaY*.001))}
+      onDragOver={e=>e.preventDefault()} onDrop={e=>{
+        e.preventDefault()
+        const kind=e.dataTransfer.getData('application/x-putt') as Kind
+        if(kinds.includes(kind))s.drop(kind,e.clientX,e.clientY)
+      }}/>
+    <header className="studio-header">
+      {tool('back',t.back,()=>void g.openLibrary())}
+      <div className="studio-name">
+        <small>COURSE STUDIO</small>
+        <TextField name={t.holeName} value={d.hole.name} change={name=>d.title(name)}/>
+      </div>
+      <span className="studio-save">{g.storageError?t.unsaved:g.saving?t.saving:t.saved} · v{d.hole.revision}</span>
+      <button className={'proof-tag '+(d.verified?'mint':'')} onClick={()=>s.activate('validation')}><Icon name={d.verified?'tick':s.issues.length?'warning':'pencil'} size={16}/>{d.verified?t.verified:t.draft}{s.issues.length?' · '+s.issues.length:''}</button>
+      <div className="history-tools">
+        {tool('undo',t.undo,()=>d.undo(),undefined,!d.canUndo)}
+        {tool('redo',t.redo,()=>d.redo(),undefined,!d.canRedo)}
+      </div>
+      {tool('download',t.saveFile,exportNow)}
+      <button className="secondary ai-test" onClick={()=>run(true)} title={t.aiTest} aria-label={t.aiTest}><Icon name="cpu" size={19}/><span>{t.aiTest}</span></button>
+      <button className="primary playtest" onClick={()=>run(false)}><Icon name="play" size={18}/>{t.test}</button>
+    </header>
+    {!small&&<aside className="tools-panel panel-left"><header><Icon name="layers" size={18}/>{t.parts}<small>{d.hole.parts.length}/240</small></header><Palette g={g}/></aside>}
+    <aside className="tools-panel panel-right">
+      <nav className="studio-tabs">
+        {tabs.filter(([id])=>small||id!=='parts').map(([id,symbol,label])=><button key={id}
+          aria-label={label} title={label} aria-pressed={(id===s.tab||!small&&s.tab==='parts'&&id==='properties')&&(!small||s.drawer)}
+          onClick={()=>{if(small&&id===s.tab&&s.drawer)toggleDrawer();else s.activate(id)}}>
+          <Icon name={symbol} size={19}/>{small&&<span>{label}</span>}{id==='validation'&&s.issues.length>0&&<em>{s.issues.length}</em>}
+        </button>)}
+        {small&&tool(s.drawer?'down':'up',s.drawer?t.close:t.parts,toggleDrawer)}
+      </nav>
+      {(!small||s.drawer)&&<div className="studio-body" key={s.tab}>
+        {!small&&<header>{s.tab==='parts'?t.inspector:current[2]}</header>}
+        {palette?<Palette g={g}/>:<Inspector g={g}/>}
+      </div>}
+    </aside>
+    <div className="studio-viewbar">
+      {tool(s.pan?'pan':'cursor',t.pan,()=>{s.pan=!s.pan;s.tool=undefined;s.invalidate()},s.pan)}
+      {tool('snap',t.snap,()=>{d.snap=!d.snap;s.invalidate()},d.snap)}
+      {tool('grid',t.grid,()=>{d.grid=!d.grid;s.invalidate()},d.grid)}
+      {tool('focus',t.fit,()=>s.fit())}
+      {tool('minus',t.zoomOut,()=>s.zoom(1.24))}
+      {tool('plus',t.zoomIn,()=>s.zoom(1/1.24))}
+      {tool('cube','3D',inspect,d.view.inspect)}
+      {!!d.trace.length&&tool('route',t.trace,()=>{
+        d.showTrace=!d.showTrace;g.world?.setTrace(d.showTrace?d.trace:[]);s.invalidate()
+      },d.showTrace)}
+    </div>
+    {s.tool&&<button className="placement" onClick={()=>s.selectTool(s.tool!)}><b>{labelOf(g,s.tool)}</b>{t.chooseSpot}<Icon name="close" size={17}/></button>}
+    {notice&&<button className="placement" onClick={()=>setNotice('')}>{notice}<Icon name="close"/></button>}
+    {g.storageError&&<span className="notice studio-alert">{t.storage}</span>}
+  </main>
+}

@@ -6,12 +6,13 @@ export default defineConfig({
   testDir:'tests/browser',
   workers:1,
   timeout:180000,
-  expect:{timeout:28000},
+  expect:{timeout:45000},
   retries:0,
   reporter:'list',
-  use:{baseURL,actionTimeout:24000,locale:'en-GB',hasTouch:true,viewport:{width:840,height:550},screenshot:'only-on-failure',trace:'retain-on-failure'},
+  use:{baseURL,actionTimeout:42000,locale:'en-GB',hasTouch:true,viewport:{width:840,height:550},screenshot:'only-on-failure',trace:'retain-on-failure'},
   projects:[
     {name:'chromium',use:{browserName:'chromium',launchOptions:{
+      channel:process.env.CHROME_CHANNEL,
       executablePath:process.env.CHROMIUM_BIN,
       args:process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]
     }}},

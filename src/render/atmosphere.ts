@@ -206,5 +206,6 @@ export class Atmosphere {
     renderer.shadowMap.autoUpdate=shadows
     this.sky.position.copy(cam.position)
   }
+  backdrop(show:boolean){this.sky.visible=show;this.water.visible=show}
   dispose(){this.rt.dispose();disposeTree(this.group)}
 }

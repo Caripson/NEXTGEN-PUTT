@@ -1,0 +1,209 @@
+import {compile, floorAt, normalize, planeY, socketsFor, type Course, type Socket} from '../course/geometry'
+import { MAX_PARTS } from '../course/format'
+import {defaults,distance,isArc,isTrack,newId,normalAngle,offset,part,point,type Conditions,type Hole,type Kind,type Part,type Point} from '../course/model'
+import type {Shot} from '../simulation/physics'
+
+export interface Proof {
+  signature:string
+  player:string
+  seed:number
+  shots:Shot[]
+  completed:number
+}
+export interface Snapshot {hole:Hole;selected?:string;proof?:Proof}
+export interface StudioView { focus:Point; distance:number; yaw:number; pitch:number; inspect:boolean }
+export const copyOf=(h:Hole,name:string):Hole=>({...structuredClone(h),id:newId(),revision:1,name:name.slice(0,64)})
+export function emptyHole(name:string):Hole {
+  return {id:newId(),revision:1,name,par:3,conditions:defaults(),parts:[]}
+}
+/** Include everything that changes play. Cosmetic edits and a title change preserve proof. */
+export function signature(hole:Hole){
+  const conditions={...hole.conditions,turf:undefined,vegetation:undefined,lights:undefined}
+  return JSON.stringify([conditions,hole.parts.filter(p=>p.kind!=='decor').map(p=>({...p,color:undefined}))])
+}
+export function attach(p:Part,target:Socket,anchor=0):Part {
+  const local=socketsFor(p)[anchor]
+  if(!local)return p
+  const yaw=normalAngle(p.yaw+target.yaw+180-local.yaw)
+  const moved={...p,yaw}
+  const pin=socketsFor(moved)[anchor]
+  return {...moved,x:moved.x+target.x-pin.x,y:moved.y+target.y-pin.y,z:moved.z+target.z-pin.z}
+}
+export function snapped(p:Part,course:Course,threshold=.57) {
+  if(!isTrack(p))return p
+  let best=threshold,index=0,fixed:Socket|undefined
+  socketsFor(p).forEach((pin,i)=>{
+    for(const target of course.sockets){
+      if(target.id===p.id)continue
+      const d=distance(pin,target)+Math.abs(normalAngle(target.yaw+180-pin.yaw))*.001
+      if(d<best){best=d;index=i;fixed=target}
+    }
+  })
+  return fixed?attach(p,fixed,index):p
+}
+function validCoordinates(p:Part){
+  return Math.abs(p.x)<=80&&Math.abs(p.z)<=80&&p.y>=-8&&p.y<=24
+}
+export const uniqueMarker=(kind:Kind)=>kind==='tee'||kind==='cup'
+export const atSurface=(c:Course,x:number,z:number,ceiling=Infinity)=>{
+  const f=floorAt(c,x,z,ceiling)
+  return f?planeY(f,x,z):undefined
+}
+
+export class Draft {
+  private before:Snapshot[]=[]
+  private after:Snapshot[]=[]
+  private editStart?:Snapshot
+  private version:number
+  private current:Snapshot
+  private bound?:Course
+  view:StudioView
+  snap=true
+  grid=true
+  trace:Point[]=[]
+  showTrace=true
+  onChange:(saved:boolean)=>void=()=>{}
+  constructor(hole:Hole,proof?:Proof){
+    this.current={hole:structuredClone(hole),proof:proof?.signature===signature(hole)?proof:undefined}
+    this.version=hole.revision
+    this.view={focus:point(),distance:12,yaw:0,pitch:0,inspect:false}
+    this.fit(1)
+  }
+  get data(){return this.current}
+  get hole(){return this.current.hole}
+  get course(){return this.bound??=compile(this.hole)}
+  get selected(){return this.hole.parts.find(p=>p.id===this.current.selected)}
+  get canUndo(){return this.before.length>0}
+  get canRedo(){return this.after.length>0}
+  get verified(){return !!this.current.proof}
+  get editing(){return !!this.editStart}
+  select(id?:string){
+    this.current={...this.current,selected:id}
+    this.onChange(false)
+  }
+  fit(aspect:number){
+    const b=this.course.bounds
+    this.view.focus=point((b.minX+b.maxX)/2,(b.minY+b.maxY)/2,(b.minZ+b.maxZ)/2)
+    this.view.distance=Math.max(8,(b.maxZ-b.minZ+2)*1.32,(b.maxX-b.minX+2)/Math.max(.15,aspect)*1.26)
+    this.onChange(false)
+  }
+  /** One drag, one undo item, independent of how many pointer events it took. */
+  begin(){
+    if(!this.editStart)this.editStart=this.current
+  }
+  finish(cancel=false){
+    const previous=this.editStart
+    if(!previous)return
+    this.editStart=undefined
+    if(cancel){this.current=previous;this.bound=undefined;this.onChange(false);return}
+    if(previous.hole===this.hole||JSON.stringify(previous.hole)===JSON.stringify(this.hole))return
+    this.before.push(previous)
+    if(this.before.length>100)this.before.shift()
+    this.after=[]
+    this.changed()
+  }
+  private changed(){
+    this.current={...this.current,hole:{...this.hole,revision:++this.version}}
+    if(this.current.proof?.signature!==signature(this.hole))this.current.proof=undefined
+    this.bound=undefined
+    this.onChange(true)
+  }
+  private transact(hole:Hole,selected=this.current.selected){
+    const open=!!this.editStart
+    if(!open)this.begin()
+    this.current={...this.current,hole,selected}
+    this.bound=undefined
+    if(!open)this.finish()
+    else this.onChange(false)
+  }
+  undo(){
+    this.finish()
+    const old=this.before.pop()
+    if(!old)return
+    this.after.push(this.current);this.current=old
+    this.changed()
+  }
+  redo(){
+    const next=this.after.pop()
+    if(!next)return
+    this.before.push(this.current);this.current=next
+    this.changed()
+  }
+  restore(snapshot:Snapshot){
+    this.before.push(this.current)
+    this.after=[]
+    this.current=structuredClone(snapshot)
+    this.changed()
+  }
+  title(name:string){
+    this.transact({...this.hole,name:name.slice(0,64)})
+  }
+  par(par:number){this.transact({...this.hole,par})}
+  conditions(diff:Partial<Conditions>){this.transact({...this.hole,conditions:{...this.hole.conditions,...diff}})}
+  add(kind:Kind,at:Point,target?:Socket,props:Partial<Part>={}){
+    const old=uniqueMarker(kind)?this.hole.parts.find(p=>p.kind===kind):undefined
+    if(this.hole.parts.length>=MAX_PARTS&&!old)return
+    let p={...part(kind,old?.id??newId(),at.x,at.z,at.y),...props}
+    if(target&&isTrack(p))p=attach(p,target)
+    else if(this.snap&&isTrack(p))p=snapped(p,this.course)
+    else if(!isTrack(p))p.y=atSurface(this.course,p.x,p.z)??p.y
+    if(!validCoordinates(p))return
+    let parts=old?this.hole.parts.filter(q=>q.id!==old.id):[...this.hole.parts]
+    if(kind==='tee'&&!floorAt(this.course,p.x,p.z)&&!old&&parts.length<MAX_PARTS-1){
+      const o=offset(p,p.yaw,-1)
+      parts.push({...part('straight',newId(),o.x,o.z,p.y,p.yaw),walls:7})
+    }
+    parts=parts.concat(p)
+    this.transact({...this.hole,parts},p.id)
+    return p
+  }
+  edit(changes:Partial<Part>,snap=false){
+    const p=this.selected
+    if(!p)return
+    let next={...p,...changes}
+    if(snap&&this.snap)next=snapped(next,this.course)
+    if(!validCoordinates(next))return
+    this.transact({...this.hole,parts:this.hole.parts.map(a=>a.id===p.id?next:a)})
+  }
+  move(ox:number,oz:number){
+    const p=this.selected
+    if(!p)return
+    const unit=this.grid?.05:.001
+    const x=Math.round(ox/unit)*unit,z=Math.round(oz/unit)*unit
+    const base=atSurface(this.course,x,z,p.y+.5)??atSurface(this.course,x,z)
+    const y=!isTrack(p)&&this.snap?(base??p.y):p.y
+    this.edit({x,z,y},true)
+  }
+  rotate(degrees=15){
+    if(this.selected)this.edit({yaw:normalAngle(this.selected.yaw+degrees)})
+  }
+  mirror(){
+    const p=this.selected
+    if(!p)return
+    const w=normalize(p).walls??0
+    const change:Partial<Part>={mirror:!p.mirror}
+    if(w)change.walls=(w&12)|((w&1)<<1)|((w&2)>>1)
+    if(isArc(p))change.turn=-(p.turn??90)
+    else if(p.speed)change.speed=-p.speed
+    else if(p.kind==='decor'||p.kind==='rail'||p.kind==='gate')change.yaw=normalAngle(-p.yaw)
+    this.edit(change)
+  }
+  duplicate(){
+    const p=this.selected
+    if(!p||uniqueMarker(p.kind)||this.hole.parts.length>=MAX_PARTS)return
+    const socket=socketsFor(p)[1]
+    const q={...p,id:newId()}
+    const next=socket&&this.snap?attach(q,socket):{...q,x:q.x+.42,z:q.z+.42}
+    if(!validCoordinates(next))return
+    this.transact({...this.hole,parts:[...this.hole.parts,next]},next.id)
+  }
+  remove(){
+    if(!this.selected)return
+    this.transact({...this.hole,parts:this.hole.parts.filter(p=>p.id!==this.current.selected)},'')
+  }
+  verify(player:string,seed:number,shots:Shot[]){
+    if(!shots.length)return
+    this.current={...this.current,proof:{player,seed,shots:structuredClone(shots),completed:Date.now(),signature:signature(this.hole)}}
+    this.onChange(true)
+  }
+}

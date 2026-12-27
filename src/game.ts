@@ -1,6 +1,12 @@
 import {fetchHole} from './course/catalog'
 import {compile,type Course} from './course/geometry'
 import {blend,clamp,direction,distance,normalAngle,places,type Hole} from './course/model'
+import {Database} from './storage/database'
+import {Library} from './storage/courses'
+import type {Studio} from './editor/studio'
+import {Draft,type Snapshot} from './editor/draft'
+import type {Point} from './course/model'
+import type {Shot} from './simulation/physics'
 import {Controls} from './input/controls'
 import {en} from './lang/en'
 import {sv} from './lang/sv'
@@ -12,7 +18,7 @@ import {StepClock,startBall,step,type Ball,type Simulation} from './simulation/p
 import {DT,daylightAt,windAt} from './simulation/world'
 import {preferences,savePreferences,type Preferences} from './storage/preferences'
 
-export type Screen='home'|'game'|'pause'|'settings'
+export type Screen='home'|'game'|'pause'|'settings'|'library'|'studio'
 const neutral=()=>({mode:'shot' as CameraMode,yaw:0,zoom:1,pitch:0})
 export class Game {
   private listeners=new Set<()=>void>()
@@ -46,6 +52,15 @@ export class Game {
   dial=.48
   toast=''
   storageError=false
+  saving=false
+  db=new Database(()=>{this.storageError=true;this.changed()})
+  library=new Library(this.db)
+  studio?:Studio
+  private testShots:Shot[]=[]
+  private testTrail:Point[]=[]
+  private savingRevision=0
+  private stageAction=0
+  private lastStageRender=0
   subscribe=(cb:()=>void)=>{this.listeners.add(cb);return ()=>{this.listeners.delete(cb)}}
   snapshot=()=>this.revision
   changed=()=>{this.revision++;for(const fn of this.listeners)fn()}
@@ -110,6 +125,7 @@ export class Game {
   async home(){
     const sequence=++this.setupSequence
     this.input?.cancel();this.sim=undefined;this.round=undefined
+    this.studio=undefined;this.world?.setTrace([])
     this.screen='home';this.toast='';this.busy=0
     try {
       if(this.course?.hole.id!=='krabi'){
@@ -121,6 +137,76 @@ export class Game {
       this.view=neutral()
       this.changed()
     }catch(error){console.error(error);this.error=this.lang.loadError;this.changed()}
+  }
+  async openLibrary(){
+    this.input?.cancel()
+    if(this.screen==='studio')this.studio?.d.finish()
+    await this.library.open()
+    this.studio=undefined;this.round=undefined;this.sim=undefined
+    this.world?.setTrace([])
+    this.screen='library'
+    this.changed()
+  }
+  async edit(snapshot:Snapshot){
+    this.busy=0
+    this.toast=''
+    this.round=undefined
+    this.sim=undefined
+    this.screen='studio'
+    this.loading=true;this.changed()
+    const {Studio}=await import('./editor/studio')
+    const d=new Draft(snapshot.hole,snapshot.proof)
+    if(snapshot.selected)d.select(snapshot.selected)
+    const studio=new Studio(d,this.world!,this.changed)
+    this.studio=studio
+    d.onChange=save=>{
+      if(this.studio!==studio)return
+      studio.invalidate()
+      if(save){
+        studio.warning=undefined
+        void this.saveDraft()
+        if(this.screen==='studio'){
+          if(d.hole.conditions.place!==this.course?.hole.conditions.place||d.hole.conditions.vegetation!==this.course?.hole.conditions.vegetation){
+            void this.setCourse(d.hole)
+          }else{
+            this.course=d.course
+            this.world?.rebuild(this.course,this.number)
+          }
+        }
+      }
+    }
+    if(!this.library.find(d.hole.id))void this.saveDraft()
+    await this.setCourse(d.hole)
+    this.world?.setTrace([])
+    studio.invalidate()
+  }
+  private async saveDraft(){
+    if(!this.studio)return
+    const serial=++this.savingRevision
+    this.saving=true
+    const ok=await this.library.save(this.studio.d.data)
+    if(!ok)this.storageError=true
+    if(serial===this.savingRevision)this.saving=false
+    this.changed()
+  }
+  async testDraft(cpu=false){
+    const studio=this.studio
+    if(!studio||studio.issues.some(i=>i.fatal))return
+    this.testShots=[];this.testTrail=[]
+    this.world?.setTrace([])
+    const player:Player={...classic,name:cpu?'Master':this.lang.player+' 1',cpu:cpu?'Master':undefined}
+    await this.start('test',[studio.d.hole],[player])
+    this.world?.rig.reset()
+  }
+  returnToEditor(){
+    const studio=this.studio
+    if(!studio)return
+    this.input?.cancel();this.sim=undefined;this.previous=undefined;this.toast='';this.busy=0
+    this.round=undefined;this.screen='studio'
+    if(this.testTrail.length)studio.d.trace=this.testTrail
+    this.world?.setTrace(studio.d.showTrace?studio.d.trace:[])
+    this.world?.rig.reset()
+    studio.invalidate()
   }
   quick(){if(this.course)void this.start('quick',[this.course.hole],[{...classic,name:this.lang.player+' 1'}])}
   async start(mode:Mode,holes:Hole[],players:Player[]){
@@ -143,6 +229,11 @@ export class Game {
   resume(){this.screen='game';this.last=0;this.changed()}
   escape(){
     if(this.screen==='pause')this.resume()
+    else if(this.screen==='library')void this.home()
+    else if(this.screen==='studio'&&this.studio){
+      if(this.studio.tool){this.studio.tool=undefined;this.studio.invalidate()}
+      else void this.openLibrary()
+    }
     else if(this.screen==='settings'){this.screen=this.returnScreen;this.changed()}
     else this.pause()
   }
@@ -183,6 +274,10 @@ export class Game {
     const s=commit(r,this.course,{power,yaw:this.aim,tick:r.tick})
     if(!s)return
     this.serial=r.serial;this.sim=s
+    if(r.mode==='test'&&r.pending){
+      this.testShots.push({...r.pending.shot})
+      this.testTrail=[{x:s.ball.x,y:s.ball.y,z:s.ball.z}]
+    }
     this.previous=undefined
     if(this.prefs.tips)this.option('tips',false)
     this.toast='';this.changed()
@@ -191,6 +286,7 @@ export class Game {
     const r=this.round!
     const index=r.turn
     if(!settle(r,s,this.serial))return
+    if(r.mode==='test'&&s.outcome==='sunk')this.studio?.d.verify(r.players[index].name,r.seed,this.testShots)
     const t=this.lang
     this.toast=s.outcome==='water'?t.water:s.outcome==='fault'?t.fault:r.seats[index].max?t.limit:s.outcome==='sunk'?r.seats[index].strokes===1?t.ace:t.sunk:''
     this.busy=s.outcome==='sunk'?.69:s.outcome==='water'?.61:.24
@@ -218,6 +314,7 @@ export class Game {
     if(!s)return
     this.previous={...s.ball,q:[...s.ball.q]}
     step(this.course,s)
+    if(r.mode==='test'&&s.age%3===0)this.testTrail.push({x:s.ball.x,y:s.ball.y,z:s.ball.z})
     r.tick=s.tick
     if(s.outcome!=='moving')this.endStroke(s)
   }
@@ -237,18 +334,29 @@ export class Game {
       view:{...this.view,mode,seconds,focus,locked:!!this.input?.charge.active,reduced:this.prefs.reduced},
       style:r?current(r):classic,ball:interp,guide:this.canHit?this.prefs.assist:'off',aim:this.aim,ghosts:[]
     }
+    if(this.screen==='studio'&&this.studio){
+      frame.view=this.studio.view(seconds)
+      frame.hidden=true;frame.hidePole=!this.studio.d.view.inspect
+      frame.time.reduced=!this.studio.d.view.inspect||this.prefs.reduced
+    }
     this.world.draw(frame,dt)
+    if(this.screen==='studio')this.studio?.draw()
   }
   private frame=(now:number)=>{
     if(this.closed)return
     this.raf=requestAnimationFrame(this.frame)
-    const dt=this.last?Math.min(.2,(now-this.last)/1000):0
+    const dt=this.last?Math.min(1,Math.max(0,(now-this.last)/1000)):0
     this.last=now
     if(this.error||this.lost||document.hidden||this.loading)return
     this.input?.tick(dt)
     if(!this.round)this.previewTime+=dt
     if(this.screen==='game')this.fraction=this.clock.advance(dt,this.advance)
-    this.render(dt)
+    const staticPage=this.screen==='library'||this.screen==='pause'||this.screen==='settings'||
+       (this.screen==='studio'&&!this.studio?.d.view.inspect)
+    if(!staticPage||this.stageAction!==this.revision||now-this.lastStageRender>120){
+      this.stageAction=this.revision;this.lastStageRender=now
+      this.render(Math.min(.2,dt))
+    }
     if(this.screen==='game'&&now-this.refresh>80){this.refresh=now;this.changed()}
   }
 }

@@ -24,6 +24,7 @@ export function Play({g}:{g:Game}){
       <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
       <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
     </div>
+    {r.mode==='test'&&<button className="back-editor glass" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
     {g.canHit&&<>
       {g.prefs.tips&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{t.helpPull}</span></div></div>}
       <div className="fine">
@@ -44,6 +45,7 @@ export function Pause({g}:{g:Game}){
   return <div className="shade"><section className="panel compact">
     <h1>{t.paused}</h1>
     <button className="primary" onClick={()=>g.resume()}><Icon name="play"/>{t.continue}</button>
+    {g.round?.mode==='test'&&<button className="secondary" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
     <button className="secondary" onClick={()=>g.settings()}><Icon name="settings"/>{t.settings}</button>
     <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
   </section></div>
@@ -53,7 +55,8 @@ export function End({g}:{g:Game}){
   return <div className="shade"><section className="panel compact">
     <h1>{active(g.round!).max?t.limit:active(g.round!).strokes===1?t.ace:t.sunk}</h1>
     <div>{g.course?.hole.name} · {active(g.round!).strokes} {t.strokes.toLowerCase()}</div>
-    <button className="primary" onClick={()=>g.quick()}><Icon name="refresh"/>{t.again}</button>
+    {g.round?.mode==='test'&&<button className="primary" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
+    <button className="primary" onClick={()=>g.round?.mode==='test'?void g.testDraft():g.quick()}><Icon name="refresh"/>{t.again}</button>
     <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
   </section></div>
 }

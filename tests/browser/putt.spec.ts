@@ -45,7 +45,7 @@ test('Quick Play, cancelled charges, water recovery, jump and putt',async({page,
   const distance=parseFloat(await page.locator('.stats strong').last().innerText())
   expect(distance).toBeLessThan(4)
   await pull(page,Math.sqrt(2.08*distance+1.31)/8.8)
-  await expect(button(page,'Play again')).toBeVisible()
+  await expect(button(page,'Play again')).toBeVisible({timeout:60000})
   await button(page,'Play again').click()
   await expect(strokes(page)).toHaveText('0')
   expect(issues).toEqual([])

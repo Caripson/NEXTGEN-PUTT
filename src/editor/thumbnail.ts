@@ -1,0 +1,46 @@
+import {compile,patchCorners} from '../course/geometry'
+import type {Hole,Point} from '../course/model'
+/** A small local plan view, also usable on devices with no WebGL readback. */
+export function thumbnail(h:Hole){
+  if(typeof document==='undefined')return ''
+  const c=compile(h)
+  const {minX,maxX,minZ,maxZ}=c.bounds
+  const w=384,v=216
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=v
+  const ctx=canvas.getContext('2d')
+  if(!ctx)return ''
+  const bg=ctx.createLinearGradient(0,0,w,v)
+  bg.addColorStop(0,'#1b5469');bg.addColorStop(1,'#0c293f');ctx.fillStyle=bg;ctx.fillRect(0,0,w,v)
+  ctx.strokeStyle='#ffffff0b';ctx.lineWidth=1
+  for(let i=0;i<w;i+=16){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,v);ctx.moveTo(0,i);ctx.lineTo(w,i);ctx.stroke()}
+  const wide=maxZ-minZ>maxX-minX
+  const width=wide?maxZ-minZ:maxX-minX,height=wide?maxX-minX:maxZ-minZ
+  const factor=Math.min((w-65)/Math.max(width,.1),(v-36)/Math.max(height,.1))
+  const xy=(p:Point):[number,number]=>{
+    const a=(p.x-(minX+maxX)/2)*factor,b=(p.z-(minZ+maxZ)/2)*factor
+    return [w/2+(wide?-b:a),v/2+(wide?a:b)-p.y*.45]
+  }
+  const poly=(points:Point[],color:string)=>{
+    ctx.fillStyle=ctx.strokeStyle=color
+    ctx.beginPath();points.forEach(p=>ctx.lineTo(...xy(p)));ctx.closePath();ctx.fill();ctx.stroke()
+  }
+  for(const f of c.faces.sort((a,b)=>a.a.y-b.a.y))if(!f.roof)poly([f.a,f.b,f.c],f.owner.color??(f.surface==='wood'?'#d99263':h.conditions.turf))
+  for(const p of h.parts)if(p.kind==='sand'||p.kind==='water')poly(patchCorners(p),p.kind==='sand'?'#f1ce7b':'#22c1e0')
+  ctx.lineWidth=2;ctx.strokeStyle='#ffdaa1'
+  for(const wall of c.walls){
+    ctx.beginPath();ctx.moveTo(...xy(wall.a));ctx.lineTo(...xy(wall.b));ctx.stroke()
+  }
+  for(const p of h.parts){
+    if(p.kind==='tee'){
+      ctx.fillStyle='#fffbec';ctx.beginPath();ctx.arc(...xy(p),5,0,Math.PI*2);ctx.fill()
+    }
+    if(p.kind==='cup'){
+      const [x,y]=xy(p)
+      ctx.fillStyle='#062135';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill()
+      ctx.fillStyle='#fff9ea';ctx.fillRect(x-1,y-20,2,20)
+      ctx.fillStyle='#ff614a';ctx.beginPath();ctx.moveTo(x+1,y-20);ctx.lineTo(x+17,y-15);ctx.lineTo(x+1,y-10);ctx.fill()
+    }
+  }
+  return canvas.toDataURL('image/png')
+}
