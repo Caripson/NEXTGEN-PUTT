@@ -181,7 +181,7 @@ function kinderdijk() {
   })
 }
 function madeira() {
-  const y = 1.05
+  const y = 5.05
   add('tee', 0, 0, 0, {}, y)
   const start = add('straight', 0, 1.42, 0, { width: 3.2, length: 4.52, walls: 7 }, y)
   const bank = after(start, 'bank', {
@@ -202,14 +202,20 @@ function madeira() {
     const p = offset(left, yaw, 0, -0.43)
     add('decor', p.x, p.z, yaw, { decor: 'flowers', height: 0.84 }, p.y - 0.043)
   }
-  save('madeira', 'Atlantic Curve', 3, {
-    wind: 3.46,
-    bearing: 112,
-    gust: 0.41,
-    turf: '#3d996f',
-    border: 'stone',
-    daylight: 0.96,
-  })
+  save(
+    'madeira',
+    'Atlantic Curve',
+    3,
+    {
+      wind: 3.46,
+      bearing: 112,
+      gust: 0.41,
+      turf: '#3d996f',
+      border: 'stone',
+      daylight: 0.96,
+    },
+    2,
+  )
 }
 function wadi() {
   add('tee', 0, 0)

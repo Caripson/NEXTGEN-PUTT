@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { WATER } from '../course/geometry'
-import { offset, point, seeded, type Point } from '../course/model'
-import { Art, place, tint } from './art'
+import { DEG, offset, point, seeded, type Point } from '../course/model'
+import { Art, place, radialTexture, tint } from './art'
 import { boulder, clump } from './props'
 import type { Designer } from './types'
 
@@ -95,26 +95,40 @@ export const wadi: Designer = (course, detail) => {
     parts,
     new T.PointsMaterial({
       color: '#fff1b1',
-      size: 0.062,
+      size: 0.072,
+      map: radialTexture([
+        [0, '#fff'],
+        [0.24, '#ffffffcc'],
+        [0.68, '#ffffff3d'],
+        [1, '#ffffff00'],
+      ]),
       transparent: true,
-      opacity: 0.67,
+      opacity: 0.54,
       depthWrite: false,
     }),
   )
+  // Keep the drift reversible for replays. Use the steady field for displacement
+  // plus a bounded offset from the same gust that drives the flag.
+  const { wind, bearing } = course.hole.conditions
+  const vx = wind * Math.sin(bearing * DEG),
+    vz = -wind * Math.cos(bearing * DEG)
+  const spanX = Math.max(21, maxX - minX + 6),
+    spanZ = Math.max(18, maxZ - minZ + 6)
+  const wrap = (u: number, span: number) => u - Math.floor(u / span) * span - span / 2
   motes.frustumCulled = false
   group.add(rock.build(false), floor.build(), motes)
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      const a = sec * course.hole.conditions.wind * 0.5
+      const dx = sec * vx * 0.51 + (t.reduced ? 0 : (t.wind.x - vx) * 0.13)
+      const dz = sec * vz * 0.51 + (t.reduced ? 0 : (t.wind.z - vz) * 0.13)
       for (let i = 0; i < n; i++) {
-        const x = ((i * 8.435 + a) % 21) - 7
         attr.setXYZ(
           i,
-          x,
-          0.31 + ((i * 0.769) % 2.1) + Math.sin(i + sec) * 0.27,
-          ((i * 2.35 + 40) % 18) - 16 + Math.sin(0.86 * sec + i) * 0.37 * t.wind.z,
+          (minX + maxX) / 2 + wrap(i * 8.435 + dx, spanX),
+          course.tee.y + 0.31 + ((i * 0.769) % 2.1) + Math.sin(i + sec) * 0.27,
+          (minZ + maxZ) / 2 + wrap(i * 2.35 + 40 + dz, spanZ),
         )
       }
       attr.needsUpdate = true
