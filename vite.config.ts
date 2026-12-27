@@ -1,28 +1,29 @@
-import {readFileSync} from 'node:fs'
-import {defineConfig,type Plugin} from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const release:Plugin={
-  name:'ngputt-distribution',
-  apply:'build',
-  generateBundle(_,bundle){
-    const licensed=new Set(['react','react-dom','scheduler','three','vite'])
-    for(const entry of Object.values(bundle)){
-      if(entry.type!=='chunk')continue
-      for(const module of Object.keys(entry.modules)){
-        const name=module.split('/node_modules/').pop()?.split('/')[0]
-        if(module.includes('/node_modules/')&&name&&!licensed.has(name))this.error('Unreviewed bundled package '+name)
+const release: Plugin = {
+  name: 'ngputt-distribution',
+  apply: 'build',
+  generateBundle(_, bundle) {
+    const licensed = new Set(['react', 'react-dom', 'scheduler', 'three', 'vite'])
+    for (const entry of Object.values(bundle)) {
+      if (entry.type !== 'chunk') continue
+      for (const module of Object.keys(entry.modules)) {
+        const name = module.split('/node_modules/').pop()?.split('/')[0]
+        if (module.includes('/node_modules/') && name && !licensed.has(name))
+          this.error('Unreviewed bundled package ' + name)
       }
     }
-    for(const file of ['LICENSE','THIRD_PARTY_NOTICES.md','docs/ngputt.schema.json']){
-      this.emitFile({type:'asset',fileName:file.split('/').pop()!,source:readFileSync(file)})
+    for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/ngputt.schema.json']) {
+      this.emitFile({ type: 'asset', fileName: file.split('/').pop()!, source: readFileSync(file) })
     }
-  }
+  },
 }
 
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
-  plugins: [react(),release],
+  plugins: [react(), release],
   build: {
     target: 'es2022',
     rollupOptions: {
@@ -30,9 +31,9 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('/node_modules/')) return 'react'
-        }
-      }
-    }
+        },
+      },
+    },
   },
-  worker: {format:'es'},
+  worker: { format: 'es' },
 })

@@ -1,262 +1,472 @@
-import { DEG, END, LEFT, RIGHT, START, blend, clamp, isArc, isTrack, offset, part, point, type Hole, type Part, type Point, type Surface, type Trim } from './model'
+import {
+  DEG,
+  END,
+  LEFT,
+  RIGHT,
+  START,
+  blend,
+  clamp,
+  isArc,
+  isTrack,
+  offset,
+  part,
+  point,
+  type Hole,
+  type Part,
+  type Point,
+  type Surface,
+  type Trim,
+} from './model'
 
-export const R=0.055
-export const CUP=0.161
-export const RAIL=0.055
-export const DECK=0.16
-export const WATER=-0.96
-export interface Socket extends Point { yaw:number; id:string; width:number }
+export const R = 0.055
+export const CUP = 0.161
+export const RAIL = 0.055
+export const DECK = 0.16
+export const WATER = -0.96
+export interface Socket extends Point {
+  yaw: number
+  id: string
+  width: number
+}
 export interface Face {
-  a:Point; b:Point; c:Point
-  dx:number; dz:number
-  ux:number; uz:number; vx:number; vz:number
-  owner:Part
-  surface:Surface
-  roof:boolean
+  a: Point
+  b: Point
+  c: Point
+  dx: number
+  dz: number
+  ux: number
+  uz: number
+  vx: number
+  vz: number
+  owner: Part
+  surface: Surface
+  roof: boolean
 }
 export interface Wall {
-  a:Point; b:Point; height:number; radius:number; trim:Trim; owner:Part
-  vx:number;vz:number; invLength2:number
+  a: Point
+  b: Point
+  height: number
+  radius: number
+  trim: Trim
+  owner: Part
+  vx: number
+  vz: number
+  invLength2: number
 }
-export interface Section { left:Point;right:Point;center:Point;yaw:number }
-export interface Strip { sections:Section[];owner:Part }
-export interface Cell { faces:Face[]; walls:Wall[]; patches:Part[] }
-interface Bounds {minX:number;maxX:number;minY:number;maxY:number;minZ:number;maxZ:number}
+export interface Section {
+  left: Point
+  right: Point
+  center: Point
+  yaw: number
+}
+export interface Strip {
+  sections: Section[]
+  owner: Part
+}
+export interface Cell {
+  faces: Face[]
+  walls: Wall[]
+  patches: Part[]
+}
+interface Bounds {
+  minX: number
+  maxX: number
+  minY: number
+  maxY: number
+  minZ: number
+  maxZ: number
+}
 export interface Course {
-  hole:Hole; tee:Part; cup:Part; faces:Face[];walls:Wall[]
-  strips:Strip[];sockets:Socket[];movers:Part[];grid:Map<number,Cell>
-  bounds:Bounds
-  maxMovingSpeed:number
+  hole: Hole
+  tee: Part
+  cup: Part
+  faces: Face[]
+  walls: Wall[]
+  strips: Strip[]
+  sockets: Socket[]
+  movers: Part[]
+  grid: Map<number, Cell>
+  bounds: Bounds
+  maxMovingSpeed: number
 }
-export function normalize(p:Part):Part {
-  return {...part(p.kind,p.id),...p}
+export function normalize(p: Part): Part {
+  return { ...part(p.kind, p.id), ...p }
 }
-export function trackSection(original:Part,t:number):Section {
-  const p=normalize(original)
-  const l=p.length??4,w=p.width??2.4
-  const turn=isArc(p)?p.turn??0:0
-  let f=l*t,right=0
-  if(Math.abs(turn)>0.001){
-    const r=l/(turn*DEG)
-    f=r*Math.sin(t*turn*DEG)
-    right=r*(1-Math.cos(t*turn*DEG))
+export function trackSection(original: Part, t: number): Section {
+  const p = normalize(original)
+  const l = p.length ?? 4,
+    w = p.width ?? 2.4
+  const turn = isArc(p) ? (p.turn ?? 0) : 0
+  let f = l * t,
+    right = 0
+  if (Math.abs(turn) > 0.001) {
+    const r = l / (turn * DEG)
+    f = r * Math.sin(t * turn * DEG)
+    right = r * (1 - Math.cos(t * turn * DEG))
   }
-  let h=(p.rise??0)*(p.kind==='ramp'?t*t:t)
-  if(p.kind==='hill')h+=(p.height??0)*Math.sin(Math.PI*t)**2
-  const tilt=(p.bank??0)*Math.sin(t*Math.PI)*(Math.sign(turn)||1)
-  const c=offset(p,p.yaw,f,right,h)
-  const yaw=p.yaw+turn*t
-  return {center:c,yaw,left:offset(c,yaw,0,-w/2,tilt*w/2),right:offset(c,yaw,0,w/2,-tilt*w/2)}
+  let h = (p.rise ?? 0) * (p.kind === 'ramp' ? t * t : t)
+  if (p.kind === 'hill') h += (p.height ?? 0) * Math.sin(Math.PI * t) ** 2
+  const tilt = (p.bank ?? 0) * Math.sin(t * Math.PI) * (Math.sign(turn) || 1)
+  const c = offset(p, p.yaw, f, right, h)
+  const yaw = p.yaw + turn * t
+  return {
+    center: c,
+    yaw,
+    left: offset(c, yaw, 0, -w / 2, (tilt * w) / 2),
+    right: offset(c, yaw, 0, w / 2, (-tilt * w) / 2),
+  }
 }
 
-export function socketsFor(original:Part):Socket[] {
-  const p=normalize(original)
-  const w=p.width??2.4,l=p.length??4
-  function socket(at:Point,yaw:number,width=w):Socket {return {...point(at.x,at.y,at.z),id:p.id,yaw,width}}
-  if(!isTrack(p))return []
-  if(p.kind==='green'){
-    // Snap the full open chord to the previous edge, not a single tangent point.
-    const half=clamp(360-Math.abs(p.turn??280),0,180)*DEG/2
-    return [socket(offset(p,p.yaw,-w/2*Math.cos(half)),p.yaw+180,w*Math.sin(half))]
+export function socketsFor(original: Part): Socket[] {
+  const p = normalize(original)
+  const w = p.width ?? 2.4,
+    l = p.length ?? 4
+  function socket(at: Point, yaw: number, width = w): Socket {
+    return { ...point(at.x, at.y, at.z), id: p.id, yaw, width }
   }
-  const end=trackSection(p,1)
-  const sockets=[socket(p,p.yaw+180),socket(end.center,end.yaw)]
-  if(p.kind==='fork'||p.kind==='cross'){
-    if(p.kind==='cross'||!p.mirror)sockets.push(socket(offset(p,p.yaw,l/2,l/2),p.yaw+90))
-    if(p.kind==='cross'||p.mirror)sockets.push(socket(offset(p,p.yaw,l/2,-l/2),p.yaw-90))
+  if (!isTrack(p)) return []
+  if (p.kind === 'green') {
+    // Snap the full open chord to the previous edge, not a single tangent point.
+    const half = (clamp(360 - Math.abs(p.turn ?? 280), 0, 180) * DEG) / 2
+    return [socket(offset(p, p.yaw, (-w / 2) * Math.cos(half)), p.yaw + 180, w * Math.sin(half))]
+  }
+  const end = trackSection(p, 1)
+  const sockets = [socket(p, p.yaw + 180), socket(end.center, end.yaw)]
+  if (p.kind === 'fork' || p.kind === 'cross') {
+    if (p.kind === 'cross' || !p.mirror)
+      sockets.push(socket(offset(p, p.yaw, l / 2, l / 2), p.yaw + 90))
+    if (p.kind === 'cross' || p.mirror)
+      sockets.push(socket(offset(p, p.yaw, l / 2, -l / 2), p.yaw - 90))
   }
   return sockets
 }
-const CELL=1.5
-const key=(x:number,z:number)=>Math.floor(x/CELL)+512*Math.floor(z/CELL)
-export function cellAt(course:Course,x:number,z:number){return course.grid.get(key(x,z))}
-function include(course:Course,vertices:Point[],pad:number,add:(cell:Cell)=>void){
-  const bb=course.bounds
-  let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity
-  for(const p of vertices){
-    x0=Math.min(x0,p.x-pad);x1=Math.max(x1,p.x+pad)
-    z0=Math.min(z0,p.z-pad);z1=Math.max(z1,p.z+pad)
-    bb.minY=Math.min(bb.minY,p.y);bb.maxY=Math.max(bb.maxY,p.y)
-  }
-  bb.minX=Math.min(bb.minX,x0);bb.minZ=Math.min(bb.minZ,z0)
-  bb.maxX=Math.max(bb.maxX,x1);bb.maxZ=Math.max(bb.maxZ,z1)
-  for(let z=Math.floor(z0/CELL);z<=Math.floor(z1/CELL);z++)for(let x=Math.floor(x0/CELL);x<=Math.floor(x1/CELL);x++){
-    const k=x+z*512
-    let cell=course.grid.get(k)
-    if(!cell){cell={faces:[],walls:[],patches:[]};course.grid.set(k,cell)}
-    add(cell)
-  }
+const CELL = 1.5
+const key = (x: number, z: number) => Math.floor(x / CELL) + 512 * Math.floor(z / CELL)
+export function cellAt(course: Course, x: number, z: number) {
+  return course.grid.get(key(x, z))
 }
-function addFace(course:Course,owner:Part,a:Point,b:Point,c:Point,roof=false){
-  const bx=b.x-a.x,bz=b.z-a.z,cx=c.x-a.x,cz=c.z-a.z, det=bx*cz-bz*cx
-  if(Math.abs(det)<1e-8)return
-  const ux=cz/det,uz=-cx/det,vx=-bz/det,vz=bx/det
-  const f:Face={a,b,c,ux,uz,vx,vz,dx:(b.y-a.y)*ux+(c.y-a.y)*vx,dz:(b.y-a.y)*uz+(c.y-a.y)*vz,owner,surface:owner.surface??'felt',roof}
+function include(course: Course, vertices: Point[], pad: number, add: (cell: Cell) => void) {
+  const bb = course.bounds
+  let x0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    z1 = -Infinity
+  for (const p of vertices) {
+    x0 = Math.min(x0, p.x - pad)
+    x1 = Math.max(x1, p.x + pad)
+    z0 = Math.min(z0, p.z - pad)
+    z1 = Math.max(z1, p.z + pad)
+    bb.minY = Math.min(bb.minY, p.y)
+    bb.maxY = Math.max(bb.maxY, p.y)
+  }
+  bb.minX = Math.min(bb.minX, x0)
+  bb.minZ = Math.min(bb.minZ, z0)
+  bb.maxX = Math.max(bb.maxX, x1)
+  bb.maxZ = Math.max(bb.maxZ, z1)
+  for (let z = Math.floor(z0 / CELL); z <= Math.floor(z1 / CELL); z++)
+    for (let x = Math.floor(x0 / CELL); x <= Math.floor(x1 / CELL); x++) {
+      const k = x + z * 512
+      let cell = course.grid.get(k)
+      if (!cell) {
+        cell = { faces: [], walls: [], patches: [] }
+        course.grid.set(k, cell)
+      }
+      add(cell)
+    }
+}
+function addFace(course: Course, owner: Part, a: Point, b: Point, c: Point, roof = false) {
+  const bx = b.x - a.x,
+    bz = b.z - a.z,
+    cx = c.x - a.x,
+    cz = c.z - a.z,
+    det = bx * cz - bz * cx
+  if (Math.abs(det) < 1e-8) return
+  const ux = cz / det,
+    uz = -cx / det,
+    vx = -bz / det,
+    vz = bx / det
+  const f: Face = {
+    a,
+    b,
+    c,
+    ux,
+    uz,
+    vx,
+    vz,
+    dx: (b.y - a.y) * ux + (c.y - a.y) * vx,
+    dz: (b.y - a.y) * uz + (c.y - a.y) * vz,
+    owner,
+    surface: owner.surface ?? 'felt',
+    roof,
+  }
   course.faces.push(f)
-  include(course,[a,b,c],R,cell=>cell.faces.push(f))
+  include(course, [a, b, c], R, (cell) => cell.faces.push(f))
 }
-export function segment(owner:Part,a:Point,b:Point,height:number,radius:number,trim:Trim):Wall{
-  const vx=b.x-a.x,vz=b.z-a.z
-  return {a,b,height,radius,trim,owner,vx,vz,invLength2:1/Math.max(1e-12,vx*vx+vz*vz)}
+export function segment(
+  owner: Part,
+  a: Point,
+  b: Point,
+  height: number,
+  radius: number,
+  trim: Trim,
+): Wall {
+  const vx = b.x - a.x,
+    vz = b.z - a.z
+  return {
+    a,
+    b,
+    height,
+    radius,
+    trim,
+    owner,
+    vx,
+    vz,
+    invLength2: 1 / Math.max(1e-12, vx * vx + vz * vz),
+  }
 }
-function addWall(course:Course,owner:Part,a:Point,b:Point,height=0.18,radius=RAIL){
-  const wall=segment(owner,a,b,height,radius,owner.trim??course.hole.conditions.border)
+function addWall(course: Course, owner: Part, a: Point, b: Point, height = 0.18, radius = RAIL) {
+  const wall = segment(owner, a, b, height, radius, owner.trim ?? course.hole.conditions.border)
   course.walls.push(wall)
-  include(course,[a,b],R+radius+0.02,cell=>cell.walls.push(wall))
+  include(course, [a, b], R + radius + 0.02, (cell) => cell.walls.push(wall))
 }
-function addStrip(course:Course,p:Part,sections:Section[],mask:number) {
-  course.strips.push({sections,owner:p})
-  const first=sections[0],last=sections.at(-1)!
-  if(mask&START)addWall(course,p,first.left,first.right)
-  if(mask&END)addWall(course,p,last.left,last.right)
-  for(let i=1;i<sections.length;i++){
-    const a=sections[i-1],b=sections[i]
-    const quad=(owner:Part,al:Point,ar:Point,bl:Point,br:Point)=>{
-      addFace(course,owner,al,ar,bl)
-      addFace(course,owner,ar,br,bl)
+function addStrip(course: Course, p: Part, sections: Section[], mask: number) {
+  course.strips.push({ sections, owner: p })
+  const first = sections[0],
+    last = sections.at(-1)!
+  if (mask & START) addWall(course, p, first.left, first.right)
+  if (mask & END) addWall(course, p, last.left, last.right)
+  for (let i = 1; i < sections.length; i++) {
+    const a = sections[i - 1],
+      b = sections[i]
+    const quad = (owner: Part, al: Point, ar: Point, bl: Point, br: Point) => {
+      addFace(course, owner, al, ar, bl)
+      addFace(course, owner, ar, br, bl)
     }
-    const edge=isArc(p)?clamp((p.edgeWidth??0)/p.width!,0,.85):0
-    if(edge>0){
-      const outsideLeft=(p.turn??0)>0
-      const rough:Part={...p,surface:'rough',color:undefined}
-      const boundary=(s:Section)=>blend(s.left,s.right,outsideLeft?edge:1-edge)
-      const u=boundary(a),v=boundary(b)
-      quad(outsideLeft?rough:p,a.left,u,b.left,v)
-      quad(outsideLeft?p:rough,u,a.right,v,b.right)
-    }else quad(p,a.left,a.right,b.left,b.right)
-    if(p.kind==='tunnel'){
-      const h=p.height??1.25
-      const top=(q:Point)=>point(q.x,q.y+h,q.z)
-      addFace(course,p,top(a.left),top(a.right),top(b.left),true)
-      addFace(course,p,top(a.right),top(b.right),top(b.left),true)
+    const edge = isArc(p) ? clamp((p.edgeWidth ?? 0) / p.width!, 0, 0.85) : 0
+    if (edge > 0) {
+      const outsideLeft = (p.turn ?? 0) > 0
+      const rough: Part = { ...p, surface: 'rough', color: undefined }
+      const boundary = (s: Section) => blend(s.left, s.right, outsideLeft ? edge : 1 - edge)
+      const u = boundary(a),
+        v = boundary(b)
+      quad(outsideLeft ? rough : p, a.left, u, b.left, v)
+      quad(outsideLeft ? p : rough, u, a.right, v, b.right)
+    } else quad(p, a.left, a.right, b.left, b.right)
+    if (p.kind === 'tunnel') {
+      const h = p.height ?? 1.25
+      const top = (q: Point) => point(q.x, q.y + h, q.z)
+      addFace(course, p, top(a.left), top(a.right), top(b.left), true)
+      addFace(course, p, top(a.right), top(b.right), top(b.left), true)
     }
-    const height=p.kind==='tunnel'?p.height:undefined
-    if(mask&LEFT)addWall(course,p,a.left,b.left,height)
-    if(mask&RIGHT)addWall(course,p,a.right,b.right,height)
+    const height = p.kind === 'tunnel' ? p.height : undefined
+    if (mask & LEFT) addWall(course, p, a.left, b.left, height)
+    if (mask & RIGHT) addWall(course, p, a.right, b.right, height)
   }
 }
-function junction(course:Course,p:Part){
-  const w=p.width!, l=p.length!,leg=(l-w)/2,mask=p.walls??3
-  const branch=(start:Point,yaw:number,length:number,walls:number)=>{
-    if(length<=0)return
-    const stripe={...p,...start,kind:'straight' as const,length,yaw}
-    addStrip(course,p,[trackSection(stripe,0),trackSection(stripe,1)],walls)
+function junction(course: Course, p: Part) {
+  const w = p.width!,
+    l = p.length!,
+    leg = (l - w) / 2,
+    mask = p.walls ?? 3
+  const branch = (start: Point, yaw: number, length: number, walls: number) => {
+    if (length <= 0) return
+    const stripe = { ...p, ...start, kind: 'straight' as const, length, yaw }
+    addStrip(course, p, [trackSection(stripe, 0), trackSection(stripe, 1)], walls)
   }
-  branch(p,p.yaw,leg,mask&7)
-  const fork=p.kind==='fork'
-  branch(offset(p,p.yaw,leg),p.yaw,w,fork?(mask&(p.mirror?RIGHT:LEFT)):0)
-  branch(offset(p,p.yaw,leg+w),p.yaw,leg,mask&11)
-  for(const sign of [-1,1]){
-    if(fork&&sign===(p.mirror?1:-1))continue
-    branch(offset(p,p.yaw,l/2,sign*w/2),p.yaw+90*sign,leg,mask&3)
-  }
-}
-function roundGreen(course:Course,p:Part){
-  const r=p.width!/2,arc=Math.abs(p.turn??280)
-  const steps=Math.max(16,Math.ceil(arc/6))
-  const ring=(angle:number)=>offset(p,p.yaw+angle,r)
-  for(let i=0;i<steps;i++){
-    const a=ring(arc*(i/steps-0.5)),b=ring(arc*((i+1)/steps-0.5))
-    addFace(course,p,p,a,b)
-    if((p.walls??3)&(i<steps/2?LEFT:RIGHT))addWall(course,p,a,b)
-  }
-  const front=360-arc
-  for(let i=0,n=Math.ceil(front/6);i<n;i++){
-    const a=ring(arc/2+front*i/n),b=ring(arc/2+front*(i+1)/n)
-    addFace(course,p,p,a,b)
-    if((p.walls??3)&START)addWall(course,p,a,b)
+  branch(p, p.yaw, leg, mask & 7)
+  const fork = p.kind === 'fork'
+  branch(offset(p, p.yaw, leg), p.yaw, w, fork ? mask & (p.mirror ? RIGHT : LEFT) : 0)
+  branch(offset(p, p.yaw, leg + w), p.yaw, leg, mask & 11)
+  for (const sign of [-1, 1]) {
+    if (fork && sign === (p.mirror ? 1 : -1)) continue
+    branch(offset(p, p.yaw, l / 2, (sign * w) / 2), p.yaw + 90 * sign, leg, mask & 3)
   }
 }
-export function patchCorners(p:Part) {
-  const w=(p.width??2)/2,l=(p.length??2)/2
-  return [offset(p,p.yaw,-l,-w),offset(p,p.yaw,-l,w),offset(p,p.yaw,l,w),offset(p,p.yaw,l,-w)]
+function roundGreen(course: Course, p: Part) {
+  const r = p.width! / 2,
+    arc = Math.abs(p.turn ?? 280)
+  const steps = Math.max(16, Math.ceil(arc / 6))
+  const ring = (angle: number) => offset(p, p.yaw + angle, r)
+  for (let i = 0; i < steps; i++) {
+    const a = ring(arc * (i / steps - 0.5)),
+      b = ring(arc * ((i + 1) / steps - 0.5))
+    addFace(course, p, p, a, b)
+    if ((p.walls ?? 3) & (i < steps / 2 ? LEFT : RIGHT)) addWall(course, p, a, b)
+  }
+  const front = 360 - arc
+  for (let i = 0, n = Math.ceil(front / 6); i < n; i++) {
+    const a = ring(arc / 2 + (front * i) / n),
+      b = ring(arc / 2 + (front * (i + 1)) / n)
+    addFace(course, p, p, a, b)
+    if ((p.walls ?? 3) & START) addWall(course, p, a, b)
+  }
 }
-export function compile(hole:Hole):Course{
-  const fallback=part('tee','missing')
-  const s:Course={hole,tee:hole.parts.find(p=>p.kind==='tee')??fallback,cup:hole.parts.find(p=>p.kind==='cup')??{...fallback,z:-4},
-    faces:[],walls:[],strips:[],sockets:[],movers:[],grid:new Map(),
-    maxMovingSpeed:0, bounds:{minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity}}
-  for(const raw of hole.parts){
-    const p=normalize(raw)
+export function patchCorners(p: Part) {
+  const w = (p.width ?? 2) / 2,
+    l = (p.length ?? 2) / 2
+  return [
+    offset(p, p.yaw, -l, -w),
+    offset(p, p.yaw, -l, w),
+    offset(p, p.yaw, l, w),
+    offset(p, p.yaw, l, -w),
+  ]
+}
+export function compile(hole: Hole): Course {
+  const fallback = part('tee', 'missing')
+  const s: Course = {
+    hole,
+    tee: hole.parts.find((p) => p.kind === 'tee') ?? fallback,
+    cup: hole.parts.find((p) => p.kind === 'cup') ?? { ...fallback, z: -4 },
+    faces: [],
+    walls: [],
+    strips: [],
+    sockets: [],
+    movers: [],
+    grid: new Map(),
+    maxMovingSpeed: 0,
+    bounds: {
+      minX: Infinity,
+      minY: Infinity,
+      minZ: Infinity,
+      maxX: -Infinity,
+      maxY: -Infinity,
+      maxZ: -Infinity,
+    },
+  }
+  for (const raw of hole.parts) {
+    const p = normalize(raw)
     s.sockets.push(...socketsFor(p))
-    switch(p.kind){
-      case 'decor':break
-      case 'tee':case 'cup':include(s,[p],0,()=>{});break
-      case 'sand':case 'water':include(s,patchCorners(p),0,c=>c.patches.push(p));break
-      case 'rail':addWall(s,p,offset(p,p.yaw,-p.length!/2),offset(p,p.yaw,p.length!/2),p.height,p.width?p.width/2:RAIL);break
-      case 'gate':{
-        for(const sig of [-1,1]){
-          const a=offset(p,p.yaw,-p.length!/2,p.width!*sig/2)
-          const b=offset(p,p.yaw,p.length!/2,p.width!*sig/2)
-          addWall(s,p,a,b,p.height,0.12)
+    switch (p.kind) {
+      case 'decor':
+        break
+      case 'tee':
+      case 'cup':
+        include(s, [p], 0, () => {})
+        break
+      case 'sand':
+      case 'water':
+        include(s, patchCorners(p), 0, (c) => c.patches.push(p))
+        break
+      case 'rail':
+        addWall(
+          s,
+          p,
+          offset(p, p.yaw, -p.length! / 2),
+          offset(p, p.yaw, p.length! / 2),
+          p.height,
+          p.width ? p.width / 2 : RAIL,
+        )
+        break
+      case 'gate': {
+        for (const sig of [-1, 1]) {
+          const a = offset(p, p.yaw, -p.length! / 2, (p.width! * sig) / 2)
+          const b = offset(p, p.yaw, p.length! / 2, (p.width! * sig) / 2)
+          addWall(s, p, a, b, p.height, 0.12)
         }
-        const lintel=(side:number)=>offset(p,p.yaw,0,side*p.width!/2,p.height!-.029)
-        addWall(s,p,lintel(-1),lintel(1),.219,.225)
-        if(p.speed)s.movers.push(p)
+        const lintel = (side: number) => offset(p, p.yaw, 0, (side * p.width!) / 2, p.height! - 0.029)
+        addWall(s, p, lintel(-1), lintel(1), 0.219, 0.225)
+        if (p.speed) s.movers.push(p)
         break
       }
-      case 'rotor':s.movers.push(p);include(s,[p],p.length!/2,()=>{});break
-      case 'green':roundGreen(s,p);break
-      case 'cross': case 'fork':junction(s,p);break
-      default:{
-        const n=isArc(p)?Math.max(6,Math.ceil(Math.abs(p.turn??0)/5)):p.kind==='hill'?32:p.kind==='ramp'?18:p.bank?16:1
-        addStrip(s,p,Array.from({length:n+1},(_,i)=>trackSection(p,i/n)),p.walls??3)
+      case 'rotor':
+        s.movers.push(p)
+        include(s, [p], p.length! / 2, () => {})
+        break
+      case 'green':
+        roundGreen(s, p)
+        break
+      case 'cross':
+      case 'fork':
+        junction(s, p)
+        break
+      default: {
+        const n = isArc(p)
+          ? Math.max(6, Math.ceil(Math.abs(p.turn ?? 0) / 5))
+          : p.kind === 'hill'
+            ? 32
+            : p.kind === 'ramp'
+              ? 18
+              : p.bank
+                ? 16
+                : 1
+        addStrip(
+          s,
+          p,
+          Array.from({ length: n + 1 }, (_, i) => trackSection(p, i / n)),
+          p.walls ?? 3,
+        )
       }
     }
   }
-  for(const p of s.movers){
-    const arm=p.kind==='gate'?p.height!:p.length!/2
-    s.maxMovingSpeed=Math.max(s.maxMovingSpeed,Math.abs((p.speed??0)*DEG)*arm)
+  for (const p of s.movers) {
+    const arm = p.kind === 'gate' ? p.height! : p.length! / 2
+    s.maxMovingSpeed = Math.max(s.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
   }
-  if(!Number.isFinite(s.bounds.minX))s.bounds={minX:-2,minY:0,minZ:-5,maxX:2,maxY:0,maxZ:2}
+  if (!Number.isFinite(s.bounds.minX))
+    s.bounds = { minX: -2, minY: 0, minZ: -5, maxX: 2, maxY: 0, maxZ: 2 }
   return s
 }
-export const planeY=(f:Face,x:number,z:number)=>f.a.y+(x-f.a.x)*f.dx+(z-f.a.z)*f.dz
-export function contains(f:Face,x:number,z:number) {
-  x-=f.a.x;z-=f.a.z
-  const u=x*f.ux+z*f.uz,v=x*f.vx+z*f.vz
-  return u>=-1e-7&&v>=-1e-7&&u+v<=1.0000001
+export const planeY = (f: Face, x: number, z: number) => f.a.y + (x - f.a.x) * f.dx + (z - f.a.z) * f.dz
+export function contains(f: Face, x: number, z: number) {
+  x -= f.a.x
+  z -= f.a.z
+  const u = x * f.ux + z * f.uz,
+    v = x * f.vx + z * f.vz
+  return u >= -1e-7 && v >= -1e-7 && u + v <= 1.0000001
 }
-export function floorAt(s:Course,x:number,z:number,ceiling=Infinity):Face|undefined{
-  const cell=cellAt(s,x,z)
-  let top=-Infinity,out:Face|undefined
-  if(cell) for(const f of cell.faces){
-    if(f.roof||!contains(f,x,z))continue
-    const y=planeY(f,x,z)
-    if(y<=ceiling&&y>top+1e-7){out=f;top=y}
-  }
+export function floorAt(s: Course, x: number, z: number, ceiling = Infinity): Face | undefined {
+  const cell = cellAt(s, x, z)
+  let top = -Infinity,
+    out: Face | undefined
+  if (cell)
+    for (const f of cell.faces) {
+      if (f.roof || !contains(f, x, z)) continue
+      const y = planeY(f, x, z)
+      if (y <= ceiling && y > top + 1e-7) {
+        out = f
+        top = y
+      }
+    }
   return out
 }
-export function patchAt(s:Course,x:number,y:number,z:number):Part|undefined{
-  const cell=cellAt(s,x,z)
-  if(cell)for(const p of cell.patches){
-    if(y>p.y+0.06||y<p.y-0.14)continue
-    const dx=x-p.x,dz=z-p.z,c=Math.cos(p.yaw*DEG),d=Math.sin(p.yaw*DEG)
-    if(Math.abs(dx*c+dz*d)<=p.width!/2&&Math.abs(dx*d-dz*c)<=p.length!/2)return p
-  }
+export function patchAt(s: Course, x: number, y: number, z: number): Part | undefined {
+  const cell = cellAt(s, x, z)
+  if (cell)
+    for (const p of cell.patches) {
+      if (y > p.y + 0.06 || y < p.y - 0.14) continue
+      const dx = x - p.x,
+        dz = z - p.z,
+        c = Math.cos(p.yaw * DEG),
+        d = Math.sin(p.yaw * DEG)
+      if (Math.abs(dx * c + dz * d) <= p.width! / 2 && Math.abs(dx * d - dz * c) <= p.length! / 2)
+        return p
+    }
 }
-export const phaseAt=(p:Part,seconds:number)=>(p.phase??0)+(p.speed??0)*seconds
+export const phaseAt = (p: Part, seconds: number) => (p.phase ?? 0) + (p.speed ?? 0) * seconds
 /** Four windmill blades rotate in a vertical plane. Clip each blade against the sphere's horizontal slice. */
-export function movingWalls(p:Part,seconds:number,y:number):Wall[]{
-  const angle=phaseAt(p,seconds)
-  if(p.kind==='rotor'){
-    const a=offset(p,p.yaw+angle,-p.length!/2),b=offset(p,p.yaw+angle,p.length!/2)
-    return [segment(p,a,b,p.height!,0.078,p.trim??'rubber')]
+export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
+  const angle = phaseAt(p, seconds)
+  if (p.kind === 'rotor') {
+    const a = offset(p, p.yaw + angle, -p.length! / 2),
+      b = offset(p, p.yaw + angle, p.length! / 2)
+    return [segment(p, a, b, p.height!, 0.078, p.trim ?? 'rubber')]
   }
-  const result:Wall[]=[]
-  const h=p.height!,axis=p.y+h
-  for(let i=0;i<4;i++){
-    const a=(angle+i*90)*DEG,c=Math.cos(a),r=h-0.02
-    if(Math.abs(c)<1e-5)continue
-    const t=(axis-y)/(r*c)
-    if(t<0||t>1+R/r)continue
-    const at=offset(p,p.yaw,0,Math.sin(a)*r*clamp(t,0,1))
-    result.push(segment(p,at,at,h*2,0.105,p.trim??'wood'))
+  const result: Wall[] = []
+  const h = p.height!,
+    axis = p.y + h
+  for (let i = 0; i < 4; i++) {
+    const a = (angle + i * 90) * DEG,
+      c = Math.cos(a),
+      r = h - 0.02
+    if (Math.abs(c) < 1e-5) continue
+    const t = (axis - y) / (r * c)
+    if (t < 0 || t > 1 + R / r) continue
+    const at = offset(p, p.yaw, 0, Math.sin(a) * r * clamp(t, 0, 1))
+    result.push(segment(p, at, at, h * 2, 0.105, p.trim ?? 'wood'))
   }
   return result
 }
-export function nearestOnWall(w:Wall,x:number,z:number) {
-  const k=clamp(((x-w.a.x)*w.vx+(z-w.a.z)*w.vz)*w.invLength2,0,1)
-  return blend(w.a,w.b,k)
+export function nearestOnWall(w: Wall, x: number, z: number) {
+  const k = clamp(((x - w.a.x) * w.vx + (z - w.a.z) * w.vz) * w.invLength2, 0, 1)
+  return blend(w.a, w.b, k)
 }
-

@@ -1,54 +1,271 @@
-.replay-library{width:min(780px,100%);overflow:hidden;gap:14px}
-.clip-list{display:grid;overflow-y:auto;overscroll-behavior:contain;gap:10px;min-height:108px;padding:3px}
-.clip-list p{text-align:center;color:#c9deeb;align-self:center}
-.clip{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px;border:1px solid #e6f4ff1c;border-radius:17px;background:#a0cef207}
-.clip.best{background:#75dbc612;border-color:#76d6c14d}
-.clip-player{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere;min-width:0}
-.clip-player>div{display:grid;gap:5px}
-.clip-buttons{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;position:relative}
-.clip-buttons button,.practice-summary button{min-height:44px;font-size:14px;min-width:44px;padding:0 12px;gap:8px}
-.clip-buttons .round{padding:0}
-.clip-buttons button[aria-pressed=true]{color:#ffdc75}
-.clip-buttons .star[aria-pressed=true] svg{fill:#ffdc75}
-.clip-buttons small[role=alert]{position:absolute;bottom:100%;background:#092235;padding:9px;border-radius:10px;color:#ffe4a8}
-.cinema,.watch-title,.watch-controls,.comment,.watch-skip,.practice,.practice-summary{position:absolute}
-.cinema{inset:0}
-.watch-title{top:var(--top);left:var(--left);border-radius:16px;display:grid;max-width:calc(100% - var(--left) - var(--right) - 128px);padding:12px 17px;gap:4px;overflow-wrap:anywhere}
-.watch-title small{display:flex;gap:7px;font-size:12px;color:#ffc07a;font-weight:700;align-items:center}
-.watch-title span,.practice span,.practice-summary p,.attempts{font-size:13px;color:#d5ecf4}
-.watch-skip{top:var(--top);right:var(--right);font-size:14px;gap:8px;min-height:44px;padding:0 16px}
-.watch-controls{bottom:var(--bottom);left:50%;transform:translateX(-50%);border-radius:18px;padding:2px 15px 13px;width:min(540px,calc(100vw - var(--left) - var(--right)))}
-.seek{display:flex;align-items:center;gap:13px}
-.seek input{flex:1;min-width:0;width:100%;height:44px}
-.seek small{font-variant-numeric:tabular-nums;white-space:nowrap}
-.comment{bottom:calc(var(--bottom) + 115px);left:50%;transform:translateX(-50%);text-align:center;font-size:15px;font-weight:650;line-height:1.4;padding:11px 18px;border-radius:12px}
-.practice,.practice-summary{display:grid;left:var(--left);padding:13px 15px;width:280px;gap:5px;border-radius:16px}
-.practice{top:calc(var(--top) + 83px)}
-.practice small,.practice-summary small{color:#ffcb83;font-weight:720}
-.practice-summary{bottom:var(--bottom);gap:10px;max-height:calc(100dvh - var(--top) - var(--bottom));overflow:auto}
-.attempts{display:grid;gap:6px;max-height:90px;overflow:auto}
-.attempts>div{display:flex;justify-content:space-between;gap:9px}
-@media(max-width:620px){
-  .clip-buttons{gap:4px}
-  .clip-buttons button{padding:0 9px;font-size:13px}
-  .watch-title{padding:9px 11px;font-size:14px}
-  .watch-controls{padding:0 6px 6px}
-  .watch-controls .clip-buttons button span{display:none}
-  .practice{width:205px;top:calc(var(--top) + 64px)}
-  .practice-summary{width:calc(100% - var(--left) - var(--right));grid-template-columns:1fr 1fr}
-  .practice-summary :is(small,h2,p){grid-column:1/-1}
-  .attempts{display:none}
-  .practice-summary h2{font-size:19px}
-  .comment{width:80%;bottom:calc(var(--bottom) + 105px)}
+.replay-library {
+  width: min(780px, 100%);
+  overflow: hidden;
+  gap: 14px;
 }
-@media(max-height:500px){
-  .watch-controls{padding:0 8px;display:flex;align-items:center;gap:12px;width:auto;max-width:calc(100vw - var(--left) - var(--right))}
-  .watch-controls .clip-buttons{flex-wrap:nowrap}
-  .watch-controls button span,.seek small,.practice span,.attempts{display:none}
-  .seek input{width:115px}
-  .comment{bottom:calc(var(--bottom) + 55px);font-size:13px}
-  .watch-title{font-size:13px;padding:8px 12px}
-  .practice-summary{width:235px;gap:5px}
-  .practice-summary h2{font-size:18px}
-  .practice{width:auto;top:calc(var(--top) + 57px)}
+.clip-list {
+  display: grid;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 10px;
+  min-height: 108px;
+  padding: 3px;
+}
+.clip-list p {
+  text-align: center;
+  color: #c9deeb;
+  align-self: center;
+}
+.clip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e6f4ff1c;
+  border-radius: 17px;
+  background: #a0cef207;
+}
+.clip.best {
+  background: #75dbc612;
+  border-color: #76d6c14d;
+}
+.clip-player {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.clip-player > div {
+  display: grid;
+  gap: 5px;
+}
+.clip-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  position: relative;
+}
+.clip-buttons button,
+.practice-summary button {
+  min-height: 44px;
+  font-size: 14px;
+  min-width: 44px;
+  padding: 0 12px;
+  gap: 8px;
+}
+.clip-buttons .round {
+  padding: 0;
+}
+.clip-buttons button[aria-pressed='true'] {
+  color: #ffdc75;
+}
+.clip-buttons .star[aria-pressed='true'] svg {
+  fill: #ffdc75;
+}
+.clip-buttons small[role='alert'] {
+  position: absolute;
+  bottom: 100%;
+  background: #092235;
+  padding: 9px;
+  border-radius: 10px;
+  color: #ffe4a8;
+}
+.cinema,
+.watch-title,
+.watch-controls,
+.comment,
+.watch-skip,
+.practice,
+.practice-summary {
+  position: absolute;
+}
+.cinema {
+  inset: 0;
+}
+.watch-title {
+  top: var(--top);
+  left: var(--left);
+  border-radius: 16px;
+  display: grid;
+  max-width: calc(100% - var(--left) - var(--right) - 128px);
+  padding: 12px 17px;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.watch-title small {
+  display: flex;
+  gap: 7px;
+  font-size: 12px;
+  color: #ffc07a;
+  font-weight: 700;
+  align-items: center;
+}
+.watch-title span,
+.practice span,
+.practice-summary p,
+.attempts {
+  font-size: 13px;
+  color: #d5ecf4;
+}
+.watch-skip {
+  top: var(--top);
+  right: var(--right);
+  font-size: 14px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.watch-controls {
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 18px;
+  padding: 2px 15px 13px;
+  width: min(540px, calc(100vw - var(--left) - var(--right)));
+}
+.seek {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.seek input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+}
+.seek small {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.comment {
+  bottom: calc(var(--bottom) + 115px);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+  padding: 11px 18px;
+  border-radius: 12px;
+}
+.practice,
+.practice-summary {
+  display: grid;
+  left: var(--left);
+  padding: 13px 15px;
+  width: 280px;
+  gap: 5px;
+  border-radius: 16px;
+}
+.practice {
+  top: calc(var(--top) + 83px);
+}
+.practice small,
+.practice-summary small {
+  color: #ffcb83;
+  font-weight: 720;
+}
+.practice-summary {
+  bottom: var(--bottom);
+  gap: 10px;
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  overflow: auto;
+}
+.attempts {
+  display: grid;
+  gap: 6px;
+  max-height: 90px;
+  overflow: auto;
+}
+.attempts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 9px;
+}
+@media (max-width: 620px) {
+  .clip-buttons {
+    gap: 4px;
+  }
+  .clip-buttons button {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .watch-title {
+    padding: 9px 11px;
+    font-size: 14px;
+  }
+  .watch-controls {
+    padding: 0 6px 6px;
+  }
+  .watch-controls .clip-buttons button span {
+    display: none;
+  }
+  .practice {
+    width: 205px;
+    top: calc(var(--top) + 64px);
+  }
+  .practice-summary {
+    width: calc(100% - var(--left) - var(--right));
+    grid-template-columns: 1fr 1fr;
+  }
+  .practice-summary :is(small, h2, p) {
+    grid-column: 1/-1;
+  }
+  .attempts {
+    display: none;
+  }
+  .practice-summary h2 {
+    font-size: 19px;
+  }
+  .comment {
+    width: 80%;
+    bottom: calc(var(--bottom) + 105px);
+  }
+}
+@media (max-height: 500px) {
+  .watch-controls {
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: auto;
+    max-width: calc(100vw - var(--left) - var(--right));
+  }
+  .watch-controls .clip-buttons {
+    flex-wrap: nowrap;
+  }
+  .watch-controls button span,
+  .seek small,
+  .practice span,
+  .attempts {
+    display: none;
+  }
+  .seek input {
+    width: 115px;
+  }
+  .comment {
+    bottom: calc(var(--bottom) + 55px);
+    font-size: 13px;
+  }
+  .watch-title {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .practice-summary {
+    width: 235px;
+    gap: 5px;
+  }
+  .practice-summary h2 {
+    font-size: 18px;
+  }
+  .practice {
+    width: auto;
+    top: calc(var(--top) + 57px);
+  }
 }

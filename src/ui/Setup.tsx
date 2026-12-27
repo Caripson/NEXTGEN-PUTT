@@ -1,115 +1,346 @@
-import {useState} from 'react'
-import type {Game} from '../game'
-import {levels,type Level,type Player} from '../rules/match'
-import {participant,ready,type ListMode} from '../rules/setup'
-import {places,type Hole} from '../course/model'
-import {cities} from '../course/catalog'
-import {MAX_HOLES} from '../course/format'
-import {exportFile} from '../storage/courses'
-import {Choices} from './Settings'
-import {Icon} from './Icon'
-import {BallPicker,MiniBall} from './BallPicker'
-import {TextField} from './Fields'
-import {Location} from './Home'
+import { useState } from 'react'
+import type { Game } from '../game'
+import { levels, type Level, type Player } from '../rules/match'
+import { participant, ready, type ListMode } from '../rules/setup'
+import { places, type Hole } from '../course/model'
+import { cities } from '../course/catalog'
+import { MAX_HOLES } from '../course/format'
+import { exportFile } from '../storage/courses'
+import { Choices } from './Settings'
+import { Icon } from './Icon'
+import { BallPicker, MiniBall } from './BallPicker'
+import { TextField } from './Fields'
+import { Location } from './Home'
 import './match.css'
-function Preview({g}:{g:Game}){
-  const s=g.setup!,t=g.lang
-  const h=s.hole,n=places.indexOf(h.conditions.place)
-  const holes=s.tour||s.mode==='three'||s.mode==='nine'?s.originals:s.courses
-  return <section className="preview-box glass">
-    <div className="preview-select">
-      <button className="round" aria-label={t.previous} onClick={()=>void g.chooseHole(s.selected-1)}><Icon name="left"/></button>
-      <label className="select-course"><select aria-label={t.choose} value={s.selected} onChange={e=>void g.chooseHole(+e.target.value)}>
-        {holes.map((hole,i)=><option key={i} value={i}>{i<s.originals.length?String(places.indexOf(hole.conditions.place)+1).padStart(2,'0')+'  ·  ':''}{hole.name}</option>)}
-      </select><Icon name="down" size={18}/></label>
-      <button className="round" aria-label={t.nextPreview} onClick={()=>void g.chooseHole(s.selected+1)}><Icon name="chevron"/></button>
-    </div>
-    <div className="preview-facts">
-      <Location g={g}/>
-      <b>{t.par} {h.par}</b><span><Icon name="wind" size={17}/>{h.conditions.wind.toFixed(1)} m/s</span>
-    </div>
-    <p>{s.selected<s.originals.length?t.hints[n]:cities[n]+' · v'+h.revision+' · '+h.parts.length+' '+t.parts.toLowerCase()}</p>
-    {s.mode==='custom'&&<button className="secondary" disabled={s.queue.length>=MAX_HOLES} onClick={()=>{s.queue.push(s.hole);g.changed()}}><Icon name="plus" size={17}/>{t.addHole}</button>}
-  </section>
-}
-function Playlist({g}:{g:Game}){
-  const t=g.lang,s=g.setup!
-  const [notice,setNotice]=useState('')
-  const show=(hole:Hole)=>{if(ready(hole))void g.chooseHole(s.includeSnapshot(hole))}
-  const apply=(holes:Hole[])=>{
-    s.queue=[...holes]
-    if(holes.length)show(holes[0])
-    g.changed()
-  }
-  return <div className="queue">
-    <div className="queue-name"><TextField name={t.listName} value={s.listName} change={v=>{s.listName=v;g.changed()}}/>
-      <button className="secondary" aria-label={t.saveList} disabled={!s.queue.length} onClick={async()=>{await g.library.saveList(s.listName,s.queue);setNotice(t.listSaved);g.changed()}}><Icon name="list" size={19}/></button>
-      <button className="secondary" aria-label={t.saveFile} disabled={!s.queue.length} onClick={()=>{try{exportFile(s.queue,s.listName)}catch{setNotice(t.invalidFile)}}}><Icon name="download" size={19}/></button>
-    </div>
-    {g.library.playlists.length>0&&<select aria-label={t.playlists} value="" onChange={e=>{
-      const list=g.library.playlists.find(l=>l.id===e.target.value)
-      if(list){s.listName=list.name;apply(list.holes)}
-    }}><option disabled value="">{t.playlists}</option>{g.library.playlists.map(l=><option key={l.id} value={l.id}>{l.name} · {l.holes.length}</option>)}</select>}
-    {notice&&<p role="status" className="mint">{notice}</p>}
-    {!s.queue.length&&<p>{t.listEmpty}</p>}
-    {s.queue.some(h=>!ready(h))&&<p className="notice">{t.unsafePlaylist}</p>}
-    {s.queue.map((h,i)=><div className="queue-row" key={i}><button className="preview-entry" disabled={!ready(h)} onClick={()=>show(h)}><span>{!ready(h)&&<Icon name="warning" size={16}/>}{i+1}. {h.name}</span></button>
-      <button disabled={!i} aria-label={t.moveUp+' '+(i+1)} onClick={()=>{s.move(i,-1);g.changed()}}><Icon name="up" size={17}/></button>
-      <button disabled={i===s.queue.length-1} aria-label={t.moveDown+' '+(i+1)} onClick={()=>{s.move(i,1);g.changed()}}><Icon name="down" size={17}/></button>
-      <button aria-label={t.remove+' '+(i+1)} onClick={()=>apply(s.queue.filter((_,k)=>k!==i))}><Icon name="close" size={17}/></button>
-    </div>)}
-  </div>
-}
-export function Configure({g}:{g:Game}){
-  const t=g.lang,s=g.setup!
-  const [custom,setCustom]=useState(false)
-  const choices:[ListMode,string][]=[['one',t.one],['three',t.three],['nine',t.nine],['custom',t.custom]]
-  function change(index:number,patch:Partial<Player>){
-    s.players[index]={...s.players[index],...patch}
-    g.changed()
-  }
-  return <main className="setup">
-    <button className="round glass exit-setup" aria-label={t.back} onClick={()=>void g.home()}><Icon name="back"/></button>
-    <Preview g={g}/>
-    <section className="setup-panel panel">
-      <header className="panel-heading"><div><small>NEXTGEN PUTT</small><h1>{s.tour?t.tour:t.match}</h1></div><Icon name={s.tour?'trophy':'players'} size={30}/></header>
-      <div className="configuration">
-        {!s.tour&&<Choices<ListMode> name={t.round} values={choices} value={s.mode} change={mode=>{
-          s.mode=mode
-          if((mode==='three'||mode==='nine')&&s.selected>=s.originals.length)void g.chooseHole(0)
-          g.changed()
-        }}/>}
-        {s.mode==='custom'&&<Playlist g={g}/>}
-        <div className="players-heading"><h2>{t.players}</h2><span>{s.players.length}/8</span></div>
-        <div className="seats">
-        {s.players.map((p,i)=><div className="seat" key={i}>
-          <button title={t.pickBall} aria-label={t.pickBall+' '+(i+1)} onClick={()=>{s.focus=i;setCustom(true);g.changed()}}><MiniBall player={p}/></button>
-          <TextField name={t.name+' '+(i+1)} value={p.name} change={name=>change(i,{name})} max={22}/>
-          <select aria-label={t.level+' '+(i+1)} value={p.cpu??'human'} onChange={e=>{
-            const cpu=e.target.value==='human'?undefined:e.target.value as Level
-            const name=/^(Player|Spelare|CPU) \d$/.test(p.name)?(cpu?'CPU':t.player)+' '+(i+1):p.name
-            change(i,{cpu,name})
-          }}>
-            <option value="human">{t.human}</option>
-            <optgroup label={t.computer}>{levels.map(l=><option key={l} value={l}>{l}</option>)}</optgroup>
+function Preview({ g }: { g: Game }) {
+  const s = g.setup!,
+    t = g.lang
+  const h = s.hole,
+    n = places.indexOf(h.conditions.place)
+  const holes = s.tour || s.mode === 'three' || s.mode === 'nine' ? s.originals : s.courses
+  return (
+    <section className="preview-box glass">
+      <div className="preview-select">
+        <button
+          className="round"
+          aria-label={t.previous}
+          onClick={() => void g.chooseHole(s.selected - 1)}
+        >
+          <Icon name="left" />
+        </button>
+        <label className="select-course">
+          <select
+            aria-label={t.choose}
+            value={s.selected}
+            onChange={(e) => void g.chooseHole(+e.target.value)}
+          >
+            {holes.map((hole, i) => (
+              <option key={i} value={i}>
+                {i < s.originals.length
+                  ? String(places.indexOf(hole.conditions.place) + 1).padStart(2, '0') + '  ·  '
+                  : ''}
+                {hole.name}
+              </option>
+            ))}
           </select>
-          <button aria-label={t.remove+' '+(i+1)} disabled={s.players.length===1} onClick={()=>{s.players.splice(i,1);s.focus=0;g.changed()}}><Icon name="close" size={17}/></button>
-        </div>)}
-        </div>
-        {s.players.length<8&&<button className="secondary add-player" onClick={()=>{
-          const i=s.players.length,p=participant(i,t.player)
-          const unique=new Set(s.players.map(q=>q.name))
-          let suffix=i
-          while(unique.has(p.name))p.name=t.player+' '+(++suffix+1)
-          s.players.push(p);g.changed()
-        }}><Icon name="plus" size={18}/>{t.addPlayer}</button>}
-        {!s.players.some(p=>!p.cpu)&&<p className="notice">{t.oneHuman}</p>}
+          <Icon name="down" size={18} />
+        </label>
+        <button
+          className="round"
+          aria-label={t.nextPreview}
+          onClick={() => void g.chooseHole(s.selected + 1)}
+        >
+          <Icon name="chevron" />
+        </button>
       </div>
-      <footer className="setup-go">
-        <span>{s.sequence.length} {s.sequence.length===1?t.hole.toLowerCase():t.countHoles} · {t.par} {s.par}</span>
-        <button className="primary" disabled={!s.valid||g.previewing} onClick={()=>g.kickoff()}><Icon name="play" size={18}/>{s.tour?t.startTour:t.start}</button>
-      </footer>
+      <div className="preview-facts">
+        <Location g={g} />
+        <b>
+          {t.par} {h.par}
+        </b>
+        <span>
+          <Icon name="wind" size={17} />
+          {h.conditions.wind.toFixed(1)} m/s
+        </span>
+      </div>
+      <p>
+        {s.selected < s.originals.length
+          ? t.hints[n]
+          : cities[n] + ' · v' + h.revision + ' · ' + h.parts.length + ' ' + t.parts.toLowerCase()}
+      </p>
+      {s.mode === 'custom' && (
+        <button
+          className="secondary"
+          disabled={s.queue.length >= MAX_HOLES}
+          onClick={() => {
+            s.queue.push(s.hole)
+            g.changed()
+          }}
+        >
+          <Icon name="plus" size={17} />
+          {t.addHole}
+        </button>
+      )}
     </section>
-    {custom&&<BallPicker g={g} player={s.players[s.focus]} onChange={patch=>change(s.focus,patch)} onClose={()=>setCustom(false)}/>}
-  </main>
+  )
+}
+function Playlist({ g }: { g: Game }) {
+  const t = g.lang,
+    s = g.setup!
+  const [notice, setNotice] = useState('')
+  const show = (hole: Hole) => {
+    if (ready(hole)) void g.chooseHole(s.includeSnapshot(hole))
+  }
+  const apply = (holes: Hole[]) => {
+    s.queue = [...holes]
+    if (holes.length) show(holes[0])
+    g.changed()
+  }
+  return (
+    <div className="queue">
+      <div className="queue-name">
+        <TextField
+          name={t.listName}
+          value={s.listName}
+          change={(v) => {
+            s.listName = v
+            g.changed()
+          }}
+        />
+        <button
+          className="secondary"
+          aria-label={t.saveList}
+          disabled={!s.queue.length}
+          onClick={async () => {
+            await g.library.saveList(s.listName, s.queue)
+            setNotice(t.listSaved)
+            g.changed()
+          }}
+        >
+          <Icon name="list" size={19} />
+        </button>
+        <button
+          className="secondary"
+          aria-label={t.saveFile}
+          disabled={!s.queue.length}
+          onClick={() => {
+            try {
+              exportFile(s.queue, s.listName)
+            } catch {
+              setNotice(t.invalidFile)
+            }
+          }}
+        >
+          <Icon name="download" size={19} />
+        </button>
+      </div>
+      {g.library.playlists.length > 0 && (
+        <select
+          aria-label={t.playlists}
+          value=""
+          onChange={(e) => {
+            const list = g.library.playlists.find((l) => l.id === e.target.value)
+            if (list) {
+              s.listName = list.name
+              apply(list.holes)
+            }
+          }}
+        >
+          <option disabled value="">
+            {t.playlists}
+          </option>
+          {g.library.playlists.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name} · {l.holes.length}
+            </option>
+          ))}
+        </select>
+      )}
+      {notice && (
+        <p role="status" className="mint">
+          {notice}
+        </p>
+      )}
+      {!s.queue.length && <p>{t.listEmpty}</p>}
+      {s.queue.some((h) => !ready(h)) && <p className="notice">{t.unsafePlaylist}</p>}
+      {s.queue.map((h, i) => (
+        <div className="queue-row" key={i}>
+          <button className="preview-entry" disabled={!ready(h)} onClick={() => show(h)}>
+            <span>
+              {!ready(h) && <Icon name="warning" size={16} />}
+              {i + 1}. {h.name}
+            </span>
+          </button>
+          <button
+            disabled={!i}
+            aria-label={t.moveUp + ' ' + (i + 1)}
+            onClick={() => {
+              s.move(i, -1)
+              g.changed()
+            }}
+          >
+            <Icon name="up" size={17} />
+          </button>
+          <button
+            disabled={i === s.queue.length - 1}
+            aria-label={t.moveDown + ' ' + (i + 1)}
+            onClick={() => {
+              s.move(i, 1)
+              g.changed()
+            }}
+          >
+            <Icon name="down" size={17} />
+          </button>
+          <button
+            aria-label={t.remove + ' ' + (i + 1)}
+            onClick={() => apply(s.queue.filter((_, k) => k !== i))}
+          >
+            <Icon name="close" size={17} />
+          </button>
+        </div>
+      ))}
+    </div>
+  )
+}
+export function Configure({ g }: { g: Game }) {
+  const t = g.lang,
+    s = g.setup!
+  const [custom, setCustom] = useState(false)
+  const choices: [ListMode, string][] = [
+    ['one', t.one],
+    ['three', t.three],
+    ['nine', t.nine],
+    ['custom', t.custom],
+  ]
+  function change(index: number, patch: Partial<Player>) {
+    s.players[index] = { ...s.players[index], ...patch }
+    g.changed()
+  }
+  return (
+    <main className="setup">
+      <button className="round glass exit-setup" aria-label={t.back} onClick={() => void g.home()}>
+        <Icon name="back" />
+      </button>
+      <Preview g={g} />
+      <section className="setup-panel panel">
+        <header className="panel-heading">
+          <div>
+            <small>NEXTGEN PUTT</small>
+            <h1>{s.tour ? t.tour : t.match}</h1>
+          </div>
+          <Icon name={s.tour ? 'trophy' : 'players'} size={30} />
+        </header>
+        <div className="configuration">
+          {!s.tour && (
+            <Choices<ListMode>
+              name={t.round}
+              values={choices}
+              value={s.mode}
+              change={(mode) => {
+                s.mode = mode
+                if ((mode === 'three' || mode === 'nine') && s.selected >= s.originals.length)
+                  void g.chooseHole(0)
+                g.changed()
+              }}
+            />
+          )}
+          {s.mode === 'custom' && <Playlist g={g} />}
+          <div className="players-heading">
+            <h2>{t.players}</h2>
+            <span>{s.players.length}/8</span>
+          </div>
+          <div className="seats">
+            {s.players.map((p, i) => (
+              <div className="seat" key={i}>
+                <button
+                  title={t.pickBall}
+                  aria-label={t.pickBall + ' ' + (i + 1)}
+                  onClick={() => {
+                    s.focus = i
+                    setCustom(true)
+                    g.changed()
+                  }}
+                >
+                  <MiniBall player={p} />
+                </button>
+                <TextField
+                  name={t.name + ' ' + (i + 1)}
+                  value={p.name}
+                  change={(name) => change(i, { name })}
+                  max={22}
+                />
+                <select
+                  aria-label={t.level + ' ' + (i + 1)}
+                  value={p.cpu ?? 'human'}
+                  onChange={(e) => {
+                    const cpu = e.target.value === 'human' ? undefined : (e.target.value as Level)
+                    const name = /^(Player|Spelare|CPU) \d$/.test(p.name)
+                      ? (cpu ? 'CPU' : t.player) + ' ' + (i + 1)
+                      : p.name
+                    change(i, { cpu, name })
+                  }}
+                >
+                  <option value="human">{t.human}</option>
+                  <optgroup label={t.computer}>
+                    {levels.map((l) => (
+                      <option key={l} value={l}>
+                        {l}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <button
+                  aria-label={t.remove + ' ' + (i + 1)}
+                  disabled={s.players.length === 1}
+                  onClick={() => {
+                    s.players.splice(i, 1)
+                    s.focus = 0
+                    g.changed()
+                  }}
+                >
+                  <Icon name="close" size={17} />
+                </button>
+              </div>
+            ))}
+          </div>
+          {s.players.length < 8 && (
+            <button
+              className="secondary add-player"
+              onClick={() => {
+                const i = s.players.length,
+                  p = participant(i, t.player)
+                const unique = new Set(s.players.map((q) => q.name))
+                let suffix = i
+                while (unique.has(p.name)) p.name = t.player + ' ' + (++suffix + 1)
+                s.players.push(p)
+                g.changed()
+              }}
+            >
+              <Icon name="plus" size={18} />
+              {t.addPlayer}
+            </button>
+          )}
+          {!s.players.some((p) => !p.cpu) && <p className="notice">{t.oneHuman}</p>}
+        </div>
+        <footer className="setup-go">
+          <span>
+            {s.sequence.length} {s.sequence.length === 1 ? t.hole.toLowerCase() : t.countHoles} ·{' '}
+            {t.par} {s.par}
+          </span>
+          <button className="primary" disabled={!s.valid || g.previewing} onClick={() => g.kickoff()}>
+            <Icon name="play" size={18} />
+            {s.tour ? t.startTour : t.start}
+          </button>
+        </footer>
+      </section>
+      {custom && (
+        <BallPicker
+          g={g}
+          player={s.players[s.focus]}
+          onChange={(patch) => change(s.focus, patch)}
+          onClose={() => setCustom(false)}
+        />
+      )}
+    </main>
+  )
 }

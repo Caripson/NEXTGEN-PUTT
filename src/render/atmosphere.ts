@@ -1,23 +1,23 @@
 import * as T from 'three'
-import {WATER, type Course} from '../course/geometry'
-import {clamp, type Place} from '../course/model'
-import {WORLD_LAYER,type SceneTime} from './types'
-import {disposeTree,markLayer} from './art'
+import { WATER, type Course } from '../course/geometry'
+import { clamp, type Place } from '../course/model'
+import { WORLD_LAYER, type SceneTime } from './types'
+import { disposeTree, markLayer } from './art'
 
 /** One shared solar elevation drives the sky, sea, fog, key light and lanterns. */
-const palettes:Record<Place,[number,number,number,number,number]>={
-  krabi:[0x3587a7,0xffcb88,0x087681,0x42c8bb,0.47],
-  tylosand:[0x428bc4,0xffe6c6,0x317da1,0x95d6ce,-0.52],
-  stockholm:[0x4c8fc1,0xffe0b0,0x16465b,0x68b4c6,0.68],
-  vik:[0x445667,0xbcc9c9,0x173644,0x759ca2,-0.4],
-  kinderdijk:[0x467eae,0xffebc7,0x315e5c,0x8db79a,0.4],
-  madeira:[0x1465a5,0xffdfb1,0x06447d,0x36c8d3,0.72],
-  wadi:[0x497ba2,0xffc686,0xba5e38,0xe59968,-0.28],
-  kyoto:[0x558d99,0xffe4b7,0x204638,0x48a987,-0.36],
-  singapore:[0x333673,0xf78e81,0x143056,0x3371ac,0.63],
+const palettes: Record<Place, [number, number, number, number, number]> = {
+  krabi: [0x3587a7, 0xffcb88, 0x087681, 0x42c8bb, 0.47],
+  tylosand: [0x428bc4, 0xffe6c6, 0x317da1, 0x95d6ce, -0.52],
+  stockholm: [0x4c8fc1, 0xffe0b0, 0x16465b, 0x68b4c6, 0.68],
+  vik: [0x445667, 0xbcc9c9, 0x173644, 0x759ca2, -0.4],
+  kinderdijk: [0x467eae, 0xffebc7, 0x315e5c, 0x8db79a, 0.4],
+  madeira: [0x1465a5, 0xffdfb1, 0x06447d, 0x36c8d3, 0.72],
+  wadi: [0x497ba2, 0xffc686, 0xba5e38, 0xe59968, -0.28],
+  kyoto: [0x558d99, 0xffe4b7, 0x204638, 0x48a987, -0.36],
+  singapore: [0x333673, 0xf78e81, 0x143056, 0x3371ac, 0.63],
 }
-const rgb=(hex:number)=>new T.Color(hex).convertLinearToSRGB()
-const noise=`
+const rgb = (hex: number) => new T.Color(hex).convertLinearToSRGB()
+const noise = `
 float hash(vec2 p){
   vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
   v+=dot(v,v.yzx+33.33);
@@ -32,7 +32,7 @@ float cloud(vec2 p){
   return .54*noise2(p)+.265*noise2(2.07*p)+.13*noise2(4.31*p)+.065*noise2(8.7*p);
 }
 `
-const skyFragment=`
+const skyFragment = `
 uniform vec3 sun, zenith, horizon;
 uniform float time, day, storm;
 varying vec3 dir;
@@ -69,7 +69,7 @@ void main(){
   #include <colorspace_fragment>
 }
 `
-const oceanFragment=`
+const oceanFragment = `
 uniform float time,day,reflecting,desert;
 uniform vec3 sun,deep,shallow,horizon;
 uniform vec2 wind;
@@ -114,100 +114,142 @@ void main(){
 }
 `
 export class Atmosphere {
-  group=new T.Group()
-  hemi=new T.HemisphereLight()
-  key=new T.DirectionalLight()
-  fog=new T.FogExp2(0xffcc99)
-  private sky:T.Mesh<T.SphereGeometry,T.ShaderMaterial>
-  private water:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
+  group = new T.Group()
+  hemi = new T.HemisphereLight()
+  key = new T.DirectionalLight()
+  fog = new T.FogExp2(0xffcc99)
+  private sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>
+  private water: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private uniforms
-  private rt=new T.WebGLRenderTarget(512,288,{depthBuffer:true})
-  private mirror=new T.PerspectiveCamera()
-  private frame=0
-  private place:Place
-  private angle:number
-  constructor(c:Course){
-    this.place=c.hole.conditions.place
-    const [zenith,horizon,deep,shallow,angle]=palettes[this.place]
-    this.angle=angle
-    this.uniforms={sun:{value:new T.Vector3()},zenith:{value:rgb(zenith)},horizon:{value:rgb(horizon)},
-      deep:{value:rgb(deep)},shallow:{value:rgb(shallow)},storm:{value:this.place==='vik'?1:0},
-      time:{value:0},day:{value:0.6},wind:{value:new T.Vector2()},reflection:{value:this.rt.texture},
-      reflecting:{value:0},desert:{value:this.place==='wadi'?1:0}}
-    this.sky=new T.Mesh(new T.SphereGeometry(195,28,18),new T.ShaderMaterial({
-      uniforms:this.uniforms,side:T.BackSide,depthWrite:false,
-      vertexShader:`varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader:skyFragment}))
-    this.sky.renderOrder=-20
-    markLayer(this.sky,WORLD_LAYER)
-    this.water=new T.Mesh(new T.PlaneGeometry(340,340),new T.ShaderMaterial({uniforms:this.uniforms,
-      vertexShader:`varying vec3 world;varying vec4 projectPos;
+  private rt = new T.WebGLRenderTarget(512, 288, { depthBuffer: true })
+  private mirror = new T.PerspectiveCamera()
+  private frame = 0
+  private place: Place
+  private angle: number
+  constructor(c: Course) {
+    this.place = c.hole.conditions.place
+    const [zenith, horizon, deep, shallow, angle] = palettes[this.place]
+    this.angle = angle
+    this.uniforms = {
+      sun: { value: new T.Vector3() },
+      zenith: { value: rgb(zenith) },
+      horizon: { value: rgb(horizon) },
+      deep: { value: rgb(deep) },
+      shallow: { value: rgb(shallow) },
+      storm: { value: this.place === 'vik' ? 1 : 0 },
+      time: { value: 0 },
+      day: { value: 0.6 },
+      wind: { value: new T.Vector2() },
+      reflection: { value: this.rt.texture },
+      reflecting: { value: 0 },
+      desert: { value: this.place === 'wadi' ? 1 : 0 },
+    }
+    this.sky = new T.Mesh(
+      new T.SphereGeometry(195, 28, 18),
+      new T.ShaderMaterial({
+        uniforms: this.uniforms,
+        side: T.BackSide,
+        depthWrite: false,
+        vertexShader: `varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+        fragmentShader: skyFragment,
+      }),
+    )
+    this.sky.renderOrder = -20
+    markLayer(this.sky, WORLD_LAYER)
+    this.water = new T.Mesh(
+      new T.PlaneGeometry(340, 340),
+      new T.ShaderMaterial({
+        uniforms: this.uniforms,
+        vertexShader: `varying vec3 world;varying vec4 projectPos;
       void main(){
         vec4 wp=modelMatrix*vec4(position,1.);
         world=wp.xyz;
         projectPos=projectionMatrix*viewMatrix*wp;
         gl_Position=projectPos;
-      }`,fragmentShader:oceanFragment}))
-    this.water.rotation.x=-Math.PI/2;this.water.position.y=WATER
-    this.key.castShadow=true
-    const cam=this.key.shadow.camera
-    Object.assign(cam,{left:-14,right:14,top:14,bottom:-14,near:1,far:87})
+      }`,
+        fragmentShader: oceanFragment,
+      }),
+    )
+    this.water.rotation.x = -Math.PI / 2
+    this.water.position.y = WATER
+    this.key.castShadow = true
+    const cam = this.key.shadow.camera
+    Object.assign(cam, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 87 })
     cam.updateProjectionMatrix()
-    this.key.shadow.bias=-0.00028;this.key.shadow.normalBias=0.018
-    this.key.shadow.mapSize.set(1024,1024)
+    this.key.shadow.bias = -0.00028
+    this.key.shadow.normalBias = 0.018
+    this.key.shadow.mapSize.set(1024, 1024)
     this.key.layers.enableAll()
     this.hemi.layers.enableAll()
-    this.group.add(this.sky,this.water,this.hemi,this.key,this.key.target)
-    this.fog.density=this.place==='vik'?0.024:0.011
+    this.group.add(this.sky, this.water, this.hemi, this.key, this.key.target)
+    this.fog.density = this.place === 'vik' ? 0.024 : 0.011
   }
-  update(time:SceneTime,cam:T.PerspectiveCamera,focus:T.Vector3){
-    const u=this.uniforms
-    u.time.value=time.reduced?0:time.seconds
-    u.wind.value.set(time.wind.x,time.wind.z)
-    const day=u.day.value=time.daylight
+  update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3) {
+    const u = this.uniforms
+    u.time.value = time.reduced ? 0 : time.seconds
+    u.wind.value.set(time.wind.x, time.wind.z)
+    const day = (u.day.value = time.daylight)
     // Frame the same sunset on narrow screens. Lighting and reflections share this vector.
-    const azimuth=this.place==='krabi'?this.angle*clamp(cam.aspect*.69,.28,1):this.angle
-    const sun=u.sun.value.set(azimuth,day*day*.42-.039,-1).normalize()
+    const azimuth = this.place === 'krabi' ? this.angle * clamp(cam.aspect * 0.69, 0.28, 1) : this.angle
+    const sun = u.sun.value.set(azimuth, day * day * 0.42 - 0.039, -1).normalize()
     this.sky.position.copy(cam.position)
-    this.water.position.x=cam.position.x;this.water.position.z=cam.position.z
-    this.hemi.color.set(0xc0caff).lerp(new T.Color(0xfff6e8),day)
-    this.hemi.groundColor.set(0x756184).lerp(new T.Color(0xd3a276),day)
-    this.hemi.intensity=1.48+day*.71
-    this.key.color.set(0xdbafff).lerp(new T.Color(0xffcf91),clamp(day*2,0,1)).lerp(new T.Color(0xfff2d5),day**2)
-    this.key.intensity=(1.03+day*2.39)*(this.place==='vik'?0.61:1)
-    this.key.target.position.set(Math.round(focus.x),0,Math.round(focus.z))
-    this.key.position.copy(this.key.target.position).addScaledVector(sun,31)
-    this.key.position.y+=16+day*6
-    this.fog.color.set(0x694e80).lerp(new T.Color(0xffbd8c),clamp(day*1.75,0,1)).lerp(new T.Color(0xbdd7dd),day**2)
-    if(this.place==='vik')this.fog.color.set(0xa6b8bf)
+    this.water.position.x = cam.position.x
+    this.water.position.z = cam.position.z
+    this.hemi.color.set(0xc0caff).lerp(new T.Color(0xfff6e8), day)
+    this.hemi.groundColor.set(0x756184).lerp(new T.Color(0xd3a276), day)
+    this.hemi.intensity = 1.48 + day * 0.71
+    this.key.color
+      .set(0xdbafff)
+      .lerp(new T.Color(0xffcf91), clamp(day * 2, 0, 1))
+      .lerp(new T.Color(0xfff2d5), day ** 2)
+    this.key.intensity = (1.03 + day * 2.39) * (this.place === 'vik' ? 0.61 : 1)
+    this.key.target.position.set(Math.round(focus.x), 0, Math.round(focus.z))
+    this.key.position.copy(this.key.target.position).addScaledVector(sun, 31)
+    this.key.position.y += 16 + day * 6
+    this.fog.color
+      .set(0x694e80)
+      .lerp(new T.Color(0xffbd8c), clamp(day * 1.75, 0, 1))
+      .lerp(new T.Color(0xbdd7dd), day ** 2)
+    if (this.place === 'vik') this.fog.color.set(0xa6b8bf)
   }
-  reflect(renderer:T.WebGLRenderer,scene:T.Scene,cam:T.PerspectiveCamera,detail:SceneTime['detail']){
-    const active=this.place!=='wadi'&&detail!=='low'&&cam.position.y<16
-    this.uniforms.reflecting.value=active?1:0
-    if(!active||this.frame++%(detail==='high'?2:4))return
-    const view=this.mirror
+  reflect(
+    renderer: T.WebGLRenderer,
+    scene: T.Scene,
+    cam: T.PerspectiveCamera,
+    detail: SceneTime['detail'],
+  ) {
+    const active = this.place !== 'wadi' && detail !== 'low' && cam.position.y < 16
+    this.uniforms.reflecting.value = active ? 1 : 0
+    if (!active || this.frame++ % (detail === 'high' ? 2 : 4)) return
+    const view = this.mirror
     view.copy(cam)
     view.layers.set(WORLD_LAYER)
-    view.position.y=2*WATER-cam.position.y
-    const dir=cam.getWorldDirection(new T.Vector3())
-    dir.y*=-1
+    view.position.y = 2 * WATER - cam.position.y
+    const dir = cam.getWorldDirection(new T.Vector3())
+    dir.y *= -1
     view.lookAt(dir.add(view.position))
-    if(view.view?.enabled){
-      view.view.offsetY*=-1
+    if (view.view?.enabled) {
+      view.view.offsetY *= -1
       view.updateProjectionMatrix()
     }
-    const size=detail==='high'?640:320
-    this.rt.setSize(size,Math.round(size/cam.aspect))
+    const size = detail === 'high' ? 640 : 320
+    this.rt.setSize(size, Math.round(size / cam.aspect))
     this.sky.position.copy(view.position)
-    const last=renderer.getRenderTarget()
-    const shadows=renderer.shadowMap.autoUpdate
-    renderer.shadowMap.autoUpdate=false
+    const last = renderer.getRenderTarget()
+    const shadows = renderer.shadowMap.autoUpdate
+    renderer.shadowMap.autoUpdate = false
     renderer.setRenderTarget(this.rt)
-    renderer.render(scene,view)
+    renderer.render(scene, view)
     renderer.setRenderTarget(last)
-    renderer.shadowMap.autoUpdate=shadows
+    renderer.shadowMap.autoUpdate = shadows
     this.sky.position.copy(cam.position)
   }
-  backdrop(show:boolean){this.sky.visible=show;this.water.visible=show}
-  dispose(){this.rt.dispose();disposeTree(this.group)}
+  backdrop(show: boolean) {
+    this.sky.visible = show
+    this.water.visible = show
+  }
+  dispose() {
+    this.rt.dispose()
+    disposeTree(this.group)
+  }
 }

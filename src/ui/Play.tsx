@@ -1,79 +1,285 @@
-import {type Game} from '../game'
-import {active,current} from '../rules/match'
-import {MiniBall} from './BallPicker'
-import {Icon} from './Icon'
-import {Practice} from './Replay'
-import {copyOf} from '../editor/draft'
-import {Location} from './Home'
-export function Play({g}:{g:Game}){
-  const t=g.lang,r=g.round!,c=g.course!,s=active(r),p=current(r),w=g.wind
-  const charging=g.input?.charge.active
-  const mode=g.view.mode==='overview'?t.overview:g.view.mode==='top'?t.top:t.shot
-  const pct=Math.round(g.power*100)
-  const pin=g.canHit&&g.prefs.assist!=='off'&&g.view.mode==='shot'?g.world?.rig.cupSide(c,s.ball,g.view.yaw)??0:0
-  const strokes=Math.min(8,s.strokes+(r.stage==='moving'?1:0))
-  return <main className={'hud '+g.prefs.side+' '+g.prefs.controls+'-mode'}>
-    <div className="hud-top">
-      <div className="course-title glass">
-        <strong>{String(g.number).padStart(2,'0')}</strong>
-        <div><b>{c.hole.name}</b><span><Location g={g}/> <em>{t.par} {c.hole.par}</em></span></div>
+import { type Game } from '../game'
+import { active, current } from '../rules/match'
+import { MiniBall } from './BallPicker'
+import { Icon } from './Icon'
+import { Practice } from './Replay'
+import { copyOf } from '../editor/draft'
+import { Location } from './Home'
+export function Play({ g }: { g: Game }) {
+  const t = g.lang,
+    r = g.round!,
+    c = g.course!,
+    s = active(r),
+    p = current(r),
+    w = g.wind
+  const charging = g.input?.charge.active
+  const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
+  const pct = Math.round(g.power * 100)
+  const pin =
+    g.canHit && g.prefs.assist !== 'off' && g.view.mode === 'shot'
+      ? (g.world?.rig.cupSide(c, s.ball, g.view.yaw) ?? 0)
+      : 0
+  const strokes = Math.min(8, s.strokes + (r.stage === 'moving' ? 1 : 0))
+  return (
+    <main className={'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode'}>
+      <div className="hud-top">
+        <div className="course-title glass">
+          <strong>{String(g.number).padStart(2, '0')}</strong>
+          <div>
+            <b>{c.hole.name}</b>
+            <span>
+              <Location g={g} />{' '}
+              <em>
+                {t.par} {c.hole.par}
+              </em>
+            </span>
+          </div>
+        </div>
+        <div className="wind glass" title={t.wind}>
+          <span style={{ transform: `rotate(${w.bearing - g.view.yaw}deg)` }}>
+            <Icon name="compass" size={20} />
+          </span>
+          {w.speed.toFixed(1)} m/s
+        </div>
+        <button
+          className="glass round"
+          aria-label={t.camera}
+          title={mode}
+          disabled={charging || g.flying}
+          onClick={() => g.cycle()}
+        >
+          <Icon name="camera" />
+        </button>
+        <button
+          className="glass round"
+          aria-label={t.reset}
+          disabled={charging || g.flying}
+          onClick={() => g.resetView()}
+        >
+          <Icon name="target" />
+        </button>
+        <button className="glass round" aria-label={t.pause} onClick={() => g.pause()}>
+          <Icon name="pause" />
+        </button>
       </div>
-      <div className="wind glass" title={t.wind}><span style={{transform:`rotate(${w.bearing-g.view.yaw}deg)`}}><Icon name="compass" size={20}/></span>{w.speed.toFixed(1)} m/s</div>
-      <button className="glass round" aria-label={t.camera} title={mode} disabled={charging||g.flying} onClick={()=>g.cycle()}><Icon name="camera"/></button>
-      <button className="glass round" aria-label={t.reset} disabled={charging||g.flying} onClick={()=>g.resetView()}><Icon name="target"/></button>
-      <button className="glass round" aria-label={t.pause} onClick={()=>g.pause()}><Icon name="pause"/></button>
-    </div>
-    <div className="stats glass">
-      <div className="player"><MiniBall player={p}/><b>{p.name}</b></div>
-      <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
-      <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
-    </div>
-    {pin!==0&&<div className={'pin-hint glass '+(pin<0?'to-left':'to-right')} aria-hidden="true">
-      {pin<0&&<Icon name="left" size={16}/>}<Icon name="flag" size={17}/>{pin>0&&<Icon name="chevron" size={16}/>}
-    </div>}
-    {g.flying&&<div className="flyover glass"><span>{t.flyover}</span><button className="secondary" onClick={()=>g.skipIntro()}>{t.skip}<Icon name="skip" size={18}/></button></div>}
-    {g.challenge&&<Practice g={g}/>}
-    {r.mode==='test'&&<button className="back-editor glass" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
-    {p.cpu&&<button className="fast-cpu glass" aria-label={g.opponent.fast?t.normal:t.fast} aria-pressed={g.opponent.fast} onClick={()=>g.toggleFast()}><Icon name="fast"/><span>{p.cpu} · {r.stage==='moving'?t.stroke:g.opponent.planning?t.planning:t.aiming}</span><b>{g.opponent.fast?'4×':'1×'}</b></button>}
-    {g.canHit&&<>
-      {g.prefs.tips&&!g.challenge&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{g.prefs.controls==='pull'?t.helpPull:t.setHelp}</span></div></div>}
-      <div className="fine">
-        <button aria-label={t.fineLeft} className="glass round" disabled={charging} onClick={()=>g.nudge(-.2)}><Icon name="left"/></button>
-        <span className="angle">{g.aim.toFixed(1)}°</span>
-        <button aria-label={t.fineRight} className="glass round" disabled={charging} onClick={()=>g.nudge(.2)}><Icon name="chevron"/></button>
+      <div className="stats glass">
+        <div className="player">
+          <MiniBall player={p} />
+          <b>{p.name}</b>
+        </div>
+        <div>
+          <small>{t.strokes}</small>
+          <strong data-testid="strokes">{strokes}</strong>
+        </div>
+        <div>
+          <small>{t.distance}</small>
+          <strong>{g.remaining.toFixed(1)} m</strong>
+        </div>
       </div>
-      {g.prefs.controls==='pull'?<div className={'pull glass '+(charging?'charging':'')} data-pull="" role="slider" aria-label={t.power} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className="pull-track"><div style={{height:pct+'%'}}/><i style={{top:(g.power**(1/1.39))*100+'%'}}><Icon name="down" size={25}/></i></div>
-        <span>{charging?(pct?pct+'%':t.cancel):t.pull}</span>
-      </div>:<div className="dial glass"><label>{t.power} {pct}%<input aria-label={t.power} type="range" min="1" max="1000" value={g.dial*1000} onChange={e=>{g.dial=+e.target.value/1000;g.changed()}}/></label><button className="primary" onClick={()=>g.putt(g.dial)}>{t.shoot}</button></div>}
-    </>}
-    {g.toast&&<div role="status" className="toast glass">{g.toast}</div>}
-  </main>
+      {pin !== 0 && (
+        <div className={'pin-hint glass ' + (pin < 0 ? 'to-left' : 'to-right')} aria-hidden="true">
+          {pin < 0 && <Icon name="left" size={16} />}
+          <Icon name="flag" size={17} />
+          {pin > 0 && <Icon name="chevron" size={16} />}
+        </div>
+      )}
+      {g.flying && (
+        <div className="flyover glass">
+          <span>{t.flyover}</span>
+          <button className="secondary" onClick={() => g.skipIntro()}>
+            {t.skip}
+            <Icon name="skip" size={18} />
+          </button>
+        </div>
+      )}
+      {g.challenge && <Practice g={g} />}
+      {r.mode === 'test' && (
+        <button className="back-editor glass" onClick={() => g.returnToEditor()}>
+          <Icon name="studio" />
+          {t.backEditor}
+        </button>
+      )}
+      {p.cpu && (
+        <button
+          className="fast-cpu glass"
+          aria-label={g.opponent.fast ? t.normal : t.fast}
+          aria-pressed={g.opponent.fast}
+          onClick={() => g.toggleFast()}
+        >
+          <Icon name="fast" />
+          <span>
+            {p.cpu} · {r.stage === 'moving' ? t.stroke : g.opponent.planning ? t.planning : t.aiming}
+          </span>
+          <b>{g.opponent.fast ? '4×' : '1×'}</b>
+        </button>
+      )}
+      {g.canHit && (
+        <>
+          {g.prefs.tips && !g.challenge && !charging && g.view.mode === 'shot' && (
+            <div className="help glass">
+              <Icon name="drag" />
+              <div>
+                <b>{t.aim}</b>
+                <span>{g.prefs.controls === 'pull' ? t.helpPull : t.setHelp}</span>
+              </div>
+            </div>
+          )}
+          <div className="fine">
+            <button
+              aria-label={t.fineLeft}
+              className="glass round"
+              disabled={charging}
+              onClick={() => g.nudge(-0.2)}
+            >
+              <Icon name="left" />
+            </button>
+            <span className="angle">{g.aim.toFixed(1)}°</span>
+            <button
+              aria-label={t.fineRight}
+              className="glass round"
+              disabled={charging}
+              onClick={() => g.nudge(0.2)}
+            >
+              <Icon name="chevron" />
+            </button>
+          </div>
+          {g.prefs.controls === 'pull' ? (
+            <div
+              className={'pull glass ' + (charging ? 'charging' : '')}
+              data-pull=""
+              role="slider"
+              aria-label={t.power}
+              aria-valuenow={pct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div className="pull-track">
+                <div style={{ height: pct + '%' }} />
+                <i style={{ top: g.power ** (1 / 1.39) * 100 + '%' }}>
+                  <Icon name="down" size={25} />
+                </i>
+              </div>
+              <span>{charging ? (pct ? pct + '%' : t.cancel) : t.pull}</span>
+            </div>
+          ) : (
+            <div className="dial glass">
+              <label>
+                {t.power} {pct}%
+                <input
+                  aria-label={t.power}
+                  type="range"
+                  min="1"
+                  max="1000"
+                  value={g.dial * 1000}
+                  onChange={(e) => {
+                    g.dial = +e.target.value / 1000
+                    g.changed()
+                  }}
+                />
+              </label>
+              <button className="primary" onClick={() => g.putt(g.dial)}>
+                {t.shoot}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {g.toast && (
+        <div role="status" className="toast glass">
+          {g.toast}
+        </div>
+      )}
+    </main>
+  )
 }
-export function Pause({g}:{g:Game}){
-  const t=g.lang
-  return <div className="shade"><section className="panel compact">
-    <h1>{t.paused}</h1>
-    <button className="primary" onClick={()=>g.resume()}><Icon name="play"/>{t.continue}</button>
-    {g.round?.mode==='test'&&<button className="secondary" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
-    {g.challenge&&<button className="secondary" onClick={()=>g.exitChallenge()}>{t.endChallenge}</button>}
-    <button className="secondary" onClick={()=>g.settings()}><Icon name="settings"/>{t.settings}</button>
-    <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
-  </section></div>
+export function Pause({ g }: { g: Game }) {
+  const t = g.lang
+  return (
+    <div className="shade">
+      <section className="panel compact">
+        <h1>{t.paused}</h1>
+        <button className="primary" onClick={() => g.resume()}>
+          <Icon name="play" />
+          {t.continue}
+        </button>
+        {g.round?.mode === 'test' && (
+          <button className="secondary" onClick={() => g.returnToEditor()}>
+            <Icon name="studio" />
+            {t.backEditor}
+          </button>
+        )}
+        {g.challenge && (
+          <button className="secondary" onClick={() => g.exitChallenge()}>
+            {t.endChallenge}
+          </button>
+        )}
+        <button className="secondary" onClick={() => g.settings()}>
+          <Icon name="settings" />
+          {t.settings}
+        </button>
+        <button className="secondary" onClick={() => void g.home()}>
+          <Icon name="home" />
+          {t.home}
+        </button>
+      </section>
+    </div>
+  )
 }
-export function End({g}:{g:Game}){
-  const t=g.lang
-  return <div className="shade"><section className="panel compact">
-    <h1>{active(g.round!).max?t.limit:active(g.round!).strokes===1?t.ace:t.sunk}</h1>
-    <div>{g.course?.hole.name} · {active(g.round!).strokes} {t.strokes.toLowerCase()}</div>
-    {g.round?.mode==='test'&&<button className="primary" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
-    {g.round?.mode==='test'&&<button className="secondary" onClick={()=>void g.duel()}><Icon name="players"/>{t.duel}</button>}
-    <button className="primary" onClick={()=>g.rematch()}><Icon name="refresh"/>{t.again}</button>
-    {g.round?.mode==='quick'&&g.round.stage==='final'&&<>
-      {g.best&&<><button className="secondary" onClick={()=>void g.watch(g.best!)}><Icon name="replay"/>{t.watch}</button>
-      <button className="secondary" onClick={()=>void g.beat(g.best!)}><Icon name="target"/>{t.beat}</button></>}
-      <button className="secondary" onClick={()=>void g.edit({hole:copyOf(g.course!.hole,g.course!.hole.name+' · '+t.copy)})}><Icon name="studio"/>{t.editCopy}</button>
-    </>}
-    <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
-  </section></div>
+export function End({ g }: { g: Game }) {
+  const t = g.lang
+  return (
+    <div className="shade">
+      <section className="panel compact">
+        <h1>{active(g.round!).max ? t.limit : active(g.round!).strokes === 1 ? t.ace : t.sunk}</h1>
+        <div>
+          {g.course?.hole.name} · {active(g.round!).strokes} {t.strokes.toLowerCase()}
+        </div>
+        {g.round?.mode === 'test' && (
+          <button className="primary" onClick={() => g.returnToEditor()}>
+            <Icon name="studio" />
+            {t.backEditor}
+          </button>
+        )}
+        {g.round?.mode === 'test' && (
+          <button className="secondary" onClick={() => void g.duel()}>
+            <Icon name="players" />
+            {t.duel}
+          </button>
+        )}
+        <button className="primary" onClick={() => g.rematch()}>
+          <Icon name="refresh" />
+          {t.again}
+        </button>
+        {g.round?.mode === 'quick' && g.round.stage === 'final' && (
+          <>
+            {g.best && (
+              <>
+                <button className="secondary" onClick={() => void g.watch(g.best!)}>
+                  <Icon name="replay" />
+                  {t.watch}
+                </button>
+                <button className="secondary" onClick={() => void g.beat(g.best!)}>
+                  <Icon name="target" />
+                  {t.beat}
+                </button>
+              </>
+            )}
+            <button
+              className="secondary"
+              onClick={() =>
+                void g.edit({ hole: copyOf(g.course!.hole, g.course!.hole.name + ' · ' + t.copy) })
+              }
+            >
+              <Icon name="studio" />
+              {t.editCopy}
+            </button>
+          </>
+        )}
+        <button className="secondary" onClick={() => void g.home()}>
+          <Icon name="home" />
+          {t.home}
+        </button>
+      </section>
+    </div>
+  )
 }

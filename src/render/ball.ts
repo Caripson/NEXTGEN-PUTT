@@ -1,128 +1,234 @@
 import * as T from 'three'
-import { R, floorAt,planeY,type Course } from '../course/geometry'
-import { clamp,point,type Point } from '../course/model'
-import type {Ball} from '../simulation/physics'
-import {radialTexture,texture,v3} from './art'
+import { R, floorAt, planeY, type Course } from '../course/geometry'
+import { clamp, point, type Point } from '../course/model'
+import type { Ball } from '../simulation/physics'
+import { radialTexture, texture, v3 } from './art'
 
-export const colors=['#fffaf0','#ff574d','#5dd3ff','#ffd350','#c795ff','#3cd998','#ff90c5','#214979']
-export const patterns=['classic','stripe','dots','double','star','checks','cross','wave'] as const
-export type Pattern=typeof patterns[number]
-export interface Style { color:string;pattern:Pattern }
-export const classic:Style={color:colors[0],pattern:'classic'}
-export function patternMap(style:Style){
-  return texture(512,256,ctx=>{
-    ctx.fillStyle=style.color;ctx.fillRect(0,0,512,256)
-    ctx.fillStyle=style.color===colors[7]?'#fff9e7':'#162f46'
-    ctx.strokeStyle=ctx.fillStyle
-    switch(style.pattern){
-      case 'stripe':ctx.fillRect(0,110,512,36);break
-      case 'double':ctx.fillRect(0,93,512,15);ctx.fillRect(0,148,512,15);break
-      case 'cross':ctx.fillRect(0,117,512,22);ctx.fillRect(116,0,22,256);ctx.fillRect(372,0,22,256);break
+export const colors = [
+  '#fffaf0',
+  '#ff574d',
+  '#5dd3ff',
+  '#ffd350',
+  '#c795ff',
+  '#3cd998',
+  '#ff90c5',
+  '#214979',
+]
+export const patterns = [
+  'classic',
+  'stripe',
+  'dots',
+  'double',
+  'star',
+  'checks',
+  'cross',
+  'wave',
+] as const
+export type Pattern = (typeof patterns)[number]
+export interface Style {
+  color: string
+  pattern: Pattern
+}
+export const classic: Style = { color: colors[0], pattern: 'classic' }
+export function patternMap(style: Style) {
+  return texture(512, 256, (ctx) => {
+    ctx.fillStyle = style.color
+    ctx.fillRect(0, 0, 512, 256)
+    ctx.fillStyle = style.color === colors[7] ? '#fff9e7' : '#162f46'
+    ctx.strokeStyle = ctx.fillStyle
+    switch (style.pattern) {
+      case 'stripe':
+        ctx.fillRect(0, 110, 512, 36)
+        break
+      case 'double':
+        ctx.fillRect(0, 93, 512, 15)
+        ctx.fillRect(0, 148, 512, 15)
+        break
+      case 'cross':
+        ctx.fillRect(0, 117, 512, 22)
+        ctx.fillRect(116, 0, 22, 256)
+        ctx.fillRect(372, 0, 22, 256)
+        break
       case 'dots':
-        for(let i=0;i<8;i++)for(let j=0;j<3;j++){
-          ctx.beginPath();ctx.ellipse(32+i*64,62+66*j,j===1?10:14,10,0,0,Math.PI*2);ctx.fill()
-        }break
+        for (let i = 0; i < 8; i++)
+          for (let j = 0; j < 3; j++) {
+            ctx.beginPath()
+            ctx.ellipse(32 + i * 64, 62 + 66 * j, j === 1 ? 10 : 14, 10, 0, 0, Math.PI * 2)
+            ctx.fill()
+          }
+        break
       case 'checks':
-        for(let i=0;i<24;i++)for(let j=0;j<4;j++)if((i+j)%2===0)ctx.fillRect(512*i/24,86+j*21,22,21)
+        for (let i = 0; i < 24; i++)
+          for (let j = 0; j < 4; j++)
+            if ((i + j) % 2 === 0) ctx.fillRect((512 * i) / 24, 86 + j * 21, 22, 21)
         break
       case 'star':
-        for(let j=0;j<5;j++){
+        for (let j = 0; j < 5; j++) {
           ctx.beginPath()
-          for(let i=0;i<10;i++){
-            const t=i*Math.PI/5,r=i%2?17:39
-            ctx.lineTo(51.2+102.4*j+r*Math.sin(t),128-r*Math.cos(t))
+          for (let i = 0; i < 10; i++) {
+            const t = (i * Math.PI) / 5,
+              r = i % 2 ? 17 : 39
+            ctx.lineTo(51.2 + 102.4 * j + r * Math.sin(t), 128 - r * Math.cos(t))
           }
           ctx.fill()
-        }break
+        }
+        break
       case 'wave':
-        ctx.lineWidth=16;ctx.beginPath()
-        for(let i=-1;i<=513;i++)ctx.lineTo(i,128+Math.sin(i*Math.PI/32)*23)
+        ctx.lineWidth = 16
+        ctx.beginPath()
+        for (let i = -1; i <= 513; i++) ctx.lineTo(i, 128 + Math.sin((i * Math.PI) / 32) * 23)
         ctx.stroke()
     }
   })
 }
 /** Latitude-correct dimple spacing baked into a reusable tangent normal map. */
-function dimples(){
-  const w=1024,h=512
-  const pixels=new Uint8Array(w*h*4)
-  const rows=17
-  for(let y=0;y<h;y++){
-    const row=(y+.5)/h*rows
-    const n=Math.max(2,Math.round(2*rows*.892*Math.sin((Math.floor(row)+.5)*Math.PI/rows)))
-    for(let x=0;x<w;x++){
-      const dx=(((x+.5)/w*n+(Math.floor(row)%2)*.5)%1-.5)*2.12
-      const dy=(row%1-.5)*2.36
-      const d=Math.sqrt(dx*dx+dy*dy)
-      const k=d<.96?.42*Math.sin(d/.96*Math.PI):0
-      const at=(y*w+x)*4
-      pixels[at]=128-127*k*dx
-      pixels[at+1]=128-127*k*dy
-      pixels[at+2]=Math.floor(128+127*Math.sqrt(1-k*k))
-      pixels[at+3]=255
+function dimples() {
+  const w = 1024,
+    h = 512
+  const pixels = new Uint8Array(w * h * 4)
+  const rows = 17
+  for (let y = 0; y < h; y++) {
+    const row = ((y + 0.5) / h) * rows
+    const n = Math.max(
+      2,
+      Math.round(2 * rows * 0.892 * Math.sin(((Math.floor(row) + 0.5) * Math.PI) / rows)),
+    )
+    for (let x = 0; x < w; x++) {
+      const dx = (((((x + 0.5) / w) * n + (Math.floor(row) % 2) * 0.5) % 1) - 0.5) * 2.12
+      const dy = ((row % 1) - 0.5) * 2.36
+      const d = Math.sqrt(dx * dx + dy * dy)
+      const k = d < 0.96 ? 0.42 * Math.sin((d / 0.96) * Math.PI) : 0
+      const at = (y * w + x) * 4
+      pixels[at] = 128 - 127 * k * dx
+      pixels[at + 1] = 128 - 127 * k * dy
+      pixels[at + 2] = Math.floor(128 + 127 * Math.sqrt(1 - k * k))
+      pixels[at + 3] = 255
     }
   }
-  const map=new T.DataTexture(pixels,w,h,T.RGBAFormat)
-  map.wrapS=T.RepeatWrapping
-  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true
-  map.needsUpdate=true
+  const map = new T.DataTexture(pixels, w, h, T.RGBAFormat)
+  map.wrapS = T.RepeatWrapping
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.needsUpdate = true
   return map
 }
-export function ballMesh(style:Style,normal=dimples()){
-  const m=new T.MeshStandardMaterial({roughness:.31,metalness:.015,map:patternMap(style),normalMap:normal,normalScale:new T.Vector2(1.13,1.13),emissive:'#131518'})
-  const sphere=new T.Mesh(new T.SphereGeometry(R,56,36),m)
-  sphere.castShadow=true
+export function ballMesh(style: Style, normal = dimples()) {
+  const m = new T.MeshStandardMaterial({
+    roughness: 0.31,
+    metalness: 0.015,
+    map: patternMap(style),
+    normalMap: normal,
+    normalScale: new T.Vector2(1.13, 1.13),
+    emissive: '#131518',
+  })
+  const sphere = new T.Mesh(new T.SphereGeometry(R, 56, 36), m)
+  sphere.castShadow = true
   return sphere
 }
-export interface Ghost {position:Point;style:Style}
-export function golfer(){
-  const group=new T.Group()
-  const ball=ballMesh(classic)
+export interface Ghost {
+  position: Point
+  style: Style
+}
+export function golfer() {
+  const group = new T.Group()
+  const ball = ballMesh(classic)
   // Draw only the fragments occluded by scenery or rails. A copied geometry
   // with the same depth as the visible ball never paints over its dimples.
-  const behind=new T.Mesh(ball.geometry,new T.MeshBasicMaterial({
-    transparent:true,opacity:.58,color:'#fff6cb',depthFunc:T.GreaterDepth,depthWrite:false,
-  }))
-  behind.renderOrder=10
+  const behind = new T.Mesh(
+    ball.geometry,
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.58,
+      color: '#fff6cb',
+      depthFunc: T.GreaterDepth,
+      depthWrite: false,
+    }),
+  )
+  behind.renderOrder = 10
   ball.add(behind)
-  const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:radialTexture([[0,'#000000'],[.21,'#000000d8'],[.5,'#00000055'],[1,'#00000000']]),color:'#0c1519',transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
-  const locator=new T.Sprite(new T.SpriteMaterial({
-    map:radialTexture([[0,'#ffffff00'],[.46,'#ffffff00'],[.49,'#061929'],[.58,'#061929'],[.59,'#ffffff'],[.74,'#ffffff'],[.77,'#0e2433'],[.89,'#0e243300'],[1,'#0e243300']]),
-    depthTest:false,depthWrite:false,transparent:true
-  }))
-  locator.renderOrder=12
-  const ghosts=Array.from({length:7},()=>{
-    const mesh=new T.Mesh(new T.SphereGeometry(R,16,12),new T.MeshLambertMaterial({transparent:true,opacity:.32,depthWrite:false}))
-    mesh.visible=false
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({
+      map: radialTexture([
+        [0, '#000000'],
+        [0.21, '#000000d8'],
+        [0.5, '#00000055'],
+        [1, '#00000000'],
+      ]),
+      color: '#0c1519',
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    }),
+  )
+  const locator = new T.Sprite(
+    new T.SpriteMaterial({
+      map: radialTexture([
+        [0, '#ffffff00'],
+        [0.46, '#ffffff00'],
+        [0.49, '#061929'],
+        [0.58, '#061929'],
+        [0.59, '#ffffff'],
+        [0.74, '#ffffff'],
+        [0.77, '#0e2433'],
+        [0.89, '#0e243300'],
+        [1, '#0e243300'],
+      ]),
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+    }),
+  )
+  locator.renderOrder = 12
+  const ghosts = Array.from({ length: 7 }, () => {
+    const mesh = new T.Mesh(
+      new T.SphereGeometry(R, 16, 12),
+      new T.MeshLambertMaterial({ transparent: true, opacity: 0.32, depthWrite: false }),
+    )
+    mesh.visible = false
     return mesh
   })
-  let lastStyle=classic
-  group.add(ball,shadow,locator,...ghosts)
-  return {group,ball,locator,update(c:Course,b:Ball,style:Style,others:Ghost[],hidden:boolean){
-    ball.visible=!hidden
-    ball.position.set(b.x,b.y,b.z)
-    ball.quaternion.set(...b.q)
-    if(lastStyle.color!==style.color||lastStyle.pattern!==style.pattern){
-      ball.material.map?.dispose()
-      ball.material.map=patternMap(style)
-      lastStyle=style
-    }
-    const floor=floorAt(c,b.x,b.z,b.y)
-    behind.visible=b.y>-.6&&(Math.hypot(b.x-c.cup.x,b.z-c.cup.z)>.22||b.y>c.cup.y+R*.9)
-    shadow.visible=!hidden&&!!floor
-    if(floor){
-      const h=planeY(floor,b.x,b.z)
-      const air=clamp(b.y-h-R,0,1.8)
-      shadow.position.set(b.x-.014,h+.002,b.z+.025)
-      shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),v3(point(-floor.dx,1,-floor.dz)).normalize())
-      shadow.scale.set(.238+air*.24,.301+air*.24,1)
-      shadow.material.opacity=.86/(1+air*2.7)
-    }
-    ghosts.forEach((g,i)=>{
-      const other=others[i]
-      g.visible=!!other&&!hidden
-      if(other){
-        g.position.copy(v3(other.position));g.material.color.set(other.style.color)
+  let lastStyle = classic
+  group.add(ball, shadow, locator, ...ghosts)
+  return {
+    group,
+    ball,
+    locator,
+    update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
+      ball.visible = !hidden
+      ball.position.set(b.x, b.y, b.z)
+      ball.quaternion.set(...b.q)
+      if (lastStyle.color !== style.color || lastStyle.pattern !== style.pattern) {
+        ball.material.map?.dispose()
+        ball.material.map = patternMap(style)
+        lastStyle = style
       }
-    })
-  }}
+      const floor = floorAt(c, b.x, b.z, b.y)
+      behind.visible =
+        b.y > -0.6 && (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
+      shadow.visible = !hidden && !!floor
+      if (floor) {
+        const h = planeY(floor, b.x, b.z)
+        const air = clamp(b.y - h - R, 0, 1.8)
+        shadow.position.set(b.x - 0.014, h + 0.002, b.z + 0.025)
+        shadow.quaternion.setFromUnitVectors(
+          new T.Vector3(0, 0, 1),
+          v3(point(-floor.dx, 1, -floor.dz)).normalize(),
+        )
+        shadow.scale.set(0.238 + air * 0.24, 0.301 + air * 0.24, 1)
+        shadow.material.opacity = 0.86 / (1 + air * 2.7)
+      }
+      ghosts.forEach((g, i) => {
+        const other = others[i]
+        g.visible = !!other && !hidden
+        if (other) {
+          g.position.copy(v3(other.position))
+          g.material.color.set(other.style.color)
+        }
+      })
+    },
+  }
 }
