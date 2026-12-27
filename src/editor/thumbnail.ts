@@ -14,7 +14,9 @@ export function thumbnail(h: Hole) {
   const canvas = document.createElement('canvas')
   canvas.width = w
   canvas.height = v
-  const ctx = canvas.getContext('2d')
+  // Each plan is read back immediately as a PNG. Keep these small surfaces
+  // off the 3D queue so a playlist import needn't wait for every game frame.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) return ''
   const bg = ctx.createLinearGradient(0, 0, w, v)
   bg.addColorStop(0, '#1b5469')

@@ -969,7 +969,7 @@ export class Game {
     r.tick = s.tick
     if (s.outcome !== 'moving') this.endStroke(s)
   }
-  private render(dt: number) {
+  private render(dt: number, drawWorld: boolean) {
     const c = this.course,
       r = this.round,
       b = this.ball
@@ -1067,7 +1067,7 @@ export class Game {
       this.screen === 'pause' || (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
     )
-    this.world.draw(frame, dt)
+    if (drawWorld) this.world.draw(frame, dt)
     if (this.screen === 'studio') this.studio?.draw()
   }
   private frame = (now: number) => {
@@ -1128,10 +1128,13 @@ export class Game {
         !!this.round &&
         ['final', 'score', 'handoff'].includes(this.round.stage)) ||
       (this.screen === 'studio' && !this.studio?.d.view.inspect)
-    if (!staticPage || this.stageAction !== this.revision || now - this.lastStageRender > 270) {
+    const changed = this.stageAction !== this.revision
+    if (!staticPage || changed || now - this.lastStageRender > 270) {
       this.stageAction = this.revision
       this.lastStageRender = now
-      this.render(Math.min(0.2, dt))
+      // Keep the ambience, but only redraw the library backdrop on entry,
+      // resize or a change to the game. Scrolling cards needs no 3D work.
+      this.render(Math.min(0.2, dt), this.screen !== 'library' || changed)
     }
     if (!staticPage && (this.screen === 'game' || this.playback) && now - this.refresh > 80) {
       this.refresh = now

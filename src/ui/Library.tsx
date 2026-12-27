@@ -25,14 +25,16 @@ const gallery = import.meta.glob<string>('./gallery/*.webp', {
   eager: true,
 })
 const covers = [undefined, ...starterShapes, ...scenes]
-const imgCache = new Map<string, string>()
+// A playlist owns an immutable snapshot. Cache by object rather than hole
+// ID, which can be shared by different revisions of the same hole.
+const imgCache = new WeakMap<Hole, string>()
 export function Plan({ h, cover }: { h: Hole; cover?: string }) {
   const src = gallery['./gallery/' + cover + '.webp']
   if (src) return <img alt="" className="thumb" loading="lazy" decoding="async" src={src} />
-  let image = imgCache.get(h.id)
-  if (!image || !places.some((id) => h.id === id)) {
+  let image = imgCache.get(h)
+  if (!image) {
     image = thumbnail(h)
-    if (places.some((id) => h.id === id)) imgCache.set(h.id, image)
+    imgCache.set(h, image)
   }
   return <img alt="" className="thumb" src={image} />
 }

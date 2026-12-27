@@ -64,6 +64,13 @@ test('Full Studio library keeps long titles, thumbnails and all five actions usa
   await tab('My holes').tap()
   await expect(page.locator('.tile-title')).toHaveCount(16)
   await expect(page.locator('.tile-actions button')).toHaveCount(16 * 5)
+  const plans = page.locator('.tile-open img.thumb')
+  await expect(plans).toHaveCount(16)
+  const sizes = await plans.evaluateAll(async (images: HTMLImageElement[]) => {
+    await Promise.all(images.map((img) => img.decode()))
+    return images.map((img) => [img.naturalWidth, img.naturalHeight])
+  })
+  expect(sizes).toEqual(Array(16).fill([384, 216]))
   for (const [width, height] of [
     [1180, 820],
     [820, 1180],
