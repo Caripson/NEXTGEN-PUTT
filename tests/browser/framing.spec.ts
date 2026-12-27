@@ -51,10 +51,10 @@ async function markers(page: Page) {
   })
 }
 
-/** At this scale the fine lines fade. Measure the bright horizontal axis in
- * the composited scene, in a strip clear of both the course and HTML panels. */
+/** At this scale the fine lines fade. Measure both bright axes on the
+ * composited image, sampling strips clear of the track and HTML panels. */
 async function axis(page: Page) {
-  const shot = await page.screenshot({ clip: { x: 50, y: 135, width: 32, height: 135 }, scale: 'css' })
+  const shot = await page.screenshot({ clip: { x: 50, y: 118, width: 180, height: 152 }, scale: 'css' })
   return page.evaluate(
     async (src) => {
       const image = new Image()
@@ -66,13 +66,22 @@ async function axis(page: Page) {
       const ctx = canvas.getContext('2d')!
       ctx.drawImage(image, 0, 0)
       const { data } = ctx.getImageData(0, 0, image.width, image.height)
-      const rows = Array.from({ length: image.height }, (_, y) => {
+      const green = (x: number, y: number) => data[4 * (y * image.width + x) + 1]
+      const rows = Array.from({ length: 135 }, (_, y) => {
         let sum = 0
-        for (let x = 0; x < image.width; x++) sum += data[4 * (y * image.width + x) + 1]
-        return sum / image.width
+        for (let x = 0; x < 32; x++) sum += green(x, y + 17)
+        return sum / 32
       })
-      const peak = Math.max(...rows)
-      return { y: rows.indexOf(peak), contrast: peak - Math.min(...rows) }
+      const columns = Array.from({ length: 100 }, (_, x) => {
+        let sum = 0
+        for (let y = 0; y < 10; y++) sum += green(x + 70, y)
+        return sum / 10
+      })
+      const xPeak = Math.max(...columns),
+        yPeak = Math.max(...rows)
+      const contrastX = xPeak - Math.min(...columns),
+        contrastY = yPeak - Math.min(...rows)
+      return { x: columns.indexOf(xPeak) + 120, y: rows.indexOf(yPeak) + 135, contrastX, contrastY }
     },
     'data:image/png;base64,' + shot.toString('base64'),
   )
@@ -81,26 +90,66 @@ async function axis(page: Page) {
 async function panCheck(page: Page) {
   const before = await markers(page),
     first = await axis(page)
-  expect(first.contrast).toBeGreaterThan(9)
+  expect(first.contrastX).toBeGreaterThan(9)
+  expect(first.contrastY).toBeGreaterThan(9)
   await button(page, 'Pan').tap()
   await page.mouse.move(95, 182)
   await page.mouse.down()
   await page.mouse.move(114, 200, { steps: 5 })
   await page.mouse.up()
-  const after = await markers(page),
-    second = await axis(page)
-  expect(second.contrast).toBeGreaterThan(9)
+  const released = Date.now()
+  const after = await markers(page)
   for (const key of ['tee', 'flag'] as const) {
     expect(Math.abs(after[key][0] - before[key][0] - 19)).toBeLessThan(1.6)
     expect(Math.abs(after[key][1] - before[key][1] - 18)).toBeLessThan(1.6)
   }
-  expect(Math.abs(second.y - first.y - 18)).toBeLessThan(2)
+  // A DOM paint can precede the composited WebGL image in software WebKit.
+  // Read the displayed grid until it reaches the same translation, then
+  // require another aligned capture. Keep the one-pixel tolerance per axis.
+  const captures: { ms: number; dx: number; dy: number }[] = []
+  let aligned = 0
+  await expect
+    .poll(
+      async () => {
+        const second = await axis(page)
+        const dx = second.x - first.x,
+          dy = second.y - first.y
+        captures.push({ ms: Date.now() - released, dx, dy })
+        if (
+          second.contrastX > 9 &&
+          second.contrastY > 9 &&
+          Math.abs(dx - 19) < 2 &&
+          Math.abs(dy - 18) < 2
+        )
+          aligned++
+        else aligned = 0
+        return aligned
+      },
+      { message: 'Both grid axes settle at the marker translation', intervals: [50, 100, 200, 300] },
+    )
+    .toBeGreaterThanOrEqual(2)
+  console.log('Pan captures', JSON.stringify(captures))
   await button(page, 'Pan').tap()
   await button(page, 'Grid').tap()
-  await expect.poll(async () => (await axis(page)).contrast).toBeLessThan(5)
+  await expect
+    .poll(async () => {
+      const off = await axis(page)
+      return Math.max(off.contrastX, off.contrastY)
+    })
+    .toBeLessThan(5)
   await button(page, 'Grid').tap()
   await button(page, 'Fit course').tap()
-  await expect.poll(async () => (await axis(page)).contrast).toBeGreaterThan(9)
+  await expect
+    .poll(async () => {
+      const fit = await axis(page)
+      return (
+        fit.contrastX > 9 &&
+        fit.contrastY > 9 &&
+        Math.abs(fit.x - first.x) < 2 &&
+        Math.abs(fit.y - first.y) < 2
+      )
+    })
+    .toBe(true)
 }
 
 test('A 128 m import fits between the phone panels with both markers exposed to touch', async ({
