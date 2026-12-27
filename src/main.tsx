@@ -4,6 +4,7 @@ import {Game} from './game'
 import {Score,Handoff} from './ui/Score'
 import {Home,Logo} from './ui/Home'
 import {Play,Pause,End} from './ui/Play'
+import {Watch,ReplayLibrary,ChallengeResult} from './ui/Replay'
 import {Settings} from './ui/Settings'
 import './ui/style.css'
 const Configure=lazy(()=>import('./ui/Setup').then(m=>({default:m.Configure})))
@@ -23,6 +24,8 @@ function App(){
     {g.error?<div className="splash"><Logo/><p>{g.error}</p><button className="primary" onClick={()=>location.reload()}>{t.retry}</button></div>
     :(g.loading||g.screen==='game'&&!g.round||g.screen==='setup'&&!g.setup||g.screen==='studio'&&!g.studio)?<div className="splash"><Logo/><progress max={1} value={g.progress}/><span>{t.loading} · {Math.round(g.progress*100)}%</span></div>
     :g.screen==='home'?<Home g={g}/>
+    :g.screen==='replays'?<ReplayLibrary g={g}/>
+    :g.screen==='watch'&&g.playback?<Watch g={g}/>
     :g.screen==='setup'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Configure g={g}/></Suspense>
     :g.screen==='library'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Gallery g={g}/></Suspense>
     :g.screen==='studio'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Editor g={g}/></Suspense>
@@ -30,7 +33,7 @@ function App(){
     :g.screen==='settings'?<Settings g={g}/>
     :!g.transition&&g.round?.stage==='handoff'?<Handoff g={g}/>
     :!g.transition&&(g.round?.stage==='score'||g.round?.stage==='final')?
-      (g.round.mode==='quick'||g.round.mode==='test'||g.round.mode==='challenge'?<End g={g}/>:<Score g={g}/>)
+      (g.round.mode==='challenge'?<ChallengeResult g={g}/>:g.round.mode==='quick'||g.round.mode==='test'?<End g={g}/>:<Score g={g}/>)
     :<Play g={g}/>}
   </div>
 }

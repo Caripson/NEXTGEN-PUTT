@@ -1,7 +1,9 @@
 import {compile, floorAt, normalize, planeY, socketsFor, type Course, type Socket} from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
 import {defaults,distance,isArc,isTrack,newId,normalAngle,offset,part,point,type Conditions,type Hole,type Kind,type Part,type Point} from '../course/model'
-import type {Shot} from '../simulation/physics'
+import {simulate,startBall,type Shot} from '../simulation/physics'
+import {shotSeed} from '../simulation/world'
+import {validate} from '../course/validate'
 
 export interface Proof {
   signature:string
@@ -9,6 +11,18 @@ export interface Proof {
   seed:number
   shots:Shot[]
   completed:number
+}
+export function completesCourse(c:Course,seed:number,shots:Shot[]){
+  if(!shots.length||shots.length>8||!Number.isInteger(seed)||validate(c.hole,c).some(issue=>issue.fatal))return false
+  let ball=startBall(c),n=0
+  for(const [index,shot] of shots.entries()){
+    if(n>=8||!Number.isFinite(shot.yaw)||!Number.isInteger(shot.tick)||shot.tick<0||!(shot.power>0&&shot.power<=1))return false
+    const s=simulate(c,ball,shot,shotSeed(seed,0,n))
+    if(s.outcome==='sunk')return index===shots.length-1
+    if(s.outcome==='stopped')ball=s.ball
+    n+=s.outcome==='water'?2:1
+  }
+  return false
 }
 export interface Snapshot {hole:Hole;selected?:string;proof?:Proof}
 export interface StudioView { focus:Point; distance:number; yaw:number; pitch:number; inspect:boolean }
@@ -64,7 +78,7 @@ export class Draft {
   showTrace=true
   onChange:(saved:boolean)=>void=()=>{}
   constructor(hole:Hole,proof?:Proof){
-    this.current={hole:structuredClone(hole),proof:proof?.signature===signature(hole)?proof:undefined}
+    this.current={hole:structuredClone(hole),proof:proof?.signature===signature(hole)&&completesCourse(compile(hole),proof.seed,proof.shots)?proof:undefined}
     this.version=hole.revision
     this.view={focus:point(),distance:12,yaw:0,pitch:0,inspect:false}
     this.fit(1)
@@ -202,7 +216,7 @@ export class Draft {
     this.transact({...this.hole,parts:this.hole.parts.filter(p=>p.id!==this.current.selected)},'')
   }
   verify(player:string,seed:number,shots:Shot[]){
-    if(!shots.length)return
+    if(!completesCourse(this.course,seed,shots))return
     this.current={...this.current,proof:{player,seed,shots:structuredClone(shots),completed:Date.now(),signature:signature(this.hole)}}
     this.onChange(true)
   }

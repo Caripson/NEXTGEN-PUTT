@@ -97,6 +97,7 @@ function Checks({g}:{g:Game}){
     {s.issues.map((v,i)=><button key={i} className={'issue '+(v.fatal?'error':'')} onClick={()=>s.selectIssue(v)}>
       <Icon name="warning" size={18}/>{t.problems[v.key]}
     </button>)}
+    {!s.issues.some(v=>v.fatal)&&<button className="secondary" onClick={()=>void g.duel()}><Icon name="players"/>{t.duel}</button>}
     {proof?<div className="proof"><p className="mint">{t.verified} · {proof.player}</p><small>{new Date(proof.completed).toLocaleDateString(g.prefs.language)} · {proof.shots.length} {t.strokes.toLowerCase()}</small>
       {proof.shots.map((cmd,i)=><small key={i}>#{i+1} · {cmd.yaw.toFixed(2)}° · {(100*cmd.power).toFixed(1)}% · {cmd.tick}/120 s</small>)}
     </div>:<p>{t.finishTest}</p>}

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import type {Game} from '../game'
 import {levels,type Level,type Player} from '../rules/match'
-import {participant,type ListMode} from '../rules/setup'
+import {participant,ready,type ListMode} from '../rules/setup'
 import {places,type Hole} from '../course/model'
 import {cities} from '../course/catalog'
 import {MAX_HOLES} from '../course/format'
@@ -47,7 +47,8 @@ function Playlist({g}:{g:Game}){
     }}><option disabled value="">{t.playlists}</option>{g.library.playlists.map(l=><option key={l.id} value={l.id}>{l.name} · {l.holes.length}</option>)}</select>}
     {notice&&<p role="status" className="mint">{notice}</p>}
     {!s.queue.length&&<p>{t.listEmpty}</p>}
-    {s.queue.map((h,i)=><div className="queue-row" key={i}><span>{i+1}. {h.name}</span>
+    {s.queue.some(h=>!ready(h))&&<p className="notice">{t.unsafePlaylist}</p>}
+    {s.queue.map((h,i)=><div className="queue-row" key={i}><span>{!ready(h)&&<Icon name="warning" size={16}/>}{i+1}. {h.name}</span>
       <button disabled={!i} aria-label={t.moveUp+' '+(i+1)} onClick={()=>{s.move(i,-1);g.changed()}}><Icon name="up" size={17}/></button>
       <button disabled={i===s.queue.length-1} aria-label={t.moveDown+' '+(i+1)} onClick={()=>{s.move(i,1);g.changed()}}><Icon name="down" size={17}/></button>
       <button aria-label={t.remove+' '+(i+1)} onClick={()=>apply(s.queue.filter((_,k)=>k!==i))}><Icon name="close" size={17}/></button>

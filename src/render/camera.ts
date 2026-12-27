@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {DECK,cellAt,contains,planeY,nearestOnWall,type Course} from '../course/geometry'
-import {DEG,clamp,distance,offset,point,type Point} from '../course/model'
+import {DEG,clamp,direction,distance,offset,point,type Point} from '../course/model'
 import {v3} from './art'
 
 export type CameraMode='menu'|'preview'|'shot'|'overview'|'top'|'cup'|'edit'|'inspect'
@@ -72,6 +72,7 @@ export class Rig {
   private previous:CameraMode|null=null
   private snap=true
   private glide=0
+  private arrival=0
   private focus=new T.Vector3()
   constructor(){this.camera.layers.enable(1)}
   reset(){this.snap=true}
@@ -115,6 +116,7 @@ export class Rig {
         const d=clamp(2.03/zoom,.54,4.7)
         start=boom(c,ball,yaw,d,d*(.63+frame.pitch))
         look=offset(ball,yaw,d*.87,0,-.015)
+        shiftY=frame.offsetY??0
         break
       }
       case 'overview':{
@@ -134,15 +136,22 @@ export class Rig {
         break
       }
       case 'cup':{
-        const d=clamp(distance(ball,c.cup),.1,8)
-        start=offset(c.cup,yaw,-1.2-d*.24,1.14,.54+d*.32)
-        look=point((ball.x+c.cup.x)*.5,c.cup.y+.068,(ball.z+c.cup.z)*.5)
-        fov=vertical?63:55
+        const d=clamp(distance(ball,c.cup),.1,25)
+        // Look back over the lip along the incoming line. Keep the two rays centred.
+        if(d>1.34)this.arrival=direction(ball,c.cup)
+        if(this.previous!=='cup'&&d<=1.34)this.arrival=yaw
+        const cameraYaw=this.arrival
+        start=offset(c.cup,cameraYaw,1.23+d*.091,.79+d*.083,.58+d*.089)
+        const eye=v3(start)
+        const bisector=v3(ball).sub(eye).normalize().add(v3(c.cup).sub(eye).normalize())
+        look=eye.add(bisector)
+        fov=vertical?68:55
+        shiftY=frame.offsetY??0
         break
       }
     }
     const raw=mode==='edit'||mode==='inspect'
-    const k=frame.reduced||this.snap||raw?1:1-Math.exp(-dt*(this.glide>0?5.8:mode==='shot'?11:8))
+    const k=frame.reduced||this.snap||raw||(mode==='cup'&&this.previous!=='cup')?1:1-Math.exp(-dt*(this.glide>0?5.8:mode==='shot'?11:8))
     this.desired.position.copy(v3(start))
     this.desired.lookAt(v3(look))
     cam.position.lerp(this.desired.position,k)

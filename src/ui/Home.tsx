@@ -20,7 +20,7 @@ export function Home({g}:{g:Game}){
     [t.tour,'trophy',()=>void g.configure(true)],
     [t.match,'players',()=>void g.configure()],
     [t.studio,'studio',()=>void g.openLibrary()],
-    [t.replays,'replay',()=>{}],
+    [t.replays,'replay',()=>void g.openReplays()],
     [t.settings,'settings',()=>g.settings()],
   ]
   return <main className={'home '+(g.store.saved?'has-save':'')}>

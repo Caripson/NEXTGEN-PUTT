@@ -208,8 +208,8 @@ function mechanics(c:Course,art:Art,root:T.Group) {
     }
   }
   return (time:SceneTime)=>{
-    for(const {base,p} of arms){
-      const phase=phaseAt(p,time.tick*DT)
+    for(const [index,{base,p}] of arms.entries()){
+      const phase=time.phases?.[index]??phaseAt(p,time.tick*DT)
       if(p.kind==='gate')base.rotation.z=phase*DEG
       else base.rotation.y=-(p.yaw+phase)*DEG
     }

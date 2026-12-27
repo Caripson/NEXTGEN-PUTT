@@ -75,6 +75,7 @@ export function Gallery({g}:{g:Game}){
           <button className="tile-open" onClick={()=>void g.edit({hole:h,proof,selected})}><img className="thumb" src={img} alt=""/><span className="tile-title">{h.name}<Icon name="pencil" size={18}/></span></button>
           <small className={proof?'mint':''}>{proof?t.verified:t.draft} · v{h.revision} · {t.par} {h.par}</small>
           <div className="tile-actions">
+            <button aria-label={t.duel+' '+h.name} title={t.duel} disabled={!playable(h)} onClick={()=>void g.configure(false,[h])}><Icon name="players" size={19}/></button>
             <button aria-label={t.saveFile+' '+h.name} onClick={()=>download([h])}><Icon name="download" size={19}/></button>
             <button aria-label={t.duplicate+' '+h.name} onClick={()=>copy(h)}><Icon name="copy" size={19}/></button>
             <button aria-label={t.remove+' '+h.name} onClick={()=>setRemove(h.id)}><Icon name="trash" size={19}/></button>

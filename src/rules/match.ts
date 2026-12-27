@@ -81,7 +81,7 @@ export function settle(r:Round,s:Simulation,serial:number){
   seat.strokes=Math.min(8,seat.strokes+(s.outcome==='water'?2:1))
   seat.ball=structuredClone(s.outcome==='water'||s.outcome==='fault'?r.pending.from:s.ball)
   seat.max=s.outcome!=='sunk'&&seat.strokes===8
-  seat.done=s.outcome==='sunk'||seat.max
+  seat.done=s.outcome==='sunk'||seat.max||r.mode==='challenge'
   delete r.pending
   if(r.seats.every(p=>p.done)){
     r.seats.forEach((v,i)=>r.scores[i].push({strokes:v.strokes,max:v.max}))

@@ -11,6 +11,7 @@ export interface SceneTime {
   daylight:number
   detail:Detail
   reduced:boolean
+  phases?:number[]
 }
 export interface Landscape {
   group:T.Group

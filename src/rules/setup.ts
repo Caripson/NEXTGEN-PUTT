@@ -1,6 +1,12 @@
+import {playable} from '../course/validate'
 import type {Hole} from '../course/model'
 import {colors,patterns} from '../render/ball'
 import type {Player} from './match'
+const accepted=new WeakMap<Hole,boolean>()
+export function ready(h:Hole){
+  if(!accepted.has(h))accepted.set(h,playable(h))
+  return accepted.get(h)!
+}
 export type ListMode='one'|'three'|'nine'|'custom'
 export function participant(index:number,label:string,computer=false):Player{
   return {name:(computer?'CPU':label)+' '+(index+1),color:colors[index%colors.length],pattern:patterns[index%patterns.length],cpu:computer?'Club':undefined}
@@ -29,7 +35,7 @@ export class Setup {
     return Array.from({length:n},(_,i)=>this.originals[(this.selected+i)%this.originals.length])
   }
   get par(){return this.sequence.reduce((s,h)=>s+h.par,0)}
-  get valid(){return this.players.length>=1&&this.players.length<=8&&this.players.some(p=>!p.cpu)&&this.sequence.length>0&&this.sequence.length<=27}
+  get valid(){return this.players.length>=1&&this.players.length<=8&&this.players.some(p=>!p.cpu)&&this.sequence.length>0&&this.sequence.length<=27&&this.sequence.every(ready)}
   move(index:number,delta:number){
     const to=index+delta
     if(to<0||to>=this.queue.length)return

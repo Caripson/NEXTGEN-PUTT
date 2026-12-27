@@ -70,6 +70,7 @@ export function Score({g}:{g:Game}){
           <button className="primary" onClick={()=>g.rematch()}><Icon name="refresh"/>{t.rematch}</button>
           <button className="secondary" onClick={edit}><Icon name="studio"/>{t.editCopy}</button>
         </>}
+        {g.best&&<button className="secondary" onClick={()=>void g.watch(g.best!)}><Icon name="replay"/>{t.shotOfRound}</button>}
         <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
         </>:<button className="primary" onClick={()=>void g.advanceHole()}>{t.next}<Icon name="arrow"/></button>}
       </footer>

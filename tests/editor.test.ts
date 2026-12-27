@@ -68,6 +68,8 @@ test('Successful proof survives a rename, but not a wind, geometry or material e
   const d=new Draft(original('tylosand'))
   const shot={yaw:-.34,power:.57,tick:120}
   assert.equal(simulate(d.course,startBall(d.course),shot).outcome,'sunk')
+  d.verify('J',1,[{...shot,power:.1}]);assert.equal(d.verified,false)
+  d.verify('J',1,[shot,shot]);assert.equal(d.verified,false)
   d.verify('J',1,[shot]);d.title('Short course')
   assert.ok(d.verified)
   d.conditions({wind:6})

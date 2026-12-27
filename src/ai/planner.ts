@@ -7,7 +7,7 @@ import {Navigation,clear} from './navigation'
 
 export const profiles=[
   {budget:5,aim:10,power:.245,lookahead:0},
-  {budget:15,aim:5.7,power:.164,lookahead:0},
+  {budget:18,aim:5.4,power:.152,lookahead:0},
   {budget:33,aim:3.2,power:.108,lookahead:0},
   {budget:68,aim:1.55,power:.064,lookahead:1},
   {budget:119,aim:.67,power:.031,lookahead:2},
@@ -87,7 +87,15 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
     // Prefer a broad continuous route over an airborne shortcut.
     const options=c.strips.map(s=>s.sections[Math.floor(s.sections.length*.7)]).filter(s=>distance(s.center,from)>2.2&&clear(c,from,s.center))
     const turn=options.find(q=>Math.abs(normalAngle(q.yaw-direction(from,pin)))>18)
-    if(turn)aimed(turn.center,false,.12)
+    if(turn){
+      const approach=aimed(turn.center,false,.12)
+      if(rank===1){
+        // Roll through a bend with enough momentum to reach the next straight.
+        const carry=shotPower(Math.max(remaining,air),1.08)*1.3
+        queue(approach.yaw,carry)
+        queue(approach.yaw,carry*.84)
+      }
+    }
   }
   const main=aimed(pin,true)
   if(!open&&targets.length)aimed(targets[0],false,.032)
@@ -104,6 +112,11 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
       queue(main.yaw+correction,min+delta)
       queue(yaw+correction,min+delta)
     }
+  }
+  if(rank>=1&&!open&&targets.length){
+    const len=Math.max(air,Math.min(remaining,air*2))
+    queue(direction(from,targets[0]),shotPower(len)*1.15)
+    queue(direction(from,targets[0]),shotPower(len)*1.38)
   }
   for(const v of targets.slice(0,rank+1))aimed(v,false,rank<2?.04:0)
   if(rank>0){
@@ -133,7 +146,8 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
   }
   for(const v of targets)aimed(v,false,.08)
   const margin=rank>=3?.004:.01
-  const allowed=()=>tries<cap&&(tries===0||performance.now()-started<maxMs)
+  const checks=rank>=3?2:rank===2?1:0
+  const allowed=()=>tries<cap-checks&&(tries===0||performance.now()-started<maxMs)
   function evaluate(shot:Shot,record=true):Candidate|undefined{
     if(!allowed())return
     const key=[Math.round(shot.yaw*500),Math.round(shot.power*5000),shot.tick].join(':')
@@ -225,7 +239,18 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
   }
   const winner=best?.safe?best:fallback(nav,req)
   const bias=(rnd()+rnd()-1)
-  const yaw=normalAngle(winner.yaw+bias*style.aim*clamp(air*.85,.35,1))
-  const power=clamp(winner.power*(1+(rnd()+rnd()-1)*style.power),.045,1)
-  return {shot:{yaw,power,tick:winner.tick},tries,value:best?.value??1000}
+  const aimError=bias*style.aim*clamp(air*.85,.35,1)
+  const powerError=(rnd()+rnd()-1)*style.power
+  const execution=(amount:number)=>({yaw:normalAngle(winner.yaw+aimError*amount),
+    power:clamp(winner.power*(1+powerError*amount),.045,1),tick:winner.tick})
+  let shot=execution(1)
+  // Rehearse a loose stroke with the same solver. Near an unguarded edge, trade
+  // speed of execution for precision. Leave a small, reproducible residual error.
+  for(let i=0;i<checks&&tries<cap&&performance.now()-started<maxMs;i++){
+    tries++
+    const {outcome}=simulate(c,ball,shot,seed)
+    if(outcome==='stopped'||outcome==='sunk')break
+    shot=execution((rank>=3?.29:.67)**(i+1))
+  }
+  return {shot,tries,value:best?.value??1000}
 }

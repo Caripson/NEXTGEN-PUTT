@@ -29,3 +29,12 @@ Started in an empty workspace with independent history. Confirmed Caripson owner
 - Found that a simple straight-line heuristic could strand two weaker levels in a U. They now weight the distance along the course when a shortcut is blocked. Tested Master across five seeds on a newly built, exported and imported U-shaped hole.
 - A WebKit production match with two humans and a Master survived a reload mid-putt and another during handoff. Rechecked pause, score, shared win and rematch. Also completed a worker playtest of a Studio U-turn.
 - Corrected an intermediate setup render and a sand dune encroaching on the Tylösand fairway. Native Chrome on this 2015 iMac also encountered a macOS GPU restart during the two-reload run. Keep software Chromium coverage and real device measurements separate.
+
+## 4 · World Tour
+
+- Added all seven remaining destinations as separate, lazily imported procedural environments. The editable parts now include a rough band at the outer edge of banked turns. The nine JSON originals passed the same importer and geometry checks used in Studio.
+- Recorded legal regular putts for 14 routes in the test tree. Replayed complete tours including the longer paths at 30, 60 and 120 fps. Fixed the overview framing to fit actual vertices and marked the active ball.
+- Added location-specific Web Audio ambience and physical impacts, 120 Hz replay capture with measured poses, rotation, weather, obstacles, daylight and sound events, favourites, highlights and isolated challenges. Verified replay controls, next-player challenges and saved favourites on WebKit and software Chromium.
+- The first paired benchmark exposed repeated under-hit approaches to a jump and misses off an unprotected rooftop. Expanded the search along continuous routes and checked perturbed shots near hazards. The next comparison ran all 1,620 combinations without a technical timeout.
+- Checked the tablet remix flow on a copy of Last Light. Moved the pin, placed a rotating gate before the ramp, increased the wind, ran a Master playtest, exported the file and passed the device to a second player. Verification replays the submitted commands with the round seed.
+- Completed a nine-hole WebKit production match through the UI with two human seats, a worker, two reloads, correct score totals and a tied finish.
