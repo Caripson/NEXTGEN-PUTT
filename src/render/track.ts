@@ -491,6 +491,13 @@ export function track(c: Course, detail: Detail, holeNumber: number) {
   const rand = seeded(353)
   for (const w of c.walls) edging(art, w, detail !== 'low', rand)
   platform(c, art, detail)
+  for (const p of c.hole.parts) {
+    if (p.kind !== 'decor' || p.decor !== 'lantern' || p.y <= WATER || floorAt(c, p.x, p.z, p.y + 0.02))
+      continue
+    const width = (p.height ?? 0.7) * 0.247
+    const bottom = WATER - 0.1
+    art.put('round', point(p.x, (bottom + p.y) / 2, p.z), width, p.y - bottom, width, '#513530')
+  }
   const move = mechanics(c, art, root)
   const objects = decor(
     c.hole.parts.filter(

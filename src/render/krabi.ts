@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { WATER } from '../course/geometry'
-import { blend, offset, point, seeded } from '../course/model'
+import { WATER, floorAt } from '../course/geometry'
+import { blend, offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
 import { blossoms, boulder, clump, decor, tidalPalm } from './props'
 import type { Designer } from './types'
@@ -207,6 +207,15 @@ export const krabi: Designer = (course, detail) => {
   }
   // The island follows its round green when the player moves, rotates or
   // resizes it. Environment placement never relies on an original ID.
+  // Keep the entire footprint of generated plants away from playable
+  // layers, including a jetty the author adds next to the green.
+  const exposed = (base: Point, radius: number) => {
+    for (let i = 0; i < 9; i++) {
+      const p = offset(base, i * 45, i === 8 ? 0 : radius)
+      if (floorAt(course, p.x, p.z, 1.3)) return false
+    }
+    return true
+  }
   const green = course.hole.parts.find((p) => p.kind === 'green')
   if (green) {
     const scale = Math.min(1.6, (green.width ?? 4) / 5.6)
@@ -225,14 +234,15 @@ export const krabi: Designer = (course, detail) => {
       const a = (i / 77 - 0.5) * 222
       const p = offset(onIsland(-0.61, -0.58, -1.015), green.yaw + a, (4.65 + rnd() * 0.76) * scale)
       const sz = (0.38 + rnd() * 0.88) * scale
-      boulder(beach, p, sz, rnd, '#867666')
-      if (i % 3 === 0 && density > 0)
+      if (exposed(p, sz * 0.5)) boulder(beach, p, sz, rnd, '#867666')
+      if (i % 3 === 0 && density > 0 && exposed(p, 1.18 * scale))
         clump(beach, place(p, 0, 0.28), (0.53 + rnd()) * scale, rnd, '#357947')
     }
     if (density > 0)
       for (let j = 0; j < 6; j++) {
         const p = offset(onIsland(-0.64, -0.21, -0.315), green.yaw + j * 36 - 90, 4.04 * scale)
-        blossoms(beach, p, high ? 18 : 5, 0.66 * scale, rnd, j % 2 ? '#ff8b38' : '#ff5166')
+        if (exposed(p, 0.9 * scale))
+          blossoms(beach, p, high ? 18 : 5, 0.66 * scale, rnd, j % 2 ? '#ff8b38' : '#ff5166')
       }
   }
   const palms = course.hole.parts.filter(tidalPalm)
@@ -241,8 +251,9 @@ export const krabi: Designer = (course, detail) => {
     beach.put('orb', point(x, -0.97, z), 3.26, 1.46, 3.04, '#e6be83')
     for (let j = 0; j < 15; j++) {
       const q = offset(point(x, -0.59, z), j * 24, 1.19)
-      boulder(beach, q, 0.5 + rnd() * 0.45, rnd)
-      if (density > 0 && j % 2) clump(beach, place(q, 0, 0.28), rnd() * 0.74 + 0.48, rnd)
+      if (exposed(q, 0.6)) boulder(beach, q, 0.5 + rnd() * 0.45, rnd)
+      if (density > 0 && j % 2 && exposed(q, 1))
+        clump(beach, place(q, 0, 0.28), rnd() * 0.74 + 0.48, rnd)
     }
   }
   const boat = longtail(high),

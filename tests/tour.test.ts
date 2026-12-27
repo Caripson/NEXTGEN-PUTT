@@ -100,3 +100,12 @@ for (const alternate of [false, true])
       for (const hz of [30, 60]) assert.deepEqual(play(hz, alternate), reference)
     },
   )
+
+test('Every original keeps decorative prop centres outside the playable lanes', () => {
+  for (const hole of holes) {
+    const c = compile(hole)
+    for (const p of hole.parts.filter((p) => p.kind === 'decor')) {
+      assert.equal(floorAt(c, p.x, p.z), undefined, hole.id + ' ' + p.id + ' ' + p.decor)
+    }
+  }
+})
