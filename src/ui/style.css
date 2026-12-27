@@ -1234,6 +1234,30 @@ input[type='range'] {
   font-weight: 600;
   margin-bottom: 7px;
 }
+.frame-report {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0 20px;
+}
+.frame-report output {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 8px;
+  width: 100%;
+  border-radius: 14px;
+  background: #041a29;
+  padding: 14px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.frame-report strong {
+  color: var(--sea);
+}
+.frame-report button {
+  flex: auto;
+  font-size: 14px;
+}
 .switch {
   border-radius: 24px;
   padding: 0 3px;

@@ -306,6 +306,13 @@ export const en = {
   ],
   creditsBody: 'Original code, courses, procedural art and sound · MIT License · 2026',
   thirdParty: 'Third-party notices',
+  measure: 'Measure frame times',
+  measureHelp:
+    'Play a hole, then check here for the last 1,800 frame intervals during play. They stay in this tab until you turn this off or reload.',
+  intervals: 'intervals',
+  slowest: 'Longest',
+  resetMeasure: 'Reset measurement',
+  exportMeasure: 'Export frame times',
   qualityChange: 'Adjusts resolution, reflections, shadows and scenery. Ball physics stays the same.',
   quick: 'Quick Play',
   tour: 'World Tour',

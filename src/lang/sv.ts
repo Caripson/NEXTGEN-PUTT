@@ -307,6 +307,13 @@ export const sv: Language = {
   ],
   creditsBody: 'Egen kod, banor, procedurgenererad grafik och ljud · MIT-licens · 2026',
   thirdParty: 'Tredjepartslicenser',
+  measure: 'Mät bildtid',
+  measureHelp:
+    'Spela ett hål och se de senaste 1 800 bildintervallen här. Mätningen stannar i fliken och rensas när du stänger av den eller laddar om.',
+  intervals: 'intervall',
+  slowest: 'Längst',
+  resetMeasure: 'Nollställ mätning',
+  exportMeasure: 'Exportera bildtider',
   qualityChange: 'Ändrar upplösning, reflektioner, skuggor och dekor. Bollfysiken är densamma.',
   quick: 'Snabbspel',
   tour: 'Världstour',

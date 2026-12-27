@@ -19,6 +19,12 @@ Give the power control one finger. A second touch, lost pointer, rotation or swi
 
 Wind readings are metres per second. The arrow shows the direction of travel relative to the view. Wind matters most during jumps. The short guide traces the deck. A small flag at the side of the screen points towards an off-screen cup when assistance is enabled. Select bank assistance to estimate the first rebound. An overview helps align takeoff and landing on the final two holes. A moving windmill is easiest to time with the shadow of a blade.
 
+## Check performance on this device
+
+In **Settings → Game**, turn on **Measure frame times**. Play a few shots, pause and return to the same setting. It shows average fps, sample count, the 95th percentile and the longest frame interval. It includes aiming and moving shots and excludes loading, handoffs, menus, paused time and replay playback.
+
+**Export frame times** downloads the last 1,800 measurements as JSON with the effective graphics level, viewport, rendering size and course environment per interval. It contains no player or custom hole names. The switch is off by default. Turning it off or reloading clears the in-memory sample. Use **Reset measurement** to start a new comparison.
+
 ## On one device
 
 Quick Play starts on Last Light in Krabi, then remembers the last hole. For a group, choose Local Match, select a single hole, three, nine or a playlist and choose the participants on the same screen. World Tour runs from Tylösand to Krabi. Rotate the ball preview by dragging. Colour and pattern have no physical effect. At least one person plays. Each computer has an independent difficulty from Rookie through Master. The speed control shortens the computer presentation.

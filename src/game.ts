@@ -21,6 +21,7 @@ import { sv } from './lang/sv'
 import { classic } from './render/ball'
 import { cupView, midPoint, type CameraMode } from './render/camera'
 import { World, type Frame } from './render/world'
+import type { FrameIntervals } from './render/intervals'
 import {
   active,
   commit,
@@ -60,6 +61,7 @@ export class Game {
   private lost = false
   private closed = false
   world?: World
+  intervals?: FrameIntervals
   input?: Controls
   course?: Course
   prefs = preferences()
@@ -658,6 +660,7 @@ export class Game {
     this.changed()
   }
   pause() {
+    this.intervals?.interrupt()
     if (this.playback) {
       this.playback.paused = true
       this.changed()
@@ -981,7 +984,34 @@ export class Game {
     this.raf = requestAnimationFrame(this.frame)
     const dt = this.last ? Math.min(1, Math.max(0, (now - this.last) / 1000)) : 0
     this.last = now
-    if (this.error || this.lost || document.hidden || this.loading) return
+    if (this.error || this.lost || document.hidden || this.loading) {
+      this.intervals?.interrupt()
+      return
+    }
+    if (this.intervals) {
+      const phase = this.round?.stage
+      if (
+        this.screen === 'game' &&
+        !this.flying &&
+        !this.transition &&
+        this.world &&
+        this.course &&
+        (phase === 'ready' || phase === 'moving')
+      ) {
+        const { canvas, stats } = this.world
+        this.intervals.observe(now, {
+          phase,
+          place: this.course.hole.conditions.place,
+          quality: this.prefs.quality,
+          detail: stats.detail,
+          width: canvas.width,
+          height: canvas.height,
+          viewportWidth: innerWidth,
+          viewportHeight: innerHeight,
+          dpr: devicePixelRatio,
+        })
+      } else this.intervals.interrupt()
+    }
     this.input?.tick(dt)
     if (!this.round && !this.playback) this.previewTime += dt
     if (this.playback) {

@@ -5,6 +5,7 @@ import { guideline, type Assist } from '../input/guide'
 import type { Ball } from '../simulation/physics'
 import { disposeTree, markLayer, v3 } from './art'
 import { Atmosphere } from './atmosphere'
+import { underPressure } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
 import { track } from './track'
@@ -65,6 +66,7 @@ export class World {
   private dpr = 1
   private smoothTime = 16.7
   private samples = 0
+  private steady30 = 0
   private widthChanged = true
   private trail?: T.Line
   constructor(
@@ -135,7 +137,7 @@ export class World {
           ? Math.min(1.25, ratio)
           : Math.min(1, ratio) * 0.83
     this.smoothTime = 16.7
-    this.samples = 0
+    this.samples = this.steady30 = 0
     this.widthChanged = true
     this.resize()
   }
@@ -230,9 +232,11 @@ export class World {
   private adapt(dt: number) {
     if (dt <= 0) return
     this.smoothTime += 0.06 * (1000 * dt - this.smoothTime)
-    if (this.quality !== 'auto' || ++this.samples < 48) return
-    this.samples = 0
-    const slow = this.smoothTime > 29
+    if (this.quality !== 'auto') return
+    if (dt >= 0.031 && dt <= 0.036) this.steady30++
+    if (++this.samples < 48) return
+    const slow = underPressure(this.smoothTime, this.steady30, this.samples)
+    this.samples = this.steady30 = 0
     if (slow && this.dpr > 0.78) {
       this.dpr = Math.max(0.76, this.dpr - 0.22)
       this.widthChanged = true

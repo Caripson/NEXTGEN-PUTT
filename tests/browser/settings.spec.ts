@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import type { FrameSample } from '../../src/render/intervals'
 import { begin, button, pull, strokes } from './flows'
 
 test('Graphics changes, audio samples, mute, help, credits and local preferences', async ({
@@ -61,8 +63,44 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
     muted: false,
     reduced: true,
   })
+  await button(page, 'Pause').tap()
+  await button(page, 'Settings').tap()
+  const meter = page.getByRole('switch', { name: 'Measure frame times' })
+  await expect(meter).toHaveAttribute('aria-checked', 'false')
+  await meter.tap()
+  await button(page, 'Close').tap()
+  await button(page, 'Resume').tap()
+  await expect(strokes(page)).toHaveText('0')
   await pull(page, 0.2)
   await expect(strokes(page)).toHaveText('1')
   await expect.poll(peak, { timeout: 10000 }).toBeGreaterThan(0.0001)
+  await expect(page.locator('[data-pull]')).toBeVisible()
+  await button(page, 'Pause').tap()
+  await button(page, 'Settings').tap()
+  const stats = page.locator('.frame-report output')
+  await expect(stats).toContainText('fps')
+  await stats.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: info.outputPath('measurement.jpg'), quality: 88 })
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    button(page, 'Export frame times').tap(),
+  ])
+  const report = JSON.parse(await readFile(await download.path(), 'utf8'))
+  expect(report.format).toBe('ngputt.frame-intervals')
+  expect(report.n).toBeGreaterThan(1)
+  expect(report.n).toBeLessThanOrEqual(1800)
+  expect(report.frames).toHaveLength(report.n)
+  expect(report.frames.some((f: FrameSample) => f.phase === 'moving')).toBe(true)
+  expect(report.frames[0]).toMatchObject({
+    place: 'krabi',
+    quality: 'low',
+    viewportWidth: 390,
+    viewportHeight: 844,
+  })
+  expect(report.worst).toBeGreaterThanOrEqual(report.p95)
+  await button(page, 'Reset measurement').tap()
+  await expect(stats).toHaveCount(0)
+  await meter.tap()
+  await expect(meter).toHaveAttribute('aria-checked', 'false')
   expect(errors).toEqual([])
 })

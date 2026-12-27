@@ -3,6 +3,8 @@ import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
 import { Icon } from './Icon'
 import { Logo } from './Home'
+import { FrameIntervals } from '../render/intervals'
+import { downloadJSON } from '../storage/courses'
 type BoolSetting = 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'tips'
 type ScaleSetting = 'sensitivity' | 'ambient' | 'effects'
 export function Switch({
@@ -45,6 +47,49 @@ export function Choices<T extends string>({
         </button>
       ))}
     </div>
+  )
+}
+function Measurements({ g }: { g: Game }) {
+  const t = g.lang
+  const report = g.intervals?.report()
+  const set = (on: boolean) => {
+    g.intervals = on ? new FrameIntervals() : undefined
+    g.changed()
+  }
+  const format = (n: number) =>
+    n.toLocaleString(g.prefs.language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  return (
+    <>
+      <div className="setting">
+        <span>{t.measure}</span>
+        <Switch name={t.measure} value={!!g.intervals} change={set} />
+      </div>
+      {g.intervals && <small>{t.measureHelp}</small>}
+      {report && (
+        <div className="frame-report">
+          <output>
+            <strong>{format(report.fps)} fps</strong>
+            <span>
+              {report.n} {t.intervals}
+            </span>
+            <span>P95 · {format(report.p95)} ms</span>
+            <span>
+              {t.slowest} · {format(report.worst)} ms
+            </span>
+          </output>
+          <button
+            className="secondary"
+            onClick={() => downloadJSON('nextgen-putt-frames.json', JSON.stringify(report))}
+          >
+            <Icon name="download" size={18} />
+            {t.exportMeasure}
+          </button>
+          <button className="secondary" onClick={() => set(true)}>
+            {t.resetMeasure}
+          </button>
+        </div>
+      )}
+    </>
   )
 }
 export function Settings({ g }: { g: Game }) {
@@ -127,6 +172,7 @@ export function Settings({ g }: { g: Game }) {
               {toggle('ghosts', t.ghosts)}
               {toggle('comments', t.comments)}
               {toggle('autoReplay', t.autoReplay)}
+              <Measurements g={g} />
               {document.fullscreenEnabled && (
                 <button
                   className="secondary"

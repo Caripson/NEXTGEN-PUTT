@@ -80,9 +80,13 @@ export class Library {
 }
 export function exportFile(holes: Hole[], name = holes[0].name) {
   const payload = writeCourse(envelope(holes, name))
+  const file = (name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'course') + '.ngputt.json'
+  downloadJSON(file, payload)
+}
+export function downloadJSON(filename: string, payload: string) {
   const anchor = document.createElement('a')
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }))
-  anchor.download = (name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'course') + '.ngputt.json'
+  anchor.download = filename
   anchor.href = url
   document.body.appendChild(anchor)
   anchor.click()
