@@ -179,13 +179,18 @@ export function Gallery({ g }: { g: Game }) {
           {tab === 'myHoles' &&
             g.library.holes.map(({ hole: h, thumbnail: img, proof, selected }) => (
               <article key={h.id} className="tile">
-                <button className="tile-open" onClick={() => void g.edit({ hole: h, proof, selected })}>
+                <button
+                  className="tile-open"
+                  aria-label={h.name || t.newHole}
+                  aria-describedby={'summary-' + h.id}
+                  onClick={() => void g.edit({ hole: h, proof, selected })}
+                >
                   <img className="thumb" src={img} alt="" />
                   <span className="tile-title">
                     {h.name}
                     <Icon name="pencil" size={18} />
                   </span>
-                  <small className={proof ? 'mint' : ''}>
+                  <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
                     {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
                   </small>
                 </button>
