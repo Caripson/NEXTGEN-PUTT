@@ -1,9 +1,9 @@
 import * as T from 'three'
-import {CUP,DECK,WATER,normalize,patchCorners,phaseAt,type Course,type Wall} from '../course/geometry'
+import {CUP,DECK,WATER,floorAt,normalize,planeY,patchCorners,phaseAt,type Course,type Wall} from '../course/geometry'
 import {DEG,blend,direction,distance,offset,point,seeded,type Part,type Point,type Surface,type Trim} from '../course/model'
 import {DT} from '../simulation/world'
 import {Art,place,texture,tint,v3,type Paint} from './art'
-import {decor} from './props'
+import {decor,tidalPalm} from './props'
 import type {Detail,SceneTime} from './types'
 const palette:Record<Surface,string>={felt:'#3fa265',sand:'#eecc86',stone:'#b5b4aa',wood:'#bb744a',rough:'#749243'}
 const trims:Record<Trim,string>= {wood:'#a9532f',brass:'#e39d3f',stone:'#a49284',rubber:'#255971'}
@@ -141,6 +141,57 @@ function platform(c:Course,art:Art,detail:Detail){
     art.quad(down(a,.029),down(b,.029),down(b,.039),down(a,.039),'#dda965')
     art.quad(down(a,.112),down(b,.112),down(b,.127),down(a,.127),'#463237')
   }
+  // Painted stripes follow the exact faceted deck, including the last ramp lip.
+  for(const {owner,sections} of c.strips){
+    if(owner.kind!=='ramp'&&owner.kind!=='landing')continue
+    const at=(u:number,v:number)=>{
+      const x=u*(sections.length-1)
+      const i=Math.min(sections.length-2,Math.floor(x))
+      const cross=(n:number)=>blend(sections[n].left,sections[n].right,v)
+      return place(blend(cross(i),cross(i+1),x-i),0,.0036)
+    }
+    if(owner.kind==='ramp'){
+      for(const mid of [.51,.76]){
+        for(const side of [-1,1]){
+          for(let j=0;j<4;j++){
+            const edge=(t:number,d:number)=>at(mid-.131*t+d,.5+side*(.04+t*.241))
+            const a=j/4,b=(j+1)/4
+            art.quad(edge(a,0),edge(b,0),edge(b,.059),edge(a,.059),'#ddbc68','#fff3b6')
+          }
+        }
+      }
+      art.quad(at(.974,.04),at(1,.04),at(1,.96),at(.974,.96),'#e6b467')
+    }else{
+      // A landing below an exposed terrace also marks the direction of the drop.
+      for(let d=.16;d<7;d+=.12){
+        const edge=offset(owner,owner.yaw,-d)
+        const floor=floorAt(c,edge.x,edge.z)
+        if(!floor)continue
+        const height=planeY(floor,edge.x,edge.z)
+        if(floor.owner.kind==='straight'&&height>owner.y+.38&&!floor.dx&&!floor.dz&&!floor.roof){
+          edge.y=height+.003
+          const paint=(x:number,z:number)=>offset(edge,owner.yaw,-z,x)
+          for(const k of [.31,.59])for(const side of [-1,1]){
+            const a=paint(.028*side,k),b=paint(.32*side,k+.136)
+            const c1=paint(.32*side,k+.22),e=paint(.028*side,k+.084)
+            const visible=[a,b,c1,e].every(p=>floorAt(c,p.x,p.z)?.owner.id===floor.owner.id)
+            if(visible)art.quad(a,b,c1,e,'#89e8da','#60b5b4')
+          }
+        }
+        break
+      }
+      const width=owner.width!,length=owner.length!
+      const du=Math.min(.04,.057/length),dv=Math.min(.04,.057/width)
+      for(const sign of [-1,1]){
+        const v=sign>0?.07:.93
+        const stripe=(u:number,r:number)=>at(u,v+r*sign)
+        const span=Math.min(.17,.56/width)
+        const high=Math.min(.24,.56/length)
+        art.quad(stripe(.035,0),stripe(.035+du,0),stripe(.035+du,span),stripe(.035,span),'#f8e6ab')
+        art.quad(stripe(.035+du,0),stripe(high,0),stripe(high,dv),stripe(.035+du,dv),'#ffdf95')
+      }
+    }
+  }
   if(!deck)return
   for(const {sections,owner} of c.strips){
     const length=owner.length??3
@@ -265,7 +316,7 @@ export function track(c:Course,detail:Detail,holeNumber:number){
   for(const w of c.walls)edging(art,w,detail!=='low',rand)
   platform(c,art,detail)
   const move=mechanics(c,art,root)
-  const objects=decor(c.hole.parts.filter(p=>p.kind==='decor'),detail!=='low')
+  const objects=decor(c.hole.parts.filter(p=>p.kind==='decor'&&(c.hole.conditions.place!=='krabi'||!tidalPalm(p))),detail!=='low')
   const drawFlag=c.hole.parts.some(p=>p.kind==='cup')?flag(c,root,holeNumber):undefined
   if(c.hole.parts.some(p=>p.kind==='tee'))for(const sign of [-1,1]){
     const p=offset(c.tee,c.tee.yaw,0,sign*.53,.002)

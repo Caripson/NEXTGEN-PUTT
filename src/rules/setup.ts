@@ -23,7 +23,14 @@ export class Setup {
     if(!tour)this.players.push(participant(1,name,true))
     this.mode=tour?'nine':custom?'custom':'one'
     this.queue=custom?[...custom]:[]
-    if(custom?.length)this.selected=Math.max(0,this.courses.findIndex(h=>h.id===custom[0].id))
+    if(custom?.length)this.selected=this.includeSnapshot(custom[0])
+  }
+  /** Retain the exact playlist revision even after its source was changed or removed. */
+  includeSnapshot(hole:Hole){
+    const index=this.courses.findIndex(h=>h.id===hole.id&&h.revision===hole.revision)
+    if(index>=0)return index
+    this.personal.push(hole)
+    return this.originals.length+this.personal.length-1
   }
   get courses(){return [...this.originals,...this.personal]}
   get hole(){return this.courses[this.selected]}

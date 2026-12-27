@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {DECK,cellAt,contains,planeY,nearestOnWall,type Course} from '../course/geometry'
-import {DEG,clamp,direction,distance,offset,point,type Point} from '../course/model'
+import {DECK,R,cellAt,contains,planeY,nearestOnWall,type Course} from '../course/geometry'
+import {DEG,clamp,direction,distance,normalAngle,offset,point,type Point} from '../course/model'
 import {v3} from './art'
 
 export type CameraMode='menu'|'preview'|'shot'|'overview'|'top'|'cup'|'edit'|'inspect'
@@ -17,6 +17,9 @@ export interface CameraState {
   offsetY?:number
   range?:number
   fly?:number
+}
+export function cupView(active:boolean,remaining:number,speed:number){
+  return active?remaining<2.1:remaining<1.38&&speed<3.05
 }
 export function midPoint(c:Course){
   const bb=c.bounds
@@ -44,17 +47,28 @@ export function fitCourse(c:Course,origin:Point,yaw:number,angle:number,fov:numb
 }
 /** Raise and shorten the boom when the sightline crosses a railing or tunnel wall. */
 function boom(c:Course,focus:Point,yaw:number,back:number,height:number){
-  let h=height,limit=Infinity
-  for(let i=1;i<=16;i++){
-    const t=i/16
+  let h=height,limit=Infinity,bed=focus.y-R
+  const samples=Math.max(16,Math.ceil(back/.11))
+  for(let i=1;i<=samples;i++){
+    const t=i/samples
     const p=offset(focus,yaw,-back*t)
     const cell=cellAt(c,p.x,p.z)
     if(!cell)continue
+    let floor=-Infinity
     for(const f of cell.faces){
       if(!contains(f,p.x,p.z))continue
-      const ceiling=planeY(f,p.x,p.z)-DECK-.09
-      if(ceiling>focus.y+.08)limit=Math.min(limit,(ceiling-focus.y)/t)
+      const surface=planeY(f,p.x,p.z)
+      // Follow the connected bed back up a slope. Treat a separate layer as
+      // overhead even when it is a playable bridge rather than a tunnel roof.
+      if(!f.roof&&surface<=bed+.18+back/samples){
+        floor=Math.max(floor,surface)
+        if(surface>focus.y-.03)h=Math.max(h,(surface+.061-focus.y)/t)
+      }else{
+        const ceiling=surface-DECK-.09
+        if(ceiling>focus.y+.08)limit=Math.min(limit,(ceiling-focus.y)/t)
+      }
     }
+    if(Number.isFinite(floor))bed=floor
     for(const w of cell.walls){
       const q=nearestOnWall(w,p.x,p.z)
       if(distance(p,q)>w.radius+back/26||q.y>focus.y+.56||q.y+w.height<focus.y-.12)continue
@@ -77,6 +91,14 @@ export class Rig {
   private focus=new T.Vector3()
   constructor(){this.camera.layers.enable(1)}
   reset(){this.snap=true}
+  cupSide(c:Course,ball:Point,yaw:number){
+    const p=v3(c.cup).project(this.camera)
+    if(p.z>=0&&p.z<=1){
+      if(Math.abs(p.x)<.985)return 0
+      return p.x>0?1:-1
+    }
+    return normalAngle(direction(ball,c.cup)-yaw)>0?1:-1
+  }
   update(c:Course,frame:CameraState,dt:number,w:number,h:number){
     const cam=this.camera,mode=frame.mode
     if(frame.locked&&!this.snap)return this.focus
@@ -91,12 +113,12 @@ export class Rig {
     this.glide=Math.max(0,this.glide-dt)
     switch(mode){
       case 'menu':{
-        yaw=c.tee.yaw+(vertical?5.5:12.5)+Math.sin(t*.16)*1.65
+        yaw=c.tee.yaw+(vertical?-.5:14.5)+Math.sin(t*.16)*(vertical?.54:1.65)
         const short=h<510&&!vertical
-        fov=vertical?55:short?51:45
-        const d=vertical?1.17:short?1.31:1.41
-        start=offset(ball,yaw,-d,0,(vertical?.485:.607)+.006*Math.sin(t*.42))
-        const angle=vertical?.341:short?.177:.187
+        fov=vertical?55:short?51:47.5
+        const d=vertical?1.31:short?1.48:1.56
+        start=offset(ball,yaw,-d,0,(vertical?(h<660?.319:.392):.79)+.006*Math.sin(t*.42))
+        const angle=vertical?.175:short?.214:.226
         look=offset(start,yaw,4,0,-4*Math.tan(angle))
         shiftX=vertical?0:-.134
         shiftY=vertical?.006:0
@@ -115,9 +137,12 @@ export class Rig {
       }
       case 'shot':{
         const d=clamp(2.03/zoom,.54,4.7)
-        start=boom(c,ball,yaw,d,d*(.63+frame.pitch))
-        look=offset(ball,yaw,d*.87,0,-.015)
-        shiftY=frame.offsetY??0
+        const drop=clamp((ball.y-R-c.cup.y-.4)*.26,0,.4)
+        start=boom(c,ball,yaw,d,d*(.63+drop+frame.pitch))
+        // Preserve the projected ball position when walls force a much shorter boom.
+        const tilt=Math.atan2(start.y-ball.y,distance(start,ball))-.229
+        look=offset(start,yaw,2,0,-2*Math.tan(tilt))
+        shiftY=frame.offsetY??(vertical?(h<680?.146:.088):h<395?.038:0)
         if(frame.fly){
           const a=clamp(frame.fly*1.14,0,1)
           const u=a*a*(3-2*a)
@@ -149,8 +174,7 @@ export class Rig {
       case 'cup':{
         const d=clamp(distance(ball,c.cup),.1,25)
         // Look back over the lip along the incoming line. Keep the two rays centred.
-        if(d>1.34)this.arrival=direction(ball,c.cup)
-        if(this.previous!=='cup'&&d<=1.34)this.arrival=yaw
+        if(this.previous!=='cup'||d>2.12)this.arrival=d>.38?direction(ball,c.cup):yaw
         const cameraYaw=this.arrival
         start=offset(c.cup,cameraYaw,1.23+d*.091,.79+d*.083,.58+d*.089)
         const eye=v3(start)
@@ -162,7 +186,7 @@ export class Rig {
       }
     }
     const raw=mode==='edit'||mode==='inspect'
-    const k=frame.reduced||this.snap||raw||(mode==='cup'&&this.previous!=='cup')?1:1-Math.exp(-dt*(this.glide>0?5.8:mode==='shot'?11:8))
+    const k=frame.reduced||this.snap||raw||(mode==='cup'&&this.previous!=='cup')||(mode==='shot'&&this.previous==='cup')?1:1-Math.exp(-dt*(this.glide>0?5.8:mode==='shot'?11:8))
     this.desired.position.copy(v3(start))
     this.desired.lookAt(v3(look))
     cam.position.lerp(this.desired.position,k)
@@ -172,6 +196,20 @@ export class Rig {
     this.shifted.lerp(new T.Vector2(shiftX,shiftY),k)
     cam.setViewOffset(w,h,this.shifted.x*w,this.shifted.y*h,w,h)
     cam.updateMatrixWorld()
+    if(mode==='shot'&&!frame.fly||mode==='cup'){
+      // Keep momentum in the chase camera, but bound the lag on hard banks.
+      // The correction is a crop of the frustum, leaving the camera pose intact.
+      const screen=v3(ball).project(cam)
+      if(screen.z>=1||screen.z<0||cam.position.distanceTo(v3(ball))<.32){
+        cam.position.copy(this.desired.position)
+        cam.quaternion.copy(this.desired.quaternion)
+        cam.updateMatrixWorld()
+        screen.copy(v3(ball)).project(cam)
+      }
+      const dx=screen.x-clamp(screen.x,-.62,.62)
+      const dy=screen.y-clamp(screen.y,-.64,.63)
+      if(dx||dy)cam.setViewOffset(w,h,(this.shifted.x+dx*.5)*w,(this.shifted.y-dy*.5)*h,w,h)
+    }
     this.previous=mode;this.snap=false
     this.focus.copy(v3(look))
     return this.focus

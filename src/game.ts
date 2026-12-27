@@ -19,7 +19,7 @@ import {Controls} from './input/controls'
 import {en} from './lang/en'
 import {sv} from './lang/sv'
 import {classic} from './render/ball'
-import {midPoint,type CameraMode} from './render/camera'
+import {cupView,midPoint,type CameraMode} from './render/camera'
 import {World,type Frame} from './render/world'
 import {active,commit,createRound,current,seedFor,settle,type Mode,type Player,type Round} from './rules/match'
 import {StepClock,startBall,step,type Ball,type Simulation} from './simulation/physics'
@@ -40,6 +40,7 @@ export class Game {
   private fraction=0
   private previewTime=0
   private fly=0
+  private closeup=false
   private flagNumber=9
   private busy=0
   private toastTime=0
@@ -148,11 +149,11 @@ export class Game {
     this.screen='settings'
     this.changed()
   }
-  private async setCourse(hole:Hole,flagNumber?:number){
+  private async setCourse(hole:Hole,flagNumber?:number,progress=0){
     this.course=compile(hole)
     this.loading=true
     this.flagNumber=flagNumber??this.number
-    await this.world!.load(this.course,this.flagNumber,n=>{this.progress=n;this.changed()})
+    await this.world!.load(this.course,this.flagNumber,n=>{this.progress=progress+(1-progress)*n;this.changed()})
     this.progress=1
     this.loading=false
     this.changed()
@@ -166,7 +167,7 @@ export class Game {
     this.screen='home';this.toast='';this.busy=0;this.fly=0
     try {
       if(this.course?.hole.id!=='krabi'||this.flagNumber!==9){
-        this.loading=true;this.changed()
+        this.progress=0;this.loading=true;this.changed()
         const hole=await fetchHole('krabi')
         if(sequence!==this.setupSequence)return
         await this.setCourse(hole)
@@ -252,7 +253,7 @@ export class Game {
     this.round=undefined
     this.sim=undefined
     this.screen='studio'
-    this.loading=true;this.changed()
+    this.progress=0;this.loading=true;this.changed()
     const {Studio}=await import('./editor/studio')
     const d=new Draft(snapshot.hole,snapshot.proof)
     if(snapshot.selected)d.select(snapshot.selected)
@@ -265,7 +266,7 @@ export class Game {
         studio.warning=undefined
         void this.saveDraft()
         if(this.screen==='studio'){
-          if(d.hole.conditions.place!==this.course?.hole.conditions.place||d.hole.conditions.vegetation!==this.course?.hole.conditions.vegetation){
+          if(d.hole.conditions.place!==this.course?.hole.conditions.place){
             void this.setCourse(d.hole)
           }else{
             this.course=d.course
@@ -323,7 +324,7 @@ export class Game {
       this.setup=new Setup(tour,originals,personal,this.lang.player,holes)
       this.setup.listName=this.lang.playlist+' '+(this.library.playlists.length+1)
       this.screen='setup'
-      await this.setCourse(this.setup.hole)
+      await this.setCourse(this.setup.hole,undefined,.38)
     }catch(error){console.error(error);this.error=this.lang.loadError;this.changed()}
   }
   async chooseHole(index:number){
@@ -357,12 +358,14 @@ export class Game {
   }
   private persist(){
     const r=this.round
-    if(r)this.store.save(r)
+    if(r)this.store.save(r,this.parentRound)
   }
   async continueRound(){
     const saved=this.store.saved
     if(!saved)return
     const r=structuredClone(saved)
+    this.parentRound=structuredClone(this.store.regulation)
+    void this.archive.open().then(this.changed)
     this.input?.cancel();this.opponent.cancel();this.round=r
     this.setup=undefined;this.studio=undefined
     await this.setCourse(r.holes[r.index])
@@ -480,7 +483,7 @@ export class Game {
     this.changed()
   }
   putt(power:number){
-    if(!this.canHit||!this.round||!this.course||this.input?.charge.active)return
+    if(!this.canHit||!this.round||!this.course||this.input?.charge.active||this.world?.renderer.getContext().isContextLost())return
     this.issue({power,yaw:this.aim,tick:this.round.tick})
   }
   private issue(shot:Shot){
@@ -515,7 +518,10 @@ export class Game {
     this.recording=undefined
     if(!settle(r,s,this.serial))return
     this.persist()
-    if(clip)this.archive.add(clip)
+    if(clip){
+      if(r.mode==='playoff'&&this.parentRound)clip.roundId=this.parentRound.id
+      this.archive.add(clip)
+    }
     if(r.mode==='challenge'&&this.challenge){
       this.attempts.push({name:r.players[index].name,remaining:distance(s.ball,this.course!.cup),outcome:s.outcome})
       this.world?.setTrace(trace(this.challenge))
@@ -590,8 +596,9 @@ export class Game {
     const clock=this.sim?.tick??r?.tick??this.previewTime/DT
     const interp=this.previous&&this.sim?.outcome==='moving'?{...b,...blend(this.previous,b,this.fraction)}:b
     let mode:CameraMode=r?this.view.mode:this.screen==='setup'?'preview':'menu'
-    const ballCam=this.sim&&this.sim.outcome==='moving'&&this.remaining<1.38&&this.sim.age>32&&!this.prefs.reduced
-    if(ballCam&&mode==='shot')mode='cup'
+    const incoming=this.sim?.outcome==='moving'&&this.sim.age>32&&mode==='shot'&&!this.prefs.reduced
+    this.closeup=!!incoming&&cupView(this.closeup,this.remaining,Math.hypot(b.vx,b.vz))
+    if(this.closeup)mode='cup'
     const focus=mode==='top'||mode==='overview'?midPoint(c):interp
     const frame:Frame={
       time:{seconds,tick:clock,wind:this.wind,daylight:r?daylightAt(env,seconds):env.daylight,reduced:this.prefs.reduced},
@@ -607,7 +614,7 @@ export class Game {
       frame.hidden=true;frame.hidePole=!this.studio.d.view.inspect
       frame.time.reduced=!this.studio.d.view.inspect||this.prefs.reduced
     }
-    this.audio.update(env,frame.time,frame.ball,this.prefs,this.screen==='pause'||r?.stage==='handoff',this.view.yaw)
+    this.audio.update(env,frame.time,frame.ball,this.prefs,this.screen==='pause'||r?.stage==='handoff'&&!this.transition,this.view.yaw)
     this.world.draw(frame,dt)
     if(this.screen==='studio')this.studio?.draw()
   }

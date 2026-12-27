@@ -28,6 +28,7 @@ select option,select optgroup{background:#12384e;color:var(--ink)}
 .seat input,.queue input{flex:1;font-weight:620}
 .seat select{color:#d8f6f2;width:31%}
 .queue select{max-width:100%;margin-bottom:8px}
+.queue-row .preview-entry{min-width:0;flex:1;text-align:left}
 .queue-row span{flex:1;font-size:13px;font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .queue p{font-size:14px;color:var(--muted);margin:8px 0 16px}
 .queue{margin-bottom:19px}
@@ -86,7 +87,7 @@ tbody tr.leading{color:#c1fae8;background:#84ebc311}
 }
 @media(orientation:portrait){
   .has-save .actions{margin-top:0}
-  .has-save .resume{position:absolute;top:calc(var(--top) + 115px);right:var(--right);min-width:0;width:auto;background:#092941a8;gap:6px;padding:0 10px;font-size:13px}
+  .has-save .resume{min-width:0;gap:6px;padding:0 6px;font-size:15px}
   .has-save .resume .trailing{display:none}
   .has-save .resume .icon{width:17px}
   .setup{background:linear-gradient(#041e2c32,#061e32b8);--panel-h:51%}
@@ -139,5 +140,5 @@ tbody tr.leading{color:#c1fae8;background:#84ebc311}
   .setup-panel .choices button{font-size:11px;padding:0 5px}
   .setup-go button{font-size:13px;padding:0 12px}
   .preview-box p{font-size:11px}
-  .has-save .resume{font-size:11px}
+  .has-save .resume{font-size:13px}
 }

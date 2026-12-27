@@ -160,12 +160,14 @@ export class Atmosphere {
     this.group.add(this.sky,this.water,this.hemi,this.key,this.key.target)
     this.fog.density=this.place==='vik'?0.024:0.011
   }
-  update(time:SceneTime,cam:T.Camera,focus:T.Vector3){
+  update(time:SceneTime,cam:T.PerspectiveCamera,focus:T.Vector3){
     const u=this.uniforms
     u.time.value=time.reduced?0:time.seconds
     u.wind.value.set(time.wind.x,time.wind.z)
     const day=u.day.value=time.daylight
-    const sun=u.sun.value.set(this.angle,day*day*.42-.039,-1).normalize()
+    // Frame the same sunset on narrow screens. Lighting and reflections share this vector.
+    const azimuth=this.place==='krabi'?this.angle*clamp(cam.aspect*.69,.28,1):this.angle
+    const sun=u.sun.value.set(azimuth,day*day*.42-.039,-1).normalize()
     this.sky.position.copy(cam.position)
     this.water.position.x=cam.position.x;this.water.position.z=cam.position.z
     this.hemi.color.set(0xc0caff).lerp(new T.Color(0xfff6e8),day)

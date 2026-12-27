@@ -24,7 +24,8 @@
     "notices": "tsx tools/notices.ts --write",
     "gallery": "tsx tools/gallery.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "smoke": "playwright test smoke --project=chromium"
+    "smoke": "playwright test smoke --project=chromium",
+    "perf": "tsx tools/performance.ts"
   },
   "dependencies": {
     "react": "19.2.9",

@@ -1,4 +1,6 @@
 export const en={
+  regulation:"Original scorecard",
+  playoffScore:"Playoff scorecard",
   flyover:"Course flyover",
   setHelp:"Adjust the slider and tap Putt",
   practiceHint:"Wind and obstacles start on release.",
@@ -224,7 +226,7 @@ export const en={
   helpSections:["Drag sideways to aim. The small arrows move the aim by 0.2°. Pull down on the power control and release to shoot. Slide back to the top to cancel.","Use two fingers to turn and zoom the camera. On a computer, use Shift + drag and the mouse wheel. C switches views. R resets the view.","Use the arrow keys to aim. Hold Space to build power and release to putt. Escape cancels a stroke or pauses. Choose Power + button to putt without timing your release.","Water or a fall costs the stroke plus one penalty. Play again from the last safe lie. A technical reset adds no penalty. Eight strokes is the limit per hole.","In local play, take one stroke each. The lowest score on a hole plays first on the next. Computer players use the same surfaces, wind and moving obstacles as you.","Open Course Studio, pick a template, place a part on a connection point and playtest. Finish the hole to verify your design. Export a copy before clearing browser storage."],
   creditsBody:"Original code, courses, procedural art and sound · MIT License · 2026",
   thirdParty:"Third-party notices",
-  qualityChange:"Applies to the current view. Scenery density updates on the next load.",
+  qualityChange:"Adjusts resolution, reflections, shadows and scenery. Ball physics stays the same.",
   quick:'Quick Play',tour:'World Tour',match:'Local Match',studio:'Course Studio',replays:'Replays',settings:'Settings',resume:'Continue round',
   loading:'Preparing the course',webgl:'This game needs WebGL 2. Try enabling hardware acceleration or opening a new Safari or Chrome tab.',loadError:'Unable to open the course. Reload to try again.',retry:'Retry',
   player:'Player',players:'Players',par:'Par',wind:'Wind',strokes:'Strokes',stroke:'Stroke',distance:'Distance',hole:'Hole',

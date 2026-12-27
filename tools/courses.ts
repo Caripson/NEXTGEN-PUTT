@@ -46,6 +46,8 @@ function krabi(){
   }
   add('decor',-3.85,-11.9,27,{decor:'palm',height:5.8},-0.52)
   add('decor',3.65,-16,-75,{decor:'palm',height:4.5},-0.49)
+  add('decor',-5.17,-3.51,110,{decor:'palm',height:6.7},-.74)
+  add('decor',3.84,-3.21,-54,{decor:'palm',height:4.42},-.84)
   save('krabi','Last Light',4,{wind:1.7,bearing:77,gust:0.32,turf:'#329963'})
 }
 function tylosand(){
@@ -58,9 +60,9 @@ function tylosand(){
   add('sand',-1.18,-8.22,0,{length:1.52,width:.73})
   add('sand',1.17,-2.14,0,{length:.94,width:.72})
   for(const s of [-1,1]){
-    add('decor',s*1.94,-4.7,0,{decor:'reeds',height:1.08},-.28)
-    add('decor',s*1.94,-5.7,0,{decor:'reeds',height:1.32},-.28)
-    add('decor',s*2.39,-11.3,0,{decor:'flowers',height:.94},-.18)
+    add('decor',s*2.83,-4.7,0,{decor:'reeds',height:1.08},-.28)
+    add('decor',s*3.06,-5.7,0,{decor:'reeds',height:1.32},-.28)
+    add('decor',s*2.61,-11.3,0,{decor:'flowers',height:.94},-.18)
   }
   save('tylosand','West Coast Welcome',2,{wind:1.18,bearing:106,gust:.17,turf:'#42a962',border:'stone',daylight:.74})
 }
@@ -120,8 +122,8 @@ function madeira(){
   add('cup',pin.x,pin.z,0,{},pin.y)
   for(const s of [0,.28,.69,1]){
     const {left,yaw}=trackSection(bank,s)
-    const p=offset(left,yaw,0,-.45)
-    add('decor',p.x,p.z,0,{decor:'flowers',height:.84},p.y-.21)
+    const p=offset(left,yaw,0,-.43)
+    add('decor',p.x,p.z,yaw,{decor:'flowers',height:.84},p.y-.043)
   }
   save('madeira','Atlantic Curve',3,{wind:3.46,bearing:112,gust:.41,turf:'#3d996f',border:'stone',daylight:.96})
 }
@@ -136,8 +138,8 @@ function wadi(){
   add('straight',4.75,-6.55,0,{width:3.1,length:5.05,shelter:.32})
   add('green',4.75,-11.6,0,{width:3.1,turn:180})
   add('cup',4.43,-11.89)
-  add('decor',-1.12,-6.03,0,{decor:'rock',height:1.06})
-  add('decor',5.81,-4.03,0,{decor:'rock',height:.69})
+  add('decor',-2.17,-6.03,0,{decor:'rock',height:1.06})
+  add('decor',6.82,-4.03,0,{decor:'rock',height:.69})
   save('wadi','Echo Canyon',3,{wind:3.5,bearing:62,gust:.38,turf:'#589862',border:'stone',daylight:.64})
 }
 function kyoto(){

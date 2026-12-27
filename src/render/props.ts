@@ -79,10 +79,23 @@ export function house(art:Art,p:Point,size:number,yaw=0,color:Paint='#ae3e31'){
     const gable=s*.71
     art.tri(at(-.5,.7,gable),at(.5,.7,gable),at(0,1.04,gable),color)
     box(0,.29,gable,.54,.58,.04,'#fff3db')
-    box(0,.265,gable*1.015,.47,.52,.047,'#403942')
+    box(0,.265,gable*1.015,.47,.52,.047,'#58352f')
+    box(0,.265,s*.753,.015,.52,.012,'#945041')
+    for(const k of [-1,1]){
+      art.beam(at(k*.21,.48,s*.756),at(k*.024,.07,s*.756),.02*size,'#a96248')
+      box(.052*k,.242,s*.771,.019,.063,.029,'#e1a34b')
+    }
+    for(let j=-5;j<=5;j++){
+      box(.502*s,.35,j*.121,.018,.7,.013,tint(color,.73))
+    }
     for(let j=0;j<3;j++){
-      box(.501*s,.42,-.456+j*.45,.022,.28,.24,'#fff6da')
-      box(.52*s,.42,-.456+j*.45,.026,.21,.17,'#483f42')
+      const z=-.456+j*.45
+      box(.514*s,.42,z,.023,.276,.24,'#fff6da')
+      box(.531*s,.42,z,.02,.216,.184,'#274457')
+      box(.542*s,.464,z,.007,.128,.182,'#4e7581')
+      box(.548*s,.42,z,.012,.224,.014,'#ffe9c9')
+      box(.548*s,.438,z,.012,.015,.187,'#ffe9c9')
+      box(.544*s,.289,z,.067,.022,.271,'#fff6da')
     }
   }
   box(.23,1,.26,.12,.43,.13,'#883f34')
@@ -114,6 +127,8 @@ export function bamboo(art:Art,p:Point,h:number,rnd:Random){
 export function boulder(art:Art,p:Point,size:number,rnd:Random,color:Paint='#9c8573') {
   art.put('stone',p,size*(.85+rnd()*.45),size*(.6+rnd()*.76),size*.86,tint(color,.7+rnd()*.53),rnd()*3,rnd()*.6,rnd()*.3)
 }
+/** These palms sit on small tidal rocks below the main deck. */
+export const tidalPalm=(p:Part)=>p.kind==='decor'&&p.decor==='palm'&&p.y<-.65
 export function decor(parts:Part[],detail:boolean){
   const group=new T.Group(),solid=new Art(),emissive=new Art()
   const rnd=seeded(717)
@@ -128,7 +143,13 @@ export function decor(parts:Part[],detail:boolean){
       case 'rock':boulder(solid,p,h,rnd);break
       case 'bamboo':for(let i=0;i<5;i++)bamboo(solid,offset(p,i*72,h*.08),h*(.76+rnd()*.37),rnd);break
       case 'reeds':clump(solid,p,h,rnd);break
-      case 'flowers':blossoms(solid,p,17,h*.48,rnd,'#ff4f63');break
+      case 'flowers':{
+        solid.put('box',place(p,0,-h*.103),h*.88,h*.23,h*1.02,'#a74e2d',a)
+        solid.put('box',place(p,0,-h*.011),h*.94,h*.065,h*1.09,'#e2904c',a)
+        solid.put('box',place(p,0,h*.024),h*.8,h*.021,h*.96,'#58332d',a)
+        blossoms(solid,place(p,0,h*.055),17,h*.414,rnd,'#ff4f63')
+        break
+      }
       case 'redHouse':house(solid,p,h,p.yaw);break
       case 'lantern':{
         const at=(k:number)=>place(p,0,k*h)

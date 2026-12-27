@@ -35,7 +35,12 @@ function Preview({g}:{g:Game}){
 function Playlist({g}:{g:Game}){
   const t=g.lang,s=g.setup!
   const [notice,setNotice]=useState('')
-  const apply=(holes:Hole[])=>{s.queue=[...holes];g.changed()}
+  const show=(hole:Hole)=>{if(ready(hole))void g.chooseHole(s.includeSnapshot(hole))}
+  const apply=(holes:Hole[])=>{
+    s.queue=[...holes]
+    if(holes.length)show(holes[0])
+    g.changed()
+  }
   return <div className="queue">
     <div className="queue-name"><TextField name={t.listName} value={s.listName} change={v=>{s.listName=v;g.changed()}}/>
       <button className="secondary" aria-label={t.saveList} disabled={!s.queue.length} onClick={async()=>{await g.library.saveList(s.listName,s.queue);setNotice(t.listSaved);g.changed()}}><Icon name="list" size={19}/></button>
@@ -48,7 +53,7 @@ function Playlist({g}:{g:Game}){
     {notice&&<p role="status" className="mint">{notice}</p>}
     {!s.queue.length&&<p>{t.listEmpty}</p>}
     {s.queue.some(h=>!ready(h))&&<p className="notice">{t.unsafePlaylist}</p>}
-    {s.queue.map((h,i)=><div className="queue-row" key={i}><span>{!ready(h)&&<Icon name="warning" size={16}/>}{i+1}. {h.name}</span>
+    {s.queue.map((h,i)=><div className="queue-row" key={i}><button className="preview-entry" disabled={!ready(h)} onClick={()=>show(h)}><span>{!ready(h)&&<Icon name="warning" size={16}/>}{i+1}. {h.name}</span></button>
       <button disabled={!i} aria-label={t.moveUp+' '+(i+1)} onClick={()=>{s.move(i,-1);g.changed()}}><Icon name="up" size={17}/></button>
       <button disabled={i===s.queue.length-1} aria-label={t.moveDown+' '+(i+1)} onClick={()=>{s.move(i,1);g.changed()}}><Icon name="down" size={17}/></button>
       <button aria-label={t.remove+' '+(i+1)} onClick={()=>apply(s.queue.filter((_,k)=>k!==i))}><Icon name="close" size={17}/></button>

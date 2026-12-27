@@ -8,7 +8,7 @@ import {Atmosphere} from './atmosphere'
 import {golfer,type Ghost,type Style} from './ball'
 import {Rig,type CameraState} from './camera'
 import {track} from './track'
-import {WORLD_LAYER,type Detail,type Landscape,type Quality,type SceneTime} from './types'
+import {WORLD_LAYER,type Detail,type Designer,type Landscape,type Quality,type SceneTime} from './types'
 
 const environments={
   tylosand:async()=>(await import('./tylosand')).tylosand,
@@ -39,6 +39,8 @@ export class World {
   readonly rig=new Rig()
   private air?:Atmosphere
   private env?:Landscape
+  private designer?:Designer
+  private number=1
   private field?:ReturnType<typeof track>
   private player=golfer()
   private course?:Course
@@ -66,44 +68,73 @@ export class World {
   get stats(){return {detail:this.detail,scale:this.dpr,ms:this.smoothTime,...this.renderer.info.render}}
   resize(){
     const w=this.canvas.clientWidth||window.innerWidth,h=this.canvas.clientHeight||window.innerHeight
-    if(this.w!==w||this.h!==h||this.widthChanged){
+    const newShape=this.w!==w||this.h!==h
+    if(newShape||this.widthChanged){
       this.w=w;this.h=h;this.widthChanged=false
       const scale=Math.min(this.dpr,Math.sqrt(4_300_000/w/h))
       this.renderer.setPixelRatio(scale)
       this.renderer.setSize(w,h,false)
-      this.rig.reset()
+      if(newShape)this.rig.reset()
     }
+  }
+  private detailLevel(level:Detail){
+    this.renderer.shadowMap.enabled=level!=='low'
+    if(level===this.detail)return
+    this.detail=level
+    if(!this.course||!this.env||!this.designer)return
+    const env=this.designer(this.course,this.detail)
+    markLayer(env.group,WORLD_LAYER)
+    disposeTree(this.env.group)
+    this.env=env;this.scene.add(env.group)
+    this.rebuild(this.course,this.number)
   }
   configure(choice:Quality){
     this.quality=choice
-    this.detail=choice==='auto'?(navigator.hardwareConcurrency<=4||Math.min(innerWidth,innerHeight)<720?'medium':'high'):choice
+    this.detailLevel(choice==='auto'?(navigator.hardwareConcurrency<=4||Math.min(innerWidth,innerHeight)<720?'medium':'high'):choice)
     const ratio=window.devicePixelRatio||1
     this.dpr=this.detail==='high'?Math.min(1.8,ratio):this.detail==='medium'?Math.min(1.25,ratio):Math.min(1,ratio)*.83
-    this.renderer.shadowMap.enabled=this.detail!=='low'
-    this.samples=0;this.widthChanged=true
+    this.smoothTime=16.7;this.samples=0;this.widthChanged=true
     this.resize()
   }
-  async load(course:Course,number:number,report:(n:number)=>void=()=>{}){
+  async load(course:Course,number:number,report?:(n:number)=>void){
     const serial=++this.serial
-    report(.12)
+    report?.(.12)
     const design=await environments[course.hole.conditions.place]()
     if(serial!==this.serial)return
-    report(.38)
+    if(report){
+      report(.38)
+      await new Promise(requestAnimationFrame)
+      if(serial!==this.serial)return
+    }
     const field=track(course,this.detail,number)
+    if(report){
+      report(.61)
+      await new Promise(requestAnimationFrame)
+      if(serial!==this.serial){disposeTree(field.group);return}
+    }
     const env=design(course,this.detail)
     markLayer(env.group,WORLD_LAYER)
-    report(.68)
     this.clearStage()
+    this.designer=design;this.number=number
     this.course=course
     this.env=env;this.field=field;this.air=new Atmosphere(course)
     this.scene.fog=this.air.fog
     this.scene.add(this.air.group,this.env.group,this.field.group)
     this.rig.reset()
     this.guideKey=''
-    report(.88)
+    report?.(.9)
   }
   rebuild(c:Course,number:number){
-    this.course=c
+    // A committed edit can move the coast, roof supports or planted islands.
+    // The top-down drag preview is drawn by Studio until the gesture ends.
+    if(this.course!==c&&this.designer&&this.env){
+      const next=this.designer(c,this.detail)
+      markLayer(next.group,WORLD_LAYER)
+      disposeTree(this.env.group)
+      this.env=next
+      this.scene.add(next.group)
+    }
+    this.course=c;this.number=number
     const next=track(c,this.detail,number)
     if(this.field)disposeTree(this.field.group)
     this.field=next
@@ -146,17 +177,16 @@ export class World {
     if(slow&&this.dpr>.78){
       this.dpr=Math.max(.76,this.dpr-.22);this.widthChanged=true
     }else if(slow&&this.detail!=='low'){
-      this.detail=this.detail==='high'?'medium':'low'
-      this.renderer.shadowMap.enabled=this.detail!=='low'
+      this.detailLevel(this.detail==='high'?'medium':'low')
     }else if(this.smoothTime<17.5&&this.dpr<Math.min(window.devicePixelRatio,1.38)){
-      this.dpr+=.12;this.widthChanged=true
+      this.dpr=Math.min(this.dpr+.12,window.devicePixelRatio,1.38);this.widthChanged=true
     }
   }
   draw(frame:Frame,delta:number){
     if(!this.course||!this.air||!this.env||!this.field)return
     this.adapt(delta);this.resize()
     const c=this.course
-    const t={...frame.time,detail:this.detail}
+    const t={...frame.time,detail:this.detail,survey:['preview','overview','top'].includes(frame.view.mode)||!!frame.view.fly}
     const focus=this.rig.update(c,frame.view,delta,this.w,this.h)
     this.air.update(t,this.camera,focus)
     this.env.update(t)

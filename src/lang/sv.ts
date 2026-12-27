@@ -1,5 +1,7 @@
 import type {Language} from './en'
 export const sv:Language={
+  regulation:"Ordinarie scorekort",
+  playoffScore:"Särspelets scorekort",
   flyover:"Överflygning",
   setHelp:"Välj kraft med reglaget och tryck Slå",
   practiceHint:"Vind och hinder startar när du slår.",
@@ -225,7 +227,7 @@ export const sv:Language={
   helpSections:["Dra i sidled för att sikta. Finjustera 0,2° med de små pilarna. Dra nedåt på kraftkontrollen och släpp för att slå. Dra tillbaka upp för att avbryta.","Vrid och zooma vyn med två fingrar. På dator kan du dra med Skift nedtryckt och använda mushjulet. C byter vy och R återställer den.","Sikta med piltangenterna. Håll mellanslag för att ladda och släpp för att slå. Escape avbryter eller pausar. Välj Kraft + knapp om du vill slå utan att tajma släppet.","Vatten eller fall kostar slaget och ett pliktslag. Du fortsätter från senaste säkra läget. Teknisk återställning ger ingen plikt. Max åtta slag per hål.","I en lokal match slår ni ett slag var. Den som hade lägst resultat på hålet börjar nästa. Datorn spelar med samma underlag, vind och rörliga hinder som du.","Öppna Bygg bana, välj en mall och placera en del vid en fästpunkt. Provspela hålet till kopp för att verifiera det. Exportera en kopia innan du rensar webbläsaren."],
   creditsBody:"Egen kod, banor, procedurgenererad grafik och ljud · MIT-licens · 2026",
   thirdParty:"Tredjepartslicenser",
-  qualityChange:"Vyn uppdateras direkt. Mängden dekor ändras vid nästa inläsning.",
+  qualityChange:"Ändrar upplösning, reflektioner, skuggor och dekor. Bollfysiken är densamma.",
   quick:'Snabbspel',tour:'Världstour',match:'Lokal match',studio:'Bygg bana',replays:'Repriser',settings:'Inställningar',resume:'Fortsätt rundan',
   loading:'Förbereder banan',webgl:'Spelet behöver WebGL 2. Aktivera grafikacceleration eller öppna en ny flik i Safari eller Chrome.',loadError:'Banan kunde inte öppnas. Ladda om och försök igen.',retry:'Försök igen',
   player:'Spelare',players:'Spelare',par:'Par',wind:'Vind',strokes:'Slag',stroke:'Slag',distance:'Avstånd',hole:'Hål',

@@ -68,7 +68,7 @@ function dimples(){
   return map
 }
 export function ballMesh(style:Style,normal=dimples()){
-  const m=new T.MeshStandardMaterial({roughness:.31,metalness:.015,map:patternMap(style),normalMap:normal,normalScale:new T.Vector2(.97,.97),emissive:'#131518'})
+  const m=new T.MeshStandardMaterial({roughness:.31,metalness:.015,map:patternMap(style),normalMap:normal,normalScale:new T.Vector2(1.13,1.13),emissive:'#131518'})
   const sphere=new T.Mesh(new T.SphereGeometry(R,56,36),m)
   sphere.castShadow=true
   return sphere
@@ -77,6 +77,13 @@ export interface Ghost {position:Point;style:Style}
 export function golfer(){
   const group=new T.Group()
   const ball=ballMesh(classic)
+  // Draw only the fragments occluded by scenery or rails. A copied geometry
+  // with the same depth as the visible ball never paints over its dimples.
+  const behind=new T.Mesh(ball.geometry,new T.MeshBasicMaterial({
+    transparent:true,opacity:.58,color:'#fff6cb',depthFunc:T.GreaterDepth,depthWrite:false,
+  }))
+  behind.renderOrder=10
+  ball.add(behind)
   const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:radialTexture([[0,'#000000'],[.21,'#000000d8'],[.5,'#00000055'],[1,'#00000000']]),color:'#0c1519',transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
   const locator=new T.Sprite(new T.SpriteMaterial({
     map:radialTexture([[0,'#ffffff00'],[.46,'#ffffff00'],[.49,'#061929'],[.58,'#061929'],[.59,'#ffffff'],[.74,'#ffffff'],[.77,'#0e2433'],[.89,'#0e243300'],[1,'#0e243300']]),
@@ -100,6 +107,7 @@ export function golfer(){
       lastStyle=style
     }
     const floor=floorAt(c,b.x,b.z,b.y)
+    behind.visible=b.y>-.6&&(Math.hypot(b.x-c.cup.x,b.z-c.cup.z)>.22||b.y>c.cup.y+R*.9)
     shadow.visible=!hidden&&!!floor
     if(floor){
       const h=planeY(floor,b.x,b.z)

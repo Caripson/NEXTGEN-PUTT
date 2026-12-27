@@ -10,8 +10,9 @@ export function Play({g}:{g:Game}){
   const charging=g.input?.charge.active
   const mode=g.view.mode==='overview'?t.overview:g.view.mode==='top'?t.top:t.shot
   const pct=Math.round(g.power*100)
+  const pin=g.canHit&&g.prefs.assist!=='off'&&g.view.mode==='shot'?g.world?.rig.cupSide(c,s.ball,g.view.yaw)??0:0
   const strokes=Math.min(8,s.strokes+(r.stage==='moving'?1:0))
-  return <main className={'hud '+g.prefs.side}>
+  return <main className={'hud '+g.prefs.side+' '+g.prefs.controls+'-mode'}>
     <div className="hud-top">
       <div className="course-title glass">
         <strong>{String(g.number).padStart(2,'0')}</strong>
@@ -27,6 +28,9 @@ export function Play({g}:{g:Game}){
       <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
       <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
     </div>
+    {pin!==0&&<div className={'pin-hint glass '+(pin<0?'to-left':'to-right')} aria-hidden="true">
+      {pin<0&&<Icon name="left" size={16}/>}<Icon name="flag" size={17}/>{pin>0&&<Icon name="chevron" size={16}/>}
+    </div>}
     {g.flying&&<div className="flyover glass"><span>{t.flyover}</span><button className="secondary" onClick={()=>g.skipIntro()}>{t.skip}<Icon name="skip" size={18}/></button></div>}
     {g.challenge&&<Practice g={g}/>}
     {r.mode==='test'&&<button className="back-editor glass" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}

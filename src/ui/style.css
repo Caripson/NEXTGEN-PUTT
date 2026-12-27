@@ -55,9 +55,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-v
 .panel h1{letter-spacing:-.045em;font-size:32px}
 .compact{width:360px;gap:12px}
 .compact h1{margin-bottom:10px}
+.menu-fade{position:absolute;inset:0;pointer-events:none;animation:controls-in .32s ease-in reverse both}
 @keyframes controls-in{from{opacity:0}to{opacity:1}}
 .hud{animation:controls-in .34s ease-out;position:absolute;inset:0;pointer-events:none;touch-action:none}
 .hud button,.pull,.dial{pointer-events:auto}
+.pin-hint{position:absolute;top:38%;display:flex;align-items:center;gap:4px;padding:8px 10px;border-radius:20px;color:#ff9484}
+.pin-hint.to-left{left:var(--left)}.pin-hint.to-right{right:var(--right)}
+.pin-hint.to-left .icon:first-child,.pin-hint.to-right .icon:last-child{color:var(--ink)}
+@media(max-height:620px){
+  .left .pin-hint.to-left{left:calc(var(--left) + 82px)}
+  .right .pin-hint.to-right{right:calc(var(--right) + 82px)}
+}
 .hud-top{position:absolute;top:var(--top);left:var(--left);right:var(--right);display:flex;align-items:flex-start;gap:10px}
 .course-title{display:flex;align-items:center;padding:11px 20px 11px 11px;border-radius:18px;gap:13px;margin-right:auto}
 .course-title>strong{display:grid;place-items:center;width:47px;height:47px;background:#ffffff12;border-radius:11px;font-size:23px}
@@ -120,7 +128,7 @@ input[type=range]{width:100%;min-height:44px;margin:0}
   .menu-row{gap:8px;padding:0 7px;font-size:14px}
   .menu-row .icon{width:19px}
   .menu-row .trailing{display:none}
-  .menu-row.settings{position:absolute;right:0;top:0;font-size:0;gap:0;justify-content:center}
+   .menu-row.settings{position:absolute;right:0;top:0;font-size:0;gap:0;padding:0;justify-content:center;width:44px;height:44px;background:#0929419e;border-radius:50%;border:1px solid #ffffff55}
   .menu-row.settings .icon{width:23px}
   .spot b{font-size:18px}.location{font-size:12px}
   .course-title b{font-size:15px}
@@ -168,6 +176,46 @@ input[type=range]{width:100%;min-height:44px;margin:0}
   .course-title .location{display:none}.course-title em{padding:0;border:0}
   .utilities{gap:6px}.utilities .round,.menu-row.settings{width:44px;height:44px}
   .language{padding:0 11px;font-size:12px}
+}
+@media(orientation:portrait),(max-height:455px) and (orientation:landscape){
+  .has-save .actions .quick{grid-column:auto;font-size:clamp(15px,3.8vw,19px);padding:0 6px;gap:6px}
+  .has-save .actions .resume{justify-content:center;line-height:1.12;white-space:normal;text-align:left;background:#103049b8;border:1px solid #ffffff3d;margin-bottom:.45vh}
+}
+@media(max-height:680px) and (orientation:portrait){
+  .spot{top:calc(var(--top) + 18vh)}
+  .stats{padding:7px;gap:5px 9px}
+  .help{bottom:calc(var(--bottom) + 148px);gap:6px;padding:8px 10px}
+  .help .icon{display:none}
+  .help span{font-size:11px}
+  .dial{gap:4px;padding:8px}
+}
+@media(orientation:portrait){
+  .set-mode .help{max-width:calc(53vw - 32px);font-size:12px;padding:6px 9px}
+  .set-mode .help .icon{display:none}
+  .set-mode .help span{font-size:11px}
+  .player b{max-width:min(112px,28vw)}
+}
+@media(max-width:385px) and (orientation:portrait){
+  .pull-mode .fine{left:calc(50% - 32px);gap:4px}
+  .pull-mode.left .fine{left:calc(50% + 32px)}
+  .course-title b{max-width:26vw}
+  .has-save .resume{font-size:13px}
+}
+@media(max-width:720px) and (orientation:landscape){
+  .hud-top .wind{position:absolute;right:0;top:50px;min-height:36px;font-size:13px;padding:0 12px}
+  .course-title b{max-width:28vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stats{padding:7px 10px;display:grid;grid-template-columns:auto auto;gap:4px 12px}
+  .player{grid-column:span 2}
+  .stats>div:not(.player){border:0;padding:0}
+  .player span{width:18px;height:18px}
+  .help{max-width:41vw;bottom:calc(var(--bottom) + 83px);padding:7px 10px;gap:8px;font-size:12px}
+  .help span{font-size:11px}
+  .dial{width:30vw;padding:9px;gap:3px}
+  .dial .primary{min-height:44px}
+  .fine{gap:0}
+  .actions .quick .trailing{display:none}
+  .menu-row{padding:0 4px;gap:6px;line-height:1.16}
+  .has-save .actions .quick,.has-save .actions .resume{font-size:14px;min-height:46px;padding:0 5px}
 }
 .reduce *{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

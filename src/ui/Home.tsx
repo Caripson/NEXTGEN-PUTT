@@ -14,7 +14,7 @@ export function Location({g}:{g:Game}){
   const label=n===7?cities[n]:cities[n]+', '+g.lang.countries[n]
   return <span className="location"><span className={'country '+iso[n]}/>{label}</span>
 }
-export function Home({g}:{g:Game}){
+export function Home({g,saved=!!g.store.saved,onQuick}:{g:Game;saved?:boolean;onQuick?:()=>void}){
   const t=g.lang
   const actions:[string,SymbolName,()=>void][]=[
     [t.tour,'trophy',()=>void g.configure(true)],
@@ -23,7 +23,7 @@ export function Home({g}:{g:Game}){
     [t.replays,'replay',()=>void g.openReplays()],
     [t.settings,'settings',()=>g.settings()],
   ]
-  return <main className={'home '+(g.store.saved?'has-save':'')}>
+  return <main className={'home '+(saved?'has-save':'')}>
     <div className="utilities">
       <button className="round glass" aria-label={t.sound} aria-pressed={!g.prefs.muted} onClick={()=>g.option('muted',!g.prefs.muted)}><Icon name={g.prefs.muted?'mute':'sound'}/></button>
       <button className="glass language" aria-label={t.language} onClick={()=>g.option('language',g.prefs.language==='en'?'sv':'en')}><Icon name="globe" size={19}/>{g.prefs.language.toUpperCase()}</button>
@@ -31,8 +31,8 @@ export function Home({g}:{g:Game}){
     <div className="menu">
       <Logo/>
       <nav className="actions" aria-label="NEXTGEN PUTT">
-        <button className="primary quick" onClick={()=>g.quick()}><Icon name="play" size={23}/>{t.quick}<Icon name="arrow" className="trailing"/></button>
-        {g.store.saved&&<button className="menu-row resume" onClick={()=>void g.continueRound()}><Icon name="refresh" size={23}/>{t.resume}<Icon name="chevron" size={16} className="trailing"/></button>}
+        <button className="primary quick" onClick={onQuick}><Icon name="play" size={23}/>{t.quick}<Icon name="arrow" className="trailing"/></button>
+        {saved&&<button className="menu-row resume" onClick={()=>void g.continueRound()}><Icon name="refresh" size={23}/>{t.resume}<Icon name="chevron" size={16} className="trailing"/></button>}
         {actions.map(([label,icon,go])=><button key={icon} className={'menu-row '+icon} onClick={go}><Icon name={icon} size={23}/>{label}<Icon name="chevron" size={16} className="trailing"/></button>)}
       </nav>
     </div>
