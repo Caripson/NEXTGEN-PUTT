@@ -82,9 +82,11 @@ export function patternMap(style: Style) {
   })
 }
 /** Latitude-correct dimple spacing baked into a reusable tangent normal map. */
-function dimples() {
-  const w = 1024,
-    h = 512
+const w = 1024,
+  h = 512
+let field: Uint8Array<ArrayBuffer> | undefined
+export function dimpleField() {
+  if (field) return { w, h, pixels: field }
   const pixels = new Uint8Array(w * h * 4)
   const rows = 17
   for (let y = 0; y < h; y++) {
@@ -105,6 +107,11 @@ function dimples() {
       pixels[at + 3] = 255
     }
   }
+  field = pixels
+  return { w, h, pixels }
+}
+function dimples() {
+  const { pixels } = dimpleField()
   const map = new T.DataTexture(pixels, w, h, T.RGBAFormat)
   map.wrapS = T.RepeatWrapping
   map.magFilter = T.LinearFilter

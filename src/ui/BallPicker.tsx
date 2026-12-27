@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
-import * as T from 'three'
 import { type Game } from '../game'
-import { ballMesh, colors, patterns, type Style } from '../render/ball'
-import { disposeTree } from '../render/art'
+import { colors, patterns, type Style } from '../render/ball'
+import { spherePreview } from '../render/preview'
 import { Icon } from './Icon'
 import type { Player } from '../rules/match'
 export function MiniBall({ player }: { player: Style }) {
@@ -16,70 +15,14 @@ export function MiniBall({ player }: { player: Style }) {
 }
 function Spin({ style, reduced }: { style: Style; reduced: boolean }) {
   const node = useRef<HTMLCanvasElement>(null)
+  const viewer = useRef<ReturnType<typeof spherePreview> | undefined>(undefined)
   useEffect(() => {
-    const canvas = node.current!
-    const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
-    renderer.setSize(300, 300, false)
-    const scene = new T.Scene()
-    const cam = new T.PerspectiveCamera(42, 1, 0.01, 2)
-    cam.position.z = 0.167
-    const light = new T.DirectionalLight('#fff4ca', 2.52)
-    light.position.set(-2, 3, 2)
-    const ball = ballMesh(style)
-    const rim = new T.DirectionalLight('#7ee4ff', 1.8)
-    rim.position.set(1, 1, -1)
-    scene.add(light, new T.HemisphereLight('#fff9ec', '#77798f', 1.8), ball, rim)
-    let drag = false,
-      lastX = 0,
-      lastY = 0,
-      last = 0,
-      id = 0
-    ball.rotation.z = -0.29
-    function frame(t: number) {
-      if (!drag && !reduced) ball.rotation.y += Math.min(0.1, (t - last) * 0.001) * 0.65
-      last = t
-      renderer.render(scene, cam)
-      id = requestAnimationFrame(frame)
-    }
-    id = requestAnimationFrame(frame)
-    canvas.onpointerdown = (e) => {
-      canvas.setPointerCapture(e.pointerId)
-      drag = true
-      lastX = e.clientX
-      lastY = e.clientY
-    }
-    canvas.onpointermove = (e) => {
-      if (!drag) return
-      ball.rotation.y += (e.clientX - lastX) * 0.022
-      ball.rotation.x += (e.clientY - lastY) * 0.022
-      lastX = e.clientX
-      lastY = e.clientY
-    }
-    canvas.onpointerup =
-      canvas.onpointercancel =
-      canvas.onlostpointercapture =
-        () => {
-          drag = false
-        }
-    canvas.onkeydown = (e) => {
-      if (e.key === 'ArrowRight') ball.rotation.y += 0.32
-      if (e.key === 'ArrowLeft') ball.rotation.y -= 0.32
-      if (e.key === 'ArrowUp') ball.rotation.x += 0.32
-      if (e.key === 'ArrowDown') ball.rotation.x -= 0.32
-    }
-    return () => {
-      cancelAnimationFrame(id)
-      disposeTree(scene)
-      renderer.dispose()
-      canvas.onpointerdown =
-        canvas.onpointermove =
-        canvas.onpointerup =
-        canvas.onpointercancel =
-        canvas.onlostpointercapture =
-        canvas.onkeydown =
-          null
-    }
-  }, [style.color, style.pattern, reduced, style])
+    viewer.current = spherePreview(node.current!, reduced)
+    return () => viewer.current?.dispose()
+  }, [reduced])
+  useEffect(() => {
+    viewer.current?.change(style)
+  }, [style, reduced])
   return <canvas tabIndex={0} aria-label="3D" ref={node} className="ball-preview" />
 }
 export function BallPicker({

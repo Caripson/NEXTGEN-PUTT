@@ -82,6 +82,20 @@ test('Background during charge cancels and pauses. A restored rendering context 
   await expect(strokes(page)).toHaveText('0')
   await pull(page, 0.14)
   await expect(strokes(page)).toHaveText('1')
+  await expect(page.locator('[data-pull]')).toBeVisible()
+  // A second interruption can deliver a premature restore signal while capability
+  // queries still return null. The app must keep a usable Retry button and journal.
+  await page.locator('#world').evaluate((node) => {
+    const canvas = node as HTMLCanvasElement
+    const gl = canvas.getContext('webgl2')!
+    canvas.dispatchEvent(new Event('webglcontextlost', { cancelable: true }))
+    Object.defineProperty(gl, 'getShaderPrecisionFormat', { configurable: true, value: () => null })
+    canvas.dispatchEvent(new Event('webglcontextrestored'))
+  })
+  await expect(page.locator('.splash')).toContainText('Play is paused')
+  await button(page, 'Retry').click()
+  await button(page, 'Continue round').click()
+  await expect(strokes(page)).toHaveText('1')
   expect(errors).toEqual([])
 })
 

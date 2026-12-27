@@ -180,9 +180,30 @@ export class Game {
       e.preventDefault()
       this.lost = true
       this.pause()
-      this.error = this.lang.webgl
+      this.error = this.lang.interrupted
       this.changed()
     })
+    // During a driver reset the browser can announce restoration before GL can answer
+    // capability queries. Wait for a healthy context before Three rebuilds its resources.
+    canvas.addEventListener(
+      'webglcontextrestored',
+      (e) => {
+        const gl = this.world?.renderer.getContext()
+        if (
+          gl &&
+          !gl.isContextLost() &&
+          gl.getShaderPrecisionFormat(gl.VERTEX_SHADER, gl.HIGH_FLOAT) &&
+          gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT)
+        )
+          return
+        e.stopImmediatePropagation()
+        this.lost = true
+        this.pause()
+        this.error = this.lang.interrupted
+        this.changed()
+      },
+      { capture: true },
+    )
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false
       this.error = ''

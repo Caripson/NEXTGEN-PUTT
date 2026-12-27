@@ -315,6 +315,8 @@ export const en = {
   settings: 'Settings',
   resume: 'Continue round',
   loading: 'Preparing the course',
+  interrupted:
+    'WebGL 2 was interrupted. Play is paused. Wait for graphics to return or retry to reload the game.',
   webgl:
     'This game needs WebGL 2. Try enabling hardware acceleration or opening a new Safari or Chrome tab.',
   loadError: 'Unable to open the course. Reload to try again.',

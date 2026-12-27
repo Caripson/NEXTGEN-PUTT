@@ -316,6 +316,8 @@ export const sv: Language = {
   settings: 'Inställningar',
   resume: 'Fortsätt rundan',
   loading: 'Förbereder banan',
+  interrupted:
+    'WebGL 2 avbröts. Spelet är pausat. Vänta tills grafiken kommer tillbaka eller ladda om med Försök igen.',
   webgl:
     'Spelet behöver WebGL 2. Aktivera grafikacceleration eller öppna en ny flik i Safari eller Chrome.',
   loadError: 'Banan kunde inte öppnas. Ladda om och försök igen.',
