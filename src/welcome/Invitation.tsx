@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { cities, pars, titles } from '../course/catalog'
 import { tourPlaces } from '../course/model'
 import type { Language } from '../lang/en'
@@ -75,6 +75,13 @@ function Header({ t, lang, change }: { t: WelcomeText; lang: string; change: () 
     </header>
   )
 }
+// A React-created <picture> can start the fallback download before WebKit
+// attaches its <source>. Choose once on the very first render instead.
+const portrait = matchMedia('(max-width: 720px) and (orientation: portrait)')
+function watchPortrait(change: () => void) {
+  portrait.addEventListener('change', change)
+  return () => portrait.removeEventListener('change', change)
+}
 export function Invitation({
   t,
   game,
@@ -87,16 +94,20 @@ export function Invitation({
   change: () => void
 }) {
   const [i, choose] = useState(tourPlaces.length - 1)
+  const narrow = useSyncExternalStore(watchPortrait, () => portrait.matches)
   const id = tourPlaces[i]
   const location = cities[i] + (id === 'singapore' ? '' : ', ' + game.countries[i])
   const slide = (n: number) =>
     choose((current) => (current + n + tourPlaces.length) % tourPlaces.length)
   return (
     <section className="hero" id="start" aria-label="Mini Golf World Tour">
-      <picture className="poster" title={t.scene}>
-        <source media="(max-width: 720px) and (orientation: portrait)" srcSet={photo(id + '-small')} />
-        <img alt={t.photo + ' · ' + titles[i] + ', ' + location} fetchPriority="high" src={photo(id)} />
-      </picture>
+      <div className="poster" title={t.scene}>
+        <img
+          alt={t.photo + ' · ' + titles[i] + ', ' + location}
+          fetchPriority="high"
+          src={photo(narrow ? id + '-small' : id)}
+        />
+      </div>
       <Header t={t} change={change} lang={lang} />
       <div className="cover wrap">
         <div className="intro">

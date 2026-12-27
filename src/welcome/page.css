@@ -1304,6 +1304,14 @@ footer a:hover {
     gap: 6px;
   }
 }
+:root.reduced {
+  scroll-behavior: auto;
+}
+:root.reduced *,
+:root.reduced *:before,
+:root.reduced *:after {
+  transition: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   :root {
     scroll-behavior: auto;

@@ -145,6 +145,9 @@ function Welcome() {
     }
   }, [lang, t.title])
   useEffect(() => {
+    document.documentElement.classList.toggle('reduced', prefs.reduced)
+  }, [prefs.reduced])
+  useEffect(() => {
     if (location.hash)
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [])

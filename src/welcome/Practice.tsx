@@ -30,7 +30,8 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
     roll(true)
     show(0)
     const play = (now: number) => {
-      const n = Math.min(end, Math.floor(((now - start) * HZ) / 1000))
+      const elapsed = Math.max(0, now - start)
+      const n = Math.min(end, Math.floor((elapsed * HZ) / 1000))
       show(n)
       if (n < end) handle.current = requestAnimationFrame(play)
       else roll(false)

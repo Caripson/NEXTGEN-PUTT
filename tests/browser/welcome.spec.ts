@@ -32,7 +32,16 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   await button(page, 'Switch language to Swedish').click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
   await page.locator('.launch .text-link').click()
-  await button(page, 'Slå').click()
+  await expect(page).toHaveURL(/#play$/)
+  // The tablet layout puts the lab below the instructions. Finish the
+  // anchor navigation before scrolling the controls into the viewport.
+  await expect
+    .poll(() => page.locator('#play').evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
+    .toBeLessThan(1.5)
+  const strike = button(page, 'Slå')
+  await strike.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+  await expect(strike).toBeInViewport({ ratio: 1 })
+  await strike.click()
   await expect(page.locator('.lab')).toHaveAttribute('data-result', 'ace')
   await page.getByLabel('Kraft', { exact: true }).press('Home')
   await button(page, 'Slå').click()
@@ -63,7 +72,16 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  const photos: string[] = []
+  page.on('request', (req) => {
+    const file = new URL(req.url()).pathname.split('/').pop()!
+    if (req.resourceType() === 'image' && /^krabi.*\.webp$/.test(file)) photos.push(file)
+  })
   await page.goto('./')
+  const cover = page.locator('.poster img')
+  await cover.evaluate((img) => (img as HTMLImageElement).decode())
+  expect(photos).toEqual([expect.stringMatching(/^krabi-small/)])
   for (const [width, height] of [
     [1440, 840],
     [1024, 768],
@@ -74,6 +92,8 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     [320, 568],
   ]) {
     await page.setViewportSize({ width, height })
+    const portrait = width <= 720 && height >= width
+    await expect(cover).toHaveAttribute('src', portrait ? /\/krabi-small/ : /\/krabi(?!-small)/)
     const cta = page.locator('.launch .action')
     await expect(cta).toBeVisible()
     const box = (await cta.boundingBox())!
