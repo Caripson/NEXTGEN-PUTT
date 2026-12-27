@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+coverage/
+.artifacts/
+*.local
+*.log
+.DS_Store
+.env*
