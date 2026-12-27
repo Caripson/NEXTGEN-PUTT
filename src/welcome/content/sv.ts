@@ -74,6 +74,11 @@ export const sv = {
       'Prova själv eller låt datorn slå. Bjud sedan in en vän på samma skärm eller exportera en .ngputt.json-fil som går att importera i Bygg bana.',
     ],
   ],
+  bonus: 'Fler hål byggda i Course Studio',
+  bonusInfo:
+    'Tryck på en bild för att starta en lokal match. Välj Redigera för att göra en egen kopia.',
+  bonusPlay: 'Spela',
+  par: 'Par',
   openStudio: 'Öppna byggaren',
   getFile: 'Hämta banfil',
   template: 'Välj en mall',
@@ -92,7 +97,7 @@ export const sv = {
   modules: [
     [
       'Ett nytt hål',
-      'Exportera ett eget hål från Course Studio. Jämför filen med Soltemplet och läs in den igen med den vanliga importören. Lägg ett provslag i testerna om hålet ska ingå i projektet.',
+      'Exportera ett hål från Course Studio. Lägg filen i docs/examples med ett namn som min-bana.ngputt.json. Starta om utvecklingsservern. Hålet får automatiskt en egen spelknapp och en länk till editorn.',
     ],
     [
       'Ett miljöföremål',

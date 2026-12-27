@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { showcase } from './tools/showcase'
+
+const exportsFromStudio = showcase()
 
 const release: Plugin = {
   name: 'ngputt-distribution',
@@ -15,6 +18,8 @@ const release: Plugin = {
           this.error('Unreviewed bundled package ' + name)
       }
     }
+    for (const { file, source } of exportsFromStudio)
+      this.emitFile({ type: 'asset', fileName: 'examples/' + file, source })
     for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md', 'docs/ngputt.schema.json']) {
       this.emitFile({ type: 'asset', fileName: file.split('/').pop()!, source: readFileSync(file) })
     }
@@ -23,6 +28,7 @@ const release: Plugin = {
 
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
+  define: { __STUDIO_EXPORTS__: JSON.stringify(exportsFromStudio.map(({ info }) => info)) },
   plugins: [react(), release],
   build: {
     target: 'es2022',

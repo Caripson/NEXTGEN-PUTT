@@ -17,9 +17,9 @@ const load = (name: string) => {
   return compile(file.holes[0])
 }
 
-test('The three Swedish Studio downloads play to completion and verify like fresh local imports', () => {
+test('The four Swedish Studio downloads play to completion and verify like fresh local imports', () => {
   const seed = 2026
-  for (const name of ['putten', 'lyktorna', 'returen']) {
+  for (const name of ['putten', 'lyktorna', 'returen', 'faraos-vik']) {
     const c = load(name)
     const nav = new Navigation(c)
     const shots: Shot[] = []

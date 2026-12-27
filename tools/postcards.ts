@@ -2,12 +2,14 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { webkit, chromium } from '@playwright/test'
 import { createServer } from 'vite'
+import { showcase } from './showcase'
 import { places, tourPlaces } from '../src/course/model'
 import { starterShapes } from '../src/editor/templates'
 import { scenes } from '../src/editor/scenes'
 import type { shoot, Format } from './postcard-lab'
 
 const out = process.env.OUTPUT ?? 'src/welcome/pictures'
+const extras = new Map(showcase().map(({ info, hole }) => ['bonus-' + info.slug, hole]))
 const cards = process.env.CARDS ?? 'src/ui/gallery'
 const landscapes = process.env.LOCATIONS ?? 'src/ui/landscapes'
 mkdirSync(landscapes, { recursive: true })
@@ -50,28 +52,31 @@ try {
     async (url) => (await import(url)).shoot() as ReturnType<typeof shoot>,
     '/tools/postcard-lab.ts',
   )
-  for (const id of [...places, ...scenes, ...starterShapes]) {
+  for (const id of [...places, ...scenes, ...starterShapes, ...extras.keys()]) {
     if (process.env.ONLY && !process.env.ONLY.split(',').includes(id)) continue
     const hero = id === 'krabi',
       tour = tourPlaces.some((name) => name === id)
-    const cover: Format[] = tour
-      ? ['wide', 'small', 'card']
-      : scenes.some((name) => name === id)
-        ? ['wide', 'card']
-        : starterShapes.some((name) => name === id)
-          ? ['card']
-          : []
+    const extra = extras.get(id)
+    const cover: Format[] = extra
+      ? ['bonus']
+      : tour
+        ? ['wide', 'small', 'card']
+        : scenes.some((name) => name === id)
+          ? ['wide', 'card']
+          : starterShapes.some((name) => name === id)
+            ? ['card']
+            : []
     if (places.some((name) => name === id)) cover.push('location')
     for (const format of cover) {
       if (process.env.VARIANT && format !== process.env.VARIANT) continue
       const narrow = format === 'small',
-        card = format === 'card' || format === 'location'
+        card = format === 'card' || format === 'location' || format === 'bonus'
       const width = card ? 992 : narrow ? 926 : hero ? 2112 : tour ? 1672 : 1320
       const height = card ? 558 : narrow ? 928 : tour ? Math.round(width * 0.594) : 884
       await page.setViewportSize({ width, height })
       const encoded = await camera.evaluate(
-        (capture, settings) => capture(settings.id, settings.format),
-        { id, format },
+        (capture, settings) => capture(settings.id, settings.format, settings.extra),
+        { id, format, extra },
       )
       if (problems.length) throw Error(problems.join('\n'))
       const image = execFileSync(
@@ -91,7 +96,7 @@ try {
         { input: Buffer.from(encoded.split(',')[1], 'base64'), maxBuffer: 8000000 },
       )
       const file =
-        (format === 'location' ? landscapes : card ? cards : out) +
+        (format === 'location' ? landscapes : card && !extra ? cards : out) +
         '/' +
         id +
         (narrow ? '-small' : '') +

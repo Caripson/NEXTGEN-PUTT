@@ -7,6 +7,7 @@ import { participant, Setup } from './rules/setup'
 import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
 import { playable } from './course/validate'
 import { available, fetchHole } from './course/catalog'
+import { bonusHole } from './bonus'
 import { compile, type Course } from './course/geometry'
 import {
   blend,
@@ -269,21 +270,27 @@ export class Game {
     for (const key of [...keys, 'tool']) url.searchParams.delete(key)
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     try {
+      const extra =
+        value && (action === 'match' || action === 'studio') ? await bonusHole(value) : undefined
+      if (this.closed) return
+      if (extra && !playable(extra)) throw new Error('Unplayable example')
       if (action === 'match' || action === 'tour') {
+        const selected = extra ? copyOf(extra, extra.name) : tourPlaces.find((id) => id === value)
         return await this.configure(
           action === 'tour',
           undefined,
-          action === 'match' ? tourPlaces.find((id) => id === value) : undefined,
+          action === 'match' ? selected : undefined,
         )
       }
       if (action === 'studio' && value) {
         const { scenes, example } = await import('./editor/scenes')
         const id = scenes.find((scene) => scene === value)
-        if (id) {
+        const source = id ? example(id) : extra
+        if (source) {
           await this.library.open()
           if (!this.closed) {
             const { isTool } = await import('./editor/palette')
-            await this.edit({ hole: copyOf(example(id), this.lang.scenes[id]) })
+            await this.edit({ hole: copyOf(source, id ? this.lang.scenes[id] : source.name) })
             if (requestedTool && isTool(requestedTool)) this.studio?.selectTool(requestedTool)
           }
           return
@@ -541,7 +548,7 @@ export class Game {
     this.world?.rig.reset()
     studio.invalidate()
   }
-  async configure(tour = false, holes?: Hole[], place?: Hole['conditions']['place']) {
+  async configure(tour = false, holes?: Hole[], place?: Hole['conditions']['place'] | Hole) {
     const sequence = ++this.setupSequence
     this.loading = true
     this.progress = 0
@@ -564,7 +571,8 @@ export class Game {
       if (sequence !== this.setupSequence) return
       const personal = this.library.holes.map((v) => v.hole).filter(playable)
       this.setup = new Setup(tour, originals, personal, this.lang.player, holes)
-      if (place)
+      if (typeof place === 'object') this.setup.selected = this.setup.includeSnapshot(place)
+      else if (place)
         this.setup.selected = Math.max(
           0,
           originals.findIndex((h) => h.id === place),

@@ -743,6 +743,134 @@ figcaption p {
   line-height: 1.45;
 }
 
+/* Published examples use the same exported files as Studio. */
+.bonus {
+  grid-column: 1 / -1;
+  border-top: 1px solid #d5faff30;
+  padding-top: clamp(32px, 3.2vw, 58px);
+}
+.bonus h3 {
+  color: var(--paper);
+  margin-bottom: 8px;
+}
+.bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 38px);
+  margin-top: 26px;
+}
+.bonus article {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.extra-play {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: left;
+  color: #b6d2d9;
+  font-size: 14px;
+  font-weight: 500;
+}
+.extra-play b {
+  color: var(--paper);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-size: clamp(17px, 1.35vw, 22px);
+  line-height: 1.26;
+  margin-top: 12px;
+}
+.extra-photo {
+  background: #184859;
+  aspect-ratio: 16/9;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.extra-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.extra-photo i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 10px;
+  bottom: 10px;
+  width: 34px;
+  height: 34px;
+  padding-left: 1px;
+  border-radius: 50%;
+  color: var(--navy);
+  background: var(--paper);
+}
+.extra-play:is(:hover, :focus-visible) i {
+  background: var(--coral);
+}
+.bonus article > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 3px;
+}
+.bonus article > div a {
+  font-size: 15px;
+  color: var(--sea);
+  gap: 7px;
+}
+.bonus article > div a:hover {
+  color: white;
+}
+.bonus article > div a:last-child {
+  justify-content: flex-end;
+  padding-right: 6px;
+}
+@media (max-width: 840px) {
+  .bonus-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 26px;
+  }
+}
+@media (max-width: 520px) {
+  .extra-photo i {
+    width: 27px;
+    height: 27px;
+    bottom: 7px;
+    left: 7px;
+  }
+  .extra-photo i svg {
+    width: 14px;
+  }
+  .extra-play,
+  .bonus article > div a {
+    font-size: 14px;
+  }
+  .bonus article > div a {
+    gap: 4px;
+  }
+  .extra-play b {
+    margin-top: 8px;
+    font-size: 16px;
+  }
+  .extra-photo {
+    border-radius: 11px;
+  }
+}
+@media (max-width: 359px) {
+  .bonus-grid {
+    grid-template-columns: 1fr;
+  }
+}
 /* Source and contribution guide */
 .workshop {
   align-items: start;

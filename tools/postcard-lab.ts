@@ -4,13 +4,21 @@ import { midPoint } from '../src/render/camera'
 import { World } from '../src/render/world'
 import { fetchHole } from '../src/course/catalog'
 import { compile } from '../src/course/geometry'
-import { DEG, offset, defaults, flagFor, type Place, type TourPlace } from '../src/course/model'
+import {
+  DEG,
+  offset,
+  defaults,
+  flagFor,
+  type Hole,
+  type Place,
+  type TourPlace,
+} from '../src/course/model'
 import { classic } from '../src/rules/styles'
 import { windAt } from '../src/simulation/world'
 import { startBall } from '../src/simulation/physics'
 import { example, scenes, type Scene } from '../src/editor/scenes'
 
-export type Format = 'wide' | 'small' | 'card' | 'location'
+export type Format = 'wide' | 'small' | 'card' | 'location' | 'bonus'
 // Camera azimuth on a neutral starter lane, away from the editor controls.
 const vistas: Record<Place, number> = {
   tylosand: -52,
@@ -33,26 +41,31 @@ export function shoot() {
   const world = new World(canvas, 'high')
   world.configure('high')
   const usual = world.rig.update.bind(world.rig)
-  return async function capture(id: Place | Scene | Starter, format: Format) {
+  return async function capture(id: string, format: Format, extra?: Hole) {
     const narrow = format === 'small',
       card = format === 'card',
       landscape = format === 'location'
     world.resize()
-    const isExample = scenes.includes(id as Scene)
+    const isExample = !!extra || scenes.includes(id as Scene)
     const isStarter = starterShapes.includes(id as Starter)
-    const source = landscape
-      ? { ...template(id, 'line'), conditions: defaults(id as Place) }
-      : isStarter
-        ? template(id, id as Starter)
-        : isExample
-          ? example(id as Scene)
-          : await fetchHole(id as TourPlace)
+    const source =
+      extra ??
+      (landscape
+        ? { ...template(id, 'line'), conditions: defaults(id as Place) }
+        : isStarter
+          ? template(id, id as Starter)
+          : isExample
+            ? example(id as Scene)
+            : await fetchHole(id as TourPlace))
     const course = compile(source)
     const ball = startBall(course)
     const env = course.hole.conditions
     await world.load(course, flagFor(env.place))
     const seconds = id === 'krabi' ? 4.4 : 2.9
-    const survey = card && (isStarter || !isExample)
+    const survey =
+      (card && (isStarter || !isExample)) ||
+      (extra?.parts.some((p) => p.kind === 'curve' && Math.abs(p.turn ?? 0) > 140) &&
+        !extra.parts.some((p) => p.kind === 'ramp'))
     const frame = {
       time: {
         tick: seconds * 120,
@@ -62,7 +75,7 @@ export function shoot() {
         reduced: false,
       },
       view: {
-        mode: survey ? ('preview' as const) : ('menu' as const),
+        mode: survey && !extra ? ('preview' as const) : ('menu' as const),
         yaw: 0,
         zoom: 1,
         pitch: 0,
@@ -82,8 +95,17 @@ export function shoot() {
     world.rig.reset()
     world.rig.update = (c, v, delta, w, h) => {
       if (survey) {
-        const yaw =
-          id === 'u' ? -86 : id === 'bend' ? -34 : id === 'line' ? -64 : id === 'jump' ? -57 : -35
+        const yaw = extra
+          ? -22
+          : id === 'u'
+            ? -86
+            : id === 'bend'
+              ? -34
+              : id === 'line'
+                ? -64
+                : id === 'jump'
+                  ? -57
+                  : -35
         return usual(
           c,
           { ...v, mode: 'overview', yaw, pitch: -0.13, focus: midPoint(c), zoom: 1.074 },

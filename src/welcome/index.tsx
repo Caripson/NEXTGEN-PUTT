@@ -7,6 +7,7 @@ import { Icon, type SymbolName } from '../ui/Icon'
 import { kinds, scenery } from '../course/model'
 import { sv, type WelcomeText } from './content/sv'
 import { en } from './content/en'
+import { BonusHoles } from './BonusHoles'
 import { Develop } from './Develop'
 import { Invitation, Mark } from './Invitation'
 import { Practice } from './Practice'
@@ -119,6 +120,7 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
             <p>{t.storage}</p>
           </figcaption>
         </figure>
+        <BonusHoles t={t} />
       </div>
     </section>
   )

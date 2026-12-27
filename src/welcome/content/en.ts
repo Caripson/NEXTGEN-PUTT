@@ -76,6 +76,10 @@ export const en: WelcomeText = {
       'Play it yourself or let the computer take a shot. Challenge a friend on this device or export a .ngputt.json file they can import in Course Studio.',
     ],
   ],
+  bonus: 'More holes made with Course Studio',
+  bonusInfo: 'Tap a picture to set up a local match. Choose Edit to make a copy of your own.',
+  bonusPlay: 'Play',
+  par: 'Par',
   openStudio: 'Open Course Studio',
   getFile: 'Download hole',
   template: 'Select a template',
@@ -94,7 +98,7 @@ export const en: WelcomeText = {
   modules: [
     [
       'A new hole',
-      'Export a hole from Course Studio. Compare it with Temple of the Sun and open it through the regular importer. Include a test shot if you contribute the hole.',
+      'Export a hole from Course Studio. Add the file to docs/examples with a name like my-hole.ngputt.json. Restart the dev server. The game automatically adds links to play the hole and edit a copy.',
     ],
     [
       'A scenery object',

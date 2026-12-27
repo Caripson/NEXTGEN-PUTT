@@ -49,7 +49,7 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['ngputt.preferences.v1'])
   await button(page, 'Soltemplet').click()
   const file = page.waitForEvent('download')
-  await page.locator('a[download]').click()
+  await page.locator('.template-tools a[download]').click()
   const fromPage = readCourse(await readFile(await (await file).path(), 'utf8'))
   expect(fromPage.holes[0].parts.some((p) => p.kind === 'pyramidGate')).toBeTruthy()
   await page.getByText('Ett spelbart hinder', { exact: true }).click()
@@ -232,4 +232,66 @@ test('Open the parts guide, compare a pyramid with its playable gate, then place
   await page.locator('.piece-title').click()
   await expect(page.locator('.piece-note p')).toHaveText(text)
   expect(trouble).toEqual([])
+})
+
+test('An exported bonus hole can be downloaded, played in a match and opened as an independent Studio copy', async ({
+  page,
+  baseURL,
+}, info) => {
+  test.setTimeout(240000)
+  const errors: string[] = []
+  const requests: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400) errors.push(r.url())
+  })
+  page.on('request', (r) => {
+    if (r.url().includes('.ngputt.json')) requests.push(r.url())
+  })
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#bonus')
+  const article = page.locator('#bonus article').filter({ hasText: 'Faraos vik' })
+  await expect(article).toBeVisible()
+  await expect(article).toContainText('Par 4 · 22 pieces')
+  await article.scrollIntoViewIfNeeded()
+  await article.locator('img').evaluate((img) => (img as HTMLImageElement).decode())
+  await article.screenshot({ path: info.outputPath('bonus.png') })
+  expect(requests).toEqual([])
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    article.locator('a[download]').tap(),
+  ])
+  expect(file.suggestedFilename()).toBe('faraos-vik.ngputt.json')
+  const raw = await readFile(await file.path(), 'utf8')
+  expect(raw).toBe(await readFile('docs/examples/faraos-vik.ngputt.json', 'utf8'))
+  const source = readCourse(raw).holes[0]
+  await article.getByRole('link', { name: 'Play · Faraos vik' }).tap()
+  await expect(page.locator('.select-course option:checked')).toHaveText(source.name)
+  await expect(button(page, 'Start match')).toBeEnabled()
+  await expect(page).toHaveURL(new URL('play/', baseURL).href)
+  await button(page, 'Start match').tap()
+  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('.hud')).toContainText(source.name)
+  await page.goto('./#bonus')
+  await article.getByRole('link', { name: 'Edit · Faraos vik' }).tap()
+  await expect(page.locator('.studio-name input')).toHaveValue(source.name)
+  await expect(page.locator('.studio-save')).toContainText('Saved')
+  await expect(page).toHaveURL(new URL('play/', baseURL).href)
+  const [copy] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').tap()])
+  const exported = readCourse(await readFile(await copy.path(), 'utf8')).holes[0]
+  expect(exported.id).not.toBe(source.id)
+  expect(exported.parts).toEqual(source.parts)
+  expect(exported.conditions).toEqual(source.conditions)
+  await page.reload()
+  await expect(button(page, 'Continue round')).toBeVisible()
+  await button(page, 'Course Studio').tap()
+  await expect(page.locator('.tile')).toHaveCount(1)
+  await expect(page.locator('.tile')).toContainText(source.name)
+  await page.goto('./play/?match=unknown-example')
+  await expect(page.locator('.select-course option:checked')).toContainText('West Coast Welcome')
+  expect(requests.every((url) => url.startsWith(baseURL!) && !url.includes('unknown-example'))).toBe(
+    true,
+  )
+  expect(errors).toEqual([])
 })

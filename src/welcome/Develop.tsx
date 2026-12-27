@@ -6,7 +6,8 @@ const commands = 'git clone ' + repo + '.git\ncd NEXTGEN-PUTT\nnpm ci\nnpm run d
 const modules = [
   [
     'docs/COURSE_FORMAT.md',
-    'public/examples/temple.ngputt.json',
+    'docs/examples/faraos-vik.ngputt.json',
+    'tools/showcase.ts',
     'src/course/format.ts',
     'tests/tour.test.ts',
   ],

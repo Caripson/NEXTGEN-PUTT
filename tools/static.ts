@@ -6,6 +6,7 @@ import { readCourse } from '../src/course/format'
 import { places, tourPlaces } from '../src/course/model'
 import { scenes } from '../src/editor/scenes'
 import { validate } from '../src/course/validate'
+import { showcase } from './showcase'
 const base = process.env.BASE_PATH || '/'
 const dist = (name: string) => readFileSync('dist/' + name, 'utf8')
 for (const page of ['index.html', 'play/index.html']) {
@@ -52,6 +53,8 @@ for (const id of scenes) {
     [],
   )
 }
+for (const { file, source } of showcase())
+  assert.equal(dist('examples/' + file), source, 'Studio export ' + file)
 const tour = readCourse(dist('examples/world-tour.ngputt.json'))
 assert.deepEqual(
   tour.holes.map((h) => h.id),
