@@ -1,0 +1,316 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXTGEN PUTT 1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "enum": [
+        "ngputt"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[^\\u0000-\\u001f<>{}\\\\]+$"
+    },
+    "holes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^\\u0000-\\u001f<>{}\\\\]+$"
+          },
+          "par": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "conditions": {
+            "type": "object",
+            "properties": {
+              "place": {
+                "type": "string",
+                "enum": [
+                  "tylosand",
+                  "stockholm",
+                  "vik",
+                  "kinderdijk",
+                  "madeira",
+                  "wadi",
+                  "kyoto",
+                  "singapore",
+                  "krabi"
+                ]
+              },
+              "daylight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "cycle": {
+                "type": "boolean"
+              },
+              "wind": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 16
+              },
+              "bearing": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "gust": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "vegetation": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "lights": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "turf": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 7,
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "border": {
+                "type": "string",
+                "enum": [
+                  "wood",
+                  "brass",
+                  "stone",
+                  "rubber"
+                ]
+              }
+            },
+            "required": [
+              "place",
+              "daylight",
+              "cycle",
+              "wind",
+              "bearing",
+              "gust",
+              "vegetation",
+              "lights",
+              "turf",
+              "border"
+            ],
+            "additionalProperties": false
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[a-zA-Z0-9_-]+$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "tee",
+                    "cup",
+                    "straight",
+                    "curve",
+                    "cross",
+                    "fork",
+                    "hill",
+                    "bank",
+                    "ramp",
+                    "bridge",
+                    "tunnel",
+                    "green",
+                    "rail",
+                    "gate",
+                    "rotor",
+                    "sand",
+                    "water",
+                    "landing",
+                    "decor"
+                  ]
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": -80,
+                  "maximum": 80
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": -8,
+                  "maximum": 24
+                },
+                "z": {
+                  "type": "number",
+                  "minimum": -80,
+                  "maximum": 80
+                },
+                "yaw": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 24
+                },
+                "length": {
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 48
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0.04,
+                  "maximum": 12
+                },
+                "rise": {
+                  "type": "number",
+                  "minimum": -12,
+                  "maximum": 12
+                },
+                "turn": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "bank": {
+                  "type": "number",
+                  "minimum": -0.9,
+                  "maximum": 0.9
+                },
+                "walls": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 15
+                },
+                "surface": {
+                  "type": "string",
+                  "enum": [
+                    "felt",
+                    "wood",
+                    "stone",
+                    "sand",
+                    "rough"
+                  ]
+                },
+                "trim": {
+                  "type": "string",
+                  "enum": [
+                    "wood",
+                    "brass",
+                    "stone",
+                    "rubber"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 7,
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "speed": {
+                  "type": "number",
+                  "minimum": -240,
+                  "maximum": 240
+                },
+                "phase": {
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360
+                },
+                "shelter": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "decor": {
+                  "type": "string",
+                  "enum": [
+                    "palm",
+                    "pine",
+                    "lantern",
+                    "rock",
+                    "redHouse",
+                    "bamboo",
+                    "buoy",
+                    "reeds",
+                    "flowers",
+                    "tower",
+                    "windmill",
+                    "boat"
+                  ]
+                },
+                "mirror": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "x",
+                "y",
+                "z",
+                "yaw"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 240,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "name",
+          "par",
+          "conditions",
+          "parts"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 27,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "name",
+    "holes"
+  ],
+  "additionalProperties": false
+}

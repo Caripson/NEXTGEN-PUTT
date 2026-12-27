@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict'
+import {test} from 'node:test'
+import {R,compile,floorAt,planeY} from '../src/course/geometry'
+import {direction,part,point,surfaces} from '../src/course/model'
+import {MAX_SPEED,StepClock,launch,materials,simulate,startBall,step,type Shot} from '../src/simulation/physics'
+import {windAt} from '../src/simulation/world'
+import {lane,original} from './helpers'
+const krabi=compile(original('krabi'))
+const direct={yaw:-1.3,power:0.80,tick:120}
+const drive=(power:number,yaw=0):Shot=>({power,yaw,tick:120})
+
+test('Last Light jump, landing and one final cup event',()=>{
+  const s=simulate(krabi,startBall(krabi),direct)
+  assert.equal(s.outcome,'sunk')
+  assert.ok(s.events.some(e=>e.kind==='land'&&e.z< -9))
+  for(let i=0;i<50;i++)step(krabi,s)
+  assert.equal(s.events.filter(e=>e.kind==='cup').length,1)
+  assert.ok(s.ball.y<krabi.cup.y)
+})
+test('Last Light safe pier route reaches the cup without a jump',()=>{
+  const first=simulate(krabi,startBall(krabi),drive(0.87,12))
+  assert.equal(first.outcome,'stopped')
+  assert.ok(first.events.filter(e=>e.kind==='bank').length>=2)
+  assert.ok(!first.events.some(e=>e.kind==='land'))
+  const next=simulate(krabi,first.ball,drive(0.27,direction(first.ball,krabi.cup)))
+  assert.equal(next.outcome,'sunk')
+})
+test('Missed jump drops into water, no spontaneous launch across the ramp seam',()=>{
+  const s=simulate(krabi,startBall(krabi),drive(0.65),1,state=>{
+    if(state.ball.z>-6.099)assert.ok(state.ball.ground)
+  })
+  assert.equal(s.outcome,'water')
+})
+test('Five predictable stopping distances within 3 cm of rolling model',()=>{
+  const lengths=new Set()
+  for(const surface of surfaces){
+    const c=lane({surface})
+    const s=simulate(c,startBall(c),drive(0.45))
+    const expected=(0.45*MAX_SPEED)**2/(2*materials[surface].roll)
+    assert.equal(s.outcome,'stopped')
+    assert.ok(Math.abs(-s.ball.z-expected)<0.03)
+    lengths.add(Math.round(-s.ball.z*10))
+  }
+  assert.equal(lengths.size,5)
+})
+test('Thin rail rejects a full speed impact and keeps the predicted reflection angle',()=>{
+  const c=lane({},[{...part('rail','thin',0.66,-1),width:0.015,length:3,trim:'brass'}])
+  const s=launch(c,startBall(c),drive(1,45),1)
+  while(s.events.length===1&&s.outcome==='moving')step(c,s)
+  assert.equal(s.events[1].kind,'bank')
+  assert.ok(s.ball.x<0.66&&s.ball.vx<0)
+  assert.ok(Math.abs(s.ball.vx/s.ball.vz-0.88/0.94)<0.01)
+})
+test('Upper deck and lower lane coexist',()=>{
+  const c=lane({},[{...part('bridge','upper',-3,-3,1.4,90),length:6}])
+  const top=floorAt(c,0,-3)!
+  assert.equal(planeY(top,0,-3),1.4)
+  assert.equal(floorAt(c,0,-3,R)?.owner.id,'mat')
+  const s=simulate(c,startBall(c),drive(0.34))
+  assert.ok(s.ball.z< -4 && s.ball.y===R)
+  c.tee=part('tee','second',-2,-3,1.4,90)
+  const upper=simulate(c,startBall(c),drive(0.26,90))
+  assert.ok(upper.ball.x>0&&upper.ball.y>1)
+})
+test('Slow entry, lip contact and high-speed overrun',()=>{
+  const c=lane()
+  c.cup=part('cup','cup',0,-4)
+  const slow=simulate(c,startBall(c),drive(0.35))
+  assert.equal(slow.outcome,'sunk')
+  const fast=simulate(c,startBall(c),drive(0.77))
+  assert.notEqual(fast.outcome,'sunk')
+  assert.ok(fast.ball.z< -4.5)
+  assert.ok(fast.events.some(e=>e.kind==='lip'))
+  const edge=simulate(c,startBall(c),drive(0.38,1.87))
+  assert.ok(edge.events.some(e=>e.kind==='lip'))
+  const miss=simulate(c,startBall(c),drive(0.4,2.4))
+  assert.ok(!miss.events.some(e=>e.kind==='lip'||e.kind==='cup'))
+})
+test('Wind is seeded, shelter removes lateral drift, resting balls stay put',()=>{
+  const c=lane()
+  const env=c.hole.conditions
+  env.wind=10;env.bearing=90
+  assert.deepEqual(windAt(env,42,10),windAt(env,42,10))
+  assert.notDeepEqual(windAt(env,42,10),windAt(env,43,10))
+  const s=simulate(c,startBall(c),drive(0.4))
+  assert.ok(s.ball.x>0.3)
+  c.hole.parts[1].shelter=1
+  const covered=compile(c.hole)
+  assert.equal(simulate(covered,startBall(covered),drive(0.4)).ball.x,0)
+  const stationary=simulate(c,startBall(c),drive(0))
+  assert.deepEqual(point(stationary.ball.x,stationary.ball.y,stationary.ball.z),point(0,R,0))
+})
+test('30, 60 and 120 fps give identical state and event timestamps',()=>{
+  for(const command of [direct,drive(0.66),drive(0.87,12)]){
+    const reference=simulate(krabi,startBall(krabi),command,1)
+    for(const fps of [30,60,120]){
+      const clock=new StepClock()
+      const s=launch(krabi,startBall(krabi),command,1)
+      while(s.outcome==='moving')clock.advance(1/fps,()=>step(krabi,s))
+      assert.deepEqual(s,reference)
+    }
+  }
+})
