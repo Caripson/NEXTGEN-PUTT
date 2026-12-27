@@ -39,11 +39,15 @@ export class Charge {
       this.power = clamp(this.held / 1.82, 0, 1) ** 1.37
     }
   }
+  /** The HUD and the release must agree at the edge of the cancellation zone. */
+  get effective() {
+    return this.power >= 0.01 ? this.power : 0
+  }
   release(source: number | 'space') {
     if (this.source !== source) return 0
-    const p = this.power
+    const p = this.effective
     this.cancel()
-    return p >= 0.01 ? p : 0
+    return p
   }
   cancel() {
     this.source = null

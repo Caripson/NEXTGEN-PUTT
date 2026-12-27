@@ -112,6 +112,11 @@ test('Full World Tour with two human seats, one worker and two reloads, real-tim
       expect(current(r).cpu).toBeUndefined()
       await expect(page.locator('.player b')).toHaveText(current(r).name)
       await expect(page.getByTestId('strokes')).toHaveText(String(active(r).strokes))
+      if (active(r).strokes === 0)
+        await expect(
+          page.locator('.dial input'),
+          'fresh power for every new player and hole',
+        ).toHaveValue('480')
       if (!r.seats.some((s) => s.strokes)) {
         expect(await page.locator('.toast').count(), 'no previous result on ' + places[holes]).toBe(0)
         await page.screenshot({ path: info.outputPath(places[holes] + '.jpg'), quality: 90 })

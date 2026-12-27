@@ -32,6 +32,7 @@ import {
   type Mode,
   type Player,
   type Round,
+  type Seat,
 } from './rules/match'
 import { StepClock, startBall, step, type Ball, type Simulation } from './simulation/physics'
 import { DT, daylightAt, windAt } from './simulation/world'
@@ -73,7 +74,9 @@ export class Game {
   round?: Round
   view = neutral()
   aim = 0
-  dial = 0.48
+  // Uncommitted slider settings belong to a player on one hole. A new tee,
+  // practice attempt or match creates fresh seats and starts at neutral power.
+  private dials = new WeakMap<Seat, number>()
   toast = ''
   storageError = false
   saving = false
@@ -168,8 +171,17 @@ export class Game {
   get remaining() {
     return this.course && this.ball ? distance(this.course.cup, this.ball) : 0
   }
+  get dial() {
+    return (this.round && this.dials.get(active(this.round))) ?? 0.48
+  }
+  setDial(thousandths: number) {
+    if (!this.canHit || !this.round || this.prefs.controls !== 'set' || !Number.isFinite(thousandths))
+      return
+    this.dials.set(active(this.round), clamp(Math.round(thousandths), 1, 1000) / 1000)
+    this.changed()
+  }
   get power() {
-    return this.prefs.controls === 'pull' ? (this.input?.charge.power ?? 0) : this.dial
+    return this.prefs.controls === 'pull' ? (this.input?.charge.effective ?? 0) : this.dial
   }
   init(canvas: HTMLCanvasElement) {
     this.closed = false

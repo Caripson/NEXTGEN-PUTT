@@ -15,7 +15,9 @@ export function Play({ g }: { g: Game }) {
     w = g.wind
   const charging = g.input?.charge.active
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
-  const pct = Math.round(g.power * 100)
+  const units = Math.round(g.power * 1000)
+  const pct = units / 10
+  const label = (g.prefs.language === 'sv' ? String(pct).replace('.', ',') : String(pct)) + '%'
   const pin =
     g.canHit && g.prefs.assist !== 'off' && g.view.mode === 'shot'
       ? (g.world?.rig.cupSide(c, s.ball, g.view.yaw) ?? 0)
@@ -151,6 +153,8 @@ export function Play({ g }: { g: Game }) {
               role="slider"
               aria-label={t.power}
               aria-valuenow={pct}
+              aria-orientation="vertical"
+              aria-valuetext={charging ? (pct ? label : t.cancel) : t.pull}
               aria-valuemin={0}
               aria-valuemax={100}
             >
@@ -160,24 +164,39 @@ export function Play({ g }: { g: Game }) {
                   <Icon name="down" size={25} />
                 </i>
               </div>
-              <span>{charging ? (pct ? pct + '%' : t.cancel) : t.pull}</span>
+              <span>{charging ? (pct ? label : t.cancel) : t.pull}</span>
             </div>
           ) : (
             <div className="dial glass">
-              <label>
-                {t.power} {pct}%
-                <input
-                  aria-label={t.power}
-                  type="range"
-                  min="1"
-                  max="1000"
-                  value={g.dial * 1000}
-                  onChange={(e) => {
-                    g.dial = +e.target.value / 1000
-                    g.changed()
-                  }}
-                />
-              </label>
+              <div className="dial-fine">
+                <button
+                  aria-label={t.power + ' −'}
+                  disabled={units <= 1}
+                  onClick={() => g.setDial(units - 1)}
+                >
+                  <Icon name="minus" size={18} />
+                </button>
+                <span>
+                  <small>{t.power}</small>
+                  {label}
+                </span>
+                <button
+                  aria-label={t.power + ' +'}
+                  disabled={units >= 1000}
+                  onClick={() => g.setDial(units + 1)}
+                >
+                  <Icon name="plus" size={18} />
+                </button>
+              </div>
+              <input
+                aria-label={t.power}
+                aria-valuetext={label}
+                type="range"
+                min="1"
+                max="1000"
+                value={units}
+                onChange={(e) => g.setDial(e.target.valueAsNumber)}
+              />
               <button className="primary" onClick={() => g.putt(g.dial)}>
                 {t.shoot}
               </button>
