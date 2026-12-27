@@ -22,6 +22,7 @@ const {
   ONLY,
   LANGUAGE,
   STUDIO,
+  GUIDE,
   DUSK,
   TOP,
 } = process.env
@@ -58,7 +59,7 @@ await page.addInitScript(
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 async function capture(name: string) {
   await page.waitForTimeout(800)
-  await page.screenshot({ path: out + '/' + name + '.jpg', quality: 92 })
+  await page.screenshot({ path: out + '/' + name + '.jpg', quality: GUIDE ? 86 : 92 })
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
@@ -105,16 +106,35 @@ async function inspect(id: Place, mode: 'shot' | 'overview' | 'top') {
 try {
   await page.goto(GAME_URL ?? 'http://127.0.0.1:4187/', { waitUntil: 'domcontentloaded' })
   await button(t.quick).waitFor()
-  await capture('menu')
+  if (!GUIDE) await capture('menu')
   for (const [i, id] of places.entries()) {
     if (ONLY && !ONLY.split(',').includes(id)) continue
-    await button(t.match).click()
-    await page.getByLabel(t.choose).selectOption(String(i))
-    await capture(id + '-preview')
-    await button(t.start).click()
+    if (GUIDE) {
+      // Opening the original directly preserves the tour number on the flag and in the HUD.
+      await button(t.studio).click()
+      await button(t.originals).click()
+      await button(t.play + ' ' + original(id).name).click()
+      await page.locator('.course-title strong').waitFor()
+      if ((await page.locator('.course-title strong').textContent()) !== String(i + 1).padStart(2, '0'))
+        throw Error('Unexpected hole number in ' + id)
+    } else {
+      await button(t.match).click()
+      await page.getByLabel(t.choose).selectOption(String(i))
+      await capture(id + '-preview')
+      await button(t.start).click()
+    }
     await page.locator('[data-pull]').waitFor()
     await capture(id)
     await inspect(id, 'shot')
+    if (GUIDE) {
+      await button(t.pause).click()
+      await button(t.home).click()
+      console.log(
+        id,
+        errors.filter((e) => e.startsWith(id)),
+      )
+      continue
+    }
     if (DUSK && id === 'krabi') {
       await page.waitForTimeout(66000)
       await capture('krabi-evening')

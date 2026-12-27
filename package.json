@@ -25,7 +25,9 @@
     "gallery": "tsx tools/gallery.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "smoke": "playwright test smoke --project=chromium",
-    "perf": "tsx tools/performance.ts"
+    "perf": "tsx tools/performance.ts",
+    "verify:deployment": "tsx tools/deployment.ts",
+    "resources": "tsx tools/resources.ts"
   },
   "dependencies": {
     "react": "19.2.9",
