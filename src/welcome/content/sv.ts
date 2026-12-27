@@ -6,7 +6,6 @@ export const sv = {
   editScene: 'Redigera',
   playHere: 'Starta en match här',
   guide: 'Modulguide',
-  language: 'Byt språk till engelska',
   intro: 'Spela minigolf från Tylösand till Krabi. Bygg egna hål och utmana vännerna på samma skärm.',
   play: 'Starta spelet',
   how: 'Så spelar du',

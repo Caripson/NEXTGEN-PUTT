@@ -2,6 +2,7 @@ import type { Game } from '../game'
 import { isTourPlace } from '../course/model'
 import { cities, iso } from '../course/catalog'
 import { Icon, type SymbolName } from './Icon'
+import { LanguageButton } from './LanguageButton'
 export function Logo() {
   return (
     <div className="brand" role="img" aria-label="NEXTGEN PUTT · Mini Golf World Tour">
@@ -72,14 +73,11 @@ export function Home({
         >
           <Icon name={g.prefs.muted ? 'mute' : 'sound'} />
         </button>
-        <button
-          className="glass language"
-          aria-label={t.language}
-          onClick={() => g.option('language', g.prefs.language === 'en' ? 'sv' : 'en')}
-        >
-          <Icon name="globe" size={19} />
-          {g.prefs.language.toUpperCase()}
-        </button>
+        <LanguageButton
+          home
+          code={g.prefs.language}
+          change={() => g.option('language', g.prefs.language === 'en' ? 'sv' : 'en')}
+        />
       </div>
       <div className="menu">
         <Logo />

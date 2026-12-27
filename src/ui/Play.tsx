@@ -241,7 +241,7 @@ export function Play({ g }: { g: Game }) {
 export function Pause({ g }: { g: Game }) {
   const t = g.lang
   return (
-    <div className="shade">
+    <main className="shade">
       <section className="panel compact">
         <h1>{t.paused}</h1>
         <button className="primary" onClick={() => g.resume()}>
@@ -268,14 +268,14 @@ export function Pause({ g }: { g: Game }) {
           {t.home}
         </button>
       </section>
-    </div>
+    </main>
   )
 }
 export function End({ g }: { g: Game }) {
   const t = g.lang
   const seat = active(g.round!)
   return (
-    <div className="shade">
+    <main className="shade">
       <section className="panel compact">
         <h1>{seat.max ? t.limit : seat.strokes === 1 ? t.ace : t.sunk}</h1>
         <div>
@@ -327,6 +327,6 @@ export function End({ g }: { g: Game }) {
           {t.home}
         </button>
       </section>
-    </div>
+    </main>
   )
 }

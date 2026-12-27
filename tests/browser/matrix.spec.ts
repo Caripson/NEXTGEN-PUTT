@@ -28,7 +28,7 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
   const issues = await page.evaluate(() => {
     const problems: string[] = []
     for (const el of document.querySelectorAll<HTMLElement>(
-      'button:not(:disabled),[data-pull],input[type=range],select',
+      '.guide-link,button:not(:disabled),[data-pull],input[type=range],select',
     )) {
       const r = el.getBoundingClientRect()
       if (r.width * r.height === 0) continue
@@ -49,7 +49,9 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
         )
     }
     const boxes = [
-      ...document.querySelectorAll<HTMLElement>('.fine,.dial,.stats,.pull,.help,.wind,.course-title'),
+      ...document.querySelectorAll<HTMLElement>(
+        '.fine,.dial,.stats,.pull,.help,.wind,.course-title,.home .brand-flag,.home .utilities > *,.home .menu-row.settings',
+      ),
     ].map((e) => ({ name: e.className, r: e.getBoundingClientRect() }))
     boxes.forEach(({ name, r }, i) => {
       for (const { name: other, r: b } of boxes.slice(i + 1)) {
@@ -76,10 +78,10 @@ test('Touch target matrix, rotation cancels, controls and saved menu fit both or
 }, info) => {
   test.setTimeout(300000)
   const errors = await begin(page)
-  await button(page, 'Language').tap()
+  await button(page, 'EN · Switch language to Swedish').tap()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
   await expect(button(page, 'Snabbspel')).toBeVisible()
-  await button(page, 'Språk').tap()
+  await button(page, 'SV · Byt språk till engelska').tap()
   for (const [width, height] of views) {
     await page.setViewportSize({ width, height })
     await inspect(page, info, 'menu-' + width)
@@ -151,7 +153,7 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
     await expect(ring).toHaveCSS('outline-width', '3px')
     await page.keyboard.press(advance)
   }
-  for (const name of ['Sound', 'Language', 'Quick Play']) {
+  for (const name of ['Sound', 'EN · Switch language to Swedish', 'Quick Play']) {
     await expect(button(page, name)).toBeFocused()
     await expect(page.locator('button:focus-visible')).toHaveCSS('outline-width', '3px')
     if (name !== 'Quick Play') await page.keyboard.press(advance)

@@ -134,7 +134,7 @@ export function Settings({ g }: { g: Game }) {
     )
   }
   return (
-    <div className="shade">
+    <main className="shade">
       <section className="panel settings-panel" role="dialog" aria-label={t.settings}>
         <header className="panel-heading">
           <h1>{t.settings}</h1>
@@ -244,6 +244,6 @@ export function Settings({ g }: { g: Game }) {
           )}
         </div>
       </section>
-    </div>
+    </main>
   )
 }

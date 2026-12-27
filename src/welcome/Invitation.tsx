@@ -1,8 +1,9 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cities, pars, titles } from '../course/catalog'
 import { tourPlaces } from '../course/model'
 import type { Language } from '../lang/en'
 import { Icon } from '../ui/Icon'
+import { LanguageButton } from '../ui/LanguageButton'
 import { anchors, digits, photo, play } from './shared'
 import type { WelcomeText } from './content/sv'
 
@@ -23,13 +24,29 @@ export function Mark() {
 }
 function Header({ t, lang, change }: { t: WelcomeText; lang: string; change: () => void }) {
   const [open, toggle] = useState(false)
+  const menu = useRef<HTMLElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
+    menu.current?.querySelector('a')?.focus({ preventScroll: true })
     const dismiss = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') toggle(false)
+      if (e.key === 'Escape') {
+        toggle(false)
+        trigger.current?.focus({ preventScroll: true })
+      }
+    }
+    const outside = (e: Event) => {
+      const target = e.target as Node
+      if (!menu.current?.contains(target) && !trigger.current?.contains(target)) toggle(false)
     }
     window.addEventListener('keydown', dismiss)
-    return () => window.removeEventListener('keydown', dismiss)
+    window.addEventListener('pointerdown', outside)
+    window.addEventListener('focusin', outside)
+    return () => {
+      window.removeEventListener('keydown', dismiss)
+      window.removeEventListener('pointerdown', outside)
+      window.removeEventListener('focusin', outside)
+    }
   }, [open])
   return (
     <header className="mast wrap">
@@ -41,18 +58,16 @@ function Header({ t, lang, change }: { t: WelcomeText; lang: string; change: () 
           World Tour
         </span>
       </a>
-      <nav className={open ? 'opened' : ''} id="mast-nav" aria-label={t.menu}>
+      <nav ref={menu} className={open ? 'opened' : ''} id="mast-nav" aria-label={t.menu}>
         {t.nav.map((label, i) => (
           <a key={i} href={'#' + anchors[i]} onClick={() => toggle(false)}>
             {label}
           </a>
         ))}
       </nav>
-      <button className="lang" onClick={change} aria-label={t.language} title={t.language}>
-        <Icon name="globe" size={18} />
-        {lang.toUpperCase()}
-      </button>
+      <LanguageButton code={lang} change={change} />
       <button
+        ref={trigger}
         className="toggle"
         aria-expanded={open}
         aria-label={t.menu}
@@ -133,13 +148,8 @@ export function Invitation({
         </div>
       </div>
       <div className="tour-bar wrap">
-        <a
-          className="tour-photo"
-          href={play + '?match=' + id}
-          aria-label={t.playHere + ' · ' + location}
-          aria-live="polite"
-          aria-atomic="true"
-        >
+        <a className="tour-photo" href={play + '?match=' + id} aria-live="polite" aria-atomic="true">
+          <span className="sr-only">{t.playHere} · </span>
           <div className="pin">
             <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
               <path

@@ -16,11 +16,8 @@ export function BonusHoles({ t }: { t: WelcomeText }) {
           const image = photo('bonus-' + slug)
           return (
             <article key={slug}>
-              <a
-                className="extra-play"
-                aria-label={t.bonusPlay + ' · ' + name}
-                href={play + '?match=' + slug}
-              >
+              <a className="extra-play" href={play + '?match=' + slug}>
+                <span className="sr-only">{t.bonusPlay} · </span>
                 <span className="extra-photo">
                   {image ? (
                     <img alt="" loading="lazy" src={image} width="496" height="279" />

@@ -203,7 +203,7 @@ export function Editor({ g }: { g: Game }) {
         </button>
       </header>
       {!small && (
-        <aside className="tools-panel panel-left">
+        <aside className="tools-panel panel-left" aria-label={t.parts}>
           <header>
             <Icon name="layers" size={18} />
             {t.parts}
@@ -212,7 +212,10 @@ export function Editor({ g }: { g: Game }) {
           <Palette g={g} />
         </aside>
       )}
-      <aside className="tools-panel panel-right">
+      <aside
+        className="tools-panel panel-right"
+        aria-label={s.tab === 'parts' && !small ? t.inspector : current[2]}
+      >
         <nav className="studio-tabs">
           {tabs
             .filter(([id]) => small || id !== 'parts')

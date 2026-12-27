@@ -7,7 +7,6 @@ export const en: WelcomeText = {
   editScene: 'Edit',
   playHere: 'Set up a match here',
   guide: 'Module guide',
-  language: 'Switch language to Swedish',
   intro:
     'Play mini golf from Tylösand to Krabi. Build a hole and challenge your friends on the same screen.',
   play: 'Enter the game',

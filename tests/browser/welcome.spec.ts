@@ -20,6 +20,9 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'NEXTGEN PUTT', exact: true })).toBeVisible()
   await expect(page.locator('.tour-photo')).toContainText('Krabi, Thailand')
+  await expect(page.locator('.tour-photo')).toHaveAccessibleName(
+    /Krabi, Thailand.*09.*Last Light.*Par 4/,
+  )
   await expect(page.locator('canvas')).toHaveCount(0)
   for (let i = 0; i < 9; i++) {
     await button(page, 'Next hole').click()
@@ -29,7 +32,7 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   }
   await button(page, 'Previous hole').click()
   await expect(page.locator('.tour-photo')).toContainText('Singapore')
-  await button(page, 'Switch language to Swedish').click()
+  await button(page, 'EN · Switch language to Swedish').click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
   await page.locator('.launch .text-link').click()
   await expect(page).toHaveURL(/#play$/)
@@ -111,6 +114,11 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
       )
     expect(tiny, width + 'px targets').toEqual([])
   }
+  await button(page, 'Menu').tap()
+  await expect(page.locator('#mast-nav a').first()).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Menu')).toBeFocused()
+  await expect(page.locator('#mast-nav')).toBeHidden()
   await button(page, 'Menu').tap()
   await page.locator('#mast-nav').getByText('Course Studio', { exact: true }).tap()
   await expect(page).toHaveURL(/#studio$/)
@@ -194,6 +202,12 @@ test('Open the parts guide, compare a pyramid with its playable gate, then place
   await expect(button(page, 'Palm')).toBeVisible()
   await button(page, 'Close').click()
   await expect(kit).toHaveCount(0)
+  await expect(browse).toBeFocused()
+  await browse.click()
+  await expect(kit).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(kit).toHaveCount(0)
+  await expect(browse).toBeFocused()
   await browse.click()
   for (const [width, height] of [
     [320, 568],
@@ -266,7 +280,9 @@ test('An exported bonus hole can be downloaded, played in a match and opened as 
   const raw = await readFile(await file.path(), 'utf8')
   expect(raw).toBe(await readFile('docs/examples/faraos-vik.ngputt.json', 'utf8'))
   const source = readCourse(raw).holes[0]
-  await article.getByRole('link', { name: 'Play · Faraos vik' }).tap()
+  const extra = article.getByRole('link', { name: 'Play · Faraos vik' })
+  await expect(extra).toHaveAccessibleName(/Faraos vik.*Par .*22 pieces/)
+  await extra.tap()
   await expect(page.locator('.select-course option:checked')).toHaveText(source.name)
   await expect(button(page, 'Start match')).toBeEnabled()
   await expect(page).toHaveURL(new URL('play/', baseURL).href)

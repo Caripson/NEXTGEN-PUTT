@@ -457,6 +457,7 @@ export const sv: Language = {
   ace: 'Hole-in-one!',
   limit: 'Maxresultat',
   sound: 'Ljud',
+  switchLanguage: 'Byt språk till engelska',
   language: 'Språk',
   countries: [
     'Sverige',

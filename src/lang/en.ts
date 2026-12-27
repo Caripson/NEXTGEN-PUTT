@@ -460,6 +460,7 @@ export const en = {
   ace: 'Hole in one!',
   limit: 'Stroke limit',
   sound: 'Sound',
+  switchLanguage: 'Switch language to Swedish',
   language: 'Language',
   countries: [
     'Sweden',

@@ -31,6 +31,7 @@
     "resources": "tsx tools/resources.ts",
     "test:audio": "tsx tools/audio.ts",
     "test:insets": "tsx tools/insets.ts",
+    "test:contrast": "tsx tools/contrast.ts",
     "test:upgrade": "tsx tools/upgrade.ts",
     "previews": "tsx tools/previews.ts",
     "postcards": "tsx tools/postcards.ts",

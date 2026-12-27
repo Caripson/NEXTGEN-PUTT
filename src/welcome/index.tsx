@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { preferences, savePreferences } from '../storage/preferences'
 import { sv as gameSv } from '../lang/sv'
@@ -52,6 +52,11 @@ function Modes({ t }: { t: WelcomeText }) {
 function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang: string }) {
   const names = game.scenes
   const [catalogue, show] = useState(false)
+  const browse = useRef<HTMLButtonElement>(null)
+  function closeCatalogue() {
+    show(false)
+    requestAnimationFrame(() => browse.current?.focus({ preventScroll: true }))
+  }
   const [id, pick] = useState<keyof typeof names>('lagoon')
   return (
     <section id="studio" className="build">
@@ -78,7 +83,7 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
               width={1320}
               height={884}
             />
-            <button className="count" aria-haspopup="dialog" onClick={() => show(true)}>
+            <button ref={browse} className="count" aria-haspopup="dialog" onClick={() => show(true)}>
               <Icon name="layers" size={19} />
               {t.browse} {kinds.length - 1 + scenery.length} {t.available}
               <Icon name="arrow" size={16} />
@@ -91,7 +96,7 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
                   </div>
                 }
               >
-                <Parts lang={lang} t={t} game={game} scene={id} close={() => show(false)} />
+                <Parts lang={lang} t={t} game={game} scene={id} close={closeCatalogue} />
               </Suspense>
             )}
           </div>

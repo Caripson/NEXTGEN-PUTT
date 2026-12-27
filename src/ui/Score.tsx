@@ -15,7 +15,7 @@ export function Handoff({ g }: { g: Game }) {
   const p = current(g.round!),
     t = g.lang
   return (
-    <div className="shade handoff">
+    <main className="shade handoff">
       <section className="panel compact">
         <MiniBall player={p} />
         <small>{t.pass}</small>
@@ -29,7 +29,7 @@ export function Handoff({ g }: { g: Game }) {
         </button>
         <button onClick={() => g.pause()}>{t.pause}</button>
       </section>
-    </div>
+    </main>
   )
 }
 export function Score({ g }: { g: Game }) {

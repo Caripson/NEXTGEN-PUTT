@@ -91,6 +91,14 @@ svg {
   width: min(calc(100% - var(--edge) * 2), 1420px);
   margin-inline: auto;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
 .skip {
   position: absolute;
   z-index: 10;
@@ -135,16 +143,18 @@ svg {
   background: linear-gradient(
     90deg,
     rgba(3, 25, 40, 0.93) 0%,
-    rgba(4, 27, 42, 0.79) 19%,
-    rgba(5, 30, 44, 0.46) 37%,
-    rgba(5, 30, 44, 0.09) 57%,
+    rgba(4, 27, 42, 0.81) 22%,
+    rgba(5, 30, 44, 0.53) 43%,
+    rgba(5, 30, 44, 0.07) 60%,
     transparent 73%
   );
 }
 .hero:after {
   content: '';
   z-index: -1;
-  background: linear-gradient(0deg, #041c2eda 0%, transparent 21%, transparent 77%, #041f3188 100%);
+  background:
+    linear-gradient(0deg, #041c2eda 0%, transparent 21%),
+    linear-gradient(180deg, #041f31bd, #041f3194 53px, transparent clamp(102px, 23%, 195px));
 }
 .mast {
   display: flex;
@@ -199,7 +209,7 @@ svg {
 .pin,
 .to-top {
   border: 1px solid #fff9eb61;
-  background: #0b283b57;
+  background: #0b283b93;
   border-radius: 50%;
   width: 48px;
   height: 48px;
@@ -220,7 +230,7 @@ svg {
 .toggle:hover,
 .gallery-controls button:hover,
 .to-top:hover {
-  background: #ffffff30;
+  background: #12354cdd;
   border-color: #fffaf0;
 }
 .toggle {
@@ -1239,6 +1249,18 @@ footer a:hover {
     height: 44px;
   }
 }
+@media (orientation: landscape) and (max-height: 600px), (min-width: 721px) and (max-width: 920px) {
+  .poster:after {
+    background: linear-gradient(
+      90deg,
+      #031928ec,
+      #041b2ac7 23%,
+      #051e2c96 54%,
+      #051e2c0f 73%,
+      transparent 88%
+    );
+  }
+}
 @media (orientation: landscape) and (max-height: 600px) {
   .hero {
     min-height: max(350px, 100svh);
@@ -1298,7 +1320,14 @@ footer a:hover {
     object-position: center 73%;
   }
   .poster:after {
-    background: linear-gradient(180deg, #061d3277, transparent 27%, transparent 73%, #071f32 100%);
+    background: linear-gradient(
+      180deg,
+      #061d32cc,
+      #061d329c 50px,
+      transparent 37%,
+      transparent 73%,
+      #071f32 100%
+    );
   }
   .hero:after {
     display: none;

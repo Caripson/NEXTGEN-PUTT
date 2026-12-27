@@ -33,27 +33,29 @@ function App() {
   const t = g.lang
   return (
     <div className={g.prefs.reduced ? 'reduce' : ''}>
-      <canvas id="world" ref={canvas} aria-label="NEXTGEN PUTT 3D" />
+      <section className="viewport" aria-label="NEXTGEN PUTT 3D">
+        <canvas id="world" ref={canvas} aria-label={g.course?.hole.name ?? t.loading} />
+      </section>
       {g.error ? (
-        <div className="splash">
+        <main className="splash">
           <Logo />
           <p>{g.error}</p>
           <button className="primary" onClick={() => location.reload()}>
             {t.retry}
           </button>
-        </div>
+        </main>
       ) : g.loading ||
         (g.screen === 'game' && !g.round) ||
         (g.screen === 'setup' && !g.setup) ||
         (g.screen === 'studio' && !g.studio) ||
         (g.screen === 'watch' && !g.playback) ? (
-        <div className="splash">
+        <main className="splash">
           <Logo />
-          <progress max={1} value={g.progress} />
+          <progress aria-label={t.loading} max={1} value={g.progress} />
           <span>
             {t.loading} · {Math.round(g.progress * 100)}%
           </span>
-        </div>
+        </main>
       ) : g.screen === 'home' ? (
         <Home g={g} onQuick={quick} />
       ) : g.screen === 'replays' ? (
