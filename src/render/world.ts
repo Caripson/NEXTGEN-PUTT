@@ -186,6 +186,7 @@ export class World {
       this.scene.add(next.group)
     }
     this.course = c
+    this.air?.setCup(c)
     this.number = number
     const next = track(c, this.detail, number)
     if (this.field) disposeTree(this.field.group)

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { clearFoundation } from './clearance'
 import { WATER } from '../course/geometry'
 import { point, seeded, type Point } from '../course/model'
 import { Art, glow, place, radialTexture, tint } from './art'
@@ -85,7 +86,7 @@ export const singapore: Designer = (course, detail) => {
     (s) => s.owner.kind === 'straight' && !s.owner.rise && s.owner.y > 1,
   )
   for (const { owner: p } of near) {
-    if (p.yaw !== 0) continue
+    if (!clearFoundation(course, p)) continue
     const base = place(p, 0, -p.y + WATER, -p.length! / 2)
     tower(
       base,

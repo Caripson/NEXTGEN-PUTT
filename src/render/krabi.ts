@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { groundShift } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { blend, offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
@@ -259,7 +260,9 @@ export const krabi: Designer = (course, detail) => {
   const boat = longtail(high),
     passing = longtail(false)
   passing.scale.setScalar(0.78)
-  group.add(scene.build(false), beach.build(), boat, passing, scenery.group)
+  const islands = beach.build()
+  islands.position.y = groundShift(course, -0.97 + 1.46 / 2)
+  group.add(scene.build(false), islands, boat, passing, scenery.group)
   return {
     group,
     update(t) {

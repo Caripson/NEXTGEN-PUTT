@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {
   CUP,
+  CUP_DEPTH,
   DECK,
   WATER,
   floorAt,
@@ -426,10 +427,10 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   hole.position.copy(v3(c.cup))
   root.add(hole)
   const cup = new T.Mesh(
-    new T.CylinderGeometry(CUP, CUP, 0.22, 52, 1, true),
+    new T.CylinderGeometry(CUP, CUP, CUP_DEPTH, 52, 1, true),
     new T.MeshBasicMaterial({ color: '#162335', side: T.BackSide }),
   )
-  cup.position.y = -0.11
+  cup.position.y = -CUP_DEPTH / 2
   hole.add(cup)
   const ring = new T.Mesh(
     new T.RingGeometry(CUP - 0.003, CUP + 0.019, 64),
@@ -437,13 +438,18 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   )
   ring.rotation.x = -Math.PI / 2
   ring.position.y = 0.003
-  const base = new T.Mesh(new T.CircleGeometry(CUP, 48), new T.MeshBasicMaterial({ color: '#05131e' }))
+  const base = new T.Mesh(
+    new T.CircleGeometry(CUP, 48),
+    new T.MeshBasicMaterial({ color: '#05131e', side: T.DoubleSide }),
+  )
   base.rotation.x = -Math.PI / 2
-  base.position.y = -0.215
+  base.position.y = -CUP_DEPTH
   hole.add(ring, base)
   const pole = new Art()
   for (let j = 0; j < 9; j++) {
-    pole.put('rod', point(0, -0.076 + 0.229 * j), 0.025, 0.23, 0.025, j % 2 ? '#fff9e0' : '#21313e')
+    const length = j === 0 ? CUP_DEPTH + 0.039 : 0.23
+    const centre = 0.039 + 0.229 * j - length / 2
+    pole.put('rod', point(0, centre), 0.025, length, 0.025, j % 2 ? '#fff9e0' : '#21313e')
   }
   pole.put('orb', point(0, 1.916), 0.081, 0.081, 0.081, '#ffcc6d')
   const assembly = pole.build()

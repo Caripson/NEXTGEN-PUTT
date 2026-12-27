@@ -22,7 +22,7 @@ Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal veloc
 
 ## Cup and recovery
 
-Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. A single terminal event occurs below the scoring depth of 0.094 m. There is no attraction term. One regression changes the same grazing shot from 44.6% to 44.7% power. The slower ball travels about 331° around the rim before dropping. The faster one escapes.
+Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. The pocket sits entirely inside the 0.16 m deck. A single terminal event occurs once a ball that entered from above has sunk more than 0.094 m below the lip. The same horizontal position on a lower level cannot score. The inside of a cup on a low green stays dry below the waterline. There is no attraction term. One regression changes the same grazing shot from 44.6% to 44.7% power. The slower ball travels about 331° around the rim before dropping. The faster one escapes.
 
 A water surface or off-course fall costs the stroke plus one penalty. After 18 simulated seconds, three consecutive seconds of very little displacement or a numerical fault, return the ball to its pre-shot location without a penalty stroke. A stopped ball is inert until the next command. The presentation flag lifts from the cup at close range and has no collision.
 

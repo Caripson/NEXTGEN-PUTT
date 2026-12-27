@@ -22,6 +22,8 @@ export const R = 0.055
 export const CUP = 0.161
 export const RAIL = 0.055
 export const DECK = 0.16
+// Keep the entire pocket inside its own deck, even above another lane.
+export const CUP_DEPTH = DECK - 0.002
 export const WATER = -0.96
 export interface Socket extends Point {
   yaw: number

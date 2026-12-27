@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { groundShift } from './clearance'
 import { WATER } from '../course/geometry'
 import { offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
@@ -141,7 +142,9 @@ export const tylosand: Designer = (course, detail) => {
     return b
   })
   const grasses = grass.build()
-  group.add(beach.build(), grasses, foam, ...gulls)
+  const land = beach.build()
+  land.position.y = grasses.position.y = groundShift(course, -0.967 + 1.14 / 2)
+  group.add(land, grasses, foam, ...gulls)
   return {
     group,
     update(t) {

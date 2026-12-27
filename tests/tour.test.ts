@@ -1,11 +1,18 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compile, floorAt } from '../src/course/geometry'
+import { R, compile, floorAt, patchAt, planeY } from '../src/course/geometry'
 import { places } from '../src/course/model'
 import { pars, titles } from '../src/course/catalog'
 import { validate } from '../src/course/validate'
 import { commit, createRound, nextHole, settle } from '../src/rules/match'
-import { StepClock, step, type PhysicsEvent } from '../src/simulation/physics'
+import {
+  MAX_TICKS,
+  StepClock,
+  simulate,
+  startBall,
+  step,
+  type PhysicsEvent,
+} from '../src/simulation/physics'
 import { original } from './helpers'
 import fixture from './fixtures/tour.json'
 
@@ -115,6 +122,35 @@ test('Every original keeps decorative prop centres outside the playable lanes', 
     const c = compile(hole)
     for (const p of hole.parts.filter((p) => p.kind === 'decor')) {
       assert.equal(floorAt(c, p.x, p.z), undefined, hole.id + ' ' + p.id + ' ' + p.decor)
+    }
+  }
+})
+
+test('2,160 tee shots finish once with a finite pose and a playable lie after every stop', () => {
+  const endEvents = new Set(['fault', 'stop', 'cup', 'splash'])
+  for (const hole of holes) {
+    const c = compile(hole)
+    const start = startBall(c)
+    for (let dir = 0; dir < 24; dir++) {
+      for (const power of [0.035, 0.24, 0.49, 0.73, 1]) {
+        for (const tick of [0, 391]) {
+          const shot = { yaw: c.tee.yaw + dir * 15, power, tick }
+          const seed = 2026 + dir * 959 + tick
+          const s = simulate(c, start, shot, seed)
+          const b = s.ball
+          const scenario = JSON.stringify({ hole: hole.id, shot, seed })
+          assert.notEqual(s.outcome, 'fault', scenario)
+          assert.ok(s.age <= MAX_TICKS, scenario)
+          assert.equal(s.events.filter((e) => endEvents.has(e.kind)).length, 1, scenario)
+          assert.ok([b.x, b.y, b.z, ...b.q].every(Number.isFinite), scenario)
+          assert.ok(Math.abs(Math.hypot(...b.q) - 1) < 1e-8, scenario)
+          if (s.outcome !== 'stopped') continue
+          const floor = floorAt(c, b.x, b.z, b.y)
+          assert.ok(floor, scenario)
+          assert.ok(Math.abs(planeY(floor, b.x, b.z) + R - b.y) < 0.003, scenario)
+          assert.notEqual(patchAt(c, b.x, b.y - R, b.z)?.kind, 'water', scenario)
+        }
+      }
     }
   }
 })

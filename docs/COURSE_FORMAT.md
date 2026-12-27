@@ -39,7 +39,7 @@ All dimensions are metres. Positive X is right, positive Y up, forward is negati
 
 | Parts | Meaning |
 | --- | --- |
-| `tee`, `cup` | Centre of the marker at floor height. Tee yaw is the initial aim. Use one of each on flat, dry track. |
+| `tee`, `cup` | Centre of the marker at floor height. Tee yaw is the initial aim. Use one of each on flat, dry track. On an overpass the pocket stays within its 0.16 m deck. Leave more than 0.27 m between the playing surfaces for a 0.11 m ball to clear the underside. |
 | `straight`, `bridge`, `landing` | Lane with width, length and optional linear rise. Use Y to create separate layers. A landing marks the far side of a jump. |
 | `curve`, `bank` | Signed turn in degrees, length along the centre arc. The bank value is a cross slope that fades in and out. |
 | `hill`, `ramp` | Hill adds height times sin²(πt). A ramp uses rise times t², where t runs from the entrance to the exit. |

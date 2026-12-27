@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { cellAt, compile, contains, DECK, planeY, R } from '../src/course/geometry'
 import { blend, distance, part, places, point, type Point } from '../src/course/model'
 import { Rig, cupView, midPoint, type CameraState } from '../src/render/camera'
+import { clearFoundation, groundShift } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
 import { launch, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
@@ -113,4 +114,18 @@ test('The edge indicator uses the current camera and disappears when the cup is 
       assert.equal(rig.cupSide(c, b, yaw), side)
     }
   }
+})
+
+test('Generated land and skyline foundations leave a lower playing layer unobstructed', () => {
+  for (const name of places) {
+    const c = compile(original(name))
+    assert.equal(groundShift(c, -0.24), 0, name)
+  }
+  const h = original('singapore')
+  const roof = h.parts.find((p) => p.kind === 'straight')!
+  assert.equal(clearFoundation(compile(h), roof), true)
+  h.parts.push({ ...part('straight', 'basement', roof.x - 3, roof.z - 1, -0.87, 90), length: 6 })
+  const c = compile(h)
+  assert.equal(clearFoundation(c, roof), false)
+  for (const height of [-0.24, -0.397, -0.39]) assert.ok(groundShift(c, height) + height < -0.87 - DECK)
 })

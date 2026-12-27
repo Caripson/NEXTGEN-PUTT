@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { WATER, type Course } from '../course/geometry'
+import { CUP, CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { clamp, type Place } from '../course/model'
 import { WORLD_LAYER, type SceneTime } from './types'
 import { disposeTree, markLayer } from './art'
@@ -71,6 +71,9 @@ void main(){
 `
 const oceanFragment = `
 uniform float time,day,reflecting,desert;
+#ifdef LOW_CUP
+uniform vec2 pocket;
+#endif
 uniform vec3 sun,deep,shallow,horizon;
 uniform vec2 wind;
 uniform sampler2D reflection;
@@ -78,6 +81,9 @@ varying vec3 world;
 varying vec4 projectPos;
 ${noise}
 void main(){
+  #ifdef LOW_CUP
+    if(distance(world.xz,pocket)<${CUP}) discard;
+  #endif
   vec3 eye=cameraPosition-world;
   float dist=length(eye);
   eye=normalize(eye);
@@ -140,6 +146,7 @@ export class Atmosphere {
       time: { value: 0 },
       day: { value: 0.6 },
       wind: { value: new T.Vector2() },
+      pocket: { value: new T.Vector2() },
       reflection: { value: this.rt.texture },
       reflecting: { value: 0 },
       desert: { value: this.place === 'wadi' ? 1 : 0 },
@@ -177,6 +184,7 @@ export class Atmosphere {
         fragmentShader: oceanFragment,
       }),
     )
+    this.setCup(c)
     this.water.renderOrder = 70
     this.water.rotation.x = -Math.PI / 2
     this.water.position.y = WATER
@@ -191,6 +199,18 @@ export class Atmosphere {
     this.hemi.layers.enableAll()
     this.group.add(this.sky, this.water, this.hemi, this.key, this.key.target)
     this.fog.density = this.place === 'vik' ? 0.024 : 0.011
+  }
+  // A low green may have its cup bottom below the sea plane. Only compile a
+  // cutout for that case, keeping early depth rejection on ordinary courses.
+  setCup(c: Course) {
+    const low = c.cup.y - CUP_DEPTH <= WATER && c.hole.parts.some((p) => p.kind === 'cup')
+    const m = this.water.material
+    this.uniforms.pocket.value.set(c.cup.x, c.cup.z)
+    if (low !== Boolean(m.defines.LOW_CUP)) {
+      if (low) m.defines.LOW_CUP = 1
+      else delete m.defines.LOW_CUP
+      m.needsUpdate = true
+    }
   }
   update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3) {
     const u = this.uniforms

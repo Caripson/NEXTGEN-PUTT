@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { R, compile, floorAt, planeY } from '../src/course/geometry'
+import { DECK, R, WATER, compile, floorAt, planeY } from '../src/course/geometry'
 import { direction, part, point, surfaces } from '../src/course/model'
 import {
   MAX_SPEED,
@@ -70,6 +70,34 @@ test('Upper deck and lower lane coexist', () => {
   c.tee = part('tee', 'second', -2, -3, 1.4, 90)
   const upper = simulate(c, startBall(c), drive(0.26, 90))
   assert.ok(upper.ball.x > 0 && upper.ball.y > 1)
+})
+test('A low bridge cup only counts a ball that actually enters from above', () => {
+  const y = DECK + 2 * R + 0.01
+  const { hole } = lane({}, [{ ...part('bridge', 'upper', -3, -3, y, 90), length: 6, surface: 'felt' }])
+  Object.assign(hole.parts[2], { y, z: -3 })
+  const c = compile(hole)
+  const under = simulate(c, startBall(c), drive(0.34))
+  assert.equal(under.outcome, 'stopped')
+  assert.ok(under.ball.z < -4 && under.ball.y === R)
+  assert.ok(!under.events.some((e) => e.kind === 'lip' || e.kind === 'cup'))
+  c.tee = part('tee', 'second', -2, -3, y, 90)
+  const above = simulate(c, startBall(c), drive(0.255, 90))
+  assert.equal(above.outcome, 'sunk')
+  assert.equal(above.events.filter((e) => e.kind === 'cup').length, 1)
+  assert.ok(above.ball.y - R >= y - DECK)
+})
+test('A cup cut into a low green stays dry below the waterline, the open edge does not', () => {
+  const { hole } = lane({ walls: 0 })
+  for (const p of hole.parts) p.y = WATER + 0.065
+  hole.parts[2].z = -4
+  const c = compile(hole)
+  const sink = simulate(c, startBall(c), drive(0.35))
+  assert.equal(sink.outcome, 'sunk')
+  assert.equal(sink.events.filter((e) => e.kind === 'cup').length, 1)
+  assert.ok(!sink.events.some((e) => e.kind === 'splash'))
+  const hard = simulate(c, startBall(c), drive(0.77))
+  assert.ok(hard.ball.z < -4.5 && hard.outcome === 'stopped')
+  assert.equal(simulate(c, startBall(c), drive(0.6, 90)).outcome, 'water')
 })
 test('Slow entry, lip contact and high-speed overrun', () => {
   const c = lane()

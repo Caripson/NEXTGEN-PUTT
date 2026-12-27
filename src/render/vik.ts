@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { groundShift } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { point, offset, seeded, type Point } from '../course/model'
 import { Art, place, tint, v3 } from './art'
@@ -54,7 +55,7 @@ export const vik: Designer = (course, detail) => {
   }
   for (let i = 0; i < 2; i++) {
     const z = i === 0 ? maxZ + 2 : minZ - 1.49
-    land.put('orb', point(0, -1.87, z), 24, 2.96, 12, '#35343c')
+    land.put('orb', point(0, -1.87 + groundShift(course, -1.87 + 2.96 / 2), z), 24, 2.96, 12, '#35343c')
     for (let j = 0; j < 95; j++) {
       const x = rnd() * 20 - 10
       const a = point(x, WATER + 0.25, z + (i === 0 ? -1 : 1) * (3.1 + rnd() * 2.9))

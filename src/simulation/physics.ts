@@ -1,5 +1,6 @@
 import {
   CUP,
+  CUP_DEPTH,
   DECK,
   R,
   WATER,
@@ -53,7 +54,7 @@ export interface Simulation {
   lastBank: number
   airborne: number
   quiet: number
-  cupTime: number
+  inCup: boolean
   lowMotion: number
   checkpoint: Point
 }
@@ -108,7 +109,7 @@ export function launch(c: Course, from: Ball, shot: Shot, seed: number): Simulat
     lastBank: -100,
     airborne: 0,
     quiet: 0,
-    cupTime: 0,
+    inCup: false,
     lowMotion: 0,
     checkpoint: position(b),
   }
@@ -233,17 +234,20 @@ function cupContact(c: Course, s: Simulation, dt: number) {
   const dx = b.x - c.cup.x,
     dz = b.z - c.cup.z
   const d2 = dx * dx + dz * dz
-  if (d2 >= CUP * CUP || b.y > c.cup.y + R + 0.018 || b.y < c.cup.y - 0.23) {
-    s.cupTime = 0
+  const y = b.y - c.cup.y
+  // Only a ball crossing the mouth from above can reach the pocket. A lower
+  // lane may be just one ball diameter below the underside of this deck.
+  if (d2 >= CUP * CUP || y > R + 0.018 || (y < 0 && !s.inCup)) {
+    s.inCup = false
     return false
   }
-  s.cupTime += dt
+  s.inCup = true
   const d = Math.max(1e-10, Math.sqrt(d2)),
     nx = dx / d,
     nz = dz / d
-  const y = b.y - c.cup.y
   b.ground = false
   if (y < -0.094) {
+    b.y = Math.max(b.y, c.cup.y - CUP_DEPTH + R)
     finish(s, 'sunk')
     return true
   }
@@ -332,7 +336,7 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
     finish(s, 'fault')
     return
   }
-  if (b.y < WATER + R || Math.abs(b.x) > 160 || Math.abs(b.z) > 160) {
+  if (Math.abs(b.x) > 160 || Math.abs(b.z) > 160) {
     finish(s, 'water')
     return
   }
@@ -343,7 +347,12 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
       return
     }
   }
+  // The sealed cup can extend below the surrounding water on a low green.
   if (cupContact(c, s, dt)) return
+  if (b.y < WATER + R) {
+    finish(s, 'water')
+    return
+  }
   const cell = cellAt(c, b.x, b.z)
   if (!wasGround && b.vy > 0 && cell) {
     for (const f of cell.faces) {
