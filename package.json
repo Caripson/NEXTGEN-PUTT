@@ -25,7 +25,7 @@
     "gallery": "tsx tools/gallery.ts",
     "compare": "tsx tools/compare.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "smoke": "playwright test smoke welcome objects --project=chromium",
+    "smoke": "playwright test smoke welcome objects library --project=chromium",
     "perf": "tsx tools/performance.ts",
     "verify:deployment": "tsx tools/deployment.ts",
     "resources": "tsx tools/resources.ts",

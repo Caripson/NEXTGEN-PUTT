@@ -1,8 +1,12 @@
 .library {
   background: radial-gradient(ellipse at 70% 0%, #1d5365f5, #061f32fc 73%);
 }
+.library button:active:not(:disabled) {
+  transform: none;
+  filter: brightness(0.82);
+}
 .library-panel {
-  width: 1030px;
+  width: 1120px;
   height: min(766px, 100%);
   background: transparent;
   box-shadow: none;
@@ -25,7 +29,11 @@
 }
 .library-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(224px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(246px, 100%), 1fr));
+  /* Scroll the list without shrinking the preview, title or action bar. */
+  grid-auto-rows: max-content;
+  min-height: 0;
+  overscroll-behavior: contain;
   gap: 16px;
   overflow: auto;
   align-content: start;
@@ -53,7 +61,14 @@
   border-radius: 17px;
   background: #ffffff0b;
   padding-bottom: 15px;
-  min-height: max-content;
+  min-width: 0;
+}
+.tile > *,
+.tile-open > * {
+  flex-shrink: 0;
+}
+.tile button:focus-visible {
+  outline-offset: -3px;
 }
 .tile-open {
   border-radius: 0;
@@ -70,7 +85,7 @@
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.tile > small {
+.tile small {
   margin: 0 14px;
   overflow-wrap: anywhere;
 }
@@ -92,16 +107,19 @@
 }
 .tile-actions {
   display: flex;
-  gap: 4px;
-  margin: auto 9px -6px;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: auto 5px -5px;
 }
 .tile-actions button:not(.secondary) {
+  flex: 1;
   padding: 0 9px;
   min-height: 44px;
 }
 .tile-actions > .solid-icon {
   margin-left: auto;
-  background: #ffffff17;
+  color: var(--navy);
+  background: var(--sea);
 }
 .tile-actions > .secondary {
   font-size: 14px;
@@ -706,16 +724,19 @@
   max-width: 96vw;
   font-size: 12px;
 }
-@media (max-width: 520px) {
+@media (max-width: 580px), (max-height: 500px) {
   .library {
-    padding: var(--top) 7px var(--bottom);
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   }
   .library-panel {
-    padding: 4px 6px;
+    padding: 4px;
+    gap: 8px;
   }
   .library-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
     gap: 9px;
+    padding: 6px 4px;
   }
   .library .panel-heading {
     gap: 8px;
@@ -732,31 +753,88 @@
   .library .panel-heading h1 {
     font-size: 21px;
   }
+  .library .tabs {
+    padding: 0 0 5px;
+    gap: 0;
+  }
+  .library .tabs button {
+    flex: auto;
+    padding: 0 5px;
+    font-size: 13px;
+  }
+  .library .notice,
+  .library footer small {
+    font-size: 12px;
+  }
+  .tile,
+  .tile-open {
+    display: grid;
+    grid-template-columns: clamp(88px, 28vw, 128px) minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 4px 12px;
+  }
+  .tile {
+    padding: 9px;
+    border-radius: 14px;
+  }
+  .tile-open,
+  .tile-actions {
+    grid-column: 1 / -1;
+  }
+  .tile .thumb,
+  .tile .new-thumb {
+    border-radius: 9px;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
   .tile-title,
   .tile > strong {
-    font-size: 14px;
-    margin: 2px 9px;
+    grid-column: 2;
+    align-self: end;
+    font-size: 15px;
+    margin: 0;
+    gap: 6px;
   }
-  .tile > small {
-    font-size: 11px;
-    margin: 0 9px;
+  .tile small {
+    grid-column: 2;
+    align-self: start;
+    margin: 0;
+    font-size: 12px;
   }
   .tile-actions {
-    flex-wrap: wrap;
-    margin: auto 5px -5px;
-    gap: 3px;
+    margin: 3px 0 0;
   }
   .tile-actions .secondary {
-    font-size: 12px;
+    font-size: 13px;
     gap: 5px;
     padding: 0 6px;
   }
-  .tile-actions .solid-icon {
-    flex: 1;
-  }
   .tile-actions .icon {
-    width: 17px;
+    width: 19px;
   }
+}
+@media (max-width: 355px) {
+  .library .tabs button {
+    font-size: 12px;
+    padding: 0 3px;
+  }
+  .library .panel-heading small {
+    display: none;
+  }
+  .library .panel-heading h1 {
+    font-size: 18px;
+  }
+}
+@media (max-height: 500px) {
+  .library .panel-heading small {
+    display: none;
+  }
+  .library-panel {
+    gap: 4px;
+  }
+}
+@media (max-width: 520px) {
   .mini .studio-viewbar {
     padding-inline: 1px;
   }
@@ -855,12 +933,6 @@
 }
 .studio-name input {
   height: 44px;
-}
-.tile-actions {
-  flex-wrap: wrap;
-}
-#root .tile-actions > .solid-icon {
-  min-width: 44px;
 }
 @media (pointer: coarse) {
   .properties input,

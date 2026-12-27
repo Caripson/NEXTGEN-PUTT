@@ -129,7 +129,7 @@ export function Gallery({ g }: { g: Game }) {
             {notice}
           </p>
         )}
-        <div className="library-grid">
+        <div className="library-grid" key={tab}>
           {tab === 'templates' &&
             templates.map((h, i) => (
               <button key={i} className="tile" onClick={() => open(h)}>
@@ -183,10 +183,10 @@ export function Gallery({ g }: { g: Game }) {
                     {h.name}
                     <Icon name="pencil" size={18} />
                   </span>
+                  <small className={proof ? 'mint' : ''}>
+                    {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
+                  </small>
                 </button>
-                <small className={proof ? 'mint' : ''}>
-                  {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
-                </small>
                 <div className="tile-actions">
                   <button
                     aria-label={t.duel + ' ' + h.name}
