@@ -1,6 +1,5 @@
 /** Read-only example client of the portable domain code. */
-import { readFileSync, statSync } from 'node:fs'
-import { ImportError, MAX_BYTES, readCourse } from '../src/course/format'
+import { localHoles } from './course-file'
 import { compile } from '../src/course/geometry'
 import { validate } from '../src/course/validate'
 import { completesCourse } from '../src/editor/draft'
@@ -54,11 +53,7 @@ function check(file: string, args: string[]) {
     }
   }
   if (!Number.isSafeInteger(seed)) throw Error(usage)
-  const stat = statSync(file, { throwIfNoEntry: false })
-  if (!stat?.isFile())
-    throw Error((t === sv ? 'Ange en lokal banfil' : 'Expected a local course file') + ' · ' + file)
-  if (stat.size > MAX_BYTES) throw new ImportError('size')
-  const { holes } = readCourse(readFileSync(file, 'utf8'))
+  const holes = localHoles(file, t)
   if (index > holes.length || (!index && shots.length && holes.length > 1))
     throw Error(
       (t === sv ? 'Välj ett hål med --hole från 1 till ' : 'Choose a single --hole from 1 to ') +
@@ -111,9 +106,6 @@ function check(file: string, args: string[]) {
 try {
   if (!check(process.argv[2], process.argv.slice(3))) process.exitCode = 1
 } catch (error) {
-  if (error instanceof ImportError) {
-    const reason = t.formatErrors[error.reason] + (error.field ? ' (' + error.field + ')' : '')
-    console.error(t.invalidFile + ' · ' + reason)
-  } else console.error(error instanceof Error ? error.message : error)
+  console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
 }
