@@ -34,6 +34,15 @@ async function checkCards(page: Page) {
         issues.push('cropped ' + node.className)
       if (node.matches('.tile-title, .tile strong') && rect.height < 12) issues.push('missing title')
     }
+    for (const card of grid.querySelectorAll('.tile-open')) {
+      const title = card.querySelector('.tile-title')!.getBoundingClientRect()
+      const meta = document
+        .getElementById(card.getAttribute('aria-describedby')!)!
+        .getBoundingClientRect()
+      const actions = card.parentElement!.querySelector('.tile-actions')!.getBoundingClientRect()
+      if (meta.top < title.bottom - 1 || meta.bottom > actions.top + 1 || meta.height < 10)
+        issues.push('overlap between title, description and actions')
+    }
     return issues
   })
   expect(clipped, JSON.stringify(page.viewportSize())).toEqual([])
@@ -65,7 +74,7 @@ test('Full Studio library keeps long titles, thumbnails and all five actions usa
   await expect(page.locator('.tile-title')).toHaveCount(16)
   await expect(page.locator('.tile-actions button')).toHaveCount(16 * 5)
   const named = button(page, 'W'.repeat(64))
-  await expect(named).toBeVisible()
+  await expect(named).toHaveText('W'.repeat(64))
   await expect(named).toHaveAccessibleDescription('Draft · v1 · Par 2')
   const plans = page.locator('.tile-open img.thumb')
   await expect(plans).toHaveCount(16)

@@ -181,7 +181,6 @@ export function Gallery({ g }: { g: Game }) {
               <article key={h.id} className="tile">
                 <button
                   className="tile-open"
-                  aria-label={h.name || t.newHole}
                   aria-describedby={'summary-' + h.id}
                   onClick={() => void g.edit({ hole: h, proof, selected })}
                 >
@@ -190,10 +189,10 @@ export function Gallery({ g }: { g: Game }) {
                     {h.name}
                     <Icon name="pencil" size={18} />
                   </span>
-                  <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
-                    {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
-                  </small>
                 </button>
+                <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
+                  {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
+                </small>
                 <div className="tile-actions">
                   <button
                     aria-label={t.duel + ' ' + h.name}
