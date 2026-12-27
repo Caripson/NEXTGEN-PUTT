@@ -1,6 +1,7 @@
-import { DECK, type Course } from '../course/geometry'
-import { designBounds } from '../course/objects'
-import type { Part } from '../course/model'
+import { Mesh, Plane, Vector3, type Object3D } from 'three'
+import { DECK, R, type Course } from '../course/geometry'
+import { designBounds, objects } from '../course/objects'
+import { DEG, type Part, type Point } from '../course/model'
 
 /** Generated beaches must stay below even the lowest playable surface.
  * Ignore decorative anchors such as palms rooted at the waterline. */
@@ -30,4 +31,57 @@ export function clearFoundation(c: Course, p: Part) {
  * collision bounds or the play camera's zoom. */
 export function sceneryBounds(c: Course) {
   return designBounds(c, true)
+}
+
+/** In a short chase view the camera can pass inside a house, a tree or a
+ * monument. Clip only the foreground of the decorative meshes in the main
+ * colour pass. Keep the uncut models for shadows, reflections and inspection.
+ * A vertical plane preserves the complete silhouettes behind the ball. */
+export class SceneryCut {
+  readonly plane = new Plane(new Vector3(0, 0, 1), 10000)
+  private readonly solids: { p: Part; height: number; radius: number; cos: number; sin: number }[] = []
+  constructor(decorations: Object3D, parts: Part[]) {
+    for (const p of parts) {
+      if (!p.decor) continue
+      const { group, height: standard, radius } = objects[p.decor]
+      if (group !== 'buildings' && group !== 'terrain' && p.decor !== 'hedge') continue
+      const height = p.height ?? standard
+      const angle = p.yaw * DEG
+      this.solids.push({
+        p,
+        height,
+        radius: radius * height,
+        cos: Math.cos(angle),
+        sin: Math.sin(angle),
+      })
+    }
+    const planes = [this.plane]
+    decorations.traverse((node) => {
+      if (node instanceof Mesh) {
+        for (const mat of Array.isArray(node.material) ? node.material : [node.material])
+          mat.clippingPlanes = planes
+      }
+    })
+  }
+  off() {
+    this.plane.constant = 10000
+  }
+  follow(eye: Point, ball: Point) {
+    const n = this.plane.normal
+    n.set(ball.x - eye.x, 0, ball.z - eye.z)
+    if (n.lengthSq() < 1e-6) n.set(0, -1, 0)
+    else n.normalize()
+    let gap = R * 1.6
+    // A very large prop may straddle the playing surface. Cut past its full
+    // footprint so the interior of a stepped pyramid is never left in mid-air.
+    for (const { p, height, radius, cos, sin } of this.solids) {
+      if (ball.y < p.y - R || ball.y > p.y + height + R) continue
+      const x = p.x - ball.x,
+        z = p.z - ball.z
+      if (Math.abs(x * cos + z * sin) > radius + R || Math.abs(x * sin - z * cos) > radius + R) continue
+      const half = radius * (Math.abs(n.x * cos + n.z * sin) + Math.abs(n.x * sin - n.z * cos))
+      gap = Math.max(gap, x * n.x + z * n.z + half + R)
+    }
+    this.plane.constant = -(n.x * ball.x + n.y * ball.y + n.z * ball.z) - gap
+  }
 }

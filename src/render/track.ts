@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { SceneryCut } from './clearance'
 import {
   CUP,
   CUP_DEPTH,
@@ -495,6 +496,7 @@ export function track(c: Course, detail: Detail, holeNumber: number, maps: Mater
   root.add(ground(c, detail, maps, plan), art.build(), objects.group)
   return {
     group: root,
+    cut: new SceneryCut(objects.group, c.hole.parts),
     plan,
     update(t: SceneTime, hidePole: boolean) {
       move(t)

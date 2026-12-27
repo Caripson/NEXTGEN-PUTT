@@ -86,3 +86,82 @@ test('Up to 240 mills or lamps share geometry and material batches. Rotation is 
     disposeTree(group)
   }
 })
+
+import { SceneryCut } from '../src/render/clearance'
+import { Rig } from '../src/render/camera'
+import { v3 } from '../src/render/art'
+import { compile, R } from '../src/course/geometry'
+import { launch, startBall, step } from '../src/simulation/physics'
+import { shotSeed } from '../src/simulation/world'
+import { original } from './helpers'
+import fixture from './fixtures/tour.json'
+
+test('Look through the boathouse during the bank shot while keeping its shadow and reflection', () => {
+  const hole = original('stockholm')
+  const c = compile(hole)
+  const { group } = decor(
+    hole.parts.filter((p) => p.kind === 'decor'),
+    true,
+    new T.Texture(),
+  )
+  group.updateMatrixWorld(true)
+  const cut = new SceneryCut(group, hole.parts)
+  const route = fixture.routes.find((r) => r.route === 'brass bank')!
+  const sim = launch(c, startBall(c), route.shots[0], shotSeed(fixture.seed, route.index, 0))
+  const rig = new Rig()
+  const ray = new T.Raycaster()
+  let blocked = 0
+  while (sim.outcome === 'moving') {
+    const ball = sim.ball
+    rig.update(
+      c,
+      {
+        yaw: route.shots[0].yaw,
+        focus: ball,
+        mode: 'shot',
+        locked: false,
+        zoom: 1,
+        pitch: 0,
+        reduced: false,
+        seconds: sim.tick / 120,
+      },
+      1 / 60,
+      1280,
+      720,
+    )
+    const eye = rig.camera.position
+    const aim = v3(ball).sub(eye)
+    ray.near = rig.camera.near
+    ray.far = aim.length() - R
+    ray.set(eye, aim.normalize())
+    const hits = ray.intersectObject(group, true)
+    cut.follow(eye, ball)
+    for (const hit of hits) {
+      const m = (hit.object as T.Mesh<T.BufferGeometry, T.Material>).material
+      assert.equal(m.clippingPlanes?.[0], cut.plane)
+      assert.equal(m.clipShadows, false)
+      assert.ok(cut.plane.distanceToPoint(hit.point) < 0)
+    }
+    if (hits.length) blocked++
+    cut.off()
+    for (const hit of hits) assert.ok(cut.plane.distanceToPoint(hit.point) > 0)
+    for (let i = 0; i < 2 && sim.outcome === 'moving'; i++) step(c, sim)
+  }
+  assert.ok(blocked > 0, 'test should cross the actual boathouse geometry')
+  assert.equal(sim.outcome, 'sunk')
+  disposeTree(group)
+})
+test('A pyramid covering the tee is cut beyond its full footprint from either side', () => {
+  const p = { ...defaultsFor('pyramid'), z: 2.1 }
+  const { group } = decor([p], true, new T.Texture())
+  const cut = new SceneryCut(group, [p])
+  const corners = new T.Box3().setFromObject(group)
+  for (const x of [-0.7, 0, 0.7]) {
+    cut.follow({ x, y: 1, z: 1.93 }, { x: 0, y: R, z: 0 })
+    for (const q of [corners.min, corners.max, new T.Vector3(corners.max.x, 0, corners.min.z)])
+      assert.ok(cut.plane.distanceToPoint(q) < 0)
+  }
+  cut.off()
+  assert.ok(cut.plane.distanceToPoint(corners.max) > 0)
+  disposeTree(group)
+})

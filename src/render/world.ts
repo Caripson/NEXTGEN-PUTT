@@ -102,6 +102,7 @@ export class World {
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.renderer.info.autoReset = false
+    this.renderer.localClippingEnabled = true
     this.guides.frustumCulled = false
     this.scene.add(this.player.group, this.guides)
     this.resize()
@@ -338,7 +339,10 @@ export class World {
     const r = this.renderer,
       camera = this.camera
     r.info.reset()
+    this.field.cut.off()
     if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
+    if (!t.survey && (frame.view.mode === 'shot' || frame.view.mode === 'cup'))
+      this.field.cut.follow(camera.position, frame.ball)
     if (!t.survey) {
       r.render(this.scene, camera)
       return
