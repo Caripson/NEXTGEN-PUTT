@@ -5,11 +5,29 @@ import { offset, point, seeded, type Point } from '../course/model'
 import { Art, place } from './art'
 import { blossoms, boulder, clump, tidalPalm } from './props'
 import type { Designer } from './types'
-
+import { Breakers } from './coast'
 import { Relief, foliage } from './relief'
-
 import { Foliage } from './foliage'
 import { longtail } from './objects/longtail'
+/** Two closed routes with separate water lanes beyond the green. */
+export const longtails = (north: number, high: boolean) => [
+  longtail(high, {
+    size: 1.38,
+    xRadius: 24.9,
+    depth: 2.24,
+    z: north - 4.25,
+    phase: 2.627,
+    rate: 0.0344,
+  }),
+  longtail(false, {
+    size: 0.91,
+    xRadius: 21.3,
+    depth: 1.96,
+    z: north + 3.74,
+    phase: -0.61,
+    rate: 0.035,
+  }),
+]
 export const krabi: Designer = (course, detail) => {
   const group = new T.Group()
   const flowers = new Foliage('bougainvillea', detail)
@@ -22,7 +40,7 @@ export const krabi: Designer = (course, detail) => {
   const north = Math.min(minZ - 10, -30)
   const east = Math.max(maxX + 16, 26)
   const mountains = [
-    [-21, -42, 6, 16],
+    [-21, -44.5, 6, 16],
     [-13, -47, 5.7, 12],
     [-7, -61, 4.7, 8],
     [31, -39, 6.6, 13],
@@ -108,14 +126,53 @@ export const krabi: Designer = (course, detail) => {
       }
   }
   const palms = course.hole.parts.filter(tidalPalm)
-  for (const { x, z } of palms) {
+  const surf = new Breakers()
+  const shoreline = seeded(41123)
+  const shift = groundShift(course, -0.97 + 1.46 / 2)
+  // Limit the cost of the generated understory independently from the palms.
+  // All anchors keep their islands, even in a dense brush stroke.
+  for (const [index, { x, z }] of palms.entries()) {
+    beach.put('orb', point(x, -0.97, z), 3.26, 1.46, 3.04, '#e6be83')
+    if (index >= (high ? 8 : 3)) continue
     for (let i = 0; i < 42 * density; i++) {
       const origin = offset(point(x, -0.35, z), i * 137.5, 0.9 * rnd())
       if (i % 11 === 0 && exposed(origin, 0.81)) flowers.tuft(origin, 0.9, 4, 0xffdbac)
       if (exposed(origin, 0.46))
         foliage(beach, origin, 0.28 + 0.56 * rnd(), rnd, i % 2 ? '#337335' : '#789831', 11)
     }
-    beach.put('orb', point(x, -0.97, z), 3.26, 1.46, 3.04, '#e6be83')
+    if (shift > -0.39) {
+      // A ragged, wet shingle line where the surf meets the limestone.
+      for (let j = 0; j < (high ? 36 : 18); j++) {
+        const a = j * (high ? 10 : 20)
+        const r = 1.493 + shoreline() * 0.192
+        const base = offset(point(x, WATER + 0.017, z), a, r)
+        if (high) {
+          const size = 0.135 + shoreline() * 0.296
+          if (detail === 'high') boulder(beach, base, size, shoreline, j % 3 ? '#5c5343' : '#796e5b')
+          else
+            beach.put(
+              'stone',
+              base,
+              size * 1.1,
+              size * 0.81,
+              size,
+              '#645a4a',
+              shoreline() * 3,
+              shoreline(),
+              shoreline(),
+            )
+        }
+        if (j % 2 === 0)
+          surf.patch(
+            base.x,
+            base.z,
+            a,
+            1.05 + shoreline() * 0.73,
+            0.645 + shoreline() * 0.35,
+            WATER + 0.019,
+          )
+      }
+    }
     for (let j = 0; j < 15; j++) {
       const q = offset(point(x, -0.59, z), j * 24, 1.19)
       if (exposed(q, 0.6)) boulder(beach, q, 0.5 + rnd() * 0.45, rnd)
@@ -123,30 +180,22 @@ export const krabi: Designer = (course, detail) => {
         clump(beach, place(q, 0, 0.28), rnd() * 0.74 + 0.48, rnd)
     }
   }
-  const boat = longtail(high),
-    passing = longtail(false)
-  boat.scale.setScalar(1.38)
-  passing.scale.setScalar(0.91)
+  const [boat, passing] = longtails(north, high)
   const islands = beach.build()
   islands.add(flowers.build())
-  islands.position.y = groundShift(course, -0.97 + 1.46 / 2)
-  group.add(scene.build(), islands, boat, passing)
+  islands.position.y = shift
+  if (palms.length && shift > -0.39) {
+    const foam = surf.build()
+    foam.material.opacity = 0.64
+    group.add(foam)
+  }
+  group.add(scene.build(), islands, boat.group, passing.group)
   return {
     group,
     update(t) {
-      const s = t.reduced ? 0 : t.seconds
-      boat.position.set(
-        22 - ((s * 0.93 + 4.93) % 48),
-        WATER + 0.06 + 0.065 * Math.sin(s * 1.7),
-        Math.min(-34, minZ - 9.2),
-      )
-      boat.rotation.set(0.052 * Math.sin(1.63 * s), Math.PI + 0.04, 0.031 * Math.cos(1.5 * s))
-      passing.position.set(
-        -16 + ((s * 0.79) % 40),
-        WATER + 0.02 + 0.045 * Math.cos(s * 1.9),
-        Math.min(-27.9, minZ - 10),
-      )
-      passing.rotation.z = 0.026 * Math.sin(s * 2.7)
+      const seconds = t.reduced ? 0 : t.seconds
+      boat.update(seconds)
+      passing.update(seconds)
     },
   }
 }

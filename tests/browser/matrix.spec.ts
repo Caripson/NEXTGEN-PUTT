@@ -138,10 +138,21 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
   const errors = await begin(page)
   await page.keyboard.press('Tab')
   // macOS WebKit reserves Tab for text controls unless Full Keyboard Access is enabled.
-  if (browserName === 'webkit' && !(await page.locator('button:focus-visible').count()))
-    await page.keyboard.press('Alt+Tab')
-  await expect(page.locator('button:focus-visible')).toHaveCount(1, { timeout: 3000 })
-  await button(page, 'Quick Play').focus()
+  const ring = page.locator('.utilities :focus-visible')
+  const advance = browserName === 'webkit' && !(await ring.count()) ? 'Alt+Tab' : 'Tab'
+  if (advance === 'Alt+Tab') await page.keyboard.press(advance)
+  await expect(ring).toHaveCount(1, { timeout: 3000 })
+  // The guide is an anchor. Some WebKit configurations only tab through buttons.
+  if (browserName === 'chromium' || (await page.locator('.guide-link:focus-visible').count())) {
+    await expect(page.getByRole('link', { name: 'Welcome and guide' })).toBeFocused()
+    await expect(ring).toHaveCSS('outline-width', '3px')
+    await page.keyboard.press(advance)
+  }
+  for (const name of ['Sound', 'Language', 'Quick Play']) {
+    await expect(button(page, name)).toBeFocused()
+    await expect(page.locator('button:focus-visible')).toHaveCSS('outline-width', '3px')
+    if (name !== 'Quick Play') await page.keyboard.press(advance)
+  }
   await page.keyboard.press('Enter')
   await expect(strokes(page)).toHaveText('0')
   await page.keyboard.press('ArrowRight')

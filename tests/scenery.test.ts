@@ -4,7 +4,7 @@ import * as T from 'three'
 import { scenery, type Decoration } from '../src/course/objects'
 import { MAX_PARTS } from '../src/course/format'
 import { defaultsFor } from '../src/editor/palette'
-import { decor } from '../src/render/props'
+import { decor, tidalPalm } from '../src/render/props'
 import { disposeTree } from '../src/render/art'
 import { windAt } from '../src/simulation/world'
 import { defaults } from '../src/course/model'
@@ -87,10 +87,11 @@ test('Up to 240 mills or lamps share geometry and material batches. Rotation is 
   }
 })
 
+import { longtails } from '../src/render/krabi'
 import { SceneryCut } from '../src/render/clearance'
 import { Rig } from '../src/render/camera'
 import { v3 } from '../src/render/art'
-import { compile, R } from '../src/course/geometry'
+import { compile, R, WATER } from '../src/course/geometry'
 import { launch, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { original } from './helpers'
@@ -164,4 +165,49 @@ test('A pyramid covering the tee is cut beyond its full footprint from either si
   cut.off()
   assert.ok(cut.plane.distanceToPoint(corners.max) > 0)
   disposeTree(group)
+})
+
+test('The tidal palm respects explicit foundations, including a request for no island', () => {
+  const p = { ...defaultsFor('palm'), y: WATER + 0.09 }
+  for (const mount of [undefined, 'auto'] as const) assert.ok(tidalPalm({ ...p, mount }))
+  for (const mount of ['none', 'pier', 'plinth', 'sand'] as const)
+    assert.equal(tidalPalm({ ...p, mount }), false)
+  assert.equal(tidalPalm({ ...p, y: 0 }), false)
+})
+
+test('Krabi boats run continuously on separate paths. Rewinding restores hull attitude and the sea-level wake', () => {
+  const boats = longtails(-30, true)
+  const pose = (boat: (typeof boats)[number]) => {
+    boat.group.updateMatrixWorld(true)
+    return [
+      boat.vessel.matrixWorld.elements.slice(),
+      boat.vessel.children[0].matrixWorld.elements.slice(),
+      Array.from(boat.wake.geometry.attributes.position.array),
+    ]
+  }
+  const start = boats.map(pose)
+  const prev = boats.map((b) => b.vessel.position.clone())
+  for (let n = 1; n <= 2000; n++) {
+    boats.forEach((boat, i) => {
+      boat.update(n / 10)
+      assert.ok(boat.vessel.position.distanceTo(prev[i]) < 0.131)
+      prev[i].copy(boat.vessel.position)
+      assert.ok(boat.vessel.position.z < -24)
+      if (n % 35 === 0) {
+        const pos = boat.wake.geometry.attributes.position
+        for (let j = 0; j < pos.count; j++) {
+          assert.ok(Math.abs(pos.getY(j) - WATER - 0.014) < 0.00001)
+          assert.ok(Number.isFinite(pos.getX(j) + pos.getZ(j)))
+        }
+      }
+    })
+    assert.ok(
+      boats[0].vessel.position.distanceTo(boats[1].vessel.position) > 3.5,
+      'lane separation at ' + n / 10,
+    )
+  }
+  assert.notDeepEqual(boats.map(pose), start)
+  for (const boat of boats) boat.update(0)
+  assert.deepEqual(boats.map(pose), start)
+  for (const boat of boats) disposeTree(boat.group)
 })

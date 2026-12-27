@@ -52,5 +52,14 @@ test('Watch a cup replay, star a shot and exchange turns without changing the sc
   await button(page, 'Pause').click()
   await button(page, 'End challenge').click()
   await expect(page.locator('.clip')).toHaveCount(1)
+  for (const pressed of ['false', 'true']) {
+    await button(page, 'Favourite').click()
+    await page.reload()
+    await button(page, 'Replays').click()
+    await expect(button(page, 'Favourite')).toHaveAttribute('aria-pressed', pressed)
+    await button(page, 'Favourites').click()
+    await expect(page.locator('.clip')).toHaveCount(pressed === 'true' ? 1 : 0)
+    await button(page, 'Last round').click()
+  }
   expect(issues).toEqual([])
 })

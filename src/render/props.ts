@@ -151,7 +151,8 @@ export function boulder(art: Art, p: Point, size: number, rnd: Random, color: Pa
   )
 }
 /** These palms sit on small tidal rocks below the main deck. */
-export const tidalPalm = (p: Part) => p.kind === 'decor' && p.decor === 'palm' && p.y < -0.65
+export const tidalPalm = (p: Part) =>
+  p.kind === 'decor' && p.decor === 'palm' && p.y < -0.65 && (!p.mount || p.mount === 'auto')
 // New items automatically enter the renderer via the same collection as the shelf.
 const builders: Record<Collection, (m: Model) => void> = {
   buildings: architecture,

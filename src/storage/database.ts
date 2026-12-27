@@ -55,6 +55,9 @@ export class Database {
         const result = run(tx.objectStore(name))
         tx.oncomplete = () => resolve(result.result)
         tx.onerror = tx.onabort = () => resolve(this.unavailable())
+        // Our transactions each issue a single request. Start the commit
+        // before navigation can interrupt delivery of the success event.
+        if (mode === 'readwrite') tx.commit?.()
       } catch {
         resolve(this.unavailable())
       }
