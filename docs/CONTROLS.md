@@ -17,7 +17,7 @@ Choose the globe on the first screen to switch between Swedish and English. Tap 
 
 Give the power control one finger. A second touch, lost pointer, rotation or switching away cancels the gesture. The first 9 CSS pixels are a dead zone. Short pulls give finer control. Choose **Power + button** in settings to use a slider and separate strike button. Swap sides if desired. Keyboard shortcuts yield to form fields and a focused button keeps its usual Space behaviour.
 
-Wind readings are metres per second. The arrow shows the direction of travel relative to the view. Wind matters most during jumps. The short guide traces the deck. Select bank assistance to estimate the first rebound. An overview helps align takeoff and landing on the final two holes. A moving windmill is easiest to time with the shadow of a blade.
+Wind readings are metres per second. The arrow shows the direction of travel relative to the view. Wind matters most during jumps. The short guide traces the deck. A small flag at the side of the screen points towards an off-screen cup when assistance is enabled. Select bank assistance to estimate the first rebound. An overview helps align takeoff and landing on the final two holes. A moving windmill is easiest to time with the shadow of a blade.
 
 ## On one device
 
@@ -26,6 +26,12 @@ Quick Play starts on Last Light in Krabi, then remembers the last hole. For a gr
 Everyone takes one stroke in turn and retains their own lie. Pass the device at the ready screen. The wind and moving obstacles restart from equal conditions for the same stroke number. Handoffs, pauses and replays stop the match clock. Water or a fall adds one penalty to the stroke and restores the last legal position. A technical recovery adds no penalty. Eight is the maximum including penalties. The lowest score begins the next hole with stable order for ties. Lowest total wins. Tied leaders can share the win or play off.
 
 **Continue round** resumes a local save. Each confirmed shot is journalled before flight. If interrupted, its command can be run again from the recorded start with a single score entry. The round includes a copy of the exact hole revision in use.
+
+## Build a first hole
+
+Choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use the trace button to compare the last shot with your design.
+
+A successful run stores the seed and release commands in the local version. Open **Checks** to see them. Changing the geometry or wind requires a fresh test. The browser keeps up to 18 earlier snapshots per hole under **Versions**. **Export** downloads an open file for another player. **Import** always creates a separate copy. You can also choose any original in **World Tour** from Studio and select **Remix**.
 
 ## Keep a shot
 

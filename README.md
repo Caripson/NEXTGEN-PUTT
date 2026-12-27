@@ -1,7 +1,10 @@
 # NEXTGEN PUTT · Mini Golf World Tour
 
-**Build a hole. Challenge your friends.**
+**[Spela NEXTGEN PUTT](https://caripson.github.io/NEXTGEN-PUTT/)** · Build a hole. Challenge your friends.
+
 Created by Johan Caripson
+
+[![NEXTGEN PUTT med utsikt från bryggan i Krabi](docs/screens/krabi.jpg)](https://caripson.github.io/NEXTGEN-PUTT/)
 
 Nio 3D-hål, par 27. Spela ensam eller turas om på samma skärm med upp till åtta spelare. Bygg egna hål i Course Studio, spara favoritputtar och utmana en vän från exakt samma bolläge. Svenska och engelska ingår. Spelet behöver en webbläsare med WebGL 2.
 
