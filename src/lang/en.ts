@@ -1,4 +1,5 @@
 export const en={
+  edgeWidth:"Outer rough",
   setup:"Match setup",
   start:"Start match",
   startTour:"Start tour",

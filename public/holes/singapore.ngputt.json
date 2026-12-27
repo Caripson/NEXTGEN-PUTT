@@ -1,0 +1,123 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Skyline Drop",
+  "holes": [
+    {
+      "id": "singapore",
+      "revision": 1,
+      "name": "Skyline Drop",
+      "par": 4,
+      "conditions": {
+        "place": "singapore",
+        "daylight": 0.15,
+        "cycle": false,
+        "wind": 4.6,
+        "bearing": 82,
+        "gust": 0.37,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#23897e",
+        "border": "rubber"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 4.2,
+          "z": 0,
+          "yaw": -13
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 4.2,
+          "z": 1.55,
+          "yaw": 0,
+          "width": 4,
+          "length": 5.95,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "straight",
+          "x": 1.2,
+          "y": 4.2,
+          "z": -4.4,
+          "yaw": 0,
+          "width": 1.6,
+          "length": 6,
+          "walls": 3,
+          "rise": -1.9,
+          "trim": "brass"
+        },
+        {
+          "id": "p4",
+          "kind": "landing",
+          "x": -1.73,
+          "y": 2.3,
+          "z": -7.12,
+          "yaw": -14,
+          "width": 1.21,
+          "length": 3.540412704267666,
+          "walls": 3,
+          "trim": "brass"
+        },
+        {
+          "id": "p5",
+          "kind": "straight",
+          "x": -1.6,
+          "y": 2.3,
+          "z": -10.4,
+          "yaw": 0,
+          "width": 7.4,
+          "length": 5.35,
+          "walls": 11
+        },
+        {
+          "id": "p6",
+          "kind": "rail",
+          "x": 2.05,
+          "y": 2.3,
+          "z": -10.4,
+          "yaw": -90,
+          "length": 0.10000000000000009,
+          "height": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p7",
+          "kind": "rail",
+          "x": -4.234999999999999,
+          "y": 2.3,
+          "z": -10.4,
+          "yaw": 90,
+          "length": 2.13,
+          "height": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p8",
+          "kind": "rail",
+          "x": -0.77,
+          "y": 2.3,
+          "z": -10.4,
+          "yaw": 90,
+          "length": 2.34,
+          "height": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p9",
+          "kind": "cup",
+          "x": -3.72,
+          "y": 2.3,
+          "z": -14.85,
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}

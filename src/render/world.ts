@@ -10,6 +10,18 @@ import {Rig,type CameraState} from './camera'
 import {track} from './track'
 import {WORLD_LAYER,type Detail,type Landscape,type Quality,type SceneTime} from './types'
 
+const environments={
+  tylosand:async()=>(await import('./tylosand')).tylosand,
+  stockholm:async()=>(await import('./stockholm')).stockholm,
+  vik:async()=>(await import('./vik')).vik,
+  kinderdijk:async()=>(await import('./kinderdijk')).kinderdijk,
+  madeira:async()=>(await import('./madeira')).madeira,
+  wadi:async()=>(await import('./wadi')).wadi,
+  kyoto:async()=>(await import('./kyoto')).kyoto,
+  singapore:async()=>(await import('./singapore')).singapore,
+  krabi:async()=>(await import('./krabi')).krabi,
+}
+
 export interface Frame {
   time:Omit<SceneTime,'detail'>
   view:CameraState
@@ -74,9 +86,7 @@ export class World {
   async load(course:Course,number:number,report:(n:number)=>void=()=>{}){
     const serial=++this.serial
     report(.12)
-    const design=course.hole.conditions.place==='tylosand'
-      ? (await import('./tylosand')).tylosand
-      : (await import('./krabi')).krabi
+    const design=await environments[course.hole.conditions.place]()
     if(serial!==this.serial)return
     report(.38)
     const field=track(course,this.detail,number)
@@ -152,6 +162,13 @@ export class World {
     this.env.update(t)
     this.field.update(t,frame.hidePole??(frame.view.mode!=='menu'&&distance(frame.ball,c.cup)<1.9))
     this.player.update(c,frame.ball,frame.style,frame.ghosts,!!frame.hidden)
+    const locator=this.player.locator
+    locator.visible=!frame.hidden&&['top','overview'].includes(frame.view.mode)
+    if(locator.visible){
+      locator.position.copy(this.player.ball.position)
+      const pixelSize=2*locator.position.distanceTo(this.camera.position)*Math.tan(this.camera.fov*Math.PI/360)/this.h
+      locator.scale.setScalar(Math.max(.26,pixelSize*29))
+    }
     this.drawGuide(c,frame)
     const plan=frame.view.mode==='edit'
     this.env.group.visible=!plan

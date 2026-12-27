@@ -1,0 +1,152 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Echo Canyon",
+  "holes": [
+    {
+      "id": "wadi",
+      "revision": 1,
+      "name": "Echo Canyon",
+      "par": 3,
+      "conditions": {
+        "place": "wadi",
+        "daylight": 0.64,
+        "cycle": false,
+        "wind": 3.5,
+        "bearing": 62,
+        "gust": 0.38,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#589862",
+        "border": "stone"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 2.4,
+          "y": 0,
+          "z": 1.5,
+          "yaw": 0,
+          "width": 7.8,
+          "length": 8.05,
+          "walls": 7,
+          "shelter": 0.54
+        },
+        {
+          "id": "p3",
+          "kind": "rail",
+          "x": 0.8500000000000001,
+          "y": 0,
+          "z": -6.55,
+          "yaw": 90,
+          "length": 4.7,
+          "height": 0.22,
+          "trim": "stone"
+        },
+        {
+          "id": "p4",
+          "kind": "rail",
+          "x": 0.025000000000000022,
+          "y": 0,
+          "z": -4.975,
+          "yaw": 45,
+          "length": 4.31335136523794,
+          "height": 0.28,
+          "trim": "brass"
+        },
+        {
+          "id": "p5",
+          "kind": "rail",
+          "x": 4.75,
+          "y": 0,
+          "z": -4.95,
+          "yaw": 45,
+          "length": 4.384062043356594,
+          "height": 0.28,
+          "trim": "brass"
+        },
+        {
+          "id": "p6",
+          "kind": "rail",
+          "x": 2.045,
+          "y": 0,
+          "z": -3.36,
+          "yaw": 90,
+          "length": 1.5899999999999999,
+          "height": 0.27,
+          "trim": "stone"
+        },
+        {
+          "id": "p7",
+          "kind": "sand",
+          "x": 2.55,
+          "y": 0,
+          "z": -1.51,
+          "yaw": 0,
+          "width": 2.28,
+          "length": 2.42
+        },
+        {
+          "id": "p8",
+          "kind": "straight",
+          "x": 4.75,
+          "y": 0,
+          "z": -6.55,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 5.05,
+          "walls": 3,
+          "shelter": 0.32
+        },
+        {
+          "id": "p9",
+          "kind": "green",
+          "x": 4.75,
+          "y": 0,
+          "z": -11.6,
+          "yaw": 0,
+          "width": 3.1,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p10",
+          "kind": "cup",
+          "x": 4.43,
+          "y": 0,
+          "z": -11.89,
+          "yaw": 0
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": -1.12,
+          "y": 0,
+          "z": -6.03,
+          "yaw": 0,
+          "decor": "rock",
+          "height": 1.06
+        },
+        {
+          "id": "p12",
+          "kind": "decor",
+          "x": 5.81,
+          "y": 0,
+          "z": -4.03,
+          "yaw": 0,
+          "decor": "rock",
+          "height": 0.69
+        }
+      ]
+    }
+  ]
+}

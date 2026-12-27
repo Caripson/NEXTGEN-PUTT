@@ -1,0 +1,152 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Black Sand",
+  "holes": [
+    {
+      "id": "vik",
+      "revision": 1,
+      "name": "Black Sand",
+      "par": 3,
+      "conditions": {
+        "place": "vik",
+        "daylight": 0.65,
+        "cycle": false,
+        "wind": 9.6,
+        "bearing": 94,
+        "gust": 0.47,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#2a967a",
+        "border": "stone"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.42,
+          "yaw": 0,
+          "width": 4.4,
+          "length": 4.62,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "curve",
+          "x": 1.425,
+          "y": 0,
+          "z": -3.2,
+          "yaw": 0,
+          "width": 1.55,
+          "length": 2.0943951023931953,
+          "turn": 60,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 1
+        },
+        {
+          "id": "p4",
+          "kind": "curve",
+          "x": 2.425,
+          "y": 0,
+          "z": -4.932050807568878,
+          "yaw": 60,
+          "width": 1.55,
+          "length": 6.702064327658225,
+          "turn": -120,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 1
+        },
+        {
+          "id": "p5",
+          "kind": "curve",
+          "x": 2.425,
+          "y": 0,
+          "z": -10.474613391789283,
+          "yaw": -60,
+          "width": 1.55,
+          "length": 2.0943951023931953,
+          "turn": 60,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 1
+        },
+        {
+          "id": "p6",
+          "kind": "bridge",
+          "x": 0,
+          "y": 0,
+          "z": -3.2,
+          "yaw": 0,
+          "width": 1.03,
+          "length": 9.006664199358159,
+          "surface": "stone",
+          "walls": 0
+        },
+        {
+          "id": "p7",
+          "kind": "rail",
+          "x": -1.3575000000000002,
+          "y": 0,
+          "z": -3.2,
+          "yaw": 90,
+          "length": 1.685,
+          "height": 0.22,
+          "trim": "stone"
+        },
+        {
+          "id": "p8",
+          "kind": "rail",
+          "x": -1.3575000000000002,
+          "y": 0,
+          "z": -12.20666419935816,
+          "yaw": 90,
+          "length": 1.685,
+          "height": 0.22,
+          "trim": "stone"
+        },
+        {
+          "id": "p9",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -12.20666419935816,
+          "yaw": 0,
+          "width": 4.4,
+          "length": 1.84,
+          "walls": 3
+        },
+        {
+          "id": "p10",
+          "kind": "green",
+          "x": 0,
+          "y": 0,
+          "z": -14.04666419935816,
+          "yaw": 0,
+          "width": 4.4,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p11",
+          "kind": "cup",
+          "x": -0.13,
+          "y": 0,
+          "z": -14.30666419935816,
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}

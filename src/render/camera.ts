@@ -1,6 +1,6 @@
 import * as T from 'three'
-import {cellAt,nearestOnWall,type Course} from '../course/geometry'
-import {clamp,distance,offset,point,type Point} from '../course/model'
+import {DECK,cellAt,contains,planeY,nearestOnWall,type Course} from '../course/geometry'
+import {DEG,clamp,distance,offset,point,type Point} from '../course/model'
 import {v3} from './art'
 
 export type CameraMode='menu'|'preview'|'shot'|'overview'|'top'|'cup'|'edit'|'inspect'
@@ -25,14 +25,35 @@ export function frameDistance(c:Course,aspect:number){
   const b=c.bounds
   return Math.max(4.5,(b.maxZ-b.minZ)*1.24,(b.maxX-b.minX)/Math.max(.25,aspect)*1.25)
 }
+// Fit the real course vertices inside the region left free by the HUD.
+// Perspective foreshortening matters near the player, especially in portrait.
+export function fitCourse(c:Course,origin:Point,yaw:number,angle:number,fov:number,aspect:number,safeX:number,safeY:number){
+  const u=Math.sin(yaw*DEG),v=Math.cos(yaw*DEG),sin=Math.sin(angle),cos=Math.cos(angle)
+  const half=Math.tan(fov*DEG/2)
+  let d=3
+  const visit=(p:Point)=>{
+    const x=p.x-origin.x,y=p.y-origin.y,z=p.z-origin.z
+    const f=u*x-v*z
+    const depth=cos*f-sin*y
+    d=Math.max(d,Math.abs(v*x+u*z)/(half*aspect*safeX)-depth,Math.abs(sin*f+cos*y)/(half*safeY)-depth)
+  }
+  for(const f of c.faces){visit(f.a);visit(f.b);visit(f.c)}
+  visit(point(c.cup.x,c.cup.y+1.97,c.cup.z))
+  return d
+}
 /** Raise and shorten the boom when the sightline crosses a railing or tunnel wall. */
 function boom(c:Course,focus:Point,yaw:number,back:number,height:number){
-  let h=height
+  let h=height,limit=Infinity
   for(let i=1;i<=16;i++){
     const t=i/16
     const p=offset(focus,yaw,-back*t)
     const cell=cellAt(c,p.x,p.z)
     if(!cell)continue
+    for(const f of cell.faces){
+      if(!contains(f,p.x,p.z))continue
+      const ceiling=planeY(f,p.x,p.z)-DECK-.09
+      if(ceiling>focus.y+.08)limit=Math.min(limit,(ceiling-focus.y)/t)
+    }
     for(const w of cell.walls){
       const q=nearestOnWall(w,p.x,p.z)
       if(distance(p,q)>w.radius+back/26||q.y>focus.y+.56||q.y+w.height<focus.y-.12)continue
@@ -41,7 +62,8 @@ function boom(c:Course,focus:Point,yaw:number,back:number,height:number){
       h=Math.max(h,Math.min(back*2.2,required))
     }
   }
-  return offset(focus,yaw,-back,0,h)
+  if(limit<h&&back>.51)return boom(c,focus,yaw,back*.72,Math.min(h*.72,limit))
+  return offset(focus,yaw,-back,0,Math.min(h,limit))
 }
 export class Rig {
   camera=new T.PerspectiveCamera(52,1,.022,265)
@@ -80,10 +102,13 @@ export class Rig {
       }
       case 'preview':{
         const mid=midPoint(c)
-        const d=frameDistance(c,vertical?aspect:aspect*.59)*(vertical?2.16:1.26)
-        yaw=-24+Math.sin(t*.13)*17
-        start=offset(mid,yaw,-d*.61,0,d*.63)
-        look=mid;shiftX=vertical?0:.187;shiftY=vertical?.313:.099
+        yaw=-20+Math.sin(t*.13)*13
+        const a=.87
+        const width=vertical?1:1-Math.min(440/w,.44)-.03
+        const height=vertical?Math.max(.21,.49-141/h):Math.max(.45,1-(h<510?152:183)/h)
+        const d=fitCourse(c,mid,yaw,a,fov,aspect,width*.87,height*.86)
+        start=offset(mid,yaw,-d*Math.cos(a),0,d*Math.sin(a))
+        look=mid;shiftX=(1-width)*.5;shiftY=(1-height)*.5
         break
       }
       case 'shot':{
@@ -94,16 +119,16 @@ export class Rig {
       }
       case 'overview':{
         const mid=frame.focus
-        const dist=clamp(frameDistance(c,aspect)*.88/zoom,2,130)
         const a=clamp(.87+frame.pitch,.19,1.52)
+        const dist=clamp(fitCourse(c,mid,yaw,a,fov,aspect,.78,.72)/zoom,2,219)
         start=offset(mid,yaw,-dist*Math.cos(a),0,dist*Math.sin(a))
         look=mid
         break
       }
       case 'top':case 'edit':case 'inspect':{
-        const d=clamp(frame.range??(frameDistance(c,aspect)*(mode==='top'?1:1.04)/zoom),1.5,160)
-        shiftX=frame.offsetX??0;shiftY=frame.offsetY??0
         const a=mode==='inspect'?clamp(.84+frame.pitch,.23,1.54):Math.PI/2-.00001
+        const d=clamp(frame.range??(fitCourse(c,ball,yaw,a,fov,aspect,.76,.72)/zoom),1.5,219)
+        shiftX=frame.offsetX??0;shiftY=frame.offsetY??0
         start=offset(ball,yaw,-d*Math.cos(a),0,d*Math.sin(a))
         look=ball
         break

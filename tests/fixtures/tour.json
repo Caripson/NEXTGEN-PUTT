@@ -1,0 +1,194 @@
+{
+  "seed": 2026,
+  "routes": [
+    {
+      "index": 0,
+      "shots": [
+        {
+          "power": 0.64,
+          "yaw": 0,
+          "tick": 120
+        }
+      ],
+      "route": "crest"
+    },
+    {
+      "index": 1,
+      "shots": [
+        {
+          "power": 0.71,
+          "yaw": 0,
+          "tick": 120
+        }
+      ],
+      "route": "brass bank"
+    },
+    {
+      "index": 2,
+      "shots": [
+        {
+          "power": 0.74,
+          "yaw": -1.4,
+          "tick": 120
+        }
+      ],
+      "route": "wind bridge"
+    },
+    {
+      "index": 3,
+      "shots": [
+        {
+          "power": 0.76,
+          "yaw": 0,
+          "tick": 120
+        }
+      ],
+      "route": "mill gate"
+    },
+    {
+      "index": 4,
+      "shots": [
+        {
+          "power": 0.99,
+          "yaw": 0,
+          "tick": 120
+        }
+      ],
+      "route": "outer curve"
+    },
+    {
+      "index": 5,
+      "shots": [
+        {
+          "power": 0.88,
+          "yaw": 0,
+          "tick": 120
+        }
+      ],
+      "route": "canyon banks"
+    },
+    {
+      "index": 6,
+      "shots": [
+        {
+          "power": 0.82,
+          "yaw": -24,
+          "tick": 120
+        }
+      ],
+      "route": "upper bridge"
+    },
+    {
+      "index": 7,
+      "shots": [
+        {
+          "power": 0.7,
+          "yaw": -13,
+          "tick": 120
+        },
+        {
+          "power": 0.24,
+          "yaw": -146.91,
+          "tick": 120
+        }
+      ],
+      "route": "diagonal drop"
+    },
+    {
+      "index": 8,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 0,
+          "tick": 120
+        },
+        {
+          "power": 0.34,
+          "yaw": 122.69,
+          "tick": 120
+        }
+      ],
+      "route": "jump"
+    },
+    {
+      "index": 8,
+      "shots": [
+        {
+          "power": 0.94,
+          "yaw": 12,
+          "tick": 120
+        },
+        {
+          "power": 0.33,
+          "yaw": -165.8,
+          "tick": 120
+        }
+      ],
+      "route": "safe jetty"
+    },
+    {
+      "index": 6,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 24,
+          "tick": 120
+        },
+        {
+          "power": 0.41,
+          "yaw": 105.31,
+          "tick": 120
+        }
+      ],
+      "route": "lower crossing"
+    },
+    {
+      "index": 7,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 16,
+          "tick": 120
+        },
+        {
+          "power": 0.32,
+          "yaw": 14.57,
+          "tick": 120
+        }
+      ],
+      "route": "rooftop slope"
+    },
+    {
+      "index": 2,
+      "shots": [
+        {
+          "power": 0.77,
+          "yaw": 24,
+          "tick": 120
+        },
+        {
+          "power": 0.24,
+          "yaw": 68.41,
+          "tick": 120
+        }
+      ],
+      "route": "sheltered path"
+    },
+    {
+      "index": 3,
+      "shots": [
+        {
+          "power": 0.69,
+          "yaw": -31,
+          "tick": 120
+        },
+        {
+          "power": 0.28,
+          "yaw": 61.46,
+          "tick": 120
+        }
+      ],
+      "route": "side channel"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ const bool:Spec={type:'boolean'}
 const part=object({
   id,kind:options(kinds),x:number(-80,80),y:number(-8,24),z:number(-80,80),yaw:angle,
   width:number(0.1,24),length:number(0.05,48),height:number(0.04,12),rise:number(-12,12),
-  turn:number(-360,360),bank:number(-0.9,0.9),walls:number(0,15,true),
+  turn:number(-360,360),bank:number(-0.9,0.9),edgeWidth:number(0,12),walls:number(0,15,true),
   surface:options(surfaces),trim:options(trims),color,speed:number(-240,240),phase:angle,
   shelter:number(0,1),decor:options(scenery),mirror:bool
 },['id','kind','x','y','z','yaw'])

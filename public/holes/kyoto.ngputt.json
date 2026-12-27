@@ -1,0 +1,280 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Bamboo Split",
+  "holes": [
+    {
+      "id": "kyoto",
+      "revision": 1,
+      "name": "Bamboo Split",
+      "par": 3,
+      "conditions": {
+        "place": "kyoto",
+        "daylight": 0.73,
+        "cycle": false,
+        "wind": 1.29,
+        "bearing": 102,
+        "gust": 0.28,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#579e55",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": -18
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.62,
+          "yaw": 0,
+          "width": 5.14,
+          "length": 4.62,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "rail",
+          "x": 0,
+          "y": 0,
+          "z": -3,
+          "yaw": 90,
+          "length": 1.18,
+          "height": 0.22,
+          "trim": "wood"
+        },
+        {
+          "id": "p4",
+          "kind": "straight",
+          "x": -1.58,
+          "y": 0,
+          "z": -3,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 3.1,
+          "walls": 3,
+          "shelter": 0.44,
+          "rise": 1.32
+        },
+        {
+          "id": "p5",
+          "kind": "curve",
+          "x": -1.58,
+          "y": 1.32,
+          "z": -6.1,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 0.9738937226128359,
+          "turn": 36,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.44
+        },
+        {
+          "id": "p6",
+          "kind": "bridge",
+          "x": -1.2839763412811687,
+          "y": 1.32,
+          "z": -7.011067141053333,
+          "yaw": 36,
+          "width": 1.98,
+          "length": 4.368862050462884,
+          "surface": "wood",
+          "walls": 3,
+          "shelter": 0.44
+        },
+        {
+          "id": "p7",
+          "kind": "curve",
+          "x": 1.283976341281169,
+          "y": 1.32,
+          "z": -10.545550785957586,
+          "yaw": 36,
+          "width": 1.98,
+          "length": 0.9738937226128359,
+          "turn": -36,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.44
+        },
+        {
+          "id": "p8",
+          "kind": "straight",
+          "x": 1.5800000000000005,
+          "y": 1.32,
+          "z": -11.45661792701092,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 3.1,
+          "walls": 3,
+          "shelter": 0.44,
+          "rise": -1.32
+        },
+        {
+          "id": "p9",
+          "kind": "straight",
+          "x": 1.58,
+          "y": 0,
+          "z": -3,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 3.1,
+          "walls": 3,
+          "shelter": 0.96,
+          "rise": 0
+        },
+        {
+          "id": "p10",
+          "kind": "curve",
+          "x": 1.58,
+          "y": 0,
+          "z": -6.1,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 0.9738937226128359,
+          "turn": -36,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.96
+        },
+        {
+          "id": "p11",
+          "kind": "straight",
+          "x": 1.2839763412811687,
+          "y": 0,
+          "z": -7.011067141053333,
+          "yaw": -36,
+          "width": 1.98,
+          "length": 4.368862050462884,
+          "walls": 3,
+          "shelter": 0.96
+        },
+        {
+          "id": "p12",
+          "kind": "curve",
+          "x": -1.283976341281169,
+          "y": 0,
+          "z": -10.545550785957586,
+          "yaw": -36,
+          "width": 1.98,
+          "length": 0.9738937226128359,
+          "turn": 36,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.96
+        },
+        {
+          "id": "p13",
+          "kind": "straight",
+          "x": -1.5800000000000005,
+          "y": 0,
+          "z": -11.45661792701092,
+          "yaw": 0,
+          "width": 1.98,
+          "length": 3.1,
+          "walls": 3,
+          "shelter": 0.96,
+          "rise": 0
+        },
+        {
+          "id": "p14",
+          "kind": "rail",
+          "x": 0,
+          "y": 0,
+          "z": -14.556617927010919,
+          "yaw": 90,
+          "length": 1.18,
+          "height": 0.22,
+          "trim": "wood"
+        },
+        {
+          "id": "p15",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -14.556617927010919,
+          "yaw": 0,
+          "width": 5.14,
+          "length": 3.32,
+          "walls": 11
+        },
+        {
+          "id": "p16",
+          "kind": "cup",
+          "x": 1.58,
+          "y": 0,
+          "z": -16.526617927010918,
+          "yaw": 0
+        },
+        {
+          "id": "p17",
+          "kind": "decor",
+          "x": -2.85,
+          "y": -0.23,
+          "z": -2.7,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        },
+        {
+          "id": "p18",
+          "kind": "decor",
+          "x": -2.85,
+          "y": -0.23,
+          "z": -8.6,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        },
+        {
+          "id": "p19",
+          "kind": "decor",
+          "x": -2.85,
+          "y": -0.23,
+          "z": -16.03661792701092,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        },
+        {
+          "id": "p20",
+          "kind": "decor",
+          "x": 2.85,
+          "y": -0.23,
+          "z": -2.7,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        },
+        {
+          "id": "p21",
+          "kind": "decor",
+          "x": 2.85,
+          "y": -0.23,
+          "z": -8.6,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        },
+        {
+          "id": "p22",
+          "kind": "decor",
+          "x": 2.85,
+          "y": -0.23,
+          "z": -16.03661792701092,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 1.17
+        }
+      ]
+    }
+  ]
+}

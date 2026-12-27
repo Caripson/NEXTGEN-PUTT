@@ -34,6 +34,7 @@ export interface Part extends Point {
   rise?:number
   turn?:number
   bank?:number
+  edgeWidth?:number
   walls?:number
   surface?:Surface
   trim?:Trim

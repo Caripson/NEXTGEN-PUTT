@@ -55,6 +55,7 @@ function Properties({g}:{g:Game}){
     {track&&k!=='green'&&k!=='fork'&&k!=='cross'&&field('rise',t.rise,-12,12,.05)}
     {p.turn!==undefined&&field('turn',t.turn,-360,360,5,'°')}
     {isArc(p)&&field('bank',t.tilt,-.9,.9,.025,'m/m')}
+    {isArc(p)&&field('edgeWidth',t.edgeWidth,0,p.width!*.85,.05)}
     {(k==='gate'||k==='rotor')&&<>
       {field('speed',t.speed,-240,240,5,'°/s')}
       {field('phase',t.phase,-360,360,10,'°')}

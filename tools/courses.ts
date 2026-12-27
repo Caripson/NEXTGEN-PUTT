@@ -1,6 +1,6 @@
 /** Build plain JSON originals from the very same parts used by Course Studio. */
 import {writeFileSync} from 'node:fs'
-import {defaults,envelope,part,point,type Conditions,type Part,type Place,type Kind,type Point} from '../src/course/model'
+import {DEG,offset,defaults,envelope,part,point,type Conditions,type Part,type Place,type Kind,type Point} from '../src/course/model'
 import {trackSection} from '../src/course/geometry'
 import {schema,writeCourse} from '../src/course/format'
 
@@ -62,6 +62,122 @@ function tylosand(){
   }
   save('tylosand','West Coast Welcome',2,{wind:1.18,bearing:106,gust:.17,turf:'#42a962',border:'stone',daylight:.74})
 }
-krabi()
+function stockholm(){
+  add('tee',0,0)
+  add('straight',0,1.52,0,{width:3.1,length:4.77,walls:7})
+  add('straight',0,-3.25,0,{width:3.1,length:3.1,walls:0})
+  rail(point(-1.55,0,-3.25),point(1.55,0,-6.35),{trim:'brass',height:.27})
+  add('straight',1.55,-4.8,90,{width:3.1,length:4.78,walls:3})
+  add('green',6.33,-4.8,90,{width:3.1,turn:180})
+  add('cup',6.54,-4.95)
+  add('decor',3.24,-1.62,0,{decor:'redHouse',height:2.26},-.18)
+  add('decor',-2.46,-5.7,0,{decor:'buoy',height:1.04},-.8)
+  add('decor',7.54,-2.36,0,{decor:'buoy',height:1.04},-.8)
+  save('stockholm','The Bank Shot',2,{wind:2.05,bearing:55,gust:.29,border:'wood',turf:'#329669',daylight:.85})
+}
+function vik(){
+  add('tee',0,0)
+  add('straight',0,1.42,0,{width:4.4,length:4.62,walls:7})
+  const safe={width:1.55,shelter:1}
+  const out=add('curve',1.425,-3.2,0,{...safe,length:2*Math.PI/3,turn:60})
+  const sweep=after(out,'curve',{...safe,length:3.2*2*Math.PI/3,turn:-120})
+  const last=after(sweep,'curve',{...safe,length:2*Math.PI/3,turn:60})
+  const z=trackSection(last,1).center.z
+  add('bridge',0,-3.2,0,{width:1.03,length:-z-3.2,walls:0,surface:'stone'})
+  rail(point(-2.2,0,-3.2),point(-.515,0,-3.2),{trim:'stone'})
+  rail(point(-2.2,0,z),point(-.515,0,z),{trim:'stone'})
+  add('straight',0,z,0,{width:4.4,length:1.84})
+  add('green',0,z-1.84,0,{width:4.4,turn:180})
+  add('cup',-.13,z-2.1)
+  save('vik','Black Sand',3,{wind:9.6,bearing:94,gust:.47,turf:'#2a967a',border:'stone',daylight:.65})
+}
+function kinderdijk(){
+  add('tee',0,0)
+  add('straight',-.8,1.7,0,{width:4.8,length:5.7,walls:7})
+  const side={width:1.52,shelter:.75,surface:'wood' as const}
+  const out=add('curve',-2.44,-4,0,{...side,length:2*Math.PI/4,turn:-45})
+  const sweep=after(out,'curve',{...side,length:2.55*Math.PI/2,turn:90})
+  const last=after(sweep,'curve',{...side,length:2*Math.PI/4,turn:-45})
+  const z=trackSection(last,1).center.z
+  add('straight',0,-4,0,{width:3.2,length:-z-4})
+  add('gate',0,-6.72,0,{width:2.83,height:1.54,speed:57,phase:15,trim:'stone'})
+  add('straight',-.8,z,0,{width:4.8,length:2.85,walls:11})
+  add('cup',0,z-1.69)
+  for(const s of [-1,1])add('decor',s*1.82,-6.69,0,{decor:'flowers',height:.48},-.14)
+  save('kinderdijk','Mill Timing',3,{wind:4.26,bearing:256,gust:.2,turf:'#4ba756',border:'wood',daylight:.98})
+}
+function madeira(){
+  const y=1.05
+  add('tee',0,0,0,{},y)
+  const start=add('straight',0,1.42,0,{width:3.2,length:4.52,walls:7},y)
+  const bank=after(start,'bank',{width:3.2,length:4.7*136*DEG,turn:136,rise:-.5,bank:.36,edgeWidth:.64})
+  const finish=after(bank,'straight',{width:3.2,length:3.56})
+  const {center,yaw}=trackSection(finish,1)
+  after(finish,'green',{width:3.2,turn:180})
+  const pin=offset(center,yaw,.12)
+  add('cup',pin.x,pin.z,0,{},pin.y)
+  for(const s of [0,.28,.69,1]){
+    const {left,yaw}=trackSection(bank,s)
+    const p=offset(left,yaw,0,-.45)
+    add('decor',p.x,p.z,0,{decor:'flowers',height:.84},p.y-.21)
+  }
+  save('madeira','Atlantic Curve',3,{wind:3.46,bearing:112,gust:.41,turf:'#3d996f',border:'stone',daylight:.96})
+}
+function wadi(){
+  add('tee',0,0)
+  add('straight',2.4,1.5,0,{width:7.8,length:8.05,walls:7,shelter:.54})
+  rail(point(-1.5,0,-6.55),point(3.2,0,-6.55),{trim:'stone'})
+  rail(point(-1.5,0,-3.45),point(1.55,0,-6.5),{trim:'brass',height:.28})
+  rail(point(3.2,0,-3.4),point(6.3,0,-6.5),{trim:'brass',height:.28})
+  rail(point(1.25,0,-3.36),point(2.84,0,-3.36),{trim:'stone',height:.27})
+  add('sand',2.55,-1.51,0,{length:2.42,width:2.28})
+  add('straight',4.75,-6.55,0,{width:3.1,length:5.05,shelter:.32})
+  add('green',4.75,-11.6,0,{width:3.1,turn:180})
+  add('cup',4.43,-11.89)
+  add('decor',-1.12,-6.03,0,{decor:'rock',height:1.06})
+  add('decor',5.81,-4.03,0,{decor:'rock',height:.69})
+  save('wadi','Echo Canyon',3,{wind:3.5,bearing:62,gust:.38,turf:'#589862',border:'stone',daylight:.64})
+}
+function kyoto(){
+  add('tee',0,0,-18)
+  add('straight',0,1.62,0,{width:5.14,length:4.62,walls:7})
+  rail(point(-.59,0,-3),point(.59,0,-3),{trim:'wood'})
+  let z=0
+  for(const side of [-1,1]){
+    const rise=side===-1?1.32:0
+    const base={width:1.98,shelter:side===1?.96:.44}
+    const climb=add('straight',side*1.58,-3,0,{...base,length:3.1,rise})
+    const bend=after(climb,'curve',{...base,length:1.55*36*DEG,turn:-side*36})
+    const cross=after(bend,side<0?'bridge':'straight',{...base,length:2*Math.abs(trackSection(bend,1).center.x)/Math.sin(36*DEG)})
+    const exit=after(cross,'curve',{...base,length:1.55*36*DEG,turn:side*36})
+    const run=after(exit,'straight',{...base,length:3.1,rise:-rise})
+    z=trackSection(run,1).center.z
+  }
+  rail(point(-.59,0,z),point(.59,0,z),{trim:'wood'})
+  add('straight',0,z,0,{width:5.14,length:3.32,walls:11})
+  add('cup',1.58,z-1.97)
+  for(const s of [-1,1])for(const pos of [-2.7,-8.6,z-1.48])add('decor',s*2.85,pos,0,{decor:'lantern',height:1.17},-.23)
+  save('kyoto','Bamboo Split',3,{wind:1.29,bearing:102,gust:.28,turf:'#579e55',border:'wood',daylight:.73})
+}
+function singapore(){
+  add('tee',0,0,-13,{},4.2)
+  add('straight',0,1.55,0,{width:4,length:5.95,walls:7},4.2)
+  add('straight',1.2,-4.4,0,{width:1.6,length:6,rise:-1.9,trim:'brass'},4.2)
+  add('landing',-1.73,-7.12,-14,{width:1.21,length:3.28/Math.cos(14*DEG)+.16,walls:3,trim:'brass'},2.3)
+  add('straight',-1.6,-10.4,0,{width:7.4,length:5.35,walls:11},2.3)
+  rail(point(2.1,2.3,-10.4),point(2,2.3,-10.4),{trim:'brass'})
+  rail(point(-5.3,2.3,-10.4),point(-3.17,2.3,-10.4),{trim:'brass'})
+  rail(point(-1.94,2.3,-10.4),point(.4,2.3,-10.4),{trim:'brass'})
+  add('cup',-3.72,-14.85,0,{},2.3)
+  save('singapore','Skyline Drop',4,{wind:4.6,bearing:82,gust:.37,turf:'#23897e',border:'rubber',daylight:.15})
+}
 tylosand()
+stockholm()
+vik()
+kinderdijk()
+madeira()
+wadi()
+kyoto()
+singapore()
+krabi()
 writeFileSync('docs/ngputt.schema.json',JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema',title:'NEXTGEN PUTT 1',...schema},null,2)+'\n')

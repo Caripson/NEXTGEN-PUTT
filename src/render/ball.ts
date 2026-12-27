@@ -78,14 +78,19 @@ export function golfer(){
   const group=new T.Group()
   const ball=ballMesh(classic)
   const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:radialTexture([[0,'#000000'],[.21,'#000000d8'],[.5,'#00000055'],[1,'#00000000']]),color:'#0c1519',transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+  const locator=new T.Sprite(new T.SpriteMaterial({
+    map:radialTexture([[0,'#ffffff00'],[.46,'#ffffff00'],[.49,'#061929'],[.58,'#061929'],[.59,'#ffffff'],[.74,'#ffffff'],[.77,'#0e2433'],[.89,'#0e243300'],[1,'#0e243300']]),
+    depthTest:false,depthWrite:false,transparent:true
+  }))
+  locator.renderOrder=12
   const ghosts=Array.from({length:7},()=>{
     const mesh=new T.Mesh(new T.SphereGeometry(R,16,12),new T.MeshLambertMaterial({transparent:true,opacity:.32,depthWrite:false}))
     mesh.visible=false
     return mesh
   })
   let lastStyle=classic
-  group.add(ball,shadow,...ghosts)
-  return {group,ball,update(c:Course,b:Ball,style:Style,others:Ghost[],hidden:boolean){
+  group.add(ball,shadow,locator,...ghosts)
+  return {group,ball,locator,update(c:Course,b:Ball,style:Style,others:Ghost[],hidden:boolean){
     ball.visible=!hidden
     ball.position.set(b.x,b.y,b.z)
     ball.quaternion.set(...b.q)

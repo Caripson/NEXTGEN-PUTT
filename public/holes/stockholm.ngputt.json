@@ -1,0 +1,128 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "The Bank Shot",
+  "holes": [
+    {
+      "id": "stockholm",
+      "revision": 1,
+      "name": "The Bank Shot",
+      "par": 2,
+      "conditions": {
+        "place": "stockholm",
+        "daylight": 0.85,
+        "cycle": false,
+        "wind": 2.05,
+        "bearing": 55,
+        "gust": 0.29,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#329669",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.52,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 4.77,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -3.25,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 3.1,
+          "walls": 0
+        },
+        {
+          "id": "p4",
+          "kind": "rail",
+          "x": 0,
+          "y": 0,
+          "z": -4.8,
+          "yaw": 45.00000000000001,
+          "length": 4.384062043356594,
+          "height": 0.27,
+          "trim": "brass"
+        },
+        {
+          "id": "p5",
+          "kind": "straight",
+          "x": 1.55,
+          "y": 0,
+          "z": -4.8,
+          "yaw": 90,
+          "width": 3.1,
+          "length": 4.78,
+          "walls": 3
+        },
+        {
+          "id": "p6",
+          "kind": "green",
+          "x": 6.33,
+          "y": 0,
+          "z": -4.8,
+          "yaw": 90,
+          "width": 3.1,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p7",
+          "kind": "cup",
+          "x": 6.54,
+          "y": 0,
+          "z": -4.95,
+          "yaw": 0
+        },
+        {
+          "id": "p8",
+          "kind": "decor",
+          "x": 3.24,
+          "y": -0.18,
+          "z": -1.62,
+          "yaw": 0,
+          "decor": "redHouse",
+          "height": 2.26
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": -2.46,
+          "y": -0.8,
+          "z": -5.7,
+          "yaw": 0,
+          "decor": "buoy",
+          "height": 1.04
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": 7.54,
+          "y": -0.8,
+          "z": -2.36,
+          "yaw": 0,
+          "decor": "buoy",
+          "height": 1.04
+        }
+      ]
+    }
+  ]
+}

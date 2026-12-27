@@ -1,0 +1,131 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Atlantic Curve",
+  "holes": [
+    {
+      "id": "madeira",
+      "revision": 1,
+      "name": "Atlantic Curve",
+      "par": 3,
+      "conditions": {
+        "place": "madeira",
+        "daylight": 0.96,
+        "cycle": false,
+        "wind": 3.46,
+        "bearing": 112,
+        "gust": 0.41,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#3d996f",
+        "border": "stone"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 1.05,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 1.05,
+          "z": 1.42,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 4.52,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "bank",
+          "x": 0,
+          "y": 1.05,
+          "z": -3.0999999999999996,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 11.156144578747755,
+          "turn": 136,
+          "bank": 0.36,
+          "walls": 3,
+          "rise": -0.5,
+          "edgeWidth": 0.64
+        },
+        {
+          "id": "p4",
+          "kind": "straight",
+          "x": 8.080897061591662,
+          "y": 0.55,
+          "z": -6.364894341157287,
+          "yaw": 136,
+          "width": 3.2,
+          "length": 3.56,
+          "walls": 3
+        },
+        {
+          "id": "p5",
+          "kind": "green",
+          "x": 10.553880860425691,
+          "y": 0.55,
+          "z": -3.8040446519516884,
+          "yaw": 136,
+          "width": 3.2,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p6",
+          "kind": "cup",
+          "x": 10.63723986488077,
+          "y": 0.55,
+          "z": -3.7177238759110502,
+          "yaw": 0
+        },
+        {
+          "id": "p7",
+          "kind": "decor",
+          "x": -2.0500000000000003,
+          "y": 0.8400000000000001,
+          "z": -3.0999999999999996,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.84
+        },
+        {
+          "id": "p8",
+          "kind": "decor",
+          "x": -0.6132649311247067,
+          "y": 1.1438156278388547,
+          "z": -7.263137731528993,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.84
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": 5.152050746945647,
+          "y": 0.9713984107821478,
+          "z": -9.834845961281214,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.84
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": 9.555543652285897,
+          "y": 0.3400000000000002,
+          "z": -7.788944000598231,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.84
+        }
+      ]
+    }
+  ]
+}

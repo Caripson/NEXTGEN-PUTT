@@ -1,0 +1,155 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Mill Timing",
+  "holes": [
+    {
+      "id": "kinderdijk",
+      "revision": 1,
+      "name": "Mill Timing",
+      "par": 3,
+      "conditions": {
+        "place": "kinderdijk",
+        "daylight": 0.98,
+        "cycle": false,
+        "wind": 4.26,
+        "bearing": 256,
+        "gust": 0.2,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#4ba756",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": -0.8,
+          "y": 0,
+          "z": 1.7,
+          "yaw": 0,
+          "width": 4.8,
+          "length": 5.7,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "curve",
+          "x": -2.44,
+          "y": 0,
+          "z": -4,
+          "yaw": 0,
+          "width": 1.52,
+          "length": 1.5707963267948966,
+          "turn": -45,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.75,
+          "surface": "wood"
+        },
+        {
+          "id": "p4",
+          "kind": "curve",
+          "x": -3.0257864376269046,
+          "y": 0,
+          "z": -5.414213562373095,
+          "yaw": -45,
+          "width": 1.52,
+          "length": 4.005530633326986,
+          "turn": 90,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.75,
+          "surface": "wood"
+        },
+        {
+          "id": "p5",
+          "kind": "curve",
+          "x": -3.0257864376269046,
+          "y": 0,
+          "z": -9.020458146424486,
+          "yaw": 45,
+          "width": 1.52,
+          "length": 1.5707963267948966,
+          "turn": -45,
+          "bank": 0,
+          "walls": 3,
+          "shelter": 0.75,
+          "surface": "wood"
+        },
+        {
+          "id": "p6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -4,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 6.43467170879758,
+          "walls": 3
+        },
+        {
+          "id": "p7",
+          "kind": "gate",
+          "x": 0,
+          "y": 0,
+          "z": -6.72,
+          "yaw": 0,
+          "width": 2.83,
+          "height": 1.54,
+          "length": 0.28,
+          "speed": 57,
+          "phase": 15,
+          "trim": "stone"
+        },
+        {
+          "id": "p8",
+          "kind": "straight",
+          "x": -0.8,
+          "y": 0,
+          "z": -10.43467170879758,
+          "yaw": 0,
+          "width": 4.8,
+          "length": 2.85,
+          "walls": 11
+        },
+        {
+          "id": "p9",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -12.12467170879758,
+          "yaw": 0
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": -1.82,
+          "y": -0.14,
+          "z": -6.69,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.48
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": 1.82,
+          "y": -0.14,
+          "z": -6.69,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.48
+        }
+      ]
+    }
+  ]
+}

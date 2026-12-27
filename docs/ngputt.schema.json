@@ -212,6 +212,11 @@
                   "minimum": -0.9,
                   "maximum": 0.9
                 },
+                "edgeWidth": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 12
+                },
                 "walls": {
                   "type": "integer",
                   "minimum": 0,

@@ -106,8 +106,19 @@ function addStrip(course:Course,p:Part,sections:Section[],mask:number) {
   if(mask&END)addWall(course,p,last.left,last.right)
   for(let i=1;i<sections.length;i++){
     const a=sections[i-1],b=sections[i]
-    addFace(course,p,a.left,a.right,b.left)
-    addFace(course,p,a.right,b.right,b.left)
+    const quad=(owner:Part,al:Point,ar:Point,bl:Point,br:Point)=>{
+      addFace(course,owner,al,ar,bl)
+      addFace(course,owner,ar,br,bl)
+    }
+    const edge=isArc(p)?clamp((p.edgeWidth??0)/p.width!,0,.85):0
+    if(edge>0){
+      const outsideLeft=(p.turn??0)>0
+      const rough:Part={...p,surface:'rough',color:undefined}
+      const boundary=(s:Section)=>blend(s.left,s.right,outsideLeft?edge:1-edge)
+      const u=boundary(a),v=boundary(b)
+      quad(outsideLeft?rough:p,a.left,u,b.left,v)
+      quad(outsideLeft?p:rough,u,a.right,v,b.right)
+    }else quad(p,a.left,a.right,b.left,b.right)
     if(p.kind==='tunnel'){
       const h=p.height??1.25
       const top=(q:Point)=>point(q.x,q.y+h,q.z)

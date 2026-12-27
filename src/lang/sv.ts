@@ -1,5 +1,6 @@
 import type {Language} from './en'
 export const sv:Language={
+  edgeWidth:"Trög ytterkant",
   setup:"Matchinställningar",
   start:"Starta match",
   startTour:"Starta tour",
