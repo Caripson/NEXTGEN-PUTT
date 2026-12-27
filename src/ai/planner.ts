@@ -146,7 +146,7 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
   }
   for(const v of targets)aimed(v,false,.08)
   const margin=rank>=3?.004:.01
-  const checks=rank>=3?2:rank===2?1:0
+  const checks=rank>=2?2:0
   const allowed=()=>tries<cap-checks&&(tries===0||performance.now()-started<maxMs)
   function evaluate(shot:Shot,record=true):Candidate|undefined{
     if(!allowed())return
@@ -185,13 +185,20 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
   }
   function robust(candidate:Candidate){
     if(rank<5||!candidate.win)return candidate.win
+    // A bend can amplify tiny direction changes. Test independent aim and speed
+    // deviations, and remember partial success even if no shot survives all four.
     let hits=0
-    for(const s of [-1,1]){
-      const variation=evaluate({yaw:candidate.yaw+s*.22,power:clamp(candidate.power*(1+s*.012),.04,1),tick:candidate.tick},false)
+    for(const [a,b] of [[-.62,0],[.62,0],[0,-.6],[0,.6]]){
+      const variation=evaluate({
+        yaw:candidate.yaw+a*style.aim,
+        power:clamp(candidate.power*(1+b*style.power),.04,1),
+        tick:candidate.tick
+      },false)
       if(variation?.win)hits++
     }
-    if(hits===2){candidate.value=-22;best=candidate;return true}
-    return false
+    candidate.value-=hits*.45
+    if(!best||candidate.value<best.value)best=candidate
+    return hits===4
   }
   function search(){
     for(const s of shotList){
@@ -212,9 +219,10 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
         shot={yaw:normalAngle(direction(from,anchor)+(rnd()-.5)*spread),power:.27+rnd()*.73,tick:timeFor(i+2)}
       }else{
         const anchor=i%9===2&&viable.length>2?viable[Math.floor(rnd()*viable.length)]:centre
-        const width=anchor.value<1.4||anchor.win?1:Math.max(1.7,13*(1-step))
+        const refine=rank===5&&anchor.win&&i%5!==0
+        const width=refine?.23:anchor.value<1.4||anchor.win?1:Math.max(1.7,13*(1-step))
         const j=(i%3===0?0:(rnd()-.5)*2*width)
-        const a=(i%3===1?0:(rnd()-.5)*Math.max(.018,(1-step)*.24))
+        const a=(i%3===1?0:(rnd()-.5)*(refine?.02:Math.max(.018,(1-step)*.24)))
         shot={yaw:normalAngle(anchor.yaw+j),power:clamp(anchor.power+a,.052,1),tick:moving&&i%5===1?timeFor(i):anchor.tick}
       }
       const result=evaluate(shot)
@@ -250,7 +258,7 @@ export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
     tries++
     const {outcome}=simulate(c,ball,shot,seed)
     if(outcome==='stopped'||outcome==='sunk')break
-    shot=execution((rank>=3?.29:.67)**(i+1))
+    shot=execution((rank>=3?.29:.48)**(i+1))
   }
   return {shot,tries,value:best?.value??1000}
 }

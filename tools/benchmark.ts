@@ -49,6 +49,8 @@ function summary(level:string,id?:string){
   return mean.toFixed(2)+' / '+(100*completed/rows.length).toFixed(1)+'%'
 }
 if(trials===30&&courses.length===9){
+  const rows=all.map(r=>[r.level,r.hole,r.trial,1729+104729*r.trial,r.shots,r.finished,r.water,r.timeouts,r.simulations].join(','))
+  writeFileSync('docs/ai-trials.csv',['level,hole,trial,seed,shots,finished,water,technicalResets,simulations',...rows,''].join('\n'))
   const lines=[
     '# CPU benchmark',
     '',
@@ -61,7 +63,7 @@ if(trials===30&&courses.length===9){
     '',
     'Run `npm run benchmark` to reproduce the experiment. The ordinary importer loads each original. Match seeds are 1729 + 104729 × trial for trials 0–29. This gives 1,620 independent player-hole runs. Player index 0, hole index 0, minimum release tick 139, no stored solutions. The comparison uses the full per-level simulation budgets to avoid dependence on CPU scheduling. During play the worker also has a wall-clock deadline.',
     '',
-    'Raw per-trial results, water counts, technical resets and planner timings are written to `.artifacts/ai-results.json`.',
+    '[Raw per-trial results](ai-trials.csv) include the initial seed, water penalties, technical resets and simulations used. A local copy with planner timings is written to `.artifacts/ai-results.json`.',
     ''
   ]
   writeFileSync('docs/AI_RESULTS.md',lines.join('\n'))
