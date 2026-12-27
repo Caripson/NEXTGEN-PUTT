@@ -23,6 +23,6 @@ npm run dev
 
 Run `npm test` for the simulation and rules suite or `npm run check` for the complete static build checks. Use `npm run build` followed by `npm run preview` to play the production build. Set `BASE_PATH=/NEXTGEN-PUTT/` for a project subdirectory.
 
-[How to play](docs/CONTROLS.md) · [Contributing and adding a hole](CONTRIBUTING.md) · [Course format](docs/COURSE_FORMAT.md) · [Physics](docs/PHYSICS.md) · [CPU results](docs/AI_RESULTS.md) · [Testing and publishing](docs/PUBLISHING.md) · [Work log](docs/WORKLOG.md)
+[Banguide med alla nio hål](docs/TOUR.md) · [How to play](docs/CONTROLS.md) · [Contributing and adding a hole](CONTRIBUTING.md) · [Course format](docs/COURSE_FORMAT.md) · [Physics](docs/PHYSICS.md) · [CPU results](docs/AI_RESULTS.md) · [Testing and publishing](docs/PUBLISHING.md) · [Work log](docs/WORKLOG.md)
 
 [MIT](LICENSE) © 2026 Johan Caripson. All original code, courses, procedural art, sound, tools and documentation share this licence. [Third-party notices](THIRD_PARTY_NOTICES.md)
