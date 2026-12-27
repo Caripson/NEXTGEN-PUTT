@@ -12,6 +12,7 @@ import {
   type Course,
 } from './geometry'
 import { DEG, distance, isArc, isTrack, offset, type Hole, type Part } from './model'
+import { insideWedge, isMovingTool, isPassage, moverRadius } from './obstacles'
 import { MAX_PARTS } from './format'
 
 export type IssueKey =
@@ -48,6 +49,13 @@ const marker = (s: Course, m: Part) => {
     )
       return 'outside'
     for (const w of s.walls) {
+      if (
+        w.owner.kind === 'wedge' &&
+        m.y < w.a.y + w.height &&
+        m.y + 0.1 > w.a.y &&
+        insideWedge(w.owner, p)
+      )
+        return 'blocked'
       const q = nearestOnWall(w, p.x, p.z)
       if (distance(p, q) < w.radius + 0.006 && m.y < q.y + w.height && m.y + 0.1 > q.y) return 'blocked'
     }
@@ -75,12 +83,14 @@ export function validate(hole: Hole, c = compile(hole)): Issue[] {
   for (const raw of hole.parts) {
     const p = normalize(raw)
     if (
-      ['rotor', 'gate'].includes(p.kind) &&
+      isMovingTool(p.kind) &&
       p.speed &&
-      distance(c.tee, p) < (p.kind === 'rotor' ? p.length! / 2 : p.height!) + R + 0.1 &&
+      distance(c.tee, p) < moverRadius(p) + R + 0.1 &&
       Math.abs(c.tee.y - p.y) < 0.12
     )
       add('moving', p.id)
+    if (isPassage(p.kind) && (p.height! < 0.33 || p.width! < 0.21 || p.length! < 0.24))
+      add('narrow', p.id)
     if (!isTrack(p)) continue
     if (p.width! < 0.35) add('narrow', p.id)
     if (isArc(p) && (Math.abs((p.turn ?? 0) * DEG) * p.width!) / 2 >= p.length! - 0.05)

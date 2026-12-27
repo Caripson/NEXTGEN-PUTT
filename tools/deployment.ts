@@ -20,6 +20,7 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true })
   .sort()
 assert(
   files.includes('index.html') &&
+    files.includes('play/index.html') &&
     files.includes('LICENSE') &&
     files.some((f) => f.startsWith('assets/worker-')),
   'Run npm run build first.',
@@ -31,7 +32,10 @@ async function verify() {
   for (;;) {
     const file = files.shift()
     if (!file) return
-    const target = new URL(file === 'index.html' ? './' : file, base)
+    const target = new URL(
+      file === 'index.html' ? './' : file === 'play/index.html' ? 'play/' : file,
+      base,
+    )
     try {
       const expected = readFileSync(join(root, file))
       const response = await fetch(target, { redirect: 'error', signal: AbortSignal.timeout(30000) })

@@ -1,9 +1,13 @@
 import * as T from 'three'
-import { groundShift } from './clearance'
+import { Foliage } from './foliage'
+import { Breakers, landscapeGrid, yacht } from './coast'
+import { batches, local, buildKit } from './objects/kit'
+import { seaside } from './objects/seaside'
+import { groundShift, sceneryBounds } from './clearance'
 import { WATER } from '../course/geometry'
-import { offset, point, seeded, type Point } from '../course/model'
+import { clamp, blend, mix, part, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
-import { clump, pine } from './props'
+import { clump } from './props'
 import type { Designer } from './types'
 
 function tower(art: Art, p: Point) {
@@ -54,78 +58,113 @@ function tower(art: Art, p: Point) {
 
 export const tylosand: Designer = (course, detail) => {
   const group = new T.Group(),
-    beach = new Art(),
-    grass = new Art(),
-    rand = seeded(901)
-  const { minX, maxX, minZ, maxZ } = course.bounds
-  const edge = minZ - 4.8
-  const high = detail !== 'low'
-  beach.put('box', point(0, -0.967, (edge + 105) / 2), 204, 1.14, 105 - edge, '#ffdea4')
-  for (let i = 0; i < 75; i++) {
-    const side = i % 2 === 0 ? -1 : 1
-    const z = edge + rand() * 53
-    const width = 6 + rand() * 9
-    const x = side < 0 ? minX - width * 0.55 - rand() * 45 : maxX + width * 0.55 + rand() * 39
-    const h = 1 + rand() * 3.4
-    beach.put(
-      'orb',
-      point(x, -1.2, z),
-      width,
-      h * 1.64,
-      5 + rand() * 8,
-      tint('#f1d29a', 0.84 + rand() * 0.36),
-    )
-    if (i % 3 === 0 && z > edge + 8) pine(beach, point(x, 0.9, z), h * 1.3, rand)
+    buildings = new Art({ rod: 'alloy', mesh: 'cloth', box: 'paint', taper: 'bark' }),
+    detailArt = new Art({ mesh: 'cloth', box: 'teak' }),
+    vegetation = new Foliage('marram', detail),
+    trees = new Foliage('spruce', detail),
+    boats = new Art({ mesh: 'cloth' }),
+    surf = new Breakers(),
+    kit = batches(detail !== 'low'),
+    rnd = seeded(901)
+  const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
+  const edge = minZ - 4.85
+  const shoulder = (x: number, z: number) => {
+    const d = Math.max(0, minX - x - 0.26, x - maxX - 0.26)
+    const rolling =
+      1.96 +
+      0.83 * Math.sin(z * 0.39 + x * 0.342) +
+      0.71 * Math.sin(x * 0.33 - z * 0.64) +
+      0.25 * Math.cos(x * 1.14 + z)
+    const high = clamp((z - edge - 4.2) / 5.5, 0, 1) * clamp((d - 1.6) / 8.3, 0, 1)
+    const hill =
+      clamp(d / 5, 0, 1) *
+      (0.381 + 0.21 * Math.cos(z * 0.44 + x * 0.87) + 0.09 * Math.sin(z * 1.38 + x * 0.68))
+    const y = -0.416 + hill + high * rolling + 0.029 * Math.cos(x * 1.32 + z * 0.858)
+    const shore = clamp((z - edge + 2 + Math.cos(x * 0.26) * 0.46) / 4.3, 0, 1)
+    return point(x, mix(-1.32, y, shore), z)
   }
-  const density = course.hole.conditions.vegetation
-  for (let i = 0; i < (high ? 135 : 68) * density; i++) {
-    const s = i % 2 ? -1 : 1,
-      x = s === 1 ? maxX + 0.5 + rand() * 3.5 : minX - 0.5 - rand() * 3
-    const p = point(x, -0.34, minZ + rand() * (maxZ - minZ + 1.6))
-    clump(grass, p, 0.45 + rand() * 0.81, rand, i % 2 ? '#b8ac4e' : '#8c9f49', 9)
-    if (i % 4 === 0) {
-      const tip = offset(p, 84, 0.31, 0, 1.04)
-      grass.beam(p, tip, 0.018, '#a69b4d')
-      grass.beam(tip, place(tip, 0.084, 0.24), 0.057, '#f8d88d', 'taper')
+  const low = detail === 'low',
+    veg = course.hole.conditions.vegetation
+  const beach = landscapeGrid(
+    low ? 67 : 123,
+    low ? 55 : 100,
+    (u, v) => {
+      const q = shoulder(mix(minX - 61, maxX + 61, u), mix(edge - 4, maxZ + 71, v))
+      const shade =
+        0.96 + Math.cos(q.z * 0.35 + q.x * 0.47) * 0.044 + Math.sin(q.x * 1.53 - q.z) * 0.029
+      return [q, tint('#f3d09d', shade)]
+    },
+    'sand',
+  )
+  for (let i = 0; i < 78 * veg; i++) {
+    const side = i % 2 ? -1 : 1
+    const x = (side > 0 ? maxX : minX) + side * (10 + 33 * rnd())
+    const p = shoulder(x, edge + 11 + rnd() * 40)
+    trees.fir(buildings, place(p, 0, -0.52), 2.65 + rnd() * 5.13, true)
+  }
+  const grass = new Art({ mesh: 'cloth' })
+  for (let i = 0; i < (low ? 74 : 184) * veg; i++) {
+    const s = i % 2 ? -1 : 1
+    const near = i < 70,
+      x = (s > 0 ? maxX : minX) + s * (0.55 + (near ? 3.4 : 10) * rnd())
+    const z = minZ + 0.35 + rnd() * (maxZ - minZ + 3.46)
+    const p = place(shoulder(x, z), 0, -0.12)
+    const size = 0.49 + 0.84 * rnd()
+    if (near) clump(grass, p, size * 0.84, rnd, i % 2 ? '#9e9a47' : '#849446', low ? 3 : 6)
+    vegetation.tuft(p, size, near ? 4 : 3, i % 4 ? '#d9dda3' : '#abcc77')
+  }
+  tower(buildings, place(shoulder(maxX + 3.4, minZ - 2.37), 0, -0.115))
+  const lounge = (i: number, x: number, z: number, shade: boolean) => {
+    const at = place(shoulder(x, z), 0, -0.07)
+    const p = {
+      ...part('decor', 'sand-' + i, x, z, at.y, 12 + 9 * rnd()),
+      decor: shade ? ('parasol' as const) : ('lounger' as const),
+      height: shade ? 2.36 : 0.77,
+      color: i % 4 < 2 ? '#d54932' : '#316597',
+    }
+    seaside(local(kit, p, !low))
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = minX - 4.6 - i * 3.47,
+      z = minZ - 1.35 + 0.53 * Math.cos(i)
+    lounge(i * 2, x, z, true)
+    lounge(i * 2 + 1, x + 0.57, z + 0.55, false)
+  }
+  // Timber fence on the path through the dunes.
+  for (const s of [-1, 1]) {
+    let start: Point | undefined
+    for (let i = 0; i < 23; i++) {
+      const p = shoulder(
+        (s < 0 ? minX : maxX) + s * (3.46 + 0.47 * Math.sin(i * 0.72)),
+        minZ + 0.7 + i * 0.94,
+      )
+      const tip = place(p, rnd() * 0.12, 0.72 + rnd() * 0.16, 0.04)
+      detailArt.beam(place(p, 0, -0.44), tip, 0.104, tint('#bb8556', 0.72 + 0.41 * rnd()), 'box')
+      if (start) {
+        for (const y of [-0.11, -0.38]) {
+          const c = place(blend(start, tip, 0.5), 0, y - 0.126)
+          detailArt.beam(place(start, 0, y), c, 0.034, '#a88e62')
+          detailArt.beam(c, place(tip, 0, y), 0.034, '#866d4e')
+        }
+      }
+      start = tip
     }
   }
-  tower(beach, point(maxX + 2.86, -0.34, minZ - 1))
-  for (let i = 0; i < 7; i++) {
-    const q = point(minX - 4.6 - i * 2.7, -0.48, minZ - 2.03 + 0.7 * Math.sin(i))
-    const color = i % 2 ? '#ee6656' : '#428cb8'
-    beach.put('rod', place(q, 0, 1.05), 0.067, 2.46, 0.067, '#ede5cf')
-    for (let j = 0; j < 12; j++)
-      beach.tri(
-        place(q, 0, 2.58),
-        offset(q, 30 * j, 1.34, 0, 2),
-        offset(q, 30 * (j + 1), 1.34, 0, 2),
-        j % 2 ? color : '#f9f2d2',
-      )
-  }
-  for (let i = 0; i < 11; i++) {
-    const q = point(-23 + i * 6, WATER, edge - 18 - rand() * 22)
-    beach.put('stone', q, 2.74, 0.56, 0.87, '#a04638')
-    beach.beam(q, place(q, 0, 3.2), 0.044, '#463542')
-    beach.tri(place(q, 0.06, 0.36), place(q, 0.06, 3.13), place(q, 1.37, 0.36), '#fff9ef')
-    beach.tri(
-      place(q, -0.08, 0.36),
-      place(q, -0.08, 2.64),
-      place(q, -0.99, 0.36),
-      i % 2 ? '#d3553b' : '#4c81b7',
+  for (let i = 0; i < 9; i++) {
+    const p = point(-34 + i * 9.56 + 4 * rnd(), WATER, edge - 21 - rnd() * 41)
+    yacht(
+      boats,
+      p,
+      i % 3 ? -64 + 22 * rnd() : 71,
+      2.1 + 2.49 * rnd(),
+      ['#c64f3b', '#3a6496', '#fff4d6'][i % 3],
     )
   }
-  const surf = new Art()
-  for (let i = 0; i < 85; i++) {
-    surf.put(
-      'leaf',
-      point((rand() - 0.5) * 70, WATER + 0.055, edge - rand() * 2.2),
-      0.75 + rand() * 3,
-      0.076,
-      rand() * 0.78,
-      '#dcf8f6',
-    )
+  for (let i = 0; i < 96; i++) {
+    const x = (rnd() - 0.5) * 122
+    surf.patch(x, edge + 0.3 - rnd() * 3.7, 4 * rnd() - 2, 6 + rnd() * 15, 1.4 + rnd() * 2.49)
   }
-  const foam = surf.build(false, false)
+  const foam = surf.build()
   const gulls = Array.from({ length: 6 }, (_, i) => {
     const bird = new Art()
     for (const s of [-1, 1]) {
@@ -141,15 +180,25 @@ export const tylosand: Designer = (course, detail) => {
     b.position.set(-6 + i * 1.4, 4 + Math.sin(i) * 1.13, edge - 3 - i * 2.4)
     return b
   })
-  const grasses = grass.build()
-  const land = beach.build()
-  land.position.y = grasses.position.y = groundShift(course, -0.967 + 1.14 / 2)
-  group.add(land, grasses, foam, ...gulls)
+  const land = new T.Group()
+  buildKit(land, kit)
+  land.add(
+    vegetation.build(),
+    trees.build(false),
+    grass.build(),
+    beach,
+    buildings.build(),
+    detailArt.build(),
+  )
+  land.position.y = groundShift(course, -0.34)
+  const marina = boats.build(false)
+  group.add(land, foam, marina, ...gulls)
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      grasses.rotation.z = Math.sin(sec * 1.85) * t.wind.speed * 0.004
+      marina.position.y = 0.044 * Math.sin(sec * 1.01)
+      marina.position.x = 5 * Math.sin(sec * 0.038)
       foam.position.z = 0.42 * Math.sin(sec * 1.14)
       gulls.forEach((g, i) => {
         g.position.x = -6 + i * 1.4 + Math.sin(sec * 0.24 + i * 0.27) * 6

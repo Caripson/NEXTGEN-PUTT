@@ -1,0 +1,299 @@
+import * as T from 'three'
+import { DECK } from '../../course/geometry'
+import { curb, passage, sliderRadius, vertices } from '../../course/obstacles'
+import { DEG, offset, point, seeded, type Part, type Point } from '../../course/model'
+import { grotto } from './grotto'
+import { Art, place, tint, type Paint } from '../art'
+
+type At = (x: number, y: number, z: number) => Point
+
+/** Shared stepped courses capped with beaten gold. Below a passage, the
+ * structure splits into two matching piers at the exact collision edges. */
+export function pyramid(
+  art: Art,
+  metallic: Art,
+  at: At,
+  yaw: number,
+  base: number,
+  w: number,
+  l: number,
+  h: number,
+  c: Paint,
+  rows = 12,
+) {
+  const dy = h / rows
+  for (let i = 0; i < rows; i++) {
+    const k = 1 - i / rows
+    const body = i >= rows - 2 ? metallic : art
+    body.put(
+      'box',
+      at(0, base + dy * (i + 0.48), 0),
+      k * w,
+      dy * 1.03,
+      k * l,
+      i >= rows - 2 ? '#fac45c' : tint(c, 0.87 + 0.11 * Math.cos(i * 9)),
+      yaw,
+    )
+  }
+  const top = base + h
+  for (let i = 0; i < 4; i++) {
+    const corner = (index: number) =>
+      at(
+        (([1, 1, -1, -1][index % 4] * w) / rows) * 0.5,
+        top,
+        (([-1, 1, 1, -1][index % 4] * l) / rows) * 0.5,
+      )
+    metallic.tri(corner(i), corner(i + 1), at(0, top + dy, 0), '#ffd96a')
+  }
+}
+
+/** Batch identical materials across many editable obstacles. Keep roofs in a
+ * separate layer so the player can read the hidden lane from above. */
+export class ObstacleArt {
+  private piers = new Art({
+    round: 'masonry',
+    box: 'masonry',
+    block: 'rock',
+    clod: 'rock',
+    crown: 'leaves',
+    stone: 'rock',
+  })
+  private trim = new Art('alloy')
+  private gear = new Art('paint')
+  private grottoWall = new Art('rock')
+  private moss = new Art('hedge')
+  private rock = new Art('rock')
+  private cap = new Art({
+    box: 'masonry',
+    round: 'masonry',
+    clod: 'rock',
+    block: 'rock',
+    crown: 'leaves',
+    cone: 'rock',
+    rod: 'teak',
+  })
+  private top = new Art('alloy')
+  private crystal = new Art()
+  add(p: Part, detail: boolean) {
+    if (p.kind === 'bumper') {
+      const h = p.height!,
+        w = p.width!
+      for (const [y, height, width, color] of [
+        [0.046, 0.092, 0.9, '#354152'],
+        [0.46, 0.75, 1, p.color ?? '#b02d3f'],
+        [0.45, 0.29, 1.008, '#fff2cd'],
+        [0.84, 0.12, 0.98, '#442e40'],
+        [0.936, 0.124, 0.89, '#ffb642'],
+        [1, 0.021, 0.73, '#fc5346'],
+        [1.015, 0.026, 0.26, '#ffdd9b'],
+      ] as const)
+        this.gear.put('round', place(p, 0, h * y), w * width, h * height, w * width, color)
+      for (let i = 0; i < 8; i++)
+        this.trim.put(
+          'rod',
+          offset(p, p.yaw + i * 45, w * 0.389, 0, h * 0.999),
+          w * 0.05,
+          h * 0.04,
+          w * 0.05,
+          '#833c2a',
+        )
+    } else if (p.kind === 'wedge') {
+      const pts = vertices(p)
+      const top = pts.map((q) => place(q, 0, p.height))
+      this.trim.tri(top[0], top[1], top[2], p.color ?? '#e7a74f')
+      for (let i = 0; i < 3; i++) {
+        const a = pts[i],
+          b = pts[(i + 1) % 3]
+        this.trim.put('round', place(a, 0, p.height! / 2), 2 * curb, p.height!, 2 * curb, '#ffdd8e')
+        const edge = (t: number) => [place(a, 0, p.height! * t), place(b, 0, p.height! * t)] as const
+        this.trim.quad(...edge(0), top[(i + 1) % 3], top[i], '#6c3e1b', '#ffc861')
+        this.trim.beam(...edge(0.92), curb * 2, '#ffdd8e')
+        this.gear.beam(...edge(0.4), curb * 2, '#a63d22')
+      }
+    } else this.portal(p, detail)
+  }
+  private portal(p: Part, detail: boolean) {
+    const { at, radius: r, side: x, half: z, jambs, roof } = passage(p)
+    const h = p.height!,
+      a = p.yaw * DEG
+    const cave = p.kind === 'cave',
+      egypt = p.kind === 'pyramidGate'
+    const color = p.color ?? (cave ? '#77695b' : egypt ? '#dfb56f' : '#a59587')
+    const span = 2 * (x + r)
+    const pierH = h + DECK
+    const rnd = seeded(Math.round(p.width! * 210))
+    for (const [i, s] of [-1, 1].entries()) {
+      const { a: left, b: right } = jambs[i]
+      // Full contact face and rounded ends, following the two physics capsules.
+      const solid = cave ? this.grottoWall : this.piers
+      solid.put(
+        'box',
+        at(x * s, pierH / 2, 0),
+        2 * r,
+        pierH,
+        (z - r) * 2,
+        tint(color, cave ? 0.48 : 0.93),
+        a,
+      )
+      for (const b of [left, right])
+        solid.put('round', place(b, 0, pierH / 2), r * 2, pierH, r * 2, color, a)
+      if (cave) {
+        grotto(p, s, detail, color, rnd, this.grottoWall, this.rock, this.moss, this.crystal)
+      } else if (egypt) {
+        for (const dir of [-1, 1]) {
+          for (let b = 0; b < 2; b++) {
+            const q = (y: number) => at(s * (x + (b - 0.5) * r * 0.78), h * y, dir * (z - r * 0.57))
+            this.piers.put('round', q(0.49), r * 0.94, h, r * 0.94, color)
+            for (const y of [0.044, 0.125, 0.849, 0.95])
+              this.trim.put(
+                'round',
+                q(y),
+                r * 1.065,
+                h * 0.071,
+                r * 1.065,
+                y < 0.5 ? '#5c5260' : '#e6a739',
+              )
+          }
+          for (const y of [0.22, 0.37, 0.52, 0.65]) {
+            this.trim.put(
+              'box',
+              at(s * x, y * h, dir * z),
+              r * 0.53,
+              h * 0.077,
+              r * 0.064,
+              y > 0.5 ? '#2a7671' : '#ba7633',
+              a,
+              0,
+              0.785,
+            )
+          }
+        }
+      } else {
+        for (const end of [-1, 1]) {
+          const tower = (y: number) => at(s * x, y, end * (z - r))
+          this.cap.put('round', tower(pierH + 0.13 * h), 2 * r, 0.37 * h, 2 * r, color)
+          for (let k = 0; k < 7; k++) {
+            this.cap.put(
+              'box',
+              offset(tower(pierH + 0.348 * h), p.yaw + (k * 360) / 7, r * 0.83),
+              r * 0.44,
+              0.145 * h,
+              r * 0.325,
+              color,
+              a + (k * 2 * Math.PI) / 7,
+            )
+          }
+          this.gear.put('box', at(s * x, h * 0.7, end * z), 0.22 * r, 0.19 * h, 0.026, '#372d31', a)
+        }
+      }
+    }
+    if (cave) {
+      for (const { x0, x1, y0, y1 } of roof) {
+        this.rock.quad(at(x0, y0, -z), at(x1, y1, -z), at(x1, y1, z), at(x0, y0, z), tint(color, 0.426))
+        for (const end of [-z, z]) {
+          this.rock.quad(
+            at(x0, y0, end),
+            at(x1, y1, end),
+            at(x1, h + DECK, end),
+            at(x0, h + DECK, end),
+            tint(color, 0.677),
+            tint(color, 0.903),
+          )
+          // Broken strata rise from the same arch that deflects a high jump.
+          const depth = h + DECK - y1
+          this.rock.put(
+            'clod',
+            at((x0 + x1) * 0.5, Math.max(y0, y1) + depth * 0.54, end),
+            Math.abs(x1 - x0) * 2.1,
+            depth * 0.962,
+            r * 0.99,
+            tint(color, 0.78 + rnd() * 0.34),
+            a,
+          )
+        }
+      }
+    } else this.cap.put('box', at(0, h + DECK / 2, 0), span - 2 * r, DECK, z * 2, tint(color, 0.8), a)
+    if (egypt) {
+      pyramid(this.cap, this.top, at, a, h + DECK, span, z * 2, span * 0.42, color, 9)
+      for (const end of [-1, 1]) {
+        for (const k of [0.14, 0.58, 0.9])
+          this.top.put(
+            'box',
+            at(0, h + k * DECK, end * z),
+            2 * x,
+            0.032,
+            0.052,
+            k === 0.58 ? '#18606a' : '#e0af59',
+            a,
+          )
+        for (let i = -5; i <= 5; i++)
+          this.top.put(
+            'box',
+            at(i * x * 0.146, h + 0.076, end * (z + 0.028)),
+            0.065,
+            0.065,
+            0.037,
+            '#f5c558',
+            a,
+            0,
+            0.785,
+          )
+      }
+    } else if (!cave) {
+      const n = Math.max(2, Math.min(16, Math.round(p.width! / 0.238)))
+      for (let j = 0; j < n; j++)
+        for (const end of [-1, 1]) {
+          this.cap.put(
+            'box',
+            at(((j + 0.5) / n - 0.5) * p.width!, h + DECK * 1.5, end * z * 0.82),
+            (0.57 * p.width!) / n,
+            DECK,
+            0.3 * z,
+            color,
+            a,
+          )
+        }
+    }
+  }
+  build(root: T.Group) {
+    const high = new T.Group()
+    high.add(this.cap.build(), this.top.build(), this.rock.build(), this.moss.build())
+    root.add(
+      this.grottoWall.build(),
+      this.piers.build(),
+      this.gear.build(),
+      this.trim.build(),
+      high,
+      this.crystal.build(false, false),
+    )
+    return high
+  }
+}
+
+export function slidingGuard(p: Part) {
+  const art = new Art({ rod: 'alloy', round: 'paint', box: 'paint' })
+  const h = p.height!,
+    span = p.length!,
+    r = sliderRadius
+  art.put('box', point(0, h / 2), span, h, r * 2, p.color ?? '#c83235')
+  for (const s of [-1, 1]) {
+    art.put('round', point(s * span * 0.5, h / 2), r * 2, h, r * 2, '#833430')
+    for (const k of [0.1, 0.89])
+      art.put('round', point(s * span * 0.5, h * k), r * 2.018, 0.16 * h, r * 2.018, '#e1ac59')
+    for (const x of [0.1, 0.28])
+      art.put(
+        'box',
+        point(s * x * span, 0.5 * h),
+        span * 0.084,
+        h * 1.01,
+        r * 2.014,
+        '#ffe9a7',
+        0,
+        0,
+        s * 0.14,
+      )
+  }
+  const base = art.build()
+  base.rotation.y = -p.yaw * DEG
+  return base
+}

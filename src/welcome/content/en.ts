@@ -1,0 +1,124 @@
+import type { WelcomeText } from './sv'
+export const en: WelcomeText = {
+  title: 'NEXTGEN PUTT · 3D mini golf',
+  skip: 'Skip to the guide',
+  nav: ['How to play', 'Course Studio', 'Develop'],
+  menu: 'Menu',
+  editScene: 'Edit',
+  playHere: 'Set up a match here',
+  guide: 'Module guide',
+  language: 'Switch language to Swedish',
+  intro:
+    'Play mini golf from Tylösand to Krabi. Build a hole and challenge your friends on the same screen.',
+  play: 'Enter the game',
+  how: 'How to play',
+  hole: 'Hole',
+  previous: 'Previous hole',
+  next: 'Next hole',
+  scene: 'In-game view',
+  photo: 'Course view',
+  gameTitle: 'Your first putt',
+  start:
+    'Reach the cup in as few strokes as possible. Quick Play starts in Krabi on your first visit and takes you to your last hole after that.',
+  steps: [
+    [
+      'Line it up',
+      'Drag sideways on the course. Use the arrows to fine-tune your aim. Use two fingers to rotate the view and zoom.',
+    ],
+    [
+      'Set power and putt',
+      'Pull down on the power control and release. Return to zero to cancel. On a keyboard, hold the space bar and release to putt.',
+    ],
+    [
+      'Read the course',
+      'Slopes, wind and surfaces change your shot. Try banking off a rail. A water hazard costs a penalty stroke and returns you to your last lie.',
+    ],
+  ],
+  controls: 'In Settings you can choose your power first and use a separate Putt button.',
+  practice: 'Try it here',
+  pitch: 'Practice green',
+  distance: '4.0 m',
+  shot: 'Putt',
+  retry: 'Try again',
+  rolling: 'Rolling…',
+  aim: 'Aim',
+  power: 'Power',
+  diagram: 'Practice green seen from above. The ball starts to the left of the cup.',
+  practiceHint: 'Adjust your aim and power. Practice shots stay off your scorecard.',
+  tooSoft: 'A little short. Try more power.',
+  hard: 'Past the cup. Try less power.',
+  wide: 'Close! Fine-tune your aim.',
+  ace: 'Hole in one! Now try a bank shot.',
+  world: 'World Tour',
+  worldInfo:
+    'Play nine holes in order, from the west coast of Sweden to the last rays of sunlight in Thailand. Par 27.',
+  match: 'Local match',
+  matchInfo:
+    'Mix up to eight players on one device, including computers with six difficulty levels. Play one, three or nine holes or make a playlist.',
+  beat: 'Beat That Shot',
+  beatInfo:
+    'Open Replays after your round. Pick a shot and take turns trying to beat it from the same spot in the same wind.',
+  studio: 'Course Studio',
+  studioTitle: 'Build your first hole',
+  studioIntro:
+    'Start with a blank canvas, pick a template or redesign a tour hole. Your changes go into a copy.',
+  build: [
+    [
+      'Lay out the course',
+      'Choose the First putt template. Drag the cup to move it or add a curve at a turquoise connection point.',
+    ],
+    [
+      'Set the scene',
+      'Set the landscape, light and wind. Use Brush to plant a row of palms or add a cave over the lane. Switch to 3D to inspect the heights.',
+    ],
+    [
+      'Playtest and share',
+      'Play it yourself or let the computer take a shot. Challenge a friend on this device or export a .ngputt.json file they can import in Course Studio.',
+    ],
+  ],
+  openStudio: 'Open Course Studio',
+  getFile: 'Download hole',
+  template: 'Select a template',
+  browse: 'Explore',
+  catalogue: 'Parts library',
+  toolCode: 'View source',
+  select: 'Use in',
+  available: 'pieces',
+  storage:
+    'Holes and rounds are stored locally in your browser. Export your courses to take them to another device.',
+  open: 'Open source · MIT',
+  devTitle: 'Extend the game',
+  devIntro:
+    'Start with a course file or change the code. Physics, rules, 3D and interface live in separate modules. This page’s practice green uses the same ball simulation as the game and its computer players.',
+  task: 'Pick a project',
+  modules: [
+    [
+      'A new hole',
+      'Export a hole from Course Studio. Compare it with Temple of the Sun and open it through the regular importer. Include a test shot if you contribute the hole.',
+    ],
+    [
+      'A scenery object',
+      'Give it an ID, a category and a size. Model it in the matching category under render/objects. Add both translations and run npm run courses and npm run previews.',
+    ],
+    [
+      'A playable obstacle',
+      'Define dimensions and movement in the course module. Use them for collision surfaces and the 3D model. Test a clean pass and a hit.',
+    ],
+    [
+      'A new landscape',
+      'Use Krabi as a guide. Build the landscape in a separate module, register it in environments.ts and add sky, water and ambience. Check each camera angle.',
+    ],
+  ],
+  run: 'Run locally',
+  prereq:
+    'Use Git and Node.js 22.13+ in the 22 series or Node.js 24+. Open the local address printed by Vite.',
+  check: 'Run npm run check before submitting a change. The static build goes into dist/.',
+  copy: 'Copy commands',
+  copied: 'Copied',
+  manual: 'Select the commands and copy them.',
+  contribute: 'Contribution guide',
+  code: 'Source code',
+  direct: 'Direct game link',
+  top: 'Back to top',
+  devices: 'Desktop, iPad and iPhone · WebGL 2',
+}

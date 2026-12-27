@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import {
   contains,
+  floorAt,
   nearestOnWall,
   normalize,
   patchCorners,
@@ -16,14 +17,18 @@ import {
   normalAngle,
   offset,
   point,
-  type Kind,
   type Part,
   type Point,
 } from '../course/model'
+import { MAX_PARTS } from '../course/format'
+import { isScenery } from '../course/objects'
+import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
 import { MAX_CAMERA_RANGE, baseFov, fitCourse, studioAngle, type CameraState } from '../render/camera'
-import { atSurface, Draft } from './draft'
+import { defaultsFor, reach, type Tool, type Shelf } from './palette'
+import { isPassage, isMovingTool, insideWedge, vertices, passage } from '../course/obstacles'
+import { atSurface, Draft, attach, snapped } from './draft'
 
 export type StudioTab = 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
 type XY = { x: number; y: number }
@@ -60,9 +65,15 @@ export class Studio {
   private area?: Workspace
   canvas?: HTMLCanvasElement
   tab: StudioTab = 'parts'
-  tool?: Kind
+  tool?: Tool
+  shelf: Shelf | 'recent' = 'all'
+  search = ''
+  lastTools: Tool[] = []
   drawer = true
   pan = false
+  repeat = false
+  planScenery = true
+  private brush?: Brush
   warning?: Issue
   private drag?: Drag
   private fingers = new Map<number, XY>()
@@ -119,7 +130,7 @@ export class Studio {
     const { width, height, left, right, top, bottom } = this.area
     const w = Math.max(50, right - left),
       h = Math.max(50, bottom - top)
-    this.d.fit(w / h)
+    this.d.fit(w / h, this.showScenery)
     const range = fitCourse(
       this.d.course,
       this.d.view.focus,
@@ -129,6 +140,7 @@ export class Studio {
       width / height,
       (w * 0.9) / width,
       (h * 0.9) / height,
+      this.showScenery,
     )
     this.d.view.distance = clamp(
       Math.max(range, (this.d.view.distance * height) / h),
@@ -154,14 +166,27 @@ export class Studio {
     this.pan = false
     this.invalidate()
   }
+  get showScenery() {
+    return this.planScenery || this.d.view.inspect
+  }
+  toggleScenery() {
+    this.planScenery = !this.planScenery
+    if (!this.showScenery) {
+      if (this.tool && isScenery(this.tool)) this.tool = undefined
+      if (this.d.selected?.kind === 'decor') this.d.select()
+    }
+    this.invalidate()
+  }
   activate(tab: StudioTab) {
     this.tab = tab
     this.drawer = true
     this.tool = undefined
     this.invalidate()
   }
-  selectTool(kind: Kind) {
+  selectTool(kind: Tool) {
     this.tool = this.tool === kind ? undefined : kind
+    this.repeat = false
+    if (this.tool && isScenery(kind)) this.planScenery = true
     this.pan = false
     this.warning = undefined
     if (this.small && this.tool) this.drawer = false
@@ -205,9 +230,23 @@ export class Studio {
     const c = this.d.course
     const hit = new Set<string>()
     for (const part of [...c.hole.parts].reverse()) {
+      if (part.kind === 'decor' && !this.showScenery) continue
       const q = normalize(part)
       const d = dist(this.screen(q), p)
-      if (['tee', 'cup', 'rotor', 'gate', 'decor'].includes(q.kind) && d < 20) hit.add(q.id)
+      if (!isTrack(q) && d < 20) hit.add(q.id)
+      if (q.kind === 'decor') {
+        // Three slices keep tall trees and towers selectable in oblique view.
+        const h = q.height ?? 2
+        for (const y of [0, 0.45, 0.82])
+          if (distance(this.ground(p, q.y + h * y), q) < reach(q) * (y === 0 ? 0.85 : 0.75))
+            hit.add(q.id)
+      } else if (q.kind === 'wedge' && insideWedge(q, this.ground(p, q.y + q.height!))) hit.add(q.id)
+      else if (
+        isPassage(q.kind) &&
+        inside(this.ground(p, q.y + (this.d.view.inspect ? q.height! : 0)), q)
+      )
+        hit.add(q.id)
+      else if (isMovingTool(q.kind) && distance(this.ground(p, q.y), q) < reach(q)) hit.add(q.id)
       if ((q.kind === 'sand' || q.kind === 'water') && inside(this.ground(p, q.y), q)) hit.add(q.id)
     }
     for (const w of c.walls) {
@@ -226,18 +265,54 @@ export class Studio {
     for (const { id } of surfaces.sort((a, b) => b.height - a.height)) hit.add(id)
     return [...hit]
   }
-  private place(kind: Kind, at: XY) {
-    const target = this.d.snap ? this.pin(at) : undefined
+  private preview(tool: Tool, at: XY) {
+    const c = this.d.course
+    const base = defaultsFor(tool)
+    const target = this.d.snap && isTrack(base) ? this.pin(at) : undefined
     const from = this.ground(at, this.d.view.focus.y)
-    const p = target ?? this.ground(at, atSurface(this.d.course, from.x, from.z) ?? 0)
+    const p = target ?? this.ground(at, atSurface(c, from.x, from.z) ?? base.y)
     if (this.d.grid && !target) {
       p.x = Math.round(p.x * 10) / 10
       p.z = Math.round(p.z * 10) / 10
     }
-    const part = this.d.add(kind, p, target)
+    const raw = { ...base, x: p.x, y: p.y, z: p.z }
+    if (target) return attach(raw, target)
+    if (isTrack(base)) return this.d.snap ? snapped(raw, c) : raw
+    const face = floorAt(c, p.x, p.z)
+    if (
+      face &&
+      this.d.snap &&
+      (isPassage(base.kind) || isMovingTool(base.kind) || base.kind === 'wedge')
+    ) {
+      const strip = c.strips.find((s) => s.owner.id === face.owner.id)
+      if (strip)
+        raw.yaw = normalAngle(
+          strip.sections.reduce((q, next) =>
+            distance(q.center, p) < distance(next.center, p) ? q : next,
+          ).yaw,
+        )
+    }
+    return raw
+  }
+  private place(tool: Tool, at: XY) {
+    const p = this.preview(tool, at)
+    const props: Partial<Part> = { yaw: p.yaw }
+    if (p.decor) {
+      props.decor = p.decor
+      props.height = p.height
+      props.mount = p.mount
+    }
+    if (p.speed !== undefined) props.speed = p.speed
+    if (isScenery(tool)) this.planScenery = true
+    const part = this.brush
+      ? this.d.scatter(this.brush.stamps)
+      : this.d.add(p.kind, p, undefined, props)
+    this.brush = undefined
     if (part) {
+      this.lastTools = [tool, ...this.lastTools.filter((v) => v !== tool)].slice(0, 6)
       this.tab = 'properties'
-      this.tool = undefined
+      if (!this.repeat || !isScenery(tool) || this.d.hole.parts.length >= MAX_PARTS)
+        this.tool = undefined
       this.warning = undefined
     }
     this.invalidate()
@@ -251,6 +326,8 @@ export class Studio {
     if (this.fingers.size > 1) {
       this.d.finish(true)
       this.drag = undefined
+      this.brush = undefined
+      this.invalidate()
       return
     }
     const hits = this.pick(at)
@@ -270,6 +347,17 @@ export class Studio {
               ? 'pick'
               : 'pan'
     if (type === 'move') this.d.begin()
+    this.brush = undefined
+    if (type === 'add' && this.repeat && this.tool && isScenery(this.tool)) {
+      this.brush = new Brush(
+        this.tool,
+        this.preview(this.tool, at),
+        MAX_PARTS - this.d.hole.parts.length,
+        this.d.hole.revision,
+      )
+      this.cursor = at
+      this.dirty = true
+    }
     this.drag = {
       at,
       origin: this.ground(at, moving ? selected!.y : v.focus.y),
@@ -306,6 +394,9 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'add':
+        if (this.brush && this.tool) this.brush.extend(this.preview(this.tool, to))
+        break
       case 'move':
         this.d.move(drag.anchor.x + next.x - drag.origin.x, drag.anchor.z + next.z - drag.origin.z)
         this.dirty = true
@@ -334,8 +425,12 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
-    if (drag.kind === 'add' && this.tool) {
-      this.place(this.tool, p)
+    if (drag.kind === 'add') {
+      if (this.tool) {
+        this.brush?.extend(this.preview(this.tool, p))
+        this.place(this.tool, p)
+        if (e.pointerType === 'touch') this.cursor = undefined
+      } else this.brush = undefined
       return
     }
     if (!drag.motion && e.button === 0 && !this.pan) {
@@ -352,12 +447,14 @@ export class Studio {
     this.invalidate()
   }
   cancel() {
+    this.brush = undefined
+    this.cursor = undefined
     this.d.finish(true)
     this.drag = undefined
     this.fingers.clear()
     this.invalidate()
   }
-  drop(kind: Kind, x: number, y: number) {
+  drop(kind: Tool, x: number, y: number) {
     this.place(kind, { x, y })
   }
   draw() {
@@ -425,7 +522,8 @@ export class Studio {
       ctx.lineWidth = 1.6
       ctx.stroke()
     }
-    const selected = this.d.selected
+    const selected =
+      !this.showScenery && this.d.selected?.kind === 'decor' ? undefined : this.d.selected
     const accent = this.warning ? '#ff785f' : '#ffce67'
     if (selected) this.outline(ctx, c, selected, accent, line)
     for (const p of c.hole.parts) {
@@ -469,7 +567,11 @@ export class Studio {
     }
     if (this.d.snap)
       for (const p of c.sockets) {
-        const on = !!this.tool && this.cursor && dist(this.cursor, this.screen(p)) < 24
+        const on =
+          !!this.tool &&
+          isTrack(defaultsFor(this.tool)) &&
+          this.cursor &&
+          dist(this.cursor, this.screen(p)) < 24
         circle(
           p,
           on ? 9 : p.id === selected?.id ? 6 : 4,
@@ -486,6 +588,15 @@ export class Studio {
       ctx.stroke()
     }
     if (this.tool && this.cursor) {
+      if (this.brush) {
+        for (const piece of this.brush.stamps) {
+          this.outline(ctx, c, piece, '#86fff3', line)
+          circle(piece, 4, '#aaffef')
+        }
+      } else {
+        const ghost = this.preview(this.tool, this.cursor)
+        this.outline(ctx, c, ghost, '#86fff3', line)
+      }
       const { x, y } = this.cursor
       ctx.strokeStyle = '#ffffffec'
       ctx.lineWidth = 1.7
@@ -517,10 +628,35 @@ export class Studio {
     for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
     if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
     for (const w of c.walls) if (w.owner.id === p.id) line(w.a, w.b, accent, 3)
+    if (p.id === 'cursor' && isTrack(p)) {
+      if (p.kind === 'green')
+        fill(Array.from({ length: 36 }, (_, i) => offset(p, i * 10, p.width! / 2)))
+      else {
+        const sample = Array.from({ length: 17 }, (_, i) => trackSection(p, i / 16))
+        fill([...sample.map((a) => a.left), ...sample.reverse().map((a) => a.right)])
+      }
+    }
     if (!isTrack(p)) {
-      const radius =
-        p.kind === 'gate' ? (p.width ?? 2) / 2 : p.kind === 'rotor' ? (p.length ?? 2) / 2 : 0.32
-      line(offset(p, p.yaw, 0, -radius), offset(p, p.yaw, 0, radius), accent, 2)
+      const r = reach(p)
+      if (p.kind === 'wedge') fill([...vertices(p)])
+      else if (isPassage(p.kind)) {
+        const { at, half, side, radius } = passage(p)
+        for (const s of [-1, 1]) {
+          const x = s * side
+          fill([
+            at(x - radius, 0, -half),
+            at(x + radius, 0, -half),
+            at(x + radius, 0, half),
+            at(x - radius, 0, half),
+          ])
+        }
+        line(at(0, 0, -half), at(0, 0, half), accent, 2)
+      } else if (p.kind === 'rail') line(offset(p, p.yaw, -r), offset(p, p.yaw, r), accent, 4)
+      else if (!['tee', 'cup', 'sand', 'water'].includes(p.kind)) {
+        const ring = Array.from({ length: 32 }, (_, i) => offset(p, (i * 360) / 32, r))
+        for (let i = 0; i < 32; i++) line(ring[i], ring[(i + 1) % 32], accent, 1.8)
+        line(p, offset(p, p.yaw, r), accent, 2)
+      }
     }
   }
 }

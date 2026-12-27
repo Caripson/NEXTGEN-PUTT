@@ -1,6 +1,6 @@
 # Nio hål på 27 slag
 
-[Spela NEXTGEN PUTT](https://caripson.github.io/NEXTGEN-PUTT/) och välj **Världstour**. Vill du träna på en enskild bana finns alla nio under **Lokal match**. Välj **Ett hål** och ta bort datorn om du vill spela själv.
+[Starta Världstour](https://caripson.github.io/NEXTGEN-PUTT/play/?tour) eller välj **Världstour** i huvudmenyn. Vill du träna på en enskild bana finns alla nio under **Lokal match**. Välj **Ett hål** och ta bort datorn om du vill spela själv.
 
 Dra i sidled för att sikta. De små pilarna ändrar riktningen 0,2° i taget. Dra kraftkontrollen nedåt och släpp. Ångrar du dig kan du dra tillbaka till noll. Under **Inställningar → Styrning** finns **Kraft + knapp** för den som vill ställa in slaget i lugn och ro. Kameraknappen växlar mellan slagläge, översikt och vy rakt uppifrån.
 

@@ -1,0 +1,5 @@
+Use case: photorealistic-natural
+Asset type: Tileable PBR diffuse base color texture for use on 3D meshes, a square seamless diffuse scan.
+An extremely sharp macro texture of a perfectly manicured real golf putting green surface, closely shaved 3 mm fine dense creeping bentgrass blades. Entire image filled edge-to-edge by turf. View straight down covering an area of 60 by 60 centimetres. Rich medium cool green with a few bright tips and a little variation in blade direction. An even dense velvet of minute grass blades with very realistic crisp grain. Natural tiny colour variations from jade to olive greens. No pattern at the large scale.
+Orthographic high end texture scan with perfectly even exposure. Soft shadowless diffuse ambient daylight. Seamless tile on both axes with fine detail at the edges as well.
+No golf ball, no objects, no sky or horizon, no markings or mowing stripes, no patterns, debris, clover, weeds or bare soil. No lighting gradient or vignetting. No text or logo.

@@ -1,4 +1,5 @@
 import { DECK, type Course } from '../course/geometry'
+import { designBounds } from '../course/objects'
 import type { Part } from '../course/model'
 
 /** Generated beaches must stay below even the lowest playable surface.
@@ -23,4 +24,10 @@ export function clearFoundation(c: Course, p: Part) {
     return false
   }
   return true
+}
+
+/** Leave space for the author's islands and monuments without changing
+ * collision bounds or the play camera's zoom. */
+export function sceneryBounds(c: Course) {
+  return designBounds(c, true)
 }

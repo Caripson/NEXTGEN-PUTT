@@ -1,6 +1,6 @@
 import type { Course } from '../course/geometry'
 import { newId, type Hole } from '../course/model'
-import type { Style } from '../render/ball'
+import type { Style } from './styles'
 import { launch, startBall, type Ball, type Shot, type Simulation } from '../simulation/physics'
 import { shotSeed } from '../simulation/world'
 

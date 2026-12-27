@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cellAt, compile, contains, DECK, planeY, R } from '../src/course/geometry'
-import { blend, distance, part, places, point, type Point } from '../src/course/model'
+import { blend, distance, part, tourPlaces, point, type Point } from '../src/course/model'
 import { Rig, cupView, midPoint, type CameraState } from '../src/render/camera'
 import { clearFoundation, groundShift } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
@@ -33,7 +33,7 @@ const views = [
   [820, 1180],
 ]
 test('Every original fits an overview and a straight down view, including the flag', () => {
-  for (const id of places) {
+  for (const id of tourPlaces) {
     const c = compile(original(id))
     for (const [w, h] of views)
       for (const mode of ['overview', 'top'] as const) {
@@ -66,7 +66,7 @@ test('Charging freezes projection and camera pose. A low tunnel shortens the boo
 test('All saved routes keep the moving ball in shot through rebounds, inclines and crossings', () => {
   let samples = 0
   for (const { route, index, shots } of fixture.routes) {
-    const c = compile(original(places[index]))
+    const c = compile(original(tourPlaces[index]))
     for (const [w, h] of views.slice(0, 2))
       for (const fps of [30, 60]) {
         let ball = startBall(c)
@@ -123,7 +123,7 @@ test('The edge indicator uses the current camera and disappears when the cup is 
 })
 
 test('Generated land and skyline foundations leave a lower playing layer unobstructed', () => {
-  for (const name of places) {
+  for (const name of tourPlaces) {
     const c = compile(original(name))
     assert.equal(groundShift(c, -0.24), 0, name)
   }
@@ -161,7 +161,7 @@ test('Narrow portrait framing keeps both markers clear of the HUD, including mir
       ),
     },
   ]) {
-    for (const id of places)
+    for (const id of tourPlaces)
       for (const mode of ['shot', 'overview', 'top'] as const)
         assert.deepEqual(obstructed(id, mode, copy), [])
   }

@@ -1,0 +1,5 @@
+Use case: photorealistic-natural
+Asset type: Tileable PBR diffuse base color texture, a square seamless diffuse scan.
+Extreme detailed realistic straight-on scan of a dramatic eroded earthy terracotta and vermilion red sandstone cliff face in the desert. A roughly 7 by 7 metre area of sedimentary strata, narrow winding horizontal crevices, occasional vertical cracks. Crisp intricate weathered details throughout. Complex layers, worn dark orange and burnt sienna ledges with light ochre rust mottling and crumbling shimmering fine sand grains. Natural tiny pitted nooks and crags. Emphasize strong local contrast and subtle natural variation.
+Orthographic, edge-to-edge shadowless illumination with ambient occlusion in crevices only. Seamless tile on both axes with fine detail at the edges as well.
+No visible joins. No sky, ground or horizon, no plants, no humans, objects or animals, no vignetting, typography or watermark.

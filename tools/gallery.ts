@@ -1,7 +1,7 @@
 /** Capture live cameras in the built game. No test hooks in the game runtime. */
 import { mkdirSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
-import { places, type Place } from '../src/course/model'
+import { tourPlaces, type TourPlace } from '../src/course/model'
 import { readHud } from '../src/ui/hudLayout'
 import { obstructed } from '../tests/framing'
 import { en } from '../src/lang/en'
@@ -46,6 +46,7 @@ const page = await browser.newPage({
   locale: language === 'sv' ? 'sv-SE' : 'en-GB',
   hasTouch: true,
 })
+page.setDefaultTimeout(75000)
 const errors: string[] = []
 page.on('pageerror', (e) => errors.push(e.message))
 page.on('console', (m) => {
@@ -73,7 +74,7 @@ async function capture(name: string) {
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
-async function inspect(id: Place, mode: 'shot' | 'overview' | 'top') {
+async function inspect(id: TourPlace, mode: 'shot' | 'overview' | 'top') {
   const hud = await page.locator('.hud').evaluate(readHud)
   const extras = await page.locator('.pin-hint,.help').evaluateAll((nodes) =>
     nodes.map((el) => {
@@ -84,10 +85,12 @@ async function inspect(id: Place, mode: 'shot' | 'overview' | 'top') {
   errors.push(...obstructed(id, mode, hud, extras))
 }
 try {
-  await page.goto(GAME_URL ?? 'http://127.0.0.1:4187/', { waitUntil: 'domcontentloaded' })
+  await page.goto(new URL('play/', GAME_URL ?? 'http://127.0.0.1:4187/').href, {
+    waitUntil: 'domcontentloaded',
+  })
   await button(t.quick).waitFor()
   if (!GUIDE) await capture('menu')
-  for (const [i, id] of places.entries()) {
+  for (const [i, id] of tourPlaces.entries()) {
     if (ONLY && !ONLY.split(',').includes(id)) continue
     if (GUIDE) {
       // Opening the original directly preserves the tour number on the flag and in the HUD.
@@ -100,6 +103,7 @@ try {
     } else {
       await button(t.match).click()
       await page.getByLabel(t.choose).selectOption(String(i))
+      await button(t.start).and(page.locator(':enabled')).waitFor()
       await capture(id + '-preview')
       await button(t.start).click()
     }

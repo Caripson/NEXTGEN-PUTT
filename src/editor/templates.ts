@@ -2,7 +2,9 @@ import { defaults, newId, part, type Hole } from '../course/model'
 import { emptyHole } from './draft'
 import { trackSection } from '../course/geometry'
 
-export function template(name: string, type: 'line' | 'bend' | 'jump' | 'u'): Hole {
+export const starterShapes = ['line', 'bend', 'jump', 'u'] as const
+export type Starter = (typeof starterShapes)[number]
+export function template(name: string, type: Starter): Hole {
   const h = emptyHole(name)
   h.conditions = { ...defaults('tylosand'), wind: 0 }
   const tee = part('tee', newId())

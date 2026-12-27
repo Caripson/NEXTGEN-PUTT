@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { type Game } from '../game'
-import { colors, patterns, type Style } from '../render/ball'
+import { colors, patterns, type Style } from '../rules/styles'
 import { spherePreview } from '../render/preview'
 import { Icon } from './Icon'
 import { Modal } from './Modal'

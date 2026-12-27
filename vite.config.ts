@@ -27,6 +27,7 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rollupOptions: {
+      input: { welcome: 'index.html', play: 'play/index.html' },
       output: {
         manualChunks(id) {
           if (id.includes('/node_modules/three/')) return 'three'

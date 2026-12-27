@@ -1,4 +1,5 @@
 import type { Game } from '../game'
+import { isTourPlace } from '../course/model'
 import { cities, iso } from '../course/catalog'
 import { Icon, type SymbolName } from './Icon'
 export function Logo() {
@@ -18,6 +19,14 @@ export function Logo() {
   )
 }
 export function Location({ g }: { g: Game }) {
+  const place = g.course?.hole.conditions.place
+  if (place && !isTourPlace(place))
+    return (
+      <span className="location">
+        <Icon name="studio" size={17} />
+        {g.lang.studioLocations[place]}
+      </span>
+    )
   const n = g.placeNumber - 1
   const label = n === 7 ? cities[n] : cities[n] + ', ' + g.lang.countries[n]
   return (
@@ -47,6 +56,14 @@ export function Home({
   return (
     <main className={'home ' + (saved ? 'has-save' : '')}>
       <div className="utilities">
+        <a
+          href={import.meta.env.BASE_URL}
+          className="round glass guide-link"
+          aria-label={t.welcome}
+          title={t.welcome}
+        >
+          <Icon name="info" />
+        </a>
         <button
           className="round glass"
           aria-label={t.sound}

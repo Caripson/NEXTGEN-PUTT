@@ -47,7 +47,7 @@ test('An eight-way tie over 27 holes stays readable and operable on phones', asy
       JSON.stringify({ id: 'group', round, when: Date.now() }),
     )
   }, lastPutt())
-  await page.goto('./', { waitUntil: 'domcontentloaded' })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded' })
   await button(page, sv.resume).click()
   const board = page.locator('.scoreboard')
   await expect(board.locator('tbody tr')).toHaveCount(8, { timeout: 85000 })

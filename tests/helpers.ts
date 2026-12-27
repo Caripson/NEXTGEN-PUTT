@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { readCourse } from '../src/course/format'
 import { compile } from '../src/course/geometry'
-import { defaults, part, type Part, type Place } from '../src/course/model'
-export function original(id: Place) {
+import { defaults, part, type Part, type TourPlace } from '../src/course/model'
+export function original(id: TourPlace) {
   return readCourse(readFileSync('public/holes/' + id + '.ngputt.json', 'utf8')).holes[0]
 }
 export const lane = (patch: Partial<Part> = {}, extra: Part[] = []) =>

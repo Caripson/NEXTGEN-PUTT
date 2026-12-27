@@ -4,13 +4,20 @@ Use Node.js 22 (22.13+) or 24+ with npm. Run `npm ci`, then `npm run dev`. Keep 
 
 ## Build a first hole
 
-For a walkthrough with screenshots and three playable files, see the [Swedish Studio guide](docs/STUDIO.md).
+For a walkthrough with screenshots and six example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
 
-1. Open Course Studio, choose **First putt** under templates and give it a name. For a remix, choose **World Tour**, then **Remix** on an original. Copies get their own local identity.
+1. Open [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio), choose **First putt** under templates and give it a name. For a remix, choose **World Tour**, then **Remix** on an original. Copies get their own local identity.
 2. Select the cup and drag it onto a different flat spot. Pick a rail or obstacle from the visual parts tray. Move it away from both markers. Select an existing part to edit dimensions, surface or rails. Drag an open end near a socket to align direction and height. Inspect the result in 3D.
 3. Choose location, light, wind and par. A gate with nonzero speed has rotating blades. Leave the launch edge of a jump open and place a landing piece across the gap.
 4. Select any validation warning to locate it. Use **Playtest** or **AI playtest**, then return with the same selection and history. Review the last trace and adjust. Only a recorded completion replayed through the solver verifies the current design. Changes to play conditions or geometry require another test.
 5. Export the hole. Import it again in Studio to check the file. To share several holes in order, pick a playlist in Local Match, add holes and use the export button. Imports create new local entries. Keep exported copies when moving between devices.
+
+## Choose the module
+
+- Add an object in `src/course/objects.ts`, the matching collection in `src/render/objects` and both language files. Search, placement, brush and export use the same catalogue. Attach collision geometry only through the course layer. Run `npm run courses` and `npm run previews`.
+- Start a landscape in `studioPlaces`, then add a dynamic import, palette and material list to `src/render/environments.ts`. Check the audio, translations and postcard camera. Avoid changing the nine-hole tour for a new setting. See [visual asset sources and regeneration](art/materials/).
+- The site has two Vite inputs. Keep the practice green and guide in `src/welcome` independent of the WebGL context, worker and round state. The two entries share the language preference. Use `import.meta.env.BASE_URL` for static paths.
+- Include new portable domain modules in `tsconfig.core.json`. The type and module tests run the core with ES and worker types. Keep it independent of the DOM, React, Three and storage.
 
 ## Propose a hole or change the game
 

@@ -1,6 +1,8 @@
 # Bygg ditt första hål
 
-[Öppna spelet](https://caripson.github.io/NEXTGEN-PUTT/) och välj **Bygg bana**. Du kan börja med en mall, bygga från tomt eller göra en egen kopia av ett hål i världstouren.
+[Öppna Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) eller välj **Bygg bana** i huvudmenyn. Du kan börja med en mall, bygga från tomt eller göra en egen kopia av ett hål i världstouren.
+
+Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 72 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
 
 ## Första putten
 
@@ -12,6 +14,32 @@
 ![Första putten i den svenska editorn](screens/studio-start.jpg)
 
 När ett provspel går i kopp sparar spelet slag, tidpunkter och slumpfrö lokalt. Editorn spelar igenom kommandona med samma fysik innan du får märket **Verifierad**. Ändrar du banans form eller vind behöver du provspela igen. Ett utkast kan alltid sparas och exporteras.
+
+## Bygg en miljö runt hålet
+
+Öppna en redigerbar kopia av [Soltemplet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=temple), [Kristallagunen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon) eller [Havsborgen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=keep). Vill du börja från ett vanligt hål går samma delar att söka upp i **Delar**.
+
+[![Kristallagunen med grotta, studspelare och lyktor](../src/welcome/pictures/lagoon.webp)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon)
+
+1. Välj **Miljö → Välj miljö**. Välj en av de nio tourplatserna eller **Gizaoasen**, **Den gömda grottsjön** eller **Höglandskusten**. Banan står kvar när du byter plats. I **3D** kan du se hur ljuset förändras.
+2. Välj **Atmosfär** för dimma, regn, snöfall, kronblad eller eldflugor. Vind och underlag påverkar bollens rörelse. Regnet ger våta reflexer. Aktivera minskad rörelse för att slippa rörliga partiklar.
+3. Sök på **Palm** i **Delar**. Tryck bredvid banan för att placera ett träd. Välj **Palm → Pensel** för att dra ut en hel rad. Släpp när du är nöjd. Du kan fortsätta plantera med nya drag eller enstaka tryck. Avsluta med krysset eller Esc. Ångra tar bort det senaste draget. Varje träd kan flyttas för sig.
+4. Välj en **Pyramid**. I **Egenskaper** kan du ändra läge, höjd, riktning, färg och fundament. Välj **Sandö**, **Stensockel**, **Träbrygga**, **Inget** eller låt spelet välja. När något skymmer banan, stäng av **Visa dekor i ritläge** i **Miljö** eller tryck D. Växla till **3D** för att se allt igen. Valet påverkar inte provspel eller export.
+5. Sök på **Grotta** och lägg den tvärs över en raksträcka. Justera **Fri bredd** och **Höjd i mitten**. Taket lyfts av i ritläge. Slå genom öppningen, prova sedan att träffa väggen. **Pyramidport** och **Borgport** är två andra spelbara passager.
+
+| Kategori | Exempel |
+| --- | --- |
+| Bana | Startplatta, kopp, raksträcka, kurva, dosering, bro, tunnel, hoppramp, landning |
+| Hinder | Sarg, port, grotta, rotor, glidblock, kryssrotor, studspelare, kil, sand, vatten |
+| Växter | Palm, tall, bambu, körsbärsträd, häck, kaktus |
+| Landskap | Klippor, öar, basalt, sanddyner, vattenfall, kristaller |
+| Byggnader | Pyramider, ruiner, pagoder, borgar, kvarnar, skyskrapor |
+| Strand & hav | Parasoll, solstolar, bryggor, båtar, lotusblommor |
+| Detaljer | Lyktor, bänkar, rep, skyltar, lådor, gonggong |
+
+Dekor har inga kollisioner. Välj en fysisk del under **Hinder** när du vill påverka slaget. Du kan kombinera en dekoration med en sarg eller studspelare. Kontrollera alltid i 3D att bollen har en läsbar väg till koppen. Gränsen är 240 delar per hål.
+
+När ett provspel är verifierat finns frö och kommandon under **Kontroll → Exakta slag för holecheck**. [Modulguiden](EXTENDING.md) visar hur du upprepar provet med källkoden utan att starta 3D-vyn.
 
 ## Bygg om Krabi
 
@@ -47,6 +75,9 @@ Markera kurvan. En **båge på 180°** och **längd 8,796 m** ger en halvcirkel 
 | [Kvällsputten](examples/putten.ngputt.json) | Fart, vind och kopplacering |
 | [Lyktorna i Krabi](examples/lyktorna.ngputt.json) | Roterande port, hopp och landning |
 | [Returen](examples/returen.ngputt.json) | Kurvradie, spegling och vallningar |
+| [Soltemplet](../public/examples/temple.ngputt.json) | Pyramidport mellan ruiner och palmer |
+| [Kristallagunen](../public/examples/lagoon.ngputt.json) | Grottvalv, vattenfall och studspelare |
+| [Havsborgen](../public/examples/keep.ngputt.json) | Borgport och tajmning för ett glidblock |
 | [Hela världstouren](../public/examples/world-tour.ngputt.json) | En ordnad runda med nio hål |
 
 Varje import skapar en ny lokal kopia. Kontrollera den med ett nytt provspel. Filen innehåller själva hålet och dess villkor. Sparade matcher, namnen på spelarna och verifieringar stannar i webbläsaren.

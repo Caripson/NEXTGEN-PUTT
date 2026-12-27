@@ -1,0 +1,123 @@
+export const sv = {
+  title: 'NEXTGEN PUTT · Minigolf i 3D',
+  skip: 'Hoppa till guiden',
+  nav: ['Så spelar du', 'Bygg bana', 'Utveckla'],
+  menu: 'Meny',
+  editScene: 'Redigera',
+  playHere: 'Starta en match här',
+  guide: 'Modulguide',
+  language: 'Byt språk till engelska',
+  intro: 'Spela minigolf från Tylösand till Krabi. Bygg egna hål och utmana vännerna på samma skärm.',
+  play: 'Starta spelet',
+  how: 'Så spelar du',
+  hole: 'Hål',
+  previous: 'Föregående hål',
+  next: 'Nästa hål',
+  scene: 'Vy från spelet',
+  photo: 'Bild från banan',
+  gameTitle: 'Din första putt',
+  start:
+    'Försök nå koppen med så få slag som möjligt. Snabbspel tar dig till Krabi första gången och sedan till ditt senast spelade hål.',
+  steps: [
+    [
+      'Sikta',
+      'Dra i sidled på banan. Använd pilarna för att finjustera. Med två fingrar kan du vrida vyn och zooma.',
+    ],
+    [
+      'Ladda och slå',
+      'Dra kraftreglaget nedåt och släpp. För reglaget tillbaka till noll för att avbryta. På tangentbordet håller du inne mellanslag och släpper för att slå.',
+    ],
+    [
+      'Läs banan',
+      'Lutning, vind och underlag påverkar slaget. Testa att valla mot sargen. Hamnar du i vattnet får du ett pliktslag och slår om från samma plats.',
+    ],
+  ],
+  controls: 'I Inställningar kan du välja kraft i förväg och slå med en knapp.',
+  practice: 'Prova här',
+  pitch: 'Övningsgreen',
+  distance: '4,0 m',
+  shot: 'Slå',
+  retry: 'Slå igen',
+  rolling: 'Rullar…',
+  aim: 'Sikte',
+  power: 'Kraft',
+  diagram: 'Övningsbana sedd uppifrån. Bollen ligger till vänster om koppen.',
+  practiceHint: 'Justera siktet och kraften. Dina försök sparas inte.',
+  tooSoft: 'Lite kort. Prova mer kraft.',
+  hard: 'Förbi koppen. Prova lite mindre kraft.',
+  wide: 'Nästan! Finjustera siktet.',
+  ace: 'I på ett! Prova en vallning också.',
+  world: 'Världstour',
+  worldInfo:
+    'Spela nio hål i ordning, från svenska västkusten till den sista solstrimman i Thailand. Par 27.',
+  match: 'Lokal match',
+  matchInfo:
+    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj ett, tre eller nio hål eller gör en egen spellista.',
+  beat: 'Slå det där!',
+  beatInfo:
+    'Öppna Repriser efter rundan. Välj ett slag och turas om att slå från samma läge i samma vind.',
+  studio: 'Course Studio',
+  studioTitle: 'Bygg ditt första hål',
+  studioIntro:
+    'Börja på en tom yta, välj en mall eller bygg om ett hål från touren. Originalet ligger kvar.',
+  build: [
+    [
+      'Lägg ut banan',
+      'Välj mallen Första putten. Flytta koppen med ett drag eller anslut en kurva vid en turkos fästpunkt.',
+    ],
+    [
+      'Forma miljön',
+      'Välj miljö, ljus och vind. Dra ut en rad palmer med Pensel eller lägg en grotta över banan. Växla till 3D för att se höjderna.',
+    ],
+    [
+      'Provspela och dela',
+      'Prova själv eller låt datorn slå. Bjud sedan in en vän på samma skärm eller exportera en .ngputt.json-fil som går att importera i Bygg bana.',
+    ],
+  ],
+  openStudio: 'Öppna byggaren',
+  getFile: 'Hämta banfil',
+  template: 'Välj en mall',
+  browse: 'Utforska',
+  catalogue: 'Delbibliotek',
+  toolCode: 'Visa koden',
+  select: 'Välj i',
+  available: 'delar',
+  storage:
+    'Hål och rundor sparas lokalt i din webbläsare. Exportera dina hål om du vill flytta dem till en annan enhet.',
+  open: 'Öppen källkod · MIT',
+  devTitle: 'Bygg vidare på spelet',
+  devIntro:
+    'Du kan börja med en banfil eller ändra koden. Fysik, regler, 3D och gränssnitt är separata moduler. Övningsgreenen här på sidan använder samma bollfysik som spelet och datorspelarna.',
+  task: 'Välj vad du vill bygga',
+  modules: [
+    [
+      'Ett nytt hål',
+      'Exportera ett eget hål från Course Studio. Jämför filen med Soltemplet och läs in den igen med den vanliga importören. Lägg ett provslag i testerna om hålet ska ingå i projektet.',
+    ],
+    [
+      'Ett miljöföremål',
+      'Ge föremålet ett id, en kategori och en storlek. Bygg modellen i motsvarande kategori under render/objects. Lägg till båda språken och kör npm run courses och npm run previews.',
+    ],
+    [
+      'Ett spelbart hinder',
+      'Definiera mått och rörelse i banmodulen. Använd dem för både kollisionsytor och 3D-modellen. Skriv ett test för fri passage och ett för träff.',
+    ],
+    [
+      'En ny miljö',
+      'Utgå från Krabi. Bygg landskapet i en egen modul, registrera platsen i environments.ts och lägg till himmel, vatten och miljöljud. Kontrollera alla kameravinklar.',
+    ],
+  ],
+  run: 'Kör lokalt',
+  prereq:
+    'Använd Git och Node.js 22.13+ i 22-serien eller Node.js 24+. Öppna den lokala adress som Vite skriver ut.',
+  check: 'Kör npm run check innan du skickar in en ändring. Den statiska versionen hamnar i dist/.',
+  copy: 'Kopiera kommandon',
+  copied: 'Kopierat',
+  manual: 'Markera texten och kopiera den.',
+  contribute: 'Bidragsguide',
+  code: 'Källkod',
+  direct: 'Direkt till spelet',
+  top: 'Till toppen',
+  devices: 'Dator, iPad och iPhone · WebGL 2',
+}
+export type WelcomeText = typeof sv

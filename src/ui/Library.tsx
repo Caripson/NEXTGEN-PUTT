@@ -4,10 +4,11 @@ import { ImportError } from '../course/format'
 import { places, type Hole } from '../course/model'
 import { playable } from '../course/validate'
 import { copyOf, emptyHole } from '../editor/draft'
-import { template } from '../editor/templates'
+import { example, scenes } from '../editor/scenes'
+import { starterShapes, template } from '../editor/templates'
 import { thumbnail } from '../editor/thumbnail'
 import type { Game } from '../game'
-import { classic } from '../render/ball'
+import { classic } from '../rules/styles'
 import { exportFile } from '../storage/courses'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
@@ -18,8 +19,16 @@ export function fileMessage(g: Game, e: unknown) {
     return g.lang.formatErrors[e.reason] + (e.field ? ' (' + e.field + ')' : '')
   return g.lang.invalidFile
 }
+const gallery = import.meta.glob<string>('./gallery/*.webp', {
+  query: '?url&no-inline',
+  import: 'default',
+  eager: true,
+})
+const covers = [undefined, ...starterShapes, ...scenes]
 const imgCache = new Map<string, string>()
-export function Plan({ h }: { h: Hole }) {
+export function Plan({ h, cover }: { h: Hole; cover?: string }) {
+  const src = gallery['./gallery/' + cover + '.webp']
+  if (src) return <img alt="" className="thumb" loading="lazy" decoding="async" src={src} />
   let image = imgCache.get(h.id)
   if (!image || !places.some((id) => h.id === id)) {
     image = thumbnail(h)
@@ -38,10 +47,10 @@ export function Gallery({ g }: { g: Game }) {
   const t = g.lang
   const [templates] = useState(() => [
     emptyHole(t.newHole),
-    template(t.starter, 'line'),
-    template(t.bend, 'bend'),
-    template(t.leap, 'jump'),
-    template(t.uTurn, 'u'),
+    ...starterShapes.map((type) =>
+      template({ line: t.starter, bend: t.bend, jump: t.leap, u: t.uTurn }[type], type),
+    ),
+    ...scenes.map((scene) => copyOf(example(scene), t.scenes[scene])),
   ])
   useEffect(() => {
     if (tab === 'originals' && !originals.length)
@@ -125,7 +134,7 @@ export function Gallery({ g }: { g: Game }) {
             templates.map((h, i) => (
               <button key={i} className="tile" onClick={() => open(h)}>
                 {i ? (
-                  <Plan h={h} />
+                  <Plan h={h} cover={covers[i]} />
                 ) : (
                   <div className="new-thumb">
                     <Icon name="plus" size={40} />
@@ -145,7 +154,7 @@ export function Gallery({ g }: { g: Game }) {
           {tab === 'originals' &&
             originals.map((h) => (
               <article className="tile" key={h.id}>
-                <Plan h={h} />
+                <Plan h={h} cover={h.id} />
                 <strong>{h.name}</strong>
                 <small>
                   {cities[places.indexOf(h.conditions.place)]} · {t.par} {h.par}

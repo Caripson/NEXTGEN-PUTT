@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { R, compile, floorAt, patchAt, planeY } from '../src/course/geometry'
-import { places } from '../src/course/model'
+import { tourPlaces } from '../src/course/model'
 import { pars, titles } from '../src/course/catalog'
 import { validate } from '../src/course/validate'
 import { commit, createRound, nextHole, settle } from '../src/rules/match'
@@ -16,7 +16,7 @@ import {
 import { original } from './helpers'
 import fixture from './fixtures/tour.json'
 
-const holes = places.map(original)
+const holes = tourPlaces.map(original)
 test('The ordinary importer accepts all nine editable originals, par 27', () => {
   assert.equal(holes.length, 9)
   assert.deepEqual(

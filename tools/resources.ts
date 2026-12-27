@@ -1,8 +1,9 @@
 /** Count explicit GL allocations and releases as a player previews each course in sequence. */
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { webkit } from '@playwright/test'
-import { places } from '../src/course/model'
+import { tourPlaces } from '../src/course/model'
 import { en } from '../src/lang/en'
 
 const {
@@ -81,7 +82,7 @@ try {
       return { counts: { ...counts }, carried }
     })
   }, DETAIL)
-  await page.goto(GAME_URL, { waitUntil: 'domcontentloaded' })
+  await page.goto(new URL('play/', GAME_URL).href, { waitUntil: 'domcontentloaded' })
   await page.getByRole('button', { name: en.match, exact: true }).click()
   const choose = page.getByLabel(en.choose),
     start = page.getByRole('button', { name: en.start, exact: true })
@@ -89,7 +90,7 @@ try {
   const runs: Sample[][] = []
   for (let run = 0; run < 4; run++) {
     const rows: Sample[] = []
-    for (const [index, id] of places.entries()) {
+    for (const [index, id] of tourPlaces.entries()) {
       await page.evaluate(() => Reflect.get(window, 'nextPreview')())
       await choose.selectOption(String(index))
       await start.and(page.locator(':enabled')).waitFor()
@@ -108,11 +109,17 @@ try {
     }
     runs.push(rows)
   }
-  mkdirSync('.artifacts', { recursive: true })
+  mkdirSync(dirname(OUTPUT), { recursive: true })
   writeFileSync(
     OUTPUT,
     JSON.stringify(
-      { engine: 'WebKit ' + browser.version(), quality: DETAIL, viewport: [960, 600], places, runs },
+      {
+        engine: 'WebKit ' + browser.version(),
+        quality: DETAIL,
+        viewport: [960, 600],
+        places: tourPlaces,
+        runs,
+      },
       null,
       2,
     ) + '\n',
@@ -123,7 +130,7 @@ try {
   for (const run of runs.slice(2))
     for (const [i, row] of run.entries()) {
       for (const [kind, count] of Object.entries(row.carried))
-        assert(count <= runs[1][i].carried[kind], places[i] + ' retained ' + kind + ' handles')
+        assert(count <= runs[1][i].carried[kind], tourPlaces[i] + ' retained ' + kind + ' handles')
     }
 } finally {
   await browser.close()

@@ -1,7 +1,7 @@
 {
   "name": "nextgen-putt",
   "description": "Mini Golf World Tour & Course Studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "license": "MIT",
   "author": "Johan Caripson",
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
     "lint": "eslint src tests tools",
     "test": "tsx --test tests/*.test.ts",
     "build": "npm run typecheck && tsx tools/notices.ts && vite build && tsx tools/static.ts",
@@ -25,12 +25,15 @@
     "gallery": "tsx tools/gallery.ts",
     "compare": "tsx tools/compare.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "smoke": "playwright test smoke --project=chromium",
+    "smoke": "playwright test smoke welcome objects --project=chromium",
     "perf": "tsx tools/performance.ts",
     "verify:deployment": "tsx tools/deployment.ts",
     "resources": "tsx tools/resources.ts",
     "test:audio": "tsx tools/audio.ts",
-    "test:insets": "tsx tools/insets.ts"
+    "test:insets": "tsx tools/insets.ts",
+    "previews": "tsx tools/previews.ts",
+    "postcards": "tsx tools/postcards.ts",
+    "holecheck": "tsx tools/holecheck.ts"
   },
   "dependencies": {
     "react": "19.2.9",

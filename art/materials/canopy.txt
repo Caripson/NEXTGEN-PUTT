@@ -1,0 +1,4 @@
+Use case: photorealistic-natural
+Asset type: Tileable diffuse color texture for use on 3D meshes, a square seamless diffuse scan.
+Extreme detailed realistic straight-down close drone shot of lush tropical jungle-tree crowns and shrubs, dense contiguous rainforest canopy filling the entire frame. About eight metres by eight metres of small trees with abundant groups of tiny leaves, twigs, delicate overlapping dense layer of foliage. A mixture of fresh yellow-green leaf tips, midgreen and dark emerald green leaves with natural dark shaded crevices. Broad swathes of natural leafy texture, little flecks of highlights among fine detail, organic. No single dominant tree. Realistic sunlight softly diffused through overcast sky, perfectly even exposure across frame. Orthographic, ultra sharp, tileable in both axes.
+No visible joins. Absolutely no visible ground, no sky or horizon, no wind, no large cast shadow, no flowers, no objects, no people, no typography or watermark.

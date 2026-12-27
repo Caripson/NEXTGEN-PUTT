@@ -1,4 +1,13 @@
-import { kinds, places, scenery, surfaces, trims, type CourseFile } from './model'
+import {
+  mounts,
+  kinds,
+  weatherEffects,
+  places,
+  scenery,
+  surfaces,
+  trims,
+  type CourseFile,
+} from './model'
 export const MAX_BYTES = 2 * 1024 * 1024
 export const MAX_PARTS = 240
 export const MAX_HOLES = 27
@@ -82,11 +91,12 @@ const part = object(
     phase: angle,
     shelter: number(0, 1),
     decor: options(scenery),
+    mount: options(mounts),
     mirror: bool,
   },
   ['id', 'kind', 'x', 'y', 'z', 'yaw'],
 )
-const conditions = object({
+const baseConditions = {
   place: options(places),
   daylight: number(0, 1),
   cycle: bool,
@@ -97,7 +107,11 @@ const conditions = object({
   lights: number(0, 2),
   turf: color,
   border: options(trims),
-})
+}
+const conditions = object(
+  { ...baseConditions, weather: options(weatherEffects) },
+  Object.keys(baseConditions),
+)
 const hole = object({
   id,
   revision: number(1, 1e9, true),

@@ -7,6 +7,7 @@ import {
   type Course,
   type Socket,
 } from '../course/geometry'
+import { designBounds } from '../course/objects'
 import { MAX_PARTS } from '../course/format'
 import {
   defaults,
@@ -34,6 +35,12 @@ export interface Proof {
   seed: number
   shots: Shot[]
   completed: number
+}
+// Preserve binary64 round trips when someone copies a successful test into holecheck.
+export function proofArguments(proof: Pick<Proof, 'seed' | 'shots'>) {
+  return ['--seed', proof.seed, ...proof.shots.flatMap((s) => ['--shot', s.yaw, s.power, s.tick])].join(
+    ' ',
+  )
 }
 export function completesCourse(c: Course, seed: number, shots: Shot[]) {
   if (
@@ -183,8 +190,8 @@ export class Draft {
     this.current = { ...this.current, selected: id }
     this.onChange(false)
   }
-  fit(aspect: number) {
-    const b = this.course.bounds
+  fit(aspect: number, scenery = true) {
+    const b = scenery ? designBounds(this.course) : this.course.bounds
     this.view.focus = point((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (b.minZ + b.maxZ) / 2)
     this.view.distance = Math.max(
       8,
@@ -275,6 +282,23 @@ export class Draft {
     this.transact({ ...this.hole, parts }, p.id)
     return p
   }
+  /** One brush gesture is one revision, save, rebuild and undo entry.
+   * Each object remains a normal editable, independently movable part. */
+  scatter(stamps: readonly Part[]) {
+    const parts = [...this.hole.parts],
+      c = this.course
+    let selected: Part | undefined
+    for (const piece of stamps) {
+      if (parts.length >= MAX_PARTS) break
+      if (piece.kind !== 'decor' || !piece.decor) continue
+      const p = { ...piece, id: newId(), y: atSurface(c, piece.x, piece.z) ?? piece.y }
+      if (!validCoordinates(p)) continue
+      parts.push(p)
+      selected = p
+    }
+    if (selected) this.transact({ ...this.hole, parts }, selected.id)
+    return selected
+  }
   edit(changes: Partial<Part>, snap = false) {
     const p = this.selected
     if (!p) return
@@ -304,8 +328,7 @@ export class Draft {
     if (w) change.walls = (w & 12) | ((w & 1) << 1) | ((w & 2) >> 1)
     if (isArc(p)) change.turn = -(p.turn ?? 90)
     else if (p.speed) change.speed = -p.speed
-    else if (p.kind === 'decor' || p.kind === 'rail' || p.kind === 'gate')
-      change.yaw = normalAngle(-p.yaw)
+    else if (!isTrack(p)) change.yaw = normalAngle(-p.yaw)
     this.edit(change)
   }
   duplicate() {

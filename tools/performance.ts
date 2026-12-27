@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { chromium, webkit } from '@playwright/test'
-import { places } from '../src/course/model'
+import { tourPlaces } from '../src/course/model'
 import { titles } from '../src/course/catalog'
 import { en } from '../src/lang/en'
 
@@ -120,7 +120,7 @@ async function stroke(label: string) {
   return sample
 }
 try {
-  await page.goto(GAME_URL, { waitUntil: 'domcontentloaded' })
+  await page.goto(new URL('play/', GAME_URL).href, { waitUntil: 'domcontentloaded' })
   const quick = page.getByRole('button', { name: 'Quick Play', exact: true })
   await quick.waitFor()
   const gpu = await page.locator('#world').evaluate((el) => {
@@ -147,7 +147,7 @@ try {
   console.log(info)
   const scenarios: Awaited<ReturnType<typeof steady>>[] = []
   if (TOUR) {
-    for (const [i, place] of places.entries()) {
+    for (const [i, place] of tourPlaces.entries()) {
       await button(en.studio).click()
       await button(en.originals).click()
       await button(en.play + ' ' + titles[i]).click()

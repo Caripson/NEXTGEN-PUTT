@@ -61,7 +61,10 @@
                   "wadi",
                   "kyoto",
                   "singapore",
-                  "krabi"
+                  "krabi",
+                  "giza",
+                  "cenote",
+                  "highlands"
                 ]
               },
               "daylight": {
@@ -111,6 +114,17 @@
                   "stone",
                   "rubber"
                 ]
+              },
+              "weather": {
+                "type": "string",
+                "enum": [
+                  "clear",
+                  "mist",
+                  "rain",
+                  "snow",
+                  "petals",
+                  "fireflies"
+                ]
               }
             },
             "required": [
@@ -153,12 +167,19 @@
                     "bridge",
                     "tunnel",
                     "green",
+                    "landing",
                     "rail",
                     "gate",
                     "rotor",
                     "sand",
                     "water",
-                    "landing",
+                    "cave",
+                    "pyramidGate",
+                    "castleGate",
+                    "bumper",
+                    "wedge",
+                    "slider",
+                    "turnstile",
                     "decor"
                   ]
                 },
@@ -267,16 +288,61 @@
                   "enum": [
                     "palm",
                     "pine",
-                    "lantern",
-                    "rock",
-                    "redHouse",
                     "bamboo",
-                    "buoy",
                     "reeds",
                     "flowers",
+                    "sakura",
+                    "birch",
+                    "acacia",
+                    "cactus",
+                    "agave",
+                    "fern",
+                    "hedge",
+                    "lotus",
+                    "rock",
+                    "basalt",
+                    "cliff",
+                    "islet",
+                    "dune",
+                    "waterfall",
+                    "geode",
+                    "mesa",
+                    "pyramid",
+                    "obelisk",
+                    "ruins",
+                    "torii",
+                    "pagoda",
+                    "castle",
+                    "hut",
+                    "redHouse",
                     "tower",
                     "windmill",
-                    "boat"
+                    "skyscraper",
+                    "parasol",
+                    "lounger",
+                    "longtail",
+                    "boat",
+                    "buoy",
+                    "dock",
+                    "rope",
+                    "lantern",
+                    "gardenLight",
+                    "bench",
+                    "barrel",
+                    "crate",
+                    "sign",
+                    "fire",
+                    "gong"
+                  ]
+                },
+                "mount": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "sand",
+                    "plinth",
+                    "pier",
+                    "none"
                   ]
                 },
                 "mirror": {

@@ -1,3 +1,5 @@
+import type { Decoration } from './objects'
+export { scenery, type Decoration } from './objects'
 /** Coordinates in metres. A zero heading points north (-Z), clockwise degrees. */
 export interface Point {
   x: number
@@ -19,7 +21,7 @@ export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const blend = (a: Point, b: Point, t: number) =>
   point(mix(a.x, b.x, t), mix(a.y, b.y, t), mix(a.z, b.z, t))
 
-export const places = [
+export const tourPlaces = [
   'tylosand',
   'stockholm',
   'vik',
@@ -30,23 +32,17 @@ export const places = [
   'singapore',
   'krabi',
 ] as const
+// A landscape can be used by any editable hole. Adding one does not extend
+// the competition, change a saved scorecard, or make up a file URL.
+export const studioPlaces = ['giza', 'cenote', 'highlands'] as const
+export const places = [...tourPlaces, ...studioPlaces] as const
+export type StudioPlace = (typeof studioPlaces)[number]
+export type TourPlace = (typeof tourPlaces)[number]
+export const isTourPlace = (id: Place): id is TourPlace => tourPlaces.some((key) => key === id)
+export const flagFor = (id: Place) => (isTourPlace(id) ? tourPlaces.indexOf(id) + 1 : 1)
 export const surfaces = ['felt', 'wood', 'stone', 'sand', 'rough'] as const
 export const trims = ['wood', 'brass', 'stone', 'rubber'] as const
-export const scenery = [
-  'palm',
-  'pine',
-  'lantern',
-  'rock',
-  'redHouse',
-  'bamboo',
-  'buoy',
-  'reeds',
-  'flowers',
-  'tower',
-  'windmill',
-  'boat',
-] as const
-export const kinds = [
+export const trackTools = [
   'tee',
   'cup',
   'straight',
@@ -59,23 +55,31 @@ export const kinds = [
   'bridge',
   'tunnel',
   'green',
+  'landing',
+] as const
+export const passageTools = ['cave', 'pyramidGate', 'castleGate'] as const
+export const obstacles = [
   'rail',
   'gate',
   'rotor',
   'sand',
   'water',
-  'landing',
-  'decor',
+  ...passageTools,
+  'bumper',
+  'wedge',
+  'slider',
+  'turnstile',
 ] as const
+export const kinds = [...trackTools, ...obstacles, 'decor'] as const
 export type Place = (typeof places)[number]
 export type Kind = (typeof kinds)[number]
 export type Surface = (typeof surfaces)[number]
 export type Trim = (typeof trims)[number]
-export type Decoration = (typeof scenery)[number]
 export const LEFT = 1,
   RIGHT = 2,
   START = 4,
   END = 8
+export const mounts = ['auto', 'sand', 'plinth', 'pier', 'none'] as const
 export interface Part extends Point {
   id: string
   kind: Kind
@@ -95,9 +99,13 @@ export interface Part extends Point {
   phase?: number
   shelter?: number
   decor?: Decoration
+  mount?: (typeof mounts)[number]
   mirror?: boolean
 }
+export const weatherEffects = ['clear', 'mist', 'rain', 'snow', 'petals', 'fireflies'] as const
+export type Weather = (typeof weatherEffects)[number]
 export interface Conditions {
+  weather?: Weather
   place: Place
   daylight: number
   cycle: boolean
@@ -129,7 +137,7 @@ export const envelope = (
 ): CourseFile => ({ format: 'ngputt', version: 1, name, holes })
 export const defaults = (place: Place = 'krabi'): Conditions => ({
   place,
-  daylight: place === 'singapore' ? 0.1 : place === 'krabi' ? 0.53 : 0.87,
+  daylight: place === 'cenote' ? 0.42 : place === 'singapore' ? 0.1 : place === 'krabi' ? 0.53 : 0.87,
   cycle: place === 'krabi',
   wind: 1.6,
   bearing: 68,
@@ -153,6 +161,20 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
       return { ...base, width: 2.4, height: 1.1, length: 0.28 }
     case 'rotor':
       return { ...base, length: 2, height: 0.24, speed: 45, phase: 0 }
+    case 'cave':
+      return { ...base, width: 1.64, length: 2.45, height: 1.24, trim: 'stone' }
+    case 'pyramidGate':
+      return { ...base, width: 1.08, length: 2.16, height: 1.04, trim: 'stone' }
+    case 'castleGate':
+      return { ...base, width: 1.28, length: 1.06, height: 1.13, trim: 'stone' }
+    case 'bumper':
+      return { ...base, width: 0.5, height: 0.39, trim: 'rubber' }
+    case 'wedge':
+      return { ...base, width: 1.36, length: 1.05, height: 0.28, trim: 'brass' }
+    case 'slider':
+      return { ...base, width: 1.6, length: 0.58, height: 0.32, speed: 85, phase: 0, trim: 'rubber' }
+    case 'turnstile':
+      return { ...base, length: 1.9, height: 0.21, speed: 32, phase: 30, trim: 'rubber' }
     case 'sand':
     case 'water':
       return { ...base, width: 2, length: 2 }
@@ -179,7 +201,7 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
   }
 }
 export const isTrack = (p: Part) =>
-  !['tee', 'cup', 'rail', 'gate', 'rotor', 'decor', 'sand', 'water'].includes(p.kind)
+  p.kind !== 'tee' && p.kind !== 'cup' && (trackTools as readonly Kind[]).includes(p.kind)
 export const isArc = (p: Part) => p.kind === 'curve' || p.kind === 'bank'
 export const newId = () =>
   globalThis.crypto?.randomUUID?.() ??

@@ -8,12 +8,14 @@ import {
   contains,
   floorAt,
   movingWalls,
+  phaseAt,
   patchAt,
   planeY,
   type Course,
   type Wall,
 } from '../course/geometry'
 import { DEG, clamp, point, type Point, type Surface, type Trim } from '../course/model'
+import { isRotating, moverRadius, slideVelocity } from '../course/obstacles'
 import { DT, HZ, windAt } from './world'
 
 /** One command for the keyboard, touch, CPU and deterministic recovery. */
@@ -216,12 +218,15 @@ function collideWalls(c: Course, s: Simulation, seconds: number) {
     cell = cellAt(c, b.x, b.z)
   if (cell) for (const w of cell.walls) rail(s, w)
   for (const p of c.movers) {
-    const range = (p.kind === 'rotor' ? p.length! / 2 : p.height!) + 0.25
+    const range = moverRadius(p) + 0.25
     if (Math.abs(p.x - b.x) > range || Math.abs(p.z - b.z) > range) continue
     for (const w of movingWalls(p, seconds, b.y)) {
-      if (p.kind === 'rotor') rail(s, w, p.speed! * DEG, p.x, p.z)
+      if (isRotating(p.kind)) rail(s, w, p.speed! * DEG, p.x, p.z)
       else {
-        const speed = p.speed! * DEG * (p.y + p.height! - b.y)
+        const speed =
+          p.kind === 'slider'
+            ? slideVelocity(p, phaseAt(p, seconds))
+            : p.speed! * DEG * (p.y + p.height! - b.y)
         rail(s, w, 0, 0, 0, speed * Math.cos(p.yaw * DEG), speed * Math.sin(p.yaw * DEG))
       }
     }
@@ -354,11 +359,30 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
     return
   }
   const cell = cellAt(c, b.x, b.z)
-  if (!wasGround && b.vy > 0 && cell) {
+  if (!wasGround && cell) {
     for (const f of cell.faces) {
       if (!contains(f, b.x, b.z)) continue
       const underside = planeY(f, b.x, b.z) - DECK
-      if (previousY + R <= underside + 1e-5 && b.y + R > underside) {
+      if (f.roof && f.owner.kind === 'cave') {
+        // A ball rising into a sloping vault has a sideways impulse even if
+        // its vertical speed is small. Project along the ceiling normal.
+        const slope2 = 1 + f.dx * f.dx + f.dz * f.dz
+        const reach = R * Math.sqrt(slope2)
+        const speed = b.vy - f.dx * b.vx - f.dz * b.vz
+        const depth = b.y + reach - underside
+        if (speed > 0 && depth > 0 && depth <= speed * dt + reach) {
+          const k = depth / slope2,
+            impulse = (1.38 * speed) / slope2
+          b.y -= k
+          b.x += f.dx * k
+          b.z += f.dz * k
+          b.vy -= impulse
+          b.vx += f.dx * impulse
+          b.vz += f.dz * impulse
+          emit(s, 'bank', speed / Math.sqrt(slope2), 'stone')
+          break
+        }
+      } else if (b.vy > 0 && previousY + R <= underside + 1e-5 && b.y + R > underside) {
         b.y = underside - R
         b.vy *= -0.38
         emit(s, 'bank', -b.vy, 'wood')

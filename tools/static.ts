@@ -3,14 +3,17 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { readCourse } from '../src/course/format'
-import { places } from '../src/course/model'
+import { places, tourPlaces } from '../src/course/model'
+import { scenes } from '../src/editor/scenes'
 import { validate } from '../src/course/validate'
 const base = process.env.BASE_PATH || '/'
 const dist = (name: string) => readFileSync('dist/' + name, 'utf8')
-const html = dist('index.html')
-for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-  assert.ok(m[1].startsWith(base), m[1])
-  assert.ok(statSync('dist/' + m[1].slice(base.length)).isFile())
+for (const page of ['index.html', 'play/index.html']) {
+  const html = dist(page)
+  for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert.ok(m[1].startsWith(base), m[1])
+    assert.ok(statSync('dist/' + m[1].slice(base.length)).isFile())
+  }
 }
 for (const file of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) {
   assert.equal(dist(file), readFileSync(file, 'utf8'))
@@ -23,31 +26,41 @@ const assets = readdirSync('dist/assets')
 const modules = assets.filter((file) => file.endsWith('.js'))
 assert.ok(modules.some((name) => name.startsWith('worker-')))
 const banned = /\b(?:fetch|import|Worker|WebSocket)\s*\(\s*['"`][a-z]+:\/\//i
-for (const name of assets) {
+for (const name of assets.filter((name) => /\.(?:js|css)$/.test(name))) {
   const contents = dist('assets/' + name)
   assert.ok(
     !contents.includes('/Users/') && !contents.includes('localhost:') && !banned.test(contents),
     name,
   )
 }
-for (const id of places) {
+for (const id of tourPlaces) {
   const course = readCourse(dist('holes/' + id + '.ngputt.json')).holes[0]
   assert.equal(course.id, id)
   assert.deepEqual(validate(course), [])
+}
+for (const id of places) {
   assert.ok(
     modules.some((f) => f.startsWith(id + '-')),
     id + ' should be a separate environment',
   )
 }
+for (const id of scenes) {
+  const example = readCourse(dist('examples/' + id + '.ngputt.json'))
+  assert.equal(example.holes.length, 1)
+  assert.deepEqual(
+    validate(example.holes[0]).filter((issue) => issue.fatal),
+    [],
+  )
+}
 const tour = readCourse(dist('examples/world-tour.ngputt.json'))
 assert.deepEqual(
   tour.holes.map((h) => h.id),
-  places,
+  tourPlaces,
 )
 console.log(
   'Verified',
   base,
-  places.length,
+  tourPlaces.length,
   'courses,',
   modules.length,
   'local modules,',

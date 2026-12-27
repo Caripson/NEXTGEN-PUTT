@@ -58,7 +58,7 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
         JSON.stringify({ quality: 'low', controls: 'set', autoReplay: false }),
       )
   })
-  await page.goto('./')
+  await page.goto('./play/')
   await expect(button(page, 'Snabbspel')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
   await checkViewport(page, 390, 844, 3)
@@ -139,7 +139,7 @@ test.describe('Tablet in landscape', () => {
         JSON.stringify({ quality: 'low', controls: 'set', autoReplay: false }),
       ),
     )
-    await page.goto('./')
+    await page.goto('./play/')
     await button(page, 'Snabbspel').tap()
     await checkViewport(page, 1180, 820, 2)
     const camera = button(page, 'Byt kamera')

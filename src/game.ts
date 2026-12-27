@@ -8,17 +8,26 @@ import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
 import { playable } from './course/validate'
 import { available, fetchHole } from './course/catalog'
 import { compile, type Course } from './course/geometry'
-import { blend, clamp, direction, distance, normalAngle, places, type Hole } from './course/model'
+import {
+  blend,
+  clamp,
+  direction,
+  distance,
+  normalAngle,
+  tourPlaces,
+  flagFor,
+  type Hole,
+} from './course/model'
 import { Database } from './storage/database'
 import { Library } from './storage/courses'
 import type { Studio } from './editor/studio'
-import { Draft, type Snapshot } from './editor/draft'
+import { copyOf, Draft, type Snapshot } from './editor/draft'
 import type { Point } from './course/model'
 import type { Shot } from './simulation/physics'
 import { Controls } from './input/controls'
 import { en } from './lang/en'
 import { sv } from './lang/sv'
-import { classic } from './render/ball'
+import { classic } from './rules/styles'
 import { cupView, midPoint, type CameraMode } from './render/camera'
 import type { PlayableArea } from './render/framing'
 import { World, type Frame } from './render/world'
@@ -132,7 +141,7 @@ export class Game {
     return this.placeNumber
   }
   get placeNumber() {
-    return this.course ? places.indexOf(this.course.hole.conditions.place) + 1 : 9
+    return this.course ? flagFor(this.course.hole.conditions.place) : 9
   }
   get flying() {
     return this.fly > 0
@@ -246,7 +255,49 @@ export class Game {
     this.audio.listen()
     this.raf = requestAnimationFrame(this.frame)
     void this.store.open().then(this.changed)
-    void this.home()
+    void this.welcomeShortcut()
+  }
+  /** Shortcuts never contain a URL or user data. Consume them once, so a
+   * reload during play returns to the normal resume flow. */
+  private async welcomeShortcut() {
+    const url = new URL(location.href)
+    const keys = ['studio', 'replays', 'match', 'tour'] as const
+    const action = keys.find((key) => url.searchParams.has(key))
+    if (!action) return this.home()
+    const value = url.searchParams.get(action)
+    const requestedTool = url.searchParams.get('tool')
+    for (const key of [...keys, 'tool']) url.searchParams.delete(key)
+    history.replaceState(history.state, '', url.pathname + url.search + url.hash)
+    try {
+      if (action === 'match' || action === 'tour') {
+        return await this.configure(
+          action === 'tour',
+          undefined,
+          action === 'match' ? tourPlaces.find((id) => id === value) : undefined,
+        )
+      }
+      if (action === 'studio' && value) {
+        const { scenes, example } = await import('./editor/scenes')
+        const id = scenes.find((scene) => scene === value)
+        if (id) {
+          await this.library.open()
+          if (!this.closed) {
+            const { isTool } = await import('./editor/palette')
+            await this.edit({ hole: copyOf(example(id), this.lang.scenes[id]) })
+            if (requestedTool && isTool(requestedTool)) this.studio?.selectTool(requestedTool)
+          }
+          return
+        }
+      }
+      await this.home()
+      if (this.closed || this.error || this.screen !== 'home') return
+      if (action === 'studio') await this.openLibrary()
+      else await this.openReplays()
+    } catch (error) {
+      console.error(error)
+      this.error = this.lang.loadError
+      this.changed()
+    }
   }
   dispose() {
     this.opponent.dispose()
@@ -490,7 +541,7 @@ export class Game {
     this.world?.rig.reset()
     studio.invalidate()
   }
-  async configure(tour = false, holes?: Hole[]) {
+  async configure(tour = false, holes?: Hole[], place?: Hole['conditions']['place']) {
     const sequence = ++this.setupSequence
     this.loading = true
     this.progress = 0
@@ -513,6 +564,11 @@ export class Game {
       if (sequence !== this.setupSequence) return
       const personal = this.library.holes.map((v) => v.hole).filter(playable)
       this.setup = new Setup(tour, originals, personal, this.lang.player, holes)
+      if (place)
+        this.setup.selected = Math.max(
+          0,
+          originals.findIndex((h) => h.id === place),
+        )
       this.setup.listName = this.lang.playlist + ' ' + (this.library.playlists.length + 1)
       this.screen = 'setup'
       await this.setCourse(this.setup.hole, undefined, 0.38)
@@ -534,7 +590,7 @@ export class Game {
     this.previewing = true
     const next = compile(setup.hole)
     this.changed()
-    await this.world?.load(next, places.indexOf(next.hole.conditions.place) + 1)
+    await this.world?.load(next, flagFor(next.hole.conditions.place))
     if (id === this.setupSequence) {
       this.course = next
       this.previewing = false
@@ -649,7 +705,7 @@ export class Game {
     if (this.course?.hole !== holes[0] || ['local', 'tour', 'playoff'].includes(mode))
       await this.setCourse(
         holes[0],
-        ['local', 'tour', 'playoff'].includes(mode) ? 1 : places.indexOf(holes[0].conditions.place) + 1,
+        ['local', 'tour', 'playoff'].includes(mode) ? 1 : flagFor(holes[0].conditions.place),
       )
     this.setup = undefined
     this.round = createRound(mode, holes, players, this.course!, Math.floor(Math.random() * 4294967296))
@@ -991,6 +1047,7 @@ export class Game {
       frame.view = this.studio.view(seconds)
       frame.hidden = true
       frame.hidePole = !this.studio.d.view.inspect
+      frame.time.hideScenery = !this.studio.showScenery
       frame.time.reduced = !this.studio.d.view.inspect || this.prefs.reduced
     }
     this.audio.update(

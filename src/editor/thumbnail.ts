@@ -1,10 +1,14 @@
-import { compile, patchCorners } from '../course/geometry'
-import type { Hole, Point } from '../course/model'
+import { objects, objectTints, designBounds } from '../course/objects'
+import { isPassage, vertices } from '../course/obstacles'
+import { reach } from './palette'
+import { compile, patchCorners, movingWalls, R } from '../course/geometry'
+import { clamp, offset, type Hole, type Point } from '../course/model'
 /** A small local plan view, also usable on devices with no WebGL readback. */
 export function thumbnail(h: Hole) {
   if (typeof document === 'undefined') return ''
   const c = compile(h)
-  const { minX, maxX, minZ, maxZ } = c.bounds
+  const { minX, maxX, minZ, maxZ } = designBounds(c)
+  const scenery = h.parts.filter((p) => p.kind === 'decor')
   const w = 384,
     v = 216
   const canvas = document.createElement('canvas')
@@ -44,15 +48,62 @@ export function thumbnail(h: Hole) {
     ctx.fill()
     ctx.stroke()
   }
+  // Keep the plan legible on a phone. Markers use the footprint of the
+  // actual decoration and sit behind the playable deck.
+  const disc = (p: Point, r: number, fill: string) => {
+    const [x, y] = xy(p)
+    ctx.fillStyle = fill
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  for (const p of scenery) {
+    const id = p.decor ?? 'palm',
+      group = objects[id].group
+    const radius = clamp(reach(p) * factor, 2, 60)
+    const color =
+      p.color ??
+      objectTints[id] ??
+      {
+        nature: '#6fad74',
+        buildings: '#e9be87',
+        terrain: '#baa78e',
+        waterfront: '#82d4da',
+        details: '#eb9a63',
+      }[group]
+    disc(p, radius + 1.5, '#0418317a')
+    if (group === 'buildings') {
+      const side = (radius / factor) * 0.75
+      const points = [
+        [1, 1],
+        [-1, 1],
+        [-1, -1],
+        [1, -1],
+      ].map(([x, z]) => offset(p, p.yaw, z * side, x * side))
+      poly(points, color)
+      poly([points[1], points[2], p], '#04183142')
+    } else {
+      disc(p, radius, color)
+      if (radius >= 4) disc(offset(p, p.yaw, (radius * 0.29) / factor), 0.58 * radius, '#fffada39')
+    }
+  }
   for (const f of c.faces.sort((a, b) => a.a.y - b.a.y))
     if (!f.roof)
       poly([f.a, f.b, f.c], f.owner.color ?? (f.surface === 'wood' ? '#d99263' : h.conditions.turf))
   for (const p of h.parts)
     if (p.kind === 'sand' || p.kind === 'water')
       poly(patchCorners(p), p.kind === 'sand' ? '#f1ce7b' : '#22c1e0')
-  ctx.lineWidth = 2
-  ctx.strokeStyle = '#ffdaa1'
-  for (const wall of c.walls) {
+  for (const p of h.parts) {
+    if (p.kind === 'wedge') poly([...vertices(p)], '#e08b51')
+    if (isPassage(p.kind)) poly(patchCorners(p), '#08182b66')
+  }
+  ctx.lineCap = 'round'
+  for (const wall of [...c.walls, ...c.movers.flatMap((p) => movingWalls(p, 0, p.y + R))]) {
+    const kind = wall.owner.kind
+    const arch = isPassage(kind) || kind === 'gate'
+    const hazard = arch || kind === 'wedge' || kind === 'bumper' || c.movers.includes(wall.owner)
+    ctx.lineWidth = Math.max(2, 2 * wall.radius * factor)
+    ctx.strokeStyle = hazard ? (arch ? '#fbb46e' : '#ff7160') : '#ffdaa1'
     ctx.beginPath()
     ctx.moveTo(...xy(wall.a))
     ctx.lineTo(...xy(wall.b))

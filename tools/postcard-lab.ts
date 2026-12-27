@@ -1,0 +1,160 @@
+/** Offline key art. Capture the playable scene before any UI is composited. */
+import { starterShapes, template, type Starter } from '../src/editor/templates'
+import { midPoint } from '../src/render/camera'
+import { World } from '../src/render/world'
+import { fetchHole } from '../src/course/catalog'
+import { compile } from '../src/course/geometry'
+import { DEG, offset, defaults, flagFor, type Place, type TourPlace } from '../src/course/model'
+import { classic } from '../src/rules/styles'
+import { windAt } from '../src/simulation/world'
+import { startBall } from '../src/simulation/physics'
+import { example, scenes, type Scene } from '../src/editor/scenes'
+
+export type Format = 'wide' | 'small' | 'card' | 'location'
+// Camera azimuth on a neutral starter lane, away from the editor controls.
+const vistas: Record<Place, number> = {
+  tylosand: -52,
+  stockholm: 54,
+  vik: -35,
+  kinderdijk: 50,
+  madeira: -47,
+  wadi: -38,
+  kyoto: 0,
+  singapore: 65,
+  krabi: 32,
+  giza: 0,
+  cenote: 24,
+  highlands: 39,
+}
+export function shoot() {
+  const canvas = document.createElement('canvas')
+  document.body.appendChild(canvas)
+  canvas.style.cssText = 'display:block;width:100vw;height:100vh'
+  const world = new World(canvas, 'high')
+  world.configure('high')
+  const usual = world.rig.update.bind(world.rig)
+  return async function capture(id: Place | Scene | Starter, format: Format) {
+    const narrow = format === 'small',
+      card = format === 'card',
+      landscape = format === 'location'
+    world.resize()
+    const isExample = scenes.includes(id as Scene)
+    const isStarter = starterShapes.includes(id as Starter)
+    const source = landscape
+      ? { ...template(id, 'line'), conditions: defaults(id as Place) }
+      : isStarter
+        ? template(id, id as Starter)
+        : isExample
+          ? example(id as Scene)
+          : await fetchHole(id as TourPlace)
+    const course = compile(source)
+    const ball = startBall(course)
+    const env = course.hole.conditions
+    await world.load(course, flagFor(env.place))
+    const seconds = id === 'krabi' ? 4.4 : 2.9
+    const survey = card && (isStarter || !isExample)
+    const frame = {
+      time: {
+        tick: seconds * 120,
+        seconds,
+        wind: windAt(env, 7, seconds * 120),
+        daylight: env.daylight,
+        reduced: false,
+      },
+      view: {
+        mode: survey ? ('preview' as const) : ('menu' as const),
+        yaw: 0,
+        zoom: 1,
+        pitch: 0,
+        focus: ball,
+        locked: false,
+        reduced: false,
+        seconds,
+      },
+      style: classic,
+      ghosts: [],
+      ball,
+      guide: 'off' as const,
+      aim: 0,
+    }
+    const compact = narrow || isExample
+    world.camera.clearViewOffset()
+    world.rig.reset()
+    world.rig.update = (c, v, delta, w, h) => {
+      if (survey) {
+        const yaw =
+          id === 'u' ? -86 : id === 'bend' ? -34 : id === 'line' ? -64 : id === 'jump' ? -57 : -35
+        return usual(
+          c,
+          { ...v, mode: 'overview', yaw, pitch: -0.13, focus: midPoint(c), zoom: 1.074 },
+          delta,
+          w,
+          h,
+        )
+      }
+      const focus = usual(c, v, delta, w, h)
+      const cam = world.camera
+      const hero = id === 'krabi'
+      let yaw = course.tee.yaw + (compact ? (hero ? 4 : 0) : hero ? 10.4 : 7.3)
+      if (landscape) yaw = vistas[id as Place]
+      const d = landscape
+        ? 0.41
+        : hero
+          ? compact
+            ? 1.06
+            : 0.832
+          : isExample
+            ? 2.36
+            : compact
+              ? 1.78
+              : 1.55
+      const height = landscape ? 1.51 : hero ? (compact ? 0.416 : 0.281) : isExample ? 0.831 : 0.594
+      const eye = offset(ball, yaw, -d, 0, height)
+      const pitch = landscape
+        ? id === 'cenote'
+          ? -2
+          : id === 'giza'
+            ? -6
+            : 0.83
+        : hero
+          ? compact
+            ? 7.1
+            : 5.7
+          : compact
+            ? 8.3
+            : 9.1
+      const aim = offset(eye, yaw, 5, 0, -5 * Math.tan(pitch * DEG))
+      cam.position.set(eye.x, eye.y, eye.z)
+      cam.lookAt(aim.x, aim.y, aim.z)
+      cam.fov = landscape ? 62 : compact ? 55 : 48
+      cam.setViewOffset(
+        w,
+        h,
+        landscape || compact ? 0 : -w * 0.17,
+        hero && !compact && !landscape ? h * 0.007 : 0,
+        w,
+        h,
+      )
+      cam.updateProjectionMatrix()
+      cam.updateMatrixWorld()
+      return focus
+    }
+    for (let i = 0; i < 3; i++) {
+      await new Promise(requestAnimationFrame)
+      world.draw(frame, 0.016)
+    }
+    // A driver reset may arrive on the next event loop turn. Check the actual frame
+    // before handing any pixels to the encoder, even if the console is still quiet.
+    const gl = world.renderer.getContext()
+    const sample = document.createElement('canvas')
+    sample.width = sample.height = 16
+    const ctx = sample.getContext('2d')!
+    ctx.drawImage(canvas, 0, 0, 16, 16)
+    const { data } = ctx.getImageData(0, 0, 16, 16)
+    const light = []
+    for (let i = 0; i < data.length; i += 4) light.push(data[i] + data[i + 1] + data[i + 2])
+    if (gl.isContextLost() || Math.max(...light) - Math.min(...light) < 40)
+      throw Error('Empty frame for ' + id + ' ' + format)
+    return canvas.toDataURL('image/png')
+  }
+}

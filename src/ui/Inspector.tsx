@@ -1,6 +1,6 @@
 import { strokeCount } from '../lang/counts'
 import type { Game } from '../game'
-import type { Kind, Part } from '../course/model'
+import type { Part } from '../course/model'
 import {
   END,
   LEFT,
@@ -8,62 +8,23 @@ import {
   START,
   isArc,
   isTrack,
-  kinds,
-  places,
+  mounts,
+  weatherEffects,
   scenery,
   surfaces,
   trims,
 } from '../course/model'
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
-import { cities } from '../course/catalog'
-import { uniqueMarker } from '../editor/draft'
+import { Landscapes } from './Landscapes'
+import { proofArguments, uniqueMarker } from '../editor/draft'
 import { Icon } from './Icon'
 import { NumberField, PaintField, SelectField } from './Fields'
 import { Switch } from './Settings'
-import { PartArt } from './PartArt'
-export const labelOf = (g: Game, k: Kind) => g.lang.partNames[kinds.indexOf(k)]
-export function Palette({ g }: { g: Game }) {
-  const studio = g.studio!,
-    t = g.lang
-  const max = studio.d.hole.parts.length >= MAX_PARTS
-  return (
-    <div className="palette">
-      {max && <p>{t.courseLimit}</p>}
-      {(
-        [
-          [t.trackParts, kinds.slice(0, 12)],
-          [t.obstacleParts, kinds.slice(12, 17)],
-          [t.details, kinds.slice(17)],
-        ] as [string, Kind[]][]
-      ).map(([label, group]) => (
-        <section key={label}>
-          <h3>{label}</h3>
-          <div className="pieces">
-            {group.map((kind) => (
-              <button
-                key={kind}
-                aria-label={labelOf(g, kind)}
-                draggable
-                disabled={max && !uniqueMarker(kind)}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData('application/x-putt', kind)
-                  e.dataTransfer.effectAllowed = 'copy'
-                }}
-                className="part-btn"
-                aria-pressed={studio.tool === kind}
-                onClick={() => studio.selectTool(kind)}
-              >
-                <PartArt kind={kind} />
-                <span>{labelOf(g, kind)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  )
-}
+import { PiecePreview, tip } from './PiecePreview'
+import { nameOf, toolOf } from '../editor/palette'
+import { isPassage, isMovingTool, hasCustomBody } from '../course/obstacles'
+import { objects, objectTints } from '../course/objects'
 function Properties({ g }: { g: Game }) {
   const t = g.lang,
     d = g.studio!.d,
@@ -79,6 +40,22 @@ function Properties({ g }: { g: Game }) {
   const p = normalize(selected)
   const k = p.kind
   const track = isTrack(p)
+  const shade = p.decor ? objectTints[p.decor] : undefined
+  const picker =
+    shade ??
+    (
+      {
+        cave: '#77695b',
+        pyramidGate: '#dfb56f',
+        castleGate: '#a59587',
+        wedge: '#e7a74f',
+        bumper: '#b02d3f',
+        gate: '#9b4434',
+        turnstile: '#13727c',
+        rotor: '#eb5743',
+        slider: '#c83235',
+      } as Partial<Record<Part['kind'], string>>
+    )[k]
   const field = (
     key: keyof Part,
     name: string,
@@ -100,10 +77,14 @@ function Properties({ g }: { g: Game }) {
   )
   return (
     <>
-      <div className="piece-title">
-        <PartArt kind={k} />
-        <b>{labelOf(g, k)}</b>
-      </div>
+      <details className="piece-note">
+        <summary className="piece-title" aria-label={t.buildTip + ' · ' + nameOf(t, toolOf(p))}>
+          <PiecePreview tool={toolOf(p)} />
+          <b>{nameOf(t, toolOf(p))}</b>
+          <Icon name="info" size={18} />
+        </summary>
+        <p>{tip(toolOf(p), g.prefs.language, t.sceneryOnly)}</p>
+      </details>
       <div className="piece-actions">
         <button title={t.rotate} aria-label={t.rotate} onClick={() => d.rotate()}>
           <Icon name="refresh" />
@@ -129,27 +110,76 @@ function Properties({ g }: { g: Game }) {
           <SelectField
             name={t.type}
             options={scenery}
-            labels={t.decors}
+            labels={scenery.map((v) => t.decors[v])}
             value={p.decor!}
-            change={(decor) => d.edit({ decor })}
+            change={(decor) =>
+              d.edit({
+                decor,
+                height: objects[decor].height,
+                color: undefined,
+                speed: undefined,
+                phase: undefined,
+              })
+            }
+          />
+          <SelectField
+            name={t.mount}
+            options={mounts}
+            labels={t.mounts}
+            value={p.mount ?? 'none'}
+            change={(mount) => d.edit({ mount })}
           />
         </>
+      )}
+      {(hasCustomBody(k) || isMovingTool(k)) && (
+        <small className="physical-note">
+          {t.physical}
+          {isPassage(k) && <span>{t.archNote}</span>}
+        </small>
       )}
       {field('x', 'X', -80, 80, 0.05)}
       {field('z', 'Z', -80, 80, 0.05)}
       {field('y', t.elevation, -8, 24, 0.05)}
       {k !== 'cup' && field('yaw', t.heading, -360, 360, 5, '°')}
-      {p.width !== undefined && field('width', t.width, 0.1, 24)}
+      {p.width !== undefined &&
+        field('width', isPassage(k) ? t.openingWidth : k === 'slider' ? t.travel : t.width, 0.1, 24)}
       {p.length !== undefined && field('length', t.length, 0.05, 48)}
-      {p.height !== undefined && field('height', t.height, 0.04, 12, 0.05)}
+      {p.height !== undefined &&
+        field(
+          'height',
+          k === 'cave' ? t.vaultHeight : isPassage(k) ? t.openingHeight : t.height,
+          0.04,
+          12,
+          0.05,
+        )}
       {track && k !== 'green' && k !== 'fork' && k !== 'cross' && field('rise', t.rise, -12, 12, 0.05)}
       {p.turn !== undefined && field('turn', t.turn, -360, 360, 5, '°')}
       {isArc(p) && field('bank', t.tilt, -0.9, 0.9, 0.025, 'm/m')}
       {isArc(p) && field('edgeWidth', t.edgeWidth, 0, p.width! * 0.85, 0.05)}
-      {(k === 'gate' || k === 'rotor') && (
+      {isMovingTool(k) && (
         <>
           {field('speed', t.speed, -240, 240, 5, '°/s')}
           {field('phase', t.phase, -360, 360, 10, '°')}
+        </>
+      )}
+      {p.decor === 'windmill' && (
+        <>
+          {field('speed', t.speed, -240, 240, 5, '°/s', -18)}
+          {field('phase', t.phase, -360, 360, 10, '°', 35)}
+        </>
+      )}
+      {picker && (
+        <>
+          <PaintField
+            name={t.accentColor}
+            value={p.color ?? picker}
+            change={(color) => d.edit({ color })}
+          />
+          {p.color && (
+            <button className="secondary" onClick={() => d.edit({ color: undefined })}>
+              {t.restoreColor}
+            </button>
+          )}
         </>
       )}
       {track && (
@@ -195,7 +225,7 @@ function Properties({ g }: { g: Game }) {
           </div>
         </>
       )}
-      {(track || ['rail', 'gate', 'rotor'].includes(k)) && (
+      {(track || k === 'rail' || isMovingTool(k) || hasCustomBody(k)) && (
         <SelectField
           name={t.material}
           options={['', ...trims]}
@@ -231,13 +261,25 @@ function Environment({ g }: { g: Game }) {
   )
   return (
     <>
+      <Landscapes g={g} />
+      <div className="prop-field">
+        {t.showScenery}
+        <Switch
+          name={t.showScenery}
+          value={g.studio!.planScenery}
+          change={() => g.studio!.toggleScenery()}
+        />
+      </div>
       <SelectField
-        name={t.place}
-        options={places}
-        labels={cities}
-        value={env.place}
-        change={(place) => d.conditions({ place })}
+        name={t.effectLabel}
+        options={weatherEffects}
+        labels={weatherEffects.map((key) => t.effectsByName[key])}
+        value={env.weather ?? 'clear'}
+        change={(weather) => d.conditions({ weather: weather === 'clear' ? undefined : weather })}
       />
+      {env.weather && env.weather !== 'clear' && (
+        <small className="weather-note">{t.weatherInfo}</small>
+      )}
       <NumberField
         name={t.par}
         value={d.hole.par}
@@ -305,11 +347,25 @@ function Checks({ g }: { g: Game }) {
             {new Date(proof.completed).toLocaleDateString(g.prefs.language)} ·{' '}
             {strokeCount(t, proof.shots.length)}
           </small>
+          <small>
+            {t.roundSeed} {proof.seed}
+          </small>
           {proof.shots.map((cmd, i) => (
             <small key={i}>
               #{i + 1} · {cmd.yaw.toFixed(2)}° · {(100 * cmd.power).toFixed(1)}% · {cmd.tick}/120 s
             </small>
           ))}
+          <details>
+            <summary>{t.testCommands}</summary>
+            <p>{t.checkHint}</p>
+            <textarea
+              aria-label={t.testCommands}
+              rows={4}
+              readOnly
+              value={proofArguments(proof)}
+              onFocus={(event) => event.currentTarget.select()}
+            />
+          </details>
         </div>
       ) : (
         <p>{t.finishTest}</p>

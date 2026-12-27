@@ -28,6 +28,9 @@ const landscape: Record<Place, [number, number, number]> = {
   kyoto: [2169, 0.049, 4.3],
   singapore: [187, 0.096, 9.3],
   krabi: [899, 0.074, 5.67],
+  giza: [415, 0.043, 7.19],
+  cenote: [1354, 0.055, 8.52],
+  highlands: [751, 0.076, 5.27],
 }
 function fade(param: AudioParam, target: number, t: number, duration = 0.06) {
   param.setTargetAtTime(target, t, duration)
@@ -170,7 +173,7 @@ export class Soundscape {
       this.resonator(bus, f, f * 0.72, 0.19 * level, 0.134, pan, delay)
       this.resonator(bus, f * 3.04, f * 2.7, 0.063 * level, 0.048, pan, delay)
       this.burst(bus, 3200, 0.29 * level, 0.068, pan, delay)
-      if (place === 'wadi')
+      if (place === 'wadi' || place === 'cenote')
         for (let j = 1; j <= 3; j++)
           this.resonator(
             bus,
@@ -289,6 +292,32 @@ export class Soundscape {
           this.resonator(bus, f, f * 1.72, 0.013, 0.081, pan * 0.84, rnd() * 1.28, 0.006)
         }
         return 1.12 + rnd() * 0.27
+      case 'giza':
+        // Wind running over the dune, followed by two short reed rustles.
+        this.burst(bus, 382, 0.184, 3.8, pan, 0, 0.92)
+        this.burst(bus, 2450, 0.052, 0.7, -pan, 1.1, 0.24)
+        this.burst(bus, 3580, 0.061, 0.55, -pan, 1.87, 0.15)
+        return 3.8 + rnd() * 3
+      case 'cenote': {
+        // Droplet, bubble and damped reflections from the opposite wall.
+        const f = 780 + rnd() * 453
+        for (let i = 0; i < 5; i++) {
+          const echo = 0.49 ** i,
+            delay = 0.103 * i
+          this.burst(bus, 2903, 0.127 * echo, 0.044, pan, delay)
+          this.resonator(bus, f, 1.85 * f, 0.052 * echo, 0.134, i % 2 ? -pan : pan, delay + 0.01, 0.004)
+          this.resonator(bus, f * 0.52, 0.789 * f, 0.017 * echo, 0.172, -pan, delay + 0.044, 0.022)
+        }
+        return 0.72 + rnd() * 1.35
+      }
+      case 'highlands':
+        this.burst(bus, 228, 0.212, 2.4, pan, 0.05, 1)
+        this.burst(bus, 1731, 0.083, 3.2, -pan, 0.73, 0.68)
+        if (rnd() > 0.45) {
+          this.resonator(bus, 1210, 1560, 0.022, 0.38, pan, 2.68, 0.09)
+          this.resonator(bus, 1480, 815, 0.021, 0.63, pan, 2.92, 0.17)
+        }
+        return 4.12 + rnd() * 2.2
       case 'singapore':
         this.resonator(bus, 109, 66, 0.033, 4, pan, 0.01, 0.87, 'triangle')
         this.burst(bus, 971, 0.054, 3.12, -pan, 0.21, 0.76)
@@ -322,8 +351,18 @@ export class Soundscape {
     const bed = this.bed!,
       breeze = this.wind!,
       rollSound = this.roll!
-    fade(bed.filter.frequency, freq * (0.61 + wave * 0.74), now)
-    fade(bed.level.gain, amount * (0.47 + wave), now)
+    const rain = env.weather === 'rain'
+    const muffled = env.weather === 'snow' || env.weather === 'mist'
+    fade(
+      bed.filter.frequency,
+      rain ? 2460 + 410 * wave : freq * (0.61 + wave * 0.74) * (muffled ? 0.693 : 1),
+      now,
+    )
+    fade(
+      bed.level.gain,
+      rain ? 0.128 + wave * 0.034 : amount * (0.47 + wave) * (muffled ? 0.77 : 1),
+      now,
+    )
     fade(bed.pan.pan, 0.24 * Math.cos(seconds * 0.43), now)
     fade(breeze.pan.pan, Math.sin((wind.bearing - yaw) * DEG) * 0.88, now)
     fade(breeze.filter.frequency, 177 + 42 * wind.speed, now)

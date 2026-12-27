@@ -1,21 +1,63 @@
 import * as T from 'three'
+import { moulding } from './objects/moulding'
+import type { Finish } from './surfaces/finish'
 import { blend, point, type Point } from '../course/model'
 export const v3 = (p: Point) => new T.Vector3(p.x, p.y, p.z)
 export const UP = new T.Vector3(0, 1, 0)
 export type Paint = T.ColorRepresentation
 export const tint = (color: Paint, value = 1) => new T.Color(color).multiplyScalar(value)
 export const place = (p: Point, x = 0, y = 0, z = 0) => point(p.x + x, p.y + y, p.z + z)
-type Form = 'box' | 'rod' | 'taper' | 'cone' | 'stone' | 'leaf' | 'orb' | 'hex' | 'round'
-const shape = (kind: Form) => {
+type Form =
+  | 'rail'
+  | 'lip'
+  | 'bush'
+  | 'clod'
+  | 'crown'
+  | 'block'
+  | 'box'
+  | 'rod'
+  | 'taper'
+  | 'cone'
+  | 'stone'
+  | 'leaf'
+  | 'orb'
+  | 'hex'
+  | 'round'
+const shape = (kind: Form, count = 1) => {
+  // Retain every placed object. Reduce tessellation only where hundreds of
+  // decorative instances would otherwise dominate an entire mobile frame.
+  if (count > 448) {
+    if (kind === 'crown' || kind === 'bush') return irregular(0.16, 0.71, 7, 5)
+    if (kind === 'clod' || kind === 'block')
+      return irregular(kind === 'clod' ? 0.113 : 0.05, kind === 'clod' ? 0.55 : 0.29, 8, 6)
+    if (kind === 'orb') return new T.IcosahedronGeometry(0.5, 0)
+    if (kind === 'round') return new T.CylinderGeometry(0.5, 0.5, 1, 12)
+    if (kind === 'taper' || kind === 'rod')
+      return new T.CylinderGeometry(kind === 'taper' ? 0.39 : 0.5, 0.5, 1, 6)
+  }
   switch (kind) {
+    case 'rail':
+    case 'lip':
+      return moulding(kind === 'lip')
+    case 'bush':
+      return irregular(0.224, 0.84, 7, 5)
+    case 'crown':
+      return irregular(0.18, 0.72)
+    case 'clod':
+      return irregular(0.123, 0.57)
+    case 'block':
+      return irregular(0.05, 0.29)
     case 'box':
       return new T.BoxGeometry()
     case 'rod':
       return new T.CylinderGeometry(0.5, 0.5, 1, 8)
     case 'round':
       return new T.CylinderGeometry(0.5, 0.5, 1, 24)
-    case 'hex':
-      return new T.CylinderGeometry(0.5, 0.5, 1, 6)
+    case 'hex': {
+      const col = new T.CylinderGeometry(0.483, 0.5, 1, 6).toNonIndexed()
+      col.computeVertexNormals()
+      return col
+    }
     case 'taper':
       return new T.CylinderGeometry(0.39, 0.5, 1, 8)
     case 'cone':
@@ -28,12 +70,34 @@ const shape = (kind: Form) => {
       return new T.IcosahedronGeometry(0.5, 1)
   }
 }
+// Warp a continuous unit sphere before instancing it. Random rotations and
+// non-uniform axes keep rocks and tree crowns from sharing a single silhouette.
+function irregular(rough: number, rounding: number, w = 13, h = 9) {
+  const g = new T.SphereGeometry(0.5, w, h)
+  const p = g.getAttribute('position')
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i),
+      y = p.getY(i),
+      z = p.getZ(i)
+    const displacement =
+      1 +
+      rough *
+        (0.66 * Math.sin(x * 17 + y * 9) +
+          0.49 * Math.sin(y * 12 - z * 18) +
+          0.45 * Math.sin(z * 12 + x * 9))
+    const curve = (a: number) => Math.sign(a) * 0.5 * (2 * Math.abs(a)) ** rounding * displacement
+    p.setXYZ(i, curve(x), curve(y), curve(z))
+  }
+  g.computeVertexNormals()
+  return g
+}
 interface Instance {
   transform: T.Matrix4
   color: T.Color
 }
 /** Small procedural modelling vocabulary. Each shape bucket is a single GPU draw. */
 export class Art {
+  constructor(private readonly skin: Finish | Partial<Record<Form | 'mesh', Finish>> = 'paint') {}
   private buckets = new Map<Form, Instance[]>()
   private vertices: number[] = []
   private colors: number[] = []
@@ -72,11 +136,73 @@ export class Art {
     this.tri(a, b, d, color, color, top)
     this.tri(d, b, c, top, color, top)
   }
+  /** Place a repeated sculpture inside this batch without separate draw calls. */
+  stamp(template: Art, origin: Point, scale: number, yaw: number, flip = false) {
+    const basis = new T.Matrix4().makeRotationY(-yaw)
+    basis
+      .scale(new T.Vector3((flip ? -1 : 1) * scale, scale, scale))
+      .setPosition(origin.x, origin.y, origin.z)
+    const tmp = new T.Vector3()
+    const mirror = new T.Matrix4().makeScale(-1, 1, 1)
+    for (const [kind, bucket] of template.buckets) {
+      let out = this.buckets.get(kind)
+      if (!out) {
+        out = []
+        this.buckets.set(kind, out)
+      }
+      for (const row of bucket) {
+        const transform = new T.Matrix4().multiplyMatrices(basis, row.transform)
+        // Instance matrices need a positive determinant for correct normals.
+        if (flip) transform.multiply(mirror)
+        out.push({ transform, color: row.color })
+      }
+    }
+    for (let i = 0; i < template.vertices.length; i += 3) {
+      tmp.fromArray(template.vertices, i).applyMatrix4(basis)
+      this.vertices.push(tmp.x, tmp.y, tmp.z)
+    }
+    for (const c of template.colors) this.colors.push(c)
+  }
+  /** Bake one small rigid assembly for repeated animated instances. */
+  rigidGeometry() {
+    const positions = [...this.vertices],
+      colors = [...this.colors]
+    const q = new T.Vector3()
+    for (const [kind, bucket] of this.buckets) {
+      const geometry = shape(kind),
+        indices = geometry.index,
+        vertices = geometry.getAttribute('position')
+      const n = indices?.count ?? vertices.count
+      for (const row of bucket) {
+        for (let i = 0; i < n; i++) {
+          q.fromBufferAttribute(vertices, indices ? indices.getX(i) : i).applyMatrix4(row.transform)
+          positions.push(q.x, q.y, q.z)
+          colors.push(row.color.r, row.color.g, row.color.b)
+        }
+      }
+      geometry.dispose()
+    }
+    const geometry = new T.BufferGeometry()
+    geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
+    geometry.computeVertexNormals()
+    return geometry
+  }
   build(cast = true, lit = true) {
     const g = new T.Group()
-    const material = lit ? new T.MeshLambertMaterial() : new T.MeshBasicMaterial()
+    const paints = new Map<Finish, T.Material>()
+    const paint = (kind: Form | 'mesh') => {
+      const finish = typeof this.skin === 'string' ? this.skin : (this.skin[kind] ?? 'paint')
+      let m = paints.get(finish)
+      if (!m) {
+        m = lit ? new T.MeshLambertMaterial() : new T.MeshBasicMaterial()
+        if (lit) m.userData.finish = finish
+        paints.set(finish, m)
+      }
+      return m
+    }
     for (const [kind, bucket] of this.buckets) {
-      const mesh = new T.InstancedMesh(shape(kind), material, bucket.length)
+      const mesh = new T.InstancedMesh(shape(kind, bucket.length), paint(kind), bucket.length)
       bucket.forEach((v, i) => {
         mesh.setMatrixAt(i, v.transform)
         mesh.setColorAt(i, v.color)
@@ -90,7 +216,7 @@ export class Art {
       geo.setAttribute('position', new T.Float32BufferAttribute(this.vertices, 3))
       geo.setAttribute('color', new T.Float32BufferAttribute(this.colors, 3))
       geo.computeVertexNormals()
-      const m = material.clone()
+      const m = paint('mesh').clone()
       m.vertexColors = true
       m.side = T.DoubleSide
       const mesh = new T.Mesh(geo, m)
@@ -111,6 +237,7 @@ export function disposeTree(root: T.Object3D) {
   }
   root.traverse((obj) => {
     if (obj instanceof T.InstancedMesh) release(obj)
+    if (obj.customDepthMaterial) release(obj.customDepthMaterial)
     if (obj instanceof T.Light && 'shadow' in obj && obj.shadow) release(obj.shadow as T.LightShadow)
     if (
       obj instanceof T.Mesh ||
@@ -121,7 +248,7 @@ export function disposeTree(root: T.Object3D) {
       if (!(obj instanceof T.Sprite)) release(obj.geometry)
       const mats: T.Material[] = Array.isArray(obj.material) ? obj.material : [obj.material]
       for (const m of mats) {
-        for (const v of Object.values(m)) if (v instanceof T.Texture) release(v)
+        for (const v of Object.values(m)) if (v instanceof T.Texture && !v.userData.shared) release(v)
         release(m)
       }
     }

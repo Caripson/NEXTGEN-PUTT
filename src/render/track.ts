@@ -7,7 +7,6 @@ import {
   floorAt,
   normalize,
   planeY,
-  patchCorners,
   phaseAt,
   type Course,
   type Wall,
@@ -22,124 +21,26 @@ import {
   seeded,
   type Part,
   type Point,
-  type Surface,
   type Trim,
 } from '../course/model'
+import { isPassage, hasCustomBody, isRotating, slidePosition } from '../course/obstacles'
+import { ObstacleArt, slidingGuard } from './objects/obstacles'
 import { DT } from '../simulation/world'
-import { Art, place, texture, tint, v3, type Paint } from './art'
-import { decor, tidalPalm } from './props'
-import type { Detail, SceneTime } from './types'
-const palette: Record<Surface, string> = {
-  felt: '#3fa265',
-  sand: '#eecc86',
-  stone: '#b5b4aa',
-  wood: '#bb744a',
-  rough: '#749243',
-}
+import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
+import { decor } from './props'
+import { foundation } from './objects/foundation'
+import { WORLD_LAYER, type Detail, type SceneTime } from './types'
+import type { Materials } from './surfaces/library'
+import { contact } from './surfaces/contact'
+import { ground } from './surfaces/ground'
 const trims: Record<Trim, string> = {
-  wood: '#a9532f',
+  wood: '#945631',
   brass: '#e39d3f',
   stone: '#a49284',
   rubber: '#255971',
 }
-const noiseTexture = () => {
-  const rand = seeded(2819)
-  const data = new Uint8Array(256 * 256 * 4)
-  for (let i = 0; i < data.length; i++) data[i] = rand() * 256
-  const map = new T.DataTexture(data, 256, 256, T.RGBAFormat)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.magFilter = T.LinearFilter
-  map.minFilter = T.LinearMipmapLinearFilter
-  map.generateMipmaps = true
-  map.needsUpdate = true
-  return map
-}
-function turf(c: Course) {
-  const pos: number[] = [],
-    colors: number[] = [],
-    types: number[] = []
-  const colorByType = (p: Part, mat: Surface) =>
-    tint(p.color ?? (mat === 'felt' ? c.hole.conditions.turf : palette[mat]))
-  const push = (p: Point, color: T.Color, mat: Surface | 'water', lift = 0) => {
-    pos.push(p.x, p.y + lift, p.z)
-    colors.push(color.r, color.g, color.b)
-    types.push({ felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }[mat])
-  }
-  for (const f of c.faces) {
-    const color = colorByType(f.owner, f.roof ? 'stone' : f.surface)
-    for (const p of [f.a, f.b, f.c]) push(p, color, f.surface)
-  }
-  for (const patch of c.hole.parts)
-    if (patch.kind === 'water' || patch.kind === 'sand') {
-      const corners = patchCorners(patch)
-      for (const i of [0, 1, 2, 2, 3, 0])
-        push(corners[i], tint(patch.kind === 'water' ? '#208aa0' : '#ecc374'), patch.kind, 0.003)
-    }
-  const geo = new T.BufferGeometry()
-  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geo.setAttribute('terrain', new T.Float32BufferAttribute(types, 1))
-  geo.computeVertexNormals()
-  const noise = noiseTexture()
-  const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  const cup = c.hole.parts.find((p) => p.kind === 'cup')
-  // Render the actual empty mouth of the cup. Layers above and below it remain intact.
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.ngCup = { value: cup ? v3(cup) : new T.Vector3(300, 0, 0) }
-    shader.uniforms.ngNoise = { value: noise }
-    shader.vertexShader =
-      'attribute float terrain; varying vec3 ngPos; varying float ngTerrain;\n' +
-      shader.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-      #include <begin_vertex>
-      ngPos=position;ngTerrain=terrain;
-    `,
-      )
-    shader.fragmentShader =
-      'varying vec3 ngPos; varying float ngTerrain; uniform vec3 ngCup;uniform sampler2D ngNoise;\n' +
-      shader.fragmentShader.replace(
-        '#include <color_fragment>',
-        `
-      #include <color_fragment>
-      vec2 p=ngPos.xz;
-      float r=distance(p,ngCup.xz);
-      if(r<${CUP} && abs(ngPos.y-ngCup.y)<0.047)discard;
-      vec4 grain=texture2D(ngNoise,p*.91);
-      vec4 fiber=texture2D(ngNoise,p*2.7);
-      float patchTone=texture2D(ngNoise,p*.028).g;
-      float value=1.+.39*(grain.r-.5)+.46*(fiber.b-.5)+.065*(patchTone-.5);
-      if(ngTerrain<.5){
-        float mow=smoothstep(-.14,.14,sin(p.y*2.42+.85*p.x+.003*grain.b));
-        value*=mix(.952,1.04,mow);
-        value+=.092*(texture2D(ngNoise,vec2(p.x*3.,p.y*.28)).a-.5);
-      }else if(ngTerrain<1.5){
-        float board=floor(p.y*4.8+.28);
-        float edge=fract(p.y*4.8+.28);
-        float seam=min(edge,1.-edge);
-        float b=texture2D(ngNoise,vec2(board/256.,.6)).x;
-        vec2 uv=vec2(p.x*.064,p.y*.78+.01*sin(p.x*3.+b*4.)+b);
-        float grain0=texture2D(ngNoise,uv*vec2(.21,1.)).g;
-        float grain1=texture2D(ngNoise,uv*vec2(.46,2.)).r;
-        value*=.59+.42*b+.4*(grain0-.5)+.23*(grain1-.5)+.28*patchTone;
-        value*=.22+.78*smoothstep(.003,.019,seam)+.31*smoothstep(.014,.028,seam)*(1.-smoothstep(.028,.04,seam));
-        diffuseColor.rgb+=vec3(.04,.023,.011)*b;
-      }else if(ngTerrain<2.5){
-        value*=.84+.32*texture2D(ngNoise,p*.055).a;
-      }else if(ngTerrain>4.5){
-        value+=.21*sin(p.y*28.+p.x*6.+8.*patchTone);
-      }else value+=.29*(grain.g-.5);
-      diffuseColor.rgb*=max(.25,value);
-      if(abs(ngPos.y-ngCup.y)<.047)diffuseColor.rgb*=.72+.28*smoothstep(.16,.29,r);
-    `,
-      )
-  }
-  mat.addEventListener('dispose', () => noise.dispose())
-  const mesh = new T.Mesh(geo, mat)
-  mesh.receiveShadow = true
-  return mesh
-}
-function edging(art: Art, w: Wall, high: boolean, rand: () => number) {
+function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number) {
+  if (hasCustomBody(w.owner.kind)) return
   if (w.owner.kind === 'gate' && w.a.y > w.owner.y) return
   const { a, b, radius: r, height: h, trim } = w
   const width = 2 * r
@@ -162,10 +63,31 @@ function edging(art: Art, w: Wall, high: boolean, rand: () => number) {
   }
   if (l < 1e-4) return
   const tall = h > 0.38
-  beam(h * 0.49, width, h * 0.98, tint(color, 0.94 + rand() * 0.1))
-  beam(0.04, width * 1.013, 0.028, tint(color, 0.44))
-  beam(h - 0.013, width * 1.04, 0.024, tint(color, trim === 'brass' ? 1.68 : 1.48))
-  beam(h - 0.045, width * 1.025, 0.011, trim === 'wood' ? '#edb573' : '#f3d09a')
+  const top = Math.min(0.027, 0.247 * h)
+  body.put(
+    high ? 'rail' : 'box',
+    place(center, 0, (h - top * 0.75) / 2),
+    width,
+    h - top * 0.75,
+    l + 0.007,
+    tint(color, 0.94 + rand() * 0.1),
+    az,
+    ax,
+  )
+  body.put(
+    high ? 'lip' : 'box',
+    place(center, 0, h - top * 0.5),
+    width * 1.03,
+    top,
+    l + 0.007,
+    tint(color, trim === 'brass' ? 1.32 : 1.41),
+    az,
+    ax,
+  )
+  if (h > 0.075) {
+    beam(Math.min(0.04, 0.21 * h), width * 1.013, Math.min(0.028, 0.16 * h), tint(color, 0.44))
+    beam(h - Math.min(0.045, h * 0.43), width * 1.025, 0.009, trim === 'wood' ? '#edb573' : '#f3d09a')
+  }
   if (tall && w.owner.kind === 'tunnel') beam(h * 0.54, width * 1.08, 0.18, '#724837')
   if (high && !tall && l > 0.56) {
     const n = Math.max(1, Math.round(l / 1.82))
@@ -175,19 +97,6 @@ function edging(art: Art, w: Wall, high: boolean, rand: () => number) {
       beam(h + 0.004, width * 1.04, 0.01, '#dc9c53', 0.034, anchor)
       art.put('round', place(anchor, 0, h + 0.012), 0.019, 0.009, 0.019, '#49362d')
     }
-    if (trim === 'wood')
-      for (let i = 0; i < 5; i++) {
-        const side = (rand() - 0.5) * width * 0.9
-        beam(
-          h + 0.0004,
-          0.001 + 0.004 * rand(),
-          0.0012,
-          tint(color, 1.02 + 0.86 * rand()),
-          l * 0.86,
-          center,
-          side,
-        )
-      }
   }
   if (l > 0.55 || tall) {
     for (const p of [a, b]) art.put('rod', place(p, 0, h * 0.5), width, h, width, color)
@@ -196,10 +105,11 @@ function edging(art: Art, w: Wall, high: boolean, rand: () => number) {
 /** Draw only boundary fascias. Interior mesh edges never become bumpers. */
 function platform(c: Course, art: Art, detail: Detail) {
   const rnd = seeded(32498)
-  const deck = c.hole.conditions.place === 'krabi' || c.hole.conditions.place === 'stockholm'
+  const deck = ['krabi', 'stockholm', 'cenote', 'highlands'].includes(c.hole.conditions.place)
   const edges = new Map<string, [Point, Point]>()
   const key = (a: Point) => [a.x, a.y, a.z].map((v) => Math.round(v * 10000)).join(',')
   for (const f of c.faces) {
+    if (f.roof && isPassage(f.owner.kind)) continue
     for (const [a, b] of [
       [f.a, f.b],
       [f.b, f.c],
@@ -341,14 +251,29 @@ function platform(c: Course, art: Art, detail: Detail) {
     }
   }
 }
-function mechanics(c: Course, art: Art, root: T.Group) {
+function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
+  const obstacles = new ObstacleArt()
   const arms: { base: T.Group; p: Part }[] = []
   for (const raw of c.hole.parts) {
     const p = normalize(raw)
+    if (hasCustomBody(p.kind)) obstacles.add(p, detail !== 'low')
+    if (p.kind === 'slider') {
+      const base = slidingGuard(p)
+      root.add(base)
+      arms.push({ base, p })
+    }
     if (p.kind === 'gate') {
       const h = p.height!,
         width = p.width!
-      art.put('box', place(p, 0, h + 0.046), width + 0.45, 0.15, 0.45, '#9b4434', p.yaw * DEG)
+      art.put(
+        'box',
+        place(p, 0, h + 0.046),
+        width + 0.45,
+        0.15,
+        0.45,
+        p.color ?? '#9b4434',
+        p.yaw * DEG,
+      )
       art.put('box', place(p, 0, h + 0.153), width + 0.62, 0.074, 0.54, '#432f30', p.yaw * DEG)
       for (const sig of [-1, 1])
         art.put(
@@ -383,7 +308,7 @@ function mechanics(c: Course, art: Art, root: T.Group) {
           radial(h - 0.26, 0.1),
           radial(h - 0.17, 0.1),
           radial(h - 0.17, -0.1),
-          '#dd4b38',
+          p.color ?? '#dd4b38',
         )
         for (let j = 0; j < 6; j++) {
           const r = h * (0.26 + j * 0.128)
@@ -398,11 +323,25 @@ function mechanics(c: Course, art: Art, root: T.Group) {
       root.add(base)
       arms.push({ base, p })
     }
-    if (p.kind === 'rotor') {
+    if (isRotating(p.kind)) {
       const arm = new Art(),
         len = p.length!,
         h = p.height!
-      arm.put('box', point(0, h / 2), 0.156, h, len, '#eb5743')
+      if (p.kind === 'turnstile') {
+        arm.put('box', point(0, h / 2), len, h, 0.156, p.color ?? '#13727c')
+        for (const s of [-1, 1]) {
+          arm.put('rod', point((s * len) / 2, h / 2), 0.155, h, 0.155, '#177c84')
+          arm.put('box', point(s * (len / 2 - 0.117), h / 2), 0.111, h + 0.008, 0.162, '#ffeabd')
+        }
+      }
+      arm.put(
+        'box',
+        point(0, h / 2),
+        0.156,
+        h,
+        len,
+        p.kind === 'rotor' ? (p.color ?? '#eb5743') : '#d99b37',
+      )
       arm.put('round', point(0, h / 2), 0.244, h * 1.3, 0.244, '#523c3e')
       for (const s of [-1, 1]) {
         arm.put('rod', point(0, h / 2, (s * len) / 2), 0.155, h, 0.155, '#e34539')
@@ -414,10 +353,13 @@ function mechanics(c: Course, art: Art, root: T.Group) {
       arms.push({ base, p })
     }
   }
+  const roofs = obstacles.build(root)
   return (time: SceneTime) => {
+    roofs.visible = !(time.plan || time.survey)
     for (const [index, { base, p }] of arms.entries()) {
       const phase = time.phases?.[index] ?? phaseAt(p, time.tick * DT)
       if (p.kind === 'gate') base.rotation.z = phase * DEG
+      else if (p.kind === 'slider') base.position.copy(v3(slidePosition(p, phase)))
       else base.rotation.y = -(p.yaw + phase) * DEG
     }
   }
@@ -467,7 +409,15 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   })
   const cloth = new T.PlaneGeometry(0.76, 0.48, 18, 6)
   cloth.translate(0.384, 1.61, 0)
-  const banner = new T.Mesh(cloth, new T.MeshBasicMaterial({ map, side: T.DoubleSide }))
+  const clothMaterial = new T.MeshLambertMaterial({
+    map,
+    side: T.DoubleSide,
+    emissive: '#fff2e5',
+    emissiveIntensity: 0.261,
+  })
+  clothMaterial.userData.finish = 'cloth'
+  clothMaterial.userData.numbered = true
+  const banner = new T.Mesh(cloth, clothMaterial)
   banner.castShadow = true
   assembly.add(banner)
   const attr = cloth.getAttribute('position')
@@ -489,26 +439,47 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
       )
     }
     attr.needsUpdate = true
+    cloth.computeVertexNormals()
   }
 }
-export function track(c: Course, detail: Detail, holeNumber: number) {
+export function track(c: Course, detail: Detail, holeNumber: number, maps: Materials) {
   const root = new T.Group(),
-    art = new Art()
+    art = new Art({ box: 'rail', round: 'alloy', rod: 'teak', mesh: 'teak' })
+  const bases = new Art({
+    block: 'rock',
+    clod: 'rock',
+    orb: 'sand',
+    box: 'teak',
+    rod: 'teak',
+    round: 'teak',
+  })
   const rand = seeded(353)
-  for (const w of c.walls) edging(art, w, detail !== 'low', rand)
+  const edges: Record<Trim, Art> = {
+    wood: new Art('rail'),
+    brass: new Art('brass'),
+    stone: new Art('granite'),
+    rubber: new Art('rubber'),
+  }
+  for (const w of c.walls) edging(art, edges[w.trim], w, detail !== 'low', rand)
+  for (const edge of Object.values(edges)) root.add(edge.build())
   platform(c, art, detail)
   for (const p of c.hole.parts) {
-    if (p.kind !== 'decor' || p.decor !== 'lantern' || p.y <= WATER || floorAt(c, p.x, p.z, p.y + 0.02))
+    if (p.kind === 'decor') foundation(c, bases, p)
+    if (
+      p.kind !== 'decor' ||
+      p.decor !== 'lantern' ||
+      (p.mount && p.mount !== 'auto') ||
+      p.y <= WATER ||
+      floorAt(c, p.x, p.z, p.y + 0.02)
+    )
       continue
     const width = (p.height ?? 0.7) * 0.247
     const bottom = WATER - 0.1
-    art.put('round', point(p.x, (bottom + p.y) / 2, p.z), width, p.y - bottom, width, '#513530')
+    bases.put('round', point(p.x, (bottom + p.y) / 2, p.z), width, p.y - bottom, width, '#513530')
   }
-  const move = mechanics(c, art, root)
+  const move = mechanics(c, art, root, detail)
   const objects = decor(
-    c.hole.parts.filter(
-      (p) => p.kind === 'decor' && (c.hole.conditions.place !== 'krabi' || !tidalPalm(p)),
-    ),
+    c.hole.parts.filter((p) => p.kind === 'decor'),
     detail !== 'low',
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
@@ -518,12 +489,17 @@ export function track(c: Course, detail: Detail, holeNumber: number) {
       art.put('round', p, 0.077, 0.004, 0.077, '#dab979')
       art.put('round', place(p, 0, 0.003), 0.049, 0.004, 0.049, '#fff5d5')
     }
-  root.add(turf(c), art.build(), objects.group)
+  const plan = contact(c, detail)
+  objects.group.add(bases.build())
+  markLayer(objects.group, WORLD_LAYER)
+  root.add(ground(c, detail, maps, plan), art.build(), objects.group)
   return {
     group: root,
+    plan,
     update(t: SceneTime, hidePole: boolean) {
       move(t)
-      objects.update(t, c.hole.conditions.lights)
+      objects.group.visible = !t.hideScenery
+      if (objects.group.visible) objects.update(t, c.hole.conditions.lights)
       drawFlag?.(t, hidePole)
     },
   }

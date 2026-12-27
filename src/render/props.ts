@@ -1,27 +1,22 @@
 import * as T from 'three'
-import { DEG, blend, clamp, offset, point, seeded, type Part, type Point } from '../course/model'
-import { Art, glow, place, radialTexture, tint, v3, type Paint } from './art'
+import { DEG, blend, clamp, offset, type Part, type Point } from '../course/model'
+import { objects, type Collection } from '../course/objects'
+import { halos, type Lantern } from './objects/lamps'
+import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
 
+import { Mills } from './objects/mill'
+import { yacht } from './coast'
+import { plant } from './objects/plants'
+import { terrain } from './objects/terrain'
+import { architecture } from './objects/architecture'
+import { props } from './objects/details'
+import { seaside } from './objects/seaside'
+import { batches, local, buildKit, type Model, type Batches } from './objects/kit'
 type Random = () => number
-export function clump(
-  art: Art,
-  p: Point,
-  height: number,
-  rnd: Random,
-  color: Paint = '#508d51',
-  n = 12,
-) {
-  for (let i = 0; i < n; i++) {
-    const a = 360 * rnd(),
-      r = height * rnd() * 0.55
-    const base = offset(p, a, r)
-    const tip = offset(base, a, height * (0.14 + 0.27 * rnd()), 0, height * (0.34 + 0.66 * rnd()))
-    const edge = offset(blend(base, tip, 0.5), a, -0.06 * height, 0.07 * height)
-    art.tri(base, edge, tip, tint(color, 0.44), tint(color, 0.87), tint(color, 1.42))
-    art.tri(base, edge, offset(base, a, 0, 0.1 * height), tint(color, 0.52))
-  }
-}
+import { Foliage } from './foliage'
+import { clump, palm } from './botany'
+export { clump } from './botany'
 export function blossoms(art: Art, base: Point, n: number, spread: number, rnd: Random, color: Paint) {
   for (let i = 0; i < n; i++) {
     const p = offset(base, rnd() * 360, rnd() * spread, 0, rnd() * 0.17)
@@ -41,80 +36,46 @@ export function blossoms(art: Art, base: Point, n: number, spread: number, rnd: 
     art.put('leaf', place(head, 0, 0.026), 0.043, 0.044, 0.043, '#ffb537')
   }
 }
-function palm(wood: Art, p: Point, height: number, yaw: number, rnd: Random, detail: boolean) {
-  const h = height
-  const centre = (u: number) =>
-    offset(p, yaw, h * (0.35 * u - 0.18 * u * u), h * 0.042 * Math.sin(u * 4), u * h)
-  const rings = detail ? 22 : 12
-  for (let i = 0; i < rings; i++) {
-    const t = i / rings
-    const a = centre(t),
-      b = centre((i + 1.07) / rings)
-    wood.beam(
-      a,
-      b,
-      h * (0.058 - 0.028 * t),
-      tint(i % 3 ? '#996545' : '#81543e', 0.78 + 0.38 * rnd()),
-      'taper',
-    )
-    if (detail) wood.beam(a, blend(a, b, 0.12), h * (0.059 - 0.027 * t), '#513635')
-  }
-  const leaves = new Art()
-  for (let i = 0; i < 7; i++) {
-    wood.put(
-      'orb',
-      offset(centre(1), i * 57, h * 0.037, 0, -h * (0.01 + 0.034 * rnd())),
-      h * 0.042,
-      h * 0.057,
-      h * 0.049,
-      i % 2 ? '#9a6830' : '#b5913b',
-    )
-  }
-  const count = detail ? 17 : 11
-  for (let k = 0; k < count; k++) {
-    const a = k * 137.507 + rnd() * 18
-    const len = h * (0.29 + rnd() * 0.21)
-    const lift = k % 4 === 0 ? 0.97 : k % 3 === 0 ? 0.82 : 0.55
-    const sag = (0.67 + 0.34 * rnd()) * len
-    const spine = (t: number) =>
-      offset(point(), a, t * len, Math.sin(t * 5) * len * 0.025, lift * len * t - sag * t * t)
-    const color = tint(
-      ['#2b7037', '#216044', '#669431', '#398248', '#87a52e'][k % 5],
-      0.72 + 0.54 * rnd(),
-    )
-    const segments = detail ? 21 : 10
-    for (let i = 0; i < segments; i++) {
-      const t = i / segments,
-        u = (i + 1) / segments
-      const b = spine(t),
-        c = spine(u)
-      if (i % 3 === 0)
-        leaves.beam(b, spine(Math.min(1, t + 3 / segments)), len * (0.014 - 0.008 * t), '#9b9e3f')
-      for (const sign of [-1, 1]) {
-        const end = (v: number, shorten: number) => {
-          const w = (0.14 + 0.03 * rnd()) * Math.sin(v * Math.PI) ** 0.72 * len * shorten
-          return offset(spine(v), a, 0.87 * w, sign * w, -w * (0.44 + rnd() * 0.56))
-        }
-        const outer = end(t, 0.98),
-          tip = end(u, rnd() > 0.23 ? 1 : 0.64)
-        const base = tint(color, 0.68 + t * 0.61)
-        leaves.tri(b, c, outer, base, base, tint(base, 1.45))
-        leaves.tri(c, tip, outer, base, tint(base, 1.58), tint(base, 1.37))
-      }
-    }
-  }
-  const fronds = leaves.build()
-  fronds.position.copy(v3(centre(1)))
-  return fronds
-}
-
-export function house(art: Art, p: Point, size: number, yaw = 0, color: Paint = '#ae3e31') {
+export function house(
+  art: Art,
+  p: Point,
+  size: number,
+  yaw = 0,
+  color: Paint = '#ae3e31',
+  finishes?: Pick<Batches, 'tile' | 'glass'>,
+) {
   const at = (x: number, y: number, z: number) => offset(p, yaw, z * size, x * size, y * size)
-  const box = (x: number, y: number, z: number, w: number, h: number, l: number, c: Paint, rz = 0) =>
-    art.put('box', at(x, y, z), w * size, h * size, l * size, c, yaw * DEG, 0, rz)
+  const box = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    l: number,
+    c: Paint,
+    rz = 0,
+    batch = art,
+  ) => batch.put('box', at(x, y, z), w * size, h * size, l * size, c, yaw * DEG, 0, rz)
   box(0, 0.35, 0, 1, 0.7, 1.42, color)
   for (const s of [-1, 1]) {
-    box(s * 0.27, 0.84, 0, 0.67, 0.085, 1.59, '#3c3540', -s * 0.59)
+    box(s * 0.27, 0.84, 0, 0.67, 0.077, 1.59, '#363439', -s * 0.59)
+    for (let i = 0; i < 6; i++) {
+      const t = i * 0.092
+      box(
+        s * (t + 0.042),
+        1.045 - 0.654 * t,
+        0,
+        0.122,
+        0.033,
+        1.602,
+        tint('#534443', 1 - 0.035 * i),
+        -s * 0.616,
+        finishes?.tile,
+      )
+    }
+    for (const z of [-0.803, 0.803]) box(s * 0.272, 0.847, z, 0.673, 0.064, 0.035, '#fff0d6', -s * 0.59)
+    art.beam(at(s * 0.563, 0.611, -0.804), at(s * 0.563, 0.611, 0.804), size * 0.025, '#39382d')
+    art.beam(at(s * 0.547, 0.61, 0.654), at(s * 0.54, 0.043, 0.654), size * 0.019, '#514942')
     for (const z of [-0.7, 0.7]) box(0.48 * s, 0.35, z, 0.063, 0.76, 0.072, '#fff2d6')
     const gable = s * 0.71
     art.tri(at(-0.5, 0.7, gable), at(0.5, 0.7, gable), at(0, 1.04, gable), color)
@@ -131,38 +92,36 @@ export function house(art: Art, p: Point, size: number, yaw = 0, color: Paint = 
     for (let j = 0; j < 3; j++) {
       const z = -0.456 + j * 0.45
       box(0.514 * s, 0.42, z, 0.023, 0.276, 0.24, '#fff6da')
-      box(0.531 * s, 0.42, z, 0.02, 0.216, 0.184, '#274457')
-      box(0.542 * s, 0.464, z, 0.007, 0.128, 0.182, '#4e7581')
+      box(0.531 * s, 0.42, z, 0.02, 0.216, 0.184, '#213647', 0, finishes?.glass)
+      box(0.542 * s, 0.464, z, 0.007, 0.128, 0.182, '#4e7581', 0, finishes?.glass)
+      if (finishes) {
+        box(0.557 * s, 0.286, z, 0.056, 0.016, 0.28, '#e1d3ac')
+        box(0.527 * s, 0.561, z, 0.046, 0.017, 0.254, '#e1d3ac')
+        for (const t of [-1, 1]) {
+          box(0.535 * s, 0.424, z + t * 0.101, 0.023, 0.24, 0.013, '#fff5df')
+          box(0.539 * s, 0.27, z + t * 0.084, 0.02, 0.034, 0.022, '#fff3d4')
+        }
+      }
       box(0.548 * s, 0.42, z, 0.012, 0.224, 0.014, '#ffe9c9')
       box(0.548 * s, 0.438, z, 0.012, 0.015, 0.187, '#ffe9c9')
       box(0.544 * s, 0.289, z, 0.067, 0.022, 0.271, '#fff6da')
     }
   }
   box(0.23, 1, 0.26, 0.12, 0.43, 0.13, '#883f34')
+  box(0.23, 1.213, 0.26, 0.159, 0.052, 0.171, '#695754')
+  box(0.23, 1.244, 0.26, 0.128, 0.018, 0.137, '#463635')
+  box(0, 1.071, 0, 0.068, 0.056, 1.63, '#322c28')
 }
-export function pine(art: Art, p: Point, h: number, rnd: Random) {
-  art.put('taper', place(p, 0, h * 0.36), 0.08 * h, h * 0.72, 0.08 * h, '#573e31')
-  for (let i = 0; i < 4; i++) {
-    const w = (0.55 - 0.085 * i) * h
-    art.put(
-      'cone',
-      place(p, 0, (0.42 + i * 0.14) * h),
-      w,
-      h * 0.42,
-      w,
-      tint('#25644e', 0.66 + i * 0.16 + rnd() * 0.18),
-      rnd() * 3,
-    )
-  }
-}
-export function bamboo(art: Art, p: Point, h: number, rnd: Random) {
+export function bamboo(art: Art, p: Point, h: number, rnd: Random, far = false) {
   const yaw = rnd() * 360
   const end = offset(p, yaw, (rnd() - 0.5) * 0.24 * h, 0, h)
-  const green = tint('#669044', 0.48 + rnd() * 0.8)
+  const green = tint('#77904a', 0.43 + rnd() * 0.84)
   art.beam(p, end, 0.027 * h, green, 'taper')
-  for (let i = 1; i < 12; i++) {
+  for (let i = 1; i < 12; i += far ? 3 : 1) {
     const q = blend(p, end, i / 12)
-    art.beam(q, blend(p, end, i / 12 + 0.006), 0.03 * h, tint(green, 0.62))
+    art.beam(q, blend(p, end, i / 12 + 0.005), (0.0286 - 0.00045 * i) * h, tint(green, 0.43))
+    if (!far)
+      art.beam(q, blend(p, end, i / 12 - 0.0019), (0.0293 - 0.00045 * i) * h, tint('#c6cb82', 0.87))
     if (i > 5 && rnd() < 0.7) {
       for (let j = 0; j < 6; j++) {
         const a = yaw + i * 95 + j * 13
@@ -176,10 +135,11 @@ export function bamboo(art: Art, p: Point, h: number, rnd: Random) {
       }
     }
   }
+  return end
 }
 export function boulder(art: Art, p: Point, size: number, rnd: Random, color: Paint = '#9c8573') {
   art.put(
-    'stone',
+    'clod',
     p,
     size * (0.85 + rnd() * 0.45),
     size * (0.6 + rnd() * 0.76),
@@ -192,55 +152,114 @@ export function boulder(art: Art, p: Point, size: number, rnd: Random, color: Pa
 }
 /** These palms sit on small tidal rocks below the main deck. */
 export const tidalPalm = (p: Part) => p.kind === 'decor' && p.decor === 'palm' && p.y < -0.65
-export function decor(parts: Part[], detail: boolean) {
+// New items automatically enter the renderer via the same collection as the shelf.
+const builders: Record<Collection, (m: Model) => void> = {
+  buildings: architecture,
+  details: props,
+  nature: plant,
+  terrain,
+  waterfront: seaside,
+}
+export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const group = new T.Group(),
-    solid = new Art(),
-    emissive = new Art()
-  const rnd = seeded(717)
-  const glowMap = radialTexture([
-    [0, '#ffffee'],
-    [0.12, '#ffc075bc'],
-    [0.39, '#ffa74840'],
-    [1, '#ff771000'],
-  ])
-  const lights: T.Sprite[] = []
-  const fronds: T.Group[] = []
-  for (const p of parts) {
+    solid = new Art({
+      box: 'teak',
+      rod: 'bark',
+      taper: 'bark',
+      stone: 'rock',
+      clod: 'rock',
+      crown: 'leaves',
+      cone: 'alloy',
+      mesh: 'cloth',
+    }),
+    emissive = new Art(),
+    paper = new Art()
+  const kit = batches(detail)
+  const quality = detail ? (parts.length > 80 ? 'medium' : 'high') : 'low'
+  const needles = new Foliage('spruce', quality)
+  const blades = new Foliage('marram', quality)
+  const flowers = new Foliage('bougainvillea', quality)
+  const sprays = new Foliage('spray', quality)
+  const lights: Lantern[] = []
+  const wings = new Mills()
+  const fronds = new Foliage('frond', quality)
+  let palms = 0
+  let landforms = 0
+  for (const [index, p] of parts.entries()) {
+    const larger = p.decor === 'cliff' || p.decor === 'islet' || p.decor === 'mesa'
+    const model = local(kit, p, detail && index < 36 && (!larger || landforms++ < 8)),
+      rnd = model.rnd
     const h = p.height ?? 2,
       a = p.yaw * DEG
     switch (p.decor) {
       case 'palm':
-        fronds.push(palm(solid, p, h, p.yaw, rnd, detail && fronds.length < 12))
+        palm(solid, fronds, p, h, p.yaw, rnd, detail && palms++ < 12)
         break
       case 'pine':
-        pine(solid, p, h, rnd)
+        needles.fir(solid, p, h, index > 26)
         break
       case 'rock':
         boulder(solid, p, h, rnd)
         break
       case 'bamboo':
+        sprays.tuft(place(p, 0, h * 0.36), h * 0.37, 5, 0xa9ceb3)
+        sprays.tuft(place(p, 0, h * 0.63), h * 0.42, 4, 0xc0e4a6)
         for (let i = 0; i < 5; i++)
-          bamboo(solid, offset(p, i * 72, h * 0.08), h * (0.76 + rnd() * 0.37), rnd)
+          bamboo(solid, offset(p, i * 72, h * 0.08), h * (0.76 + rnd() * 0.37), rnd, !model.detail)
         break
       case 'reeds':
-        clump(solid, p, h, rnd)
+        blades.tuft(p, h, 5, 0xc3de89)
+        clump(solid, p, h * 0.89, rnd, '#718943', 6)
         break
       case 'flowers': {
         solid.put('box', place(p, 0, -h * 0.103), h * 0.88, h * 0.23, h * 1.02, '#a74e2d', a)
         solid.put('box', place(p, 0, -h * 0.011), h * 0.94, h * 0.065, h * 1.09, '#e2904c', a)
         solid.put('box', place(p, 0, h * 0.024), h * 0.8, h * 0.021, h * 0.96, '#58332d', a)
-        blossoms(solid, place(p, 0, h * 0.055), 17, h * 0.414, rnd, '#ff4f63')
+        flowers.tuft(place(p, 0, h * 0.035), h * 0.9, 6, p.color ?? 0xffffff)
+        blossoms(solid, place(p, 0, h * 0.055), 11, h * 0.335, rnd, p.color ?? '#ff4f63')
         break
       }
       case 'redHouse':
-        house(solid, p, h, p.yaw)
+        house(solid, p, h, p.yaw, p.color, model.detail ? kit : undefined)
         break
       case 'lantern': {
         const at = (k: number) => place(p, 0, k * h)
-        const wood = '#563936'
+        const wood = '#69452d'
         solid.put('rod', at(0.25), h * 0.23, h * 0.91, h * 0.23, wood, a)
         solid.put('box', at(0.5), h * 0.47, h * 0.1, h * 0.47, '#382836', a)
-        emissive.put('box', at(0.735), h * 0.36, h * 0.39, h * 0.36, '#ffcc6a', a)
+        paper.put('box', at(0.735), h * 0.337, h * 0.366, h * 0.337, '#fff3ba', a)
+        for (const y of [0.485, 0.557, 0.916, 0.958]) {
+          solid.put('box', at(y), h * 0.455, h * 0.016, h * 0.455, '#ab7943', a)
+        }
+        for (let i = 0; i < 4; i++) {
+          const side = p.yaw + i * 90
+          for (const y of [0.606, 0.865]) {
+            solid.put(
+              'box',
+              offset(at(y), side, -0.17 * h),
+              h * 0.35,
+              0.011 * h,
+              0.012 * h,
+              wood,
+              side * DEG,
+            )
+          }
+          for (const s of [-1, 1]) {
+            solid.put(
+              'box',
+              offset(at(0.729), side, -0.17 * h, s * 0.127 * h),
+              h * 0.011,
+              0.389 * h,
+              0.014 * h,
+              wood,
+              side * DEG,
+            )
+          }
+          const cap = (u: number, angle: number) =>
+            offset(at(0.961 + 0.147 * u + 0.027 * u * u), side + angle, (0.382 - 0.325 * u) * h)
+          solid.quad(cap(0, -45), cap(0, 45), cap(1, 45), cap(1, -45), '#42322c', '#86533d')
+          solid.beam(cap(0, -45), cap(1, -45), h * 0.019, '#97683b')
+        }
         for (let i = 0; i < 4; i++) {
           solid.put(
             'box',
@@ -253,74 +272,111 @@ export function decor(parts: Part[], detail: boolean) {
           )
         }
         solid.put('box', at(0.94), h * 0.52, h * 0.08, h * 0.52, wood, a)
-        solid.put('cone', at(1.05), h * 0.69, h * 0.17, h * 0.69, '#663b38', a)
+        solid.put('round', at(1.134), h * 0.14, h * 0.04, h * 0.14, '#754933')
         solid.put('orb', at(1.168), h * 0.094, h * 0.1, h * 0.094, '#efaa62')
-        const light = glow(glowMap, at(0.735), '#ffbd66', h * 2.35)
-        light.material.depthTest = true
-        light.material.opacity = 0.4
-        light.material.sizeAttenuation = true
-        lights.push(light)
+        lights.push({ center: at(0.735), size: h * 2.02 })
         break
       }
       case 'buoy':
-        solid.put('cone', place(p, 0, h * 0.4), h * 0.55, h * 0.94, h * 0.55, '#ee513e', a)
+        solid.put('cone', place(p, 0, h * 0.4), h * 0.55, h * 0.94, h * 0.55, p.color ?? '#ee513e', a)
+        solid.put('round', place(p, 0, h * 0.05), h * 0.665, h * 0.123, h * 0.665, '#3b2d32')
+        solid.put('round', place(p, 0, h * 0.865), h * 0.114, h * 0.188, h * 0.114, '#302332')
+        emissive.put('orb', place(p, 0, h * 0.975), h * 0.169, h * 0.135, h * 0.169, '#ffb631')
         solid.put('rod', place(p, 0, h * 0.18), h * 0.66, h * 0.16, h * 0.66, '#fff1c4', a)
         break
       case 'tower':
         solid.put('taper', place(p, 0, h * 0.43), h * 0.36, h * 0.88, h * 0.36, '#ffe7c0', a)
-        solid.put('round', place(p, 0, h * 0.77), h * 0.33, h * 0.14, h * 0.33, '#c54631', a)
+        solid.put('round', place(p, 0, h * 0.77), h * 0.33, h * 0.14, h * 0.33, p.color ?? '#c54631', a)
         solid.put('round', place(p, 0, h * 0.9), h * 0.39, h * 0.07, h * 0.39, '#4e4350', a)
         emissive.put('rod', place(p, 0, h * 0.98), h * 0.19, h * 0.13, h * 0.19, '#ffdd83', a)
-        solid.put('cone', place(p, 0, h * 1.09), h * 0.34, h * 0.14, h * 0.34, '#c04d32', a)
+        solid.put('cone', place(p, 0, h * 1.09), h * 0.34, h * 0.14, h * 0.34, p.color ?? '#c54631', a)
+        for (let i = 0; i < 12; i++) {
+          const at = (k: number, t: number) => offset(p, p.yaw + k * 30, 0.163 * h, 0, t * h)
+          kit.metal.beam(at(i, 0.894), at(i, 1.043), h * 0.009, '#273647')
+          kit.metal.beam(at(i, 1.028), at(i + 1, 1.028), h * 0.009, '#4e5867')
+          kit.metal.beam(at(i, 0.966), at(i + 1, 0.966), h * 0.006, '#4e5867')
+          if (i % 3 === 0)
+            for (let j = 0; j < 3; j++) {
+              const t = 0.32 + j * 0.162
+              kit.wood.put(
+                'box',
+                at(i, t),
+                0.039 * h,
+                0.071 * h,
+                0.029 * h,
+                '#264e5a',
+                a + 30 * i * DEG,
+              )
+            }
+        }
+        kit.metal.beam(place(p, 0, h * 1.12), place(p, 0, h * 1.255), h * 0.012, '#41333a')
         break
       case 'windmill': {
-        solid.put('taper', place(p, 0, h * 0.44), h * 0.57, h * 0.9, h * 0.57, '#ad7959')
-        solid.put('cone', place(p, 0, h * 0.98), h * 0.48, h * 0.21, h * 0.48, '#493338')
-        const hub = offset(p, p.yaw, -h * 0.31, 0, h * 0.8)
-        for (let k = 0; k < 4; k++) {
-          const q = (k * Math.PI) / 2 + 0.63
-          solid.beam(
-            hub,
-            offset(hub, p.yaw, 0, Math.sin(q) * h * 0.72, Math.cos(q) * h * 0.72),
-            h * 0.076,
-            '#f1dfba',
-            'box',
-            h * 0.035,
-          )
-        }
+        wings.add(
+          kit.stone,
+          p,
+          p.yaw,
+          h * 0.804,
+          p.color,
+          model.detail && wings.count < 8,
+          (p.speed ?? -18) * DEG,
+          (p.phase ?? 35) * DEG,
+        )
         break
       }
       case 'boat':
-        solid.put('stone', place(p, 0, h * 0.15), h * 0.65, h * 0.35, h * 1.86, '#ab5933', a)
-        solid.put('box', place(p, 0, h * 0.36), h * 0.64, h * 0.13, h * 1.63, '#e1c49b', a)
-        solid.put('rod', place(p, 0, h * 0.81), h * 0.038, h, h * 0.038, '#422a25')
-        solid.tri(
-          place(p, 0, h * 0.5),
-          place(p, 0, h * 1.32),
-          offset(p, p.yaw, -h * 0.64, 0, h * 0.5),
-          '#ff7662',
-        )
+        yacht(kit.painted, p, p.yaw, h * 0.873, p.color ?? '#d94932')
+        break
+      default:
+        if (p.decor) builders[objects[p.decor].group](model)
     }
   }
+  buildKit(group, kit)
   const lit = emissive.build(false, false)
-  group.add(solid.build(), lit, ...fronds, ...lights)
-  if (!lights.length) glowMap.dispose()
+  const shades = paper.build(false, false)
+  const illuminated = { value: 0 }
+  shades.traverse((o) => {
+    if (o instanceof T.InstancedMesh) {
+      const m = o.material as T.MeshBasicMaterial
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.lit = illuminated
+        shader.vertexShader =
+          'varying vec3 vLamp;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n vLamp=position;',
+          )
+        shader.fragmentShader =
+          'varying vec3 vLamp; uniform float lit;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          float u=min(abs(vLamp.x),abs(vLamp.z));
+          float d=length(vec2(u,vLamp.y*.81));
+          float strength=exp(-d*d*5.2);
+          float lines=sin(vLamp.y*89.)*.026;
+          vec3 paperColor=vec3(.61,.53,.42);
+          outgoingLight=paperColor*(.46+.47*strength+lines)+lit*vec3(2.4,1.14,.36)*strength;
+          #include <opaque_fragment>
+        `,
+          )
+      }
+    }
+  })
+  group.add(needles.build(), blades.build(), flowers.build(), sprays.build())
+  const glows = lights.length ? halos(lights, lampMap) : undefined
+  if (glows) group.add(glows.mesh)
+  group.add(wings.build(), solid.build(), lit, shades, fronds.build())
   return {
     group,
     update(t: SceneTime, brightness = 1) {
-      const amount = clamp((0.69 - t.daylight) * 1.58 * brightness, 0, 1)
-      lights.forEach(
-        (s, i) => (s.material.opacity = amount * (0.91 + 0.06 * Math.sin(t.seconds * 3 + i))),
-      )
+      const amount = clamp((0.81 - t.daylight) * 2.22 * brightness, 0, 1.55)
+      illuminated.value = amount
+      glows?.update(amount, t.seconds, t.reduced)
       lit.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)
       })
-      fronds.forEach((o, i) => {
-        const f = t.reduced
-          ? 0
-          : (0.85 + 0.65 * Math.sin(i + 1.87 * t.seconds) + 0.34 * Math.sin(3 * t.seconds - i)) * 0.018
-        o.rotation.set(f * t.wind.z, 0.03 * Math.sin(f * 20), -f * t.wind.x)
-      })
+      wings.update(t.reduced ? 0 : t.seconds)
     },
   }
 }

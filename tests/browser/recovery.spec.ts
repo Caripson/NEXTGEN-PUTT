@@ -16,7 +16,7 @@ test('If storage is unavailable edits remain in memory and can be exported', asy
       })
     }
   })
-  await page.goto('./', { waitUntil: 'domcontentloaded' })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded' })
   const alert = page.getByRole('alert')
   await expect(alert).toContainText('export your work')
   await alert.click()
@@ -44,7 +44,7 @@ test('Clear recovery message and a functioning retry when WebGL 2 is unavailable
       },
     })
   })
-  await page.goto('./', { waitUntil: 'domcontentloaded' })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded' })
   await expect(page.locator('.splash')).toContainText('WebGL 2')
   await button(page, 'Retry').click()
   await expect(button(page, 'Quick Play')).toBeVisible()

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { visitDecoration } from '../course/objects'
 import { DECK, R, cellAt, contains, planeY, nearestOnWall, type Course } from '../course/geometry'
 import {
   DEG,
@@ -10,6 +11,7 @@ import {
   point,
   type Point,
 } from '../course/model'
+import { WATER_LAYER, WORLD_LAYER } from './types'
 import type { PlayableArea } from './framing'
 import { v3 } from './art'
 
@@ -58,6 +60,7 @@ export function fitCourse(
   aspect: number,
   safeX: number,
   safeY: number,
+  includeDecorations = false,
 ) {
   const u = Math.sin(yaw * DEG),
     v = Math.cos(yaw * DEG),
@@ -82,6 +85,8 @@ export function fitCourse(
     visit(f.b)
     visit(f.c)
   }
+  if (includeDecorations)
+    for (const p of c.hole.parts) if (p.kind === 'decor') visitDecoration(p, visit)
   visit(point(c.cup.x, c.cup.y + 1.97, c.cup.z))
   return d
 }
@@ -138,7 +143,8 @@ export class Rig {
   private arrival = 0
   private focus = new T.Vector3()
   constructor() {
-    this.camera.layers.enable(1)
+    this.camera.layers.enable(WORLD_LAYER)
+    this.camera.layers.enable(WATER_LAYER)
   }
   reset() {
     this.snap = true
@@ -170,18 +176,18 @@ export class Rig {
     this.glide = Math.max(0, this.glide - dt)
     switch (mode) {
       case 'menu': {
-        yaw = c.tee.yaw + (vertical ? -0.5 : 14.5) + Math.sin(t * 0.16) * (vertical ? 0.54 : 1.65)
+        yaw = c.tee.yaw + (vertical ? -0.5 : 9.3) + Math.sin(t * 0.16) * (vertical ? 0.54 : 1.65)
         const short = h < 510 && !vertical
         fov = vertical ? 55 : short ? 51 : 47.5
-        const d = vertical ? 1.31 : short ? 1.48 : 1.56
+        const d = vertical ? 1.31 : short ? 1.25 : 1.2
         start = offset(
           ball,
           yaw,
           -d,
           0,
-          (vertical ? (h < 660 ? 0.319 : 0.392) : 0.79) + 0.006 * Math.sin(t * 0.42),
+          (vertical ? (h < 660 ? 0.319 : 0.392) : short ? 0.51 : 0.507) + 0.004 * Math.sin(t * 0.42),
         )
-        const angle = vertical ? 0.175 : short ? 0.214 : 0.226
+        const angle = vertical ? 0.175 : short ? 0.164 : 0.151
         look = offset(start, yaw, 4, 0, -4 * Math.tan(angle))
         shiftX = vertical ? 0 : -0.134
         shiftY = vertical ? 0.006 : 0
@@ -203,9 +209,9 @@ export class Rig {
         break
       }
       case 'shot': {
-        const d = clamp(2.03 / zoom, 0.54, 4.7)
+        const d = clamp(1.93 / zoom, 0.54, 4.7)
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * 0.26, 0, 0.4)
-        start = boom(c, ball, yaw, d, d * (0.63 + drop + frame.pitch))
+        start = boom(c, ball, yaw, d, d * (0.52 + drop + frame.pitch))
         // Preserve the projected ball position when walls force a much shorter boom.
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))

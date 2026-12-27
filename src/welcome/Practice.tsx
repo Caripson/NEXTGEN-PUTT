@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState } from 'react'
+import { CUP, R } from '../course/geometry'
+import { offset } from '../course/model'
+import { HZ } from '../simulation/world'
+import { Icon } from '../ui/Icon'
+import { putt, position, lane } from './green'
+import type { WelcomeText } from './content/sv'
+
+const tee = position(lane.tee),
+  cup = position(lane.cup)
+
+export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
+  const [angle, aim] = useState(4)
+  const [power, charge] = useState(34)
+  const [animating, roll] = useState(false)
+  const [outcome, set] = useState<ReturnType<typeof putt>>()
+  const [index, show] = useState(0)
+  const handle = useRef(0)
+  useEffect(() => () => cancelAnimationFrame(handle.current), [])
+  function strike() {
+    if (animating) return
+    const result = putt(angle, power)
+    set(result)
+    const end = result.frames.length - 1
+    if (reduced) {
+      show(end)
+      return
+    }
+    const start = performance.now()
+    roll(true)
+    show(0)
+    const play = (now: number) => {
+      const n = Math.min(end, Math.floor(((now - start) * HZ) / 1000))
+      show(n)
+      if (n < end) handle.current = requestAnimationFrame(play)
+      else roll(false)
+    }
+    handle.current = requestAnimationFrame(play)
+  }
+  function adjust() {
+    if (animating) {
+      cancelAnimationFrame(handle.current)
+      roll(false)
+    }
+    set(undefined)
+    show(0)
+  }
+  const ball = outcome?.frames[index] ?? tee
+  const end = position(offset(lane.tee, angle, 1.56))
+  const success = !!outcome && !animating && outcome.message === 'ace'
+  return (
+    <div className="lab" data-result={!animating ? outcome?.message : undefined}>
+      <header>
+        <span>
+          <i />
+          {t.practice}
+        </span>
+        <b>{t.distance}</b>
+      </header>
+      <div className="practice-field">
+        <svg role="img" aria-label={t.diagram} viewBox="0 0 560 264">
+          <defs>
+            <linearGradient id="frame" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop stopColor="#f4cb82" />
+              <stop offset=".31" stopColor="#ac6c36" />
+              <stop offset=".94" stopColor="#ae693b" />
+              <stop offset="1" stopColor="#683f2b" />
+            </linearGradient>
+            <pattern
+              id="felt"
+              width="110"
+              height="100"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(22)"
+            >
+              <path d="M0 0H110V100H0Z" fill="#278766" />
+              <path d="M0 0H55V100H0Z" fill="#2d926d" />
+            </pattern>
+            <radialGradient id="shine" cx=".28" cy=".2" r=".82">
+              <stop stopColor="white" />
+              <stop offset=".65" stopColor="#f5f4e8" />
+              <stop offset="1" stopColor="#c3cfd5" />
+            </radialGradient>
+            <linearGradient id="light" x1="0" x2="1" y1="1" y2="0">
+              <stop stopColor="#073846" stopOpacity=".54" />
+              <stop offset="1" stopColor="#fce57b" stopOpacity=".16" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="13" width="552" height="246" rx="14" fill="#052135" />
+          <rect x="4" y="7" width="552" height="246" rx="14" fill="url(#frame)" />
+          <rect x="16" y="20" width="528" height="220" rx="6" fill="#614023" />
+          <rect x="20" y="28" width="520" height="208" rx="6" fill="url(#felt)" />
+          <rect x="20" y="28" width="520" height="208" rx="6" fill="url(#light)" />
+          <path d="M24 229V32H532" stroke="#09261d" strokeWidth="9" strokeOpacity=".24" fill="none" />
+          {[29, 148, 280, 412, 531].map((x) => (
+            <g key={x} fill="#865133">
+              <circle cx={x} cy="14" r="2" />
+              <circle cx={x} cy="246" r="2" />
+            </g>
+          ))}
+          <circle cx={cup.x} cy={cup.y} r={100 * CUP} fill="#061e27" stroke="#ffeabe" strokeWidth="2" />
+          <g transform={`translate(${cup.x} ${cup.y})`}>
+            <path d="M0 0 18 42l22-8" stroke="#06272e" opacity=".24" strokeWidth="4" fill="none" />
+            <path d="M1 0V-78" stroke="#fff4dd" strokeWidth="3" strokeLinecap="round" />
+            <path d="M2-78C17-82 24-64 45-68C32-50 13-65 2-57Z" fill="#ff5c4c" />
+          </g>
+          {outcome ? (
+            <polyline
+              points={outcome.frames
+                .slice(0, index + 1)
+                .map(({ x, y }) => x + ',' + y)
+                .join(' ')}
+              fill="none"
+              stroke="#fff8d8"
+              strokeOpacity=".57"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="1 9"
+            />
+          ) : (
+            <line
+              x1={tee.x}
+              y1={tee.y}
+              x2={end.x}
+              y2={end.y}
+              stroke="#fffbea"
+              strokeWidth="4"
+              strokeDasharray="1 10"
+              strokeLinecap="round"
+            />
+          )}
+          <g transform={`translate(${ball.x} ${ball.y})`}>
+            {!outcome && <circle r="20" stroke="#fff8e4" opacity=".59" strokeWidth="1.5" fill="none" />}
+            <ellipse rx="9" ry="8" cx="4" cy="5" fill="#073b2c" opacity=".59" />
+            <circle r={success ? R * 66 : R * 152} fill="url(#shine)" />
+          </g>
+        </svg>
+      </div>
+      <div className="lab-sliders">
+        <label>
+          {t.aim}
+          <b>
+            {angle > 0 ? '+' : ''}
+            {angle}°
+          </b>
+          <input
+            type="range"
+            min={-28}
+            max={28}
+            aria-label={t.aim}
+            value={angle}
+            onChange={(e) => {
+              adjust()
+              aim(e.currentTarget.valueAsNumber)
+            }}
+          />
+        </label>
+        <label>
+          {t.power}
+          <b>{power}%</b>
+          <input
+            type="range"
+            min={12}
+            max={52}
+            aria-label={t.power}
+            value={power}
+            onChange={(e) => {
+              adjust()
+              charge(e.currentTarget.valueAsNumber)
+            }}
+          />
+        </label>
+      </div>
+      <div className="lab-response">
+        <p role="status">{animating ? t.rolling : outcome ? t[outcome.message] : t.practiceHint}</p>
+        <button className="action" disabled={animating} onClick={strike}>
+          <Icon name={outcome ? 'refresh' : 'play'} size={16} />
+          {outcome ? t.retry : t.shot}
+        </button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,109 @@
+import { useRef } from 'react'
+import { MAX_PARTS } from '../course/format'
+import { isScenery } from '../course/objects'
+import { uniqueMarker } from '../editor/draft'
+import { nameOf, sections, shelves, type Shelf } from '../editor/palette'
+import type { Game } from '../game'
+import { PiecePreview } from './PiecePreview'
+import { Icon } from './Icon'
+export function Palette({ g }: { g: Game }) {
+  const studio = g.studio!,
+    t = g.lang
+  const panel = useRef<HTMLDivElement>(null)
+  const max = studio.d.hole.parts.length >= MAX_PARTS
+  const all =
+    studio.shelf === 'recent'
+      ? [{ title: t.recentTools, tools: studio.lastTools }]
+      : sections(t, studio.shelf, studio.search)
+  function filter(group: Shelf | 'recent', query = '') {
+    studio.shelf = group
+    studio.search = query
+    studio.tool = undefined
+    studio.invalidate()
+    if (panel.current) panel.current.scrollTop = 0
+  }
+  return (
+    <div className="palette" ref={panel}>
+      <div className="part-filter">
+        <select
+          value={studio.shelf}
+          aria-label={t.category}
+          onChange={(e) => filter(e.target.value as Shelf | 'recent')}
+        >
+          {shelves.map((key) => (
+            <option key={key} value={key}>
+              {t.collections[key]}
+            </option>
+          ))}
+          {studio.lastTools.length > 0 && <option value="recent">{t.recentTools}</option>}
+        </select>
+        <label>
+          <Icon name="search" size={16} />
+          <input
+            aria-label={t.searchTool}
+            type="search"
+            enterKeyHint="search"
+            placeholder={t.searchTool}
+            value={studio.search}
+            onChange={(e) => filter('all', e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation()
+                filter('all')
+                e.currentTarget.blur()
+              }
+              if (e.key === 'Enter') e.currentTarget.blur()
+            }}
+          />
+          {studio.search && (
+            <button aria-label={t.clearFilter} onClick={() => filter('all')}>
+              <Icon name="close" size={16} />
+            </button>
+          )}
+        </label>
+      </div>
+      {max && <p>{t.courseLimit}</p>}
+      {!all.length && (
+        <div className="empty-shelf">
+          <p>{t.emptySearch}</p>
+          <button className="secondary" onClick={() => filter('all')}>
+            {t.clearFilter}
+          </button>
+        </div>
+      )}
+      {all.map(({ title, tools }) => (
+        <section key={title}>
+          <h3>
+            {title}
+            <span>{tools.length}</span>
+          </h3>
+          <div className="pieces">
+            {tools.map((tool) => {
+              const label = nameOf(t, tool)
+              return (
+                <button
+                  type="button"
+                  className="part-btn"
+                  key={tool}
+                  aria-label={label}
+                  title={label + (isScenery(tool) ? ' · ' + t.sceneryOnly : '')}
+                  draggable
+                  disabled={max && (isScenery(tool) || !uniqueMarker(tool))}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData('application/x-putt', tool)
+                    e.dataTransfer.effectAllowed = 'copy'
+                  }}
+                  aria-pressed={studio.tool === tool}
+                  onClick={() => studio.selectTool(tool)}
+                >
+                  <PiecePreview tool={tool} />
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}

@@ -1,0 +1,5 @@
+Use case: photorealistic-natural
+Asset type: Tileable wood PBR base color texture for use on 3D meshes, a square seamless diffuse scan.
+An extremely sharp, natural, lifesize full-bleed surface of a single continuous piece of gorgeous warm golden-brown teak hardwood with a fine, slightly weathered marine oiled finish. The grain runs exactly horizontally from left to right. Strong tactile detail, a few meandering dark caramel stripes, slightly silvered dry raised grain, fine pores and subtle long streaks with an occasional narrow knot. The photographed area is about 70 by 70 centimetres of a single broad hardwood surface. Variations in grain from tightly spaced to a few gentle cathedrals. Rich mid-tones.
+Perpendicular orthographic macro texture photography. Diffuse uniform cross-polarized illumination. Edge-to-edge even exposure with no shadows, no glare. Tileable seamlessly in both axes.
+No visible joins, plank edges or grooves. No nails, gaps, screws, bevels, external objects, perspective, vignetting, text, frame or logo.

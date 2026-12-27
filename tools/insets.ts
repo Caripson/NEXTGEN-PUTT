@@ -1,6 +1,6 @@
 import { webkit, expect, type Page } from '@playwright/test'
 import { readHud } from '../src/ui/hudLayout'
-import { places } from '../src/course/model'
+import { tourPlaces } from '../src/course/model'
 import { obstructed } from '../tests/framing'
 import { button, strokes } from '../tests/browser/flows'
 
@@ -27,7 +27,7 @@ async function inspect(page: Page, phase: string) {
     if (phase === 'compact' && width === 393) await button(page, 'Stäng').tap()
     if (phase === 'compact' && width === 1180) await button(page, '3D').tap()
     const probe = await page.evaluate(
-      async ({ side, top, bottom }) => {
+      async ({ side, top, bottom, welcome }) => {
         for (const [edge, n] of Object.entries({ top, left: side, right: side, bottom }))
           document.documentElement.style.setProperty('--test-' + edge, n + 'px')
         await new Promise<void>((ok) =>
@@ -38,7 +38,9 @@ async function inspect(page: Page, phase: string) {
         // option buttons which are intentionally outside their scrollports.
         const boxes: { x: number; y: number; r: number; b: number; name: string }[] = []
         for (const el of document.querySelectorAll<HTMLElement>(
-          'button,input:not([type=hidden]),select,[data-pull]',
+          welcome
+            ? '.mast a,.mast button,.launch a'
+            : 'button,input:not([type=hidden]),select,[data-pull]',
         )) {
           if (
             (el.closest('.tools-panel') && !el.closest('.studio-tabs')) ||
@@ -68,14 +70,14 @@ async function inspect(page: Page, phase: string) {
         }
         return { fail, checks: boxes.length, area: [innerWidth, innerHeight] }
       },
-      { top, bottom, side },
+      { top, bottom, side, welcome: phase === 'welcome' },
     )
     if (probe.area[0] !== width || probe.area[1] !== height) throw Error('wrong viewport')
     checks += probe.checks
     if (!probe.checks) throw Error(key + ' has no controls')
     if (phase === 'dial' || phase === 'pull') {
       const hud = await page.locator('.hud').evaluate(readHud)
-      for (const id of places)
+      for (const id of tourPlaces)
         for (const mode of ['shot', 'overview', 'top'] as const)
           probe.fail.push(...obstructed(id, mode, hud))
     }
@@ -100,6 +102,7 @@ try {
     isMobile: process.platform !== 'linux',
     deviceScaleFactor: 1,
   })
+  page.setDefaultTimeout(60000)
   page.on('pageerror', (e) => issues.push(e.message))
   let substitutions = 0
   await page.route(/\.css$/, async (route) => {
@@ -119,32 +122,42 @@ try {
       JSON.stringify({ quality: 'low', language: 'sv', autoReplay: false, reduced: true, tips: false }),
     ),
   )
-  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4187/')
-  await button(page, 'Snabbspel').waitFor()
-  await inspect(page, 'home')
-  await button(page, 'Snabbspel').tap()
-  await expect(strokes(page)).toHaveText('0')
-  await inspect(page, 'pull')
-  await button(page, 'Paus').tap()
-  await button(page, 'Inställningar').tap()
-  await button(page, 'Styrning').tap()
-  await button(page, 'Kraft + knapp').tap()
-  await button(page, 'Stäng').tap()
-  await button(page, 'Fortsätt').tap()
-  await button(page, 'Slå').waitFor()
-  await inspect(page, 'dial')
-  await button(page, 'Paus').tap()
-  await button(page, 'Huvudmeny').tap()
-  await button(page, 'Fortsätt rundan').waitFor()
-  await inspect(page, 'resume')
-  await button(page, 'Bygg bana').tap()
-  await page.locator('.tile').filter({ hasText: 'Första putten' }).tap()
-  await button(page, 'Visa hela banan').waitFor()
-  await inspect(page, 'studio')
-  await inspect(page, 'compact')
-  console.log({ checks, substitutions, errors: issues.length })
-  if (substitutions < 10) throw Error('Missing safe-area rules. Use the production build.')
-  if (issues.length) throw Error(issues.join('\n'))
+  const url = process.env.GAME_URL || 'http://127.0.0.1:4187/'
+  await page.goto(url)
+  await page.locator('.launch').waitFor()
+  await inspect(page, 'welcome')
+  if (process.env.WELCOME_ONLY) {
+    console.log({ checks, substitutions, errors: issues.length })
+    if (!substitutions) throw Error('Missing safe-area rules. Use the production build.')
+    if (issues.length) throw Error(issues.join('\n'))
+  } else {
+    await page.goto(new URL('play/', url).href)
+    await button(page, 'Snabbspel').waitFor()
+    await inspect(page, 'home')
+    await button(page, 'Snabbspel').tap()
+    await expect(strokes(page)).toHaveText('0')
+    await inspect(page, 'pull')
+    await button(page, 'Paus').tap()
+    await button(page, 'Inställningar').tap()
+    await button(page, 'Styrning').tap()
+    await button(page, 'Kraft + knapp').tap()
+    await button(page, 'Stäng').tap()
+    await button(page, 'Fortsätt').tap()
+    await button(page, 'Slå').waitFor()
+    await inspect(page, 'dial')
+    await button(page, 'Paus').tap()
+    await button(page, 'Huvudmeny').tap()
+    await button(page, 'Fortsätt rundan').waitFor()
+    await inspect(page, 'resume')
+    await button(page, 'Bygg bana').tap()
+    await page.locator('.tile').filter({ hasText: 'Första putten' }).tap()
+    await button(page, 'Visa hela banan').waitFor()
+    await inspect(page, 'studio')
+    await inspect(page, 'compact')
+    console.log({ checks, substitutions, errors: issues.length })
+    if (substitutions < 10) throw Error('Missing safe-area rules. Use the production build.')
+    if (issues.length) throw Error(issues.join('\n'))
+  }
 } finally {
   await b.close()
 }

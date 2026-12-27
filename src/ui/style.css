@@ -271,6 +271,20 @@ select:focus-visible,
   gap: 10px;
   z-index: 2;
 }
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--ink);
+  min-height: 44px;
+  min-width: 44px;
+}
+.guide-link:focus-visible {
+  outline: 3px solid #ffe085;
+  outline-offset: 3px;
+}
+.utilities .guide-link,
 .utilities button {
   background: #0929419e;
   border-color: #fff8df55;

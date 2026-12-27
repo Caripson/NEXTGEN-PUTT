@@ -1,0 +1,198 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { preferences, savePreferences } from '../storage/preferences'
+import { sv as gameSv } from '../lang/sv'
+import { en as gameEn } from '../lang/en'
+import { Icon, type SymbolName } from '../ui/Icon'
+import { kinds, scenery } from '../course/model'
+import { sv, type WelcomeText } from './content/sv'
+import { en } from './content/en'
+import { Develop } from './Develop'
+import { Invitation, Mark } from './Invitation'
+import { Practice } from './Practice'
+import { photo, play, repo } from './shared'
+import './page.css'
+
+const Parts = lazy(() => import('./Parts'))
+function Steps({ items }: { items: string[][] }) {
+  return (
+    <ol className="steps">
+      {items.map(([name, desc], i) => (
+        <li key={i}>
+          <b>{name}</b>
+          <p>{desc}</p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+function Modes({ t }: { t: WelcomeText }) {
+  const modes: [SymbolName, string, string, string][] = [
+    ['trophy', t.world, t.worldInfo, play + '?tour'],
+    ['players', t.match, t.matchInfo, play + '?match'],
+    ['replay', t.beat, t.beatInfo, play + '?replays'],
+  ]
+  return (
+    <div className="modes">
+      {modes.map(([icon, name, desc, url]) => (
+        <a href={url} key={icon}>
+          <Icon name={icon} size={29} />
+          <h3>
+            {name}
+            <Icon name="arrow" size={18} />
+          </h3>
+          <p>{desc}</p>
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang: string }) {
+  const names = game.scenes
+  const [catalogue, show] = useState(false)
+  const [id, pick] = useState<keyof typeof names>('lagoon')
+  return (
+    <section id="studio" className="build">
+      <div className="wrap">
+        <div className="copy">
+          <div className="overline">
+            <i />
+            {t.studio}
+          </div>
+          <h2>{t.studioTitle}</h2>
+          <p>{t.studioIntro}</p>
+          <Steps items={t.build} />
+          <a className="action" href={play + '?studio'}>
+            {t.openStudio}
+            <Icon name="arrow" />
+          </a>
+        </div>
+        <figure>
+          <div className="studio-preview">
+            <img
+              alt={t.photo + ' · ' + names[id]}
+              src={photo(id)}
+              loading="lazy"
+              width={1320}
+              height={884}
+            />
+            <button className="count" aria-haspopup="dialog" onClick={() => show(true)}>
+              <Icon name="layers" size={19} />
+              {t.browse} {kinds.length - 1 + scenery.length} {t.available}
+              <Icon name="arrow" size={16} />
+            </button>
+            {catalogue && (
+              <Suspense
+                fallback={
+                  <div className="part-loader" role="status">
+                    {t.catalogue}…
+                  </div>
+                }
+              >
+                <Parts lang={lang} t={t} game={game} scene={id} close={() => show(false)} />
+              </Suspense>
+            )}
+          </div>
+          <figcaption>
+            <div role="group" aria-label={t.template}>
+              {(Object.keys(names) as (keyof typeof names)[]).map((key) => (
+                <button key={key} onClick={() => pick(key)} aria-pressed={key === id}>
+                  {names[key]}
+                </button>
+              ))}
+            </div>
+            <div className="template-tools">
+              <a href={play + '?studio=' + id}>
+                <Icon name="studio" size={19} />
+                {t.editScene} {names[id]}
+              </a>
+              <a
+                download
+                href={import.meta.env.BASE_URL + 'examples/' + id + '.ngputt.json'}
+                aria-label={t.getFile + ' · ' + names[id]}
+              >
+                <Icon name="download" size={19} />
+                {t.getFile}
+              </a>
+            </div>
+            <p>{t.storage}</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+}
+function Welcome() {
+  const [prefs, setPrefs] = useState(preferences)
+  const lang = prefs.language
+  const game = lang === 'sv' ? gameSv : gameEn
+  const t = lang === 'sv' ? sv : en
+  function change() {
+    const next = { ...preferences(), language: lang === 'sv' ? ('en' as const) : ('sv' as const) }
+    savePreferences(next)
+    setPrefs(next)
+  }
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = t.title
+    const refresh = () => setPrefs(preferences())
+    window.addEventListener('pageshow', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('pageshow', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [lang, t.title])
+  useEffect(() => {
+    if (location.hash)
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
+  }, [])
+  return (
+    <>
+      <a className="skip" href="#play">
+        {t.skip}
+      </a>
+      <Invitation t={t} game={game} lang={lang} change={change} />
+      <main>
+        <section id="play" className="play-guide wrap">
+          <div className="guide-grid">
+            <div className="copy">
+              <div className="overline">
+                <i />
+                {t.how}
+              </div>
+              <h2>{t.gameTitle}</h2>
+              <p>{t.start}</p>
+              <Steps items={t.steps} />
+              <p className="fine">{t.controls}</p>
+            </div>
+            <Practice t={t} reduced={prefs.reduced} />
+          </div>
+          <Modes t={t} />
+        </section>
+        <Workshop lang={lang} t={t} game={game} />
+        <Develop t={t} />
+      </main>
+      <footer>
+        <div className="wrap">
+          <div className="signature">
+            <Mark />
+            <div>
+              <b>NEXTGEN PUTT</b>
+              <span>Created by Johan Caripson</span>
+              <span className="devices">{t.devices}</span>
+            </div>
+          </div>
+          <a href={play}>{t.direct}</a>
+          <a href={repo}>GitHub</a>
+          <a href={repo + '/blob/main/LICENSE'}>MIT</a>
+          <a href="#start" aria-label={t.top} title={t.top} className="to-top">
+            <Icon name="up" />
+          </a>
+        </div>
+      </footer>
+    </>
+  )
+}
+createRoot(document.getElementById('root')!).render(<Welcome />)

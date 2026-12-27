@@ -14,6 +14,7 @@ import {
   type Kind,
   type Point,
 } from '../src/course/model'
+import { example, scenes } from '../src/editor/scenes'
 import { trackSection } from '../src/course/geometry'
 import { schema, writeCourse } from '../src/course/format'
 
@@ -315,6 +316,8 @@ kyoto()
 singapore()
 krabi()
 mkdirSync('public/examples', { recursive: true })
+for (const id of scenes)
+  writeFileSync('public/examples/' + id + '.ngputt.json', writeCourse(envelope([example(id)])) + '\n')
 writeFileSync(
   'public/examples/world-tour.ngputt.json',
   writeCourse(envelope(tour, 'Mini Golf World Tour')) + '\n',

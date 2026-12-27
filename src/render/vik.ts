@@ -1,5 +1,7 @@
 import * as T from 'three'
-import { groundShift } from './clearance'
+import { Relief } from './relief'
+import { Breakers } from './coast'
+import { groundShift, sceneryBounds } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { point, offset, seeded, type Point } from '../course/model'
 import { Art, place, tint, v3 } from './art'
@@ -7,13 +9,14 @@ import type { Designer } from './types'
 
 /** Sections of a basalt colonnade, staggered across true hexagonal rows. */
 export const vik: Designer = (course, detail) => {
-  const land = new Art(),
-    mist = new Art(),
-    near = new Art(),
+  const land = new Art({ hex: 'basalt', clod: 'rock', block: 'basalt', stone: 'rock', orb: 'sand' }),
+    mist = new Breakers(),
+    ridge = new Relief(detail),
+    near = new Art({ hex: 'basalt', rod: 'alloy', clod: 'rock' }),
     rnd = seeded(6884)
   const group = new T.Group(),
-    { minX, maxX, minZ, maxZ } = course.bounds
-  const ice = '#82939e'
+    { minX, maxX, minZ, maxZ } = sceneryBounds(course)
+  const ice = '#a4b8bf'
   function stacks(p: Point, r: number, h: number, n: number) {
     const w = (2 * r) / n
     for (let i = -n; i <= n; i++)
@@ -25,7 +28,7 @@ export const vik: Designer = (course, detail) => {
         const height = (0.05 + (1 - d) * 0.91) * (0.46 + rnd() * 0.84) * h
         const q = place(p, x, height * 0.5 - 0.27, z)
         const yaw = (i % 2) * 0.03
-        land.put('hex', q, w, height + 0.72, w, tint('#343d49', 0.52 + 0.86 * rnd()), yaw)
+        land.put('hex', q, w, height + 0.72, w, tint('#596472', 0.52 + 0.86 * rnd()), yaw)
         land.put(
           'hex',
           place(q, 0, height * 0.5 + 0.35),
@@ -47,10 +50,38 @@ export const vik: Designer = (course, detail) => {
     [10, -28, 5.6, 14],
     [18, -44, 8.35, 19],
   ]) {
-    stacks(point(x, WATER, minZ + z), r, h, sparse ? 5 : 9)
+    const base = point(x, WATER - 0.21, minZ + z)
+    ridge.peak('crag', base, r * 0.97, h * 0.912, rnd, 0, false)
+    stacks(base, r * 1.13, h * 0.31, sparse ? 4 : 8)
     for (let i = 0; i < 28; i++) {
       const p = offset(point(x, WATER + 0.097, minZ + z), i * 13, r + 0.3 + rnd() * 0.9)
-      mist.put('leaf', p, 0.9 + rnd() * 0.91, 0.15, 0.65, '#d5e0dc', i * 0.223)
+      mist.patch(p.x, p.z, i * 13, 1.9 + rnd() * 3.32, 1 + rnd() * 2.9)
+    }
+  }
+  for (let i = 0; i < 11; i++) {
+    const s = i % 2 ? -1 : 1
+    const base = point(
+      (s < 0 ? minX : maxX) + s * (21 + rnd() * 18),
+      WATER - 0.947,
+      minZ - 21 + i * 4.85,
+    )
+    ridge.peak('crag', base, 12.41 + rnd() * 4.45, 12 + rnd() * 18, rnd, 0, i % 3 !== 0)
+  }
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < (sparse ? 45 : 109); i++) {
+      const origin = point((s < 0 ? minX : maxX) + s * (0.6 + rnd() * 2.68), WATER, -18 + rnd() * 23)
+      const w = 0.34 + rnd() * 0.895
+      near.put(
+        'clod',
+        origin,
+        w * 1.34,
+        w * 1.1,
+        w,
+        tint('#393b44', 0.38 + 1.26 * rnd()),
+        rnd() * 3,
+        rnd() * 0.34,
+      )
+      if (i % 4 === 0) mist.patch(origin.x, origin.z, 0, w * 2.71, w * 3.94)
     }
   }
   for (let i = 0; i < 2; i++) {
@@ -59,8 +90,8 @@ export const vik: Designer = (course, detail) => {
     for (let j = 0; j < 95; j++) {
       const x = rnd() * 20 - 10
       const a = point(x, WATER + 0.25, z + (i === 0 ? -1 : 1) * (3.1 + rnd() * 2.9))
-      land.put('stone', a, 1.47, 0.73, 0.92, tint('#41404a', 0.28 + 1.25 * rnd()), j)
-      if (j % 2) mist.put('leaf', place(a, 0, -0.13, -1), 1.45, 0.15, 0.8, '#e1e9e9', j)
+      land.put(sparse ? 'stone' : 'clod', a, 1.47, 0.73, 0.92, tint('#41404a', 0.28 + 1.25 * rnd()), j)
+      if (j % 2) mist.patch(a.x, a.z - 1, j * 3, 3.54, 1.52)
     }
   }
   // The sheltered chicane passes between the two spurs.
@@ -78,7 +109,7 @@ export const vik: Designer = (course, detail) => {
           0.72,
           h,
           0.72,
-          tint('#3d4452', 0.59 + 0.87 * rnd()),
+          tint('#606e7d', 0.59 + 0.87 * rnd()),
           0.04 * i,
         )
         near.put('hex', place(q, 0, h - 1), 0.7, 0.064, 0.7, tint(ice, 0.35 + 0.42 * rnd()), 0.04 * i)
@@ -88,7 +119,7 @@ export const vik: Designer = (course, detail) => {
   const flags: T.Group[] = []
   for (let i = 0; i < 4; i++) {
     const q = point(minX - 0.22, 0, -3.2 - i * 3)
-    const flag = new Art()
+    const flag = new Art('cloth')
     near.put('rod', place(q, 0, 0.59), 0.041, 3.91, 0.041, '#cbc7b5')
     for (let j = 0; j < 3; j++) {
       const h = 0.29 * (1 - j / 3),
@@ -105,8 +136,8 @@ export const vik: Designer = (course, detail) => {
     bar.position.copy(v3(place(q, 0, 2.13)))
     flags.push(bar)
   }
-  const foam = mist.build(false, false)
-  group.add(land.build(false), near.build(), foam, ...flags)
+  const foam = mist.build()
+  group.add(ridge.build(), land.build(false), near.build(), foam, ...flags)
   return {
     group,
     update(t) {
@@ -116,7 +147,7 @@ export const vik: Designer = (course, detail) => {
         f.rotation.z = 0.074 * Math.sin(sec * 9 + i) - 0.19 / (1 + t.wind.speed)
       })
       foam.position.z = 0.42 * Math.sin(sec * 2.08)
-      foam.position.y = 0.058 * Math.sin(sec * 3.79)
+      foam.position.y = 0.028 * Math.sin(sec * 3.79)
     },
   }
 }

@@ -1,6 +1,14 @@
 /** Browser-only rendering fixture. Use real Web Audio nodes without a speaker or a microphone. */
 import { Soundscape } from '../src/audio/soundscape'
-import { defaults, places, point, surfaces, type Place, type Surface } from '../src/course/model'
+import {
+  defaults,
+  places,
+  point,
+  surfaces,
+  type Place,
+  type Surface,
+  type Weather,
+} from '../src/course/model'
 import { atRest, type PhysicsEvent } from '../src/simulation/physics'
 import { windAt } from '../src/simulation/world'
 import { preferences } from '../src/storage/preferences'
@@ -8,6 +16,7 @@ import { preferences } from '../src/storage/preferences'
 const rate = 48000
 type Probe = {
   place?: Place
+  weather?: Weather
   bed?: boolean
   speed?: number
   surface?: Surface
@@ -72,6 +81,7 @@ async function probe(spec: Probe) {
     window.dispatchEvent(new Event('click'))
     if (Number(opened) !== 1) throw Error('Expected one context')
     const env = defaults(spec.place ?? 'krabi')
+    env.weather = spec.weather
     const ball = atRest(point())
     ball.surface = spec.surface ?? 'felt'
     ball.vz = -(spec.speed ?? 0)
@@ -104,6 +114,8 @@ async function probe(spec: Probe) {
 }
 export async function inspectAudio() {
   const probes: Record<string, Probe> = {}
+  for (const weather of ['rain', 'snow'] as const)
+    probes[weather] = { place: 'krabi', weather, bed: true }
   for (const place of places) probes[place] = { place, bed: true }
   for (const surface of surfaces) probes[surface] = { surface, speed: 5 }
   const strike = { kind: 'hit', energy: 7 } as const

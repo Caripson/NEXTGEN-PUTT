@@ -1,6 +1,6 @@
 # Open course format v1
 
-A `.ngputt.json` file is UTF‑8 JSON. Single holes and ordered playlists use the same envelope. Read the [schema](ngputt.schema.json) or start from [Tylösand](../public/holes/tylosand.ngputt.json), [Krabi](../public/holes/krabi.ngputt.json) or the [nine-hole tour](../public/examples/world-tour.ngputt.json). A minimal complete example follows.
+A `.ngputt.json` file is UTF‑8 JSON. Single holes and ordered playlists use the same envelope. Read the [schema](ngputt.schema.json) or start from [Tylösand](../public/holes/tylosand.ngputt.json), [Krabi](../public/holes/krabi.ngputt.json) or the [nine-hole tour](../public/examples/world-tour.ngputt.json). The game version and file version are separate. NEXTGEN PUTT 1.1 reads the original v1 files. The added object names, environment names and optional fields require a reader that knows them. Older readers reject unknown names. A minimal complete example follows.
 
 ```json
 {
@@ -48,12 +48,30 @@ All dimensions are metres. Positive X is right, positive Y up, forward is negati
 | `tunnel` | A lane with a roof and shelter. Height sets clearance. |
 | `rail` | Centred segment running in yaw direction. Length, height and trim determine its shape and response. |
 | `gate`, `rotor` | A gate spans the lane perpendicular to yaw, a rotor sweeps horizontally. Speed and phase use degrees per second and degrees. A gate with zero speed is open between its posts. |
+| `turnstile` | Two perpendicular arms of the same length rotating around the centre. Speed is in degrees per second, phase in degrees. |
+| `slider` | Guard moving across the lane, perpendicular to yaw. Width is the full centre travel, length the centre-to-centre span of the bar. The horizontal offset is half the travel times the sine of the phase. |
+| `bumper`, `wedge` | Round bumper with diameter given by width, or triangular cushioned rail pointing in yaw direction. Both use the selected trim. |
+| `cave`, `castleGate`, `pyramidGate` | Passage on top of existing track. Width is the clear span between jambs and height the centre clearance. The cave has a curved roof. The shared [profile](../src/course/obstacles.ts) defines the height at each section. |
 | `water`, `sand` | Centred, rotated rectangles. Water is a hazard and sand increases rolling loss. Match the desired surface height. |
-| `decor` | One of the built-in scenery types. Visual only, with no ball collision. |
+| `decor` | Choose `decor` from the [object catalogue](../src/course/objects.ts), for example `palm`, `pyramid` or `waterfall`. These objects have no ball collision. |
 
 Add rail bits to set `walls`. Left is 1, right 2, entrance 4 and exit 8. For example, 3 keeps both longitudinal sides and leaves the ends open. On the round green, the two sides control the two halves of its arc and 4 closes the remaining entrance. Surface choices are `felt`, `wood`, `stone`, `sand` and `rough`. Border trim is `wood`, `brass`, `stone` or `rubber`. A shelter value of 1 blocks wind on that surface.
 
-Select one of nine places. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
+Select one of the nine tour places or `giza`, `cenote` or `highlands` in `conditions.place`. These three landscapes are available to Studio independently of the tour. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
+
+The optional `conditions.weather` field accepts `clear`, `mist`, `rain`, `snow`, `petals` or `fireflies`. Its default is `clear`, which uses the location's own sky. These effects change rendering and ambience, while the actual wind and playing surface control the shot. Reduced motion suppresses moving particles.
+
+Scenery accepts an optional `mount`. Use `auto` to choose a base outside the track, `sand`, `plinth` or `pier` for a specific base, and `none` for a bare model. Omitting `mount` keeps legacy anchors. A brush stroke creates ordinary `decor` parts with distinct IDs, heights and yaw angles. It introduces no script or generator into the file. The examples below are individual entries for the parts array.
+
+```json
+[
+  { "id": "tree", "kind": "decor", "decor": "palm", "mount": "sand", "height": 3.9, "x": -3.1, "y": 0, "z": -2, "yaw": 11 },
+  { "id": "tomb", "kind": "decor", "decor": "pyramid", "height": 4, "mount": "plinth", "x": 6, "y": 0, "z": -7, "yaw": 10 },
+  { "id": "arch", "kind": "cave", "width": 1.5, "height": 1.2, "length": 2.4, "x": 0, "y": 0, "z": -3, "yaw": 0 }
+]
+```
+
+Open [Temple of the Sun](../public/examples/temple.ngputt.json), [Crystal Lagoon](../public/examples/lagoon.ngputt.json) or [The Sea Keep](../public/examples/keep.ngputt.json) for complete data. See the [extension guide](EXTENDING.md) for a headless check.
 
 ## Import, editing and verification
 

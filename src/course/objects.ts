@@ -1,0 +1,117 @@
+import type { Course } from './geometry'
+import type { Part, Point } from './model'
+/** Stable file identifiers. The Studio, file validation, thumbnail generator and
+ * placement rings all read this catalogue. Dimensions are in metres. */
+export const collections = ['nature', 'terrain', 'buildings', 'waterfront', 'details'] as const
+export type Collection = (typeof collections)[number]
+function item(group: Collection, height: number, radius: number, floating = false) {
+  return { group, height, radius, floating }
+}
+export const objects = {
+  palm: item('nature', 3.9, 0.45),
+  pine: item('nature', 4.4, 0.28),
+  bamboo: item('nature', 3.6, 0.24),
+  reeds: item('nature', 0.82, 0.38),
+  flowers: item('nature', 0.85, 0.54),
+  sakura: item('nature', 3.3, 0.68),
+  birch: item('nature', 4.7, 0.32),
+  acacia: item('nature', 3.1, 0.84),
+  cactus: item('nature', 1.8, 0.29),
+  agave: item('nature', 0.83, 0.93),
+  fern: item('nature', 0.7, 1),
+  hedge: item('nature', 1.05, 1),
+  lotus: item('waterfront', 0.46, 1.43, true),
+  rock: item('terrain', 1.3, 0.59),
+  basalt: item('terrain', 2, 0.59),
+  cliff: item('terrain', 5, 0.54),
+  islet: item('terrain', 1.9, 1.02),
+  dune: item('terrain', 1.4, 1.65),
+  waterfall: item('terrain', 3.5, 0.58),
+  geode: item('terrain', 1.18, 0.51),
+  mesa: item('terrain', 3.9, 0.62),
+  pyramid: item('buildings', 3.5, 0.81),
+  obelisk: item('buildings', 3, 0.19),
+  ruins: item('buildings', 3.65, 0.71),
+  torii: item('buildings', 2.8, 0.63),
+  pagoda: item('buildings', 4.8, 0.37),
+  castle: item('buildings', 3.9, 0.73),
+  hut: item('buildings', 2.85, 0.66),
+  redHouse: item('buildings', 2.5, 0.8),
+  tower: item('buildings', 4.5, 0.21),
+  windmill: item('buildings', 3.65, 0.62),
+  skyscraper: item('buildings', 8, 0.25),
+  parasol: item('waterfront', 1.92, 0.56),
+  lounger: item('waterfront', 0.74, 1.21),
+  longtail: item('waterfront', 2.02, 1.19, true),
+  boat: item('waterfront', 2, 1, true),
+  buoy: item('waterfront', 0.78, 0.37, true),
+  dock: item('waterfront', 0.97, 1.46, true),
+  rope: item('details', 0.87, 1.32),
+  lantern: item('details', 0.78, 0.26),
+  gardenLight: item('details', 1.1, 0.33),
+  bench: item('details', 0.9, 0.92),
+  barrel: item('details', 0.82, 0.39),
+  crate: item('details', 0.86, 0.52),
+  sign: item('details', 1.19, 0.47),
+  fire: item('details', 0.75, 0.64),
+  gong: item('details', 1.47, 0.54),
+}
+export type Decoration = keyof typeof objects
+// A swatch appears only on a model with a genuine tintable region.
+export const objectTints: Partial<Record<Decoration, string>> = {
+  flowers: '#ffffff',
+  sakura: '#ffdbe5',
+  birch: '#89a544',
+  acacia: '#829039',
+  cactus: '#49845f',
+  fern: '#388a3c',
+  agave: '#659e78',
+  hedge: '#417c44',
+  geode: '#5fe0f0',
+  pyramid: '#ebbe78',
+  obelisk: '#dcac75',
+  torii: '#d53e26',
+  pagoda: '#b42d21',
+  castle: '#b3a08d',
+  hut: '#b07d44',
+  redHouse: '#ae3e31',
+  skyscraper: '#365b78',
+  tower: '#c54631',
+  windmill: '#ad5938',
+  parasol: '#f15438',
+  lounger: '#198891',
+  boat: '#d94932',
+  buoy: '#ee513e',
+  sign: '#e65a39',
+  bench: '#b1733e',
+  barrel: '#b1733e',
+  crate: '#b1733e',
+}
+export const scenery = Object.keys(objects) as Decoration[]
+export const isScenery = (id: string): id is Decoration => Object.hasOwn(objects, id)
+
+/** The editing envelope includes the height of the roof or crown. A player's
+ * camera uses the playable footprint, so remote scenery never shrinks the lane. */
+export function visitDecoration(p: Part, visit: (q: Point) => void) {
+  if (!p.decor) return
+  const spec = objects[p.decor],
+    h = p.height ?? spec.height
+  const r = h * spec.radius
+  for (const x of [p.x - r, p.x + r])
+    for (const z of [p.z - r, p.z + r]) {
+      visit({ x, y: p.y, z })
+      visit({ x, y: p.y + h, z })
+    }
+}
+export function designBounds(c: Course, mountedOnly = false) {
+  const b = { ...c.bounds }
+  const include = (p: Point) => {
+    b.minX = Math.min(b.minX, p.x)
+    b.maxX = Math.max(b.maxX, p.x)
+    b.minZ = Math.min(b.minZ, p.z)
+    b.maxZ = Math.max(b.maxZ, p.z)
+  }
+  for (const p of c.hole.parts)
+    if (p.kind === 'decor' && (!mountedOnly || p.mount)) visitDecoration(p, include)
+  return b
+}

@@ -47,6 +47,10 @@ for (const engine of engines) {
       const signatures = list.map((name) => [s[name].rms, s[name].crossings].join('/'))
       assert.equal(new Set(signatures).size, list.length, 'Unexpected identical audio probes')
     }
+    assert.ok(
+      s.rain.rms > s.krabi.rms && s.snow.rms < s.krabi.rms,
+      'Rain and snow should reshape the shore ambience',
+    )
     assert.ok(s.left.left > s.left.right && s.right.right > s.right.left, 'Wind should change sides')
     assert.ok(s.fast.rms > s.slow.rms, 'Rolling level should increase with speed')
     assert.ok(s.drive.rms > s.putt.rms, 'Putter impulse should increase with power')

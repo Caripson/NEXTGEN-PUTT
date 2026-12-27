@@ -18,6 +18,16 @@ import {
   type Trim,
 } from './model'
 
+import {
+  curb,
+  isRotating,
+  moverRadius,
+  passage,
+  slidePosition,
+  sliderRadius,
+  vertices,
+} from './obstacles'
+
 export const R = 0.055
 export const CUP = 0.161
 export const RAIL = 0.055
@@ -370,9 +380,37 @@ export function compile(hole: Hole): Course {
         if (p.speed) s.movers.push(p)
         break
       }
+      case 'bumper':
+        addWall(s, p, p, p, p.height, p.width! / 2)
+        break
+      case 'wedge': {
+        const points = vertices(p)
+        for (let i = 0; i < 3; i++) addWall(s, p, points[i], points[(i + 1) % 3], p.height, curb)
+        break
+      }
+      case 'cave':
+      case 'pyramidGate':
+      case 'castleGate': {
+        const { at, jambs, roof, half, edge, radius } = passage(p)
+        const h = p.height!
+        for (const { a, b } of jambs) addWall(s, p, a, b, h + DECK, radius)
+        for (const { x0, x1, y0, y1 } of roof) {
+          for (const z of [-half + edge, half - edge])
+            addWall(s, p, at(x0, y0, z), at(x1, y1, z), DECK + h - Math.min(y0, y1), edge)
+          const a = at(x0, y0 + DECK, -half),
+            b = at(x1, y1 + DECK, -half)
+          const d = at(x0, y0 + DECK, half),
+            e = at(x1, y1 + DECK, half)
+          addFace(s, p, a, b, d, true)
+          addFace(s, p, d, b, e, true)
+        }
+        break
+      }
+      case 'turnstile':
+      case 'slider':
       case 'rotor':
         s.movers.push(p)
-        include(s, [p], p.length! / 2, () => {})
+        include(s, [p], moverRadius(p), () => {})
         break
       case 'green':
         roundGreen(s, p)
@@ -401,7 +439,7 @@ export function compile(hole: Hole): Course {
     }
   }
   for (const p of s.movers) {
-    const arm = p.kind === 'gate' ? p.height! : p.length! / 2
+    const arm = p.kind === 'slider' ? p.width! * 0.5 : moverRadius(p)
     s.maxMovingSpeed = Math.max(s.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
   }
   if (!Number.isFinite(s.bounds.minX))
@@ -448,10 +486,31 @@ export const phaseAt = (p: Part, seconds: number) => (p.phase ?? 0) + (p.speed ?
 /** Four windmill blades rotate in a vertical plane. Clip each blade against the sphere's horizontal slice. */
 export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
   const angle = phaseAt(p, seconds)
-  if (p.kind === 'rotor') {
-    const a = offset(p, p.yaw + angle, -p.length! / 2),
-      b = offset(p, p.yaw + angle, p.length! / 2)
-    return [segment(p, a, b, p.height!, 0.078, p.trim ?? 'rubber')]
+  if (isRotating(p.kind)) {
+    const blade = (yaw: number) =>
+      segment(
+        p,
+        offset(p, yaw, -p.length! / 2),
+        offset(p, yaw, p.length! / 2),
+        p.height!,
+        0.078,
+        p.trim ?? 'rubber',
+      )
+    const yaw = p.yaw + angle
+    return p.kind === 'rotor' ? [blade(yaw)] : [blade(yaw), blade(yaw + 90)]
+  }
+  if (p.kind === 'slider') {
+    const a = slidePosition(p, angle)
+    return [
+      segment(
+        p,
+        offset(a, p.yaw, 0, -p.length! / 2),
+        offset(a, p.yaw, 0, p.length! / 2),
+        p.height!,
+        sliderRadius,
+        p.trim ?? 'rubber',
+      ),
+    ]
   }
   const result: Wall[] = []
   const h = p.height!,

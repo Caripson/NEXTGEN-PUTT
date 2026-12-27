@@ -1,9 +1,13 @@
 import * as T from 'three'
 import { type Course } from '../course/geometry'
-import { distance, type Point } from '../course/model'
+import { sceneryBounds } from './clearance'
+import { tidalPalm } from './props'
+import { distance, isTrack, type Point } from '../course/model'
 import { guideline, type Assist } from '../input/guide'
 import type { Ball } from '../simulation/physics'
 import { disposeTree, markLayer, v3 } from './art'
+import { finishTree } from './surfaces/finish'
+import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
 import { underPressure } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
@@ -11,6 +15,7 @@ import { Rig, type CameraState } from './camera'
 import { track } from './track'
 import {
   WORLD_LAYER,
+  WATER_LAYER,
   type Detail,
   type Designer,
   type Landscape,
@@ -18,16 +23,27 @@ import {
   type SceneTime,
 } from './types'
 
-const environments = {
-  tylosand: async () => (await import('./tylosand')).tylosand,
-  stockholm: async () => (await import('./stockholm')).stockholm,
-  vik: async () => (await import('./vik')).vik,
-  kinderdijk: async () => (await import('./kinderdijk')).kinderdijk,
-  madeira: async () => (await import('./madeira')).madeira,
-  wadi: async () => (await import('./wadi')).wadi,
-  kyoto: async () => (await import('./kyoto')).kyoto,
-  singapore: async () => (await import('./singapore')).singapore,
-  krabi: async () => (await import('./krabi')).krabi,
+import { environments } from './environments'
+
+// The expensive procedural horizon depends on the lanes, elevations and
+// environment. Ordinary prop edits and changing the tee do not move it.
+function landscapeKey(c: Course) {
+  const env = c.hole.conditions
+  return JSON.stringify([
+    env.place,
+    env.vegetation,
+    env.lights,
+    env.wind,
+    env.bearing,
+    sceneryBounds(c),
+    c.tee.y,
+    c.hole.parts.filter(
+      (p) =>
+        isTrack(p) ||
+        (env.place === 'krabi' && tidalPalm(p)) ||
+        (env.place === 'stockholm' && p.decor === 'redHouse'),
+    ),
+  ])
 }
 
 export interface Frame {
@@ -45,6 +61,7 @@ export class World {
   readonly renderer: T.WebGLRenderer
   readonly scene = new T.Scene()
   readonly rig = new Rig()
+  private materials = new Materials()
   private air?: Atmosphere
   private env?: Landscape
   private designer?: Designer
@@ -84,6 +101,7 @@ export class World {
     })
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
+    this.renderer.info.autoReset = false
     this.guides.frustumCulled = false
     this.scene.add(this.player.group, this.guides)
     this.resize()
@@ -114,6 +132,7 @@ export class World {
     this.detail = level
     if (!this.course || !this.env || !this.designer) return
     const env = this.designer(this.course, this.detail)
+    finishTree(env.group, this.materials, this.detail)
     markLayer(env.group, WORLD_LAYER)
     disposeTree(this.env.group)
     this.env = env
@@ -144,31 +163,44 @@ export class World {
   async load(course: Course, number: number, report?: (n: number) => void) {
     const serial = ++this.serial
     report?.(0.12)
-    const design = await environments[course.hole.conditions.place]()
+    const [design, bind] = await Promise.all([
+      environments[course.hole.conditions.place].load(),
+      this.materials.prepare(
+        course.hole.conditions.place,
+        (n) => {
+          if (serial === this.serial) report?.(0.12 + 0.24 * n)
+        },
+        course.hole.parts,
+      ),
+    ])
     if (serial !== this.serial) return
     if (report) {
       report(0.38)
       await new Promise(requestAnimationFrame)
       if (serial !== this.serial) return
     }
-    const field = track(course, this.detail, number)
+    bind()
+    const field = track(course, this.detail, number, this.materials)
     if (report) {
       report(0.61)
       await new Promise(requestAnimationFrame)
       if (serial !== this.serial) {
+        field.plan.ngContact.value.dispose()
         disposeTree(field.group)
         return
       }
     }
     const env = design(course, this.detail)
+    finishTree(env.group, this.materials, this.detail)
     markLayer(env.group, WORLD_LAYER)
+    finishTree(field.group, this.materials, this.detail)
     this.clearStage()
     this.designer = design
     this.number = number
     this.course = course
     this.env = env
     this.field = field
-    this.air = new Atmosphere(course)
+    this.air = new Atmosphere(course, this.materials, field.plan)
     this.scene.fog = this.air.fog
     this.scene.add(this.air.group, this.env.group, this.field.group)
     this.rig.reset()
@@ -178,18 +210,28 @@ export class World {
   rebuild(c: Course, number: number) {
     // A committed edit can move the coast, roof supports or planted islands.
     // The top-down drag preview is drawn by Studio until the gesture ends.
-    if (this.course !== c && this.designer && this.env) {
+    if (
+      this.course !== c &&
+      this.designer &&
+      this.env &&
+      (!this.course || landscapeKey(this.course) !== landscapeKey(c))
+    ) {
       const next = this.designer(c, this.detail)
+      finishTree(next.group, this.materials, this.detail)
       markLayer(next.group, WORLD_LAYER)
       disposeTree(this.env.group)
       this.env = next
       this.scene.add(next.group)
     }
     this.course = c
-    this.air?.setCup(c)
     this.number = number
-    const next = track(c, this.detail, number)
-    if (this.field) disposeTree(this.field.group)
+    const next = track(c, this.detail, number, this.materials)
+    if (this.field) {
+      this.field.plan.ngContact.value.dispose()
+      disposeTree(this.field.group)
+    }
+    this.air?.setCup(c, next.plan)
+    finishTree(next.group, this.materials, this.detail)
     this.field = next
     this.scene.add(next.group)
     this.guideKey = ''
@@ -256,10 +298,19 @@ export class World {
     const t = {
       ...frame.time,
       detail: this.detail,
+      plan: frame.view.mode === 'edit',
+      inspect: frame.view.mode === 'inspect',
       survey: ['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly,
     }
     const focus = this.rig.update(c, frame.view, delta, this.w, this.h)
     this.air.update(t, this.camera, focus)
+    const u = this.materials.uniforms
+    u.ngDay.value = t.daylight
+    u.ngClock.value = t.reduced ? 0 : t.seconds
+    u.ngGust.value.set(t.wind.x, t.wind.z)
+    u.ngSun.value.copy(this.air.key.position).sub(this.air.key.target.position).normalize()
+    u.ngLights.value = c.hole.conditions.lights
+    u.ngLantern.value = Math.min(1.7, Math.max(0, (0.82 - t.daylight) * 2.1) * c.hole.conditions.lights)
     this.env.update(t)
     this.field.update(
       t,
@@ -284,12 +335,38 @@ export class World {
     const plan = frame.view.mode === 'edit'
     this.env.group.visible = !plan
     this.air.backdrop(!plan)
-    if (!plan) this.air.reflect(this.renderer, this.scene, this.camera, this.detail)
-    this.renderer.render(this.scene, this.camera)
+    const r = this.renderer,
+      camera = this.camera
+    r.info.reset()
+    if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
+    if (!t.survey) {
+      r.render(this.scene, camera)
+      return
+    }
+    // A tall palm or a dense grove between the eye and the deck must not hide
+    // a route. Each group is drawn once. Preserve depth *within* the course
+    // for bridges, portals and the ball, and use normal depth for every putt.
+    const mask = camera.layers.mask,
+      clear = r.autoClear
+    try {
+      camera.layers.set(WORLD_LAYER)
+      camera.layers.enable(WATER_LAYER)
+      r.render(this.scene, camera)
+      r.autoClear = false
+      r.clearDepth()
+      camera.layers.set(0)
+      r.render(this.scene, camera)
+    } finally {
+      camera.layers.mask = mask
+      r.autoClear = clear
+    }
   }
   private clearStage() {
     this.air?.dispose()
-    if (this.field) disposeTree(this.field.group)
+    if (this.field) {
+      this.field.plan.ngContact.value.dispose()
+      disposeTree(this.field.group)
+    }
     if (this.env) disposeTree(this.env.group)
     this.setTrace([])
   }
@@ -297,6 +374,7 @@ export class World {
     this.serial++
     this.clearStage()
     disposeTree(this.scene)
+    this.materials.dispose()
     this.renderer.dispose()
   }
 }

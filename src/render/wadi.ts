@@ -1,52 +1,27 @@
+import { Relief } from './relief'
+import { sceneryBounds } from './clearance'
 import * as T from 'three'
 import { WATER } from '../course/geometry'
 import { DEG, offset, point, seeded, type Point } from '../course/model'
-import { Art, place, radialTexture, tint } from './art'
+import { Art, place, radialTexture } from './art'
 import { boulder, clump } from './props'
 import type { Designer } from './types'
 
 /** Layered stone spires with iron-rich ledges and an eroded talus skirt. */
 export const wadi: Designer = (course, detail) => {
   const group = new T.Group(),
-    rock = new Art(),
-    floor = new Art(),
+    rock = new Relief(detail),
+    floor = new Art({ clod: 'rock', box: 'masonry', mesh: 'cloth' }),
     rnd = seeded(1918)
-  const { minX, maxX, minZ, maxZ } = course.bounds
+  const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
   const veg = course.hole.conditions.vegetation
   function sandstone(p: Point, r: number, h: number, n: number) {
-    const layers = n === 1 ? 4 : 8
-    for (let i = 0; i < n; i++) {
-      const foot = offset(p, i * 137, r * (i === 0 ? 0 : 0.67))
-      const size = r * (i === 0 ? 1.31 : 0.56 + rnd() * 0.51)
-      const height = h * (i === 0 ? 1 : 0.45 + 0.52 * rnd())
-      const angle = rnd() * 0.75
-      const step = height / layers
-      for (let j = 0; j < layers; j++) {
-        const w = size * (1.22 - (0.48 * j) / layers + rnd() * 0.11)
-        const q = place(foot, 0.036 * j, (j + 0.46) * step)
-        const col = tint(j % 3 === 0 ? '#ab452e' : '#c86136', 0.72 + 0.54 * rnd())
-        rock.put('taper', q, w, step * 1.28, w * 0.87, col, angle)
-        rock.put(
-          'hex',
-          place(q, 0, step * 0.45),
-          w * 0.96,
-          step * 0.119,
-          w * 0.84,
-          tint('#f9965c', 0.76 + rnd() * 0.29),
-          angle,
-        )
-        if (j === layers - 1)
-          rock.put(
-            'stone',
-            place(q, 0, step * 0.52),
-            w * 0.92,
-            step * 0.89,
-            w * 0.87,
-            tint('#e17c46', 0.8 + rnd() * 0.46),
-            angle,
-          )
-      }
-      rock.put('stone', foot, size * 1.63, height * 0.78, size * 1.72, '#b85532', angle)
+    const far = n <= 2
+    rock.peak('mesa', p, r * 0.862, h, rnd, 0, far)
+    for (let i = 1; i < Math.min(n, detail === 'high' ? 5 : 3); i++) {
+      const foot = offset(p, i * 137, r * (0.53 + 0.15 * rnd()))
+      const size = r * (0.22 + 0.25 * rnd())
+      rock.peak('mesa', foot, size, h * (0.42 + 0.42 * rnd()), rnd, 0, true)
     }
   }
   for (const s of [-1, 1]) {
@@ -116,7 +91,7 @@ export const wadi: Designer = (course, detail) => {
     spanZ = Math.max(18, maxZ - minZ + 6)
   const wrap = (u: number, span: number) => u - Math.floor(u / span) * span - span / 2
   motes.frustumCulled = false
-  group.add(rock.build(false), floor.build(), motes)
+  group.add(rock.build(), floor.build(), motes)
   return {
     group,
     update(t) {

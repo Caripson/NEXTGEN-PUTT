@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { begin, button } from './flows'
 import { compile } from '../../src/course/geometry'
-import { normalAngle, places } from '../../src/course/model'
+import { normalAngle, tourPlaces } from '../../src/course/model'
 import { active, current, seedFor, type Round } from '../../src/rules/match'
 import { Navigation } from '../../src/ai/navigation'
 import { plan } from '../../src/ai/planner'
@@ -83,7 +83,7 @@ test('Full World Tour with two human seats, one worker and two reloads, real-tim
       }
       console.log(
         'Finished',
-        places[holes - 1],
+        tourPlaces[holes - 1],
         await page.locator('tbody tr td:nth-of-type(' + holes + ')').allInnerTexts(),
       )
       if (holes === 9) break
@@ -118,8 +118,10 @@ test('Full World Tour with two human seats, one worker and two reloads, real-tim
           'fresh power for every new player and hole',
         ).toHaveValue('480')
       if (!r.seats.some((s) => s.strokes)) {
-        expect(await page.locator('.toast').count(), 'no previous result on ' + places[holes]).toBe(0)
-        await page.screenshot({ path: info.outputPath(places[holes] + '.jpg'), quality: 90 })
+        expect(await page.locator('.toast').count(), 'no previous result on ' + tourPlaces[holes]).toBe(
+          0,
+        )
+        await page.screenshot({ path: info.outputPath(tourPlaces[holes] + '.jpg'), quality: 90 })
       }
       await human(page, r)
       if (!reloadStrike) {

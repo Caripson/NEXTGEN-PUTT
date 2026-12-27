@@ -1,5 +1,5 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
-import { places } from '../../src/course/model'
+import { tourPlaces } from '../../src/course/model'
 import { readHud } from '../../src/ui/hudLayout'
 import { obstructed } from '../framing'
 import { begin, button, pull, strokes } from './flows'
@@ -61,7 +61,7 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
   })
   if (section.startsWith('play-') || section.startsWith('dial-')) {
     const hud = await page.locator('.hud').evaluate(readHud)
-    for (const id of places)
+    for (const id of tourPlaces)
       for (const mode of ['shot', 'overview', 'top'] as const) issues.push(...obstructed(id, mode, hud))
   }
   if (withImage) await page.screenshot({ path: info.outputPath(section + '.jpg'), quality: 80 })

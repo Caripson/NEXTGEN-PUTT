@@ -4,32 +4,8 @@ import { clamp, point, type Point } from '../course/model'
 import type { Ball } from '../simulation/physics'
 import { radialTexture, texture, v3 } from './art'
 
-export const colors = [
-  '#fffaf0',
-  '#ff574d',
-  '#5dd3ff',
-  '#ffd350',
-  '#c795ff',
-  '#3cd998',
-  '#ff90c5',
-  '#214979',
-]
-export const patterns = [
-  'classic',
-  'stripe',
-  'dots',
-  'double',
-  'star',
-  'checks',
-  'cross',
-  'wave',
-] as const
-export type Pattern = (typeof patterns)[number]
-export interface Style {
-  color: string
-  pattern: Pattern
-}
-export const classic: Style = { color: colors[0], pattern: 'classic' }
+import { colors, classic, type Style } from '../rules/styles'
+export { classic, colors, patterns, type Pattern, type Style } from '../rules/styles'
 export function patternMap(style: Style) {
   return texture(512, 256, (ctx) => {
     ctx.fillStyle = style.color
@@ -99,7 +75,7 @@ export function dimpleField() {
       const dx = (((((x + 0.5) / w) * n + (Math.floor(row) % 2) * 0.5) % 1) - 0.5) * 2.12
       const dy = ((row % 1) - 0.5) * 2.36
       const d = Math.sqrt(dx * dx + dy * dy)
-      const k = d < 0.96 ? 0.42 * Math.sin((d / 0.96) * Math.PI) : 0
+      const k = d < 0.96 ? 0.59 * Math.sin((d / 0.96) * Math.PI) : 0
       const at = (y * w + x) * 4
       pixels[at] = 128 - 127 * k * dx
       pixels[at + 1] = 128 - 127 * k * dy
@@ -122,13 +98,32 @@ function dimples() {
 }
 export function ballMesh(style: Style, normal = dimples()) {
   const m = new T.MeshStandardMaterial({
-    roughness: 0.31,
+    roughness: 0.255,
     metalness: 0.015,
     map: patternMap(style),
     normalMap: normal,
     normalScale: new T.Vector2(1.13, 1.13),
     emissive: '#131518',
   })
+  m.onBeforeCompile = (shader) => {
+    // A broad overcast sky reflection and a warm bounce from the green.
+    // Keep the dimple normal in these terms even on the shaded side.
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      vec3 eyeBall=normalize(vViewPosition);
+      vec3 ray=inverseTransformDirection(reflect(-eyeBall,normal),viewMatrix);
+      vec3 sunLine=normalize(vec3(-.37,.68,.64));
+      float fres=pow(max(0.,1.-max(0.,dot(eyeBall,normal))),3.);
+      vec3 gloss=vec3(.61,.81,1.)*smoothstep(.19,.62,ray.y);
+      gloss+=vec3(.45,.32,.14)*(1.-smoothstep(-.86,-.13,ray.y));
+      outgoingLight*=.79+.24*normal.y+.24*normal.z;
+      outgoingLight+=gloss*(.114+.34*fres);
+      outgoingLight+=vec3(.31,.36,.51)*pow(max(.0,dot(normal,sunLine)),66.);
+      #include <opaque_fragment>
+    `,
+    )
+  }
   const sphere = new T.Mesh(new T.SphereGeometry(R, 56, 36), m)
   sphere.castShadow = true
   return sphere
@@ -225,13 +220,13 @@ export function golfer() {
       if (floor) {
         const h = planeY(floor, b.x, b.z)
         const air = clamp(b.y - h - R, 0, 1.8)
-        shadow.position.set(b.x - 0.014, h + 0.002, b.z + 0.025)
+        shadow.position.set(b.x - 0.004, h + 0.0015, b.z + 0.009)
         shadow.quaternion.setFromUnitVectors(
           new T.Vector3(0, 0, 1),
           v3(point(-floor.dx, 1, -floor.dz)).normalize(),
         )
-        shadow.scale.set(0.238 + air * 0.24, 0.301 + air * 0.24, 1)
-        shadow.material.opacity = 0.86 / (1 + air * 2.7)
+        shadow.scale.set(0.213 + air * 0.24, 0.226 + air * 0.24, 1)
+        shadow.material.opacity = 0.94 / (1 + air * 2.7)
       }
       ghosts.forEach((g, i) => {
         const other = others[i]

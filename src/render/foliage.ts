@@ -1,0 +1,306 @@
+import * as T from 'three'
+import { offset, seeded, type Point } from '../course/model'
+import { Art, place, tint, type Paint } from './art'
+import type { Detail } from './types'
+import type { Materials, Species } from './surfaces/library'
+
+/** One indexed buffer per species. Boughs fan out from a woody stem. Each is
+ * curved in both directions, has its own pitch and stays rooted in crosswind.
+ * These are surfaces in world space, never rotated to face the camera. */
+export class Foliage {
+  private positions: number[] = []
+  private uv: number[] = []
+  private colours: number[] = []
+  private flex: number[] = []
+  private indices: number[] = []
+  private rand = seeded(1331)
+  constructor(
+    private species: Species,
+    private detail: Detail,
+  ) {}
+  private bough(
+    p: Point,
+    yaw: number,
+    run: number,
+    rise: number,
+    width: number,
+    arch: number,
+    pigment: Paint,
+    amplitude: number,
+  ) {
+    const first = this.positions.length / 3,
+      slender = this.species === 'spruce'
+    const across = 2,
+      length = this.detail === 'high' && !slender ? 3 : 2
+    const gust = this.rand() * 6.28,
+      twist = this.rand() - 0.5
+    const sway = this.rand() * 0.23 - 0.115
+    const reflect = this.rand() < 0.5
+    const shade = tint(pigment)
+    for (let i = 0; i <= length; i++) {
+      const v = i / length,
+        belly = 4 * v * (1 - v)
+      for (let j = 0; j <= across; j++) {
+        const s = j / across - 0.5
+        const tip = offset(
+          p,
+          yaw,
+          run * v + width * (twist * s * v * 0.24 + Math.abs(s) * 0.27),
+          width * (s + v * v * sway),
+          rise * v + arch * belly + width * (twist * s * 0.39 - Math.abs(s) * 0.156),
+        )
+        this.positions.push(tip.x, tip.y, tip.z)
+        this.uv.push(reflect ? 0.5 - s : 0.5 + s, v)
+        this.flex.push(gust, amplitude * v * v)
+        const light = 0.49 + v * 0.74 + 0.15 * belly
+        this.colours.push(shade.r * light, shade.g * light, shade.b * light)
+        if (i < length && j < across) {
+          const a = first + i * (across + 1) + j,
+            b = a + across + 1
+          this.indices.push(a, a + 1, b, b, a + 1, b + 1)
+        }
+      }
+    }
+  }
+  tuft(p: Point, size: number, count: number, paint: Paint = 0xffffff) {
+    const grass = this.species === 'marram',
+      spray = this.species === 'spray'
+    const n = Math.max(
+      2,
+      Math.round(count * (this.detail === 'low' ? 0.55 : this.detail === 'medium' ? 0.8 : 1)),
+    )
+    const start = this.rand() * 360
+    for (let i = 0; i < n; i++) {
+      const a = i * 137.506 + start
+      const root = offset(p, a, size * this.rand() * 0.14, 0, -0.055 * size)
+      const scale = size * (0.72 + this.rand() * 0.46)
+      const run = scale * (grass ? 0.06 + this.rand() * 0.17 : 0.22 + this.rand() * 0.55)
+      const h = scale * (grass ? 0.96 : 0.92 - (0.45 * run) / scale)
+      const color = tint(paint, 0.72 + this.rand() * 0.52)
+      this.bough(
+        root,
+        a,
+        run,
+        h,
+        scale * (0.86 + this.rand() * 0.232),
+        scale * (grass ? 0.042 : 0.163),
+        color,
+        scale * (spray ? 0.134 : grass ? 0.159 : 0.071),
+      )
+    }
+  }
+  fir(wood: Art, p: Point, h: number, far = false) {
+    const rnd = this.rand
+    const lean = (rnd() - 0.5) * 0.11
+    const base = place(p, 0, -0.035 * h)
+    const tip = place(p, lean * h, h * 0.96)
+    wood.beam(base, tip, 0.037 * h, '#573d2c', 'taper')
+    const n = far
+      ? this.detail === 'low'
+        ? 5
+        : 10
+      : this.detail === 'high'
+        ? 38
+        : this.detail === 'medium'
+          ? 23
+          : 13
+    const dir = 360 * rnd()
+    for (let i = 0; i < n; i++) {
+      const t = i / n,
+        y = 0.138 + 0.827 * t
+      const at = place(p, h * lean * y, h * y)
+      const color = tint(0xe4faf3, 0.98 + 0.4 * rnd() + 0.63 * t)
+      const scale = h * (0.293 - 0.18 * t) * (0.759 + 0.37 * rnd()) * (far ? 1.22 : 1)
+      this.bough(
+        at,
+        dir + 137.508 * i,
+        scale * (0.92 - 0.32 * t),
+        scale * (0.23 + 0.6 * t),
+        scale * (far ? 1.36 : 1.04),
+        scale * (0.056 + 0.128 * rnd()),
+        color,
+        scale * 0.092,
+      )
+    }
+  }
+  /** Curved, folded and twisted along a central rib. The root is fixed in
+   * the trunk while the wind displacement grows towards the tips. */
+  coconut(p: Point, h: number, yaw: number, rnd: () => number, detail: boolean) {
+    const n = detail ? 22 : 14,
+      length = detail ? 13 : 7,
+      across = detail ? 6 : 4
+    for (let k = 0; k < n; k++) {
+      const heading = yaw + k * 137.508 + rnd() * 18,
+        u = k / n
+      const elevated = u > 0.8
+      const span = h * (elevated ? 0.168 + 0.157 * rnd() : 0.369 + 0.169 * rnd())
+      const width = span * (elevated ? 0.455 : 0.326) * (0.847 + rnd() * 0.245)
+      const lift = 0.585 + u ** 2 * 1.278,
+        sag = 0.89 + 0.38 * rnd()
+      const gust = rnd() * 6.28,
+        twist = rnd() - 0.5,
+        lean = rnd() - 0.5,
+        flip = rnd() > 0.5
+      const color = tint(
+        k < 2 ? 0xc79962 : k % 5 ? 0x95b6c4 : 0xc2b09a,
+        0.53 + 0.549 * u + 0.39 * rnd(),
+      )
+      const first = this.positions.length / 3
+      for (let i = 0; i <= length; i++) {
+        const v = i / length
+        const base = offset(
+          p,
+          heading,
+          v * span,
+          (Math.sin(v * 4.85) * 0.028 + lean * v * v * 0.24) * span,
+          (lift - sag * v) * span * v,
+        )
+        for (let j = 0; j <= across; j++) {
+          const s = j / across - 0.5
+          const drop = width * (0.53 * Math.abs(s) + s * s * 0.92)
+          const b = offset(
+            base,
+            heading,
+            width * (0.21 + 0.171 * Math.sin(v * 4.8)) * Math.abs(s),
+            s * width,
+            twist * s * width * (0.35 + v) - drop,
+          )
+          this.positions.push(b.x, b.y, b.z)
+          this.uv.push(flip ? 0.5 - s : 0.5 + s, v)
+          this.flex.push(gust + 1.23 * v, span * v * v * 0.077)
+          const light = 0.37 + 0.61 * v + 0.34 * Math.sin(v * Math.PI) + 0.26 * Math.abs(s)
+          this.colours.push(color.r * light, color.g * light, color.b * light)
+          if (i < length && j < across) {
+            const a = first + i * (across + 1) + j,
+              b = a + across + 1
+            this.indices.push(a, a + 1, b, b, a + 1, b + 1)
+          }
+        }
+      }
+    }
+  }
+  crown(q: Point, yaw: number, size: number, amount: number, tone: Paint) {
+    for (let j = 0; j < amount; j++) {
+      const a = yaw + (j === 0 ? 0 : j === 1 ? -71 : 79)
+      const spread = size * (0.87 + 0.34 * this.rand())
+      const p = offset(q, a, spread * 0.026, 0, -0.52 * spread)
+      this.bough(p, a, 0.29 * spread, 1.39 * spread, 2.2 * spread, 0.09 * spread, tone, 0.039 * spread)
+    }
+  }
+  build(castShadow = true) {
+    if (!this.indices.length) return new T.Group()
+    const geo = new T.BufferGeometry()
+    geo.setIndex(this.indices)
+    geo.setAttribute('position', new T.Float32BufferAttribute(this.positions, 3))
+    geo.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
+    geo.setAttribute('color', new T.Float32BufferAttribute(this.colours, 3))
+    geo.setAttribute('flex', new T.Float32BufferAttribute(this.flex, 2))
+    geo.computeVertexNormals()
+    const mat = new T.MeshLambertMaterial({
+      side: T.DoubleSide,
+      vertexColors: true,
+      alphaToCoverage: this.detail === 'high',
+      alphaTest: this.species === 'marram' ? 0.271 : this.species === 'frond' ? 0.376 : 0.364,
+    })
+    mat.userData.species = this.species
+    const mesh = new T.Mesh(geo, mat)
+    mesh.castShadow =
+      (this.detail === 'high' || (this.species === 'frond' && this.detail !== 'low')) && castShadow
+    mesh.receiveShadow = castShadow
+    return mesh
+  }
+}
+
+/** Alpha cutout and wind deformation must be identical in both shadow and colour passes. */
+export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Materials) {
+  const map = kit.sheet(mat.userData.species)
+  if (!map) {
+    // Studio may add the first plant of a new species in a synchronous edit.
+    mesh.visible = false
+    let detached = false
+    const discard = () => {
+      detached = true
+    }
+    mat.addEventListener('dispose', discard)
+    void kit.loadSheet(mat.userData.species).then(
+      () => {
+        mat.removeEventListener('dispose', discard)
+        if (!detached && kit.sheet(mat.userData.species)) {
+          leafMaterial(mesh, mat, kit)
+          mesh.visible = true
+        }
+      },
+      () => mat.removeEventListener('dispose', discard),
+    )
+    return
+  }
+  mat.map = map
+  const palm = mat.userData.species === 'frond'
+  const bind = (m: T.Material, depth: boolean) => {
+    m.customProgramCacheKey = () => (depth ? 'ng-bough-z' : 'ng-bough') + (palm ? '-palm' : '')
+    m.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, kit.uniforms)
+      shader.vertexShader =
+        `
+        attribute vec2 flex;
+        uniform float ngClock;
+        uniform vec2 ngGust;
+      ` +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+        #include <begin_vertex>
+        float wave=sin(ngClock*1.824+flex.x)+.43*sin(ngClock*3.48+flex.x*.716);
+        transformed.xz+=flex.y*ngGust*(.115+.063*wave);
+      `,
+        )
+      if (palm) {
+        // A coconut leaflet tears from its side towards the rib. Keep the
+        // rachis intact and apply the same gaps to the shadow material.
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <alphatest_fragment>',
+          `
+          vec2 pos=vMapUv;
+          float rib=abs(pos.x-.5);
+          float lines=pos.y*55.-rib*(2.45+6.*pos.y);
+          float seed=fract(sin(floor(lines)+step(.5,pos.x)*414.)*3518.);
+          float tear=smoothstep(.02,.192,rib)*(.128+.38*smoothstep(.69,.94,seed));
+          // Sample the individual gaps up close and the mean leaf area as
+          // soon as a pixel spans a leaflet. Distant palms stay stable in motion.
+          float footprint=clamp(fwidth(lines),.014,1.);
+          float stripe=abs(fract(lines)-.5);
+          float coverage=smoothstep(tear*.51-footprint*.39,tear*.51+footprint*.43,stripe);
+          diffuseColor.a*=mix(coverage,1.-tear,smoothstep(.35,.91,footprint));
+          #include <alphatest_fragment>
+        `,
+        )
+      }
+      if (!depth)
+        shader.fragmentShader =
+          `
+        uniform vec3 ngDisc;
+        uniform float ngDay;
+      ` +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+        vec3 toSun=normalize(mat3(viewMatrix)*ngDisc);
+        float transmitted=pow(max(0.,dot(-normalize(vViewPosition),toSun)),3.);
+        outgoingLight+=diffuseColor.rgb*vec3(1.,.959,.719)*(.095+.661*transmitted)*(.42+.58*ngDay);
+        #include <opaque_fragment>
+      `,
+          )
+    }
+  }
+  bind(mat, false)
+  if (mesh.castShadow) {
+    const depth = new T.MeshDepthMaterial({
+      depthPacking: T.RGBADepthPacking,
+      map,
+      alphaTest: mat.alphaTest,
+      side: T.DoubleSide,
+    })
+    bind(depth, true)
+    mesh.customDepthMaterial = depth
+  }
+}

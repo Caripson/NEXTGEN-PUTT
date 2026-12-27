@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { begin, button, strokes } from './flows'
 import { en } from '../../src/lang/en'
-import { colors, patterns } from '../../src/render/ball'
+import { colors, patterns } from '../../src/rules/styles'
 
 test('A single WebGL context supports all ball styles, pointer and keyboard rotation and play', async ({
   page,

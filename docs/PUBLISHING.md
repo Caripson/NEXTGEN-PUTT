@@ -6,12 +6,14 @@ The [release downloads](https://github.com/Caripson/NEXTGEN-PUTT/releases) inclu
 
 | Archive | Where to serve it |
 | --- | --- |
-| `NEXTGEN-PUTT-v1.0.0-static.zip` | Extract at the web root. Open `/`. |
-| `NEXTGEN-PUTT-v1.0.0-pages.zip` | Extract at the web root. It contains a `NEXTGEN-PUTT` directory. Open `/NEXTGEN-PUTT/`. |
+| `NEXTGEN-PUTT-v1.1.0-static.zip` | Extract at the web root. Open `/`. |
+| `NEXTGEN-PUTT-v1.1.0-pages.zip` | Extract at the web root. It contains a `NEXTGEN-PUTT` directory. Open `/NEXTGEN-PUTT/`. |
 
 For a local test with Python 3, open a terminal in the folder containing the unpacked files. Run `python3 -m http.server 4187 --bind 127.0.0.1` and open `http://127.0.0.1:4187/` or `http://127.0.0.1:4187/NEXTGEN-PUTT/` as appropriate. Stop the server with Ctrl+C. Browsers require HTTP or HTTPS for the modules and worker. Saves belong to the browser and site origin. Use Course Studio's export before moving between hosts.
 
-The three single-hole examples and the nine-hole playlist use the same import command in Course Studio. Download both archives, all four course files and `SHA256SUMS` to an empty folder to check them together with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
+The six single-hole examples and the nine-hole playlist use the same import command in Course Studio. Download both archives, all seven course files and `SHA256SUMS` to an empty folder to check them together with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
+
+The welcome page is at the web root and the game is under `play/`. On Pages these become `/NEXTGEN-PUTT/` and `/NEXTGEN-PUTT/play/`. Serve both index files directly. The game accepts one-shot query parameters `?tour`, `?match`, `?replays`, `?studio`, named originals such as `?match=vik` and editable examples such as `?studio=temple`. The library can preselect a known tool in that copy, for example `?studio=temple&tool=palm`. Unknown tool names are ignored. The app consumes these on entry. Refreshing a saved address with the query cleared never creates another copy. Assets and sample downloads use the configured Vite base.
 
 ## From a clean checkout
 
@@ -26,7 +28,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-`npm run check` runs strict type checks, ESLint, the Node tests and a self-contained release build. The build checks runtime dependency notices, HTML paths, local chunks, course import, example data and licensing. `npm run courses` regenerates originals, the playlist and the schema. Review their diffs before committing. For additional checks use `npm audit`, `npm run benchmark` for the paired AI experiment, or `npm run smoke` for the Chromium entry flow.
+`npm run check` runs strict type checks, ESLint, the Node tests and a self-contained release build. The build checks runtime dependency notices, HTML paths, local chunks, course import, example data and licensing. `npm run courses` regenerates originals, the playlist and the schema. Review their diffs before committing. For additional checks use `npm audit`, `npm run benchmark` for the paired AI experiment, or `npm run smoke` for the Chromium entry, welcome and extended Studio flows.
 
 Playwright starts a preview server on loopback port 4187 unless `GAME_URL` is set. Stop a prior preview when switching base paths. Run a single flow with `npx playwright test tour --project=webkit`. Set `SOFTWARE_GL=1` to use SwiftShader in Chromium when needed. Set `CHROMIUM_BIN` to choose a different compatible shell. The complete tests include real-time nine-hole rounds and may take several minutes. Use `GAME_URL=http://127.0.0.1:4187/ npm run gallery` with a running preview to capture each live camera. The gallery accepts `WIDTH`, `HEIGHT`, `DETAIL` and `ONLY=krabi,kyoto`. Set `CONTROLS=set` to test the precision slider, `SIDE=left` to change hands and `TIPS=1` to include first-shot instructions. It projects the ball and cup against actual HUD rectangles. Add `TOP=1` to include the overhead view, `LANGUAGE=sv` for Swedish, `STUDIO=1` for editor captures, or `DUSK=1` for two extra real-time shots of Krabi at sunset. To capture the [tour guide](TOUR.md) views from Studio playtests use the following command.
 
@@ -38,15 +40,21 @@ For two versions intended to render the same scenes, serve them on separate port
 
 Run `GAME_URL=http://127.0.0.1:4187/ npm run test:insets` against the root production preview to test simulated safe areas. A dedicated WebKit page temporarily substitutes CSS environment values for eight combinations of screen size and reserved edges. The test checks the fixed controls in the menus, both power modes and Studio, then stores 48 screenshots in `.artifacts/insets`. It also projects the ball and cup against the measured controls on all nine holes. Scrollable panel contents are excluded. This test cannot establish which insets Safari supplies on a particular device.
 
-Run `npm run test:audio` for offline stereo checks of nine environments, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
+Run `npm run test:audio` for offline stereo checks of twelve environments and weather effects, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
 
 Use `GAME_URL=http://127.0.0.1:4187/ npm run perf` for a frame-time trace. Adjust `WIDTH`, `HEIGHT`, `DPR`, `DETAIL`, `SAMPLES` and `ENGINE` to compare scenarios. Set `TOUR=1` to measure both aiming and a rolling shot through the playtest interface at each of the nine locations. A resized browser on a desktop tests layout at a chosen pixel density. The results only measure the host GPU and CPU.
 
 Use `GAME_URL=http://127.0.0.1:4187/ DETAIL=high npm run resources` to preview all nine courses four times in the same WebKit window. The tool records explicitly allocated and deleted WebGL handles, separating still-live objects created during previous previews from the current view. Repeat with `DETAIL=medium` and `DETAIL=low`. The output is stored at `.artifacts/webgl.json` unless `OUTPUT` is set. This test counts handles. It does not measure video memory in bytes.
 
+## Authoring assets and checking a hole
+
+Regenerate thumbnails and screenshots only for visual changes. Keep the existing versions for ordinary builds. The [material guide](../art/materials/) lists the inputs, browser requirements and commands. The [module guide](EXTENDING.md) explains how to extend the catalogue. Test a file with `npm run holecheck -- public/examples/world-tour.ngputt.json`. To replay the verification of a single hole, append the exact `--seed` and `--shot` arguments displayed in **Checks**. This command never modifies the file or a Studio save.
+
 ## Optional clean browser checks
 
 On GitHub, choose **Actions → Browser checks → Run workflow** and select the revision. The manual [workflow](../.github/workflows/browser-checks.yml) creates independent Ubuntu 24.04 jobs for Chromium with SwiftShader and WebKit with Mesa and Xvfb. Both use a static server mounted at `/NEXTGEN-PUTT/`. The jobs compare all response bodies with the build before they start Playwright. Three failing cases stop a job early. Each job also renders the offline sound probes. The landscape tablet test launches in mobile mode on both engines. For in-place rotation on Linux WebKit, Playwright resizes a touch viewport with the same pixel ratio because the GTK mobile layout otherwise retains its initial dimensions. The phone test asserts both CSS dimensions after each rotation. The test screenshots are available in the workflow artefacts for seven days. The checks use synthetic players and run without production credentials. They do not deploy anything.
+
+Enable **Capture all nine holes, check safe areas and count GPU resource releases** to add a third WebKit job. The visual review artifact contains Swedish guide images, the nine playable views with cameras and status displays, synthetic safe-area screenshots and resource counts from four circuits at each of Low, Medium and High. Use `WELCOME_ONLY=1 npm run test:insets` to check the welcome controls on their own.
 
 The automatic CI and Pages workflows still run on source pushes. Their shorter checks are separate from this full browser pass. Performance numbers need a real target device and a visible tab.
 
@@ -72,6 +80,6 @@ Alternatively copy the contents of `dist` to a folder named `NEXTGEN-PUTT` and s
 ## GitHub Pages
 
 1. Confirm the remote, owner, visibility and branch before pushing. Use an independent public repository. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The repository must allow the pinned GitHub actions and a deployment from `main`.
-2. Push reviewed commits to `main`. [CI](../.github/workflows/ci.yml) verifies regeneration, types, lint, tests and a root build. [Pages](../.github/workflows/pages.yml) builds with `BASE_PATH=/NEXTGEN-PUTT/`, runs a Chromium smoke test and uploads only the static output. Deployment uses the `github-pages` environment. To retry, run **Actions → Pages → Run workflow** on `main`.
-3. Check both jobs and the deployment URL shown by the successful deploy step. Use that exact URL with a trailing slash as `GAME_URL`. Run `npm run smoke` and `npx playwright test smoke --project=webkit` against it. Check a fresh page, a reload, a completed hole, a worker playtest and failed requests. Run `npm run verify:deployment` after rebuilding with the same base path on the same revision. If it reports an old index, confirm deployment status and retry after cache propagation.
+2. Push reviewed commits to `main`. [CI](../.github/workflows/ci.yml) verifies regeneration, types, lint, tests and a root build. [Pages](../.github/workflows/pages.yml) builds with `BASE_PATH=/NEXTGEN-PUTT/`, runs the Chromium entry, welcome and Studio checks and uploads only the static output. Deployment uses the `github-pages` environment. To retry, run **Actions → Pages → Run workflow** on `main`.
+3. Check both jobs and the deployment URL shown by the successful deploy step. Use that exact URL with a trailing slash as `GAME_URL`. Run `npm run smoke` and `npx playwright test smoke welcome objects --project=webkit` against it. Check a fresh page, a reload, a completed hole, a worker playtest and failed requests. Run `npm run verify:deployment` after rebuilding with the same base path on the same revision. If it reports an old index, confirm deployment status and retry after cache propagation.
 4. To roll back, revert the problematic commit on the source branch and let the same checks publish a clean replacement. Keep user course files backward compatible.

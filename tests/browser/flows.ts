@@ -20,7 +20,7 @@ export async function begin(page: Page) {
       )
     }
   })
-  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 65000 })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded', timeout: 65000 })
   await expect(page.getByRole('button', { name: 'Quick Play' })).toBeVisible({ timeout: 60000 })
   return issues
 }

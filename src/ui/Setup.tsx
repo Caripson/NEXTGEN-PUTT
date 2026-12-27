@@ -3,7 +3,7 @@ import type { Game } from '../game'
 import { levels, type Level, type Player } from '../rules/match'
 import { ready, type ListMode } from '../rules/setup'
 import { places, type Hole } from '../course/model'
-import { cities } from '../course/catalog'
+import { placeName } from '../course/catalog'
 import { MAX_HOLES } from '../course/format'
 import { exportFile } from '../storage/courses'
 import { Choices } from './Settings'
@@ -66,7 +66,13 @@ function Preview({ g }: { g: Game }) {
       <p>
         {s.selected < s.originals.length
           ? t.hints[n]
-          : cities[n] + ' · v' + h.revision + ' · ' + h.parts.length + ' ' + t.parts.toLowerCase()}
+          : placeName(h.conditions.place, t.studioLocations) +
+            ' · v' +
+            h.revision +
+            ' · ' +
+            h.parts.length +
+            ' ' +
+            t.parts.toLowerCase()}
       </p>
       {s.mode === 'custom' && (
         <button

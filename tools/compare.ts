@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { webkit } from '@playwright/test'
-import { places } from '../src/course/model'
+import { tourPlaces } from '../src/course/model'
 import { en } from '../src/lang/en'
 
 const {
@@ -97,19 +97,22 @@ try {
       checked += width * height
       console.log(name, differences, 'changed')
     }
-    await page.goto(url, { waitUntil: 'domcontentloaded' })
+    await page.goto(
+      new URL(key === 'baseline' && process.env.LEGACY_BASELINE ? './' : 'play/', url).href,
+      { waitUntil: 'domcontentloaded' },
+    )
     await button(en.quick).waitFor()
     await capture('menu')
     await button(en.match).click()
     const select = page.getByLabel(en.choose)
-    for (const [i, name] of places.entries()) {
+    for (const [i, name] of tourPlaces.entries()) {
       await select.selectOption(String(i))
       await page.locator('.setup-go button:enabled').waitFor()
       await capture(name)
     }
     await page.close()
   }
-  assert.equal(checked, (places.length + 1) * width * height)
+  assert.equal(checked, (tourPlaces.length + 1) * width * height)
   assert.deepEqual(errors, [])
   console.log(checked, 'pixels matched')
 } finally {

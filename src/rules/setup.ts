@@ -1,6 +1,6 @@
 import { playable } from '../course/validate'
 import type { Hole } from '../course/model'
-import { colors, patterns } from '../render/ball'
+import { colors, patterns } from './styles'
 import type { Player } from './match'
 const accepted = new WeakMap<Hole, boolean>()
 export function ready(h: Hole) {

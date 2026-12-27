@@ -1,0 +1,5 @@
+Use case: photorealistic-natural
+Asset type: Tileable PBR base color texture for use on 3D meshes, a square seamless diffuse scan.
+An ultra high resolution, tactile seamless natural Thai limestone cliff face, realistic cliff scan taken at right angles to the surface. The entire image is filled with the raw tropical limestone rock face with characteristic weathering, pockmarks, striations, fine vertical cracks, deep narrow fluting, and many grey, cream, rusty golden and charcoal vertical mineral streaks and small niches. Picture represents a section of about six by six metres of vertical cliff. Fine angular erosion mixed with uneven rounded surfaces with subtle dry ochre and silvered patches. Dramatic fine detail at all scales.
+Flat cross-polarized illumination, moderately high contrast local ambient occlusion in crevices. No direct lighting, no large cast shadows. Edge-to-edge even exposure. Seamless tile on both axes.
+No visible joins, absolutely no sky, no ground, no trees, no foliage or grass, no objects, no water, no vignetting, text, frame or logo.

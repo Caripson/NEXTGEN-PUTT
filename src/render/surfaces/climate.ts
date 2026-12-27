@@ -1,0 +1,148 @@
+import { CUP } from '../../course/geometry'
+const fineNoise = `
+float hash(vec2 p){
+  vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+`
+
+/** Two hemispherical cloud fields get their colours from the same clock as
+ * the scene. The sun, stars, forward scattering and haze are evaluated per ray. */
+export const skyFragment = `
+uniform vec3 sun, zenith, horizon;
+uniform float time, day, storm, veil;
+uniform vec3 hazeColor;
+uniform sampler2D ngCloud,ngDawn,ngWave;
+uniform vec2 wind;
+varying vec3 dir;
+${fineNoise}
+void main(){
+  vec3 ray=normalize(dir);
+  float d=distance(ray,sun);
+  float h=max(0.,ray.y);
+  float azimuth=atan(ray.x,-ray.z);
+  float angle=asin(clamp(h,0.,1.));
+  float drift=.00083*time;
+  vec2 uv=vec2(.5+(azimuth-.33)*.31831+drift,angle*1.48);
+  vec2 delta=texture2D(ngWave,uv*.29+vec2(.0,drift)).ra-.5;
+  uv+=delta*.003;
+  vec3 a=texture2D(ngDawn,uv).rgb;
+  vec3 b=texture2D(ngCloud,vec2(uv.x+.105,uv.y*.88)).rgb;
+  float dayMix=smoothstep(.53,.82,day);
+  float nightMix=1.-smoothstep(.04,.48,day);
+  vec3 cloud=a*vec3(1.02,1.005,.965);
+  vec3 blueHour=mix(vec3(.085,.085,.275),vec3(.90,.357,.345),pow(a.r,1.9));
+  blueHour+=vec3(.08,.069,.14)*(a.b+a.r);
+  blueHour*=1.-.24*smoothstep(.02,.4,h);
+  cloud=mix(cloud,blueHour,nightMix);
+  vec3 noon=b*mix(vec3(1.1,.94,.87),vec3(1.06,1.02,1.),day);
+  noon=mix(noon,noon*1.2*zenith,.29);
+  cloud=mix(cloud,noon,dayMix);
+  vec3 upper=mix(vec3(.034,.045,.145),zenith*.83,smoothstep(.06,.78,day));
+  cloud=mix(cloud,upper,smoothstep(.38,.75,h));
+  vec3 haze=mix(vec3(.76,.318,.36),horizon,smoothstep(.065,.6,day));
+  haze=mix(haze,vec3(.91,.92,.89),dayMix*.44);
+  vec3 col=mix(haze,cloud,smoothstep(0.,.09,h));
+  float strength=smoothstep(.08,.36,day)*(1.-storm*.94);
+  float nearSun=1.-smoothstep(.43,.88,day);
+  float radius=mix(.013,.031,nearSun);
+  vec3 gold=mix(vec3(1.,.50,.165),vec3(.95,.88,.68),dayMix);
+  col+=gold*strength*(.26*exp(-3.52*d)+.64*exp(-13.5*d)+.88*exp(-36.*d));
+  col=mix(col,vec3(1.,.995,.866),strength*(1.-smoothstep(radius-.001,radius+.002,d)));
+  col+=vec3(1.,.77,.5)*exp(-23.*d)*strength*.38;
+  if(storm>.01){
+    float mass=dot(b,vec3(.58,.29,.13));
+    vec3 slate=mix(vec3(.23,.275,.315),vec3(.78,.826,.85),mass);
+    slate=mix(vec3(.72,.76,.76),slate,smoothstep(.0,.32,h));
+    col=mix(col,slate*(.51+.58*day),storm*.94);
+  }
+  // Match sky and sea to the actual extinction colour at the horizon, so
+  // a fogged headland melts away without leaving a hard cut-out silhouette.
+  col=mix(col,hazeColor,veil*(1.-smoothstep(.028,.39,h)*.82));
+  vec2 skyPix=floor(ray.xy*580.);
+  col+=(1.-smoothstep(.08,.31,day))*step(.998,hash(skyPix))*.68*smoothstep(.046,.45,h);
+  col+=.006*(hash(gl_FragCoord.xy)-.5);
+  gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(2.2)),1.);
+  #include <colorspace_fragment>
+}
+`
+export const oceanFragment = `
+uniform float time,day,reflecting,desert,storm,cavern,veil;
+uniform vec3 hazeColor;
+#ifdef LOW_CUP
+uniform vec2 pocket;
+#endif
+uniform vec3 sun,deep,shallow,horizon;
+uniform vec2 wind;
+uniform sampler2D reflection,ngWave,ngContact;
+uniform vec4 ngPlan;
+uniform float ngLantern;
+varying vec3 world;
+varying vec4 projectPos;
+${fineNoise}
+void main(){
+  #ifdef LOW_CUP
+    if(distance(world.xz,pocket)<${CUP}) discard;
+  #endif
+  vec3 eye=cameraPosition-world;
+  float dist=length(eye);
+  eye=normalize(eye);
+  vec2 p=world.xz;
+  vec3 mask=texture2D(ngContact,(p+ngPlan.xy)*ngPlan.zw).rgb;
+  vec3 color;
+  if(desert>.5){
+    vec4 grit=texture2D(ngWave,p*.063);
+    float dune=sin(29.*world.z+7.*world.x+grit.r*5.+texture2D(ngWave,p*.012).x*9.);
+    color=mix(deep,shallow,.17+.43*grit.b+.27*grit.r+.042*dune+.14*hash(floor(world.xz*155.)));
+    color*=1.-.4*mask.b;
+    color*=.37+.73*day;
+  } else {
+    float speed=length(wind);
+    vec2 a=p+wind*.041*sin(.46*time);
+    vec4 tide=texture2D(ngWave,a*.011+time*vec2(.004,.003));
+    vec2 swell=texture2D(ngWave,a*vec2(.055,.122)+vec2(.019,-.023)*time+.011*tide.xy).xy;
+    vec2 crossSea=texture2D(ngWave,a*vec2(.152,.221)+vec2(-.031,.057)*time+.039*swell.yx).zw;
+    vec2 capillary=texture2D(ngWave,p*.61+vec2(.059,.097)*time+.041*crossSea).xy;
+    float amp=(.091+.017*min(speed,7.)+storm*.09)*(1.-.41*cavern);
+    vec2 slope=(swell-.5)*vec2(.79,1.66)+(crossSea-.5)*1.12+(capillary-.5)*.81;
+    slope+=(tide.xw-.5)*.84;
+    vec3 normal=normalize(vec3(slope.x*amp,1.,slope.y*amp));
+    vec3 ray=reflect(-eye,normal);
+    float fres=pow(max(0.,1.-max(0.,dot(eye,normal))),3.);
+    vec3 base=mix(deep,shallow,clamp(tide.b*.92+.21*tide.r-.14+.28*slope.y,0.,1.));
+    base*=.43+.75*day;
+    vec3 reflected=mix(horizon,vec3(.18,.32,.52),sqrt(abs(ray.y)))*(.3+.81*day);
+    if(reflecting>.5){
+      vec2 screen=projectPos.xy/projectPos.w*.5+.5;
+      vec2 uv=vec2(screen.x,1.-screen.y)+slope*vec2(.044,.125)*(.62+amp*4.);
+      reflected=pow(max(texture2D(reflection,clamp(uv,.002,.998)).rgb,vec3(0.)),vec3(.4545));
+    }
+    float strength=smoothstep(.04,.32,day)*(1.-storm*.85)*(1.-cavern);
+    float separation=length(ray.xz-sun.xz);
+    float flash=pow(max(.0,dot(ray,sun)),1680.);
+    float streak=exp(-19.*separation)*max(0.,1.-abs(ray.y-sun.y)*2.65);
+    color=mix(base,reflected,.177+.74*fres);
+    color+=vec3(1.,.57,.183)*streak*strength*(.72+max(0.,slope.y)*.86);
+    color+=vec3(1.,.84,.49)*strength*(flash*2.7+.3*pow(max(0.,dot(ray,sun)),140.));
+    float foam=smoothstep(.54,.91,abs(slope.y))*(.2+.49*storm);
+    color=mix(color,vec3(.91,.973,.959),foam);
+    if(cavern>.5){
+      vec2 caustic=p*.34+.13*slope;
+      float lattice=.0;
+      for(int k=0;k<3;k++){
+        caustic=mat2(.756,-.898,.898,.756)*caustic;
+        lattice+=sin(5.*caustic.x+.46*time+sin(2.6*caustic.y+time*.391));
+      }
+      float light=.18+.49*exp(-7.91*abs(lattice));
+      color+=light*vec3(.09,.64,.59)*(.35+day)*(.54+tide.b)*(1.-fres);
+    }
+    color*=1.-.39*mask.b;
+    color+=vec3(.47,.185,.049)*ngLantern*mask.g*max(.01,.65+slope.y);
+  }
+  color=mix(color,horizon*(.44+.68*day),smoothstep(42.,148.,dist)*.75);
+  color=mix(color,hazeColor,veil*smoothstep(8.,49.,dist));
+  gl_FragColor=vec4(pow(clamp(color,0.,1.),vec3(2.2)),1.);
+  #include <colorspace_fragment>
+}
+`

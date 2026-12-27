@@ -1,0 +1,395 @@
+import * as T from 'three'
+import { leafMaterial } from '../foliage'
+import type { Detail } from '../types'
+import type { Materials } from './library'
+
+/** Geometry stays independent of render quality and asset loading. A batch
+ * declares its finish, and World binds the maps for that location once. */
+export type Finish =
+  | 'paint'
+  | 'teak'
+  | 'rail'
+  | 'brass'
+  | 'rubber'
+  | 'granite'
+  | 'tile'
+  | 'rock'
+  | 'basalt'
+  | 'sand'
+  | 'leaves'
+  | 'bark'
+  | 'reed'
+  | 'paper'
+  | 'hedge'
+  | 'glass'
+  | 'masonry'
+  | 'grass'
+  | 'cloth'
+  | 'alloy'
+  | 'city'
+  | 'schist'
+  | 'cascade'
+  | 'flame'
+const vary = 'varying vec3 ngWorld,vNgNormal,vNgLocal;\n'
+const declarations = `
+uniform sampler2D ngCloud,ngFacade,ngSchist,ngTeak,ngCliff,ngLeaves,ngGrass,ngWave;
+uniform float ngDay, ngClock, ngLights,ngWet;
+uniform vec3 ngSun, ngDisc;
+uniform vec2 ngGust;
+float grayOf(vec3 c){return dot(c,vec3(.265,.641,.094));}
+float randomOf(vec2 p){return fract(sin(dot(mod(p,1000.),vec2(18.27,119.7)))*418.15);}
+vec3 naturalRock(vec3 p,vec3 w){
+  vec3 r=texture2D(ngCliff,p.zy).rgb*w.x;
+  r+=texture2D(ngCliff,p.xy).rgb*w.z;
+  return r+texture2D(ngCliff,p.xz).rgb*w.y;
+}
+`
+const finishes: Record<Finish, string> = {
+  rock: `
+    vec3 surface=naturalRock(p*.195,w);
+    float rock=grayOf(surface);
+    vec3 weather=texture2D(ngWave,uv*.028).rgb;
+    float patches=weather.x-.5;
+    float wear=max(.06,1.+2.06*(rock-.553)+.32*patches);
+    float tide=1.-smoothstep(-.96,-.54,p.y+.13*patches);
+    diffuseColor.rgb*=wear*mix(vec3(1.),surface/max(.065,rock),.31)*(1.-.52*tide);
+    diffuseColor.rgb*=.91+.22*dn.y;
+    relief=mix(.014,.081,smoothstep(3.,16.,length(vViewPosition)))*rock;
+    sheen=.014+.052*tide;
+  `,
+  basalt: `
+    vec3 surface=naturalRock(p*.611,w);
+    float cuts=grayOf(surface);
+    vec3 veins=texture2D(ngWave,uv*.09).rgb;
+    float seam=fract(uv.y*1.04+veins.b*.04+cuts*.073+vNgLocal.y*.472);
+    float damp=1.-smoothstep(-.91,.54,p.y+.18*veins.x);
+    float crack=(1.-smoothstep(.004,.028,abs(seam-.5)))*(.36+.51*veins.b);
+    float dark=max(.083,.58+1.86*(cuts-.455)+.43*veins.x-.62*crack);
+    diffuseColor.rgb*=dark*(1.-damp*.506)*vec3(.86,.95,1.);
+    float salt=smoothstep(.71,.96,cuts)*(.66+abs(dn.y));
+    diffuseColor.rgb+=vec3(.161,.221,.226)*salt;
+    relief=mix(.012,.053,smoothstep(3.,16.,length(vViewPosition)))*cuts+.008*(veins.r-crack);
+    sheen=.069+.209*damp+.06*abs(dn.y);
+  `,
+  schist: `
+    vec3 surface=texture2D(ngSchist,uv*.472).rgb;
+    float lum=grayOf(surface);
+    diffuseColor.rgb*=max(vec3(.12),pow(surface,vec3(1.63))*3.61);
+    relief=.038*lum;
+    sheen=.019;
+  `,
+  masonry: `
+    vec2 grid=uv*vec2(1.95,4.38);
+    grid.x+=floor(grid.y)*.482;
+    vec2 gap=abs(fract(grid)-.5);
+    float stone=smoothstep(.448,.493,max(gap.x,gap.y));
+    vec3 grey=texture2D(ngCliff,uv*.52).rgb;
+    float grain=grayOf(grey);
+    float hue=randomOf(floor(grid));
+    vec3 block=diffuseColor.rgb*max(.18,.83+hue*.3+1.31*(grain-.54));
+    diffuseColor.rgb=mix(block,block*.36,stone);
+    relief=.011*grain-.013*stone;
+    sheen=.008;
+  `,
+  sand: `
+    vec3 ripple=texture2D(ngWave,p.xz*.08).rgb;
+    float grit=grayOf(texture2D(ngCliff,p.xz*.82).rgb);
+    float wet=1.-smoothstep(-.97,-.66,p.y+.12*(ripple.r-.5));
+    float dune=.5+.5*cos(p.z*54.+p.x*14.+(ripple.g-.5)*8.);
+    float v=.705+.24*ripple.g+.21*ripple.r+.39*(grit-.5)+.044*dune;
+    diffuseColor.rgb*=v*(1.-wet*.48);
+    relief=.005*(grit+dune);
+    sheen=.025+wet*.23;
+  `,
+  leaves: `
+    vec3 leaves=texture2D(ngLeaves,uv*.253).rgb;
+    float v=grayOf(leaves);
+    float light=max(.12,.58+1.72*(v-.248));
+    diffuseColor.rgb*=light*mix(vec3(1.),leaves/max(.023,v),.28);
+    diffuseColor.rgb*=.77+.34*dn.y;
+    relief=.046*v;
+    sheen=.027;
+  `,
+  hedge: `
+    vec3 leaves=texture2D(ngLeaves,uv*.409).rgb;
+    float v=grayOf(leaves);
+    diffuseColor.rgb*=max(.11,1.+1.9*(v-.408))*mix(vec3(1.),leaves/max(.025,v),.38);
+    relief=.023*v;
+    sheen=.029;
+  `,
+  reed: `
+    float hue=texture2D(ngTeak,vec2(p.y*.476,(p.x+p.z)*2.1)).r;
+    float stain=texture2D(ngWave,p.xy*.078).y;
+    diffuseColor.rgb*=max(.15,.83+hue*1.1-.652+stain*.671);
+    relief=.0012*hue;
+    sheen=.118;
+  `,
+  paper: `
+    float rand=texture2D(ngWave,uv*.62).r;
+    diffuseColor.rgb*=.438+rand*.35;
+    totalEmissiveRadiance+=vec3(1.,.51,.165)*(.49+.84*(1.-ngDay))*ngLights;
+  `,
+  bark: `
+    vec2 coords=vec2(uv.x+p.y*.052,p.y)*vec2(.45,1.1);
+    float grain=grayOf(texture2D(ngTeak,coords).rgb);
+    float split=grayOf(texture2D(ngCliff,uv*.48).rgb);
+    float line=fract(p.y*8.+grain*.22);
+    float v=(grain-.41)*1.8+(split-.45)*.94;
+    diffuseColor.rgb*=max(.12,.75+v+.14*line);
+    relief=.006*(v+line);
+    sheen=.014;
+  `,
+  grass: `
+    float v=texture2D(ngGrass,p.xz*.53).g;
+    float shade=texture2D(ngWave,uv*.024).z-.5;
+    diffuseColor.rgb*=max(.07,.87+2.3*(v-.49)+.62*shade);
+    relief=.008*v; sheen=.008;
+  `,
+  brass: `
+    vec2 streaks=vec2(vNgLocal.z,abs(vNgNormal.y)>.75?vNgLocal.x:vNgLocal.y);
+    float v=grayOf(texture2D(ngTeak,streaks*vec2(.31,2.24)).rgb);
+    float grime=texture2D(ngWave,uv*.41).y;
+    float bright=smoothstep(.22,.91,abs(dn.y));
+    diffuseColor.rgb*=max(.25,.55+.346*bright+.49*v+.28*(grime-.5));
+    relief=.00048*v;
+    sheen=.47+.12*v;
+  `,
+  rubber: `
+    float t=vNgLocal.y*102.;
+    float grain=texture2D(ngWave,uv*1.41).z;
+    float grip=smoothstep(.29,.48,abs(fract(t)-.5))*(1.-smoothstep(.0,.69,fwidth(t)))*(1.-abs(dn.y));
+    diffuseColor.rgb*=max(.16,.69+.63*grain-.23*grip);
+    relief=.00072*(grain-grip);
+    sheen=.033;
+  `,
+  granite: `
+    float quartz=grayOf(naturalRock(p*1.21,w));
+    float speck=texture2D(ngWave,uv*1.04).z;
+    float grain=1.56*(quartz-.51)+.39*(speck-.5);
+    diffuseColor.rgb*=max(.13,.96+grain);
+    relief=.0023*grain;
+    sheen=.077+.06*abs(dn.y);
+  `,
+  rail: `
+    vec2 coords=vec2(vNgLocal.z,abs(vNgNormal.y)>.75?vNgLocal.x:vNgLocal.y);
+    vec3 wood=texture2D(ngTeak,coords*vec2(.69,1.42)+vNgLocal.yy*.017).rgb;
+    float grain=grayOf(wood);
+    float stone=grayOf(texture2D(ngCliff,uv*.73).rgb);
+    bool timber=diffuseColor.r>diffuseColor.g*1.72;
+    float variation=timber?2.16*(grain-.405):.78*(stone-.53);
+    float damp=mix(.63,1.,smoothstep(-.02,.16,p.y));
+    diffuseColor.rgb*=max(.12,.78+variation)*damp;
+    relief=.0016*variation;
+    sheen=timber?.121:.103;
+  `,
+  alloy: `
+    float brushed=grayOf(texture2D(ngTeak,uv*vec2(.32,1.)).rgb);
+    diffuseColor.rgb*=.69+.45*brushed;
+    relief=.00048*brushed;
+    sheen=.37;
+  `,
+  teak: `
+    vec3 wood=texture2D(ngTeak,uv*vec2(.7,1.19)).rgb;
+    float grain=grayOf(wood);
+    diffuseColor.rgb*=max(.14,.87+1.92*(grain-.42));
+    relief=.002*grain;
+    sheen=.086;
+  `,
+  paint: `
+    vec2 grainUV=abs(vNgNormal.y)>.85?vNgLocal.xz:vNgLocal.zy+vNgLocal.xy*vec2(.7,.1);
+    vec3 weather=texture2D(ngTeak,grainUV*vec2(.71,1.18)).rgb;
+    float grain=grayOf(weather);
+    diffuseColor.rgb*=.955+.54*(grain-.43);
+    relief=.0011*grain;
+    sheen=.036;
+  `,
+  tile: `
+    vec2 grid=vNgLocal.xz*vec2(4.3,5.2);
+    float column=fract(grid.y);
+    float spacing=clamp(fwidth(grid.y),.004,1.);
+    float roll=sin(6.283*column);
+    float line=smoothstep(.33-spacing*.35,.49+spacing*.45,abs(column-.5));
+    float speck=grayOf(texture2D(ngCliff,vNgLocal.xz*.78).rgb);
+    float wear=randomOf(floor(grid-.5));
+    float imprint=1.-smoothstep(.0,.68,spacing);
+    diffuseColor.rgb*=max(.22,.96+.52*(speck-.5)+(.18*roll-.43*line+.155*(wear-.5))*imprint);
+    relief=.002*speck+(.0042*roll-.006*line)*imprint;
+    sheen=.081;
+  `,
+  glass: `
+    vec3 incoming=normalize(p-cameraPosition);
+    vec3 reflected=reflect(incoming,dn);
+    vec2 skyUv=vec2(atan(reflected.z,reflected.x)*.24,.39+reflected.y*.55);
+    vec3 mirror=texture2D(ngCloud,skyUv).rgb;
+    float rim=1.-abs(dot(incoming,dn));
+    vec3 hue=mix(vec3(.047,.065,.11),vec3(.49,.74,.98),smoothstep(-.16,.183,reflected.y));
+    diffuseColor.rgb=diffuseColor.rgb*.61+.38*(.49+rim)*hue*mirror*ngDay;
+    sheen=.51;
+  `,
+  cloth: `
+    float thread=texture2D(ngWave,vNgLocal.xy*2.).x;
+    diffuseColor.rgb*=.95+.13*thread;
+    sheen=.018;
+  `,
+  cascade: `
+    vec2 pos=vec2(p.x+p.z,p.y+ngClock*1.73);
+    vec3 stream=texture2D(ngWave,pos*vec2(.62,.094)).rgb;
+    float white=texture2D(ngWave,pos*vec2(1.34,.24)-stream.rg*.064).y;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),smoothstep(.42,.91,white)*.84);
+    relief=.022*(white+stream.r);
+    sheen=.66;
+  `,
+  flame: `
+    vec3 heat=texture2D(ngWave,uv*.7-vec2(0.,ngClock*.91)).rgb;
+    diffuseColor.rgb*=1.6+heat.r;
+    totalEmissiveRadiance+=vec3(2.5,.27,.005)*(.19+heat.g*heat.g*4.);
+  `,
+  city: `
+    vec3 body=diffuseColor.rgb;
+    float index=randomOf(floor(body.xy*425.));
+    float size=clamp(vNgFacet.z*.044,.116,.673)*(.84+.25*index);
+    vec2 pane=vNgFacet.xy/size;
+    vec2 st=pane/vec2(10.55,11.)+vec2(index,index*.39);
+    vec3 office=texture2D(ngFacade,st).rgb;
+    vec2 tile=floor(st*vec2(17.,11.));
+    float night=1.-smoothstep(.17,.79,ngDay);
+    float dimmer=smoothstep(.21,.62,randomOf(tile+floor(index*47.)));
+    float zone=randomOf(vec2(floor(index*98.),floor(st.y*2.75)));
+    vec3 sector=mix(vec3(1.33,.81,.62),vec3(.39,.84,1.45),zone);
+    float lit=smoothstep(.326,.65,grayOf(office));
+    float cool=randomOf(tile*vec2(.98,1.05)+7.);
+    vec3 radiance=mix(vec3(1.13,.77,.45),vec3(.59,1.03,1.33),smoothstep(.44,.67,cool));
+    vec3 windows=pow(office,vec3(2.1));
+    float wall=1.-smoothstep(.3,.7,abs(dn.y));
+    totalEmissiveRadiance+=windows*wall*(.28+ngLights*(.54+2.19*night)*mix(radiance,sector,.54)*lit*dimmer);
+    float heightShade=.55+.45*smoothstep(-1.,15.,p.y);
+    diffuseColor.rgb*=heightShade*(.416+w.y+.54*office.b);
+    diffuseColor.rgb+=heightShade*windows*(1.-night)*.35;
+    sheen=.28*wall+.052;
+
+  `,
+}
+const shading = `
+  vec3 p=ngWorld;
+  vec3 dn=normalize(vNgNormal);
+  vec3 w=abs(dn); w*=w; w*=w;
+  w/=max(.001,w.x+w.y+w.z);
+  vec2 uv=w.y>.52?p.xz:(w.z>w.x?p.xy:p.zy);
+  float relief=0.,sheen=.0;
+`
+const bump = `
+  vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
+  vec3 dp=cross(py,normal), dq=cross(normal,px);
+  float det=dot(px,dp);
+  vec3 dif=dFdx(relief)*dp+dFdy(relief)*dq;
+  normal=normalize(normal-sign(det)*dif/max(.0000001,abs(det)));
+`
+const radiance = `
+  sheen+=ngWet*(.08+.17*max(0.,dn.y));
+  outgoingLight*=1.-.13*ngWet;
+  vec3 wn=inverseTransformDirection(normal,viewMatrix);
+  vec3 viewDir=normalize(cameraPosition-p);
+  vec3 ray=reflect(-viewDir,wn);
+  float fres=pow(max(0.,1.-max(0.,dot(wn,viewDir))),4.);
+  float specSignal=dot(reflectedLight.directDiffuse,vec3(.25,.55,.20));
+  vec3 sky=mix(vec3(.055,.078,.16),vec3(.47,.67,.91),ngDay);
+  vec3 warmth=mix(vec3(.97,.42,.13),vec3(1.,.92,.74),ngDay);
+  float shine=max(0.,dot(ray,ngSun));
+  float flare=pow(max(0.,-dot(ngDisc,viewDir)),14.);
+  outgoingLight+=sheen*((.027+.55*fres)*sky*(.52+.47*ray.y)
+    +warmth*pow(shine,54.)*smoothstep(.0,.034,specSignal));
+  float path=1.-exp(-.009*length(cameraPosition-p));
+  outgoingLight+=warmth*flare*path*smoothstep(.18,.41,ngDay)*.462;
+`
+export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
+  const done = new Set<T.Material>()
+  group.traverse((o) => {
+    if (!(o instanceof T.Mesh) || Array.isArray(o.material)) return
+    const mat = o.material as T.Material
+    if (mat.userData.breakers) {
+      mat.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, kit.uniforms)
+        const varFoam = 'varying vec2 vFoamUv,vFoam;\n'
+        shader.vertexShader =
+          varFoam +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n vFoamUv=uv; vFoam=position.xz;',
+          )
+        shader.fragmentShader =
+          varFoam +
+          declarations +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          float t=ngClock;
+          vec2 pos=.058*vFoam+ngGust*.015*sin(t*.4);
+          vec3 swirl=texture2D(ngWave,pos+vec2(.01,-.024)*t).xyz;
+          vec3 drizzle=texture2D(ngWave,pos*3.1+swirl.xy*.056+t*.046).xyz;
+          float d=length(vec2(vFoamUv.x,vFoamUv.y+.29*sin(t+swirl.y*4.)+.4*(swirl.b-.5)));
+          float alpha=(1.-smoothstep(.21,1.,d))*(.21+smoothstep(.26,.64,swirl.x*.45+drizzle.r*.55));
+          outgoingLight=mix(vec3(.145,.245,.31),vec3(.923,.997,1.),ngDay*.91+.081)*(.74+.57*drizzle.g);
+          diffuseColor.a*=min(.94,alpha);
+          #include <opaque_fragment>
+        `,
+          )
+      }
+      return
+    }
+    if (mat.userData.species && mat instanceof T.MeshLambertMaterial) {
+      leafMaterial(o, mat, kit)
+      return
+    }
+    const finish = mat.userData.finish as Finish | undefined
+    if (!finish || done.has(mat)) return
+    done.add(mat)
+    const numbered = !!mat.userData.numbered
+    if (!numbered && detail === 'low' && (finish === 'cloth' || finish === 'paint')) return
+    if (finish === 'city' && !kit.uniforms.ngFacade.value) void kit.glass().catch(() => {})
+    mat.customProgramCacheKey = () => 'ng-coat-' + finish + '-' + detail + (numbered ? '-flag' : '')
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, kit.uniforms)
+      // A printed number faces the viewer on both sides of the flag. Use its
+      // ink as the backlight colour, avoiding a second texture read at sunset.
+      if (numbered)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `vec2 flagUv = gl_FrontFacing ? vMapUv : vec2(1.-vMapUv.x, vMapUv.y);
+           vec3 ink=texture2D(map,flagUv).rgb;
+           diffuseColor.rgb*=ink;
+           totalEmissiveRadiance*=ink;`,
+        )
+      const facade = finish === 'city' ? 'varying vec3 vNgFacet;\n' : ''
+      shader.vertexShader =
+        facade +
+        vary +
+        shader.vertexShader.replace(
+          '#include <project_vertex>',
+          `
+        #include <project_vertex>
+        vNgNormal=inverseTransformDirection(transformedNormal,viewMatrix);
+        ngWorld=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz+cameraPosition;
+        vNgLocal=position;
+        #ifdef USE_INSTANCING
+          vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+          ${finish === 'city' ? 'vNgFacet=vec3(abs(normal.z)>.62?vNgLocal.x:vNgLocal.z,vNgLocal.y,length(instanceMatrix[1].xyz));' : ''}
+        #endif
+      `,
+        )
+      shader.fragmentShader =
+        facade +
+        vary +
+        declarations +
+        shader.fragmentShader
+          .replace(
+            '#include <color_fragment>',
+            '#include <color_fragment>\n' + shading + finishes[finish],
+          )
+          .replace(
+            '#include <normal_fragment_maps>',
+            '#include <normal_fragment_maps>\n' + (detail === 'low' ? '' : bump),
+          )
+          .replace('#include <opaque_fragment>', radiance + '\n#include <opaque_fragment>')
+    }
+  })
+}

@@ -12,6 +12,9 @@ export interface SceneTime {
   detail: Detail
   reduced: boolean
   survey?: boolean
+  inspect?: boolean
+  plan?: boolean
+  hideScenery?: boolean
   phases?: number[]
 }
 export interface Landscape {
@@ -19,4 +22,7 @@ export interface Landscape {
   update: (time: SceneTime) => void
 }
 export type Designer = (course: Course, detail: Detail) => Landscape
+// The mirror sees the horizon and mounted scenery, never its own water plane.
+// The course overlay uses layer 0 with a fresh depth buffer when viewed from above.
 export const WORLD_LAYER = 1
+export const WATER_LAYER = 2

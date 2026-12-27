@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
 import type { StudioTab } from '../editor/studio'
-import { kinds, type Kind } from '../course/model'
+import { isScenery } from '../course/objects'
+import { isTool, nameOf } from '../editor/palette'
 import { exportFile } from '../storage/courses'
-import { Inspector, labelOf, Palette } from './Inspector'
+import { Inspector } from './Inspector'
+import { Palette } from './Palette'
 import { Icon, type SymbolName } from './Icon'
 import { TextField } from './Fields'
 import { fileMessage } from './Library'
@@ -46,9 +48,9 @@ export function Editor({ g }: { g: Game }) {
   }, [s, small, s.drawer])
   useEffect(() => {
     s.canvas = ref.current ?? undefined
-    const resize = () => s.invalidate()
+    const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).matches('input,select,textarea')) return
+      if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
       if (e.metaKey || e.ctrlKey) {
         if (e.code === 'KeyZ') {
           e.preventDefault()
@@ -71,6 +73,7 @@ export function Editor({ g }: { g: Game }) {
         d.rotate(e.shiftKey ? -15 : 15)
       } else if (e.code === 'KeyF') s.fit()
       else if (e.code === 'KeyV') s.inspect()
+      else if (e.code === 'KeyD') s.toggleScenery()
     }
     const cancel = () => s.cancel()
     window.addEventListener('keydown', keyboard)
@@ -158,8 +161,8 @@ export function Editor({ g }: { g: Game }) {
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault()
-          const kind = e.dataTransfer.getData('application/x-putt') as Kind
-          if (kinds.includes(kind)) s.drop(kind, e.clientX, e.clientY)
+          const kind = e.dataTransfer.getData('application/x-putt')
+          if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
       <header className="studio-header">
@@ -276,12 +279,40 @@ export function Editor({ g }: { g: Game }) {
         {tool('cube', '3D', inspect, d.view.inspect)}
         {!small && trace}
       </div>
-      {s.tool && (
+      {s.tool && isScenery(s.tool) ? (
+        <div className="placement stamp-tray">
+          <span>
+            <b>{nameOf(t, s.tool)}</b>
+            <small>{s.repeat ? t.brushHint : t.stamp}</small>
+          </span>
+          <button
+            type="button"
+            aria-pressed={s.repeat}
+            onClick={() => {
+              s.repeat = !s.repeat
+              s.invalidate()
+            }}
+          >
+            <Icon name="brush" size={17} />
+            {t.brush}
+          </button>
+          <button className="studio-btn" aria-label={t.close} onClick={() => s.selectTool(s.tool!)}>
+            <Icon name="close" size={17} />
+          </button>
+        </div>
+      ) : s.tool ? (
         <button className="placement" onClick={() => s.selectTool(s.tool!)}>
-          <b>{labelOf(g, s.tool)}</b>
+          <b>{nameOf(t, s.tool)}</b>
           {t.chooseSpot}
           <Icon name="close" size={17} />
         </button>
+      ) : (
+        !s.showScenery && (
+          <button className="placement" onClick={() => s.toggleScenery()} title={t.showScenery}>
+            <Icon name="eyeOff" size={17} />
+            {t.sceneryHidden}
+          </button>
+        )
       )}
       {notice && (
         <button className="placement" onClick={() => setNotice('')}>
