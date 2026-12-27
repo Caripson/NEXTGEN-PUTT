@@ -14,7 +14,7 @@ export function Editor({ g }: { g: Game }) {
   const s = g.studio!,
     d = s.d,
     t = g.lang
-  const ref = useRef<HTMLCanvasElement>(null)
+  const ref = useRef<SVGSVGElement>(null)
   const [notice, setNotice] = useState('')
   const small = s.small
   useLayoutEffect(() => {
@@ -47,7 +47,7 @@ export function Editor({ g }: { g: Game }) {
     return () => observer.disconnect()
   }, [s, small, s.drawer])
   useEffect(() => {
-    s.canvas = ref.current ?? undefined
+    s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
@@ -84,7 +84,7 @@ export function Editor({ g }: { g: Game }) {
       window.removeEventListener('keydown', keyboard)
       window.removeEventListener('resize', resize)
       window.removeEventListener('blur', cancel)
-      s.canvas = undefined
+      s.surface = undefined
     }
   }, [s, d])
   const tool = (
@@ -148,7 +148,7 @@ export function Editor({ g }: { g: Game }) {
   }
   return (
     <main className={'editor ' + (small ? 'mini ' : '') + (s.drawer ? 'expanded' : '')}>
-      <canvas
+      <svg
         className={'edit-surface ' + (s.tool ? 'placing' : s.pan ? 'panning' : '')}
         ref={ref}
         aria-label="Course Studio 3D"

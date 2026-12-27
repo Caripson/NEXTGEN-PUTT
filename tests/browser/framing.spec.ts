@@ -4,15 +4,33 @@ import { writeCourse } from '../../src/course/format'
 import { begin, button } from './flows'
 
 /** Inspect the pixels on Studio's transparent overlay. The tee disc and the
- * flag must be drawn on the canvas AND reachable past the live HTML controls. */
+ * flag must render in the projected SVG AND stay reachable past live controls. */
 async function markers(page: Page) {
-  return page.locator('.edit-surface').evaluate(async (canvas: HTMLCanvasElement) => {
+  return page.locator('.edit-surface').evaluate(async (surface: SVGSVGElement) => {
     // Let the post-rotation viewport and camera reach the overlay before sampling.
     await new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())))
-    const { width, height } = canvas
-    const ratio = width / canvas.clientWidth
-    const { data } = canvas.getContext('2d')!.getImageData(0, 0, width, height)
+    const { width: w, height: h } = surface.getBoundingClientRect()
+    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    const width = Math.round(w * ratio),
+      height = Math.round(h * ratio)
+    const copy = surface.cloneNode(true) as SVGSVGElement
+    copy.setAttribute('viewBox', '0 0 ' + w + ' ' + h)
+    copy.setAttribute('width', String(width))
+    copy.setAttribute('height', String(height))
+    const image = new Image()
+    image.src =
+      'data:image/svg+xml;charset=utf-8,' +
+      encodeURIComponent(new XMLSerializer().serializeToString(copy))
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')!
+    ctx.drawImage(image, 0, 0)
+    const { data } = ctx.getImageData(0, 0, width, height)
     const result = { white: 0, red: 0, covered: 0, tee: [0, 0] }
+    let flagX = 0,
+      flagY = 0
     const white = (i: number) => data[i] === 255 && data[i + 1] === 248 && data[i + 2] === 228
     const r = Math.round(ratio * 4) * 4
     for (let i = 0; i < data.length; i += 4) {
@@ -22,17 +40,73 @@ async function markers(page: Page) {
       if (white(i)) {
         result.white++
         if ([i - r, i + r, i - width * r, i + width * r].every(white)) result.tee = [x, y]
-      } else if (data[i] === 255 && data[i + 1] === 89 && data[i + 2] === 72) result.red++
-      else continue
-      if (document.elementFromPoint(x, y) !== canvas) result.covered++
+      } else if (data[i] === 255 && data[i + 1] === 89 && data[i + 2] === 72) {
+        result.red++
+        flagX += x
+        flagY += y
+      } else continue
+      if (document.elementFromPoint(x, y) !== surface) result.covered++
     }
-    return result
+    return { ...result, flag: [flagX / result.red, flagY / result.red] }
   })
+}
+
+/** At this scale the fine lines fade. Measure the bright horizontal axis in
+ * the composited scene, in a strip clear of both the course and HTML panels. */
+async function axis(page: Page) {
+  const shot = await page.screenshot({ clip: { x: 50, y: 135, width: 32, height: 135 }, scale: 'css' })
+  return page.evaluate(
+    async (src) => {
+      const image = new Image()
+      image.src = src
+      await image.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = image.width
+      canvas.height = image.height
+      const ctx = canvas.getContext('2d')!
+      ctx.drawImage(image, 0, 0)
+      const { data } = ctx.getImageData(0, 0, image.width, image.height)
+      const rows = Array.from({ length: image.height }, (_, y) => {
+        let sum = 0
+        for (let x = 0; x < image.width; x++) sum += data[4 * (y * image.width + x) + 1]
+        return sum / image.width
+      })
+      const peak = Math.max(...rows)
+      return { y: rows.indexOf(peak), contrast: peak - Math.min(...rows) }
+    },
+    'data:image/png;base64,' + shot.toString('base64'),
+  )
+}
+
+async function panCheck(page: Page) {
+  const before = await markers(page),
+    first = await axis(page)
+  expect(first.contrast).toBeGreaterThan(9)
+  await button(page, 'Pan').tap()
+  await page.mouse.move(95, 182)
+  await page.mouse.down()
+  await page.mouse.move(114, 200, { steps: 5 })
+  await page.mouse.up()
+  const after = await markers(page),
+    second = await axis(page)
+  expect(second.contrast).toBeGreaterThan(9)
+  for (const key of ['tee', 'flag'] as const) {
+    expect(Math.abs(after[key][0] - before[key][0] - 19)).toBeLessThan(1.6)
+    expect(Math.abs(after[key][1] - before[key][1] - 18)).toBeLessThan(1.6)
+  }
+  expect(Math.abs(second.y - first.y - 18)).toBeLessThan(2)
+  await button(page, 'Pan').tap()
+  await button(page, 'Grid').tap()
+  await expect.poll(async () => (await axis(page)).contrast).toBeLessThan(5)
+  await button(page, 'Grid').tap()
+  await button(page, 'Fit course').tap()
+  await expect.poll(async () => (await axis(page)).contrast).toBeGreaterThan(9)
 }
 
 test('A 128 m import fits between the phone panels with both markers exposed to touch', async ({
   page,
 }, info) => {
+  test.setTimeout(300000)
   const issues = await begin(page)
   const h: Hole = {
     name: 'North lane',
@@ -72,11 +146,12 @@ test('A 128 m import fits between the phone panels with both markers exposed to 
         .poll(
           async () => {
             const { white, red, covered } = await markers(page)
-            return white > 120 && red > 12 && !covered
+            return { teeVisible: white > 120, flagVisible: red > 12, covered }
           },
-          { message: mode + ' ' + width + '×' + height, timeout: 5000 },
+          { message: mode + ' ' + width + '×' + height },
         )
-        .toBe(true)
+        .toEqual({ teeVisible: true, flagVisible: true, covered: 0 })
+      if (width === 320 && mode === 'edit') await panCheck(page)
       if (width === 320) await page.screenshot({ path: info.outputPath(mode + '.jpg'), quality: 88 })
     }
     await button(page, '3D').tap()

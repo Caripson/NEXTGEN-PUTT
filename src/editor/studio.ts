@@ -4,10 +4,8 @@ import {
   floorAt,
   nearestOnWall,
   normalize,
-  patchCorners,
   planeY,
   trackSection,
-  type Course,
   type Socket,
 } from '../course/geometry'
 import {
@@ -22,12 +20,13 @@ import {
 } from '../course/model'
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
+import { Guides } from './guides'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
 import { MAX_CAMERA_RANGE, baseFov, fitCourse, studioAngle, type CameraState } from '../render/camera'
 import { defaultsFor, reach, type Tool, type Shelf } from './palette'
-import { isPassage, isMovingTool, insideWedge, vertices, passage } from '../course/obstacles'
+import { isPassage, isMovingTool, insideWedge } from '../course/obstacles'
 import { atSurface, Draft, attach, snapped } from './draft'
 
 export type StudioTab = 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
@@ -63,7 +62,7 @@ interface Workspace {
 
 export class Studio {
   private area?: Workspace
-  canvas?: HTMLCanvasElement
+  surface?: SVGSVGElement
   tab: StudioTab = 'parts'
   tool?: Tool
   shelf: Shelf | 'recent' = 'all'
@@ -318,9 +317,9 @@ export class Studio {
     this.invalidate()
   }
   down(e: PointerEvent) {
-    if (!this.canvas) return
+    if (!this.surface) return
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
-    this.canvas.setPointerCapture(e.pointerId)
+    this.surface.setPointerCapture(e.pointerId)
     const at = { x: e.clientX, y: e.clientY }
     this.fingers.set(e.pointerId, at)
     if (this.fingers.size > 1) {
@@ -458,205 +457,54 @@ export class Studio {
     this.place(kind, { x, y })
   }
   draw() {
-    const canvas = this.canvas
-    if (!canvas) return
-    const ratio = Math.min(2, window.devicePixelRatio || 1)
+    const root = this.surface
+    if (!root) return
+    const v = this.d.view
     const size = [
       innerWidth,
       innerHeight,
-      ratio,
-      this.d.view.distance,
-      this.d.view.yaw,
-      this.d.view.pitch,
-      this.d.view.focus.x,
-      this.d.view.focus.z,
-      this.d.view.inspect,
+      v.distance,
+      v.yaw,
+      v.pitch,
+      v.focus.x,
+      v.focus.z,
+      v.inspect,
       this.drawer,
     ].join('/')
     if (!this.dirty && size === this.previous) return
     this.dirty = false
     this.previous = size
-    if (
-      canvas.width !== Math.round(innerWidth * ratio) ||
-      canvas.height !== Math.round(innerHeight * ratio)
-    ) {
-      canvas.width = Math.round(innerWidth * ratio)
-      canvas.height = Math.round(innerHeight * ratio)
-    }
-    const ctx = canvas.getContext('2d')!
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    ctx.clearRect(0, 0, innerWidth, innerHeight)
-    const c = this.d.course,
-      v = this.d.view
-    const line = (a: Point, b: Point, color: string, w = 1) => {
-      const p = this.screen(a),
-        q = this.screen(b)
-      ctx.lineWidth = w
-      ctx.strokeStyle = color
-      ctx.beginPath()
-      ctx.moveTo(p.x, p.y)
-      ctx.lineTo(q.x, q.y)
-      ctx.stroke()
-    }
-    if (!v.inspect && this.d.grid) {
-      const step = v.distance < 12 ? 0.25 : v.distance < 30 ? 0.5 : v.distance < 50 ? 1 : 2
-      const range = Math.min(170, v.distance * Math.max(innerWidth / innerHeight, 1))
-      const x = Math.floor(v.focus.x / step) * step,
-        z = Math.floor(v.focus.z / step) * step
-      for (let i = -Math.ceil(range / step); i <= range / step; i++) {
-        const a = x + i * step,
-          b = z + i * step
-        const hue = (n: number) =>
-          n === 0 ? '#64ddd74d' : Number.isInteger(n) ? '#b0e8ff20' : '#b0e8ff0a'
-        line(point(a, 0, z - range), point(a, 0, z + range), hue(a))
-        line(point(x - range, 0, b), point(x + range, 0, b), hue(b))
-      }
-    }
-    const circle = (p: Point, r: number, fill: string, border = '#082637') => {
-      const a = this.screen(p)
-      ctx.beginPath()
-      ctx.arc(a.x, a.y, r, 0, Math.PI * 2)
-      ctx.fillStyle = fill
-      ctx.fill()
-      ctx.strokeStyle = border
-      ctx.lineWidth = 1.6
-      ctx.stroke()
-    }
+    const c = this.d.course
+    const guides = new Guides((p) => this.screen(p))
     const selected =
       !this.showScenery && this.d.selected?.kind === 'decor' ? undefined : this.d.selected
     const accent = this.warning ? '#ff785f' : '#ffce67'
-    if (selected) this.outline(ctx, c, selected, accent, line)
-    for (const p of c.hole.parts) {
-      if (p.kind === 'tee') {
-        circle(p, 8, '#fff8e4')
-        line(p, offset(p, p.yaw, 0.42), '#fff8e4', 2)
-      }
-      if (p.kind === 'cup') {
-        circle(p, 7, '#092336', '#fff8e4')
-        const a = this.screen(p)
-        ctx.fillStyle = '#ff5948'
-        ctx.fillRect(a.x - 1, a.y - 23, 2, 21)
-        ctx.beginPath()
-        ctx.moveTo(a.x, a.y - 23)
-        ctx.lineTo(a.x + 14, a.y - 18)
-        ctx.lineTo(a.x, a.y - 13)
-        ctx.fill()
-      }
-      if (p.kind === 'landing' || p.kind === 'ramp') {
-        const center = trackSection(p, p.kind === 'ramp' ? 0.68 : 0.33).center
-        const a = this.screen(center)
-        ctx.save()
-        ctx.translate(a.x, a.y)
-        ctx.rotate(((p.yaw - v.yaw) * Math.PI) / 180)
-        ctx.strokeStyle = '#9dfcf1'
-        ctx.lineWidth = 2
-        ctx.beginPath()
-        if (p.kind === 'ramp') {
-          for (let j = 0; j < 2; j++) {
-            ctx.moveTo(-7, j * 6)
-            ctx.lineTo(0, j * 6 - 4)
-            ctx.lineTo(7, j * 6)
-          }
-        } else {
-          ctx.setLineDash([4, 3])
-          ctx.arc(0, 0, 13, 0, Math.PI * 2)
-        }
-        ctx.stroke()
-        ctx.restore()
-      }
-    }
-    if (this.d.snap)
+    if (selected) guides.outline(c, selected, accent)
+    guides.layer()
+    for (const p of c.hole.parts) guides.mark(p, v.yaw)
+    guides.layer()
+    if (this.d.snap) {
+      const joining = this.tool && isTrack(defaultsFor(this.tool)) && this.cursor
       for (const p of c.sockets) {
-        const on =
-          !!this.tool &&
-          isTrack(defaultsFor(this.tool)) &&
-          this.cursor &&
-          dist(this.cursor, this.screen(p)) < 24
-        circle(
+        const on = joining && dist(joining, this.screen(p)) < 24
+        guides.circle(
           p,
           on ? 9 : p.id === selected?.id ? 6 : 4,
           on ? '#fff' : p.id === selected?.id ? '#ffd381' : '#61ebe2',
         )
-        if (on || p.id === selected?.id) line(p, offset(p, p.yaw, 0.34), '#ffdf95', 2)
+        if (on || p.id === selected?.id) guides.line(p, offset(p, p.yaw, 0.34), '#ffdf95', 2)
       }
-    if (selected) {
-      const p = this.screen(selected)
-      ctx.strokeStyle = accent
-      ctx.lineWidth = 2.2
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, 15, 0, Math.PI * 2)
-      ctx.stroke()
     }
+    if (selected) guides.circle(selected, 15, 'none', accent, 2.2)
     if (this.tool && this.cursor) {
       if (this.brush) {
         for (const piece of this.brush.stamps) {
-          this.outline(ctx, c, piece, '#86fff3', line)
-          circle(piece, 4, '#aaffef')
+          guides.outline(c, piece, '#86fff3')
+          guides.circle(piece, 4, '#aaffef')
         }
-      } else {
-        const ghost = this.preview(this.tool, this.cursor)
-        this.outline(ctx, c, ghost, '#86fff3', line)
-      }
-      const { x, y } = this.cursor
-      ctx.strokeStyle = '#ffffffec'
-      ctx.lineWidth = 1.7
-      ctx.beginPath()
-      ctx.moveTo(x - 9, y)
-      ctx.lineTo(x + 9, y)
-      ctx.moveTo(x, y - 9)
-      ctx.lineTo(x, y + 9)
-      ctx.stroke()
+      } else guides.outline(c, this.preview(this.tool, this.cursor), '#86fff3')
+      guides.cursor(this.cursor)
     }
-  }
-  private outline(
-    ctx: CanvasRenderingContext2D,
-    c: Course,
-    p: Part,
-    accent: string,
-    line: (a: Point, b: Point, color: string, w?: number) => void,
-  ) {
-    const fill = (points: Point[]) => {
-      ctx.fillStyle = accent + '4d'
-      ctx.beginPath()
-      for (const q of points) {
-        const { x, y } = this.screen(q)
-        ctx.lineTo(x, y)
-      }
-      ctx.closePath()
-      ctx.fill()
-    }
-    for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
-    if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
-    for (const w of c.walls) if (w.owner.id === p.id) line(w.a, w.b, accent, 3)
-    if (p.id === 'cursor' && isTrack(p)) {
-      if (p.kind === 'green')
-        fill(Array.from({ length: 36 }, (_, i) => offset(p, i * 10, p.width! / 2)))
-      else {
-        const sample = Array.from({ length: 17 }, (_, i) => trackSection(p, i / 16))
-        fill([...sample.map((a) => a.left), ...sample.reverse().map((a) => a.right)])
-      }
-    }
-    if (!isTrack(p)) {
-      const r = reach(p)
-      if (p.kind === 'wedge') fill([...vertices(p)])
-      else if (isPassage(p.kind)) {
-        const { at, half, side, radius } = passage(p)
-        for (const s of [-1, 1]) {
-          const x = s * side
-          fill([
-            at(x - radius, 0, -half),
-            at(x + radius, 0, -half),
-            at(x + radius, 0, half),
-            at(x - radius, 0, half),
-          ])
-        }
-        line(at(0, 0, -half), at(0, 0, half), accent, 2)
-      } else if (p.kind === 'rail') line(offset(p, p.yaw, -r), offset(p, p.yaw, r), accent, 4)
-      else if (!['tee', 'cup', 'sand', 'water'].includes(p.kind)) {
-        const ring = Array.from({ length: 32 }, (_, i) => offset(p, (i * 360) / 32, r))
-        for (let i = 0; i < 32; i++) line(ring[i], ring[(i + 1) % 32], accent, 1.8)
-        line(p, offset(p, p.yaw, r), accent, 2)
-      }
-    }
+    guides.write(root)
   }
 }

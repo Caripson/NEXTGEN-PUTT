@@ -9,6 +9,7 @@ import { disposeTree, markLayer, v3 } from './art'
 import { finishTree } from './surfaces/finish'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
+import { planGrid } from './grid'
 import { underPressure } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
@@ -56,6 +57,7 @@ export interface Frame {
   aim: number
   hidden?: boolean
   hidePole?: boolean
+  grid?: boolean
 }
 export class World {
   readonly renderer: T.WebGLRenderer
@@ -74,6 +76,7 @@ export class World {
     new T.MeshBasicMaterial({ transparent: true, opacity: 0.94 }),
     72,
   )
+  private grid?: ReturnType<typeof planGrid>
   private guideKey = ''
   private serial = 0
   private w = 1
@@ -334,6 +337,19 @@ export class World {
     }
     this.drawGuide(c, frame)
     const plan = frame.view.mode === 'edit'
+    if (plan && frame.grid) {
+      if (!this.grid) {
+        this.grid = planGrid()
+        this.scene.add(this.grid.panel)
+      }
+      this.grid.panel.visible = true
+      this.grid.place(
+        frame.view.focus,
+        frame.view.range ?? 12,
+        this.w / this.h,
+        this.renderer.getPixelRatio(),
+      )
+    } else if (this.grid) this.grid.panel.visible = false
     this.env.group.visible = !plan
     this.air.backdrop(!plan)
     const r = this.renderer,

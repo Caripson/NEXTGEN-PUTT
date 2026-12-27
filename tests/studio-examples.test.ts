@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
-import { readCourse } from '../src/course/format'
+import { atCapacity } from '../tools/capacity'
+import { MAX_PARTS, readCourse } from '../src/course/format'
 import { compile } from '../src/course/geometry'
 import { completesCourse } from '../src/editor/draft'
 import { simulate, startBall, type Shot } from '../src/simulation/physics'
@@ -49,4 +50,29 @@ test('The introductory Studio putt is repeatable with the fine power steps on th
       'intro putt, seed ' + seed,
     )
   }
+})
+
+test('The two verified shots through the pyramid and cave have the same path at the part limit', () => {
+  const full = compile(readCourse(atCapacity()).holes[0])
+  assert.equal(full.hole.parts.length, MAX_PARTS)
+  const base = load('faraos-vik')
+  const seed = 3603552238
+  const shots: Shot[] = [
+    { yaw: 7.072141809743016, power: 0.9357937558487347, tick: 139 },
+    { yaw: 135.52253435654916, power: 0.24647165412618158, tick: 139 },
+  ]
+  function record(c: typeof base) {
+    let ball = startBall(c)
+    return shots.map((shot, n) => {
+      const positions: number[][] = []
+      const outcome = simulate(c, ball, shot, shotSeed(seed, 0, n), (s) => {
+        const { x, y, z, q } = s.ball
+        positions.push([x, y, z, ...q])
+      })
+      ball = outcome.ball
+      assert.equal(outcome.outcome, n === 0 ? 'stopped' : 'sunk')
+      return { positions, events: outcome.events }
+    })
+  }
+  assert.deepEqual(record(full), record(base))
 })

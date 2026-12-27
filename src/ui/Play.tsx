@@ -33,7 +33,7 @@ export function Play({ g }: { g: Game }) {
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     for (const element of node.querySelectorAll(
-      '.hud-top, .hud-top > *, .stats, .fine, .pull, .dial, .back-editor, .practice',
+      '.hud-top, .hud-top > *, .stats, .fine, .pull, .dial, .fast-cpu, .back-editor, .practice',
     ))
       observer.observe(element)
     measure()

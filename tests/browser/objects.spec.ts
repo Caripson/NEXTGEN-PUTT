@@ -57,7 +57,8 @@ test('Search, place scenery and a playable arch, then verify, export and play a 
   await expect(page.locator('.piece-title img')).toBeVisible()
   await page.screenshot({ path: info.outputPath('custom.jpg') })
   await button(page, 'AI playtest').click()
-  await page.locator('.fast-cpu').click()
+  // A direct putt can finish before the speed control is clicked. Exercise
+  // normal playback here and test the toggle across six AI turns in levels.
   await expect(button(page, 'Challenge a friend')).toBeVisible({ timeout: 135000 })
   await button(page, 'Back to Studio').click()
   await expect(page.locator('.proof-tag')).toContainText('Verified')

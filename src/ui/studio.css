@@ -146,6 +146,9 @@
   pointer-events: auto;
   touch-action: none;
 }
+.edit-surface > path {
+  pointer-events: none;
+}
 .edit-surface.placing {
   cursor: crosshair;
 }

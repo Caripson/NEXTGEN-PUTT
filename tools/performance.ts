@@ -5,9 +5,15 @@ import { chromium, webkit } from '@playwright/test'
 import { tourPlaces } from '../src/course/model'
 import { titles } from '../src/course/catalog'
 import { en } from '../src/lang/en'
+import { dragProbe } from './drag'
+import { atCapacity } from './capacity'
+import { MAX_PARTS, readCourse } from '../src/course/format'
+import { readFile } from 'node:fs/promises'
 
 const {
   TOUR,
+  CAPACITY,
+  PAN,
   ENGINE = 'webkit',
   DETAIL = 'auto',
   WIDTH = '1280',
@@ -146,7 +152,54 @@ try {
   }
   console.log(info)
   const scenarios: Awaited<ReturnType<typeof steady>>[] = []
-  if (TOUR) {
+  if (CAPACITY) {
+    const bytes = atCapacity()
+    const src = readCourse(bytes).holes[0]
+    await button(en.studio).click()
+    await page.locator('input[type=file]').setInputFiles({
+      name: 'capacity.ngputt.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(bytes),
+    })
+    await page.locator('.tile-open').filter({ hasText: src.name }).click()
+    await page.locator('.edit-surface').waitFor()
+    const [download] = await Promise.all([page.waitForEvent('download'), button(en.saveFile).click()])
+    const file = readCourse(await readFile(await download.path(), 'utf8')).holes[0]
+    if (
+      file.parts.length !== MAX_PARTS ||
+      file.id === src.id ||
+      JSON.stringify(file.parts) !== JSON.stringify(src.parts)
+    )
+      throw Error('Studio round trip changed the course')
+    const pic = async (label: string) => {
+      if (process.env.CAPTURE)
+        await page.screenshot({ path: process.env.CAPTURE + '/' + label + '.jpg', quality: 90 })
+    }
+    const drag = async (orbit: boolean) => {
+      const start = await size()
+      const { times, rendered } = await dragProbe(page, frames, orbit)
+      const sample = {
+        ...report(orbit ? 'Full orbit' : 'Full pan', times),
+        start,
+        end: await size(),
+        rendered,
+      }
+      scenarios.push(sample)
+      console.log('Color clear during', rendered, 'frame intervals')
+    }
+    scenarios.push(await steady('Full plan'))
+    await pic('plan')
+    if (PAN) await drag(false)
+    await button('3D').click()
+    scenarios.push(await steady('Full inspection'))
+    await pic('inspection')
+    if (PAN) await drag(true)
+    await button(en.test).click()
+    await power.fill('320')
+    scenarios.push(await steady('Full aim'))
+    await pic('aim')
+    scenarios.push(await stroke('Full rolling'))
+  } else if (TOUR) {
     for (const [i, place] of tourPlaces.entries()) {
       await button(en.studio).click()
       await button(en.originals).click()
@@ -169,7 +222,8 @@ try {
   if (errors.length) throw Error(errors.join('\n'))
   mkdirSync('.artifacts', { recursive: true })
   const file =
-    OUTPUT ?? `.artifacts/perf-${TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
+    OUTPUT ??
+    `.artifacts/perf-${CAPACITY ? 'full-' : TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
   writeFileSync(file, JSON.stringify({ info, scenarios }, null, 2))
   console.log('Saved', file)
 } finally {

@@ -1053,6 +1053,7 @@ export class Game {
       frame.style = this.setup.players[this.setup.focus] ?? classic
     if (this.screen === 'studio' && this.studio) {
       frame.view = this.studio.view(seconds)
+      frame.grid = this.studio.d.grid
       frame.hidden = true
       frame.hidePole = !this.studio.d.view.inspect
       frame.time.hideScenery = !this.studio.showScenery

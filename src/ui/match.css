@@ -340,14 +340,20 @@ select optgroup {
 }
 .fast-cpu {
   position: absolute;
+  gap: 8px;
   right: var(--right);
   bottom: var(--bottom);
 }
+/* Reserve space for the planning message so the hit target stays still
+   through planning, aiming, the stroke, and changes of AI level. */
 .fast-cpu span {
+  width: min(14em, calc(100vw - var(--left) - var(--right) - 96px));
   font-size: 14px;
   letter-spacing: -0.01em;
 }
 .fast-cpu b {
+  width: 25px;
+  font-variant-numeric: tabular-nums;
   color: var(--sea);
 }
 .results {
@@ -740,6 +746,9 @@ tbody tr.leading {
   td {
     padding: 8px;
   }
+}
+@media (orientation: landscape) and (max-width: 780px),
+  (max-height: 550px) and (orientation: landscape) {
   .fast-cpu span {
     display: none;
   }

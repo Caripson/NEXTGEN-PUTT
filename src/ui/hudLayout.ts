@@ -6,7 +6,7 @@ export function readHud(root: Element): HudGeometry {
   for (const [selector, group] of [
     ['.hud-top > *', 'header'],
     ['.back-editor,.practice', 'extra'],
-    ['.stats,.dial,.pull', 'side'],
+    ['.stats,.dial,.pull,.fast-cpu', 'side'],
     ['.fine', 'footer'],
   ] as const) {
     for (const element of root.querySelectorAll(selector)) {
