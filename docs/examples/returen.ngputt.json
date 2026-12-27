@@ -1,0 +1,89 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Returen",
+  "holes": [
+    {
+      "id": "51666c44-dcee-463f-a641-4602bbf8ac3d",
+      "revision": 19,
+      "name": "Returen",
+      "par": 3,
+      "conditions": {
+        "place": "krabi",
+        "daylight": 0.53,
+        "cycle": true,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "b828a1c5-2d45-42a9-ac6c-197e05c4737f",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -0.6000000000000001,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 4,
+          "walls": 7
+        },
+        {
+          "id": "a52f2e15-cd94-433c-ae03-c382a6c53e3d",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": -1.6,
+          "yaw": 0
+        },
+        {
+          "id": "1e307494-2495-40dd-b31d-f1fb684a7567",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -4.6,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 2.6,
+          "walls": 3
+        },
+        {
+          "id": "fadd0518-ed1d-4ba8-b07a-e1411104d3f2",
+          "kind": "curve",
+          "x": 0,
+          "y": 0,
+          "z": -7.2,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 8.796,
+          "turn": 180,
+          "bank": 0,
+          "walls": 3
+        },
+        {
+          "id": "c2c72050-c451-4d90-a833-d08034661c50",
+          "kind": "straight",
+          "x": 5.6,
+          "y": 0,
+          "z": -7.2,
+          "yaw": 180,
+          "width": 2.4,
+          "length": 7.5,
+          "walls": 11
+        },
+        {
+          "id": "f94d4115-c289-4bb5-9c34-7f167a7d01cc",
+          "kind": "cup",
+          "x": 5.6,
+          "y": 0,
+          "z": -0.36,
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}
