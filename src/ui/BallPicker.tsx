@@ -3,6 +3,7 @@ import { type Game } from '../game'
 import { colors, patterns, type Style } from '../render/ball'
 import { spherePreview } from '../render/preview'
 import { Icon } from './Icon'
+import { Modal } from './Modal'
 import type { Player } from '../rules/match'
 export function MiniBall({ player }: { player: Style }) {
   return (
@@ -38,11 +39,11 @@ export function BallPicker({
 }) {
   const t = g.lang
   return (
-    <div className="shade ball-overlay">
-      <section className="panel customize" role="dialog" aria-label={t.pickBall}>
+    <Modal label={t.pickBall} dismiss={onClose}>
+      <section className="panel customize">
         <header className="panel-heading">
           <h2>{player.name}</h2>
-          <button className="round secondary" aria-label={t.close} onClick={onClose}>
+          <button className="round secondary" data-initial-focus aria-label={t.close} onClick={onClose}>
             <Icon name="close" />
           </button>
         </header>
@@ -80,6 +81,6 @@ export function BallPicker({
           {t.done}
         </button>
       </section>
-    </div>
+    </Modal>
   )
 }

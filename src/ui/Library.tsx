@@ -10,6 +10,7 @@ import type { Game } from '../game'
 import { classic } from '../render/ball'
 import { exportFile } from '../storage/courses'
 import { Icon } from './Icon'
+import { Modal } from './Modal'
 import './studio.css'
 
 export function fileMessage(g: Game, e: unknown) {
@@ -243,8 +244,8 @@ export function Gallery({ g }: { g: Game }) {
         </footer>
       </section>
       {remove && (
-        <div className="shade">
-          <section className="panel compact" role="alertdialog">
+        <Modal label={t.confirmDelete} dismiss={() => setRemove('')} confirm>
+          <section className="panel compact">
             <h2>{t.confirmDelete}</h2>
             <button
               className="primary"
@@ -257,11 +258,11 @@ export function Gallery({ g }: { g: Game }) {
             >
               {t.remove}
             </button>
-            <button className="secondary" onClick={() => setRemove('')}>
+            <button className="secondary" data-initial-focus onClick={() => setRemove('')}>
               {t.cancel}
             </button>
           </section>
-        </div>
+        </Modal>
       )}
     </main>
   )

@@ -29,6 +29,15 @@ test('A single WebGL context supports all ball styles, pointer and keyboard rota
   })
   const errors = await begin(page)
   await button(page, 'Local Match').click()
+  await button(page, 'Choose ball 1').focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('dialog')).toBeVisible()
+  // A native modal leaves the background in the DOM but makes it inert.
+  // Even programmatic focus must stay in the dialog.
+  await page.locator('.setup-go button').evaluate((node: HTMLButtonElement) => node.focus())
+  await expect(button(page, 'Close')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(button(page, 'Choose ball 1')).toBeFocused()
   await button(page, 'Choose ball 1').click()
   const canvas = page.locator('canvas.ball-preview')
   const pixels = () =>

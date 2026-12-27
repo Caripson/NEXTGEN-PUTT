@@ -72,6 +72,19 @@ export class Setup {
       this.sequence.every(ready)
     )
   }
+  addPlayer(label: string) {
+    if (this.players.length >= 8) return
+    let index = this.players.length
+    const next = participant(index, label)
+    while (this.players.some((p) => p.name === next.name)) next.name = label + ' ' + (++index + 1)
+    // A seat removed from the middle can leave the next default style in use.
+    // Keep all explicit choices, filling each unused palette slot independently.
+    const taken = (color: string) => this.players.some((p) => p.color === color)
+    const marked = (pattern: string) => this.players.some((p) => p.pattern === pattern)
+    if (taken(next.color)) next.color = colors.find((v) => !taken(v)) ?? next.color
+    if (marked(next.pattern)) next.pattern = patterns.find((v) => !marked(v)) ?? next.pattern
+    this.players.push(next)
+  }
   move(index: number, delta: number) {
     const to = index + delta
     if (to < 0 || to >= this.queue.length) return

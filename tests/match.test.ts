@@ -20,6 +20,7 @@ import {
 } from '../src/rules/match'
 import { simulate, step, type Outcome } from '../src/simulation/physics'
 import { validateSave } from '../src/storage/rounds'
+import { Setup } from '../src/rules/setup'
 const players: Player[] = [
   { name: 'A', pattern: 'classic', color: '#ffffff' },
   { name: 'B', pattern: 'dots', color: '#fafa12' },
@@ -134,4 +135,18 @@ test('Incomplete journal frames, mismatched seeds and malformed commands cannot 
     { seconds: Number.NaN },
   ])
     assert.ok(!validateSave({ ...r, ...damage }))
+})
+
+test('Replacing and adding seats preserves chosen styles and fills all eight colours and patterns', () => {
+  const setup = new Setup(false, [h], [], 'Player')
+  setup.addPlayer('Player')
+  setup.addPlayer('Player')
+  setup.players.splice(1, 1)
+  setup.players[0].pattern = 'wave'
+  const chosen = structuredClone(setup.players)
+  for (let i = 0; i < 10; i++) setup.addPlayer('Player')
+  assert.deepEqual(setup.players.slice(0, 3), chosen)
+  assert.equal(setup.players.length, 8)
+  for (const key of ['color', 'pattern', 'name'] as const)
+    assert.equal(new Set(setup.players.map((p) => p[key])).size, 8)
 })

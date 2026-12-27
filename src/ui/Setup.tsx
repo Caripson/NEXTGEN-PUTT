@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Game } from '../game'
 import { levels, type Level, type Player } from '../rules/match'
-import { participant, ready, type ListMode } from '../rules/setup'
+import { ready, type ListMode } from '../rules/setup'
 import { places, type Hole } from '../course/model'
 import { cities } from '../course/catalog'
 import { MAX_HOLES } from '../course/format'
@@ -307,12 +307,7 @@ export function Configure({ g }: { g: Game }) {
             <button
               className="secondary add-player"
               onClick={() => {
-                const i = s.players.length,
-                  p = participant(i, t.player)
-                const unique = new Set(s.players.map((q) => q.name))
-                let suffix = i
-                while (unique.has(p.name)) p.name = t.player + ' ' + (++suffix + 1)
-                s.players.push(p)
+                s.addPlayer(t.player)
                 g.changed()
               }}
             >
