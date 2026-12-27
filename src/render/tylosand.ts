@@ -48,9 +48,10 @@ export const tylosand:Designer=(course,detail)=>{
   for(let i=0;i<75;i++){
     const side=i%2===0?-1:1
     const z=edge+rand()*53
-    const x=side<0?minX-3.4-rand()*45:maxX+4.4+rand()*39
+    const width=6+rand()*9
+    const x=side<0?minX-width*.55-rand()*45:maxX+width*.55+rand()*39
     const h=1+rand()*3.4
-    beach.put('orb',point(x,-1.2,z),8+rand()*9,h*1.64,5+rand()*8,tint('#f1d29a',.84+rand()*.36))
+    beach.put('orb',point(x,-1.2,z),width,h*1.64,5+rand()*8,tint('#f1d29a',.84+rand()*.36))
     if(i%3===0&&z>edge+8)pine(beach,point(x,.9,z),h*1.3,rand)
   }
   const density=course.hole.conditions.vegetation

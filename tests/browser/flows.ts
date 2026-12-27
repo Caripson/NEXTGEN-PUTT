@@ -2,7 +2,7 @@ import {expect,type Page} from '@playwright/test'
 
 export async function begin(page:Page){
   const issues:string[]=[]
-  page.on('pageerror',e=>issues.push(e.message))
+  page.on('pageerror',e=>{issues.push(e.message);console.error('Page error',e.message)})
   page.on('console',m=>{if(m.type()==='error')issues.push(m.text())})
   page.on('response',r=>{if(!r.ok()&&r.status()>=400)issues.push(r.status()+' '+r.url())})
   await page.addInitScript(()=>{

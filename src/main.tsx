@@ -1,10 +1,12 @@
 import {lazy,Suspense,useEffect,useRef,useState,useSyncExternalStore} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Game} from './game'
+import {Score,Handoff} from './ui/Score'
 import {Home,Logo} from './ui/Home'
 import {Play,Pause,End} from './ui/Play'
 import {Settings} from './ui/Settings'
 import './ui/style.css'
+const Configure=lazy(()=>import('./ui/Setup').then(m=>({default:m.Configure})))
 const Gallery=lazy(()=>import('./ui/Library').then(m=>({default:m.Gallery})))
 const Editor=lazy(()=>import('./ui/Editor').then(m=>({default:m.Editor})))
 function App(){
@@ -19,13 +21,16 @@ function App(){
   return <div className={g.prefs.reduced?'reduce':''}>
     <canvas id="world" ref={canvas} aria-label="NEXTGEN PUTT 3D"/>
     {g.error?<div className="splash"><Logo/><p>{g.error}</p><button className="primary" onClick={()=>location.reload()}>{t.retry}</button></div>
-    :g.loading?<div className="splash"><Logo/><progress max={1} value={g.progress}/><span>{t.loading} · {Math.round(g.progress*100)}%</span></div>
+    :(g.loading||g.screen==='game'&&!g.round||g.screen==='setup'&&!g.setup||g.screen==='studio'&&!g.studio)?<div className="splash"><Logo/><progress max={1} value={g.progress}/><span>{t.loading} · {Math.round(g.progress*100)}%</span></div>
     :g.screen==='home'?<Home g={g}/>
+    :g.screen==='setup'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Configure g={g}/></Suspense>
     :g.screen==='library'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Gallery g={g}/></Suspense>
     :g.screen==='studio'?<Suspense fallback={<div className="shade">{t.loading}</div>}><Editor g={g}/></Suspense>
     :g.screen==='pause'?<Pause g={g}/>
     :g.screen==='settings'?<Settings g={g}/>
-    :g.round?.stage==='final'&&!g.transition?<End g={g}/>
+    :!g.transition&&g.round?.stage==='handoff'?<Handoff g={g}/>
+    :!g.transition&&(g.round?.stage==='score'||g.round?.stage==='final')?
+      (g.round.mode==='quick'||g.round.mode==='test'||g.round.mode==='challenge'?<End g={g}/>:<Score g={g}/>)
     :<Play g={g}/>}
   </div>
 }

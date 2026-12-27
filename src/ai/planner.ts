@@ -1,0 +1,231 @@
+import {R,floorAt,planeY,type Wall} from '../course/geometry'
+import {DEG,clamp,direction,distance,normalAngle,point,seeded,type Point} from '../course/model'
+import {levels,type Level} from '../rules/match'
+import {G,MAX_SPEED,materials,restitution,simulate,type Ball,type Shot} from '../simulation/physics'
+import {windAt} from '../simulation/world'
+import {Navigation,clear} from './navigation'
+
+export const profiles=[
+  {budget:5,aim:10,power:.245,lookahead:0},
+  {budget:15,aim:5.7,power:.164,lookahead:0},
+  {budget:33,aim:3.2,power:.108,lookahead:0},
+  {budget:68,aim:1.55,power:.064,lookahead:1},
+  {budget:119,aim:.67,power:.031,lookahead:2},
+  {budget:186,aim:.19,power:.009,lookahead:3},
+] as const
+export interface Request {ball:Ball;seed:number;level:Level;earliest:number;person:number;nextSeed?:number}
+interface Candidate extends Shot {value:number;end:Point;win:boolean;safe:boolean}
+export interface Plan {shot:Shot;tries:number;value:number}
+export function shotPower(distance:number,roll=1.04,rise=0,terminal=1.23){
+  return clamp(Math.sqrt(Math.max(.56,2*roll*distance+2*G*(5/7)*rise+terminal**2))/MAX_SPEED,.071,1)
+}
+function reflect(p:Point,w:Wall,from:Point){
+  const inv=Math.sqrt(w.invLength2)
+  const nx=-w.vz*inv,nz=w.vx*inv
+  const side=Math.sign((from.x-w.a.x)*nx+(from.z-w.a.z)*nz)
+  const d=(p.x-w.a.x)*nx+(p.z-w.a.z)*nz-side*(R+w.radius)
+  return point(p.x-2*d*nx,p.y,p.z-2*d*nz)
+}
+/** Reject image points whose reflection is beyond a finite rail. */
+function hits(a:Point,b:Point,w:Wall){
+  const x=b.x-a.x,z=b.z-a.z
+  const det=w.vx*z-w.vz*x
+  if(Math.abs(det)<.001)return false
+  const u=((a.x-w.a.x)*z-(a.z-w.a.z)*x)/det
+  const v=((a.x-w.a.x)*w.vz-(a.z-w.a.z)*w.vx)/det
+  return u>.015&&u<.985&&v>.04&&v<.98
+}
+function rollEstimate(nav:Navigation,a:Point,b:Point){
+  let total=0,n=0
+  for(let i=0;i<8;i++){
+    const t=i/8,x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t
+    const f=floorAt(nav.course,x,z,a.y+(b.y-a.y)*t+.6)
+    if(f){total+=materials[f.surface].roll;n++}
+  }
+  return n?total/n:1.04
+}
+export function fallback(nav:Navigation,request:Request):Shot{
+  const {ball,earliest}=request
+  const goal=nav.targets(ball)[0]??nav.course.cup
+  return {yaw:direction(ball,goal),power:Math.min(.64,shotPower(distance(ball,goal))),tick:earliest}
+}
+/** Search uses the public course compiler, a legal release tick and the real shot integrator. */
+export function plan(nav:Navigation,req:Request,maxMs=Infinity):Plan {
+  const started=performance.now()
+  const {seed,ball,earliest}=req
+  const c=nav.course,rank=levels.indexOf(req.level)
+  const style=profiles[rank],cap=style.budget
+  const rnd=seeded(seed^Math.imul(req.person+1,0x52ca1)^rank*9391)
+  const from=point(ball.x,ball.y-R,ball.z)
+  const pin=c.cup,air=distance(from,pin),remaining=nav.estimate(from)
+  const targets=nav.targets(from)
+  const shotList:Shot[]=[]
+  const viable:Candidate[]=[]
+  const tested=new Set<string>()
+  const moving=!!c.movers.length
+  const open=clear(c,from,pin)
+  const wind=windAt(c.hole.conditions,seed,earliest)
+  let tries=0,best:Candidate|undefined
+  const timeFor=(n:number)=>earliest+(moving?Math.round(((n*37)%109)*1.43):0)
+  function queue(yaw:number,power:number,tick=earliest){
+    shotList.push({yaw:normalAngle(yaw),power:clamp(power,.055,1),tick})
+  }
+  function aimed(target:Point,finish:boolean,extraPower=0){
+    const len=distance(from,target)
+    const roll=rank>=1?rollEstimate(nav,from,target):1.04
+    const yaw=direction(from,target)
+    const slope=rank>=1?target.y-from.y:0
+    const power=shotPower(len,roll,slope,finish?1.34:.48)
+    const lateral=wind.x*Math.cos(yaw*DEG)+wind.z*Math.sin(yaw*DEG)
+    const t=len/Math.max(.7,(power*MAX_SPEED+(finish?1.31:.33))*.5)
+    const adjust=rank>=3?-lateral*.0063*t*t/Math.max(.5,len)/DEG:0
+    queue(yaw+adjust,power+extraPower)
+    return {yaw:yaw+adjust,power}
+  }
+  const ramp=nav.jumps.find(q=>distance(q.start,from)<10&&clear(c,from,q.start)&&distance(q.end,pin)<air)
+  if(rank<2&&ramp){
+    // Prefer a broad continuous route over an airborne shortcut.
+    const options=c.strips.map(s=>s.sections[Math.floor(s.sections.length*.7)]).filter(s=>distance(s.center,from)>2.2&&clear(c,from,s.center))
+    const turn=options.find(q=>Math.abs(normalAngle(q.yaw-direction(from,pin)))>18)
+    if(turn)aimed(turn.center,false,.12)
+  }
+  const main=aimed(pin,true)
+  if(!open&&targets.length)aimed(targets[0],false,.032)
+  if(moving&&rank>=1)for(let k=1;k<=Math.min(3,rank);k++)queue(main.yaw,main.power,timeFor(k))
+  if(rank>=2&&ramp){
+    const run=distance(from,ramp.end),gap=distance(ramp.end,ramp.land)
+    const slope=(ramp.end.y-ramp.start.y)*2/Math.max(.25,distance(ramp.end,ramp.start))
+    const exit=Math.sqrt(Math.max(0,G*gap*gap*(1+slope*slope)/(2*Math.max(.2,ramp.end.y-ramp.land.y+gap*slope))))
+    const min=shotPower(run,rollEstimate(nav,from,ramp.end),ramp.end.y-from.y,exit)
+    const yaw=direction(from,ramp.end)
+    const drift=(wind.x*Math.cos(yaw*DEG)+wind.z*Math.sin(yaw*DEG))
+    const correction=rank>=3?clamp(-.72*drift,-4.5,4.5):0
+    for(const delta of [.029,.074,.142,.222]){
+      queue(main.yaw+correction,min+delta)
+      queue(yaw+correction,min+delta)
+    }
+  }
+  for(const v of targets.slice(0,rank+1))aimed(v,false,rank<2?.04:0)
+  if(rank>0){
+    const walls=c.walls.filter(w=>w.invLength2<3.1&&Math.abs(w.a.y-from.y)<1.9)
+      .sort((a,b)=>a.invLength2-b.invLength2).slice(0,20)
+    let banked=0
+    for(const w of walls){
+      const virtual=reflect(pin,w,from)
+      if(!hits(from,virtual,w))continue
+      const len=distance(from,virtual)
+      if(len>remaining*1.6+3)continue
+      queue(direction(from,virtual),shotPower(len)*(.5+.5/restitution[w.trim]),timeFor(banked))
+      banked++
+      if(banked>=rank*2)break
+    }
+    if(rank>=4){
+      let doubles=0
+      for(const a of walls.slice(0,9))for(const b of walls.slice(0,9)){
+        if(a===b||doubles>=7)continue
+        const mirror=reflect(reflect(pin,b,from),a,from)
+        if(hits(from,mirror,a)&&distance(mirror,from)<remaining*1.8){
+          queue(direction(from,mirror),shotPower(distance(mirror,from))*1.18)
+          doubles++
+        }
+      }
+    }
+  }
+  for(const v of targets)aimed(v,false,.08)
+  const margin=rank>=3?.004:.01
+  const allowed=()=>tries<cap&&(tries===0||performance.now()-started<maxMs)
+  function evaluate(shot:Shot,record=true):Candidate|undefined{
+    if(!allowed())return
+    const key=[Math.round(shot.yaw*500),Math.round(shot.power*5000),shot.tick].join(':')
+    if(tested.has(key))return
+    tested.add(key)
+    tries++
+    const sim=simulate(c,ball,shot,seed)
+    const win=sim.outcome==='sunk',safe=win||sim.outcome==='stopped'
+    const end=point(sim.ball.x,sim.ball.y-R,sim.ball.z)
+    const banks=sim.events.filter(e=>e.kind==='bank').length
+    const risk=sim.events.some(e=>e.kind==='land')?(rank<2?2.45:.075):0
+    const left=distance(end,pin)
+    const routed=safe?nav.estimate(end):left
+    const next=rank>=2?routed:open?left:routed*(rank===1?.89:.72)+left*(rank===1?.11:.28)
+    let value=safe?next+margin*banks+risk:1000+left
+    if(win)value=-20+.003*banks+sim.age*.00003
+    else if(safe){
+      const sight=clear(c,end,pin)
+      if(rank>=2&&!sight)value+=Math.min(.84,remaining*.14)
+      if(rank<2&&risk>0)value+=1
+      if(sim.ball.surface==='sand')value+=rank>=2?.89:.14
+      if(distance(end,from)<.3)value+=1
+      if(style.lookahead&&sight){
+        const floor=floorAt(c,end.x,end.z,end.y+.09)
+        const grade=floor?Math.abs(planeY(floor,end.x+.15,end.z+.15)-end.y):0
+        value+=.8*grade-.16
+      }
+    }
+    const candidate={...shot,value,end,win,safe}
+    if(record){
+      if(!best||value<best.value)best=candidate
+      if(safe)viable.push(candidate)
+    }
+    return candidate
+  }
+  function robust(candidate:Candidate){
+    if(rank<5||!candidate.win)return candidate.win
+    let hits=0
+    for(const s of [-1,1]){
+      const variation=evaluate({yaw:candidate.yaw+s*.22,power:clamp(candidate.power*(1+s*.012),.04,1),tick:candidate.tick},false)
+      if(variation?.win)hits++
+    }
+    if(hits===2){candidate.value=-22;best=candidate;return true}
+    return false
+  }
+  function search(){
+    for(const s of shotList){
+      if(!allowed()||tries>=cap*.56)break
+      const a=evaluate(s)
+      if(a?.win&&robust(a))return
+    }
+    for(let i=0;i<cap*3&&allowed()&&tries<cap-style.lookahead*2;i++){
+      const centre=best
+      const step=tries/cap
+      let shot:Shot
+      if(i%4===0){
+        const base=shotList[(i/4)%shotList.length]??main
+        shot={yaw:base.yaw+(rnd()-.5)*(rank<2?23:9),power:clamp(base.power*(.8+.54*rnd()),.06,1),tick:timeFor(i+3)}
+      }else if(!centre||!centre.safe||i%7===1){
+        const anchor=targets[i%Math.max(1,targets.length)]??pin
+        const spread=(i%2===0?122:42)
+        shot={yaw:normalAngle(direction(from,anchor)+(rnd()-.5)*spread),power:.27+rnd()*.73,tick:timeFor(i+2)}
+      }else{
+        const anchor=i%9===2&&viable.length>2?viable[Math.floor(rnd()*viable.length)]:centre
+        const width=anchor.value<1.4||anchor.win?1:Math.max(1.7,13*(1-step))
+        const j=(i%3===0?0:(rnd()-.5)*2*width)
+        const a=(i%3===1?0:(rnd()-.5)*Math.max(.018,(1-step)*.24))
+        shot={yaw:normalAngle(anchor.yaw+j),power:clamp(anchor.power+a,.052,1),tick:moving&&i%5===1?timeFor(i):anchor.tick}
+      }
+      const result=evaluate(shot)
+      if(result?.win&&robust(result))return
+    }
+  }
+  search()
+  // Spend a final part of the budget on a second real putt from promising lies.
+  if(style.lookahead&&!best?.win&&allowed()){
+    const top=viable.sort((a,b)=>a.value-b.value).slice(0,style.lookahead*2)
+    for(const a of top){
+      if(!allowed())break
+      const next=point(a.end.x,a.end.y+R,a.end.z)
+      const aim=clear(c,a.end,pin)?pin:nav.targets(a.end)[0]??pin
+      const pose={...ball,...next}
+      const command={yaw:direction(a.end,aim),power:shotPower(distance(a.end,aim),rollEstimate(nav,a.end,aim),aim.y-a.end.y),tick:earliest}
+      const future=simulate(c,pose,command,req.nextSeed??seed)
+      tries++
+      a.value+=future.outcome==='sunk'?-.84:future.outcome==='stopped'?Math.min(3,nav.estimate(future.ball))*.27:1.75
+    }
+    best=top.sort((a,b)=>a.value-b.value)[0]??best
+  }
+  const winner=best?.safe?best:fallback(nav,req)
+  const bias=(rnd()+rnd()-1)
+  const yaw=normalAngle(winner.yaw+bias*style.aim*clamp(air*.85,.35,1))
+  const power=clamp(winner.power*(1+(rnd()+rnd()-1)*style.power),.045,1)
+  return {shot:{yaw,power,tick:winner.tick},tries,value:best?.value??1000}
+}

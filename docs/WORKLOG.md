@@ -22,3 +22,10 @@ Started in an empty workspace with independent history. Confirmed Caripson owner
 - Built West Coast Welcome with the public kit. Verified a normal shot over the crest using the shared physics.
 - Added the top and 3D Studio, snap points, part library, property panels, history, proof records, local thumbnails, import and export. Stored copies are independent of their source. A single drag becomes a single edit.
 - Exercised the full create, modify, undo, verify, revisit, export, import, reload and play flow. The narrow phone layout was tested across an orientation change. Adjusted the short landscape viewport to keep the surface inside the available space.
+
+## 3 · Local competition
+
+- Added 1–8 seats, ball patterns, editable playlists, local scorecards, honour order, tied leaders, ready screens, a shot journal and a worker with six search profiles. The worker samples the compiled surface at multiple elevations, builds a route to the cup and evaluates ordinary commands.
+- Found that a simple straight-line heuristic could strand two weaker levels in a U. They now weight the distance along the course when a shortcut is blocked. Tested Master across five seeds on a newly built, exported and imported U-shaped hole.
+- A WebKit production match with two humans and a Master survived a reload mid-putt and another during handoff. Rechecked pause, score, shared win and rematch. Also completed a worker playtest of a Studio U-turn.
+- Corrected an intermediate setup render and a sand dune encroaching on the Tylösand fairway. Native Chrome on this 2015 iMac also encountered a macOS GPU restart during the two-reload run. Keep software Chromium coverage and real device measurements separate.

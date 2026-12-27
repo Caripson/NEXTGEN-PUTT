@@ -214,3 +214,11 @@ input[type=range]{width:100%;min-height:44px;margin:0}
 }
 .back-editor{position:absolute;top:calc(var(--top) + 82px);left:var(--left);border-radius:16px;gap:7px;min-height:44px;font-size:13px;font-weight:650}
 @media(orientation:portrait){.back-editor{top:calc(var(--top) + 112px);left:var(--left)}}
+.country.se{background:linear-gradient(transparent 40%,#ffdc50 40% 60%,transparent 60%),linear-gradient(90deg,#176ab1 30%,#ffdc50 30% 45%,#176ab1 45%)}
+.country.is{background:linear-gradient(transparent 42%,#c93244 42% 57%,transparent 57%),linear-gradient(90deg,transparent 33%,#c93244 33% 42%,transparent 42%),linear-gradient(transparent 32%,white 32% 67%,transparent 67%),linear-gradient(90deg,#205092 26%,white 26% 50%,#205092 50%)}
+.country.nl{background:linear-gradient(#c14247 33%,white 33% 66%,#174b86 66%)}
+.country.pt{background:radial-gradient(circle at 40% 50%,#f4cc43 18%,transparent 19%),linear-gradient(90deg,#20804c 40%,#bc2832 40%)}
+.country.jo{background:linear-gradient(#141820 33%,white 33% 66%,#2e8b57 66%)}
+.country.jo:after{content:"";position:absolute;inset:0;background:#c6354e;clip-path:polygon(0 0,55% 50%,0 100%)}
+.country.jp{background:radial-gradient(circle,#cd2f44 29%,white 31%)}
+.country.sg{background:radial-gradient(circle at 22% 25%,white 11%,transparent 12%),linear-gradient(#fb4355 50%,white 50%)}

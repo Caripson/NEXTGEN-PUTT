@@ -80,10 +80,10 @@ export class Rig {
       }
       case 'preview':{
         const mid=midPoint(c)
-        const d=frameDistance(c,vertical?aspect:aspect*.65)
+        const d=frameDistance(c,vertical?aspect:aspect*.59)*(vertical?2.16:1.26)
         yaw=-24+Math.sin(t*.13)*17
         start=offset(mid,yaw,-d*.61,0,d*.63)
-        look=mid;shiftX=vertical?0:.146;shiftY=vertical?.16:0
+        look=mid;shiftX=vertical?0:.187;shiftY=vertical?.313:.099
         break
       }
       case 'shot':{

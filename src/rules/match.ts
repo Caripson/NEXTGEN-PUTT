@@ -45,7 +45,7 @@ function arrange(r:Round,course:Course){
   readyTurn(r)
 }
 export function createRound(mode:Mode,holes:Hole[],players:Player[],course:Course,seed:number){
-  if(players.length<1||players.length>8||(!players.some(p=>!p.cpu)&&mode!=='test'))throw new Error('Invalid participants')
+  if(players.length<1||players.length>8||(!players.some(p=>!p.cpu)&&mode!=='test'&&mode!=='playoff'))throw new Error('Invalid participants')
   if(!holes.length||!course)throw new Error('Missing course')
   const r:Round={id:newId(),mode,holes:structuredClone(holes),players:structuredClone(players),index:0,seed,order:players.map((_,i)=>i),turn:0,
     seats:[],scores:players.map(()=>[]),stage:'ready',serial:0,tick:0,seconds:0,lastHuman:-1}

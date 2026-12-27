@@ -1,0 +1,39 @@
+import type {Hole} from '../course/model'
+import {colors,patterns} from '../render/ball'
+import type {Player} from './match'
+export type ListMode='one'|'three'|'nine'|'custom'
+export function participant(index:number,label:string,computer=false):Player{
+  return {name:(computer?'CPU':label)+' '+(index+1),color:colors[index%colors.length],pattern:patterns[index%patterns.length],cpu:computer?'Club':undefined}
+}
+export class Setup {
+  selected=0
+  focus=0
+  mode:ListMode
+  queue:Hole[]=[]
+  players:Player[]
+  listName=''
+  constructor(public tour:boolean,public originals:Hole[],public personal:Hole[],name:string,custom?:Hole[]){
+    this.players=[participant(0,name)]
+    if(!tour)this.players.push(participant(1,name,true))
+    this.mode=tour?'nine':custom?'custom':'one'
+    this.queue=custom?[...custom]:[]
+    if(custom?.length)this.selected=Math.max(0,this.courses.findIndex(h=>h.id===custom[0].id))
+  }
+  get courses(){return [...this.originals,...this.personal]}
+  get hole(){return this.courses[this.selected]}
+  get sequence(){
+    if(this.tour)return this.originals
+    if(this.mode==='custom')return this.queue
+    if(this.mode==='one')return [this.hole]
+    const n=this.mode==='three'?3:9
+    return Array.from({length:n},(_,i)=>this.originals[(this.selected+i)%this.originals.length])
+  }
+  get par(){return this.sequence.reduce((s,h)=>s+h.par,0)}
+  get valid(){return this.players.length>=1&&this.players.length<=8&&this.players.some(p=>!p.cpu)&&this.sequence.length>0&&this.sequence.length<=27}
+  move(index:number,delta:number){
+    const to=index+delta
+    if(to<0||to>=this.queue.length)return
+    const [item]=this.queue.splice(index,1)
+    this.queue.splice(to,0,item)
+  }
+}

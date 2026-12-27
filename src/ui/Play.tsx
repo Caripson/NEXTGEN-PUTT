@@ -1,5 +1,6 @@
 import {type Game} from '../game'
 import {active,current} from '../rules/match'
+import {MiniBall} from './BallPicker'
 import {Icon} from './Icon'
 import {Location} from './Home'
 export function Play({g}:{g:Game}){
@@ -20,11 +21,12 @@ export function Play({g}:{g:Game}){
       <button className="glass round" aria-label={t.pause} onClick={()=>g.pause()}><Icon name="pause"/></button>
     </div>
     <div className="stats glass">
-      <div className="player"><span style={{background:p.color}}/><b>{p.name}</b></div>
+      <div className="player"><MiniBall player={p}/><b>{p.name}</b></div>
       <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
       <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
     </div>
     {r.mode==='test'&&<button className="back-editor glass" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
+    {p.cpu&&<button className="fast-cpu glass" aria-label={g.opponent.fast?t.normal:t.fast} aria-pressed={g.opponent.fast} onClick={()=>g.toggleFast()}><Icon name="fast"/><span>{p.cpu} · {r.stage==='moving'?t.stroke:g.opponent.planning?t.planning:t.aiming}</span><b>{g.opponent.fast?'4×':'1×'}</b></button>}
     {g.canHit&&<>
       {g.prefs.tips&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{t.helpPull}</span></div></div>}
       <div className="fine">

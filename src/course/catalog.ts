@@ -1,5 +1,6 @@
 import {places,type Hole,type Place} from './model'
 import {readCourse} from './format'
+export const available:Place[]=['tylosand','krabi']
 export const titles=['West Coast Welcome','The Bank Shot','Black Sand','Mill Timing','Atlantic Curve','Echo Canyon','Bamboo Split','Skyline Drop','Last Light']
 export const pars=[2,2,3,3,3,3,3,4,4]
 export const cities=['Tylösand','Stockholm','Vík','Kinderdijk','Madeira','Wadi Rum','Kyoto','Singapore','Krabi']

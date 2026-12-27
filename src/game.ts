@@ -1,4 +1,9 @@
-import {fetchHole} from './course/catalog'
+import {RoundStore} from './storage/rounds'
+import {Opponent} from './ai/opponent'
+import {Setup} from './rules/setup'
+import {acceptTurn,leaders,nextHole,resumeStroke} from './rules/match'
+import {playable} from './course/validate'
+import {available,fetchHole} from './course/catalog'
 import {compile,type Course} from './course/geometry'
 import {blend,clamp,direction,distance,normalAngle,places,type Hole} from './course/model'
 import {Database} from './storage/database'
@@ -18,7 +23,7 @@ import {StepClock,startBall,step,type Ball,type Simulation} from './simulation/p
 import {DT,daylightAt,windAt} from './simulation/world'
 import {preferences,savePreferences,type Preferences} from './storage/preferences'
 
-export type Screen='home'|'game'|'pause'|'settings'|'library'|'studio'
+export type Screen='home'|'game'|'pause'|'settings'|'library'|'studio'|'setup'
 const neutral=()=>({mode:'shot' as CameraMode,yaw:0,zoom:1,pitch:0})
 export class Game {
   private listeners=new Set<()=>void>()
@@ -55,6 +60,12 @@ export class Game {
   saving=false
   db=new Database(()=>{this.storageError=true;this.changed()})
   library=new Library(this.db)
+  store=new RoundStore(this.db,()=>{this.storageError=true;this.changed()})
+  opponent=new Opponent()
+  setup?:Setup
+  previewing=false
+  shareWinner=false
+  parentRound?:Round
   studio?:Studio
   private testShots:Shot[]=[]
   private testTrail:Point[]=[]
@@ -65,7 +76,11 @@ export class Game {
   snapshot=()=>this.revision
   changed=()=>{this.revision++;for(const fn of this.listeners)fn()}
   get lang(){return this.prefs.language==='sv'?sv:en}
-  get number(){return this.course?places.indexOf(this.course.hole.conditions.place)+1:9}
+  get number(){
+    if(this.round&&this.round.mode!=='quick'&&this.round.mode!=='test')return this.round.index+1
+    return this.placeNumber
+  }
+  get placeNumber(){return this.course?places.indexOf(this.course.hole.conditions.place)+1:9}
   get canHit(){
     return !this.loading&&!this.error&&!this.lost&&this.screen==='game'&&this.round?.stage==='ready'&&!current(this.round).cpu&&this.busy<=0&&!this.sim
   }
@@ -96,9 +111,11 @@ export class Game {
       speed:()=>this.prefs.sensitivity,mode:()=>this.prefs.controls
     })
     this.raf=requestAnimationFrame(this.frame)
+    void this.store.open().then(this.changed)
     void this.home()
   }
   dispose(){
+    this.opponent.dispose()
     this.closed=true
     cancelAnimationFrame(this.raf);this.input?.dispose();this.world?.dispose()
   }
@@ -114,10 +131,10 @@ export class Game {
     this.screen='settings'
     this.changed()
   }
-  private async setCourse(hole:Hole){
+  private async setCourse(hole:Hole,flagNumber?:number){
     this.course=compile(hole)
     this.loading=true
-    await this.world!.load(this.course,this.number,n=>{this.progress=n;this.changed()})
+    await this.world!.load(this.course,flagNumber??this.number,n=>{this.progress=n;this.changed()})
     this.progress=1
     this.loading=false
     this.changed()
@@ -125,6 +142,7 @@ export class Game {
   async home(){
     const sequence=++this.setupSequence
     this.input?.cancel();this.sim=undefined;this.round=undefined
+    this.opponent.cancel();this.setup=undefined;this.parentRound=undefined;this.shareWinner=false;this.previewing=false
     this.studio=undefined;this.world?.setTrace([])
     this.screen='home';this.toast='';this.busy=0
     try {
@@ -201,26 +219,119 @@ export class Game {
   returnToEditor(){
     const studio=this.studio
     if(!studio)return
-    this.input?.cancel();this.sim=undefined;this.previous=undefined;this.toast='';this.busy=0
+    this.opponent.cancel();this.input?.cancel();this.sim=undefined;this.previous=undefined;this.toast='';this.busy=0
     this.round=undefined;this.screen='studio'
     if(this.testTrail.length)studio.d.trace=this.testTrail
     this.world?.setTrace(studio.d.showTrace?studio.d.trace:[])
     this.world?.rig.reset()
     studio.invalidate()
   }
-  quick(){if(this.course)void this.start('quick',[this.course.hole],[{...classic,name:this.lang.player+' 1'}])}
+  async configure(tour=false,holes?:Hole[]){
+    const sequence=++this.setupSequence
+    this.loading=true;this.progress=0;this.changed()
+    this.studio=undefined;this.round=undefined;this.sim=undefined
+    this.world?.setTrace([])
+    try{
+      let loaded=0
+      const originals=await Promise.all(available.map(async id=>{
+        const h=await fetchHole(id);this.progress=(++loaded)/available.length*.38;this.changed();return h
+      }))
+      await this.library.open()
+      if(sequence!==this.setupSequence)return
+      const personal=this.library.holes.map(v=>v.hole).filter(playable)
+      this.setup=new Setup(tour,originals,personal,this.lang.player,holes)
+      this.setup.listName=this.lang.playlist+' '+(this.library.playlists.length+1)
+      this.screen='setup'
+      await this.setCourse(this.setup.hole)
+    }catch(error){console.error(error);this.error=this.lang.loadError;this.changed()}
+  }
+  async chooseHole(index:number){
+    const setup=this.setup
+    if(!setup)return
+    const n=setup.tour||setup.mode==='three'||setup.mode==='nine'?setup.originals.length:setup.courses.length
+    setup.selected=(index+n)%n
+    const id=++this.setupSequence
+    this.previewing=true
+    const next=compile(setup.hole)
+    this.changed()
+    await this.world?.load(next,places.indexOf(next.hole.conditions.place)+1)
+    if(id===this.setupSequence){this.course=next;this.previewing=false;this.changed()}
+  }
+  kickoff(){
+    const setup=this.setup
+    if(!setup||!setup.valid||this.previewing)return
+    void this.start(setup.tour?'tour':'local',setup.sequence,setup.players)
+  }
+  quick(){
+    if(!this.course)return
+    const h=this.store.last
+    const selected=h&&h.id!==this.course.hole.id?h:this.course.hole
+    void this.start('quick',[selected],[{...classic,name:this.lang.player+' 1'}])
+  }
+  private persist(){
+    const r=this.round
+    if(r)this.store.save(r)
+  }
+  async continueRound(){
+    const saved=this.store.saved
+    if(!saved)return
+    const r=structuredClone(saved)
+    this.input?.cancel();this.opponent.cancel();this.round=r
+    this.setup=undefined;this.studio=undefined
+    await this.setCourse(r.holes[r.index])
+    this.sim=resumeStroke(r,this.course!)
+    this.serial=r.serial;this.busy=0
+    this.previous=undefined;this.screen='game';this.clock.reset()
+    this.resetView()
+    if(r.pending){this.aim=r.pending.shot.yaw;this.view.yaw=this.aim}
+    this.changed()
+  }
+  async advanceHole(){
+    const r=this.round
+    if(!r||r.stage!=='score')return
+    const hole=r.holes[r.index+1]
+    await this.setCourse(hole,r.index+2)
+    nextHole(r,this.course!)
+    this.store.remember(hole);this.persist();this.resetView();this.changed()
+  }
+  handoff(){
+    if(!this.round)return
+    acceptTurn(this.round);this.persist();this.resetView();this.changed()
+  }
+  rematch(){
+    const r=this.parentRound??this.round
+    if(!r)return
+    if(r.mode==='test'){void this.testDraft(!!current(r).cpu);return}
+    this.parentRound=undefined
+    void this.start(r.mode,r.holes,r.players)
+  }
+  suddenDeath(){
+    const r=this.round
+    if(!r)return
+    const tied=leaders(r)
+    if(tied.length<2)return
+    this.parentRound??=r
+    void this.start('playoff',[r.holes[r.index]],tied.map(i=>r.players[i]))
+  }
+  toggleFast(){this.opponent.fast=!this.opponent.fast;this.changed()}
   async start(mode:Mode,holes:Hole[],players:Player[]){
     this.setupSequence++
+    this.opponent.cancel();this.previewing=false;this.shareWinner=false
     this.input?.cancel();this.sim=undefined;this.previous=undefined
-    if(this.course?.hole!==holes[0])await this.setCourse(holes[0])
+    this.world?.setTrace([])
+    if(this.course?.hole!==holes[0]||['local','tour','playoff'].includes(mode))await this.setCourse(holes[0],['local','tour','playoff'].includes(mode)?1:places.indexOf(holes[0].conditions.place)+1)
+    this.setup=undefined
     this.round=createRound(mode,holes,players,this.course!,Math.floor(Math.random()*4294967296))
     this.screen='game'
+    if(mode!=='test'&&mode!=='challenge')this.store.remember(holes[0])
+    this.persist()
     this.clock.reset();this.toast='';this.busy=0
     this.resetView()
     this.changed()
   }
   pause(){
     if(this.screen==='game'){
+      this.persist()
       this.screen='pause'
       this.input?.cancel()
       this.changed()
@@ -229,7 +340,7 @@ export class Game {
   resume(){this.screen='game';this.last=0;this.changed()}
   escape(){
     if(this.screen==='pause')this.resume()
-    else if(this.screen==='library')void this.home()
+    else if(this.screen==='library'||this.screen==='setup')void this.home()
     else if(this.screen==='studio'&&this.studio){
       if(this.studio.tool){this.studio.tool=undefined;this.studio.invalidate()}
       else void this.openLibrary()
@@ -270,22 +381,28 @@ export class Game {
   }
   putt(power:number){
     if(!this.canHit||!this.round||!this.course||this.input?.charge.active)return
+    this.issue({power,yaw:this.aim,tick:this.round.tick})
+  }
+  private issue(shot:Shot){
     const r=this.round
-    const s=commit(r,this.course,{power,yaw:this.aim,tick:r.tick})
+    if(!r||!this.course)return
+    const s=commit(r,this.course,shot)
     if(!s)return
     this.serial=r.serial;this.sim=s
+    this.persist()
     if(r.mode==='test'&&r.pending){
       this.testShots.push({...r.pending.shot})
       this.testTrail=[{x:s.ball.x,y:s.ball.y,z:s.ball.z}]
     }
     this.previous=undefined
-    if(this.prefs.tips)this.option('tips',false)
+    if(this.prefs.tips&&!current(r).cpu)this.option('tips',false)
     this.toast='';this.changed()
   }
   private endStroke(s:Simulation){
     const r=this.round!
     const index=r.turn
     if(!settle(r,s,this.serial))return
+    this.persist()
     if(r.mode==='test'&&s.outcome==='sunk')this.studio?.d.verify(r.players[index].name,r.seed,this.testShots)
     const t=this.lang
     this.toast=s.outcome==='water'?t.water:s.outcome==='fault'?t.fault:r.seats[index].max?t.limit:s.outcome==='sunk'?r.seats[index].strokes===1?t.ace:t.sunk:''
@@ -308,6 +425,16 @@ export class Game {
       return
     }
     if(r.stage!=='ready'&&r.stage!=='moving')return
+    if(r.stage==='ready'&&current(r).cpu){
+      this.opponent.start(r,this.course,yaw=>{
+        this.aim=yaw
+        if(this.view.mode==='shot')this.view.yaw=yaw
+        this.changed()
+      })
+      if(this.opponent.planning&&r.tick>=this.opponent.waitingTick)return
+      const shot=this.opponent.release(r.tick)
+      if(shot){this.issue(shot);return}
+    }
     r.seconds+=DT
     if(r.stage==='ready'){r.tick++;return}
     const s=this.sim
@@ -325,7 +452,7 @@ export class Game {
     const seconds=r?.seconds??this.previewTime
     const clock=r?.tick??this.previewTime/DT
     const interp=this.previous&&this.sim?.outcome==='moving'?{...b,...blend(this.previous,b,this.fraction)}:b
-    let mode:CameraMode=r?this.view.mode:'menu'
+    let mode:CameraMode=r?this.view.mode:this.screen==='setup'?'preview':'menu'
     const ballCam=this.sim&&this.sim.outcome==='moving'&&this.remaining<1.38&&this.sim.age>32&&!this.prefs.reduced
     if(ballCam&&mode==='shot')mode='cup'
     const focus=mode==='top'||mode==='overview'?midPoint(c):interp
@@ -334,6 +461,10 @@ export class Game {
       view:{...this.view,mode,seconds,focus,locked:!!this.input?.charge.active,reduced:this.prefs.reduced},
       style:r?current(r):classic,ball:interp,guide:this.canHit?this.prefs.assist:'off',aim:this.aim,ghosts:[]
     }
+    if(r){
+      if(this.prefs.ghosts)frame.ghosts=r.seats.flatMap((seat,i)=>i===r.turn||seat.done||distance(seat.ball,interp)<.14?[]:[{position:seat.ball,style:r.players[i]}])
+      if(current(r).cpu&&r.stage==='ready'&&this.opponent.preview)frame.guide='line'
+    }else if(this.screen==='setup'&&this.setup)frame.style=this.setup.players[this.setup.focus]??classic
     if(this.screen==='studio'&&this.studio){
       frame.view=this.studio.view(seconds)
       frame.hidden=true;frame.hidePole=!this.studio.d.view.inspect
@@ -350,7 +481,10 @@ export class Game {
     if(this.error||this.lost||document.hidden||this.loading)return
     this.input?.tick(dt)
     if(!this.round)this.previewTime+=dt
-    if(this.screen==='game')this.fraction=this.clock.advance(dt,this.advance)
+    if(this.screen==='game'){
+      const fast=this.round&&current(this.round).cpu&&this.opponent.fast
+      this.fraction=this.clock.advance(dt*(fast?4:1),this.advance)
+    }
     const staticPage=this.screen==='library'||this.screen==='pause'||this.screen==='settings'||
        (this.screen==='studio'&&!this.studio?.d.view.inspect)
     if(!staticPage||this.stageAction!==this.revision||now-this.lastStageRender>120){

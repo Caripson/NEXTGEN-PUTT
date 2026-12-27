@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {cities,fetchHole} from '../course/catalog'
+import {available,cities,fetchHole} from '../course/catalog'
 import {ImportError} from '../course/format'
 import {places,type Hole} from '../course/model'
 import {playable} from '../course/validate'
@@ -34,11 +34,11 @@ export function Gallery({g}:{g:Game}){
   const t=g.lang
   const [templates]=useState(()=>[emptyHole(t.newHole),template(t.starter,'line'),template(t.bend,'bend'),template(t.leap,'jump'),template(t.uTurn,'u')])
   useEffect(()=>{
-    if(tab==='originals'&&!originals.length)Promise.all([fetchHole('tylosand'),fetchHole('krabi')]).then(setOriginals).catch(()=>setNotice(t.loadError))
+    if(tab==='originals'&&!originals.length)Promise.all(available.map(fetchHole)).then(setOriginals).catch(()=>setNotice(t.loadError))
   },[tab,originals.length,t])
   const open=(h:Hole)=>void g.edit({hole:h})
   const copy=(h:Hole)=>open(copyOf(h,h.name+' · '+t.copy))
-  const play=(holes:Hole[])=>void g.start(holes.length===1?'quick':'local',holes,[{...classic,name:t.player+' 1'}])
+  const play=(holes:Hole[])=>holes.length===1?void g.start('quick',holes,[{...classic,name:t.player+' 1'}]):void g.configure(false,holes)
   const download=(holes:Hole[],name?:string)=>{
     try{exportFile(holes,name);setNotice('')}catch(e){setNotice(fileMessage(g,e))}
   }

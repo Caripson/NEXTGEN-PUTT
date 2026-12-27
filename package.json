@@ -19,7 +19,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "playwright test",
     "format": "prettier --write src tests tools",
-    "courses": "tsx tools/courses.ts"
+    "courses": "tsx tools/courses.ts",
+    "benchmark": "tsx tools/benchmark.ts"
   },
   "dependencies": {
     "react": "19.2.9",
