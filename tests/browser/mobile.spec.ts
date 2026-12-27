@@ -3,11 +3,22 @@ import { button, strokes } from './flows'
 
 test.use({
   viewport: { width: 390, height: 844 },
-  isMobile: true,
+  // Playwright's GTK mobile viewport stays at its initial CSS size after a
+  // rotation. On Linux WebKit resize a touch viewport at the same DPR instead.
+  // The separate landscape launch below keeps native mobile emulation enabled.
+  isMobile: async ({ browserName }, use) => {
+    await use(browserName !== 'webkit' || process.platform !== 'linux')
+  },
   hasTouch: true,
   deviceScaleFactor: 3,
   locale: 'sv-SE',
 })
+
+async function checkViewport(page: Page, width: number, height: number, dpr: number) {
+  await expect
+    .poll(() => page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]))
+    .toEqual([width, height, dpr])
+}
 
 async function checkControls(page: Page, spot: string) {
   const sizes = await page.evaluate(() => {
@@ -50,6 +61,7 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   await page.goto('./')
   await expect(button(page, 'Snabbspel')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+  await checkViewport(page, 390, 844, 3)
   await checkControls(page, 'Home')
   await page.screenshot({ path: info.outputPath('start.jpg'), scale: 'css' })
   await button(page, 'Snabbspel').tap()
@@ -57,8 +69,10 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   await button(page, 'Sikta höger').tap()
   await expect(page.locator('.angle')).toHaveText('0.2°')
   await page.setViewportSize({ width: 844, height: 390 })
+  await checkViewport(page, 844, 390, 3)
   await button(page, 'Återställ vy').tap()
   await checkControls(page, 'Play')
+  await page.screenshot({ path: info.outputPath('landscape.jpg'), scale: 'css' })
   await page.getByLabel('Kraft', { exact: true }).fill('155')
   await button(page, 'Slå').tap()
   await expect(strokes(page)).toHaveText('1')
@@ -66,6 +80,7 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   await button(page, 'Paus').tap()
   await button(page, 'Huvudmeny').tap()
   await page.setViewportSize({ width: 390, height: 844 })
+  await checkViewport(page, 390, 844, 3)
   await button(page, 'Bygg bana').tap()
   await expect(button(page, 'Mallar')).toBeVisible()
   await checkControls(page, 'Templates')
@@ -87,4 +102,45 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   await expect(page.locator('.tile').filter({ hasText: 'Verifierad' })).toHaveCount(1)
   await checkControls(page, 'My holes')
   expect(issues).toEqual([])
+})
+
+test.describe('Tablet in landscape', () => {
+  test.use({
+    viewport: { width: 1180, height: 820 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+  })
+
+  test('Mobile touch camera, aim and putt from a fresh landscape launch', async ({ page }, info) => {
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'ngputt.preferences.v1',
+        JSON.stringify({ quality: 'low', controls: 'set', autoReplay: false }),
+      ),
+    )
+    await page.goto('./')
+    await button(page, 'Snabbspel').tap()
+    await checkViewport(page, 1180, 820, 2)
+    const camera = button(page, 'Byt kamera')
+    await button(page, 'Sikta vänster').tap()
+    for (const title of ['Översikt', 'Uppifrån', 'Slagvy']) {
+      await camera.tap()
+      await expect(camera).toHaveAttribute('title', title)
+      await expect(page.locator('.angle')).toHaveText('-0.2°')
+      await expect(strokes(page)).toHaveText('0')
+    }
+    await button(page, 'Återställ vy').tap()
+    await expect(page.locator('.angle')).toHaveText('0.0°')
+    await page.getByLabel('Kraft', { exact: true }).fill('155')
+    await checkControls(page, 'Tablet')
+    // Let the glide down from the overhead camera finish before capturing the HUD.
+    await page.waitForTimeout(1100)
+    await page.screenshot({ path: info.outputPath('tablet.jpg'), scale: 'css' })
+    await button(page, 'Slå').tap()
+    await expect(button(page, 'Slå')).toBeVisible()
+    await expect(strokes(page)).toHaveText('1')
+    expect(errors).toEqual([])
+  })
 })

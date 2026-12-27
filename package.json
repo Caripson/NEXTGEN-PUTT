@@ -28,7 +28,8 @@
     "smoke": "playwright test smoke --project=chromium",
     "perf": "tsx tools/performance.ts",
     "verify:deployment": "tsx tools/deployment.ts",
-    "resources": "tsx tools/resources.ts"
+    "resources": "tsx tools/resources.ts",
+    "test:audio": "tsx tools/audio.ts"
   },
   "dependencies": {
     "react": "19.2.9",

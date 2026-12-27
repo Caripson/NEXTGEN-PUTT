@@ -2,8 +2,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { chromium, webkit } from '@playwright/test'
+import { places } from '../src/course/model'
+import { titles } from '../src/course/catalog'
+import { en } from '../src/lang/en'
 
 const {
+  TOUR,
   ENGINE = 'webkit',
   DETAIL = 'auto',
   WIDTH = '1280',
@@ -94,6 +98,27 @@ async function steady(label: string) {
   }, frames)
   return { ...report(label, items), start, end: await size() }
 }
+const button = (name: string) => page.getByRole('button', { name, exact: true })
+const power = page.locator('.dial input')
+async function stroke(label: string) {
+  const start = await size()
+  const flight = page.evaluate(async () => {
+    const times: number[] = []
+    const limit = performance.now() + 80000
+    while (performance.now() < limit) {
+      const t = await new Promise<number>((done) => requestAnimationFrame(done))
+      if (!document.querySelector('.dial')) times.push(t)
+      else if (times.length) break
+    }
+    return times
+  })
+  await button('Putt').click()
+  const sample = { ...report(label, await flight), start, end: await size() }
+  await power.waitFor()
+  if ((await page.getByTestId('strokes').textContent()) !== '1')
+    throw Error(label + ' did not finish in one stroke')
+  return sample
+}
 try {
   await page.goto(GAME_URL, { waitUntil: 'domcontentloaded' })
   const quick = page.getByRole('button', { name: 'Quick Play', exact: true })
@@ -120,30 +145,32 @@ try {
     deviceScaleFactor,
   }
   console.log(info)
-  const menu = await steady('Krabi menu')
-  await quick.click()
-  const power = page.locator('.dial input')
-  await power.fill('798')
-  const ready = await steady('Krabi aim')
-  const start = await size()
-  const flight = page.evaluate(async () => {
-    const times: number[] = []
-    const limit = performance.now() + 80000
-    while (performance.now() < limit) {
-      const t = await new Promise<number>((done) => requestAnimationFrame(done))
-      if (!document.querySelector('.dial')) times.push(t)
-      else if (times.length) break
+  const scenarios: Awaited<ReturnType<typeof steady>>[] = []
+  if (TOUR) {
+    for (const [i, place] of places.entries()) {
+      await button(en.studio).click()
+      await button(en.originals).click()
+      await button(en.play + ' ' + titles[i]).click()
+      await power.fill('320')
+      const number = await page.locator('.course-title strong').textContent()
+      if (number !== String(i + 1).padStart(2, '0')) throw Error('Wrong course for ' + place)
+      scenarios.push(await steady(place + ' aim'))
+      scenarios.push(await stroke(place + ' rolling'))
+      await button(en.pause).click()
+      await button(en.home).click()
     }
-    return times
-  })
-  await page.getByRole('button', { name: 'Putt', exact: true }).click()
-  const jump = { ...report('Krabi jump', await flight), start, end: await size() }
-  await power.waitFor()
-  if ((await page.getByTestId('strokes').textContent()) !== '1') throw Error('Jump did not land')
+  } else {
+    scenarios.push(await steady('Krabi menu'))
+    await quick.click()
+    await power.fill('798')
+    scenarios.push(await steady('Krabi aim'))
+    scenarios.push(await stroke('Krabi jump'))
+  }
   if (errors.length) throw Error(errors.join('\n'))
   mkdirSync('.artifacts', { recursive: true })
-  const file = OUTPUT ?? `.artifacts/perf-${ENGINE}-${width}-${height}-${DETAIL}.json`
-  writeFileSync(file, JSON.stringify({ info, scenarios: [menu, ready, jump] }, null, 2))
+  const file =
+    OUTPUT ?? `.artifacts/perf-${TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
+  writeFileSync(file, JSON.stringify({ info, scenarios }, null, 2))
   console.log('Saved', file)
 } finally {
   await browser.close()

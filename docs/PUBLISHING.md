@@ -23,9 +23,17 @@ GAME_URL=http://127.0.0.1:4187/ GUIDE=1 LANGUAGE=sv WIDTH=1024 HEIGHT=600 DETAIL
 
 For two versions intended to render the same scenes, serve them on separate ports with the correct base paths. Run `BASELINE_URL=http://127.0.0.1:4197/ GAME_URL=http://127.0.0.1:4187/ npm run compare`. This WebKit check fixes animation time, collects the menu and nine hole previews at 1140 × 670 on High and compares the composited pixels. Inspect both sets in `.artifacts/comparison` when making intentional art changes.
 
-Use `GAME_URL=http://127.0.0.1:4187/ npm run perf` for a frame-time trace. Adjust `WIDTH`, `HEIGHT`, `DPR`, `DETAIL`, `SAMPLES` and `ENGINE` to compare scenarios. A resized browser on a desktop tests layout at a chosen pixel density. The results only measure the host GPU and CPU.
+Run `npm run test:audio` for offline stereo checks of nine environments, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
+
+Use `GAME_URL=http://127.0.0.1:4187/ npm run perf` for a frame-time trace. Adjust `WIDTH`, `HEIGHT`, `DPR`, `DETAIL`, `SAMPLES` and `ENGINE` to compare scenarios. Set `TOUR=1` to measure both aiming and a rolling shot through the playtest interface at each of the nine locations. A resized browser on a desktop tests layout at a chosen pixel density. The results only measure the host GPU and CPU.
 
 Use `GAME_URL=http://127.0.0.1:4187/ DETAIL=high npm run resources` to preview all nine courses four times in the same WebKit window. The tool records explicitly allocated and deleted WebGL handles, separating still-live objects created during previous previews from the current view. Repeat with `DETAIL=medium` and `DETAIL=low`. The output is stored at `.artifacts/webgl.json` unless `OUTPUT` is set. This test counts handles. It does not measure video memory in bytes.
+
+## Optional clean browser checks
+
+On GitHub, choose **Actions → Browser checks → Run workflow** and select the revision. The manual [workflow](../.github/workflows/browser-checks.yml) creates independent Ubuntu 24.04 jobs for Chromium with SwiftShader and WebKit with Mesa and Xvfb. Both use a static server mounted at `/NEXTGEN-PUTT/`. The jobs compare all response bodies with the build before they start Playwright. Three failing cases stop a job early. Each job also renders the offline sound probes. The landscape tablet test launches in mobile mode on both engines. For in-place rotation on Linux WebKit, Playwright resizes a touch viewport with the same pixel ratio because the GTK mobile layout otherwise retains its initial dimensions. The phone test asserts both CSS dimensions after each rotation. The test screenshots are available in the workflow artefacts for seven days. The checks use synthetic players and run without production credentials. They do not deploy anything.
+
+The automatic CI and Pages workflows still run on source pushes. Their shorter checks are separate from this full browser pass. Performance numbers need a real target device and a visible tab.
 
 ## Rehearse the Pages path
 
