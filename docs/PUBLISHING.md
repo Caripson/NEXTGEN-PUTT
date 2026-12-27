@@ -1,5 +1,18 @@
 # Test and publish
 
+## Play a release build
+
+The [release downloads](https://github.com/Caripson/NEXTGEN-PUTT/releases) include two builds of the game. Unpack only the one that matches your web root.
+
+| Archive | Where to serve it |
+| --- | --- |
+| `NEXTGEN-PUTT-v1.0.0-static.zip` | Extract at the web root. Open `/`. |
+| `NEXTGEN-PUTT-v1.0.0-pages.zip` | Extract at the web root. It contains a `NEXTGEN-PUTT` directory. Open `/NEXTGEN-PUTT/`. |
+
+For a local test with Python 3, open a terminal in the folder containing the unpacked files. Run `python3 -m http.server 4187 --bind 127.0.0.1` and open `http://127.0.0.1:4187/` or `http://127.0.0.1:4187/NEXTGEN-PUTT/` as appropriate. Stop the server with Ctrl+C. Browsers require HTTP or HTTPS for the modules and worker. Saves belong to the browser and site origin. Use Course Studio's export before moving between hosts.
+
+The three single-hole examples and the nine-hole playlist use the same import command in Course Studio. Download both archives, all four course files and `SHA256SUMS` to an empty folder to check them together with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
+
 ## From a clean checkout
 
 Use Node.js 22 (22.13+) or 24+, npm and the checked-in lockfile. No credentials are needed to build, test or play locally.
@@ -22,6 +35,8 @@ GAME_URL=http://127.0.0.1:4187/ GUIDE=1 LANGUAGE=sv WIDTH=1024 HEIGHT=600 DETAIL
 ```
 
 For two versions intended to render the same scenes, serve them on separate ports with the correct base paths. Run `BASELINE_URL=http://127.0.0.1:4197/ GAME_URL=http://127.0.0.1:4187/ npm run compare`. This WebKit check fixes animation time, collects the menu and nine hole previews at 1140 × 670 on High and compares the composited pixels. Inspect both sets in `.artifacts/comparison` when making intentional art changes.
+
+Run `GAME_URL=http://127.0.0.1:4187/ npm run test:insets` against the root production preview to test simulated safe areas. A dedicated WebKit page temporarily substitutes CSS environment values for eight combinations of screen size and reserved edges. The test checks the fixed controls in the menus, both power modes and Studio, then stores 48 screenshots in `.artifacts/insets`. It also projects the ball and cup against the measured controls on all nine holes. Scrollable panel contents are excluded. This test cannot establish which insets Safari supplies on a particular device.
 
 Run `npm run test:audio` for offline stereo checks of nine environments, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
 

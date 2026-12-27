@@ -80,5 +80,4 @@ Följ bryggan i en båge åt höger eller sikta mitt mellan rampens pilar. En mi
 
 Öppna **Bygg bana → Världstour → Bygg om**. Flytta koppen, ändra vinden under **Miljö** och tryck **Provspela**. Originalet ligger kvar. När kopian har ett lyckat provspel kan du öppna **Mina banor** och välja **Utmana en vän**.
 
-[Hela touren som en ordnad fil](../public/examples/world-tour.ngputt.json) · [Bygguide](../CONTRIBUTING.md)
-
+[Hela touren som en ordnad fil](../public/examples/world-tour.ngputt.json) · [Bygguide](STUDIO.md) · [Testresultat](QA.md)
