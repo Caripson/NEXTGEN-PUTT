@@ -1,3 +1,4 @@
+import { strokeCount } from '../lang/counts'
 import type { Game } from '../game'
 import type { Kind, Part } from '../course/model'
 import {
@@ -301,8 +302,8 @@ function Checks({ g }: { g: Game }) {
             {t.verified} · {proof.player}
           </p>
           <small>
-            {new Date(proof.completed).toLocaleDateString(g.prefs.language)} · {proof.shots.length}{' '}
-            {t.strokes.toLowerCase()}
+            {new Date(proof.completed).toLocaleDateString(g.prefs.language)} ·{' '}
+            {strokeCount(t, proof.shots.length)}
           </small>
           {proof.shots.map((cmd, i) => (
             <small key={i}>

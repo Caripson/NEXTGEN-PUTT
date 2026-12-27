@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { defaults, envelope, part, type Hole } from '../../src/course/model'
+import { WATER } from '../../src/course/geometry'
 import { readCourse, writeCourse } from '../../src/course/format'
 import { begin, button, pull, strokes } from './flows'
 
@@ -31,13 +32,11 @@ test('Ordered round export, fresh import, eight seats, six CPU levels and shared
   expect(saved.holes.map((h) => h.id)).toEqual(['tylosand', 'krabi', 'kyoto'])
   await button(page, 'Back').tap()
   await button(page, 'Course Studio').tap()
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: file.suggestedFilename(),
-      mimeType: 'application/json',
-      buffer: Buffer.from(text),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: file.suggestedFilename(),
+    mimeType: 'application/json',
+    buffer: Buffer.from(text),
+  })
   await expect(page.getByRole('status')).toContainText('Imported')
   const lists = page.locator('.tile').filter({ hasText: 'Postcards' })
   await expect(lists).toHaveCount(2)
@@ -89,13 +88,11 @@ test('An imported route runs below a bridge, through a low tunnel and into the c
     ],
   }
   await button(page, 'Course Studio').click()
-  await page
-    .locator('input[type=file]')
-    .setInputFiles({
-      name: 'passage.ngputt.json',
-      mimeType: 'application/json',
-      buffer: Buffer.from(writeCourse(envelope([h]))),
-    })
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'passage.ngputt.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(writeCourse(envelope([h]))),
+  })
   await expect(page.getByRole('status')).toContainText('Imported')
   await button(page, 'Play Passage').click()
   await expect(strokes(page)).toHaveText('0')
@@ -111,5 +108,42 @@ test('An imported route runs below a bridge, through a low tunnel and into the c
   expect(remaining).toBeGreaterThan(3.2)
   await pull(page, Math.sqrt(2.08 * remaining + 1.31) / 8.8)
   await expect(button(page, 'Play again')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('A shoreline green imported just above sea level keeps its cup playable', async ({
+  page,
+}, info) => {
+  const errors = await begin(page)
+  const y = WATER + 0.065
+  const h: Hole = {
+    name: 'Spring tide',
+    id: 'shore',
+    revision: 1,
+    par: 2,
+    conditions: { ...defaults('tylosand'), wind: 0 },
+    parts: [
+      part('tee', 'start', 0, 0, y),
+      { ...part('straight', 'mat', 0, 1.8, y), length: 7, width: 2.4, walls: 15 },
+      part('cup', 'pin', 0, -4, y),
+    ],
+  }
+  await button(page, 'Course Studio').click()
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'shore.ngputt.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(writeCourse(envelope([h]))),
+  })
+  await expect(page.getByRole('status')).toContainText('Imported')
+  await button(page, 'Spring tide').click()
+  await button(page, 'Playtest').click()
+  await expect(strokes(page)).toHaveText('0')
+  await page.waitForTimeout(650)
+  await page.screenshot({ path: info.outputPath('shore.jpg'), quality: 92 })
+  await pull(page, 0.35)
+  await expect(page.getByText('Spring tide · 1 stroke', { exact: true })).toBeVisible()
+  await expect(button(page, 'Play again')).toBeVisible()
+  await button(page, 'Back to Studio').click()
+  await expect(page.locator('.proof-tag')).toContainText('Verified')
   expect(errors).toEqual([])
 })

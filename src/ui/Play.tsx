@@ -1,3 +1,4 @@
+import { strokeCount } from '../lang/counts'
 import { type Game } from '../game'
 import { active, current } from '../rules/match'
 import { MiniBall } from './BallPicker'
@@ -227,12 +228,13 @@ export function Pause({ g }: { g: Game }) {
 }
 export function End({ g }: { g: Game }) {
   const t = g.lang
+  const seat = active(g.round!)
   return (
     <div className="shade">
       <section className="panel compact">
-        <h1>{active(g.round!).max ? t.limit : active(g.round!).strokes === 1 ? t.ace : t.sunk}</h1>
+        <h1>{seat.max ? t.limit : seat.strokes === 1 ? t.ace : t.sunk}</h1>
         <div>
-          {g.course?.hole.name} · {active(g.round!).strokes} {t.strokes.toLowerCase()}
+          {g.course?.hole.name} · {strokeCount(t, seat.strokes)}
         </div>
         {g.round?.mode === 'test' && (
           <button className="primary" onClick={() => g.returnToEditor()}>

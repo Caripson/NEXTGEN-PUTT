@@ -1,3 +1,4 @@
+import { strokeCount } from '../lang/counts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
 import { active, current, leaders, total, type Round } from '../rules/match'
@@ -98,9 +99,7 @@ export function Score({ g }: { g: Game }) {
                       ' ' +
                       t.players.toLowerCase() +
                       ' · ' +
-                      total(r, first[0]) +
-                      ' ' +
-                      (total(r, first[0]) === 1 ? t.stroke : t.strokes).toLowerCase()
+                      strokeCount(t, total(r, first[0]))
                     : winner}
                 </h2>
               )}
