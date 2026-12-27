@@ -222,3 +222,12 @@ input[type=range]{width:100%;min-height:44px;margin:0}
 .country.jo:after{content:"";position:absolute;inset:0;background:#c6354e;clip-path:polygon(0 0,55% 50%,0 100%)}
 .country.jp{background:radial-gradient(circle,#cd2f44 29%,white 31%)}
 .country.sg{background:radial-gradient(circle at 22% 25%,white 11%,transparent 12%),linear-gradient(#fb4355 50%,white 50%)}
+.flyover{border-radius:16px;display:flex;align-items:center;gap:14px;position:absolute;bottom:var(--bottom);right:var(--right);font-size:14px;font-weight:600;padding:4px 5px 4px 16px}
+.flyover button{min-height:44px}
+.notice-link{display:inline-flex;align-items:center;color:var(--sea);min-height:44px}
+.notice-link:focus-visible{outline:3px solid #ffe085}
+@media (orientation:portrait){.flyover span{display:none}.flyover{padding:3px}}
+@media (max-width:480px) and (orientation:portrait){
+  .practice{top:calc(var(--top) + 115px);max-width:calc(100% - 32px);width:auto}
+  .practice span{display:none}
+}

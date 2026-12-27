@@ -11,6 +11,7 @@ const Configure=lazy(()=>import('./ui/Setup').then(m=>({default:m.Configure})))
 const Gallery=lazy(()=>import('./ui/Library').then(m=>({default:m.Gallery})))
 const Editor=lazy(()=>import('./ui/Editor').then(m=>({default:m.Editor})))
 function App(){
+  const [dismissed,dismiss]=useState(false)
   const [g]=useState(()=>new Game())
   const canvas=useRef<HTMLCanvasElement>(null)
   useSyncExternalStore(g.subscribe,g.snapshot)
@@ -35,6 +36,7 @@ function App(){
     :!g.transition&&(g.round?.stage==='score'||g.round?.stage==='final')?
       (g.round.mode==='challenge'?<ChallengeResult g={g}/>:g.round.mode==='quick'||g.round.mode==='test'?<End g={g}/>:<Score g={g}/>)
     :<Play g={g}/>}
+    {g.storageError&&!dismissed&&g.screen!=='studio'&&<button className="storage-issue" role="alert" onClick={()=>dismiss(true)}>{t.storage}<span aria-hidden="true">×</span></button>}
   </div>
 }
 createRoot(document.getElementById('root')!).render(<App/>)

@@ -18,11 +18,11 @@ Each track compiles to height planes over triangles and finite rail segments. A 
 | Sand | 4.70 | 0.04 |
 | Rough | 2.55 | 0.105 |
 
-Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate clips four rotating radial blades at the current sphere height.
+Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Rolling angular velocity uses the local surface normal crossed with the tangent velocity, divided by the ball radius. It integrates into a unit quaternion used by live play and recorded highlights. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate has two posts, an overhead lintel and four radial blades clipped at the current sphere height. The blade speed at the contact changes the outgoing velocity.
 
 ## Cup and recovery
 
-Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. A single terminal event occurs below the scoring depth of 0.094 m. There is no attraction term.
+Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. A single terminal event occurs below the scoring depth of 0.094 m. There is no attraction term. One regression changes the same grazing shot from 44.6% to 44.7% power. The slower ball travels about 331° around the rim before dropping. The faster one escapes.
 
 A water surface or off-course fall costs the stroke plus one penalty. After 18 simulated seconds, three consecutive seconds of very little displacement or a numerical fault, return the ball to its pre-shot location without a penalty stroke. A stopped ball is inert until the next command. The presentation flag lifts from the cup at close range and has no collision.
 

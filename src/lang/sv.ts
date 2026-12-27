@@ -1,5 +1,8 @@
 import type {Language} from './en'
 export const sv:Language={
+  flyover:"Överflygning",
+  setHelp:"Välj kraft med reglaget och tryck Slå",
+  practiceHint:"Vind och hinder startar när du slår.",
   duel:"Utmana en vän",
   unsafePlaylist:"Rätta de markerade hålen i Studio innan rundan startar.",
   beat:"Slå det där!",

@@ -18,8 +18,8 @@ export function Play({g}:{g:Game}){
         <div><b>{c.hole.name}</b><span><Location g={g}/> <em>{t.par} {c.hole.par}</em></span></div>
       </div>
       <div className="wind glass" title={t.wind}><span style={{transform:`rotate(${w.bearing-g.view.yaw}deg)`}}><Icon name="compass" size={20}/></span>{w.speed.toFixed(1)} m/s</div>
-      <button className="glass round" aria-label={t.camera} title={mode} disabled={charging} onClick={()=>g.cycle()}><Icon name="camera"/></button>
-      <button className="glass round" aria-label={t.reset} disabled={charging} onClick={()=>g.resetView()}><Icon name="target"/></button>
+      <button className="glass round" aria-label={t.camera} title={mode} disabled={charging||g.flying} onClick={()=>g.cycle()}><Icon name="camera"/></button>
+      <button className="glass round" aria-label={t.reset} disabled={charging||g.flying} onClick={()=>g.resetView()}><Icon name="target"/></button>
       <button className="glass round" aria-label={t.pause} onClick={()=>g.pause()}><Icon name="pause"/></button>
     </div>
     <div className="stats glass">
@@ -27,11 +27,12 @@ export function Play({g}:{g:Game}){
       <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
       <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
     </div>
+    {g.flying&&<div className="flyover glass"><span>{t.flyover}</span><button className="secondary" onClick={()=>g.skipIntro()}>{t.skip}<Icon name="skip" size={18}/></button></div>}
     {g.challenge&&<Practice g={g}/>}
     {r.mode==='test'&&<button className="back-editor glass" onClick={()=>g.returnToEditor()}><Icon name="studio"/>{t.backEditor}</button>}
     {p.cpu&&<button className="fast-cpu glass" aria-label={g.opponent.fast?t.normal:t.fast} aria-pressed={g.opponent.fast} onClick={()=>g.toggleFast()}><Icon name="fast"/><span>{p.cpu} · {r.stage==='moving'?t.stroke:g.opponent.planning?t.planning:t.aiming}</span><b>{g.opponent.fast?'4×':'1×'}</b></button>}
     {g.canHit&&<>
-      {g.prefs.tips&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{t.helpPull}</span></div></div>}
+      {g.prefs.tips&&!g.challenge&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{g.prefs.controls==='pull'?t.helpPull:t.setHelp}</span></div></div>}
       <div className="fine">
         <button aria-label={t.fineLeft} className="glass round" disabled={charging} onClick={()=>g.nudge(-.2)}><Icon name="left"/></button>
         <span className="angle">{g.aim.toFixed(1)}°</span>

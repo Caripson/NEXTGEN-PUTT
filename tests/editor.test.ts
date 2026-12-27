@@ -114,3 +114,13 @@ test('No IndexedDB keeps drafts, previous versions, repeated imports and ordered
   await lib.open()
   assert.equal(lib.holes.length,6)
 })
+test('A snapped round green joins along an open chord wide enough for a rolling ball',()=>{
+  const d=new Draft(emptyHole('Wide mouth'))
+  d.add('tee',point())
+  const start=d.hole.parts.find(p=>p.kind==='straight')!
+  const green=d.add('green',point(),socketsFor(start)[1])!
+  d.add('cup',point(green.x,green.y,green.z))
+  assert.deepEqual(validate(d.hole),[])
+  const shot=simulate(d.course,startBall(d.course),{yaw:8,power:.43,tick:60})
+  assert.ok(shot.ball.z< -3.4&&shot.outcome==='stopped')
+})

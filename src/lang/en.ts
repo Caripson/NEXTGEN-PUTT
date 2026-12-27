@@ -1,4 +1,7 @@
 export const en={
+  flyover:"Course flyover",
+  setHelp:"Adjust the slider and tap Putt",
+  practiceHint:"Wind and obstacles start on release.",
   duel:"Challenge a friend",
   unsafePlaylist:"Fix the flagged holes in Studio before starting this round.",
   beat:"Beat That Shot",

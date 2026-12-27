@@ -101,3 +101,38 @@ test('30, 60 and 120 fps give identical state and event timestamps',()=>{
     }
   }
 })
+test('A grazing ball can circle the lip, then drop once. A slightly faster one lips out.',()=>{
+  const c=lane()
+  c.cup=part('cup','centre',0,-4)
+  let swept=0,last:number|undefined
+  const rim=simulate(c,startBall(c),drive(.446,1.061),1,({ball:b})=>{
+    if(Math.hypot(b.x,b.z+4)>.164||b.y<-.008)return
+    const a=Math.atan2(b.x,b.z+4)
+    if(last!==undefined)swept+=Math.atan2(Math.sin(a-last),Math.cos(a-last))
+    last=a
+  })
+  assert.ok(swept>Math.PI*1.72)
+  assert.equal(rim.outcome,'sunk')
+  assert.equal(rim.events.filter(e=>e.kind==='cup').length,1)
+  assert.equal(simulate(c,startBall(c),drive(.447,1.061)).outcome,'stopped')
+})
+test('Gate timing, physical lintel and unguarded openings agree with the course',()=>{
+  const c=compile(original('kinderdijk'))
+  const hit=(tick:number)=>simulate(c,startBall(c),{yaw:0,power:.61,tick},1729)
+  const blade=(e:{kind:string;material?:string})=>e.kind==='bank'&&e.material==='stone'
+  assert.ok(hit(170).events.some(blade))
+  assert.ok(!hit(60).events.some(blade))
+  assert.deepEqual(hit(170),hit(170))
+  assert.ok(c.walls.some(w=>w.owner.kind==='gate'&&w.a.y>1.5))
+  const open=lane({walls:0})
+  assert.equal(simulate(open,startBall(open),drive(.68,90)).outcome,'water')
+})
+test('No slip on an inclined floor. Spin matches tangent speed and stays normalized.',()=>{
+  const c=lane({rise:2})
+  const s=launch(c,startBall(c),drive(.6,9),13)
+  for(let i=0;i<60;i++)step(c,s)
+  const b=s.ball
+  assert.ok(Math.abs(Math.hypot(b.omegaX,b.omegaY,b.omegaZ)*R-Math.hypot(b.vx,b.vy,b.vz))<1e-8)
+  assert.ok(Math.abs(b.omegaY)>.01)
+  assert.ok(Math.abs(Math.hypot(...b.q)-1)<1e-10)
+})

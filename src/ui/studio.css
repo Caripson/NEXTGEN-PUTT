@@ -136,3 +136,7 @@
  .mini .studio-header{background:#0d2b3f}
  .mini .placement{left:32%;max-width:55vw}
 }
+.studio-name input{height:44px}
+.tile-actions{flex-wrap:wrap}
+#root .tile-actions>.solid-icon{min-width:44px}
+@media(pointer:coarse){.properties input,.prop-field select,.seat input,.seat select,.queue-name input,.queue select{font-size:16px}}

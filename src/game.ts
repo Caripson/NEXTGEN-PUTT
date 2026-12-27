@@ -39,6 +39,8 @@ export class Game {
   private previous?:Ball
   private fraction=0
   private previewTime=0
+  private fly=0
+  private flagNumber=9
   private busy=0
   private toastTime=0
   private serial=0
@@ -94,8 +96,9 @@ export class Game {
     return this.placeNumber
   }
   get placeNumber(){return this.course?places.indexOf(this.course.hole.conditions.place)+1:9}
+  get flying(){return this.fly>0}
   get canHit(){
-    return !this.loading&&!this.error&&!this.lost&&this.screen==='game'&&this.round?.stage==='ready'&&!current(this.round).cpu&&this.busy<=0&&!this.sim
+    return !this.loading&&!this.error&&!this.lost&&!this.flying&&this.screen==='game'&&this.round?.stage==='ready'&&!current(this.round).cpu&&this.busy<=0&&!this.sim
   }
   get ball(){return this.sim?.ball??(this.round?active(this.round).ball:this.course?startBall(this.course):undefined)}
   get wind(){
@@ -148,7 +151,8 @@ export class Game {
   private async setCourse(hole:Hole,flagNumber?:number){
     this.course=compile(hole)
     this.loading=true
-    await this.world!.load(this.course,flagNumber??this.number,n=>{this.progress=n;this.changed()})
+    this.flagNumber=flagNumber??this.number
+    await this.world!.load(this.course,this.flagNumber,n=>{this.progress=n;this.changed()})
     this.progress=1
     this.loading=false
     this.changed()
@@ -159,9 +163,9 @@ export class Game {
     this.input?.cancel();this.sim=undefined;this.round=undefined
     this.opponent.cancel();this.setup=undefined;this.parentRound=undefined;this.shareWinner=false;this.previewing=false
     this.studio=undefined;this.world?.setTrace([])
-    this.screen='home';this.toast='';this.busy=0
+    this.screen='home';this.toast='';this.busy=0;this.fly=0
     try {
-      if(this.course?.hole.id!=='krabi'){
+      if(this.course?.hole.id!=='krabi'||this.flagNumber!==9){
         this.loading=true;this.changed()
         const hole=await fetchHole('krabi')
         if(sequence!==this.setupSequence)return
@@ -334,8 +338,7 @@ export class Game {
     await this.world?.load(next,places.indexOf(next.hole.conditions.place)+1)
     if(id===this.setupSequence){this.course=next;this.previewing=false;this.changed()}
   }
-  async duel(){
-    const h=this.studio?.d.hole??this.course?.hole
+  async duel(h:Hole|undefined=this.studio?.d.hole??this.course?.hole){
     if(!h||!playable(h))return
     this.opponent.cancel()
     await this.configure(false,[h])
@@ -377,7 +380,7 @@ export class Game {
     const hole=r.holes[r.index+1]
     await this.setCourse(hole,r.index+2)
     nextHole(r,this.course!)
-    this.store.remember(hole);this.persist();this.resetView();this.changed()
+    this.store.remember(hole);this.persist();this.resetView();this.intro();this.changed()
   }
   handoff(){
     if(!this.round)return
@@ -413,7 +416,14 @@ export class Game {
     this.persist()
     this.clock.reset();this.toast='';this.busy=0
     this.resetView()
+    this.intro()
     this.changed()
+  }
+  private intro(){
+    this.fly=this.round&&['tour','local'].includes(this.round.mode)&&!this.prefs.reduced&&!current(this.round).cpu?1.95:0
+  }
+  skipIntro(){
+    this.fly=0;this.world?.rig.reset();this.changed()
   }
   pause(){
     if(this.playback){this.playback.paused=true;this.changed()}
@@ -426,6 +436,7 @@ export class Game {
   }
   resume(){this.screen='game';this.last=0;this.changed()}
   escape(){
+    if(this.flying&&this.screen==='game'&&this.round?.stage==='ready'){this.skipIntro();return}
     if(this.playback){void this.closeWatch();return}
     if(this.screen==='replays'){void this.home();return}
     if(this.screen==='pause')this.resume()
@@ -522,6 +533,11 @@ export class Game {
   private advance=()=>{
     if(this.screen!=='game'||!this.round||!this.course)return
     const r=this.round
+    if(this.flying&&r.stage==='ready'){
+      this.fly=Math.max(0,this.fly-DT)
+      if(!this.flying)this.changed()
+      return
+    }
     if(this.toastTime>0&&(this.toastTime-=DT)<=0){this.toast='';this.changed()}
     if(this.busy>0){
       this.busy-=DT
@@ -579,7 +595,7 @@ export class Game {
     const focus=mode==='top'||mode==='overview'?midPoint(c):interp
     const frame:Frame={
       time:{seconds,tick:clock,wind:this.wind,daylight:r?daylightAt(env,seconds):env.daylight,reduced:this.prefs.reduced},
-      view:{...this.view,mode,seconds,focus,locked:!!this.input?.charge.active,reduced:this.prefs.reduced},
+      view:{...this.view,mode,seconds,focus,fly:this.fly/1.95,locked:!!this.input?.charge.active,reduced:this.prefs.reduced},
       style:this.sim&&this.lastPlayer?this.lastPlayer:r?current(r):classic,ball:interp,guide:this.canHit?this.prefs.assist:'off',aim:this.aim,ghosts:[]
     }
     if(r){
@@ -611,12 +627,13 @@ export class Game {
       const fast=this.round&&current(this.round).cpu&&this.opponent.fast
       this.fraction=this.clock.advance(dt*(fast?4:1),this.advance)
     }
-    const staticPage=this.screen==='library'||this.screen==='pause'||this.screen==='settings'||
+    const staticPage=this.screen==='library'||this.screen==='replays'||this.screen==='pause'||this.screen==='settings'||
+       (this.screen==='game'&&!this.transition&&!!this.round&&['final','score','handoff'].includes(this.round.stage))||
        (this.screen==='studio'&&!this.studio?.d.view.inspect)
-    if(!staticPage||this.stageAction!==this.revision||now-this.lastStageRender>120){
+    if(!staticPage||this.stageAction!==this.revision||now-this.lastStageRender>270){
       this.stageAction=this.revision;this.lastStageRender=now
       this.render(Math.min(.2,dt))
     }
-    if((this.screen==='game'||this.playback)&&now-this.refresh>80){this.refresh=now;this.changed()}
+    if(!staticPage&&(this.screen==='game'||this.playback)&&now-this.refresh>80){this.refresh=now;this.changed()}
   }
 }

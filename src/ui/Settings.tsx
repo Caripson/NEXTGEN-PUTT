@@ -47,7 +47,8 @@ export function Settings({g}:{g:Game}){
         {scale('ambient',t.ambient)}
       </>}
       {tab==='help'&&<div className="instructions">{t.helpSections.map((p,i)=><p key={i}><b>{String(i+1).padStart(2,'0')}</b>{p}</p>)}</div>}
-      {tab==='credits'&&<div className="credits-page"><Logo/><h2>Created by Johan Caripson</h2><p>{t.tagline}</p><small>{t.creditsBody}</small><small>NEXTGEN PUTT 1.0 · Three.js · React</small></div>}
+      {tab==='credits'&&<div className="credits-page"><Logo/><h2>Created by Johan Caripson</h2><p>{t.tagline}</p><small>{t.creditsBody}</small><small>NEXTGEN PUTT 1.0 · Three.js · React</small>
+        <a className="notice-link" href={import.meta.env.BASE_URL+'THIRD_PARTY_NOTICES.md'} target="_blank" rel="noreferrer">{t.thirdParty}</a></div>}
       </div>
     </section>
   </div>

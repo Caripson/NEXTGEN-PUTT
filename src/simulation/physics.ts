@@ -9,7 +9,7 @@ export type EventKind='hit'|'bank'|'land'|'lip'|'cup'|'splash'|'stop'|'fault'
 export interface PhysicsEvent extends Point {kind:EventKind; tick:number; energy:number; material?:Surface|Trim}
 export type Rotation=[number,number,number,number]
 export interface Ball extends Point {
-  vx:number;vy:number;vz:number;omegaX:number;omegaZ:number
+  vx:number;vy:number;vz:number;omegaX:number;omegaY:number;omegaZ:number
   q:Rotation; ground:boolean; surface:Surface; shelter:number
 }
 export interface Simulation {
@@ -39,7 +39,7 @@ export const MAX_TICKS=HZ*18
 export const speedOf=(b:Ball)=>Math.sqrt(b.vx*b.vx+b.vy*b.vy+b.vz*b.vz)
 export const position=(p:Point)=>point(p.x,p.y,p.z)
 export function atRest(p:Point,q:Rotation=[0,0,0,1]):Ball{
-  return {...position(p),vx:0,vy:0,vz:0,omegaX:0,omegaZ:0,q:[...q],ground:true,surface:'felt',shelter:0}
+  return {...position(p),vx:0,vy:0,vz:0,omegaX:0,omegaY:0,omegaZ:0,q:[...q],ground:true,surface:'felt',shelter:0}
 }
 export function startBall(c:Course){
   const floor=floorAt(c,c.tee.x,c.tee.z,c.tee.y+0.12)
@@ -67,17 +67,23 @@ function finish(s:Simulation,outcome:Exclude<Outcome,'moving'>){
   s.outcome=outcome
   const b=s.ball
   emit(s,outcome==='sunk'?'cup':outcome==='water'?'splash':outcome==='stopped'?'stop':'fault',speedOf(b),b.surface)
-  b.vx=b.vy=b.vz=b.omegaX=b.omegaZ=0
+  b.vx=b.vy=b.vz=b.omegaX=b.omegaY=b.omegaZ=0
 }
-function rotate(b:Ball,dt:number){
-  if(b.ground){b.omegaX=b.vz/R;b.omegaZ=-b.vx/R}
-  const wx=b.omegaX,wz=b.omegaZ
-  const w=Math.sqrt(wx*wx+wz*wz)
+function rotate(b:Ball,dt:number,dx:number,dz:number){
+  if(b.ground){
+    // No-slip angular velocity is the surface normal crossed with velocity / R.
+    const scale=1/(R*Math.sqrt(1+dx*dx+dz*dz))
+    b.omegaX=(b.vz+dz*b.vy)*scale
+    b.omegaY=(dx*b.vz-dz*b.vx)*scale
+    b.omegaZ=-(b.vx+dx*b.vy)*scale
+  }
+  const wx=b.omegaX,wy=b.omegaY,wz=b.omegaZ
+  const w=Math.sqrt(wx*wx+wy*wy+wz*wz)
   if(w<1e-8)return
-  const k=Math.sin(w*dt/2)/w,a=wx*k,d=wz*k,f=Math.cos(w*dt/2)
+  const k=Math.sin(w*dt/2)/w,a=wx*k,c=wy*k,d=wz*k,f=Math.cos(w*dt/2)
   const [x,y,z,u]=b.q
-  b.q[0]=f*x+a*u-d*y;b.q[1]=f*y+d*x-a*z
-  b.q[2]=f*z+d*u+a*y;b.q[3]=f*u-a*x-d*z
+  b.q[0]=f*x+a*u+c*z-d*y;b.q[1]=f*y+d*x-a*z+c*u
+  b.q[2]=f*z+d*u+a*y-c*x;b.q[3]=f*u-a*x-c*y-d*z
 }
 /** Preserve tangent speed at small changes of grade instead of adding energy at every seam. */
 function slope(b:Ball,dx:number,dz:number){
@@ -88,7 +94,7 @@ function slope(b:Ball,dx:number,dz:number){
   const k=speed/Math.max(1e-10,speedOf(b))
   b.vx*=k;b.vy*=k;b.vz*=k
 }
-function rail(s:Simulation,w:Wall,omega=0,axisX=0,axisZ=0){
+function rail(s:Simulation,w:Wall,omega=0,axisX=0,axisZ=0,slideX=0,slideZ=0){
   const b=s.ball
   const u=clamp(((b.x-w.a.x)*w.vx+(b.z-w.a.z)*w.vz)*w.invLength2,0,1)
   const y=w.a.y+(w.b.y-w.a.y)*u
@@ -100,7 +106,7 @@ function rail(s:Simulation,w:Wall,omega=0,axisX=0,axisZ=0){
   const normalizer=Math.sqrt(w.invLength2)
   const nx=d>1e-9?dx/d:(w.vz*normalizer||1),nz=d>1e-9?dz/d:-w.vx*normalizer
   b.x+=nx*(limit-d+1e-6);b.z+=nz*(limit-d+1e-6)
-  const wx=-omega*(z-axisZ),wz=omega*(x-axisX)
+  const wx=slideX-omega*(z-axisZ),wz=slideZ+omega*(x-axisX)
   const vn=(b.vx-wx)*nx+(b.vz-wz)*nz
   if(vn>=-1e-7)return
   const drag=Math.min(0.06,0.014*Math.abs(vn))
@@ -118,7 +124,10 @@ function collideWalls(c:Course,s:Simulation,seconds:number){
     if(Math.abs(p.x-b.x)>range||Math.abs(p.z-b.z)>range)continue
     for(const w of movingWalls(p,seconds,b.y)){
       if(p.kind==='rotor')rail(s,w,p.speed!*DEG,p.x,p.z)
-      else rail(s,w)
+      else{
+        const speed=p.speed!*DEG*(p.y+p.height!-b.y)
+        rail(s,w,0,0,0,speed*Math.cos(p.yaw*DEG),speed*Math.sin(p.yaw*DEG))
+      }
     }
   }
 }
@@ -157,9 +166,11 @@ function cupContact(c:Course,s:Simulation,dt:number){
 function integrate(c:Course,s:Simulation,dt:number,wx:number,wz:number,seconds:number){
   const b=s.ball
   const previousY=b.y,wasGround=b.ground
+  let dx=0,dz=0
   if(wasGround){
     const f=floorAt(c,b.x,b.z,b.y+0.01)
     if(f){
+      dx=f.dx;dz=f.dz
       const patch=patchAt(c,b.x,b.y-R,b.z)
       if(patch?.kind==='water'){finish(s,'water');return}
       b.surface=patch?.kind==='sand'?'sand':f.surface
@@ -183,11 +194,15 @@ function integrate(c:Course,s:Simulation,dt:number,wx:number,wz:number,seconds:n
     b.vy-=G*dt
     s.airborne+=dt
   }
-  rotate(b,dt)
+  rotate(b,dt,dx,dz)
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt
   collideWalls(c,s,seconds)
   if(!Number.isFinite(b.x+b.z+b.y)||speedOf(b)>35){finish(s,'fault');return}
   if(b.y<WATER+R||Math.abs(b.x)>160||Math.abs(b.z)>160){finish(s,'water');return}
+  if(!wasGround&&b.vy<=0){
+    const patch=patchAt(c,b.x,b.y-R,b.z)
+    if(patch?.kind==='water'&&b.y-R<=patch.y&&previousY-R>=patch.y-.001){finish(s,'water');return}
+  }
   if(cupContact(c,s,dt))return
   const cell=cellAt(c,b.x,b.z)
   if(!wasGround&&b.vy>0&&cell){
@@ -225,7 +240,7 @@ export function step(c:Course,s:Simulation){
   if(s.outcome!=='moving')return
   const b=s.ball
   const wind=windAt(c.hole.conditions,s.seed,s.tick)
-  const subdivisions=clamp(Math.ceil((speedOf(b)+(c.movers.length?3:0))*DT/(R*0.48)),1,16)
+  const subdivisions=clamp(Math.ceil((speedOf(b)+(c.movers.length?Math.max(3,c.maxMovingSpeed):0))*DT/(R*0.48)),1,48)
   const dt=DT/subdivisions
   for(let i=0;i<subdivisions&&s.outcome==='moving';i++){
     integrate(c,s,dt,wind.x,wind.z,s.tick*DT+(i+1)*dt)

@@ -92,7 +92,7 @@ export function Practice({g}:{g:Game}){
   const t=g.lang
   return <div className="practice glass">
     <small>{t.beat} · {t.attempt} {g.attempts.length+1}</small>
-    <span>{t.sameShot}</span>
+    <span>{t.sameShot} {t.practiceHint}</span>
   </div>
 }
 export function ChallengeResult({g}:{g:Game}){

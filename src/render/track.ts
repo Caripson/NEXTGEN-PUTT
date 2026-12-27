@@ -87,6 +87,7 @@ function turf(c:Course){
   return mesh
 }
 function edging(art:Art,w:Wall,high:boolean,rand:()=>number){
+  if(w.owner.kind==='gate'&&w.a.y>w.owner.y)return
   const {a,b,radius:r,height:h,trim}=w
   const width=2*r
   const center=blend(a,b,.5)

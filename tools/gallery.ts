@@ -27,7 +27,7 @@ try{
     await page.getByLabel('Choose a hole').selectOption(String(i))
     await capture(id+'-preview')
     await button('Start match').click()
-    await button('Pause').waitFor()
+    await page.locator('[data-pull]').waitFor()
     await capture(id)
     await button('Change camera').click()
     await capture(id+'-overview')

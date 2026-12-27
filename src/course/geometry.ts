@@ -26,6 +26,7 @@ export interface Course {
   hole:Hole; tee:Part; cup:Part; faces:Face[];walls:Wall[]
   strips:Strip[];sockets:Socket[];movers:Part[];grid:Map<number,Cell>
   bounds:Bounds
+  maxMovingSpeed:number
 }
 export function normalize(p:Part):Part {
   return {...part(p.kind,p.id),...p}
@@ -53,7 +54,11 @@ export function socketsFor(original:Part):Socket[] {
   const w=p.width??2.4,l=p.length??4
   function socket(at:Point,yaw:number,width=w):Socket {return {...point(at.x,at.y,at.z),id:p.id,yaw,width}}
   if(!isTrack(p))return []
-  if(p.kind==='green')return [socket(offset(p,p.yaw,-w/2),p.yaw+180,w*Math.sin((360-Math.abs(p.turn??280))*DEG/2))]
+  if(p.kind==='green'){
+    // Snap the full open chord to the previous edge, not a single tangent point.
+    const half=clamp(360-Math.abs(p.turn??280),0,180)*DEG/2
+    return [socket(offset(p,p.yaw,-w/2*Math.cos(half)),p.yaw+180,w*Math.sin(half))]
+  }
   const end=trackSection(p,1)
   const sockets=[socket(p,p.yaw+180),socket(end.center,end.yaw)]
   if(p.kind==='fork'||p.kind==='cross'){
@@ -170,7 +175,7 @@ export function compile(hole:Hole):Course{
   const fallback=part('tee','missing')
   const s:Course={hole,tee:hole.parts.find(p=>p.kind==='tee')??fallback,cup:hole.parts.find(p=>p.kind==='cup')??{...fallback,z:-4},
     faces:[],walls:[],strips:[],sockets:[],movers:[],grid:new Map(),
-    bounds:{minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity}}
+    maxMovingSpeed:0, bounds:{minX:Infinity,minY:Infinity,minZ:Infinity,maxX:-Infinity,maxY:-Infinity,maxZ:-Infinity}}
   for(const raw of hole.parts){
     const p=normalize(raw)
     s.sockets.push(...socketsFor(p))
@@ -185,6 +190,8 @@ export function compile(hole:Hole):Course{
           const b=offset(p,p.yaw,p.length!/2,p.width!*sig/2)
           addWall(s,p,a,b,p.height,0.12)
         }
+        const lintel=(side:number)=>offset(p,p.yaw,0,side*p.width!/2,p.height!-.029)
+        addWall(s,p,lintel(-1),lintel(1),.219,.225)
         if(p.speed)s.movers.push(p)
         break
       }
@@ -196,6 +203,10 @@ export function compile(hole:Hole):Course{
         addStrip(s,p,Array.from({length:n+1},(_,i)=>trackSection(p,i/n)),p.walls??3)
       }
     }
+  }
+  for(const p of s.movers){
+    const arm=p.kind==='gate'?p.height!:p.length!/2
+    s.maxMovingSpeed=Math.max(s.maxMovingSpeed,Math.abs((p.speed??0)*DEG)*arm)
   }
   if(!Number.isFinite(s.bounds.minX))s.bounds={minX:-2,minY:0,minZ:-5,maxX:2,maxY:0,maxZ:2}
   return s

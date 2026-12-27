@@ -15,12 +15,16 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests tools",
     "test": "tsx --test tests/*.test.ts",
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && tsx tools/notices.ts && vite build && tsx tools/static.ts",
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "playwright test",
     "format": "prettier --write src tests tools",
     "courses": "tsx tools/courses.ts",
-    "benchmark": "tsx tools/benchmark.ts"
+    "benchmark": "tsx tools/benchmark.ts",
+    "notices": "tsx tools/notices.ts --write",
+    "gallery": "tsx tools/gallery.ts",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "smoke": "playwright test smoke --project=chromium"
   },
   "dependencies": {
     "react": "19.2.9",

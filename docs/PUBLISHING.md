@@ -1,0 +1,34 @@
+# Test and publish
+
+## From a clean checkout
+
+Use Node.js 22.12+ and npm with the checked-in lockfile. No credentials are needed to build, test or play locally.
+
+```sh
+git clone https://github.com/Caripson/NEXTGEN-PUTT.git
+cd NEXTGEN-PUTT
+npm ci
+npm run check
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+`npm run check` runs strict type checks, ESLint, the Node tests and a self-contained release build. The build checks runtime dependency notices, HTML paths, local chunks, course import, example data and licensing. `npm run courses` regenerates originals, the playlist and the schema. Review their diffs before committing. For additional checks use `npm audit`, `npm run benchmark` for the paired AI experiment, or `npm run smoke` for the Chromium entry flow.
+
+Playwright starts a preview server on loopback port 4187 unless `GAME_URL` is set. Stop a prior preview when switching base paths. Run a single flow with `npx playwright test tour --project=webkit`. Set `SOFTWARE_GL=1` to use SwiftShader in Chromium when needed. Set `CHROMIUM_BIN` to choose a different compatible shell. The complete tests include real-time nine-hole rounds and may take several minutes. Use `GAME_URL=http://127.0.0.1:4187/ npm run gallery` with a running preview to capture each live camera. The gallery accepts `WIDTH`, `HEIGHT`, `DETAIL` and `ONLY=krabi,kyoto`.
+
+## Rehearse the Pages path
+
+```sh
+BASE_PATH=/NEXTGEN-PUTT/ npm run build
+BASE_PATH=/NEXTGEN-PUTT/ npm run preview -- --port 4187
+```
+
+In another shell run `GAME_URL=http://127.0.0.1:4187/NEXTGEN-PUTT/ npm run smoke`. Alternatively copy the contents of `dist` to a folder named `NEXTGEN-PUTT` and serve its parent with any static HTTP server. A root deployment uses plain `npm run build`. The build path must match the served path, including the trailing slash. Open via HTTP or HTTPS so the local modules, hole JSON and worker have a valid origin.
+
+## GitHub Pages
+
+1. Confirm the remote, owner, visibility and branch before pushing. Use an independent public repository. Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**. The repository must allow the pinned GitHub actions and a deployment from `main`.
+2. Push reviewed commits to `main`. [CI](../.github/workflows/ci.yml) verifies regeneration, types, lint, tests and a root build. [Pages](../.github/workflows/pages.yml) builds with `BASE_PATH=/NEXTGEN-PUTT/`, runs a Chromium smoke test and uploads only the static output. Deployment uses the `github-pages` environment. To retry, run **Actions → Pages → Run workflow** on `main`.
+3. Check both jobs and the deployment URL shown by the successful deploy step. Use that exact URL with a trailing slash as `GAME_URL`. Run `npm run smoke` and `npx playwright test smoke --project=webkit` against it. Check a fresh page, a reload, a completed hole, a worker playtest and failed requests. Verify that cached files have updated by comparing the entry script in the HTML with the new build.
+4. To roll back, revert the problematic commit on the source branch and let the same checks publish a clean replacement. Keep user course files backward compatible.

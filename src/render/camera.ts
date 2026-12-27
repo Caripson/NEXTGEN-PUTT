@@ -16,6 +16,7 @@ export interface CameraState {
   offsetX?:number
   offsetY?:number
   range?:number
+  fly?:number
 }
 export function midPoint(c:Course){
   const bb=c.bounds
@@ -117,6 +118,16 @@ export class Rig {
         start=boom(c,ball,yaw,d,d*(.63+frame.pitch))
         look=offset(ball,yaw,d*.87,0,-.015)
         shiftY=frame.offsetY??0
+        if(frame.fly){
+          const a=clamp(frame.fly*1.14,0,1)
+          const u=a*a*(3-2*a)
+          const mid=midPoint(c)
+          const heading=-18+frame.fly*36
+          const length=fitCourse(c,mid,heading,.94,fov,aspect,.75,.66)
+          const high=offset(mid,heading,-length*Math.cos(.94),0,length*Math.sin(.94))
+          start=v3(start).lerp(v3(high),u)
+          look=v3(look).lerp(v3(mid),u)
+        }
         break
       }
       case 'overview':{

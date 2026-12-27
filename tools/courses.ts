@@ -1,9 +1,10 @@
 /** Build plain JSON originals from the very same parts used by Course Studio. */
-import {writeFileSync} from 'node:fs'
-import {DEG,offset,defaults,envelope,part,point,type Conditions,type Part,type Place,type Kind,type Point} from '../src/course/model'
+import {writeFileSync,mkdirSync} from 'node:fs'
+import {DEG,offset,defaults,type Hole,envelope,part,point,type Conditions,type Part,type Place,type Kind,type Point} from '../src/course/model'
 import {trackSection} from '../src/course/geometry'
 import {schema,writeCourse} from '../src/course/format'
 
+const tour:Hole[]=[]
 let parts: Part[]=[]
 function add(kind:Kind,x:number,z:number,yaw=0,props:Partial<Part>={},y=0){
   const piece={...part(kind,'p'+(parts.length+1),x,z,y,yaw),...props}
@@ -20,6 +21,7 @@ function rail(a:Point,b:Point,props:Partial<Part>={}){
 function save(place:Place,name:string,par:number,changes:Partial<Conditions>={}){
   const hole={id:place,revision:1,name,par,conditions:{...defaults(place),...changes},parts}
   writeFileSync('public/holes/'+place+'.ngputt.json',writeCourse(envelope([hole]))+'\n')
+  tour.push(hole)
   parts=[]
 }
 function krabi(){
@@ -180,4 +182,6 @@ wadi()
 kyoto()
 singapore()
 krabi()
+mkdirSync('public/examples',{recursive:true})
+writeFileSync('public/examples/world-tour.ngputt.json',writeCourse(envelope(tour,'Mini Golf World Tour'))+'\n')
 writeFileSync('docs/ngputt.schema.json',JSON.stringify({$schema:'https://json-schema.org/draft/2020-12/schema',title:'NEXTGEN PUTT 1',...schema},null,2)+'\n')
