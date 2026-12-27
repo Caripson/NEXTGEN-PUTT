@@ -1,0 +1,115 @@
+import * as T from 'three'
+import { R, floorAt,planeY,type Course } from '../course/geometry'
+import { clamp,point,type Point } from '../course/model'
+import type {Ball} from '../simulation/physics'
+import {radialTexture,texture,v3} from './art'
+
+export const colors=['#fffaf0','#ff574d','#5dd3ff','#ffd350','#c795ff','#3cd998','#ff90c5','#214979']
+export const patterns=['classic','stripe','dots','double','star','checks','cross','wave'] as const
+export type Pattern=typeof patterns[number]
+export interface Style { color:string;pattern:Pattern }
+export const classic:Style={color:colors[0],pattern:'classic'}
+export function patternMap(style:Style){
+  return texture(512,256,ctx=>{
+    ctx.fillStyle=style.color;ctx.fillRect(0,0,512,256)
+    ctx.fillStyle=style.color===colors[7]?'#fff9e7':'#162f46'
+    ctx.strokeStyle=ctx.fillStyle
+    switch(style.pattern){
+      case 'stripe':ctx.fillRect(0,110,512,36);break
+      case 'double':ctx.fillRect(0,93,512,15);ctx.fillRect(0,148,512,15);break
+      case 'cross':ctx.fillRect(0,117,512,22);ctx.fillRect(116,0,22,256);ctx.fillRect(372,0,22,256);break
+      case 'dots':
+        for(let i=0;i<8;i++)for(let j=0;j<3;j++){
+          ctx.beginPath();ctx.ellipse(32+i*64,62+66*j,j===1?10:14,10,0,0,Math.PI*2);ctx.fill()
+        }break
+      case 'checks':
+        for(let i=0;i<24;i++)for(let j=0;j<4;j++)if((i+j)%2===0)ctx.fillRect(512*i/24,86+j*21,22,21)
+        break
+      case 'star':
+        for(let j=0;j<5;j++){
+          ctx.beginPath()
+          for(let i=0;i<10;i++){
+            const t=i*Math.PI/5,r=i%2?17:39
+            ctx.lineTo(51.2+102.4*j+r*Math.sin(t),128-r*Math.cos(t))
+          }
+          ctx.fill()
+        }break
+      case 'wave':
+        ctx.lineWidth=16;ctx.beginPath()
+        for(let i=-1;i<=513;i++)ctx.lineTo(i,128+Math.sin(i*Math.PI/32)*23)
+        ctx.stroke()
+    }
+  })
+}
+/** Latitude-correct dimple spacing baked into a reusable tangent normal map. */
+function dimples(){
+  const w=1024,h=512
+  const pixels=new Uint8Array(w*h*4)
+  const rows=17
+  for(let y=0;y<h;y++){
+    const row=(y+.5)/h*rows
+    const n=Math.max(2,Math.round(2*rows*.892*Math.sin((Math.floor(row)+.5)*Math.PI/rows)))
+    for(let x=0;x<w;x++){
+      const dx=(((x+.5)/w*n+(Math.floor(row)%2)*.5)%1-.5)*2.12
+      const dy=(row%1-.5)*2.36
+      const d=Math.sqrt(dx*dx+dy*dy)
+      const k=d<.96?.42*Math.sin(d/.96*Math.PI):0
+      const at=(y*w+x)*4
+      pixels[at]=128-127*k*dx
+      pixels[at+1]=128-127*k*dy
+      pixels[at+2]=Math.floor(128+127*Math.sqrt(1-k*k))
+      pixels[at+3]=255
+    }
+  }
+  const map=new T.DataTexture(pixels,w,h,T.RGBAFormat)
+  map.wrapS=T.RepeatWrapping
+  map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.generateMipmaps=true
+  map.needsUpdate=true
+  return map
+}
+export function ballMesh(style:Style,normal=dimples()){
+  const m=new T.MeshStandardMaterial({roughness:.31,metalness:.015,map:patternMap(style),normalMap:normal,normalScale:new T.Vector2(.97,.97),emissive:'#131518'})
+  const sphere=new T.Mesh(new T.SphereGeometry(R,56,36),m)
+  sphere.castShadow=true
+  return sphere
+}
+export interface Ghost {position:Point;style:Style}
+export function golfer(){
+  const group=new T.Group()
+  const ball=ballMesh(classic)
+  const shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:radialTexture([[0,'#000000'],[.21,'#000000d8'],[.5,'#00000055'],[1,'#00000000']]),color:'#0c1519',transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
+  const ghosts=Array.from({length:7},()=>{
+    const mesh=new T.Mesh(new T.SphereGeometry(R,16,12),new T.MeshLambertMaterial({transparent:true,opacity:.32,depthWrite:false}))
+    mesh.visible=false
+    return mesh
+  })
+  let lastStyle=classic
+  group.add(ball,shadow,...ghosts)
+  return {group,ball,update(c:Course,b:Ball,style:Style,others:Ghost[],hidden:boolean){
+    ball.visible=!hidden
+    ball.position.set(b.x,b.y,b.z)
+    ball.quaternion.set(...b.q)
+    if(lastStyle.color!==style.color||lastStyle.pattern!==style.pattern){
+      ball.material.map?.dispose()
+      ball.material.map=patternMap(style)
+      lastStyle=style
+    }
+    const floor=floorAt(c,b.x,b.z,b.y)
+    shadow.visible=!hidden&&!!floor
+    if(floor){
+      const h=planeY(floor,b.x,b.z)
+      const air=clamp(b.y-h-R,0,1.8)
+      shadow.position.set(b.x-.014,h+.002,b.z+.025)
+      shadow.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),v3(point(-floor.dx,1,-floor.dz)).normalize())
+      shadow.scale.set(.238+air*.24,.301+air*.24,1)
+      shadow.material.opacity=.86/(1+air*2.7)
+    }
+    ghosts.forEach((g,i)=>{
+      const other=others[i]
+      g.visible=!!other&&!hidden
+      if(other){
+        g.position.copy(v3(other.position));g.material.color.set(other.style.color)
+      }
+    })
+  }}
+}

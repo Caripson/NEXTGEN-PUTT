@@ -24,7 +24,9 @@ function save(place:Place,name:string,par:number,changes:Partial<Conditions>={})
 }
 function krabi(){
   add('tee',0,0)
-  add('straight',0,2,0,{width:4.2,length:6.5,walls:7})
+  add('straight',0,2,0,{width:2.44,length:4.28,surface:'wood',walls:7})
+  add('straight',0,-2.28,0,{width:4.2,length:2.22,walls:3})
+  for(const s of [-1,1])rail(point(s*1.22,0,-2.28),point(s*2.1,0,-2.28),{trim:'wood',height:.18})
   add('ramp',0,-4.5,0,{width:1.75,length:1.6,rise:0.51,walls:1})
   rail(point(-2.1,0,-4.5),point(-0.875,0,-4.5))
   const turn=add('curve',1.45,-4.5,0,{width:1.3,length:2*Math.PI/3,turn:60})
@@ -37,7 +39,7 @@ function krabi(){
   rail(point(2.8,0,-9.13),point(2.8,0,center.z+0.925),{trim:'wood',height:0.18})
   add('green',0,back,0,{width:5.6,turn:180})
   add('cup',0,-13.76)
-  for(const [x,z,height] of [[-2.27,-3.84,0.64],[2.28,-3.84,0.64],[-2.98,-9.35,0.75],[2.98,-9.35,0.75],[5.16,-6.14,0.7],[6.79,-10.7,0.82],[-2.94,-14.76,0.82]]){
+  for(const [x,z,height] of [[-1.42,-2.26,0.52],[1.42,-2.26,0.52],[-2.98,-9.35,0.75],[2.98,-9.35,0.75],[5.16,-6.14,0.7],[6.79,-10.7,0.82],[-2.94,-14.76,0.82]]){
     add('decor',x,z,0,{decor:'lantern',height})
   }
   add('decor',-3.85,-11.9,27,{decor:'palm',height:5.8},-0.52)

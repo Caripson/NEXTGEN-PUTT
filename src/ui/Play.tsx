@@ -1,0 +1,59 @@
+import {type Game} from '../game'
+import {active,current} from '../rules/match'
+import {Icon} from './Icon'
+import {Location} from './Home'
+export function Play({g}:{g:Game}){
+  const t=g.lang,r=g.round!,c=g.course!,s=active(r),p=current(r),w=g.wind
+  const charging=g.input?.charge.active
+  const mode=g.view.mode==='overview'?t.overview:g.view.mode==='top'?t.top:t.shot
+  const pct=Math.round(g.power*100)
+  const strokes=Math.min(8,s.strokes+(r.stage==='moving'?1:0))
+  return <main className={'hud '+g.prefs.side}>
+    <div className="hud-top">
+      <div className="course-title glass">
+        <strong>{String(g.number).padStart(2,'0')}</strong>
+        <div><b>{c.hole.name}</b><span><Location g={g}/> <em>{t.par} {c.hole.par}</em></span></div>
+      </div>
+      <div className="wind glass" title={t.wind}><span style={{transform:`rotate(${w.bearing-g.view.yaw}deg)`}}><Icon name="compass" size={20}/></span>{w.speed.toFixed(1)} m/s</div>
+      <button className="glass round" aria-label={t.camera} title={mode} disabled={charging} onClick={()=>g.cycle()}><Icon name="camera"/></button>
+      <button className="glass round" aria-label={t.reset} disabled={charging} onClick={()=>g.resetView()}><Icon name="target"/></button>
+      <button className="glass round" aria-label={t.pause} onClick={()=>g.pause()}><Icon name="pause"/></button>
+    </div>
+    <div className="stats glass">
+      <div className="player"><span style={{background:p.color}}/><b>{p.name}</b></div>
+      <div><small>{t.strokes}</small><strong data-testid="strokes">{strokes}</strong></div>
+      <div><small>{t.distance}</small><strong>{g.remaining.toFixed(1)} m</strong></div>
+    </div>
+    {g.canHit&&<>
+      {g.prefs.tips&&!charging&&g.view.mode==='shot'&&<div className="help glass"><Icon name="drag"/><div><b>{t.aim}</b><span>{t.helpPull}</span></div></div>}
+      <div className="fine">
+        <button aria-label={t.fineLeft} className="glass round" disabled={charging} onClick={()=>g.nudge(-.2)}><Icon name="left"/></button>
+        <span className="angle">{g.aim.toFixed(1)}°</span>
+        <button aria-label={t.fineRight} className="glass round" disabled={charging} onClick={()=>g.nudge(.2)}><Icon name="chevron"/></button>
+      </div>
+      {g.prefs.controls==='pull'?<div className={'pull glass '+(charging?'charging':'')} data-pull="" role="slider" aria-label={t.power} aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+        <div className="pull-track"><div style={{height:pct+'%'}}/><i style={{top:(g.power**(1/1.39))*100+'%'}}><Icon name="down" size={25}/></i></div>
+        <span>{charging?(pct?pct+'%':t.cancel):t.pull}</span>
+      </div>:<div className="dial glass"><label>{t.power} {pct}%<input aria-label={t.power} type="range" min="1" max="1000" value={g.dial*1000} onChange={e=>{g.dial=+e.target.value/1000;g.changed()}}/></label><button className="primary" onClick={()=>g.putt(g.dial)}>{t.shoot}</button></div>}
+    </>}
+    {g.toast&&<div role="status" className="toast glass">{g.toast}</div>}
+  </main>
+}
+export function Pause({g}:{g:Game}){
+  const t=g.lang
+  return <div className="shade"><section className="panel compact">
+    <h1>{t.paused}</h1>
+    <button className="primary" onClick={()=>g.resume()}><Icon name="play"/>{t.continue}</button>
+    <button className="secondary" onClick={()=>g.settings()}><Icon name="settings"/>{t.settings}</button>
+    <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
+  </section></div>
+}
+export function End({g}:{g:Game}){
+  const t=g.lang
+  return <div className="shade"><section className="panel compact">
+    <h1>{active(g.round!).max?t.limit:active(g.round!).strokes===1?t.ace:t.sunk}</h1>
+    <div>{g.course?.hole.name} · {active(g.round!).strokes} {t.strokes.toLowerCase()}</div>
+    <button className="primary" onClick={()=>g.quick()}><Icon name="refresh"/>{t.again}</button>
+    <button className="secondary" onClick={()=>void g.home()}><Icon name="home"/>{t.home}</button>
+  </section></div>
+}

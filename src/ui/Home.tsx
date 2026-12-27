@@ -1,0 +1,41 @@
+import type {Game} from '../game'
+import {cities,iso} from '../course/catalog'
+import {Icon,type SymbolName} from './Icon'
+export function Logo(){
+  return <div className="brand" role="img" aria-label="NEXTGEN PUTT · Mini Golf World Tour">
+    <div className="nextgen">NEXTGEN</div>
+    <div className="putt">PUTT</div>
+    <svg className="brand-flag" viewBox="0 0 60 58" aria-hidden="true"><path d="M7 53 24 5" fill="none" stroke="#fff9ee" strokeWidth="4.3" strokeLinecap="round"/><path d="M26 3C36 2 43 15 59 14Q46 28 20 22Z" fill="#ff6557"/></svg>
+    <div className="tour-label"><i/>MINI GOLF WORLD TOUR</div>
+  </div>
+}
+export function Location({g}:{g:Game}){
+  const n=g.number-1
+  const label=n===7?cities[n]:cities[n]+', '+g.lang.countries[n]
+  return <span className="location"><span className={'country '+iso[n]}/>{label}</span>
+}
+export function Home({g}:{g:Game}){
+  const t=g.lang
+  const actions:[string,SymbolName,()=>void][]=[
+    [t.tour,'trophy',()=>{}],
+    [t.match,'players',()=>{}],
+    [t.studio,'studio',()=>{}],
+    [t.replays,'replay',()=>{}],
+    [t.settings,'settings',()=>g.settings()],
+  ]
+  return <main className="home">
+    <div className="utilities">
+      <button className="round glass" aria-label={t.sound} aria-pressed={!g.prefs.muted} onClick={()=>g.option('muted',!g.prefs.muted)}><Icon name={g.prefs.muted?'mute':'sound'}/></button>
+      <button className="glass language" aria-label={t.language} onClick={()=>g.option('language',g.prefs.language==='en'?'sv':'en')}><Icon name="globe" size={19}/>{g.prefs.language.toUpperCase()}</button>
+    </div>
+    <div className="menu">
+      <Logo/>
+      <nav className="actions" aria-label="NEXTGEN PUTT">
+        <button className="primary quick" onClick={()=>g.quick()}><Icon name="play" size={23}/>{t.quick}<Icon name="arrow" className="trailing"/></button>
+        {actions.map(([label,icon,go])=><button key={icon} className={'menu-row '+icon} onClick={go}><Icon name={icon} size={23}/>{label}<Icon name="chevron" size={16} className="trailing"/></button>)}
+      </nav>
+    </div>
+    <div className="spot"><Location g={g}/><b>{g.course?.hole.name}</b></div>
+    <small className="credit">Created by Johan Caripson</small>
+  </main>
+}

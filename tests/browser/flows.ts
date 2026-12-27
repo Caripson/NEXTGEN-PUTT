@@ -1,0 +1,39 @@
+import {expect,type Page} from '@playwright/test'
+
+export async function begin(page:Page){
+  const issues:string[]=[]
+  page.on('pageerror',e=>issues.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')issues.push(m.text())})
+  page.on('response',r=>{if(!r.ok()&&r.status()>=400)issues.push(r.status()+' '+r.url())})
+  await page.addInitScript(()=>{
+    if(!localStorage.getItem('ngputt.preferences.v1')){
+      localStorage.setItem('ngputt.preferences.v1',JSON.stringify({quality:'low',language:'en',autoReplay:false}))
+    }
+  })
+  await page.goto('./',{waitUntil:'domcontentloaded',timeout:65000})
+  await expect(page.getByRole('button',{name:'Quick Play'})).toBeVisible({timeout:60000})
+  return issues
+}
+export async function pull(page:Page,power:number,release=true){
+  const box=await page.locator('[data-pull]').boundingBox()
+  if(!box)throw new Error('No power control')
+  const x=box.x+box.width/2,y=box.y+24
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await page.mouse.move(x,y+9+(box.height-57)*power**(1/1.39),{steps:3})
+  if(release)await page.mouse.up()
+}
+export async function touchPull(page:Page,power:number){
+  const box=await page.locator('[data-pull]').boundingBox()
+  if(!box)throw new Error('No power control')
+  const x=box.x+box.width/2,y=box.y+24
+  const to=y+9+(box.height-57)*power**(1/1.39)
+  const cdp=await page.context().newCDPSession(page)
+  const touch=async(type:'touchStart'|'touchMove'|'touchEnd',clientY:number)=>{
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:clientY}]})
+  }
+  await touch('touchStart',y);await touch('touchMove',to);await touch('touchEnd',to)
+  await cdp.detach()
+}
+export const button=(page:Page,name:string)=>page.getByRole('button',{name,exact:true})
+export const strokes=(page:Page)=>page.getByTestId('strokes')

@@ -1,0 +1,31 @@
+# Simulation notes
+
+The sphere model is local TypeScript, shared by live play, shot search, regression tests and incident recovery. A specialised solver keeps thin rails, layered decks, the cup lip and phase-dependent windmill blades available to a worker without creating a graphics context or an entire rigid-body world.
+
+## Units and integration
+
++X points east, +Y up, and −Z north. Yaw is clockwise from north in degrees. Positions and speeds use metres and seconds. A ball centre sits 0.055 m above a level floor. The opening radius is 0.161 m. Both dimensions are deliberately scaled for legibility on a small screen. All players use the same sphere.
+
+The clock runs at 120 Hz. Fast shots subdivide each tick to target a step shorter than 0.48 radii. The render loop interpolates centres between ticks. A shot records aim, normalised power, the release tick, starting pose and a reproducible seed. A full-power putt launches at 8.8 m/s.
+
+Each track compiles to height planes over triangles and finite rail segments. A spatial grid indexes all vertical layers. Support is the highest surface the ball can reach from its current layer. Tangent speed is conserved on small changes of grade. The downslope acceleration uses the solid-sphere factor 5/7 with g = 9.81 m/s². Rolling resistance opposes motion. Wind only acts while the solver is running. Air drag tends towards the seeded wind velocity more strongly than the lateral drift on an exposed green. Shelter can remove all rolling drift.
+
+| Surface | Flat deceleration (m/s²) | Normal restitution |
+| --- | ---: | ---: |
+| Felt | 1.04 | 0.21 |
+| Wood | 0.78 | 0.32 |
+| Stone | 0.62 | 0.39 |
+| Sand | 4.70 | 0.04 |
+| Rough | 2.55 | 0.105 |
+
+Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate clips four rotating radial blades at the current sphere height.
+
+## Cup and recovery
+
+Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. A single terminal event occurs below the scoring depth of 0.094 m. There is no attraction term.
+
+A water surface or off-course fall costs the stroke plus one penalty. After 18 simulated seconds, three consecutive seconds of very little displacement or a numerical fault, return the ball to its pre-shot location without a penalty stroke. A stopped ball is inert until the next command. The presentation flag lifts from the cup at close range and has no collision.
+
+## Reproducibility
+
+Run `npm test`. In a single runtime the regression tolerance for the same commands at 30, 60 and 120 fps is zero for simulation state, scores and the ordered event log. The analytic flat stopping test allows 3 cm for time discretisation. Cross-engine floating point differences can change a marginal lip or collision, so visual replays sample the actual timeline.
