@@ -1,15 +1,19 @@
 /** Read-only example client of the portable domain code. */
 import { readFileSync, statSync } from 'node:fs'
-import { MAX_BYTES, readCourse } from '../src/course/format'
+import { ImportError, MAX_BYTES, readCourse } from '../src/course/format'
 import { compile } from '../src/course/geometry'
 import { validate } from '../src/course/validate'
 import { completesCourse } from '../src/editor/draft'
+import { strokeCount } from '../src/lang/counts'
 import { en } from '../src/lang/en'
 import { sv } from '../src/lang/sv'
 import type { Shot } from '../src/simulation/physics'
 
+const t = process.argv.slice(3).includes('--sv') ? sv : en
 const usage =
-  'npm run holecheck -- file.ngputt.json [--sv] [--hole 1] [--seed 1] [--shot yaw power tick]…'
+  t === sv
+    ? 'npm run holecheck -- bana.ngputt.json [--sv] [--hole 1] [--seed 1] [--shot riktning kraft tidssteg]…'
+    : 'npm run holecheck -- file.ngputt.json [--sv] [--hole 1] [--seed 1] [--shot yaw power tick]…'
 
 function check(file: string, args: string[]) {
   if (!file || file === '--help') {
@@ -17,13 +21,11 @@ function check(file: string, args: string[]) {
     return file === '--help'
   }
   let index = 0,
-    seed = 1,
-    t = en
+    seed = 1
   const shots: Shot[] = []
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
       case '--sv':
-        t = sv
         break
       case '--seed':
         seed = Number(args[++i])
@@ -52,12 +54,16 @@ function check(file: string, args: string[]) {
     }
   }
   if (!Number.isSafeInteger(seed)) throw Error(usage)
-  const stat = statSync(file)
-  if (!stat.isFile() || stat.size > MAX_BYTES)
-    throw Error('Expected a local course file of at most 2 MiB')
+  const stat = statSync(file, { throwIfNoEntry: false })
+  if (!stat?.isFile())
+    throw Error((t === sv ? 'Ange en lokal banfil' : 'Expected a local course file') + ' · ' + file)
+  if (stat.size > MAX_BYTES) throw new ImportError('size')
   const { holes } = readCourse(readFileSync(file, 'utf8'))
   if (index > holes.length || (!index && shots.length && holes.length > 1))
-    throw Error('Choose a single --hole from 1 to ' + holes.length)
+    throw Error(
+      (t === sv ? 'Välj ett hål med --hole från 1 till ' : 'Choose a single --hole from 1 to ') +
+        holes.length,
+    )
   let valid = true
   for (const [j, h] of holes.entries()) {
     if (index && index !== j + 1) continue
@@ -73,7 +79,7 @@ function check(file: string, args: string[]) {
         ' · ' +
         h.parts.length +
         ' ' +
-        t.parts.toLowerCase() +
+        (h.parts.length === 1 ? (t === sv ? 'del' : 'part') : t.parts.toLowerCase()) +
         ' · ' +
         h.conditions.place,
     )
@@ -89,9 +95,7 @@ function check(file: string, args: string[]) {
         '  ' +
           (sunk ? '✓' : '✗') +
           ' ' +
-          shots.length +
-          ' ' +
-          (t === sv ? 'slag' : 'shots') +
+          strokeCount(t, shots.length) +
           ' · ' +
           (t === sv ? 'frö ' : 'seed ') +
           seed +
@@ -107,6 +111,9 @@ function check(file: string, args: string[]) {
 try {
   if (!check(process.argv[2], process.argv.slice(3))) process.exitCode = 1
 } catch (error) {
-  console.error(error instanceof Error ? error.message : error)
+  if (error instanceof ImportError) {
+    const reason = t.formatErrors[error.reason] + (error.field ? ' (' + error.field + ')' : '')
+    console.error(t.invalidFile + ' · ' + reason)
+  } else console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1
 }
