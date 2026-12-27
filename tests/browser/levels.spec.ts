@@ -49,7 +49,14 @@ test('Eight players finish one hole together and all six worker profiles play th
   await button(page, "I'm ready").click()
   await pull(page, 0.574)
   await expect(page.locator('.scoreboard tbody tr')).toHaveCount(8, { timeout: 145000 })
-  await page.screenshot({ path: info.outputPath('score-eight.jpg') })
+  await expect
+    .poll(() => page.locator('.table-scroll').evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBeLessThanOrEqual(1)
+  await page.screenshot({
+    path: info.outputPath('score-eight.jpg'),
+    animations: 'disabled',
+    quality: 92,
+  })
   const { requests, replies, commands } = await page.evaluate(
     () => Reflect.get(window, 'putts') as { requests: Job[]; replies: Reply[]; commands: Round[] },
   )

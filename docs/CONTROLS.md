@@ -31,6 +31,8 @@ Quick Play starts on Last Light in Krabi, then remembers the last hole. For a gr
 
 Everyone takes one stroke in turn and retains their own lie. Pass the device at the ready screen. The wind and moving obstacles restart from equal conditions for the same stroke number. Handoffs, pauses and replays stop the match clock. Water or a fall adds one penalty to the stroke and restores the last legal position. A technical recovery adds no penalty. Eight is the maximum including penalties. The lowest score begins the next hole with stable order for ties. Lowest total wins. Tied leaders can share the win or play off.
 
+The scorecard keeps names, totals and the difference to par visible. On small screens and long playlists, use the arrows or the hole selector to review earlier holes. Scroll the table vertically to compare a large group. An asterisk marks a hole closed at the stroke limit.
+
 **Continue round** resumes a local save. Each confirmed shot is journalled before flight. If interrupted, its command can be run again from the recorded start with a single score entry. The round includes a copy of the exact hole revision in use.
 
 ## Build a first hole

@@ -353,13 +353,61 @@ select optgroup {
 .results {
   background: #0018269c;
 }
-.scoreboard {
+.panel.scoreboard {
   width: min(900px, 100%);
-  overflow: hidden;
+  overflow: auto;
   animation: score-in 0.29s ease-out;
+}
+.score-main {
+  display: contents;
+}
+.score-actions,
+.score-main > :not(.table-scroll) {
+  flex-shrink: 0;
+}
+.scoreboard header > div {
+  min-width: 0;
 }
 .scoreboard h1 {
   margin-top: 6px;
+}
+.score-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+}
+.score-pages button {
+  width: 44px;
+  padding: 0;
+}
+.score-pages .select-course {
+  max-width: 185px;
+}
+.score-pages select {
+  min-width: 0;
+  height: 46px;
+  background: #193d52;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  padding: 0 26px 0 10px;
+  font-weight: 650;
+  font-size: 16px;
+}
+.scoreboard.large-field {
+  gap: 10px;
+  padding: clamp(12px, 2.4vh, 24px);
+}
+.scoreboard.large-field td,
+.scoreboard.large-field th {
+  padding-block: clamp(5px, 0.94vh, 9px);
+}
+.scoreboard.large-field .table-scroll {
+  min-height: clamp(136px, 25vh, 245px);
+}
+.table-scroll:focus-visible {
+  outline: 3px solid var(--sea);
+  outline-offset: 3px;
 }
 .scoreboard h2 {
   font-size: 21px;
@@ -377,6 +425,7 @@ select optgroup {
   min-height: 120px;
 }
 table {
+  table-layout: fixed;
   width: 100%;
   border-spacing: 0;
   border-collapse: separate;
@@ -386,25 +435,49 @@ table {
 }
 th,
 td {
-  padding: 12px 10px;
-  min-width: 43px;
+  padding: 12px 5px;
   white-space: nowrap;
 }
 th:first-child {
   text-align: left;
-  position: sticky;
-  left: 0;
+  padding-inline: 10px;
   background: #113145;
-  z-index: 1;
-  max-width: 205px;
 }
 th:first-child span {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 182px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+}
+th:first-child span b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.scoreboard.narrow th:first-child span {
+  gap: 5px;
+}
+.scoreboard.narrow table {
+  font-size: 13px;
+}
+.scoreboard.narrow th,
+.scoreboard.narrow td {
+  padding-inline: 2px;
+}
+.scoreboard.narrow th:first-child {
+  padding-inline: 5px;
+}
+.scoreboard.narrow th:first-child span b {
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+.scoreboard.narrow .mini-ball {
+  width: 16px;
+  height: 16px;
 }
 td,
 tbody th {
@@ -557,15 +630,12 @@ tbody tr.leading {
     font-size: 13px;
   }
   .score-actions button {
-    flex: 1;
     font-size: 14px;
-    white-space: nowrap;
     gap: 6px;
   }
   th,
   td {
-    padding: 10px 6px;
-    min-width: 32px;
+    padding: 10px 4px;
   }
   .fast-cpu {
     bottom: calc(var(--bottom) + 10px);
@@ -696,5 +766,87 @@ tbody tr.leading {
   }
   .has-save .resume {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 780px) {
+  .score-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .score-actions button {
+    min-height: 46px;
+    white-space: normal;
+    font-size: 14px;
+    gap: 6px;
+    padding: 4px 6px;
+    line-height: 1.15;
+  }
+  .score-actions button:only-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 380px) {
+  .score-actions button .icon {
+    display: none;
+  }
+  .score-pages select {
+    padding-left: 6px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .panel.scoreboard {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .scoreboard .panel-heading > div {
+    display: flex;
+    align-items: center;
+    gap: 2px 9px;
+    flex-wrap: wrap;
+  }
+  .scoreboard .panel-heading h1,
+  .scoreboard .panel-heading h2 {
+    margin: 0;
+  }
+  .scoreboard .panel-heading > .icon {
+    display: none;
+  }
+  .panel.scoreboard.complete {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(136px, 24vw, 180px);
+    grid-template-rows: minmax(0, 1fr);
+    height: min(365px, 100%);
+    gap: 10px;
+  }
+  .scoreboard.complete .score-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+  }
+  .scoreboard .score-main > .table-scroll {
+    min-height: 96px;
+    flex: 1 1 auto;
+  }
+  .scoreboard.complete .score-actions {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: stretch;
+    width: 100%;
+    gap: 6px;
+  }
+  .scoreboard.complete .score-actions button {
+    padding: 4px;
+    gap: 4px;
+    font-size: 13px;
+    min-height: 44px;
+    white-space: normal;
+    line-height: 1.15;
   }
 }

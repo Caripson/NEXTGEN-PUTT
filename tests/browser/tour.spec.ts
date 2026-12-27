@@ -133,6 +133,6 @@ test('Full World Tour with two human seats, one worker and two reloads, real-tim
   expect(passed).toBeGreaterThanOrEqual(9)
   await expect(button(page, 'Shot of the round')).toBeVisible()
   expect(workers.some((url) => url.includes('worker'))).toBeTruthy()
-  await page.screenshot({ path: info.outputPath('final.jpg') })
+  await page.screenshot({ path: info.outputPath('final.jpg'), animations: 'disabled', quality: 92 })
   expect(errors).toEqual([])
 })
