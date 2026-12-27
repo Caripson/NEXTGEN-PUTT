@@ -1,5 +1,8 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import { tourPlaces } from '../../src/course/model'
+import { compile } from '../../src/course/geometry'
+import { simulate } from '../../src/simulation/physics'
+import type { Round } from '../../src/rules/match'
 import { readHud } from '../../src/ui/hudLayout'
 import { obstructed } from '../framing'
 import { begin, button, pull, strokes } from './flows'
@@ -165,19 +168,47 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
   await page.keyboard.press('Escape')
   await page.keyboard.up('Space')
   await expect(strokes(page)).toHaveText('0')
+  // Read the synchronous journal in the same event as the first release. A
+  // delayed driver can hold the key long enough for a water penalty in Krabi.
+  await page.evaluate(() => {
+    window.addEventListener(
+      'keyup',
+      () => {
+        const { round } = JSON.parse(localStorage.getItem('ngputt.match.v1.quick')!)
+        Reflect.set(window, 'firstRelease', round)
+      },
+      { once: true },
+    )
+  })
   await page.keyboard.down('Space')
   await expect(page.locator('.charging')).toBeVisible()
-  await expect
-    .poll(async () => Number(await page.locator('.charging').getAttribute('aria-valuenow')))
-    .toBeGreaterThan(5)
+  await page.waitForFunction(
+    () => Number(document.querySelector('.charging')?.getAttribute('aria-valuenow')) > 5,
+  )
   await page.keyboard.up('Space')
   await page.keyboard.up('Space')
-  await expect(strokes(page)).toHaveText('1')
+  const saved = await page.evaluate(() => Reflect.get(window, 'firstRelease') as Round)
+  expect(saved).toMatchObject({ stage: 'moving', serial: 1, pending: { serial: 1 } })
+  expect(saved.seats[0].strokes).toBe(0)
+  const { from, shot, seed } = saved.pending!
+  const result = simulate(compile(saved.holes[0]), from, shot, seed)
+  expect(['water', 'stopped']).toContain(result.outcome)
+  const penalty = result.outcome === 'water'
+  const expected = penalty ? from : result.ball
+  console.log('Keyboard release', { shot, seed, outcome: result.outcome })
   await expect(page.locator('[data-pull]')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(button(page, 'Resume')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(strokes(page)).toHaveText('1')
+  await expect(strokes(page)).toHaveText(penalty ? '2' : '1')
+  const after = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('ngputt.match.v1.quick')!).round as Round,
+  )
+  expect(after).toMatchObject({ stage: 'ready', serial: 1 })
+  expect(after.pending).toBeUndefined()
+  expect(after.seats[0].strokes).toBe(penalty ? 2 : 1)
+  for (const axis of ['x', 'y', 'z'] as const)
+    expect(after.seats[0].ball[axis]).toBeCloseTo(expected[axis], 5)
   expect(errors).toEqual([])
 })
 

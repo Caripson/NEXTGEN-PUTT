@@ -39,8 +39,9 @@ try {
         let start = 0
         for (;;) {
           await new Promise(requestAnimationFrame)
-          const button = document.querySelector<HTMLElement>(target)
-          if (!button || !button.offsetWidth || !button.offsetHeight) continue
+          // The Studio surface is SVG and therefore has no offsetWidth.
+          const box = document.querySelector(target)?.getBoundingClientRect()
+          if (!box?.width || !box.height) continue
           if (!start) {
             start = performance.now()
             continue
