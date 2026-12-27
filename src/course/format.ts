@@ -8,12 +8,19 @@ type Spec = {type:'number'|'integer'; minimum:number; maximum:number}
  | {type:'object';properties:Record<string,Spec>;required:string[];additionalProperties:false}
  | {type:'array';items:Spec;maxItems:number;minItems:number}
 const number = (minimum:number,maximum:number,integer=false):Spec=>({type:integer?'integer':'number',minimum,maximum})
-const string = (maxLength:number,pattern=String.raw`^[^\u0000-\u001f<>{}\\]+$`):Spec=>({type:'string',minLength:1,maxLength,pattern})
+const titlePattern=String.raw`^[^\u0000-\u001f<>{}\\]+$`
+const safeTitle=new RegExp(titlePattern)
+const string = (maxLength:number,pattern=titlePattern):Spec=>({type:'string',minLength:1,maxLength,pattern})
 const options = (values:readonly string[]):Spec=>({type:'string',enum:values})
 const object = (properties:Record<string,Spec>,required=Object.keys(properties)):Spec=>({type:'object',properties,required,additionalProperties:false})
 const array = (items:Spec,maxItems:number,minItems=1):Spec=>({type:'array',items,maxItems,minItems})
 const id=string(80,'^[a-zA-Z0-9_-]+$')
 const name=string(64)
+const unsafeText=/(?:https?:|\/\/|javascript:|data:|file:|vbscript:|url\s*\(|on\w+\s*=|=>|[<>]|\b(?:eval|function|alert)\s*\()/i
+export function localTitle(text:string,previous:string,max=64){
+  const value=text.replace(/[<>{}\\]/g,'').trim().slice(0,max)
+  return value&&!unsafeText.test(value)&&safeTitle.test(value)?value:previous
+}
 const color=string(7,'^#[0-9a-fA-F]{6}$')
 const angle=number(-360,360)
 const bool:Spec={type:'boolean'}
@@ -39,7 +46,7 @@ function check(v:unknown, spec:Spec,field:string){
     case 'boolean': if(typeof v!=='boolean')fail();break
     case 'string':
       if(typeof v!=='string')return fail()
-      if(/(?:https?:|\/\/|javascript:|data:|file:|vbscript:|url\s*\(|on\w+\s*=|=>|[<>]|\b(?:eval|function|alert)\s*\()/i.test(v))throw new ImportError('unsafe',field)
+      if(unsafeText.test(v))throw new ImportError('unsafe',field)
       if(!v.trim()||v.length>(spec.maxLength??80)||(spec.pattern&&!new RegExp(spec.pattern).test(v))||(spec.enum&&!spec.enum.includes(v)))fail()
       break
     case 'object':

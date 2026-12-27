@@ -23,7 +23,21 @@ export function preferences():Preferences{
     language:navigator.language.toLowerCase().startsWith('sv')?'sv':'en',assist:'line',quality:'auto',controls:'pull',side:'right',sensitivity:1,
     effects:.72,ambient:.44,muted:false,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,ghosts:true,tips:true,comments:true,autoReplay:true
   }
-  try{return {...fallback,...JSON.parse(localStorage.getItem(key)??'{}')}}catch{return fallback}
+  try{
+    const stored=JSON.parse(localStorage.getItem(key)??'{}')
+    const options={
+      language:['sv','en'],assist:['off','line','bank'],quality:['auto','low','medium','high'],controls:['set','pull'],side:['left','right']
+    }
+    const result={...fallback}
+    for(const k of Object.keys(result) as (keyof Preferences)[]){
+      const value=stored?.[k]
+      if(typeof value!==typeof fallback[k])continue
+      if(typeof value==='string'&&!options[k as keyof typeof options]?.includes(value))continue
+      if(typeof value==='number'&&(!Number.isFinite(value)||value<(k==='sensitivity'?.25:0)||value>(k==='sensitivity'?2:1)))continue
+      Object.assign(result,{[k]:value})
+    }
+    return result
+  }catch{return fallback}
 }
 export function savePreferences(p:Preferences){
   try{localStorage.setItem(key,JSON.stringify(p));return true}catch{return false}

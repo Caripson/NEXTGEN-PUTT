@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {clamp} from '../course/model'
+import {localTitle} from '../course/format'
 import {Icon} from './Icon'
 export function NumberField({name,value,min,max,step=.1,unit='',change}:{name:string;value:number;min:number;max:number;step?:number;unit?:string;change:(n:number)=>void}){
   const [local,set]=useState<string>()
@@ -20,7 +21,7 @@ export function TextField({name,value,change,max=64}:{name:string;value:string;c
   const [text,set]=useState(value)
   useEffect(()=>set(value),[value])
   return <input aria-label={name} type="text" value={text} maxLength={max} onChange={e=>set(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')e.currentTarget.blur()}} onBlur={()=>{
-    const next=text.replace(/[<>{}\\]/g,'').trim()||value
+    const next=localTitle(text,value,max)
     set(next)
     if(next!==value)change(next)
   }}/>

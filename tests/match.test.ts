@@ -90,3 +90,20 @@ test('With one human, no device handoff even across CPU turns',()=>{
     settleAs(r,c,'stopped')
   }
 })
+
+test('Incomplete journal frames, mismatched seeds and malformed commands cannot resume',()=>{
+  const r=createRound('local',[h],players,c,419)
+  assert.ok(validateSave(r))
+  assert.ok(commit(r,c,{yaw:-2,power:.5,tick:41}))
+  assert.ok(validateSave(r))
+  for(const damage of [
+    {pending:{...r.pending,seed:0}},
+    {pending:{...r.pending,shot:{yaw:1,power:1.02,tick:0}}},
+    {pending:{...r.pending,from:{}}},
+    {pending:null},
+    {seats:[{...r.seats[0],ball:{...r.seats[0].ball,q:[]}},...r.seats.slice(1)]},
+    {players:[{...players[0],cpu:'Other'},...players.slice(1)]},
+    {scores:[[],[],[{strokes:9}]]},
+    {seconds:Number.NaN},
+  ])assert.ok(!validateSave({...r,...damage}))
+})
