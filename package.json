@@ -29,7 +29,8 @@
     "perf": "tsx tools/performance.ts",
     "verify:deployment": "tsx tools/deployment.ts",
     "resources": "tsx tools/resources.ts",
-    "test:audio": "tsx tools/audio.ts"
+    "test:audio": "tsx tools/audio.ts",
+    "test:insets": "tsx tools/insets.ts"
   },
   "dependencies": {
     "react": "19.2.9",

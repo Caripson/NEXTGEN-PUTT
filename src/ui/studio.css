@@ -126,7 +126,7 @@
   pointer-events: none;
   --panelLeft: min(252px, 22.4vw);
   --panelRight: min(293px, 24.5vw);
-  --bar: 76px;
+  --bar: calc(76px + env(safe-area-inset-top));
   --control: #ffffff0c;
   --edge: #b2e0eb23;
 }
@@ -169,7 +169,7 @@
   left: 0;
   right: 0;
   height: var(--bar);
-  padding: 10px var(--right) 10px var(--left);
+  padding: calc(10px + env(safe-area-inset-top)) var(--right) 10px var(--left);
   border-width: 0 0 1px;
 }
 .studio-header .primary,
@@ -234,14 +234,17 @@
   top: var(--bar);
   bottom: 0;
   background: #0b283afa;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 .panel-left {
   width: var(--panelLeft);
+  padding-left: env(safe-area-inset-left);
   left: 0;
   border-width: 0 1px 0 0;
 }
 .panel-right {
   width: var(--panelRight);
+  padding-right: env(safe-area-inset-right);
   right: 0;
   border-width: 0 0 0 1px;
 }
@@ -581,7 +584,7 @@
   top: auto;
   width: auto;
   height: var(--toolbottom);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-right: 0;
 }
 .mini.expanded .panel-right {
   height: calc(var(--toolbottom) + var(--sheet));
@@ -711,7 +714,12 @@
     --side-space: calc(60px + env(safe-area-inset-right));
   }
   .editor.mini.expanded {
-    --side-space: min(262px, 37vw);
+    /* Six 44 px tabs plus the nav padding. Keep the 3D view controls
+       reachable on short screens, even with a camera cutout on the left. */
+    --side-space: calc(
+      clamp(208px, 100vw - 342px - env(safe-area-inset-left) - env(safe-area-inset-right), 274px) +
+        env(safe-area-inset-right)
+    );
   }
   .mini .panel-right,
   .mini.expanded .panel-right {
@@ -724,6 +732,7 @@
   .mini:not(.expanded) .panel-right {
     width: 60px;
     right: env(safe-area-inset-right);
+    padding-right: 0;
   }
   .mini:not(.expanded) .studio-tabs {
     flex-direction: column;
