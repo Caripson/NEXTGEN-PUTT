@@ -106,6 +106,14 @@ function Properties({ g }: { g: Game }) {
           <Icon name="info" size={18} />
         </summary>
         <p>{tip(toolOf(p), g.prefs.language, t.sceneryOnly)}</p>
+        <button
+          className="pin-guide"
+          aria-pressed={g.studio!.rack.pins.includes(toolOf(p))}
+          onClick={() => g.studio!.togglePin(toolOf(p))}
+        >
+          <Icon name="star" size={18} />
+          {g.studio!.rack.pins.includes(toolOf(p)) ? t.tools.unpin : t.tools.pin}
+        </button>
       </details>
       <div className="piece-actions">
         <button title={t.rotate} aria-label={t.rotate} onClick={() => d.rotate()}>

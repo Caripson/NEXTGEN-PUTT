@@ -1,4 +1,4 @@
-.editor .area-trigger {
+.editor .area-trigger:not(.tool-sign) {
   gap: 6px;
   min-height: 46px;
   border-radius: 11px;
@@ -8,23 +8,8 @@
   background: linear-gradient(115deg, #145168, #143b53);
   border: 1px solid #417e98;
 }
-.editor .area-trigger:hover {
+.editor .area-trigger:not(.tool-sign):hover {
   background: #1b6383;
-}
-.editor .palette-actions .area-trigger,
-.editor .palette-actions .sets-trigger {
-  flex: 1 1 98px;
-  min-width: 0;
-  gap: 4px;
-  padding: 0 3px;
-  font-size: 13px;
-}
-.editor .palette-actions .draw-trigger {
-  flex: 1 0 100%;
-}
-.palette-actions .area-trigger .icon,
-.palette-actions .sets-trigger .icon {
-  flex: none;
 }
 .editor.sculpting .draw-status {
   flex: none;
@@ -139,11 +124,6 @@
 @media (max-height: 500px) {
   .editor.sculpting.expanded .draw-status {
     max-height: 85px;
-  }
-  .editor .palette-actions .area-trigger,
-  .editor .palette-actions .sets-trigger {
-    font-size: 12px;
-    gap: 3px;
   }
 }
 @media (max-width: 520px), (max-height: 500px) {

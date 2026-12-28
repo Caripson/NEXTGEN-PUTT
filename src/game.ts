@@ -24,7 +24,7 @@ import { Database } from './storage/database'
 import { Library, downloadFile } from './storage/courses'
 import type { BuildSession } from './editor/buildSession'
 import type { Recipe } from './editor/quickBuild'
-import type { Studio } from './editor/studio'
+import type { Studio, ToolShelf } from './editor/studio'
 import { copyOf, Draft, type Snapshot } from './editor/draft'
 import type { Point } from './course/model'
 import type { Shot } from './simulation/physics'
@@ -131,6 +131,7 @@ export class Game {
   countDown = false
   advanceFailed = false
   parentRound?: Round
+  private tools?: ToolShelf
   builder?: BuildSession
   studio?: Studio
   clipboard?: import('./editor/sets').Assembly
@@ -568,11 +569,14 @@ export class Game {
     this.progress = 0
     this.loading = true
     this.changed()
-    const { Studio } = await import('./editor/studio')
+    const { Studio, ToolShelf } = await import('./editor/studio')
     const d = new Draft(snapshot.hole, snapshot.proof)
     if (snapshot.selection) d.selectMany(snapshot.selection)
     else if (snapshot.selected) d.select(snapshot.selected)
-    const studio = new Studio(d, this.world!, this.changed)
+    this.tools ??= ToolShelf.load(() => {
+      this.storageError = true
+    })
+    const studio = new Studio(d, this.world!, this.changed, this.tools)
     this.studio = studio
     d.onChange = (save) => {
       if (this.studio !== studio) return

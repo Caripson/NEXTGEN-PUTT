@@ -1,6 +1,58 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  tools: {
+    title: 'Verktygsguide',
+    search: 'Sök verktyg eller delar',
+    favorite: 'Favoriter',
+    empty: 'Välj Delar och tryck på en stjärna för att fästa delen överst i panelen.',
+    pin: 'Fäst som favorit',
+    unpin: 'Ta bort från favoriter',
+    all: 'Verktyg',
+    keys: 'Genvägar',
+    none: 'Ingen träff. Sök på ett namn eller prova ”kurva”.',
+    short: {
+      draw: 'Rita',
+      area: 'Yta',
+      paint: 'Måla',
+      sets: 'Kit',
+      lab: 'Slag',
+      probe: 'Mät',
+      camera: 'Vy',
+      timing: 'Tider',
+    },
+    area: 'Rita en slinga eller välj en mall. Forma green, sand, vatten eller en ö. Bygg kullar och öppna enskilda sarger.',
+    paint:
+      'Välj växter och byggnader. Dra en pensel, sudda eller låt Kanta banan placera ut en hel rad.',
+    sets: 'Placera en hel grupp, till exempel en kvarn eller en pyramid med port. Spara egna grupper under Egenskaper.',
+    lab: 'Prova vinkel, kraft och tid. Jämför två slag och se exakt var bollen landar eller går i vattnet.',
+    probe: 'Sätt ut två punkter för att se lutning, fri höjd och glapp mellan underlagen.',
+    camera: 'Se genom spelarens ögon, kontrollera siktlinjen och spara en bild av banan.',
+    timing: 'Spola tiden och synka rörliga hinder. Den turkosa linjen visar när vägen är fri.',
+    missing: 'Lägg ut en pendel, skjutport eller kvarn för att ställa in hindertider.',
+    shape: 'Dra handtaget för att ändra längd, bredd och höjd. Länken låter anslutna delar följa med.',
+    multi:
+      'Rama in flera delar eller tryck på dem en i taget. Rotera, duplicera eller skapa en byggsats.',
+    layers:
+      'Hitta en del i listan även när en bro eller ett träd skymmer den. Fokusera för att zooma in.',
+    scene: 'Byt plats och ställ in väder, vind, dygnsljus, vegetation och färger.',
+    checks: 'Hitta öppna kanter och andra problem i vyn. Provspela till kopp för att verifiera banan.',
+    history: 'Se äldre versioner och öppna en tidigare bana utan att förlora originalet.',
+    select: 'Välj en del i vyn för att forma den.',
+    inspect:
+      'Växla mellan ritning och 3D. Dra för att rotera i 3D och nyp med två fingrar för att zooma.',
+    hints: [
+      'Flytta 5 cm',
+      'Flytta 50 cm',
+      'Vrid 15°',
+      'Vrid −15°',
+      'Markera allt',
+      'Kopiera eller placera',
+      'Duplicera',
+      'Ångra eller gör om',
+      'Avbryt eller gå tillbaka',
+    ],
+  },
   forge: {
     title: 'Snabbbygge',
     subtitle: 'Välj banform, hinder och miljö. Provspela direkt eller fortsätt i editorn.',

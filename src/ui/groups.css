@@ -8,28 +8,6 @@
   background: #8affda;
   color: #0a3736;
 }
-.editor .palette-actions {
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.palette-actions .draw-trigger,
-.palette-actions .sets-trigger {
-  padding: 0 10px;
-  flex: 1 1 124px;
-  font-size: 14px;
-  line-height: 1.15;
-  gap: 7px;
-  border-radius: 11px;
-}
-.palette-actions .sets-trigger {
-  background: #2b4662;
-  min-height: 46px;
-  color: #d5ecff;
-  border: 1px solid #6f9bc956;
-}
-.palette-actions .sets-trigger:hover {
-  background: #436688;
-}
 .placement.group-stamp {
   max-width: min(420px, 96vw);
 }
@@ -421,15 +399,6 @@
     padding-top: 4px;
   }
 }
-@media (min-height: 501px) and (max-width: 380px) {
-  .palette-actions .sets-trigger,
-  .palette-actions .draw-trigger {
-    font-size: 12px;
-    padding-inline: 6px;
-    gap: 4px;
-  }
-}
-
 /* Seven controls need 308 px before the header and safe edges. Keep them
    all within thumb reach even with the drawer closed in landscape. */
 @media (max-height: 410px) {

@@ -17,6 +17,7 @@ import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
+import { ToolGuide } from './ToolGuide'
 import { Icon, type SymbolName } from './Icon'
 import { TextField } from './Fields'
 import { fileMessage } from './Library'
@@ -27,6 +28,7 @@ export function Editor({ g }: { g: Game }) {
     t = g.lang
   const ref = useRef<SVGSVGElement>(null)
   const [notice, setNotice] = useState('')
+  const [guide, showGuide] = useState<'keyboard' | 'pointer'>()
   const small = s.small
   useLayoutEffect(() => {
     const root = ref.current?.parentElement
@@ -159,6 +161,12 @@ export function Editor({ g }: { g: Game }) {
         else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button')) s.finishPath(true)
         else return
         e.preventDefault()
+        return
+      }
+      if (e.key === '?' || ((e.metaKey || e.ctrlKey) && e.code === 'KeyK')) {
+        e.preventDefault()
+        s.cancel()
+        showGuide('keyboard')
         return
       }
       if (s.assembly || (s.tool && e.code === 'KeyR' && !e.metaKey && !e.ctrlKey)) {
@@ -400,6 +408,17 @@ export function Editor({ g }: { g: Game }) {
               {tool('undo', t.undo, () => d.undo(), undefined, !d.canUndo)}
               {tool('redo', t.redo, () => d.redo(), undefined, !d.canRedo)}
               {small && trace}
+              <button
+                type="button"
+                className="studio-btn studio-help"
+                aria-haspopup="dialog"
+                aria-label={t.tools.title}
+                title={t.tools.title + ' (Ctrl / ⌘ K)'}
+                onClick={() => showGuide('pointer')}
+              >
+                <Icon name="ask" size={21} />
+                <span>{t.tools.title}</span>
+              </button>
             </div>
             {tool('download', t.saveFile, exportNow)}
             <button
@@ -516,6 +535,9 @@ export function Editor({ g }: { g: Game }) {
             </div>
           )}
           {s.setsOpen && <BuildSets g={g} />}
+          {guide && (
+            <ToolGuide g={g} keyboard={guide === 'keyboard'} dismiss={() => showGuide(undefined)} />
+          )}
           {s.assembly ? (
             <div className="placement stamp-tray group-stamp">
               <span>

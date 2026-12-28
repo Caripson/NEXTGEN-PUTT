@@ -1,36 +1,6 @@
 .editor.drawing {
   --panelLeft: 0px;
 }
-.palette-actions {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  margin-top: 9px;
-}
-.draw-trigger {
-  flex: 1;
-  padding: 0 12px;
-  gap: 9px;
-  min-height: 46px;
-  border-radius: 11px;
-  background: linear-gradient(115deg, #14564f, #103f49);
-  border: 1px solid #39988b;
-  color: #e4ffef;
-  font-size: 14px;
-  font-weight: 690;
-  letter-spacing: -0.01em;
-  text-align: left;
-}
-.draw-trigger .icon:first-child {
-  color: #86ffde;
-}
-.draw-trigger .icon:last-child {
-  margin-left: auto;
-  color: #99eacd;
-}
-.editor .draw-trigger:hover {
-  background: #197165;
-}
 .edit-surface text {
   font-family: inherit;
   font-weight: 720;

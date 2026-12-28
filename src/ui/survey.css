@@ -1,26 +1,3 @@
-.probe-row {
-  display: flex;
-  gap: 6px;
-  margin-top: 6px;
-}
-.probe-trigger {
-  background: linear-gradient(112deg, #183d58, #0f3449);
-  border: 1px solid #3c728f;
-  gap: 8px;
-  padding: 0 6px;
-  font-size: 14px;
-  border-radius: 11px;
-  color: #e0f6ff;
-}
-.probe-trigger:first-child {
-  flex: 1;
-}
-.editor .probe-trigger:hover {
-  background: #215e76;
-}
-.probe-trigger .icon {
-  color: #92d9ff;
-}
 .editor.measuring .ruler-body {
   gap: 10px;
   padding-top: 14px;

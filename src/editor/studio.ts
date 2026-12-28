@@ -1,4 +1,6 @@
 import { Vector3 } from 'three'
+import { ToolShelf } from '../storage/toolShelf'
+export { ToolShelf }
 import {
   WATER,
   compile,
@@ -175,9 +177,16 @@ export class Studio {
   stampYaw = 0
   placementError = false
   private pendingDraw = false
-  shelf: Shelf | 'recent' = 'all'
+  shelf: Shelf | 'recent' | 'pins' = 'all'
   search = ''
-  lastTools: Tool[] = []
+  get lastTools() {
+    return this.rack.recent
+  }
+  togglePin(tool: Tool) {
+    this.rack.toggle(tool)
+    if (this.shelf === 'pins' && !this.rack.pins.length) this.shelf = 'all'
+    this.invalidate()
+  }
   drawer = true
   pan = false
   repeat = false
@@ -271,6 +280,7 @@ export class Studio {
     public d: Draft,
     private world: World,
     private update: () => void,
+    readonly rack = new ToolShelf(),
   ) {}
   get issues() {
     if (!this.checks || this.checks.hole !== this.d.hole)
@@ -958,7 +968,7 @@ export class Studio {
       : this.d.add(p.kind, p, undefined, props, true)
     this.brush = undefined
     if (part) {
-      this.lastTools = [tool, ...this.lastTools.filter((v) => v !== tool)].slice(0, 6)
+      this.rack.used(tool)
       this.tab = 'properties'
       if (!this.repeat || !isScenery(tool) || this.d.hole.parts.length >= MAX_PARTS)
         this.tool = undefined

@@ -39,23 +39,24 @@ export const reach = (p: Part) =>
         ? ((p.width ?? 1.6) + (p.length ?? 0.58)) / 2
         : (p.width ?? p.length ?? 0.65) / 2
 export const quick: Tool[] = ['tee', 'cup', 'straight', 'palm', 'pyramid', 'cave']
-const simplify = (s: string) =>
+export const simplify = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim()
-export function sections(t: PaletteLabels, shelf: Shelf, search: string) {
+export function sections(t: PaletteLabels, shelf: Shelf, search: string, pins: Tool[] = []) {
   const term = simplify(search)
   const standard = shelf === 'all' && !term
   const result: { title: string; tools: Tool[] }[] = []
-  if (standard) result.push({ title: t.essentials, tools: quick })
+  const preferred = standard && pins.length ? pins : quick
+  if (standard) result.push({ title: t.essentials, tools: preferred })
   for (const group of shelves.slice(1)) {
     if (shelf !== 'all' && group !== shelf) continue
     const tools = catalogue.filter(
       (tool) =>
         groupOf(tool) === group &&
-        !(standard && quick.includes(tool)) &&
+        !(standard && preferred.includes(tool)) &&
         (!term ||
           simplify(
             [nameOf(t, tool), tool, t.collections[group], isScenery(tool) ? t.details : ''].join(' '),

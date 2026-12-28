@@ -1,4 +1,4 @@
-import { isMovingTool } from '../course/obstacles'
+import { commands } from './commands'
 import { useRef } from 'react'
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
@@ -15,8 +15,15 @@ export function Palette({ g }: { g: Game }) {
   const all =
     studio.shelf === 'recent'
       ? [{ title: t.recentTools, tools: studio.lastTools }]
-      : sections(t, studio.shelf, studio.search)
-  function filter(group: Shelf | 'recent', query = '') {
+      : studio.shelf === 'pins'
+        ? [{ title: t.tools.favorite, tools: studio.rack.pins }]
+        : sections(
+            studio.rack.pins.length ? { ...t, essentials: t.tools.favorite } : t,
+            studio.shelf,
+            studio.search,
+            studio.rack.pins,
+          )
+  function filter(group: Shelf | 'recent' | 'pins', query = '') {
     studio.shelf = group
     studio.search = query
     studio.clearTool()
@@ -29,13 +36,14 @@ export function Palette({ g }: { g: Game }) {
         <select
           value={studio.shelf}
           aria-label={t.category}
-          onChange={(e) => filter(e.target.value as Shelf | 'recent')}
+          onChange={(e) => filter(e.target.value as Shelf | 'recent' | 'pins')}
         >
           {shelves.map((key) => (
             <option key={key} value={key}>
               {t.collections[key]}
             </option>
           ))}
+          {studio.rack.pins.length > 0 && <option value="pins">{t.tools.favorite}</option>}
           {studio.lastTools.length > 0 && <option value="recent">{t.recentTools}</option>}
         </select>
         <label>
@@ -63,71 +71,23 @@ export function Palette({ g }: { g: Game }) {
           )}
         </label>
       </div>
-      {!max && !studio.search && (studio.shelf === 'all' || studio.shelf === 'track') && (
-        <div className="palette-actions">
-          <button type="button" className="draw-trigger" onClick={() => studio.startPath()}>
-            <Icon name="route" size={21} />
-            {studio.d.hole.parts.some((p) => p.kind === 'cup' || p.kind === 'tee')
-              ? t.draw.strip
-              : t.draw.title}
-            <Icon name="chevron" size={16} />
-          </button>
-          <button type="button" className="area-trigger" onClick={() => studio.startSculpt()}>
-            <Icon name="contour" size={19} />
-            {t.sculpt.title}
-          </button>
-          <button
-            type="button"
-            className="sets-trigger"
-            aria-haspopup="dialog"
-            onClick={() => {
-              studio.setsOpen = true
-              studio.invalidate()
-            }}
-          >
-            <Icon name="stacks" size={18} />
-            {t.selection.sets}
-          </button>
-        </div>
-      )}
       {!studio.search && (
-        <div className="quick-tools">
-          <button type="button" className="paint-trigger" onClick={() => studio.startLandscape()}>
-            <Icon name="brush" size={18} />
-            {t.paint.title}
-          </button>
-          {studio.d.hole.parts.some((p) => p.kind === 'tee') && (
-            <button type="button" className="lab-trigger" onClick={() => studio.startLab()}>
-              <Icon name="trajectory" size={21} />
-              {t.lab.title}
-            </button>
-          )}
-        </div>
-      )}
-      {!studio.search && studio.d.course.faces.length > 0 && (
-        <div className="probe-row">
-          <button type="button" className="probe-trigger" onClick={() => studio.startSurvey()}>
-            <Icon name="section" size={18} />
-            {t.survey.title}
-          </button>
-          {studio.d.hole.parts.some((p) => p.kind === 'tee') && (
+        <div className="part-dock">
+          {commands(g).map((a) => (
             <button
               type="button"
-              className="probe-trigger"
-              title={t.survey.tee}
-              aria-label={t.survey.tee}
-              onClick={() => studio.startSurvey(true)}
+              key={a.id}
+              className={'tool-sign sign-' + a.id + (a.id === 'area' ? ' area-trigger' : '')}
+              aria-label={a.label}
+              title={a.label + (a.key ? ' (' + a.key + ')' : '')}
+              aria-haspopup={a.id === 'sets' ? 'dialog' : undefined}
+              onClick={a.run}
             >
-              <Icon name="camera" size={20} />
+              <Icon name={a.icon} size={19} />
+              <span>{a.short}</span>
             </button>
-          )}
+          ))}
         </div>
-      )}
-      {!studio.search && studio.d.hole.parts.some((p) => isMovingTool(p.kind)) && (
-        <button type="button" className="timing-trigger" onClick={() => studio.startTiming()}>
-          <Icon name="clock" size={18} />
-          {t.timing.title}
-        </button>
       )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (
