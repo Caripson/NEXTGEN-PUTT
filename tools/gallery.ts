@@ -7,6 +7,7 @@ import { obstructed } from '../tests/framing'
 import { en } from '../src/lang/en'
 import { sv } from '../src/lang/sv'
 import { original } from '../tests/helpers'
+import { changedStudioPixels } from './studio-frames'
 
 const {
   WIDTH,
@@ -95,6 +96,7 @@ async function capture(name: string) {
     console.log('Menu scene brightness range', range)
     if (range < 40) errors.push('The sky and pier are missing from the first menu screenshot')
   }
+  return image
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
@@ -177,9 +179,21 @@ try {
       .click()
     await page.locator('.edit-surface').waitFor()
     await button(t.environment).click()
-    await capture('studio')
-    await button('3D').click()
-    await capture('studio-3d')
+    const mode = button('3D')
+    await mode.and(page.locator('[aria-pressed="false"]')).waitFor()
+    const plan = await capture('studio')
+    await mode.click()
+    await mode.and(page.locator('[aria-pressed="true"]')).waitFor()
+    // Compiling the first scenery shaders can take longer than a fixed delay.
+    // Give the renderer and compositor a fresh set of frames after the UI changes.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
+    })
+    const inspection = await capture('studio-3d')
+    const frames: [string, string] = [plan.toString('base64'), inspection.toString('base64')]
+    const difference = await page.evaluate(changedStudioPixels, frames)
+    console.log('Studio view change', (difference * 100).toFixed(1) + '%')
+    if (difference < 0.1) errors.push('The Studio 3D screenshot still resembles the plan view')
   }
   if (errors.length) throw Error(errors.join('\n'))
 } finally {
