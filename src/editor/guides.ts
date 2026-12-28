@@ -121,6 +121,18 @@ export class Guides {
         14,
       )
   }
+  paint(p: Point, stroke: Point[] | undefined, radius: number, erase: boolean) {
+    const color = erase ? '#ff8b76' : '#93ffd3'
+    this.layer()
+    if (stroke?.length) {
+      this.path('M' + stroke.map((q) => pos(this.project(q))).join('L'), color, 2, 'none', '4 3')
+      const stride = Math.max(1, Math.floor(stroke.length / 19))
+      for (let i = 0; i < stroke.length; i += stride) this.circle(stroke[i], 3, color)
+    }
+    const ring = Array.from({ length: 48 }, (_, i) => pos(this.project(offset(p, i * 7.5, radius))))
+    this.path('M' + ring.join('L') + 'Z', color, 2.1, color + '26', '5 3')
+    this.circle(p, 5, color)
+  }
   analysis(lab: Lab) {
     const trace = (line: StudyPoint[], color: string, width: number, dash: string) => {
       const points = line.map((q) => pos(this.project(q)))

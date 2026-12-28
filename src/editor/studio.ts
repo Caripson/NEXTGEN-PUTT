@@ -8,6 +8,7 @@ import {
   planeY,
   trackSection,
   type Socket,
+  type Course,
 } from '../course/geometry'
 import {
   clamp,
@@ -27,6 +28,7 @@ import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
 import { Lab, type LabSettings } from './lab'
+import { Landscape } from './landscape'
 import { Sketch } from './sketch'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
@@ -43,7 +45,18 @@ type Drag = {
   origin: Point
   anchor: Point
   kind:
-    'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp' | 'aim' | 'handle'
+    | 'move'
+    | 'pan'
+    | 'orbit'
+    | 'add'
+    | 'pick'
+    | 'draw'
+    | 'pin'
+    | 'marquee'
+    | 'stamp'
+    | 'aim'
+    | 'handle'
+    | 'paint'
   gauge?: ReturnType<typeof gauge>
   plan?: Reshape
   id?: string
@@ -145,6 +158,9 @@ export class Studio {
   pan = false
   repeat = false
   planScenery = true
+  paintOrbit = false
+  landscape?: Landscape
+  private planted?: Course
   sketch?: Sketch
   lab?: Lab
   trials: LabSettings = { seed: 2026 }
@@ -211,7 +227,7 @@ export class Studio {
     const extra = this.sketch?.plan.pieces
     const c = extra?.length
       ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
-      : this.d.course
+      : (this.planted ?? this.d.course)
     this.d.fit(w / h, this.showScenery, c)
     const range = fitCourse(
       c,
@@ -245,13 +261,14 @@ export class Studio {
   }
   inspect() {
     this.d.view.inspect = !this.d.view.inspect
+    if (this.landscape) this.paintOrbit = this.d.view.inspect
     this.d.view.yaw = this.d.view.inspect ? -22 : 0
     this.d.view.pitch = 0
     this.pan = false
     this.invalidate()
   }
   get showScenery() {
-    return this.planScenery || this.d.view.inspect
+    return !!this.landscape || this.planScenery || this.d.view.inspect
   }
   toggleScenery() {
     this.planScenery = !this.planScenery
@@ -369,6 +386,54 @@ export class Studio {
       }
     }
     if (this.small) this.drawer = false
+    this.invalidate()
+  }
+  startLandscape() {
+    if (this.landscape || this.sketch || this.lab) return
+    this.cancel()
+    this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.clearTool()
+    this.d.view.inspect = false
+    this.d.view.yaw = this.d.view.pitch = 0
+    this.paintOrbit = false
+    this.landscape = new Landscape(this.d.course)
+    this.drawer = true
+    this.refit = true
+    this.world.setTrace([])
+    this.invalidate()
+  }
+  refreshPlanting(action?: 'undo' | 'redo' | 'vary' | 'fill') {
+    const l = this.landscape
+    if (!l) return
+    if (action && l[action]() === false) {
+      this.invalidate()
+      return
+    }
+    this.planted = l.changed ? compile({ ...this.d.hole, parts: l.parts }) : this.d.course
+    this.world.rebuild(this.planted)
+    this.invalidate()
+  }
+  finishLandscape(apply: boolean) {
+    const l = this.landscape
+    if (!l) return
+    this.cancel()
+    const { added, removed } = l.result
+    if (apply && !this.d.plant(added, removed)) return
+    const saved = this.previousView
+    if (!apply && this.planted && this.planted !== this.d.course) this.world.rebuild(this.d.course)
+    this.planted = undefined
+    this.landscape = undefined
+    this.previousView = undefined
+    if (!apply && saved) {
+      this.d.view = saved.view
+      this.pan = saved.pan
+      this.drawer = saved.drawer
+    } else {
+      this.planScenery = true
+      this.tab = added.length ? 'properties' : 'conditions'
+      this.drawer = !this.small
+    }
+    this.world.setTrace(this.d.showTrace ? this.d.trace : [])
     this.invalidate()
   }
   startLab() {
@@ -578,8 +643,31 @@ export class Studio {
     if (this.fingers.size > 1) {
       this.d.finish(true)
       this.sketch?.end(true)
+      this.landscape?.cancel()
       this.drag = undefined
       this.brush = undefined
+      this.invalidate()
+      return
+    }
+    if (this.landscape) {
+      const v = this.d.view
+      const kind =
+        this.pan || e.button === 1
+          ? 'pan'
+          : this.paintOrbit || e.button === 2 || e.shiftKey
+            ? 'orbit'
+            : 'paint'
+      this.cursor = at
+      const origin = this.ground(at, kind === 'paint' ? this.landscape.style.level : v.focus.y)
+      if (kind === 'paint') this.landscape.start(origin)
+      this.drag = {
+        at,
+        kind,
+        origin,
+        start: { ...v.focus },
+        anchor: point(v.yaw, v.pitch, 0),
+        motion: false,
+      }
       this.invalidate()
       return
     }
@@ -694,7 +782,7 @@ export class Studio {
     const to = { x: e.clientX, y: e.clientY }
     this.cursor = to
     if (!this.fingers.has(e.pointerId)) {
-      if ((this.tool || this.sketch || this.assembly) && !this.pendingDraw) {
+      if ((this.tool || this.sketch || this.assembly || this.landscape) && !this.pendingDraw) {
         // Hover updates only SVG guides. Avoid re-rendering the entire scene.
         this.pendingDraw = true
         requestAnimationFrame(() => {
@@ -724,6 +812,9 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'paint':
+        this.landscape?.extend(next)
+        break
       case 'handle':
         if (drag.gauge) this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
         break
@@ -787,6 +878,15 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
+    if (this.landscape) {
+      if (drag.kind === 'paint') {
+        this.landscape.extend(this.ground(p, this.landscape.style.level))
+        if (this.landscape.end()) this.refreshPlanting()
+      }
+      if (e.pointerType === 'touch') this.cursor = undefined
+      this.invalidate()
+      return
+    }
     if (this.lab) {
       if (drag.kind === 'aim' || (drag.kind === 'orbit' && !drag.motion && e.button === 0))
         this.lab.aim(this.ground(p, this.lab.lie.ball.y))
@@ -867,6 +967,7 @@ export class Studio {
   }
   cancel() {
     this.sketch?.end(true)
+    this.landscape?.cancel()
     this.brush = undefined
     this.cursor = undefined
     this.d.finish(true)
@@ -875,7 +976,7 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    if (!this.sketch && !this.lab) {
+    if (!this.sketch && !this.lab && !this.landscape) {
       this.clearTool()
       this.place(kind, { x, y })
     }
@@ -900,6 +1001,17 @@ export class Studio {
     this.previous = size
     const c = this.d.course
     const guides = new Guides((p) => this.screen(p))
+    if (this.landscape) {
+      const l = this.landscape
+      for (const p of c.hole.parts) guides.mark(p, v.yaw)
+      if (!v.inspect) for (const p of l.result.added) guides.circle(p, 3.8, '#8ffbe2')
+      if (this.cursor && !this.pan && !this.paintOrbit) {
+        const p = this.ground(this.cursor, l.style.level)
+        guides.paint(p, l.stroke, l.style.radius, l.style.erase)
+      }
+      guides.write(root)
+      return
+    }
     if (this.lab) {
       guides.analysis(this.lab)
       const cup = c.hole.parts.find((p) => p.kind === 'cup')

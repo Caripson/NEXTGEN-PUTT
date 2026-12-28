@@ -19,6 +19,7 @@
     "src/editor/selection.ts",
     "src/editor/reshape.ts",
     "src/editor/measure.ts",
+    "src/editor/landscape.ts",
     "src/editor/sets.ts",
     "src/editor/study.ts",
     "src/editor/study-worker.ts",

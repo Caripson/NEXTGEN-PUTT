@@ -7,6 +7,7 @@ import { exportFile } from '../storage/courses'
 import { BuildSets } from './BuildSets'
 import { Layers } from './Layers'
 import { customOrigin } from '../editor/sets'
+import { LandscapePainter } from './LandscapePainter'
 import { ShapeBar } from './ShapeBar'
 import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
@@ -51,12 +52,24 @@ export function Editor({ g }: { g: Game }) {
       if (element) observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [s, small, s.drawer, s.sketch, s.lab, !!s.shapeKey])
+  }, [s, small, s.drawer, s.sketch, s.lab, s.landscape, !!s.shapeKey])
   useEffect(() => {
     s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.landscape) {
+        const cmd = e.metaKey || e.ctrlKey
+        if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.refreshPlanting('undo')
+        else if (cmd && (e.code === 'KeyY' || e.code === 'KeyZ')) s.refreshPlanting('redo')
+        else if (e.code === 'KeyF') s.fit()
+        else if (e.code === 'KeyV') s.inspect()
+        else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button,summary'))
+          s.finishLandscape(true)
+        else return
+        e.preventDefault()
+        return
+      }
       if (s.lab) {
         if (e.metaKey || e.ctrlKey) return
         if (e.code === 'KeyF') s.fit()
@@ -131,6 +144,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyL') s.activate('layers')
       else if (e.code === 'KeyB') s.startPath()
       else if (e.code === 'KeyJ') s.startLab()
+      else if (e.code === 'KeyP') s.startLandscape()
       else if (e.code === 'KeyG') s.toggleShape()
       else if (d.selected && e.code.startsWith('Arrow') && !e.altKey) {
         const f = e.shiftKey ? 0.5 : 0.05
@@ -222,7 +236,7 @@ export function Editor({ g }: { g: Game }) {
     <main
       className={
         'editor ' +
-        (s.lab ? 'drawing studying ' : s.sketch ? 'drawing ' : '') +
+        (s.landscape ? 'drawing planting ' : s.lab ? 'drawing studying ' : s.sketch ? 'drawing ' : '') +
         (small ? 'mini ' : '') +
         (s.drawer ? 'expanded' : '')
       }
@@ -230,7 +244,11 @@ export function Editor({ g }: { g: Game }) {
       <svg
         className={
           'edit-surface ' +
-          (s.pan ? 'panning' : s.tool || s.lab || s.sketch || s.assembly || s.marquee ? 'placing' : '')
+          (s.pan
+            ? 'panning'
+            : s.tool || s.lab || s.landscape || s.sketch || s.assembly || s.marquee
+              ? 'placing'
+              : '')
         }
         ref={ref}
         aria-label="Course Studio 3D"
@@ -248,7 +266,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.lab ? (
+      {s.landscape ? (
+        <LandscapePainter g={g} />
+      ) : s.lab ? (
         <ShotLab g={g} />
       ) : s.sketch ? (
         <DrawPath g={g} />

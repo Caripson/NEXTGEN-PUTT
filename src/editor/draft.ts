@@ -359,6 +359,23 @@ export class Draft {
     if (selected) this.transact({ ...this.hole, parts }, selected.id)
     return selected
   }
+  /** The landscape overlay can only remove and add scenery. Provisional
+   * preview IDs never enter the author's file or the undo stack. */
+  plant(added: readonly Part[], removed: ReadonlySet<string>) {
+    const keep = this.hole.parts.filter((p) => p.kind !== 'decor' || !removed.has(p.id))
+    if (
+      added.length + keep.length > MAX_PARTS ||
+      (keep.length === this.hole.parts.length && !added.length)
+    )
+      return false
+    if (added.some((p) => p.kind !== 'decor' || !p.decor || !validCoordinates(p))) return false
+    const fresh = added.map((p) => ({ ...p, id: newId() }))
+    this.transact(
+      { ...this.hole, parts: [...keep, ...fresh] },
+      fresh.map((p) => p.id),
+    )
+    return true
+  }
   edit(changes: Partial<Part>, snap = false) {
     const p = this.selected
     if (!p) return

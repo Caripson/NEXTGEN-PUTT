@@ -279,6 +279,10 @@ function Environment({ g }: { g: Game }) {
   return (
     <>
       <Landscapes g={g} />
+      <button type="button" className="paint-trigger" onClick={() => g.studio!.startLandscape()}>
+        <Icon name="brush" size={18} />
+        {t.paint.title}
+      </button>
       <div className="prop-field">
         {t.showScenery}
         <Switch

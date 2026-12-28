@@ -1,0 +1,77 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { readCourse } from '../../src/course/format'
+import { signature } from '../../src/editor/draft'
+import { begin, button, strokes } from './flows'
+
+async function save(page: Page) {
+  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').click()])
+  return readCourse(await readFile(await file.path(), 'utf8')).holes[0]
+}
+
+test('Paint a mixed border, try a variant in 3D, undo and erase without touching playable parts', async ({
+  page,
+}, info) => {
+  test.setTimeout(360000)
+  await page.setViewportSize({ width: 1180, height: 820 })
+  const issues = await begin(page)
+  const tap = (name: string) => button(page, name).tap()
+  const capture = (label: string) =>
+    page.screenshot({ path: info.outputPath(label + '.jpg'), quality: 92 })
+  await tap('Course Studio')
+  await page.locator('.tile').filter({ hasText: 'First putt' }).tap()
+  const start = await save(page)
+  await tap('Paint scenery')
+  const apply = button(page, 'Apply')
+  const status = page.locator('.draw-status')
+  await expect(apply).toBeDisabled()
+  await page.getByRole('combobox', { name: 'Palette' }).selectOption('tropics')
+  await page.locator('.paint-picker summary').tap()
+  const palm = page.locator('.paint-objects button').filter({ hasText: 'Palm' }).first()
+  await expect(palm).toHaveAttribute('aria-pressed', 'true')
+  await palm.tap()
+  await expect(palm).toHaveAttribute('aria-pressed', 'false')
+  await page.locator('.paint-picker summary').tap()
+  await tap('Line the course')
+  const first = await status.innerText()
+  await expect(status).toContainText('+')
+  await tap('3D')
+  await capture('coast')
+  await tap('New variation')
+  await tap('Undo')
+  await expect(status).toHaveText(first)
+  await tap('Undo')
+  await expect(apply).toBeDisabled()
+  await tap('Redo')
+  await tap('Apply')
+  const planted = await save(page)
+  expect(planted.parts.length).toBeGreaterThan(start.parts.length + 3)
+  expect(planted.parts.some((p) => p.decor === 'palm')).toBeFalsy()
+  expect(signature(start)).toBe(signature(planted))
+  await tap('Undo')
+  expect((await save(page)).parts).toEqual(start.parts)
+  await tap('Redo')
+  await tap('Environment')
+  await page.locator('.properties .paint-trigger').tap()
+  await tap('Line the course')
+  await tap('Cancel')
+  expect((await save(page)).parts).toEqual(planted.parts)
+  await page.keyboard.press('p')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await tap('Brush settings')
+  await tap('Paint')
+  await page.touchscreen.tap(302, 284)
+  await expect(apply).toBeEnabled()
+  await capture('brush-phone')
+  await tap('Erase scenery')
+  await page.touchscreen.tap(302, 284)
+  await tap('Undo')
+  await expect(apply).toBeEnabled()
+  await tap('Apply')
+  const finished = await save(page)
+  expect(finished.parts.length).toBeGreaterThan(planted.parts.length)
+  expect(signature(finished)).toBe(signature(start))
+  await tap('Playtest')
+  await expect(strokes(page)).toHaveText('0')
+  expect(issues).toEqual([])
+})

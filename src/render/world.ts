@@ -213,7 +213,7 @@ export class World {
     this.rig.reset()
     report?.(0.9)
   }
-  rebuild(c: Course, number: number) {
+  rebuild(c: Course, number = this.number) {
     // A committed edit can move the coast, roof supports or planted islands.
     // The top-down drag preview is drawn by Studio until the gesture ends.
     if (

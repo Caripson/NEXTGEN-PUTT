@@ -830,7 +830,8 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.lab) this.studio.closeLab()
+      if (this.studio.landscape) this.studio.finishLandscape(false)
+      else if (this.studio.lab) this.studio.closeLab()
       else if (this.studio.sketch) this.studio.finishPath(false)
       else if (this.studio.shapeKey) this.studio.toggleShape()
       else if (this.studio.tool || this.studio.marquee || this.studio.assembly || this.studio.pan)

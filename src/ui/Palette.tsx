@@ -85,12 +85,19 @@ export function Palette({ g }: { g: Game }) {
           </button>
         </div>
       )}
-      {!studio.search && studio.d.hole.parts.some((p) => p.kind === 'tee') && (
-        <button type="button" className="lab-trigger" onClick={() => studio.startLab()}>
-          <Icon name="trajectory" size={21} />
-          {t.lab.title}
-          <Icon name="chevron" size={16} />
-        </button>
+      {!studio.search && (
+        <div className="quick-tools">
+          <button type="button" className="paint-trigger" onClick={() => studio.startLandscape()}>
+            <Icon name="brush" size={18} />
+            {t.paint.title}
+          </button>
+          {studio.d.hole.parts.some((p) => p.kind === 'tee') && (
+            <button type="button" className="lab-trigger" onClick={() => studio.startLab()}>
+              <Icon name="trajectory" size={21} />
+              {t.lab.title}
+            </button>
+          )}
+        </div>
       )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (
