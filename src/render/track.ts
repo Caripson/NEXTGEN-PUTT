@@ -30,6 +30,7 @@ import { clockworkModel } from './objects/clockwork'
 import { ObstacleArt, slidingGuard } from './objects/obstacles'
 import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
+import { islands, soilAt } from '../course/landform'
 import { decor } from './props'
 import { banks, type Root } from './objects/banks'
 import { foundation } from './objects/foundation'
@@ -505,6 +506,7 @@ export function track(
       p.decor !== 'lantern' ||
       (p.mount && p.mount !== 'auto') ||
       p.y <= WATER ||
+      (soilAt(c, p.x, p.z) ?? -Infinity) >= p.y - 0.03 ||
       floorAt(c, p.x, p.z, p.y + 0.02)
     )
       continue
@@ -519,7 +521,7 @@ export function track(
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
-  const shore = banks(surrounding ?? c, roots, detail)
+  const shore = banks(surrounding ?? c, roots, detail, islands(c))
   objects.group.add(bases.build(), shore)
   markLayer(objects.group, DECOR_LAYER)
   // Keep author-made islands in the same depth pass as dunes and the sea.

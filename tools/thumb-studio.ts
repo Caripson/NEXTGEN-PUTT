@@ -47,7 +47,10 @@ export async function thumbnails(sets = false) {
     const group = sets ? examples[key as Example] : undefined
     const tool = group ? toolOf(group[0]) : (key as Tool)
     const piece = defaultsFor(tool)
-    piece.mount = 'none'
+    if (tool === 'island') {
+      piece.mount = 'moss'
+      piece.mounds = [{ x: -0.079, z: -0.022, height: 0.73, radius: 1.75 }]
+    } else piece.mount = 'none'
     if (tool === 'rotor') piece.phase = 58
     if (tool === 'pendulum') piece.phase = 28
     const parts = group ? group.map((p) => ({ ...p, mount: 'none' as const })) : [piece]
@@ -82,7 +85,12 @@ export async function thumbnails(sets = false) {
     scene.add(obj.group)
     const bounds = new T.Box3().setFromObject(obj.group)
     const target = bounds.getCenter(new T.Vector3())
-    const near = groupOf(tool) === 'track' || tool === 'sand' || tool === 'water' || tool === 'wedge'
+    const near =
+      tool === 'island' ||
+      groupOf(tool) === 'track' ||
+      tool === 'sand' ||
+      tool === 'water' ||
+      tool === 'wedge'
     const axis = new T.Vector3(
       tool === 'rail' ? 1.1 : tool === 'turnstile' ? 0.1 : 0.56,
       near ? 0.98 : 0.45,

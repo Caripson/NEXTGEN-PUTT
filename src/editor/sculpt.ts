@@ -7,8 +7,10 @@ import {
   toContourWorld,
   validContour,
 } from '../course/contour'
+import { shoreWidth, type IslandSoil } from '../course/landform'
 import { area, lineDistance2, perimeterDistance, simple, type XZ } from '../course/triangulate'
 import {
+  isBackdrop,
   MAX_KNOTS,
   MAX_MOUNDS,
   clamp,
@@ -27,10 +29,10 @@ import {
 import { MAX_PARTS } from '../course/format'
 import { withinBounds } from './selection'
 
-export type GroundTool = 'contour' | 'sand' | 'water'
+export type GroundTool = 'contour' | 'sand' | 'water' | 'island'
 export type SculptMode = 'rim' | 'rail' | 'earth'
 export type Pattern = 'rectangle' | 'oval' | 'kidney' | 'dogleg'
-export const groundTools = ['contour', 'sand', 'water'] as const
+export const groundTools = ['contour', 'sand', 'water', 'island'] as const
 export const patterns = ['rectangle', 'oval', 'kidney', 'dogleg'] as const
 export type Problem = 'points' | 'loop' | 'bounds' | 'peak' | 'limit' | 'markers' | 'support'
 interface Version {
@@ -43,6 +45,8 @@ interface Version {
   peak: number
   markers: boolean
   drape: boolean
+  soil: IslandSoil
+  beach: number
 }
 interface SurfacePlan {
   part?: Part
@@ -159,11 +163,16 @@ export class Sculpt {
     level = 0,
   ) {
     this.frame = source ?? part('contour', newId())
-    this.automatic = !source && course.hole.parts.every((p) => p.kind === 'decor')
+    this.automatic = !source && course.hole.parts.every(isBackdrop)
     const nodes = source ? knots(source).map((q) => ({ ...q, ...xz(toContourWorld(source, q)) })) : []
     const peaks = (source?.mounds ?? []).map((q) => ({ ...q, ...xz(toContourWorld(source!, q)) }))
     this.state = {
-      kind: source?.kind === 'water' || source?.kind === 'sand' ? source.kind : 'contour',
+      kind:
+        source?.kind === 'island' || source?.kind === 'water' || source?.kind === 'sand'
+          ? source.kind
+          : 'contour',
+      soil: source?.kind === 'island' ? ((source.mount as IslandSoil) ?? 'auto') : 'auto',
+      beach: shoreWidth(this.frame),
       surface: source?.surface ?? 'felt',
       level: source?.y ?? clamp(level, -8, 24),
       nodes,
@@ -248,9 +257,19 @@ export class Sculpt {
         ...(field && nodes[i].rail ? { rail: true } : {}),
       })),
     }
-    if (field) {
+    if (this.frame.kind === 'island' && kind !== 'island') {
+      delete obj.mount
+      delete obj.edgeWidth
+      delete obj.color
+    }
+    if (field || kind === 'island') {
       delete obj.drape
-      obj.surface = surface
+      if (field) obj.surface = surface
+      else {
+        delete obj.surface
+        obj.mount = this.data.soil
+        obj.edgeWidth = this.data.beach
+      }
       obj.mounds = peaks.map((m) => {
         const q = toContourLocal(obj, m.x, m.z)
         return { ...m, x: clean(q.x), z: clean(q.z) }
@@ -278,7 +297,7 @@ export class Sculpt {
     this.state = state
     this.cache = undefined
     this.missed = false
-    if (state.kind !== 'contour') this.mode = 'rim'
+    if (state.kind !== 'contour' && (state.kind !== 'island' || this.mode === 'rail')) this.mode = 'rim'
   }
   private record(s: Version) {
     if (this.before.length >= 64) this.before.shift()
@@ -303,23 +322,54 @@ export class Sculpt {
       this.restore(entry)
     }
   }
-  change(patch: Partial<Pick<Version, 'kind' | 'surface' | 'level' | 'markers' | 'drape'>>) {
+  change(
+    patch: Partial<
+      Pick<Version, 'kind' | 'surface' | 'level' | 'markers' | 'drape' | 'soil' | 'beach'>
+    >,
+  ) {
+    if (patch.kind === 'island' && this.state.kind !== 'island' && this.state.level === 0)
+      patch.level = -0.19
+    else if (
+      patch.kind &&
+      patch.kind !== 'island' &&
+      this.state.kind === 'island' &&
+      this.state.level === -0.19
+    )
+      patch.level = 0
     this.commit(patch)
+  }
+  /** Walk the outer support points of the actual decks. The result is a
+   * normal editable shoreline, with larger offsets on exposed headlands. */
+  wrap() {
+    if (this.data.kind !== 'island') return
+    const points = this.course.faces.filter((f) => !f.roof).flatMap((f) => [f.a, f.b, f.c])
+    if (!points.length) return
+    const border = Array.from({ length: 36 }, (_, i) => {
+      const d = offset(point(), i * 10, 1)
+      const score = (v: Point) => v.x * d.x + v.z * d.z
+      const root = points.reduce((best, p) => (score(p) > score(best) ? p : best))
+      const radius = 2.06 + 0.37 * Math.sin((i * Math.PI) / 6) + 0.28 * Math.cos((i * Math.PI * 5) / 18)
+      return xz(offset(root, i * 10, radius))
+    })
+    const nodes = simplify(border, 0.065)
+    this.mode = 'rim'
+    this.commit({ nodes, active: nodes.length - 1, peaks: [], peak: -1 })
   }
   pattern(name: Pattern, focus: Point) {
     const p = this.plan.part ?? this.source
     const frame = p ?? {
       ...this.frame,
       ...focus,
-      width: this.data.kind === 'contour' ? 5 : 1.72,
-      length: this.data.kind === 'contour' ? 7 : 2,
+      width: this.data.kind === 'island' ? 9 : this.data.kind === 'contour' ? 5 : 1.72,
+      length: this.data.kind === 'island' ? 11 : this.data.kind === 'contour' ? 7 : 2,
     }
     const nodes = preset(name).map((q) => ({ ...xz(toContourWorld(frame, q)), rail: true }))
     this.mode = 'rim'
     this.commit({ nodes, active: nodes.length - 1, peaks: [], peak: -1 })
   }
   switchMode(mode: SculptMode) {
-    this.mode = this.data.kind === 'contour' ? mode : 'rim'
+    this.mode =
+      this.data.kind === 'contour' || (this.data.kind === 'island' && mode === 'earth') ? mode : 'rim'
     this.missed = false
   }
   seek(n: number) {

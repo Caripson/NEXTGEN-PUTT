@@ -15,6 +15,7 @@ import {
   clamp,
   distance,
   isTrack,
+  isBackdrop,
   normalAngle,
   offset,
   point,
@@ -23,6 +24,7 @@ import {
 } from '../course/model'
 import { inPatch, isShape } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
+import { plantingHeight, followSoil } from './planting'
 import { isScenery } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
 import { gauge, dimensionDrag } from './measure'
@@ -383,10 +385,10 @@ export class Studio {
   toggleScenery() {
     this.planScenery = !this.planScenery
     if (!this.showScenery) {
-      if (this.tool && isScenery(this.tool)) this.tool = undefined
+      if (this.tool && (isScenery(this.tool) || this.tool === 'island')) this.tool = undefined
       if (this.assembly) this.assembly = undefined
-      if (this.d.group.some((p) => p.kind === 'decor'))
-        this.d.selectMany(this.d.group.filter((p) => p.kind !== 'decor').map((p) => p.id))
+      if (this.d.group.some((p) => isBackdrop(p)))
+        this.d.selectMany(this.d.group.filter((p) => !isBackdrop(p)).map((p) => p.id))
     }
     this.invalidate()
   }
@@ -414,7 +416,7 @@ export class Studio {
   focus(id: string) {
     const p = this.d.hole.parts.find((v) => v.id === id)
     if (!p) return
-    if (p.kind === 'decor') this.planScenery = true
+    if (isBackdrop(p)) this.planScenery = true
     this.d.select(id)
     this.d.view.focus = middle(p)
     this.d.view.distance = clamp(
@@ -430,7 +432,7 @@ export class Studio {
     this.setsOpen = false
     this.assembly = group
     this.stampYaw = 0
-    if (group.parts.some((p) => p.kind === 'decor')) this.planScenery = true
+    if (group.parts.some((p) => isBackdrop(p))) this.planScenery = true
     if (this.small) this.drawer = false
     this.invalidate()
   }
@@ -479,7 +481,7 @@ export class Studio {
     this.clearTool()
     this.tool = was === kind ? undefined : kind
     this.repeat = false
-    if (this.tool && isScenery(kind)) this.planScenery = true
+    if (this.tool && (isScenery(kind) || kind === 'island')) this.planScenery = true
     this.pan = false
     this.warning = undefined
     if (this.small && this.tool) this.drawer = false
@@ -509,6 +511,7 @@ export class Studio {
     const base = atSurface(this.d.course, v.focus.x, v.focus.z) ?? 0
     v.inspect = false
     v.yaw = v.pitch = 0
+    if (source?.kind === 'island') this.planScenery = true
     if (source) {
       v.focus = point(source.x, source.y, source.z)
       v.distance = clamp(Math.max(source.width ?? 2, source.length ?? 2) * 2.12, 3, MAX_CAMERA_RANGE)
@@ -524,8 +527,15 @@ export class Studio {
     const pad = this.sculpt
     if (!pad || pad.dragging) return
     if (action) pad[action]()
+    if (pad.data.kind === 'island') this.planScenery = true
     const parts = pad.plan.parts
-    const next = parts ? compile({ ...this.d.hole, parts }) : this.d.course
+    const next = parts
+      ? compile(
+          pad.data.kind === 'island'
+            ? followSoil(this.d.hole, { ...this.d.hole, parts })
+            : { ...this.d.hole, parts },
+        )
+      : this.d.course
     if (next !== (this.previewCourse ?? this.d.course)) this.world.rebuild(next)
     this.previewCourse = next
     this.invalidate()
@@ -834,7 +844,8 @@ export class Studio {
     const c = this.d.course
     const hit = new Set<string>()
     for (const part of [...c.hole.parts].reverse()) {
-      if (part.kind === 'decor' && !this.showScenery) continue
+      if (isBackdrop(part) && !this.showScenery) continue
+      if (part.kind === 'island') continue
       const q = normalize(part)
       const d = dist(this.screen(q), p)
       if (!isTrack(q) && d < 20) hit.add(q.id)
@@ -867,6 +878,9 @@ export class Studio {
       if (contains(f, q.x, q.z)) surfaces.push({ id: f.owner.id, height: q.y })
     }
     for (const { id } of surfaces.sort((a, b) => b.height - a.height)) hit.add(id)
+    if (this.showScenery)
+      for (const part of c.hole.parts)
+        if (part.kind === 'island' && inside(this.ground(p, part.y), part)) hit.add(part.id)
     return [...hit]
   }
   private preview(tool: Tool, at: XY) {
@@ -881,10 +895,12 @@ export class Studio {
     }
     const yaw = tool === this.tool ? this.stampYaw : 0
     const raw = { ...base, x: p.x, y: p.y, z: p.z, yaw: normalAngle(base.yaw + yaw) }
+    if (base.kind === 'island') return { ...raw, y: base.y }
     if (target) return attach(raw, target)
     if (isTrack(base)) return this.d.snap ? snapped(raw, c) : raw
     const face = floorAt(c, p.x, p.z)
     if (face) raw.y = planeY(face, p.x, p.z)
+    else if (this.d.snap) raw.y = plantingHeight(c, raw) ?? raw.y
     if (
       face &&
       this.d.snap &&
@@ -910,7 +926,7 @@ export class Studio {
       props.mount = p.mount
     }
     if (p.speed !== undefined) props.speed = p.speed
-    if (isScenery(tool)) this.planScenery = true
+    if (isScenery(tool) || tool === 'island') this.planScenery = true
     const part = this.brush
       ? this.d.scatter(this.brush.stamps)
       : this.d.add(p.kind, p, undefined, props, true)
@@ -1326,7 +1342,7 @@ export class Studio {
         const { x, y } = drag.at
         const ids = this.d.hole.parts
           .filter((part) => {
-            if (!this.showScenery && part.kind === 'decor') return false
+            if (!this.showScenery && isBackdrop(part)) return false
             const at = this.screen(middle(part))
             return (at.x - x) * (at.x - p.x) <= 0 && (at.y - y) * (at.y - p.y) <= 0
           })
@@ -1471,9 +1487,9 @@ export class Studio {
       return
     }
     const selected =
-      !this.showScenery && this.d.selected?.kind === 'decor' ? undefined : this.d.selected
+      !this.showScenery && this.d.selected && isBackdrop(this.d.selected) ? undefined : this.d.selected
     const accent = this.warning ? '#ff785f' : '#ffce67'
-    const group = this.d.group.filter((p) => this.showScenery || p.kind !== 'decor')
+    const group = this.d.group.filter((p) => this.showScenery || !isBackdrop(p))
     if (group.length > 1) {
       guides.group(c, group, '#ffc56b')
       guides.circle(pivot(group), 5, '#ffb44d')
@@ -1499,7 +1515,7 @@ export class Studio {
       const plan = this.plan!
       if (this.link && plan.available) {
         for (const p of this.d.hole.parts)
-          if (plan.attached.has(p.id) && (p.kind !== 'decor' || this.showScenery)) {
+          if (plan.attached.has(p.id) && (!isBackdrop(p) || this.showScenery)) {
             if (this.drag?.kind === 'handle') guides.outline(c, p, '#7bead0')
             guides.circle(middle(p), 4.5, '#79ffdc')
           }

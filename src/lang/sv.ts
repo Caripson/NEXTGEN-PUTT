@@ -73,6 +73,14 @@ export const sv: Language = {
     light: 'Ljus',
   },
   sculpt: {
+    islandHint:
+      'Tryck på ön för att forma marken. Gult visar höjder, blått visar sänkor. Banan och hoppet hålls fria.',
+    wrap: 'Skapa ö runt banan',
+    ground: 'Mark',
+    shore: 'Strandbredd',
+    scenery:
+      'Endast miljö. Rita en strandlinje eller skapa en ö runt banan. Bygg sedan kullar och plantera träd.',
+    soil: ['Lokal mark', 'Sand', 'Äng', 'Klippa'],
     title: 'Rita yta',
     edit: 'Redigera kontur',
     options: 'Inställningar för yta',
@@ -120,6 +128,7 @@ export const sv: Language = {
     },
   },
   paint: {
+    dry: 'Plantera bara på öar',
     title: 'Måla miljö',
     short: 'Måla',
     profile: 'Palett',
@@ -531,6 +540,7 @@ export const sv: Language = {
   details: 'Dekor',
   sceneryOnly: 'Endast dekor · ingen kollision',
   partNames: {
+    island: 'Ö',
     tee: 'Startplatta',
     cup: 'Kopp',
     straight: 'Raksträcka',

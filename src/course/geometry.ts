@@ -373,6 +373,7 @@ export function compile(hole: Hole): Course {
     const p = normalize(raw)
     s.sockets.push(...socketsFor(p))
     switch (p.kind) {
+      case 'island':
       case 'decor':
         break
       case 'tee':

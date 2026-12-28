@@ -1,3 +1,5 @@
+import { islands } from '../course/landform'
+import { isolines } from './planting'
 import { clearance, type Timing } from './timing'
 import { orbit } from '../course/kinematics'
 import type { Survey } from './survey'
@@ -381,6 +383,13 @@ export class Guides {
       return
     }
     const model = pad.plan.part
+    if (model && s.kind === 'island' && !pad.dragging && pad.mode === 'earth') {
+      const land = islands(c).find((f) => f.p.id === model.id)
+      if (land) {
+        const { sections } = isolines(land)
+        for (const [a, b] of sections) this.line(a, b, a.y > pad.y ? '#ffeb9bde' : '#96dce5a1', 1.14)
+      }
+    }
     if (model && s.kind === 'contour' && !pad.dragging) this.slopes(c, model.id, pad.y)
     if (pins.length >= 3)
       this.path(path(pins) + 'Z', mint, 1.2, warn ? '#ff76563c' : pad.dragging ? '#83fce42c' : 'none')
@@ -556,6 +565,7 @@ export class Guides {
     }
     if (p.kind === 'contour' && p.id !== 'cursor') fill(outline(p))
     else if (!batch) for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
+    if (p.kind === 'island') fill(outline(p))
     if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
     if (!batch) for (const w of c.walls) if (w.owner.id === p.id) this.line(w.a, w.b, accent, 3)
     if (p.id === 'cursor' && isTrack(p)) {
@@ -583,7 +593,7 @@ export class Guides {
         }
         this.line(at(0, 0, -half), at(0, 0, half), accent, 2)
       } else if (p.kind === 'rail') this.line(offset(p, p.yaw, -r), offset(p, p.yaw, r), accent, 4)
-      else if (!['tee', 'cup', 'sand', 'water'].includes(p.kind)) {
+      else if (!['tee', 'cup', 'sand', 'water', 'island'].includes(p.kind)) {
         const ring = Array.from({ length: 32 }, (_, i) => offset(p, (i * 360) / 32, r))
         for (let i = 0; i < 32; i++) this.line(ring[i], ring[(i + 1) % 32], accent, 1.8)
         this.line(p, offset(p, p.yaw, r), accent, 2)

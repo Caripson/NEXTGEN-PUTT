@@ -16,6 +16,8 @@ import {
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
 import { isShape } from '../course/contour'
+import type { IslandSoil } from '../course/landform'
+import { IslandFields } from './IslandFields'
 import { BaseControls } from './BaseControls'
 import { ShapeToggle } from './ShapeBar'
 import { GroupInspector, SetActions } from './GroupInspector'
@@ -61,6 +63,7 @@ function Properties({ g }: { g: Game }) {
     shade ??
     (
       {
+        island: '#a89060',
         cave: '#77695b',
         pyramidGate: '#dfb56f',
         castleGate: '#a59587',
@@ -130,6 +133,19 @@ function Properties({ g }: { g: Game }) {
         </button>
       )}
       <ShapeToggle g={g} />
+      {k === 'island' && (
+        <>
+          <small className="mint">{t.sceneryOnly}</small>
+          <IslandFields
+            g={g}
+            soil={p.mount as IslandSoil}
+            beach={p.edgeWidth!}
+            update={({ soil, beach }) =>
+              d.edit(soil ? { mount: soil, color: undefined } : { edgeWidth: beach })
+            }
+          />
+        </>
+      )}
       {k === 'decor' && (
         <>
           <small className="mint">{t.sceneryOnly}</small>

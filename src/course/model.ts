@@ -74,7 +74,7 @@ export const obstacles = [
   'orbit',
   'pendulum',
 ] as const
-export const kinds = [...trackTools, ...obstacles, 'decor'] as const
+export const kinds = [...trackTools, ...obstacles, 'island', 'decor'] as const
 export type Place = (typeof places)[number]
 export type Kind = (typeof kinds)[number]
 export type Surface = (typeof surfaces)[number]
@@ -207,6 +207,21 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
     case 'sand':
     case 'water':
       return { ...base, width: 2, length: 2 }
+    case 'island':
+      return {
+        ...base,
+        width: 5,
+        length: 6,
+        mount: 'auto',
+        edgeWidth: 0.91,
+        outline: Array.from({ length: 24 }, (_, i) => {
+          const a = (i * Math.PI) / 12
+          return {
+            x: Math.sin(a) * (0.46 + 0.04 * Math.sin(5 * a)),
+            z: Math.cos(a) * (0.44 + 0.06 * Math.cos(3 * a)),
+          }
+        }),
+      }
     case 'contour':
       return {
         ...base,
@@ -245,6 +260,7 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
       return { ...base, width: 2.4, length: 4, walls: 3 }
   }
 }
+export const isBackdrop = (p: Part) => p.kind === 'decor' || p.kind === 'island'
 export const isTrack = (p: Part) =>
   p.kind !== 'tee' && p.kind !== 'cup' && (trackTools as readonly Kind[]).includes(p.kind)
 export const isArc = (p: Part) => p.kind === 'curve' || p.kind === 'bank'

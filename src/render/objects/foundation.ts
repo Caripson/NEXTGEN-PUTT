@@ -2,6 +2,7 @@ import { WATER, floorAt, type Course } from '../../course/geometry'
 import { DEG, offset, type Part } from '../../course/model'
 import { baseWidth, objects } from '../../course/objects'
 import { Art, place } from '../art'
+import { soilAt } from '../../course/landform'
 import { nativeSoil, type Root } from './banks'
 
 /** Automatically seat new trees and buildings beside a raised lane. Older
@@ -12,6 +13,8 @@ export function foundation(c: Course, art: Art, p: Part, roots: Root[]) {
   const def = objects[kind]
   let base = p.mount
   if (base === 'auto') {
+    const soil = soilAt(c, p.x, p.z)
+    if (soil !== undefined && p.y <= soil + 0.03) return
     if (def.floating || floorAt(c, p.x, p.z, p.y + 0.02) || kind === 'lantern') return
     base =
       def.group === 'details' || def.group === 'waterfront' || kind === 'redHouse'

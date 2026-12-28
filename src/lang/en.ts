@@ -72,6 +72,14 @@ export const en = {
     light: 'Light',
   },
   sculpt: {
+    islandHint:
+      'Tap the island to shape the ground. Gold outlines high ground, blue shows dips. The deck and jumps stay clear.',
+    wrap: 'Surround the course',
+    ground: 'Terrain',
+    shore: 'Shore width',
+    scenery:
+      'Scenery only. Draw a shoreline or wrap it around the course, then add hills and plant trees.',
+    soil: ['Local soil', 'Sand', 'Meadow', 'Rock'],
     title: 'Draw area',
     edit: 'Edit outline',
     options: 'Area settings',
@@ -119,6 +127,7 @@ export const en = {
     },
   },
   paint: {
+    dry: 'Plant on islands only',
     title: 'Paint scenery',
     short: 'Paint',
     profile: 'Palette',
@@ -542,6 +551,7 @@ export const en = {
   details: 'Scenery',
   sceneryOnly: 'Scenery only · no collision',
   partNames: {
+    island: 'Island',
     tee: 'Tee pad',
     cup: 'Cup',
     straight: 'Straight',

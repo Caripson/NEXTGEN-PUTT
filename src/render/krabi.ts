@@ -3,6 +3,7 @@ import { groundShift } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { offset, point, seeded, type Point } from '../course/model'
 import { Art, place } from './art'
+import { soilAt } from '../course/landform'
 import { blossoms, boulder, clump, tidalPalm } from './props'
 import type { Designer } from './types'
 import { Breakers } from './coast'
@@ -129,7 +130,7 @@ export const krabi: Designer = (course, detail) => {
         }
       }
   }
-  const palms = course.hole.parts.filter(tidalPalm)
+  const palms = course.hole.parts.filter((p) => tidalPalm(p) && soilAt(course, p.x, p.z) === undefined)
   const surf = new Breakers()
   const shoreline = seeded(41123)
   const shift = groundShift(course, -0.97 + 1.46 / 2)

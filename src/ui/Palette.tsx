@@ -153,7 +153,7 @@ export function Palette({ g }: { g: Game }) {
                   className="part-btn"
                   key={tool}
                   aria-label={label}
-                  title={label + (isScenery(tool) ? ' · ' + t.sceneryOnly : '')}
+                  title={label + (isScenery(tool) || tool === 'island' ? ' · ' + t.sceneryOnly : '')}
                   draggable
                   disabled={max && (isScenery(tool) || !uniqueMarker(tool))}
                   onDragStart={(e) => {

@@ -1,3 +1,4 @@
+import { isBackdrop } from '../course/model'
 import { groupOf, nameOf, shelves, toolOf, type Shelf } from '../editor/palette'
 import type { Game } from '../game'
 import { Icon } from './Icon'
@@ -29,7 +30,7 @@ export function Layers({ g }: { g: Game }) {
     .reverse()
   const ids = new Set(d.ids)
   function all() {
-    if (items.some(({ p }) => p.kind === 'decor')) s.planScenery = true
+    if (items.some(({ p }) => isBackdrop(p))) s.planScenery = true
     d.selectMany(items.map(({ p }) => p.id))
   }
   return (
@@ -107,7 +108,7 @@ export function Layers({ g }: { g: Game }) {
                 aria-label={t.select + ' ' + label}
                 aria-pressed={ids.has(p.id)}
                 onClick={() => {
-                  if (p.kind === 'decor') s.planScenery = true
+                  if (isBackdrop(p)) s.planScenery = true
                   d.toggle(p.id)
                 }}
               >

@@ -93,6 +93,16 @@
 .soil-kinds [data-ground='sand'] i {
   background: repeating-linear-gradient(20deg, #d0995b 1px, #ecc475 4px, #dfb56c 5px);
 }
+.soil-kinds [data-ground='island'] i {
+  background: radial-gradient(
+    ellipse at 42% 74%,
+    #68964b 26%,
+    #dabb71 35%,
+    #ecdfa6 51%,
+    #268093 59%,
+    #229fc5
+  );
+}
 .soil-kinds [data-ground='water'] i {
   background: linear-gradient(128deg, #1582c6, #6ce0ef, #299ed9);
 }

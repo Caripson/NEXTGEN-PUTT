@@ -1,31 +1,14 @@
 import * as T from 'three'
 import { clamp, point, seeded, type Place, type Point } from '../../course/model'
-import { cellAt, DECK, WATER, type Course } from '../../course/geometry'
+import { islands, bankLimit, type Soil } from '../../course/landform'
+export { nativeSoil, bankLimit, type Soil } from '../../course/landform'
+import { WATER, type Course } from '../../course/geometry'
 import { Art, tint } from '../art'
 import { clump } from '../botany'
 import type { Detail } from '../types'
 
 /** Adjacent roots at one level share a shoreline. These banks are entirely
  * decorative. No triangles are added to the ball or AI collision mesh. */
-export type Soil = 'moss' | 'rock' | 'sand'
-export function nativeSoil(place: Place): Soil {
-  switch (place) {
-    case 'kyoto':
-    case 'cenote':
-    case 'highlands':
-    case 'kinderdijk':
-    case 'madeira':
-    case 'singapore':
-      return 'moss'
-    case 'stockholm':
-    case 'vik':
-    case 'wadi':
-      return 'rock'
-    default:
-      return 'sand'
-  }
-}
-
 export interface Root extends Point {
   soil: Soil
   radius: number
@@ -36,34 +19,7 @@ interface Node extends Point {
   index: number
 }
 
-// Ignore a branch's bounding box if the projected square cannot overlap
-// its exact triangle. Clamp below all lanes, including the lower of two decks.
-export function bankLimit(c: Course, x: number, z: number, size: number, y: number) {
-  if (y < c.bounds.minY - DECK - 0.01) return y
-  const n = Math.max(1, Math.ceil((size * 2) / 1.49))
-  for (let a = 0; a <= n; a++)
-    for (let b = 0; b <= n; b++) {
-      const sample = cellAt(c, x + size * ((2 * a) / n - 1), z + size * ((2 * b) / n - 1))
-      if (!sample) continue
-      for (const f of sample.faces) {
-        if (f.roof || Math.min(f.a.y, f.b.y, f.c.y) > y + DECK) continue
-        const u = (x - f.a.x) * f.ux + (z - f.a.z) * f.uz
-        const v = (x - f.a.x) * f.vx + (z - f.a.z) * f.vz
-        if (
-          u < -size * (Math.abs(f.ux) + Math.abs(f.uz)) ||
-          v < -size * (Math.abs(f.vx) + Math.abs(f.vz)) ||
-          u + v > 1 + size * (Math.abs(f.ux + f.vx) + Math.abs(f.uz + f.vz))
-        )
-          continue
-        const low =
-          f.a.y + f.dx * (x - f.a.x) + f.dz * (z - f.a.z) - size * (Math.abs(f.dx) + Math.abs(f.dz))
-        y = Math.min(y, Math.max(low, Math.min(f.a.y, f.b.y, f.c.y)) - DECK - 0.007)
-      }
-    }
-  return y
-}
-
-function substrate(soil: Soil, region: Place) {
+export function substrate(soil: Soil, region: Place) {
   if (soil === 'moss') return region === 'kyoto' ? '#789842' : '#7fa149'
   if (soil === 'sand') return region === 'giza' ? '#e1ac6c' : '#f0cb8b'
   return region === 'vik' ? '#514c51' : region === 'wadi' ? '#bb643b' : '#9d8272'
@@ -111,9 +67,9 @@ function field(roots: Root[], detail: Detail, total: number) {
   return { grid, step }
 }
 
-export function banks(course: Course, roots: Root[], detail: Detail) {
+export function banks(course: Course, roots: Root[], detail: Detail, land = islands(course)) {
   const group = new T.Group()
-  if (!roots.length) return group
+  if (!roots.length && !land.length) return group
   const place = course.hole.conditions.place
   // Sort in world coordinates, not layer order. Similar roots can share
   // a grid. Tiny plants keep their own scale beside a much larger island.
@@ -175,6 +131,57 @@ export function banks(course: Course, roots: Root[], detail: Detail) {
         if (b && c && d && Math.max(a.y, b.y, c.y, d.y) >= WATER - 0.067)
           faces.push(a.index, c.index, b.index, b.index, c.index, d.index)
       }
+    }
+    for (const f of land) {
+      if (f.soil !== soil) continue
+      const { p, points, cols, rows, spacing } = f
+      const index = positions.length / 3
+      const pigment = p.color ? tint(p.color) : base
+      const rnd = seeded(436 + Math.round((p.length ?? 6) * 311))
+      const stride = Math.max(
+        1,
+        Math.ceil((points.length * land.length) / (detail === 'high' ? 9000 : 4000)),
+      )
+      for (const [i, q] of points.entries()) {
+        const { x, y, z, shelf } = q
+        const damp = clamp((y - WATER) * 3.81, 0, 1)
+        const variance = 0.093 * Math.sin(5.62 * x + 3.1 * z) + 0.061 * Math.cos(8.7 * z + 4.1 * x)
+        const light = (0.63 + 0.37 * damp) * (0.7 + 0.258 * shelf + variance + (rnd() - 0.5) * 0.11)
+        positions.push(x, y, z)
+        colors.push(pigment.r * light, pigment.g * light, pigment.b * light)
+        if (detail === 'low' || q.cut || i % stride || y < WATER + 0.027 || rnd() > 0.107) continue
+        const size = clamp(spacing * (0.83 + 1.9 * rnd()), 0.04, 0.36)
+        if (bankLimit(course, x, z, size, y + size) < y + size) continue
+        if (soil === 'moss' && shelf > 0.325 && rnd() < 0.63)
+          clump(scatter, q, size * 0.9, rnd, rnd() > 0.54 ? '#719143' : '#96a942', 3)
+        else if (shelf < 0.88 && rnd() < (soil === 'rock' ? 0.71 : 0.239)) {
+          const hue = soil === 'rock' ? pigment : soil === 'moss' ? '#777166' : '#b89e81'
+          scatter.put(
+            'clod',
+            q,
+            size,
+            size * 0.78,
+            size * 1.41,
+            tint(hue, 0.56 + 0.52 * rnd()),
+            rnd() * 6.28,
+          )
+        }
+      }
+      for (let i = 0; i < rows - 1; i++)
+        for (let j = 0; j < cols - 1; j++) {
+          const k = i * cols + j
+          if (
+            Math.max(points[k].y, points[k + 1].y, points[k + cols].y, points[k + cols + 1].y) <
+            WATER - 0.067
+          )
+            continue
+          const a = index + k,
+            b = a + 1,
+            c = a + cols,
+            d = c + 1
+          if (p.mirror) faces.push(a, b, c, b, d, c)
+          else faces.push(a, c, b, b, c, d)
+        }
     }
     if (!faces.length) continue
     const shape = new T.BufferGeometry()

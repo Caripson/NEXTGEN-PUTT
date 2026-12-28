@@ -1,3 +1,4 @@
+import { soilAt } from '../course/landform'
 import { outline } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
 import { contains, trackSection, type Course, type Face } from '../course/geometry'
@@ -62,6 +63,7 @@ export interface Style {
   margin: number
   level: number
   seed: number
+  dry: boolean
   erase: boolean
 }
 export function landscapeDefaults(c: Course): Style {
@@ -73,6 +75,7 @@ export function landscapeDefaults(c: Course): Style {
     variation: 0.29,
     margin: 0.31,
     level: clamp(c.tee.y, -0.6, 18),
+    dry: c.hole.parts.some((p) => p.kind === 'island'),
     erase: false,
     seed: 42,
   }
@@ -127,7 +130,7 @@ export class Clearance {
       if (p.kind === 'ramp') {
         const s = trackSection(p, 1)
         this.jumps.push({ a: s.center, b: offset(s.center, s.yaw, 9), width: (p.width ?? 1.8) * 0.5 })
-      } else if (!isTrack(p) && p.kind !== 'decor') this.obstacles.push(p)
+      } else if (!isTrack(p) && p.kind !== 'decor' && p.kind !== 'island') this.obstacles.push(p)
     }
   }
   clear(p: Point, r: number) {
@@ -325,6 +328,11 @@ export class Landscape {
       p.x = Math.round(target.x * 1000) / 1000
       p.z = Math.round(target.z * 1000) / 1000
       p.yaw = Math.round(random() * 360) - 180
+      const soil = soilAt(this.course, p.x, p.z)
+      if (spec.floating) {
+        if (soil !== undefined) return
+      } else if (soil !== undefined) p.y = soil
+      else if (style.dry) return
       if (!withinBounds(p) || !this.clear.clear(p, r + style.margin)) return
       if (parts.some((q) => distance(q, p) < (reach(q) + r) * tightness)) return
       p.id = this.prefix + ++this.count

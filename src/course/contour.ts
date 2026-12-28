@@ -7,11 +7,12 @@ export const rectangle: OutlinePoint[] = [
   { x: 0.5, z: -0.5 },
   { x: -0.5, z: -0.5 },
 ]
-export const isShape = (p: Part) => p.kind === 'contour' || p.kind === 'sand' || p.kind === 'water'
+export const isShape = (p: Part) =>
+  p.kind === 'island' || p.kind === 'contour' || p.kind === 'sand' || p.kind === 'water'
 export const knots = (p: Part): OutlinePoint[] =>
-  p.outline ?? (p.kind === 'contour' ? part('contour', '').outline! : rectangle)
-const width = (p: Part) => p.width ?? (p.kind === 'contour' ? 5 : 2)
-const length = (p: Part) => p.length ?? (p.kind === 'contour' ? 6 : 2)
+  p.outline ?? (p.kind === 'contour' || p.kind === 'island' ? part(p.kind, '').outline! : rectangle)
+const width = (p: Part) => p.width ?? (p.kind === 'contour' || p.kind === 'island' ? 5 : 2)
+const length = (p: Part) => p.length ?? (p.kind === 'contour' || p.kind === 'island' ? 6 : 2)
 const local = (p: Part, q: XZ) => point(width(p) * q.x, 0, length(p) * q.z)
 const world = (p: Part, q: Point) => offset(p, p.yaw, -q.z, p.mirror ? -q.x : q.x, q.y)
 export const toContourWorld = (p: Part, q: XZ) => world(p, local(p, q))
@@ -33,11 +34,22 @@ export function inPatch(p: Part, x: number, z: number) {
 }
 export function validContour(p: Part) {
   if (p.drape !== undefined && p.kind !== 'sand' && p.kind !== 'water') return false
+  if (
+    p.kind === 'island' &&
+    (p.decor ||
+      p.surface ||
+      p.drape !== undefined ||
+      (p.mount && !['auto', 'sand', 'moss', 'rock'].includes(p.mount)))
+  )
+    return false
   if (!(p.outline || p.mounds)) return true
   if (!isShape(p)) return false
   const loop = knots(p)
   if (triangulate(loop).length !== loop.length - 2) return false
-  if (p.kind !== 'contour') return !p.mounds && !loop.some((q) => q.rail !== undefined)
+  if (p.kind !== 'contour') {
+    if (loop.some((q) => q.rail !== undefined)) return false
+    if (p.kind !== 'island') return !p.mounds
+  }
   return (p.mounds ?? []).every((m) => inside(loop, m.x, m.z) && perimeterDistance(loop, m) > 0.0001)
 }
 

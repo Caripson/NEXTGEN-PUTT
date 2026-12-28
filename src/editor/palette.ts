@@ -11,11 +11,12 @@ interface PaletteLabels {
   details: string
 }
 export type Tool = Kind | Decoration
-export const catalogue: Tool[] = [...trackTools, ...obstacles, ...scenery]
+export const catalogue: Tool[] = [...trackTools, ...obstacles, 'island', ...scenery]
 export const isTool = (id: string): id is Tool => catalogue.includes(id as Tool)
 export type Shelf = 'all' | 'track' | 'obstacles' | Collection
 export const shelves: Shelf[] = ['all', 'track', 'obstacles', ...collections]
 export function groupOf(tool: Tool): Shelf {
+  if (tool === 'island') return 'terrain'
   if (isScenery(tool)) return objects[tool].group
   if ((trackTools as readonly Kind[]).includes(tool)) return 'track'
   return 'obstacles'
@@ -23,6 +24,7 @@ export function groupOf(tool: Tool): Shelf {
 export const nameOf = (t: PaletteLabels, id: Tool) => (isScenery(id) ? t.decors[id] : t.partNames[id])
 export const toolOf = (p: Part): Tool => (p.kind === 'decor' ? (p.decor ?? 'palm') : p.kind)
 export function defaultsFor(tool: Tool): Part {
+  if (tool === 'island') return part(tool, 'cursor', 0, 0, -0.19)
   if (tool === 'gate') return { ...part(tool, 'cursor'), speed: 45 }
   if (!isScenery(tool)) return part(tool, 'cursor')
   const { height, floating } = objects[tool]

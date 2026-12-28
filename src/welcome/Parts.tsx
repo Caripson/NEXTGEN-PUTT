@@ -30,11 +30,13 @@ export default function Parts({ t, game, scene, close, lang }: Props) {
   const tool = visible.includes(current) ? current : visible[0]
   const category = tool ? groupOf(tool) : 'all'
   const source =
-    tool && isScenery(tool)
-      ? 'course/objects.ts'
-      : category === 'track'
-        ? 'course/geometry.ts'
-        : 'course/obstacles.ts'
+    tool === 'island'
+      ? 'course/landform.ts'
+      : tool && isScenery(tool)
+        ? 'course/objects.ts'
+        : category === 'track'
+          ? 'course/geometry.ts'
+          : 'course/obstacles.ts'
   function update(group: Shelf, value = '') {
     filter(group)
     search(value)
@@ -123,7 +125,7 @@ export default function Parts({ t, game, scene, close, lang }: Props) {
             <PiecePreview tool={tool} />
             <div className="kit-description">
               <div className="kit-kind">
-                {isScenery(tool)
+                {tool === 'island' || isScenery(tool)
                   ? game.sceneryOnly
                   : category === 'track'
                     ? game.trackParts

@@ -17,6 +17,7 @@ import {
   withinBounds as validCoordinates,
 } from './selection'
 import type { Join, Plan } from './route'
+import { plantingHeight, followSoil } from './planting'
 import { designBounds } from '../course/objects'
 import type { Sculpt } from './sculpt'
 import { MAX_PARTS } from '../course/format'
@@ -24,6 +25,7 @@ import {
   defaults,
   distance,
   isArc,
+  isBackdrop,
   isTrack,
   newId,
   normalAngle,
@@ -106,7 +108,7 @@ export function signature(hole: Hole) {
   const conditions = { ...hole.conditions, turf: undefined, vegetation: undefined, lights: undefined }
   return JSON.stringify([
     conditions,
-    hole.parts.filter((p) => p.kind !== 'decor').map((p) => ({ ...p, color: undefined })),
+    hole.parts.filter((p) => !isBackdrop(p)).map((p) => ({ ...p, color: undefined })),
   ])
 }
 export function attach(p: Part, target: Socket, anchor = 0): Part {
@@ -249,6 +251,8 @@ export class Draft {
     }
     if (previous.hole === this.hole || JSON.stringify(previous.hole) === JSON.stringify(this.hole))
       return
+    const seated = followSoil(previous.hole, this.hole)
+    if (seated !== this.hole) this.current = { ...this.current, hole: seated }
     this.before.push(previous)
     if (this.before.length > 100) this.before.shift()
     this.after = []
@@ -309,7 +313,8 @@ export class Draft {
     if (!positioned) {
       if (target && isTrack(p)) p = attach(p, target)
       else if (this.snap && isTrack(p)) p = snapped(p, this.course)
-      else if (!isTrack(p)) p.y = atSurface(this.course, p.x, p.z) ?? p.y
+      else if (!isTrack(p) && p.kind !== 'island')
+        p.y = atSurface(this.course, p.x, p.z) ?? plantingHeight(this.course, p) ?? p.y
     }
     if (!validCoordinates(p)) return
     let parts = old ? this.hole.parts.filter((q) => q.id !== old.id) : [...this.hole.parts]
@@ -361,7 +366,11 @@ export class Draft {
     for (const piece of stamps) {
       if (parts.length >= MAX_PARTS) break
       if (piece.kind !== 'decor' || !piece.decor) continue
-      const p = { ...piece, id: newId(), y: atSurface(c, piece.x, piece.z) ?? piece.y }
+      const p = {
+        ...piece,
+        id: newId(),
+        y: atSurface(c, piece.x, piece.z) ?? plantingHeight(c, piece) ?? piece.y,
+      }
       if (!validCoordinates(p)) continue
       parts.push(p)
       selected = p
@@ -451,7 +460,10 @@ export class Draft {
       return
     }
     const base = atSurface(this.course, x, z, p.y + 0.5) ?? atSurface(this.course, x, z)
-    const y = !isTrack(p) && this.snap ? (base ?? p.y) : p.y
+    const y =
+      !isTrack(p) && p.kind !== 'island' && this.snap
+        ? (base ?? plantingHeight(this.course, { ...p, x, z }) ?? p.y)
+        : p.y
     this.edit({ x, z, y }, true)
   }
   rotate(degrees = 15) {

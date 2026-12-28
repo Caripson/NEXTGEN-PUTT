@@ -1,6 +1,7 @@
 import type { Game } from '../game'
 import { distance, MAX_KNOTS, MAX_MOUNDS, surfaces } from '../course/model'
 import { effectiveMound } from '../course/contour'
+import { IslandFields } from './IslandFields'
 import { groundTools, patterns, type Pattern } from '../editor/sculpt'
 import { NumberField, SelectField } from './Fields'
 import { Switch } from './Settings'
@@ -22,7 +23,8 @@ export function SurfacePad({ g }: { g: Game }) {
     b = t.sculpt
   const state = pad.plan,
     problem = state.problem
-  const field = a.kind === 'contour',
+  const island = a.kind === 'island',
+    field = a.kind === 'contour',
     earth = pad.mode === 'earth',
     rails = pad.mode === 'rail'
   const node = pad.selected
@@ -73,7 +75,7 @@ export function SurfacePad({ g }: { g: Game }) {
           ' · ' +
           pad.size.toFixed(1) +
           ' m²' +
-          (a.peaks.length && field ? ' · ' + a.peaks.length + ' / ' + MAX_MOUNDS : '')
+          (a.peaks.length && (field || island) ? ' · ' + a.peaks.length + ' / ' + MAX_MOUNDS : '')
   const title = pad.source && !s.small ? b.edit : b.title
   const level = (key: 'radius' | 'height', label: string, min: number, max: number, step: number) => (
     <NumberField
@@ -89,7 +91,9 @@ export function SurfacePad({ g }: { g: Game }) {
     : !a.nodes.length
       ? b.draw
       : earth
-        ? b.brush
+        ? island
+          ? b.islandHint
+          : b.brush
         : rails
           ? b.curb
           : b.corner
@@ -165,28 +169,56 @@ export function SurfacePad({ g }: { g: Game }) {
                   </button>
                 ))}
               </div>
-              {field && (
+              {(field || island) && (
                 <div className="pad-modes">
-                  {(['rim', 'rail', 'earth'] as const).map((mode) => (
-                    <button
-                      type="button"
-                      key={mode}
-                      aria-pressed={!view.inspect && !s.pan && mode === pad.mode}
-                      disabled={mode !== 'rim' && a.nodes.length < 3}
-                      onClick={() => {
-                        if (view.inspect) s.inspect()
-                        s.pan = false
-                        pad.switchMode(mode)
-                        s.invalidate()
-                      }}
-                    >
-                      {b[mode]}
-                    </button>
-                  ))}
+                  {(['rim', 'rail', 'earth'] as const)
+                    .filter((mode) => field || mode !== 'rail')
+                    .map((mode) => (
+                      <button
+                        type="button"
+                        key={mode}
+                        aria-pressed={!view.inspect && !s.pan && mode === pad.mode}
+                        disabled={mode !== 'rim' && a.nodes.length < 3}
+                        onClick={() => {
+                          if (view.inspect) s.inspect()
+                          s.pan = false
+                          pad.switchMode(mode)
+                          s.invalidate()
+                        }}
+                      >
+                        {b[mode]}
+                      </button>
+                    ))}
                 </div>
               )}
               {!view.inspect && a.nodes.length > 0 && <p>{hint}</p>}
-              {!field && (
+              {island && (
+                <>
+                  {!earth && pad.course.faces.length > 0 && (
+                    <button
+                      className="area-trigger"
+                      type="button"
+                      onClick={() => {
+                        change(() => pad.wrap())
+                        s.fit()
+                      }}
+                    >
+                      <Icon name="contour" size={18} />
+                      {b.wrap}
+                    </button>
+                  )}
+                  {!a.nodes.length && <p>{b.scenery}</p>}
+                  {!earth && (
+                    <IslandFields
+                      g={g}
+                      soil={a.soil}
+                      beach={a.beach}
+                      update={(patch) => change(() => pad.change(patch))}
+                    />
+                  )}
+                </>
+              )}
+              {!field && !island && (
                 <>
                   <label className="prop-field">
                     {b.drape}

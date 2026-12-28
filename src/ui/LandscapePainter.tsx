@@ -2,6 +2,7 @@ import { MAX_PARTS } from '../course/format'
 import { scenery, collections, objects } from '../course/objects'
 import { mixNames, type Mix } from '../editor/landscape'
 import type { Game } from '../game'
+import { Switch } from './Settings'
 import { NumberField } from './Fields'
 import { Icon, type SymbolName } from './Icon'
 import { PiecePreview } from './PiecePreview'
@@ -206,7 +207,20 @@ export function LandscapePainter({ g }: { g: Game }) {
               {field('density', b.density, 0.05, 1, 0.05, '')}
               {field('variation', b.jitter, 0, 0.8, 0.05, '')}
               {field('margin', b.margin, 0.1, 4, 0.1)}
-              {field('level', t.elevation, -0.8, 20, 0.1)}
+              {l.course.hole.parts.some((p) => p.kind === 'island') && (
+                <label className="prop-field">
+                  {b.dry}
+                  <Switch
+                    name={b.dry}
+                    value={o.dry}
+                    change={(dry) => {
+                      o.dry = dry
+                      s.invalidate()
+                    }}
+                  />
+                </label>
+              )}
+              {!o.dry && field('level', t.elevation, -0.8, 20, 0.1)}
               {field('seed', b.seed, 0, 0xffffffff, 1, '')}
               <p>{b.desc}</p>
             </div>

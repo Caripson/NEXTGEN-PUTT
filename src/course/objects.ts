@@ -1,3 +1,4 @@
+import { outline } from './contour'
 import type { Course } from './geometry'
 import type { Part, Point } from './model'
 /** Stable file identifiers. The Studio, file validation, thumbnail generator and
@@ -109,6 +110,10 @@ export function baseWidth(p: Part, mount = p.mount) {
 /** The editing envelope includes the height of the roof or crown. A player's
  * camera uses the playable footprint, so remote scenery never shrinks the lane. */
 export function visitDecoration(p: Part, visit: (q: Point) => void) {
+  if (p.kind === 'island') {
+    for (const q of outline(p)) visit(q)
+    return
+  }
   if (!p.decor) return
   const spec = objects[p.decor],
     h = p.height ?? spec.height
@@ -128,6 +133,7 @@ export function designBounds(c: Course, mountedOnly = false) {
     b.maxZ = Math.max(b.maxZ, p.z)
   }
   for (const p of c.hole.parts)
-    if (p.kind === 'decor' && (!mountedOnly || p.mount)) visitDecoration(p, include)
+    if (p.kind === 'island' || (p.kind === 'decor' && (!mountedOnly || p.mount)))
+      visitDecoration(p, include)
   return b
 }

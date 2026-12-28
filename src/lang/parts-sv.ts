@@ -2,6 +2,7 @@ import type { Decoration, Kind } from '../course/model'
 
 // New models can use the general scenery guidance until their own tip is written.
 export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decoration, string>> = {
+  island: 'Rita en strandlinje runt banan. Välj äng, klippa eller sand och bygg kullar under Höjder.',
   tee: 'Placera startplattan på en plan del av banan. Vrid den så att spelaren ser första vägvalet.',
   cup: 'Flytta koppen på greenen. Lämna utrymme till sargen så att bollen kan rulla runt kanten.',
   straight:

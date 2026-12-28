@@ -1,3 +1,5 @@
+import { islandSoil } from '../course/landform'
+import { outline } from '../course/contour'
 import { objects, objectTints, designBounds } from '../course/objects'
 import { isPassage, vertices } from '../course/obstacles'
 import { reach } from './palette'
@@ -59,6 +61,14 @@ export function thumbnail(h: Hole) {
     ctx.arc(x, y, r, 0, Math.PI * 2)
     ctx.fill()
   }
+  for (const p of h.parts)
+    if (p.kind === 'island') {
+      const soil = islandSoil(p, h.conditions.place)
+      poly(
+        outline(p),
+        p.color ?? (soil === 'rock' ? '#8f8077' : soil === 'moss' ? '#758857' : '#e0be82'),
+      )
+    }
   for (const p of scenery) {
     const id = p.decor ?? 'palm',
       group = objects[id].group
