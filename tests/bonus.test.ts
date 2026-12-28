@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
+import { animalPose } from '../src/course/fauna'
+import { swimLevel } from '../src/course/pond'
 import { compile } from '../src/course/geometry'
 import { completesCourse } from '../src/editor/draft'
 import { startBall, simulate } from '../src/simulation/physics'
@@ -74,6 +76,19 @@ test('The sculpted garden accepts a two-putt approach and a faster break. Missin
   assert.equal(green.mounds?.length, 4)
   assert.equal(c.walls.length, green.outline?.length)
   assert.equal(c.coatings.size, 3)
+  const koi = hole.parts.filter((p) => p.decor === 'koi')
+  assert.equal(koi.length, 2)
+  assert.equal(hole.parts.filter((p) => p.decor === 'butterfly').length, 2)
+  assert.equal(c.movers.length, 0)
+  for (const p of koi) {
+    assert(p.route?.loop && p.speed && p.height)
+    for (let i = 0; i < 720; i++) {
+      const centre = animalPose(p, i / (2 * p.speed)).at
+      const spot = swimLevel(c, centre, p.height)
+      assert(spot && spot.visibility === 1)
+      assert(Math.abs(spot.level - centre.y) < 0.001)
+    }
+  }
   for (const owner of c.coatings.values()) assert.equal(owner.id, green.id)
   const shot = (yaw: number, power: number) => ({ yaw, power, tick: 360 })
   assert.ok(completesCourse(c, 2026, [shot(4, 0.55)]))

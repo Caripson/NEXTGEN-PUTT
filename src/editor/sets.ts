@@ -1,3 +1,5 @@
+import { pondAt } from '../course/pond'
+import type { Course } from '../course/geometry'
 import { objects } from '../course/objects'
 import { point, type Part, type Point } from '../course/model'
 import { defaultsFor, type Tool } from './palette'
@@ -243,10 +245,17 @@ export const customOrigin = (parts: readonly Part[]) => {
   origin.y = grounded.length ? Math.min(...grounded.map((p) => p.y)) : 0
   return origin
 }
-export function placeSet(set: Assembly, at: Point, yaw: number) {
+export function placeSet(set: Assembly, at: Point, yaw: number, course?: Course) {
   const { parts, origin } = set
   const p = yaw ? rotateAround(parts, yaw, origin) : parts
-  return moveBy(p, at.x - origin.x, at.z - origin.z, at.y - origin.y)
+  // Floating groups store their actual waterline rather than the height
+  // of a floor. A pond stamp keeps the relative offsets of fish and pads.
+  const pool =
+    course && parts.length && parts.every((p) => p.decor && objects[p.decor].floating)
+      ? pondAt(course, at)
+      : undefined
+  const dy = pool ? pool.level - Math.min(...parts.map((p) => p.y)) : at.y - origin.y
+  return moveBy(p, at.x - origin.x, at.z - origin.z, dy)
 }
 export const exampleSet = (key: Example, name: string): Assembly => ({
   name,

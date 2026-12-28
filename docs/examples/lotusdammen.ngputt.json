@@ -5,7 +5,7 @@
   "holes": [
     {
       "id": "lotusdammen",
-      "revision": 1,
+      "revision": 2,
       "name": "Lotusdammen",
       "par": 3,
       "conditions": {
@@ -841,6 +841,218 @@
           "decor": "lotus",
           "height": 0.524,
           "mount": "auto"
+        },
+        {
+          "id": "pad28",
+          "kind": "decor",
+          "x": 2,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "decor": "koi",
+          "height": 0.478,
+          "route": {
+            "loop": true,
+            "pins": [
+              {
+                "x": -0.35,
+                "z": 0.81,
+                "hold": 5
+              },
+              {
+                "x": -0.08,
+                "z": 0.29
+              },
+              {
+                "x": 0.415,
+                "z": -0.29
+              },
+              {
+                "x": 0.554,
+                "z": -0.74
+              },
+              {
+                "x": 0.326,
+                "z": -1.001,
+                "hold": 4
+              },
+              {
+                "x": 0.03,
+                "z": -0.798
+              },
+              {
+                "x": -0.096,
+                "z": -0.13
+              },
+              {
+                "x": -0.479,
+                "z": 0.658
+              }
+            ]
+          },
+          "phase": 46,
+          "color": "#ff4322",
+          "layer": "Koi",
+          "speed": 28
+        },
+        {
+          "id": "pad29",
+          "kind": "decor",
+          "x": 2,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "decor": "koi",
+          "height": 0.382,
+          "route": {
+            "loop": true,
+            "pins": [
+              {
+                "x": -0.35,
+                "z": 0.81,
+                "hold": 5
+              },
+              {
+                "x": -0.08,
+                "z": 0.29
+              },
+              {
+                "x": 0.415,
+                "z": -0.29
+              },
+              {
+                "x": 0.554,
+                "z": -0.74
+              },
+              {
+                "x": 0.326,
+                "z": -1.001,
+                "hold": 4
+              },
+              {
+                "x": 0.03,
+                "z": -0.798
+              },
+              {
+                "x": -0.096,
+                "z": -0.13
+              },
+              {
+                "x": -0.479,
+                "z": 0.658
+              }
+            ]
+          },
+          "phase": -112,
+          "color": "#ffb217",
+          "layer": "Koi",
+          "speed": 28
+        },
+        {
+          "id": "pad30",
+          "kind": "decor",
+          "x": -2.8653336893897405,
+          "y": 0.016,
+          "z": -1.84007821942701,
+          "yaw": 100,
+          "decor": "wildflowers",
+          "height": 0.8,
+          "mount": "auto",
+          "color": "#ffce49",
+          "layer": "Fjärilsäng"
+        },
+        {
+          "id": "pad31",
+          "kind": "decor",
+          "x": -3.116763241684383,
+          "y": 0.016,
+          "z": -1.4040929212426378,
+          "yaw": 41,
+          "decor": "wildflowers",
+          "height": 0.56,
+          "mount": "auto",
+          "color": "#ef6b52",
+          "layer": "Fjärilsäng"
+        },
+        {
+          "id": "pad32",
+          "kind": "decor",
+          "x": -2.4522907996621144,
+          "y": 0.016,
+          "z": -0.9729590977110532,
+          "yaw": -137,
+          "decor": "wildflowers",
+          "height": 0.94,
+          "mount": "auto",
+          "color": "#fd789b",
+          "layer": "Fjärilsäng"
+        },
+        {
+          "id": "pad33",
+          "kind": "decor",
+          "x": -2.8812180466685042,
+          "y": 0.016,
+          "z": -0.7164022486979742,
+          "yaw": 140,
+          "decor": "fern",
+          "height": 0.51,
+          "mount": "auto",
+          "layer": "Fjärilsäng"
+        },
+        {
+          "id": "pad34",
+          "kind": "decor",
+          "x": -2.87,
+          "y": 0.22599999999999998,
+          "z": -1.34,
+          "yaw": 79,
+          "decor": "butterfly",
+          "height": 0.36,
+          "mount": "auto",
+          "phase": 70,
+          "route": {
+            "loop": true,
+            "pins": [
+              {
+                "x": -0.48,
+                "z": -0.17,
+                "hold": 15
+              },
+              {
+                "x": 0.02,
+                "z": 0.47
+              },
+              {
+                "x": 0.62,
+                "z": 0.16
+              },
+              {
+                "x": 0.54,
+                "z": -0.47,
+                "hold": 9
+              },
+              {
+                "x": -0.04,
+                "z": -0.31
+              }
+            ]
+          },
+          "layer": "Fjärilsäng"
+        },
+        {
+          "id": "pad35",
+          "kind": "decor",
+          "x": -2.87,
+          "y": 0.381,
+          "z": -1.34,
+          "yaw": 130,
+          "decor": "butterfly",
+          "height": 0.29,
+          "mount": "auto",
+          "phase": 215,
+          "speed": -46,
+          "color": "#ffac35",
+          "layer": "Fjärilsäng"
         }
       ]
     }

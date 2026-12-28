@@ -493,6 +493,8 @@ export function track(
   const objects = decor(
     c.hole.parts.filter((p) => p.kind === 'decor'),
     detail !== 'low',
+    undefined,
+    surrounding ?? c,
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
@@ -508,10 +510,13 @@ export function track(
   markLayer(shore, WORLD_LAYER)
   root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
   root.traverse((node) => {
-    // Submerged decoration belongs to the water surface. It must remain
-    // occluded by the shore even in the foreground editing pass.
-    if (node.userData.underwater) node.layers.set(WORLD_LAYER)
-    else node.layers.enable(MIRROR_LAYER)
+    // The sea and a painted pool have separate depth passes in survey
+    // and inspection. Each shoal must render with its own water plane.
+    if (node.userData.underwater) node.layers.set(node.userData.underwater === 'pond' ? 0 : WORLD_LAYER)
+    else {
+      if (node.userData.pondPlant) node.layers.set(0)
+      node.layers.enable(MIRROR_LAYER)
+    }
     // Let the close, opaque lane populate the depth buffer before any
     // forest, water or sky behind it. Preserve all explicit overlay orders.
     if (node instanceof T.Mesh && !node.material.transparent && node.renderOrder === 0)

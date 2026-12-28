@@ -632,7 +632,7 @@ export class Studio {
       }
       p.y = planeY(face, p.x, p.z)
     }
-    return placeSet(assembly, p, yaw)
+    return placeSet(assembly, p, yaw, this.d.snap ? c : undefined)
   }
   activate(tab: StudioTab) {
     this.clearTool()

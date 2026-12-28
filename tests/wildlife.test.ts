@@ -131,3 +131,54 @@ test('One draw per species and repeatable wing and tail phases, including indepe
     disposeTree(root)
   }
 })
+
+import { WATER, floorAt, planeY } from '../src/course/geometry'
+import { point } from '../src/course/model'
+import { pondAt, swimLevel } from '../src/course/pond'
+import { placeSet, exampleSet } from '../src/editor/sets'
+
+test('Koi School stamps follow a raised pond or open water and keep separate render passes', () => {
+  const level = 1.28
+  const wet = { ...part('water', 'pond', 0, -4, level), width: 3.98, length: 6, drape: true }
+  const c = lane({ y: level }, [wet, { ...part('bridge', 'bridge', 0, -1, 3.8), length: 9 }])
+  const at = point(0, level, -4)
+  const set = exampleSet('lilyPond', 'Lily pond')
+  const pond = placeSet(set, at, 18, c)
+  const open = placeSet(set, point(6, 0, -3), 27, c)
+  assert(pond.every((p) => Math.abs(p.y - level) < 1e-8))
+  assert(open.every((p) => Math.abs(p.y - WATER) < 1e-8))
+  assert.equal(pondAt(c, at)?.level, level)
+  assert.equal(pondAt(c, point(0, 3.8, -4)), undefined)
+  assert.equal(swimLevel(c, at, 1)?.visibility, 1)
+  assert.equal(swimLevel(c, point(1.98, level, -4), 1)?.visibility, 0)
+  assert.equal(swimLevel(c, point(2.17, level, -4), 1), undefined)
+  const root = new T.Group()
+  wildlife(root, [...pond, ...open], true, false, c)
+  const coast = root.getObjectByName('koi') as T.InstancedMesh
+  const fish = root.getObjectByName('pond') as T.InstancedMesh
+  assert.equal(coast.userData.underwater, 'sea')
+  assert.equal(fish.userData.underwater, 'pond')
+  assert.equal(coast.count, 3)
+  assert.equal(fish.count, 3)
+  assert.equal(coast.geometry.getAttribute('coast'), undefined)
+  for (let i = 0; i < fish.count; i++) assert.equal(fish.geometry.getAttribute('coast').getZ(i), 1)
+  disposeTree(root)
+})
+
+test('A painted pond follows a slope and a later brush stroke removes its water', () => {
+  const slope = { ...part('straight', 'ramp'), width: 3, length: 8, rise: 0.54 }
+  const patch = { ...part('water', 'pond', 0, -3, 0.2025), width: 3, length: 5, drape: true }
+  const c = lane(slope, [patch])
+  for (const z of [-1, -2, -3.18, -4.9]) {
+    const p = point(0.13, 0.21, z)
+    const f = floorAt(c, p.x, p.z)!
+    const spot = pondAt(c, p)
+    assert(spot)
+    assert(Math.abs(spot.level - planeY(f, p.x, p.z)) < 1e-7)
+    assert(Math.abs(spot.dz + 0.54 / 8) < 1e-6)
+  }
+  const cover = { ...part('inlay', 'felt', 0, -3, 0.2), surface: 'felt' as const, drape: true }
+  const newer = lane(slope, [patch, cover])
+  assert(!pondAt(newer, point(0, 0.2, -3)))
+  assert.equal(pondAt(newer, point(0, 0.2, -4))?.patch.id, patch.id)
+})

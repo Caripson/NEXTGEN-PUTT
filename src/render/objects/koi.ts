@@ -130,6 +130,10 @@ export function koiGeometry(detail: boolean) {
 export const koiVertex = `
 attribute float region;
 attribute vec2 motion;
+#ifdef NG_POND
+attribute vec3 coast;
+#endif
+varying float exposure;
 uniform vec2 wind;
 varying vec3 skin,eyeLine,shade,ink;
 varying vec4 anatomy;
@@ -159,7 +163,15 @@ void main(){
   vec3 ray=-refract(-view,normalize(vec3(ripple.x,1.,ripple.y)),.75019);
   float submergence=max(0.,surface-world.y);
   world.xz+=ray.xz*submergence/max(.44,ray.y);
-  world.y=surface+.043+clamp(.115*p.y*size,-.006,.014);
+  #ifdef NG_POND
+    // Follow the same triangle as the water paint. Lift just clear of
+    // its +3 mm film and keep the projection below the lotus leaves.
+    exposure=coast.z;
+    world.y=surface+dot(world.xz-basis[3].xz,coast.xy)+.013+clamp(.055*p.y*size,-.004,.012);
+  #else
+    exposure=1.;
+    world.y=surface+.043+clamp(.115*p.y*size,-.006,.014);
+  #endif
   shade=normalize(mat3(basis)*vec3(normal.xy,normal.z-slope*normal.x));
   eyeLine=normalize(cameraPosition-world);
   skin=position;
@@ -170,6 +182,7 @@ void main(){
 
 export const koiFragment = `
 uniform float daylight;
+varying float exposure;
 varying vec3 skin,eyeLine,shade,ink;
 varying vec4 anatomy;
 float spot(vec2 p,vec2 c,vec2 r,float noise){
@@ -178,7 +191,7 @@ float spot(vec2 p,vec2 c,vec2 r,float noise){
 }
 void main(){
  float facing=clamp(normalize(eyeLine).y,0.,1.);
- if(facing<=.056)discard;
+ if(facing<=.056||exposure<.001)discard;
  float region=anatomy.x,seed=anatomy.y;
  vec3 n=normalize(shade);
  if(dot(eyeLine,n)<0.)n=-n;
@@ -217,7 +230,7 @@ void main(){
  color+=vec3(.66,.93,1.)*(glint*.49+.024);
  color*=exp(-anatomy.z*vec3(1.07,.67,.59))*sun;
  float opacity=alpha*smoothstep(.05,.46,facing)*(.68+.32*facing);
- gl_FragColor=vec4(color,opacity);
+ gl_FragColor=vec4(color,opacity*exposure);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`

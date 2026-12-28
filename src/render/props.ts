@@ -1,3 +1,5 @@
+import type { Course } from '../course/geometry'
+import { pondAt } from '../course/pond'
 import { gardenLamp } from './objects/gardenLamp'
 import { lantern, lampshade } from './objects/lantern'
 import * as T from 'three'
@@ -95,7 +97,7 @@ const builders: Record<Collection, (m: Model) => void> = {
   terrain,
   waterfront: seaside,
 }
-export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
+export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, course?: Course) {
   const group = new T.Group(),
     solid = new Art({
       box: 'teak',
@@ -112,6 +114,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     emissive = new Art(),
     paper = new Art()
   const kit = batches(detail)
+  const pads = new Art('cloth')
   const quality = detail ? (parts.length > 80 ? 'medium' : 'high') : 'low'
   const needles = new Foliage('spruce', quality)
   const blades = new Meadow('rush', quality)
@@ -143,6 +146,10 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     const h = p.height ?? 2,
       a = p.yaw * DEG
     switch (p.decor) {
+      case 'lotus':
+        if (course && pondAt(course, p)) seaside({ ...model, green: pads })
+        else seaside(model)
+        break
       case 'koi':
       case 'butterfly':
         break
@@ -280,6 +287,13 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     }
   }
   buildKit(group, kit)
+  const leaves = pads.build()
+  if (leaves.children.length) {
+    leaves.traverse((node) => {
+      node.userData.pondPlant = true
+    })
+    group.add(leaves)
+  }
   const lit = emissive.build(false, false)
   const shades = paper.build(false, false)
   const illuminated = { value: 0 }
@@ -301,7 +315,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     }
   })
   group.add(needles.build(), blades.build(), flowers.build(), sprays.build())
-  const animals = wildlife(group, parts, detail && parts.length <= 60)
+  const animals = wildlife(group, parts, detail && parts.length <= 60, false, course)
   const kindle = hearths(
     group,
     parts.filter((p) => p.decor === 'fire'),
