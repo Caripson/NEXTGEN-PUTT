@@ -88,6 +88,7 @@ export const tylosand: Designer = (course, detail) => {
   const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
   const fixed = seeded(281)
   const edge = minZ - 4.85
+  const broad = Math.max(maxX - minX, maxZ - minZ) > 32
   const shoulder = (x: number, z: number) => {
     const d = Math.max(0, minX - x - 0.26, x - maxX - 0.26)
     const rolling =
@@ -111,7 +112,18 @@ export const tylosand: Designer = (course, detail) => {
       0.029 * Math.cos(x * 1.32 + z * 0.858) +
       seaWind * (scoops + 0.085)
     const shore = clamp((z - edge + 2 + Math.cos(x * 0.26) * 0.46) / 4.3, 0, 1)
-    return point(x, mix(-1.32, y, shore), z)
+    const sand = mix(-1.32, y, shore)
+    // Taper the outer headland into the sea. Keep the inner beach and the
+    // building pads level even for a long, narrow hole drawn in Studio.
+    const side = Math.max(0, d - 17)
+    const end = Math.max(0, z - maxZ - 20)
+    const tip = Math.max(0, minZ + 18 - z)
+    const cove =
+      Math.hypot(side, end, tip) +
+      3.74 * Math.sin(z * 0.133 + x * 0.093) +
+      2.76 * Math.cos(x * 0.211 - z * 0.065)
+    const rim = T.MathUtils.smoothstep(cove, 22.8, 36)
+    return point(x, mix(sand, WATER - 0.86, rim), z)
   }
   const low = detail === 'low',
     veg = course.hole.conditions.vegetation
@@ -125,7 +137,14 @@ export const tylosand: Designer = (course, detail) => {
       const q = shoulder(x, z)
       const shade =
         0.96 + Math.cos(q.z * 0.35 + q.x * 0.47) * 0.044 + Math.sin(q.x * 1.53 - q.z) * 0.029
-      return [q, tint('#f3d09d', shade)]
+      const sand = tint('#f3d09d', shade)
+      if (broad) {
+        const height = T.MathUtils.smoothstep(q.y, 0.05, 2.18)
+        const marram =
+          0.43 + 0.26 * Math.sin(x * 0.42 - z * 0.29) + 0.17 * Math.cos(z * 0.86 + x * 0.21)
+        sand.lerp(tint('#8c993f'), clamp(marram * height * veg, 0, 0.84))
+      }
+      return [q, sand]
     },
     'sand',
   )
@@ -133,7 +152,22 @@ export const tylosand: Designer = (course, detail) => {
     const side = i % 2 ? -1 : 1
     const x = (side > 0 ? maxX : minX) + side * (10 + 33 * rnd())
     const p = shoulder(x, edge + 11 + rnd() * 40)
-    trees.fir(buildings, place(p, 0, -0.52), 2.65 + rnd() * 5.13, true)
+    const height = 2.65 + rnd() * 5.13
+    if (p.y > WATER + 0.28) trees.fir(buildings, place(p, 0, -0.52), height, true)
+  }
+  // Alternate small pine stands with open dunes along extended fairways.
+  if (maxZ - minZ > 32) {
+    const plant = seeded(6832)
+    for (let z = minZ + 34; z < maxZ + 25; z += 7 + plant() * 7) {
+      for (const s of [-1, 1]) {
+        const edgeX = (s < 0 ? minX : maxX) + s * (10 + plant() * 22)
+        const count = Math.round((4 + plant() * 5) * veg)
+        for (let i = 0; i < count; i++) {
+          const p = shoulder(edgeX + 10 * plant() - 5, z + 9 * plant() - 4.5)
+          if (p.y > WATER + 0.28) trees.fir(buildings, place(p, 0, -0.56), 2.85 + plant() * 4.1, true)
+        }
+      }
+    }
   }
   const grass = new Meadow('marram', detail)
   const fringe = seeded(5721)
@@ -232,8 +266,11 @@ export const tylosand: Designer = (course, detail) => {
       ['#c64f3b', '#3a6496', '#fff4d6'][i % 3],
     )
   }
-  for (let i = 0; i < 96; i++) {
-    const x = (rnd() - 0.5) * 122
+  const shift = groundShift(course, -0.34)
+  surf.shore(beach.geometry, WATER - shift, seeded(962))
+  // Parallel wind rows break only near the open, seaward beach.
+  for (let i = 0; i < (broad ? 22 : 61); i++) {
+    const x = (minX + maxX) * 0.5 + (rnd() - 0.5) * (maxX - minX + 52)
     surf.patch(x, edge + 0.3 - rnd() * 3.7, 4 * rnd() - 2, 6 + rnd() * 15, 1.4 + rnd() * 2.49)
   }
   const foam = surf.build()
@@ -241,7 +278,7 @@ export const tylosand: Designer = (course, detail) => {
   const land = new T.Group()
   buildKit(land, kit)
   land.add(trees.build(false), grass.build(), beach, buildings.build(), detailArt.build())
-  land.position.y = groundShift(course, -0.34)
+  land.position.y = shift
   const marina = boats.build(false)
   marina.userData.drifting = true
   group.add(land, foam, marina, birds.flock)

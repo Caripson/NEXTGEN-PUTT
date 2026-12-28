@@ -121,6 +121,16 @@ void main(){
     vec3 ray=reflect(-eye,normal);
     float fres=pow(max(0.,1.-max(0.,dot(eye,normal))),3.);
     vec3 base=mix(deep,shallow,clamp(tide.b*.92+.21*tide.r-.14+.28*slope.y,0.,1.));
+    // When looking down over a long fairway, resolve broad underwater
+    // shelves rather than magnifying the repeating small wave pattern.
+    if(cameraPosition.y>22.){
+      float aerial=smoothstep(22.,93.,cameraPosition.y)*smoothstep(.085,.51,eye.y);
+      vec2 atoll=p*mat2(.0016,-.00145,.00145,.0016);
+      vec2 curl=texture2D(ngWave,atoll*.381).rb-.5;
+      vec3 shelf=texture2D(ngWave,atoll+curl*.076).rgb;
+      float bed=clamp(.24+.73*(shelf.g-.46)+.41*(shelf.r-.42)+.081*slope.y,.03,.87);
+      base=mix(base,mix(deep,shallow,bed),aerial*.92);
+    }
     base*=.43+.75*day;
     vec3 reflected=mix(horizon,vec3(.18,.32,.52),sqrt(abs(ray.y)))*(.3+.81*day);
     if(reflecting>.5&&projectPos.w>.025){
@@ -230,7 +240,10 @@ void main(){
     color+=vec3(.47,.185,.049)*ngLantern*mask.g*max(.01,.65+slope.y);
   }
   vec3 horizonTint=mix(horizon*(.44+.68*day),vec3(.153,.215,.347),ngNight.y);
-  color=mix(color,horizonTint,smoothstep(42.,148.,dist)*(.75+.25*ngNight.y));
+  // A distant surface straight below a survey camera is not the horizon.
+  // Fade at grazing angles, retaining the lagoon colour under the course.
+  float grazing=1.-.94*smoothstep(.096,.49,eye.y);
+  color=mix(color,horizonTint,smoothstep(42.,148.,dist)*grazing*(.75+.25*ngNight.y));
   color=mix(color,hazeColor,veil*smoothstep(8.,49.,dist));
   gl_FragColor=vec4(pow(clamp(color,0.,1.),vec3(2.2)),1.);
   #include <colorspace_fragment>

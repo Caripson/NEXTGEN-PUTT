@@ -96,9 +96,10 @@ export const cenote: Designer = (course, detail) => {
     const y = WATER - 1.6 + v * (h + 2.9) + v ** 4 * wave * 1.62
     return point(cx + x * radius, y, cz + z * radius)
   }
+  const slices = high ? 282 : near ? 185 : 112
   group.add(
     landscapeGrid(
-      high ? 282 : near ? 185 : 112,
+      slices,
       high ? 67 : near ? 48 : 32,
       (u, v) => {
         const a = u * Math.PI * 2
@@ -107,6 +108,26 @@ export const cenote: Designer = (course, detail) => {
         return [wall(a, v), tint(v > 0.684 ? '#5c7760' : v < 0.34 ? '#407078' : '#7f7567', c)]
       },
       'flowstone',
+    ),
+  )
+  // Carry the actual lip of the sinkhole out to a wooded plateau. The
+  // cutaway uses the same rim vertices as the cave, even on a narrow hole.
+  group.add(
+    landscapeGrid(
+      slices,
+      high ? 24 : 14,
+      (u, v) => {
+        const pad = 38 * v ** 1.43 + 1300 * v ** 9
+        const p = wall(u * 2 * Math.PI, 1, pad)
+        const crown = Math.sin(0.29 * p.x - 0.33 * p.z) + 0.68 * Math.cos(p.z * 0.41 + 0.14 * p.x)
+        const ridge = Math.sin(p.x * 0.081 + p.z * 0.035) * Math.cos(0.05 * p.z)
+        const rim = T.MathUtils.smoothstep(pad, 0, 5.6)
+        p.y += rim * (1.3 + crown * 2.71 + ridge * 4)
+        const lift = 0.57 + 0.128 * crown + 0.13 * ridge
+        const colour = tint('#69816a', 0.77).lerp(tint('#3f773e', lift), rim * Math.min(1, veg))
+        return [p, colour]
+      },
+      'grove',
     ),
   )
   const n = high ? 183 : near ? 132 : 80

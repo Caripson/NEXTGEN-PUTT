@@ -45,15 +45,20 @@ export const giza: Designer = (course, detail) => {
     const grit = 0.061 * Math.cos(0.87 * x + z) + 0.033 * Math.sin(1.6 * x - 1.11 * z)
     const y =
       WATER + 0.321 * Math.min(r, 3.54) + clamp((r - 4) / 31, 0, 1) * (2.38 + 2.12 * dune) + grit
-    return point(x, y, z)
+    const plain = WATER + 3.46 + 0.33 * Math.sin(x * 0.046 + z * 0.025)
+    return point(x, y + (plain - y) * clamp((r - 35) / 35, 0, 1), z)
   }
   const desert = landscapeGrid(
     high ? 237 : detail === 'medium' ? 164 : 98,
     high ? 79 : 48,
     (s, v) => {
-      const r = 2.3 * v + 82 * v * v - 1.25,
+      const far = Math.max(0, (v - 0.84) / 0.16)
+      const r = 2.3 * v + 82 * v * v - 1.25 + 1600 * far ** 4,
         p = at(s * 2 * Math.PI, r)
-      const shade = 0.64 + clamp(r * 0.156, 0, 0.33) + Math.cos(p.z * 0.6 + p.x * 0.18) * 0.051
+      const shade =
+        0.64 +
+        clamp(r * 0.156, 0, 0.33) +
+        Math.cos(p.z * 0.6 + p.x * 0.18) * 0.051 * clamp((58 - r) / 36, 0, 1)
       return [p, tint('#ffd18c', shade)]
     },
     'sand',

@@ -109,7 +109,10 @@ export const kyoto: Designer = (course, detail) => {
     hi ? 136 : high ? 100 : 64,
     high ? 26 : 14,
     (u, v) => {
-      const p = bank(u, 1.63 + v ** 1.7 * 23.4)
+      const far = Math.max(0, (v - 0.79) / 0.21)
+      const p = bank(u, 1.63 + v ** 1.7 * 23.4 + 1350 * far ** 4)
+      // Let the ridge roll away to the distant treeline in high overviews.
+      if (far) p.y = Math.min(p.y, 18 + 3.4 * Math.sin(p.x * 0.12) + 3 * Math.cos(p.z * 0.073))
       const light = 0.45 + 0.174 * Math.sin(p.x + p.z * 0.31) + 0.157 * Math.cos(p.z * 1.59) + 0.12 * v
       return [p, tint('#61894b', light)]
     },

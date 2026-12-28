@@ -317,6 +317,13 @@ const finishes: Record<Finish, string> = {
     float interference=.58+.42*cos(phase*.523+streaks.z*3.59);
     float duneArea=smoothstep(.316,.767,ripple.r+.44*(streaks.x-.36))*(1.-wet);
     float v=.725+.188*ripple.g+.23*ripple.r+.4*(grit-.5)+.08*dune*duneArea+.154*(streaks.x-.5);
+    if(cameraPosition.y>25.){
+      vec2 q=p.xz*mat2(.005,.003,-.003,.005);
+      vec3 swale=texture2D(ngWave,q*.43).xyz;
+      float fold=texture2D(ngWave,q*vec2(.73,1.26)+swale.zy*.17).g;
+      float reliefScale=smoothstep(25.,102.,cameraPosition.y);
+      v=mix(v,.97+.351*(fold-.52)+.141*(swale.x-.5)+.095*(ripple.r-.5),reliefScale);
+    }
     float grain=randomOf(floor(p.xz*372.));
     float speck=1.-smoothstep(.002,.006,fwidth(p.x)+fwidth(p.z));
     diffuseColor.rgb*=(v+speck*(grain-.5)*.212)*(1.-wet*.48);

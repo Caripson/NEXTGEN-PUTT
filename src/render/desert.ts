@@ -30,18 +30,22 @@ export function redDesert(c: Course, detail: Detail) {
       0.14 * Math.sin(x * 1.41 + z * 0.79)
     const ridge = 1 - Math.pow(Math.abs(Math.cos(x * 0.183 + z * 0.306 + 0.564 * wave)), 1.44)
     const dune = 0.987 + 0.66 * wave + 0.827 * ridge
-    return (
+    const relief =
       datum +
       scuff +
       0.028 * Math.sin(2.061 * z) +
       spill * (0.73 + 0.311 * wave) +
       clamp((q - 5) / 46, 0, 1) * dune
-    )
+    // Keep only broad dunes where the grid no longer resolves the ridges.
+    const basin = datum + 1.93 + 0.49 * Math.sin(x * 0.042 + z * 0.051)
+    return relief + (basin - relief) * clamp((q - 24) / 36, 0, 1)
   }
   const samples = detail === 'high' ? 138 : detail === 'medium' ? 94 : 66
   const pos = (u: number, width: number) => {
     const a = 2 * u - 1
-    return a * (width + 14 + Math.abs(a) ** 3 * 72)
+    // Reserve the outer samples for the distant sand in large overview shots.
+    const far = Math.max(0, (Math.abs(a) - 0.84) / 0.16)
+    return a * (width + 14 + Math.abs(a) ** 3 * 72 + 1600 * far ** 4)
   }
   const land = landscapeGrid(
     samples,
@@ -49,12 +53,15 @@ export function redDesert(c: Course, detail: Detail) {
     (u, v) => {
       const x = cx + pos(u, w),
         z = cz + pos(v, h)
-      const sunlight =
+      const light =
         0.76 +
         0.12 * Math.sin(x * 0.51 + z * 0.34) +
         0.083 * Math.cos(x * 1.423 - z * 0.63) +
         0.111 * Math.sin(x * 0.096 + z * 0.25)
-      const s = clamp((extent(x, z) - 0.48) * 0.24, 0, 1)
+      const q = extent(x, z)
+      const s = clamp((q - 0.48) * 0.24, 0, 1)
+      const valley = 0.76 + 0.034 * Math.cos(0.026 * x - 0.057 * z)
+      const sunlight = light + (valley - light) * clamp((q - 24) / 35, 0, 1)
       const tone = tint('#e7a067')
         .lerp(tint('#e5874b'), s)
         .multiplyScalar((0.79 + 0.29 * s) * sunlight)

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { point, offset, type Point } from '../course/model'
+import { blend, DEG, distance, point, offset, type Point } from '../course/model'
 import { WATER } from '../course/geometry'
 import { Art, tint, type Paint } from './art'
 import type { Finish } from './surfaces/finish'
@@ -38,6 +38,34 @@ export function landscapeGrid(
   return mesh
 }
 
+/** Trace the actual triangle intersections at mean tide, including inlets.
+ * Each crossing has one vertex on the other side of the waterline from
+ * both its neighbours. An edge exactly at tide is emitted from land only. */
+export function shoreline(mesh: T.BufferGeometry, level: number, visit: (a: Point, b: Point) => void) {
+  const pos = mesh.getAttribute('position')
+  const index = mesh.getIndex()!
+  function cross(i: number, j: number) {
+    const t = (level - pos.getY(i)) / (pos.getY(j) - pos.getY(i))
+    return point(
+      pos.getX(i) + (pos.getX(j) - pos.getX(i)) * t,
+      level,
+      pos.getZ(i) + (pos.getZ(j) - pos.getZ(i)) * t,
+    )
+  }
+  for (let k = 0; k < index.count; k += 3) {
+    const a = index.getX(k),
+      b = index.getX(k + 1),
+      c = index.getX(k + 2)
+    const x = pos.getY(a) > level,
+      y = pos.getY(b) > level,
+      z = pos.getY(c) > level
+    if (x === y && y === z) continue
+    const u = x !== y ? cross(a, b) : cross(b, c)
+    const v = z !== x ? cross(c, a) : cross(b, c)
+    if (distance(u, v) > 1e-5) visit(u, v)
+  }
+}
+
 /** One draw of overlapping foam crests. Object space is used so the same
  * brush can follow a moving vessel or wrap around static volcanic rocks. */
 export class Breakers {
@@ -54,6 +82,19 @@ export class Breakers {
         this.uv.push(u, v)
       }
     this.indices.push(k, k + 1, k + 3, k + 3, k + 2, k)
+  }
+  shore(mesh: T.BufferGeometry, level: number, rnd: () => number) {
+    shoreline(mesh, level, (a, b) => {
+      const length = distance(a, b)
+      if (length < 0.6 && rnd() > length) return
+      const count = Math.ceil(length / 4)
+      const yaw = Math.atan2(b.z - a.z, b.x - a.x) / DEG
+      for (let j = 0; j < count; j++) {
+        const p = blend(a, b, (j + 0.32 + 0.36 * rnd()) / count)
+        const span = length / count + 1.2 + 1.7 * rnd()
+        this.patch(p.x, p.z, yaw, span, 1.08 + 2.67 * rnd())
+      }
+    })
   }
   build() {
     const geo = new T.BufferGeometry()
