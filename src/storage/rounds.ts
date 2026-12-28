@@ -151,6 +151,9 @@ export class RoundStore {
   private get latest() {
     return [...this.slots.values()].filter((e) => e.round).sort((a, b) => b.when - a.when)[0]
   }
+  hasRound(slot: 'quick' | 'group') {
+    return !!this.slots.get(slot)?.round
+  }
   get saved() {
     return this.latest?.round
   }

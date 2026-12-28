@@ -78,6 +78,13 @@ export function commands(g: Game, all = false) {
     const shape = d.selected && !d.selected.locked && !d.multiple && dimensions(d.selected).length > 0
     list.push(
       {
+        id: 'share',
+        label: t.link.title,
+        icon: 'share',
+        tip: t.link.tip,
+        run: () => g.share([d.hole]),
+      },
+      {
         id: 'sky',
         label: t.sky.title,
         icon: 'sunshine',

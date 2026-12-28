@@ -1,0 +1,198 @@
+.shared-sheet {
+  width: min(452px, 100%);
+  gap: 13px;
+}
+.shared-sheet > *,
+.invite-card > * {
+  flex-shrink: 0;
+}
+.shared-sheet header,
+.share-row,
+.share-course,
+.invite-facts,
+.invite-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+.shared-sheet h2,
+.invite-card h1 {
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.shared-sheet header small,
+.invite-card header small {
+  font-weight: 770;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: block;
+  font-size: 12px;
+  color: var(--sea);
+  margin-bottom: 5px;
+}
+.share-course {
+  justify-content: flex-start;
+  background: #173c50;
+  border-radius: 12px;
+  padding: 12px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.share-course svg {
+  color: var(--sea);
+  flex-shrink: 0;
+}
+.shared-sheet p,
+.invite-card p {
+  color: #ebf7fa;
+  line-height: 1.38;
+  font-size: 15px;
+}
+.shared-sheet input {
+  background: #051726;
+  border: 1px solid #6c93a685;
+  font-size: 16px;
+  min-height: 48px;
+  width: 100%;
+  padding: 0 12px;
+  border-radius: 10px;
+}
+.share-row {
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.share-row button {
+  gap: 7px;
+  flex: 1;
+  padding: 0 12px;
+}
+.shared-sheet small.share-note,
+.invite-card small.share-note {
+  color: #ffdc91;
+  line-height: 1.41;
+}
+.invitation {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 28%, #03192f15 48%, #03192fb2);
+}
+.exit-invite {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+}
+.invite-card {
+  position: absolute;
+  top: 50%;
+  right: var(--right);
+  transform: translateY(-50%);
+  width: min(418px, 43vw);
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  scrollbar-width: thin;
+}
+.invite-facts {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  text-wrap: pretty;
+  gap: 5px 16px;
+  font-size: 14px;
+  color: #ffe4b2;
+}
+.invite-facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.invite-nav {
+  line-height: 1.15;
+  font-size: 14px;
+  font-weight: 650;
+}
+.invite-nav button {
+  flex-shrink: 0;
+}
+.invite-nav > span {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-align: center;
+}
+@media (max-width: 980px) {
+  .invite-card {
+    padding: 18px;
+    gap: 12px;
+  }
+  .invite-card h1 {
+    font-size: 26px;
+  }
+  .invite-card button {
+    padding: 0 9px;
+    min-height: 48px;
+    gap: 7px;
+    font-size: 15px;
+  }
+  .invite-card .round {
+    padding: 0;
+  }
+}
+@media (orientation: portrait) {
+  .invitation {
+    background: linear-gradient(transparent 25%, #03192f16 41%, #03192fa2);
+  }
+  .invite-card {
+    top: auto;
+    bottom: var(--bottom);
+    left: var(--left);
+    width: auto;
+    max-height: 53dvh;
+    transform: none;
+  }
+}
+@media (max-height: 530px), (max-width: 410px) {
+  .shared-sheet,
+  .invite-card {
+    gap: 9px;
+    padding: 14px;
+    border-radius: 17px;
+  }
+  .invite-card h1 {
+    font-size: 21px;
+  }
+  .invite-card button,
+  .shared-sheet button {
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .share-row button {
+    font-size: 14px;
+    min-width: 102px;
+    line-height: 1.1;
+  }
+  .shared-sheet p,
+  .invite-card p,
+  .invite-facts {
+    font-size: 13px;
+  }
+  .invite-card header small {
+    font-size: 10px;
+  }
+  .invite-card .round {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .invite-card .share-row {
+    gap: 5px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .invite-card {
+    width: min(355px, 49vw);
+  }
+}

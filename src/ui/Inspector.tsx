@@ -468,6 +468,9 @@ function Checks({ g }: { g: Game }) {
           {t.duel}
         </button>
       )}
+      <button type="button" className="secondary" onClick={() => g.share([d.hole])}>
+        <Icon name="share" /> {t.link.title}
+      </button>
       {proof ? (
         <div className="proof">
           <p className="mint">

@@ -214,9 +214,19 @@ export function Gallery({ g }: { g: Game }) {
                     <Icon name="pencil" size={18} />
                   </span>
                 </button>
-                <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
-                  {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
-                </small>
+                <div className="tile-summary">
+                  <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
+                    {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
+                  </small>
+                  <button
+                    type="button"
+                    aria-label={t.link.title + ' ' + h.name}
+                    title={t.link.title}
+                    onClick={() => g.share([h])}
+                  >
+                    <Icon name="share" size={18} />
+                  </button>
+                </div>
                 <div className="tile-actions">
                   <button
                     aria-label={t.duel + ' ' + h.name}
@@ -258,6 +268,13 @@ export function Gallery({ g }: { g: Game }) {
                     onClick={() => download(list.holes, list.name)}
                   >
                     <Icon name="download" />
+                  </button>
+                  <button
+                    aria-label={t.link.title + ' ' + list.name}
+                    title={t.link.title}
+                    onClick={() => g.share(list.holes, list.name)}
+                  >
+                    <Icon name="share" size={19} />
                   </button>
                   <button aria-label={t.remove + ' ' + list.name} onClick={() => setRemove(list.id)}>
                     <Icon name="trash" />

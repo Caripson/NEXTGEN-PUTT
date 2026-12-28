@@ -1,5 +1,38 @@
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  link: {
+    title: 'Share a link',
+    tip: 'Send a playable copy of this hole. A friend can open it in a browser and remix it.',
+    intro:
+      'The link includes the course, its name and layer labels. Anyone with the link can play, edit and pass on a copy.',
+    note: 'No upload. No player names, scores or replays.',
+    address: 'Course link',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    manual: 'Select the link and copy it from the text field.',
+    native: 'Share…',
+    file: 'Download course file',
+    local:
+      'This link points to your computer. Use the published game or send the file to play on another device.',
+    long: 'Some messaging apps shorten long links. If that happens, send the file.',
+    size: 'This course is too large for a link. Use a .ngputt.json file instead.',
+    unsupported:
+      'This browser cannot open the link format. Try a newer browser or a .ngputt.json file.',
+    invalid: 'The course link is incomplete or invalid. Ask for the full link or a .ngputt.json file.',
+    error: 'Unable to open course',
+    shared: 'A course for you',
+    series: 'A round for you',
+    quick: 'Play this hole',
+    match: 'Set up local match',
+    keep: 'Save a copy',
+    all: 'Save all holes',
+    temp: 'Preview only. Save a copy to keep this course on this device.',
+    draft: 'This draft still needs work in Course Studio.',
+    saved: 'Saved in Course Studio',
+    warning: 'Playing now replaces your unfinished quick game.',
+    group: 'Starting a new match replaces your unfinished local round.',
+    working: 'Preparing link…',
+  },
   sky: {
     title: 'Light & wind',
     tip: 'Preview your sky and turn the light or wind with a compass. Compare the result from the ball before applying.',

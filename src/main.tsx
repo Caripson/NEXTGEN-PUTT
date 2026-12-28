@@ -7,6 +7,8 @@ import { Play, Pause, End } from './ui/Play'
 import { Watch, ReplayLibrary, ChallengeResult } from './ui/Replay'
 import { Settings } from './ui/Settings'
 import './ui/style.css'
+const SharedLink = lazy(() => import('./ui/Share').then((m) => ({ default: m.SharedLink })))
+const Invitation = lazy(() => import('./ui/Share').then((m) => ({ default: m.Invitation })))
 const Configure = lazy(() => import('./ui/Setup').then((m) => ({ default: m.Configure })))
 const Builder = lazy(() => import('./ui/Builder').then((m) => ({ default: m.Builder })))
 const Gallery = lazy(() => import('./ui/Library').then((m) => ({ default: m.Gallery })))
@@ -57,6 +59,10 @@ function App() {
             {t.loading} · {Math.round(g.progress * 100)}%
           </span>
         </main>
+      ) : g.screen === 'invitation' && g.invitation ? (
+        <Suspense fallback={<div className="shade">{t.loading}</div>}>
+          <Invitation g={g} />
+        </Suspense>
       ) : g.screen === 'home' ? (
         <Home g={g} onQuick={quick} />
       ) : g.screen === 'replays' ? (
@@ -100,6 +106,11 @@ function App() {
         <div className="menu-fade" inert aria-hidden="true">
           <Home g={g} saved={departing} />
         </div>
+      )}
+      {(g.sharing || g.linkError) && (
+        <Suspense fallback={null}>
+          <SharedLink g={g} />
+        </Suspense>
       )}
       {g.storageError && !dismissed && g.screen !== 'studio' && (
         <button className="storage-issue" role="alert" onClick={() => dismiss(true)}>

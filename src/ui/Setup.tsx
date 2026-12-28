@@ -140,6 +140,12 @@ function Playlist({ g }: { g: Game }) {
           <Icon name="download" size={19} />
         </button>
       </div>
+      {s.queue.length > 0 && (
+        <button type="button" className="secondary" onClick={() => g.share(s.queue, s.listName)}>
+          <Icon name="share" size={17} />
+          {t.link.title}
+        </button>
+      )}
       {g.library.playlists.length > 0 && (
         <select
           aria-label={t.playlists}

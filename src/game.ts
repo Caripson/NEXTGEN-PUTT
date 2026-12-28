@@ -20,6 +20,8 @@ import {
   flagFor,
   singleFlag,
   type Hole,
+  type CourseFile,
+  envelope,
 } from './course/model'
 import { Database } from './storage/database'
 import { Library, downloadFile } from './storage/courses'
@@ -64,6 +66,7 @@ export type Screen =
   | 'setup'
   | 'replays'
   | 'watch'
+  | 'invitation'
 const neutral = () => ({ mode: 'shot' as CameraMode, yaw: 0, zoom: 1, pitch: 0 })
 export class Game {
   private listeners = new Set<() => void>()
@@ -91,6 +94,9 @@ export class Game {
   course?: Course
   prefs = preferences()
   screen: Screen = 'home'
+  sharing?: CourseFile
+  invitation?: { file: CourseFile; index: number; area?: PlayableArea; accepting?: boolean }
+  linkError?: 'size' | 'invalid' | 'unsupported'
   returnScreen: Screen = 'home'
   progress = 0
   error = ''
@@ -276,12 +282,45 @@ export class Game {
     this.audio.listen()
     this.raf = requestAnimationFrame(this.frame)
     void this.store.open().then(this.changed)
+    window.addEventListener('hashchange', this.receiveLink)
     void this.welcomeShortcut()
   }
-  /** Shortcuts never contain a URL or user data. Consume them once, so a
-   * reload during play returns to the normal resume flow. */
+  private receiveLink = () => {
+    // Following another fragment in the same tab should work from the
+    // main menu. Never interrupt a round, a draft or an open dialog.
+    if (this.closed || !location.hash.startsWith('#course=')) return
+    if (this.screen === 'home' && !this.loading && !this.linkError && !this.error) {
+      void this.welcomeShortcut()
+    }
+  }
+  /** Consume the route once, so reloading during a shot returns to the
+   * normal resume flow. A shared course is isolated from local progress. */
   private async welcomeShortcut() {
     const url = new URL(location.href)
+    if (url.hash.startsWith('#course=')) {
+      history.replaceState(history.state, '', url.pathname)
+      this.progress = 0
+      this.loading = true
+      this.linkError = undefined
+      this.changed()
+      try {
+        const { openLink } = await import('./storage/link')
+        const data = await openLink(url.hash)
+        if (this.closed) return
+        const holes = data.holes.map((h) => copyOf(h, h.name))
+        this.invitation = { file: envelope(holes, data.name), index: 0 }
+        this.screen = 'invitation'
+        await this.setCourse(holes[0], 1)
+      } catch (error) {
+        if (this.closed) return
+        this.invitation = undefined
+        this.loading = false
+        const failure = error && typeof error === 'object' && 'reason' in error && error.reason
+        this.linkError = failure === 'unsupported' || failure === 'size' ? failure : 'invalid'
+        await this.home()
+      }
+      return
+    }
     const keys = ['studio', 'replays', 'match', 'tour'] as const
     const action = keys.find((key) => url.searchParams.has(key))
     if (!action) return this.home()
@@ -333,6 +372,7 @@ export class Game {
     }
   }
   dispose() {
+    window.removeEventListener('hashchange', this.receiveLink)
     this.opponent.dispose()
     this.audio.dispose()
     this.closed = true
@@ -365,7 +405,27 @@ export class Game {
     this.loading = false
     this.changed()
   }
+  share(holes: Hole[], name?: string) {
+    if (!holes.length) return
+    this.sharing = envelope(holes, name || holes[0].name)
+    this.changed()
+  }
+  async inspectInvitation(delta: number) {
+    const entry = this.invitation
+    if (!entry || this.loading || this.screen !== 'invitation') return
+    const list = entry.file.holes
+    entry.index = (entry.index + delta + list.length) % list.length
+    this.progress = 0
+    try {
+      await this.setCourse(list[entry.index], entry.index + 1)
+    } catch {
+      this.linkError = 'invalid'
+      await this.home()
+    }
+  }
   async home() {
+    this.invitation = undefined
+    this.sharing = undefined
     this.countDown = false
     const sequence = ++this.setupSequence
     this.resetReplay()
@@ -849,11 +909,10 @@ export class Game {
     this.sim = undefined
     this.previous = undefined
     this.world?.setTrace([])
-    if (this.course?.hole !== holes[0] || ['local', 'tour', 'playoff'].includes(mode))
-      await this.setCourse(
-        holes[0],
-        ['local', 'tour', 'playoff'].includes(mode) ? 1 : singleFlag(holes[0]),
-      )
+    const numbered = ['local', 'tour', 'playoff'].includes(mode)
+    const flag = numbered ? 1 : singleFlag(holes[0])
+    if (this.course?.hole !== holes[0] || numbered || this.flagNumber !== flag)
+      await this.setCourse(holes[0], flag)
     this.setup = undefined
     this.round = createRound(mode, holes, players, this.course!, seed)
     this.screen = 'game'
@@ -908,7 +967,10 @@ export class Game {
       void this.closeWatch()
       return
     }
-    if (this.screen === 'replays') {
+    if (
+      this.screen === 'replays' ||
+      (this.screen === 'invitation' && !this.loading && !this.invitation?.accepting)
+    ) {
       void this.home()
       return
     }
@@ -1199,7 +1261,11 @@ export class Game {
       this.previous && this.sim?.outcome === 'moving'
         ? { ...b, ...blend(this.previous, b, this.fraction) }
         : b
-    let mode: CameraMode = r ? this.view.mode : this.screen === 'setup' ? 'preview' : 'menu'
+    let mode: CameraMode = r
+      ? this.view.mode
+      : this.screen === 'setup' || this.screen === 'invitation'
+        ? 'preview'
+        : 'menu'
     const incoming =
       this.sim?.outcome === 'moving' && this.sim.age > 32 && mode === 'shot' && !this.prefs.reduced
     this.closeup = !!incoming && cupView(this.closeup, this.remaining, Math.hypot(b.vx, b.vz))
@@ -1240,6 +1306,15 @@ export class Game {
       if (current(r).cpu && r.stage === 'ready' && this.opponent.preview) frame.guide = 'line'
     } else if (this.screen === 'setup' && this.setup)
       frame.style = this.setup.players[this.setup.focus] ?? classic
+    if (this.screen === 'invitation' && this.invitation?.area) {
+      frame.view = {
+        ...frame.view,
+        mode: 'overview',
+        focus: midPoint(c),
+        area: this.invitation.area,
+        yaw: -20 + (this.prefs.reduced ? 0 : Math.sin(seconds * 0.173) * 15),
+      }
+    }
     if (this.screen === 'builder' && this.builder) {
       frame.view = this.builder.view(c, interp, seconds)
       frame.hidden = false

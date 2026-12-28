@@ -105,6 +105,18 @@
     repeating-linear-gradient(0deg, #174756 0 15px, #244f5d 15px 16px);
   color: var(--sea);
 }
+.tile-summary {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-right: 7px;
+}
+.tile-summary button {
+  color: var(--sea);
+  background: #134254;
+  padding: 0;
+}
 .tile-actions {
   display: flex;
   flex-wrap: wrap;

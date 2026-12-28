@@ -1,6 +1,39 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  link: {
+    title: 'Dela länk',
+    tip: 'Skicka en spelbar kopia av hålet. En vän kan öppna det i webbläsaren och bygga vidare.',
+    intro:
+      'Länken innehåller banan, dess namn och lagernamn. Alla med länken kan spela, redigera och skicka vidare en kopia.',
+    note: 'Inget laddas upp. Spelarnamn, resultat och repriser stannar hos dig.',
+    address: 'Banlänk',
+    copy: 'Kopiera länk',
+    copied: 'Länken kopierades',
+    manual: 'Markera länken i textfältet och kopiera den därifrån.',
+    native: 'Dela…',
+    file: 'Hämta banfil',
+    local:
+      'Länken pekar på din dator. Använd det publicerade spelet eller skicka filen för att spela på en annan enhet.',
+    long: 'Vissa meddelandeappar kortar av långa länkar. Skicka i så fall filen.',
+    size: 'Banan är för stor för en länk. Använd en .ngputt.json-fil i stället.',
+    unsupported:
+      'Webbläsaren saknar stöd för länkformatet. Prova en nyare webbläsare eller en .ngputt.json-fil.',
+    invalid: 'Banlänken är ofullständig eller ogiltig. Be om hela länken eller en .ngputt.json-fil.',
+    error: 'Det gick inte att öppna banan',
+    shared: 'En bana till dig',
+    series: 'En runda till dig',
+    quick: 'Spela hålet',
+    match: 'Skapa lokal match',
+    keep: 'Spara en kopia',
+    all: 'Spara alla hål',
+    temp: 'Förhandsvisning. Spara en kopia för att behålla banan på enheten.',
+    draft: 'Utkastet behöver färdigställas i Course Studio.',
+    saved: 'Sparad i Course Studio',
+    warning: 'Om du spelar nu ersätts ditt oavslutade snabbspel.',
+    group: 'En ny match ersätter din oavslutade lokala runda.',
+    working: 'Förbereder länken…',
+  },
   sky: {
     title: 'Ljus och vind',
     tip: 'Se himlen från bollen. Vrid ljuset eller vinden med en kompass och jämför med originalet innan du sparar.',

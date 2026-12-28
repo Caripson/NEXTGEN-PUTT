@@ -13,6 +13,7 @@ export async function begin(page: Page) {
     if (!r.ok() && r.status() >= 400) issues.push(r.status() + ' ' + r.url())
   })
   await page.addInitScript(() => {
+    if (location.protocol === 'about:') return
     if (!localStorage.getItem('ngputt.preferences.v1')) {
       localStorage.setItem(
         'ngputt.preferences.v1',
