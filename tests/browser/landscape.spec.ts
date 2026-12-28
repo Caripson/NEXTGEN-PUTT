@@ -52,7 +52,7 @@ test('Paint a mixed border, try a variant in 3D, undo and erase without touching
   expect((await save(page)).parts).toEqual(start.parts)
   await tap('Redo')
   await tap('Environment')
-  await page.locator('.properties .paint-trigger').tap()
+  await page.locator('.properties').getByRole('button', { name: 'Paint scenery', exact: true }).tap()
   await tap('Line the course')
   await tap('Cancel')
   expect((await save(page)).parts).toEqual(planted.parts)
