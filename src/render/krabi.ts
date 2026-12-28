@@ -4,7 +4,8 @@ import { WATER, floorAt } from '../course/geometry'
 import { offset, point, seeded, type Point } from '../course/model'
 import { Art, place } from './art'
 import { soilAt } from '../course/landform'
-import { blossoms, boulder, clump, tidalPalm } from './props'
+import { Flowers } from './objects/blooms'
+import { boulder, clump, tidalPalm } from './props'
 import type { Designer } from './types'
 import { Breakers } from './coast'
 import { ginger } from './botany'
@@ -33,6 +34,7 @@ export const longtails = (north: number, high: boolean) => [
 ]
 export const krabi: Designer = (course, detail) => {
   const group = new T.Group()
+  const blooms = new Flowers(detail === 'high')
   const flowers = new Foliage('bougainvillea', detail)
   const strand = new Strand()
   const lilies = new Art({ rod: 'reed', mesh: 'blade' })
@@ -126,7 +128,14 @@ export const krabi: Designer = (course, detail) => {
         const p = offset(onIsland(-0.64, -0.21, -0.315), green.yaw + j * 36 - 90, 4.04 * scale)
         if (exposed(p, 0.9 * scale)) {
           flowers.tuft(p, 1.27 * scale, 5)
-          blossoms(beach, p, high ? 18 : 5, 0.66 * scale, rnd, j % 2 ? '#ff8b38' : '#ff5166')
+          blooms.bed(
+            p,
+            0.87 * scale,
+            seeded(5721 + j),
+            j % 2 ? '#ff8b38' : '#ff5166',
+            high ? 12 : 5,
+            0.66,
+          )
         }
       }
   }
@@ -206,7 +215,7 @@ export const krabi: Designer = (course, detail) => {
   const [boat, passing] = longtails(north, high)
   boat.group.userData.drifting = passing.group.userData.drifting = true
   const islands = beach.build()
-  islands.add(strand.build(), flowers.build(), lilies.build())
+  islands.add(strand.build(), flowers.build(), lilies.build(), blooms.build())
   islands.position.y = shift
   if (palms.length && shift > -0.39) {
     const foam = surf.build()

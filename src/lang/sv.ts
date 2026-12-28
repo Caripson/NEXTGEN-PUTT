@@ -881,6 +881,7 @@ export const sv: Language = {
     pine: 'Tall',
     bamboo: 'Bambu',
     reeds: 'Vass',
+    wildflowers: 'Ängsblommor',
     flowers: 'Blommor',
     sakura: 'Körsbärsträd',
     birch: 'Björk',

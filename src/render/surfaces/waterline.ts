@@ -103,7 +103,8 @@ export class Waterline {
           (node instanceof T.Mesh &&
             (node.material.userData?.breakers ||
               node.material.userData?.species ||
-              node.material.userData?.meadow))
+              node.material.userData?.meadow ||
+              node.material.userData?.flowers))
         ) {
           skip.push(node)
           node.visible = false

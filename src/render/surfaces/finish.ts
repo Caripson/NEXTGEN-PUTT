@@ -2,6 +2,7 @@ import * as T from 'three'
 import { WATER } from '../../course/geometry'
 import { lamps } from './practicals'
 import { reedMaterial } from '../reeds'
+import { flowerMaterial } from '../objects/blooms'
 import { leafMaterial } from '../foliage'
 import type { Detail } from '../types'
 import type { Materials } from './library'
@@ -703,6 +704,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         `,
           )
       }
+      return
+    }
+    if (mat.userData.flowers && mat instanceof T.MeshLambertMaterial) {
+      flowerMaterial(o, mat, kit)
       return
     }
     if (mat.userData.meadow && mat instanceof T.MeshLambertMaterial) {

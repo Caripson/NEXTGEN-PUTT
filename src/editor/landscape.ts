@@ -26,7 +26,7 @@ export const mixes = {
   coast: ['reeds', 'flowers', 'parasol', 'lounger', 'rock'],
   desert: ['dune', 'agave', 'ruins', 'cactus', 'pyramid', 'obelisk', 'sphinx'],
   cliffs: ['basalt', 'rock', 'islet', 'cliff', 'waterfall'],
-  forest: ['pine', 'birch', 'fern', 'flowers', 'rock'],
+  forest: ['pine', 'birch', 'fern', 'wildflowers', 'rock'],
   harbor: ['boat', 'longtail', 'buoy', 'dock', 'lotus', 'steamer'],
   city: ['skyscraper', 'gardenLight', 'hedge', 'palm', 'bench'],
 } as const satisfies Record<string, readonly Decoration[]>

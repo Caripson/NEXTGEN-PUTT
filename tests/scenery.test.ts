@@ -678,3 +678,26 @@ test('Basalt pillars close around their feet and chipped crest at both levels of
   assert.ok(budget.draws <= 4 && budget.triangles < 216000, JSON.stringify(budget))
   disposeTree(group)
 })
+
+test('The heads, pollen, stems and folded leaves in a full garden share one bounded instance batch', () => {
+  for (const id of ['flowers', 'wildflowers'] as const) {
+    const { group } = build(id, MAX_PARTS)
+    const { draws, triangles } = inspect(group)
+    assert.ok(triangles < 410000 && draws <= 6, id + ' ' + triangles + ' ' + draws)
+    const bed = group.getObjectByName('Flower bed') as T.InstancedMesh
+    assert.ok(bed.count >= 6 * MAX_PARTS)
+    const { position, color, pigment, floret, bloom } = bed.geometry.attributes
+    assert(
+      position.count === color.count &&
+        position.count === pigment.count &&
+        position.count === floret.count,
+    )
+    assert.equal(bloom.count, bed.count)
+    assert(bloom.array.every(Number.isFinite))
+    const types = new Set()
+    for (let i = 0; i < floret.count; i++) types.add(floret.getZ(i))
+    assert.deepEqual(types, new Set([-1, 0, 1]))
+    assert(Math.max(...Array.from(bed.geometry.index!.array)) < position.count)
+    disposeTree(group)
+  }
+})

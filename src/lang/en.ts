@@ -889,6 +889,7 @@ export const en = {
     pine: 'Pine',
     bamboo: 'Bamboo',
     reeds: 'Reeds',
+    wildflowers: 'Wildflowers',
     flowers: 'Flowers',
     sakura: 'Cherry tree',
     birch: 'Birch',

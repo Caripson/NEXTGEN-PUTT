@@ -15,6 +15,7 @@ export const objects = {
   pine: item('nature', 4.4, 0.28),
   bamboo: item('nature', 3.6, 0.24),
   reeds: item('nature', 0.82, 0.38),
+  wildflowers: item('nature', 0.67, 0.63),
   flowers: item('nature', 0.85, 0.54),
   sakura: item('nature', 3.3, 0.68),
   birch: item('nature', 4.7, 0.32),
@@ -74,7 +75,8 @@ export type Decoration = keyof typeof objects
 export const objectTints: Partial<Record<Decoration, string>> = {
   koi: '#fa4b21',
   butterfly: '#19bcff',
-  flowers: '#ffffff',
+  wildflowers: '#ffbe24',
+  flowers: '#ff5064',
   sakura: '#ffdbe5',
   birch: '#89a544',
   camel: '#b03d2a',
@@ -126,7 +128,9 @@ export function baseWidth(p: Part, mount = p.mount) {
   const kind = p.decor ?? 'palm',
     def = objects[kind]
   const h = p.height ?? def.height
-  const crown = def.group === 'nature' && !['reeds', 'flowers', 'agave', 'fern', 'hedge'].includes(kind)
+  const crown =
+    def.group === 'nature' &&
+    !['reeds', 'flowers', 'wildflowers', 'agave', 'fern', 'hedge'].includes(kind)
   const r = h * (crown ? Math.min(def.radius, 0.235) : def.radius)
   const hard = mount === 'pier' || mount === 'plinth'
   return Math.min(24, Math.max(hard ? 0.24 : 0.52, r * 2.08 * (hard ? 1 : 1.58)))

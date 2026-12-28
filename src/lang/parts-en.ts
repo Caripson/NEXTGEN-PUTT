@@ -42,6 +42,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   pine: 'Use Brush to make a row behind the green as a dark backdrop for the flag.',
   bamboo: 'Plant two rows for a forest path. Check the sightline in the low putting camera.',
   reeds: 'Grow reeds along the water by a bridge. Vary their height along the bank.',
+  wildflowers:
+    'Paint flowers directly on the ground. Set the colour, height and density and let the wind bend the stems.',
   flowers: 'Give each route a flower colour. Paint a whole border with Brush.',
   sakura: 'Try falling petals under Atmosphere. Contrast a pale crown with dark bamboo.',
   birch: 'Place light trunks behind a boathouse. Tint the leaves for an autumn course.',

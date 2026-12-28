@@ -197,9 +197,9 @@ export const examples = {
     ['koi', -0.63, -0.12, -36, { height: 0.45, speed: 28, phase: 200, color: '#414561' }],
   ),
   meadow: pieces(
-    ['flowers', -0.49, -0.1, 21, { height: 0.8, color: '#ffce49' }],
-    ['flowers', -0.11, 0.23, -38, { height: 0.56, color: '#ef6b52' }],
-    ['flowers', 0.44, -0.34, 144, { height: 0.94, color: '#fd789b' }],
+    ['wildflowers', -0.49, -0.1, 21, { height: 0.8, color: '#ffce49' }],
+    ['wildflowers', -0.11, 0.23, -38, { height: 0.56, color: '#ef6b52' }],
+    ['wildflowers', 0.44, -0.34, 144, { height: 0.94, color: '#fd789b' }],
     ['fern', 0.61, 0.13, 61, { height: 0.51 }],
     [
       'butterfly',
@@ -208,6 +208,7 @@ export const examples = {
       0,
       {
         height: 0.36,
+        y: 0.21,
         phase: 70,
         route: {
           loop: true,
@@ -221,7 +222,7 @@ export const examples = {
         },
       },
     ],
-    ['butterfly', 0, 0, 51, { height: 0.29, phase: 215, speed: -46, color: '#ffac35', y: 0.26 }],
+    ['butterfly', 0, 0, 51, { height: 0.29, phase: 215, speed: -46, color: '#ffac35', y: 0.365 }],
   ),
   jump: pieces(
     ['ramp', 0, 1.55, 0, { width: 2.1, length: 1.55, rise: 0.45 }],

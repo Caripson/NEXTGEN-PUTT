@@ -13,6 +13,7 @@ import { house } from './objects/boathouse'
 export { house } from './objects/boathouse'
 import { restingCamel } from './objects/camel'
 import { lightTree } from './objects/lightTree'
+import { Flowers } from './objects/blooms'
 import { wildlife } from './objects/wildlife'
 import { Windsocks } from './objects/windsock'
 import { ObservationWheels } from './objects/wheel'
@@ -29,25 +30,6 @@ import { Meadow } from './reeds'
 import { Foliage } from './foliage'
 import { palm } from './botany'
 export { clump } from './botany'
-export function blossoms(art: Art, base: Point, n: number, spread: number, rnd: Random, color: Paint) {
-  for (let i = 0; i < n; i++) {
-    const p = offset(base, rnd() * 360, rnd() * spread, 0, rnd() * 0.17)
-    art.put('leaf', p, 0.36, 0.25, 0.3, tint('#317749', 0.65 + rnd() * 0.62), rnd() * 3)
-    const head = place(p, rnd() * 0.17 - 0.08, 0.13, rnd() * 0.17 - 0.08)
-    for (let k = 0; k < 4; k++) {
-      art.put(
-        'leaf',
-        offset(head, k * 90, 0.034),
-        0.062,
-        0.056,
-        0.076,
-        tint(color, 0.65 + rnd() * 0.66),
-        k * 1.57,
-      )
-    }
-    art.put('leaf', place(head, 0, 0.026), 0.043, 0.044, 0.043, '#ffb537')
-  }
-}
 export function bamboo(art: Art, p: Point, h: number, rnd: Random, far = false) {
   const yaw = rnd() * 360
   const end = offset(p, yaw, (rnd() - 0.5) * 0.24 * h, 0, h)
@@ -118,7 +100,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const quality = detail ? (parts.length > 80 ? 'medium' : 'high') : 'low'
   const needles = new Foliage('spruce', quality)
   const blades = new Meadow('rush', quality)
-  const flowers = new Foliage('bougainvillea', quality)
+  const fineBlooms =
+    detail && parts.filter((p) => p.decor === 'flowers' || p.decor === 'wildflowers').length <= 32
+  const flowers = new Flowers(fineBlooms)
   const sprays = new Foliage('spray', quality)
   const lights: Lantern[] = []
   const wings = new Mills()
@@ -166,12 +150,36 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         blades.add(p, h, 0xd4eec2)
         blades.add(place(p, h * 0.157, 0, h * 0.18), h * 0.77, 0xe9f9af)
         break
+      case 'wildflowers': {
+        flowers.bed(p, h, rnd, p.color ?? '#ffbe24', fineBlooms ? 18 : 6, 0.344, p.yaw)
+        blades.add(place(p, 0, -0.063 * h), h * 0.5, 0xa7cb68)
+        sprays.tuft(p, h * 0.378, 4, 0xacc896)
+        break
+      }
       case 'flowers': {
         solid.put('box', place(p, 0, -h * 0.103), h * 0.88, h * 0.23, h * 1.02, '#a74e2d', a)
         solid.put('box', place(p, 0, -h * 0.011), h * 0.94, h * 0.065, h * 1.09, '#e2904c', a)
         solid.put('box', place(p, 0, h * 0.024), h * 0.8, h * 0.021, h * 0.96, '#58332d', a)
-        flowers.tuft(place(p, 0, h * 0.035), h * 0.9, 6, p.color ?? 0xffffff)
-        blossoms(solid, place(p, 0, h * 0.055), 11, h * 0.335, rnd, p.color ?? '#ff4f63')
+        if (fineBlooms) {
+          for (const s of [-1, 1]) {
+            model.box(kit.wood, 0, 0.026, s * 0.517, 0.927, 0.058, 0.081, '#bd6c39')
+            model.box(kit.wood, s * 0.426, 0.026, 0, 0.076, 0.058, 0.984, '#c6753b')
+            for (const v of [-1, 1]) {
+              model.box(kit.metal, s * 0.413, -0.111, v * 0.48, 0.065, 0.201, 0.068, '#47372c')
+              model.box(kit.metal, s * 0.413, -0.082, v * 0.512, 0.021, 0.022, 0.021, '#cf993d')
+            }
+          }
+        }
+        flowers.bed(
+          place(p, 0, 0.024 * h),
+          h,
+          rnd,
+          p.color ?? '#ff5064',
+          fineBlooms ? 19 : 7,
+          0.342,
+          p.yaw,
+        )
+        sprays.tuft(place(p, 0, 0.025 * h), h * 0.58, 6, 0x89b266)
         break
       }
       case 'redHouse':

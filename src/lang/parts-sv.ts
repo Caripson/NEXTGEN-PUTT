@@ -46,6 +46,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   pine: 'Plantera en rad bakom greenen som mörk fond till flaggan. Använd Pensel för raden.',
   bamboo: 'Skapa en skogsgång med två rader. Se till att siktlinjen är fri i den låga slagkameran.',
   reeds: 'Sätt vassen i strandkanten vid vatten eller en bro. Variera höjden längs stranden.',
+  wildflowers:
+    'Måla en äng med fria blommor. Välj färg, höjd och täthet och låt vinden böja stjälkarna.',
   flowers: 'Ge varje väg en egen blomfärg. Med Pensel kan du lägga ut en hel rabatt.',
   sakura: 'Prova kronblad under Atmosfär. Välj en ljus krona som kontrast till mörk bambu.',
   birch: 'Ställ ett par ljusa stammar bakom en sjöbod. Ändra lövens färg för en höstbana.',
