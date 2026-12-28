@@ -1,0 +1,729 @@
+.list-card .open-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  justify-content: start;
+  padding: 0;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  border-radius: 0;
+}
+.open-list b {
+  color: var(--sea);
+}
+.list-card .tile-actions button.list-play {
+  flex: 2 0 auto;
+  font-size: 14px;
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 580px), (max-height: 500px) {
+  .list-card .open-list {
+    display: grid;
+    grid-template-columns: clamp(88px, 28vw, 128px) minmax(0, 1fr);
+    grid-column: 1/-1;
+    gap: 4px 12px;
+  }
+}
+.shade.organiser {
+  padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(ellipse at 75% -10%, #255267ef, #061e31fa 74%);
+}
+.round-workshop {
+  width: min(1136px, 100%);
+  height: min(850px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  --edge: #dcfcff24;
+  --button: #c3ecff14;
+  --inner: #082538da;
+  font-size: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+.round-workshop button,
+.round-workshop input {
+  min-height: 44px;
+}
+.round-workshop button:focus-visible {
+  outline-offset: -3px;
+}
+.workshop-top,
+.workshop-actions {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.workshop-top h1 {
+  font-size: clamp(22px, 3vw, 32px);
+  letter-spacing: -0.04em;
+}
+.workshop-top small {
+  color: var(--sea);
+  font-weight: 730;
+  font-size: 10px;
+  letter-spacing: 0.21em;
+}
+.workshop-history,
+.list-output,
+.position-tools {
+  display: flex;
+  gap: 6px;
+}
+.workshop-history {
+  margin-left: auto;
+}
+.round-workshop button.tool-key {
+  background: var(--button);
+  padding: 0;
+  width: 44px;
+  min-width: 44px;
+}
+.arrange-column,
+.round-sources {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 15px;
+  min-height: 0;
+  min-width: 0;
+  background: var(--inner);
+  gap: 10px;
+}
+.round-workshop .round-name,
+.round-workshop .order-head,
+.round-sources header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.round-name strong {
+  font-size: 14px;
+  white-space: nowrap;
+  color: var(--sea);
+}
+.round-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 12px;
+  min-width: 0;
+  flex: 1;
+  background: #0002;
+  border: 1px solid var(--edge);
+}
+.round-field .icon {
+  color: var(--sea);
+}
+.round-field input:not(:focus) {
+  text-overflow: ellipsis;
+}
+.round-field input {
+  font: inherit;
+  font-weight: 720;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.round-workshop h2,
+.order-head > span {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.order-head b {
+  font-size: 13px;
+  font-weight: 550;
+  margin-left: 4px;
+  color: var(--muted);
+}
+.order-rows,
+.round-empty,
+.pick-grid {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 1px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.order-rows {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  gap: 6px;
+}
+.order-rows li {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  background: #fff1;
+  border: 1px solid transparent;
+  border-radius: 13px;
+}
+.order-rows li.current {
+  background: #155657;
+  border-color: var(--sea);
+  box-shadow: inset 3px 0 var(--sea);
+}
+.order-rows li.drop {
+  background: #364d5c;
+  border-color: #ffc693;
+  box-shadow: inset 0 3px #ffc693;
+}
+.order-rows .order-grip {
+  flex-direction: column;
+  gap: 6px;
+  color: var(--sea);
+  cursor: grab;
+  padding: 0;
+  touch-action: none;
+}
+.order-grip b {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.order-grip i {
+  display: block;
+  width: 17px;
+  height: 7px;
+  background: radial-gradient(circle, #fff9edba 1.3px, transparent 1.45px) 0 0/5.5px 3.5px;
+}
+.order-grip:active {
+  cursor: grabbing;
+}
+.order-select {
+  min-width: 0;
+  padding: 7px 12px 7px 0;
+  text-align: left;
+  flex: 1;
+  justify-content: flex-start;
+}
+.order-select .thumb {
+  border-radius: 8px;
+  width: clamp(80px, 9vw, 108px);
+  height: auto;
+  flex: none;
+}
+.order-select span {
+  min-width: 0;
+  display: block;
+  flex: 1;
+}
+.order-select strong,
+.pick-hole strong {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.order-select small,
+.pick-hole small {
+  display: block;
+  color: #c6e1e6;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 520;
+  overflow-wrap: anywhere;
+}
+.order-select .icon {
+  color: var(--sea);
+}
+.order-select .needs-work {
+  color: #ffd090;
+}
+.position-tools .remix-row,
+.round-empty button,
+.order-head .order-add,
+.pick-new {
+  margin-left: auto;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: var(--sea);
+  color: var(--navy);
+}
+.round-empty {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 16px;
+  padding: 26px;
+  background: linear-gradient(180deg, #7ce3d908, #7ce3d911);
+  border: 1px dashed #7ce3d941;
+  border-radius: 14px;
+  color: var(--muted);
+}
+.round-empty > svg {
+  color: var(--sea);
+}
+.round-empty p {
+  max-width: 245px;
+}
+.round-empty button {
+  margin: 0 auto;
+}
+.round-sources .cancel-pick {
+  padding: 0 10px;
+  color: var(--sea);
+  font-size: 14px;
+}
+.library .round-workshop .tabs {
+  gap: 4px;
+  padding-bottom: 8px;
+  overflow: visible;
+}
+.library .round-workshop .tabs button {
+  flex: 1;
+  padding: 0 6px;
+  font-size: 14px;
+}
+.round-workshop .tabs button.selected {
+  color: var(--sea);
+  background: #8ff0dc1a;
+}
+.pick-grid {
+  display: grid;
+  /* Keep the photograph, title and par together. Scroll the shelf
+     instead of compressing rows when more photos arrive. */
+  grid-auto-rows: max-content;
+  grid-template-columns: repeat(auto-fill, minmax(min(158px, 100%), 1fr));
+  align-content: start;
+  gap: 11px;
+}
+.pick-new {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.pick-hole {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  align-self: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 0 10px;
+  overflow: hidden;
+  background: var(--button);
+  position: relative;
+  border: 1px solid var(--edge);
+}
+.pick-hole > * {
+  flex-shrink: 0;
+}
+.pick-hole .thumb {
+  width: 100%;
+  aspect-ratio: 16/9;
+  height: auto;
+  margin-bottom: 8px;
+}
+.pick-hole i {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 27px;
+  height: 27px;
+  background: #092439e6;
+  color: var(--ink);
+  border-radius: 50%;
+  border: 1px solid #fff4;
+}
+.pick-hole strong,
+.pick-hole small {
+  padding-inline: 10px;
+}
+.round-workshop .arrange-hint,
+.round-sources p,
+.workshop-note small {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.round-sources p {
+  color: #c3f6ec;
+}
+.workshop-note {
+  flex: 1;
+  min-width: 0;
+}
+.workshop-note small {
+  font-size: 12px;
+  display: block;
+  max-width: 430px;
+}
+.workshop-note strong {
+  color: var(--sea);
+  font-size: 13px;
+}
+.workshop-actions .store-round,
+.workshop-actions .try-round {
+  gap: 8px;
+  min-height: 48px;
+  font-size: 15px;
+}
+.workshop-actions .store-round {
+  margin-left: auto;
+}
+.workshop-actions .return-round,
+.workshop-actions .try-round b,
+.order-add {
+  display: none;
+}
+@media (hover: hover) {
+  .round-workshop .tool-key:hover:not(:disabled),
+  .round-workshop .pick-hole:hover:not(:disabled),
+  .order-select:hover {
+    background: #9dfde41f;
+  }
+  .pick-hole:hover:not(:disabled) i {
+    background: var(--sea);
+    color: var(--navy);
+  }
+}
+@media (min-width: 840px) and (max-height: 620px) {
+  .round-workshop {
+    gap: 8px;
+  }
+  .arrange-column,
+  .round-sources {
+    padding: 10px;
+    gap: 7px;
+  }
+  .round-workshop h2,
+  .round-workshop .order-head > span {
+    font-size: 17px;
+  }
+  .library .round-workshop .tabs {
+    padding-bottom: 4px;
+  }
+  .workshop-top small {
+    display: none;
+  }
+  .pick-grid {
+    grid-template-columns: repeat(auto-fill, minmax(131px, 1fr));
+    gap: 7px;
+  }
+}
+@media (max-width: 839px), (max-height: 500px) {
+  .shade.organiser {
+    padding: max(9px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-right))
+      max(9px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left));
+  }
+  .round-workshop {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(670px, 100%);
+    gap: 10px;
+  }
+  .round-workshop .round-sources,
+  .browsing .arrange-column,
+  .browsing .workshop-actions > *,
+  .browsing .workshop-history,
+  .round-sources .cancel-pick,
+  .workshop-top small {
+    display: none;
+  }
+  .browsing .round-sources,
+  .browsing .return-round,
+  .order-head .order-add {
+    display: flex;
+  }
+  .round-sources h2 {
+    font-size: 18px;
+  }
+  .workshop-actions .return-round {
+    margin: 0 auto;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .round-workshop .round-name,
+  .round-workshop .order-head,
+  .round-sources header,
+  .workshop-top,
+  .workshop-actions {
+    gap: 8px;
+  }
+  .round-workshop .round-field {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .round-workshop .round-field input {
+    font-size: 16px;
+  }
+  .arrange-column,
+  .round-sources {
+    padding: 10px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .pick-grid {
+    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(min(136px, 100%), 1fr));
+  }
+  .position-tools .tool-key {
+    flex: 1 0 44px;
+  }
+  .position-tools .remix-row {
+    padding: 0 14px;
+  }
+  .workshop-actions .store-round,
+  .workshop-actions .try-round {
+    padding: 0 12px;
+    min-height: 44px;
+  }
+  .workshop-note small {
+    display: none;
+  }
+  .round-empty {
+    padding: 12px;
+  }
+  .round-sources p {
+    font-size: 12px;
+  }
+}
+@media (max-width: 595px), (max-height: 500px) {
+  .workshop-note {
+    display: none;
+  }
+  .workshop-top .round {
+    width: 44px;
+    height: 44px;
+  }
+  .workshop-top h1 {
+    font-size: 20px;
+  }
+  .round-workshop h2,
+  .order-head > span {
+    font-size: 16px;
+  }
+  .round-workshop .round-name strong {
+    font-size: 13px;
+  }
+  .library .round-workshop .tabs {
+    padding-bottom: 4px;
+  }
+  .library .round-workshop .tabs button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .workshop-actions .store-round,
+  .workshop-actions .try-round {
+    font-size: 14px;
+    padding: 0 10px;
+  }
+  .workshop-actions .store-round .icon {
+    display: none;
+  }
+  .order-select {
+    padding: 5px 6px 5px 0;
+    gap: 8px;
+  }
+  .order-select .thumb {
+    width: 74px;
+  }
+  .order-select strong,
+  .pick-hole strong {
+    font-size: 14px;
+  }
+  .order-select small,
+  .pick-hole small {
+    font-size: 12px;
+  }
+  .position-tools {
+    gap: 3px;
+  }
+  .position-tools button.remix-row {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 411px) {
+  .workshop-actions .try-round span {
+    display: none;
+  }
+  .workshop-actions .store-round {
+    flex: 1;
+  }
+  .order-select > .icon {
+    display: none;
+  }
+  .workshop-top h1 {
+    font-size: 18px;
+  }
+  .round-field > .icon {
+    display: none;
+  }
+  .round-empty {
+    padding: 8px;
+    gap: 8px;
+  }
+}
+@media (max-width: 411px), (max-height: 500px) and (max-width: 610px) {
+  .workshop-actions .try-round b {
+    display: inline;
+  }
+  .workshop-actions .try-round {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 369px) {
+  .position-tools button.remix-row span {
+    display: none;
+  }
+  .position-tools button.remix-row {
+    min-width: 44px;
+    flex: 1;
+  }
+}
+@media (max-width: 375px) {
+  .library .round-workshop .tabs {
+    gap: 0;
+  }
+  .library .round-workshop .tabs button {
+    font-size: 12px;
+  }
+  .workshop-actions,
+  .list-output,
+  .workshop-history {
+    gap: 4px;
+  }
+  .round-workshop .order-add {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .round-workshop .order-head > span {
+    font-size: 14px;
+  }
+  .order-head b {
+    margin-left: 2px;
+  }
+  .arrange-column,
+  .round-sources {
+    padding: 8px;
+    gap: 6px;
+  }
+  .pick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .order-select .thumb {
+    width: 60px;
+  }
+}
+@media (max-height: 590px) {
+  .round-workshop {
+    gap: 6px;
+  }
+  .round-workshop .arrange-hint {
+    display: none;
+  }
+  .arrange-column,
+  .round-sources {
+    gap: 5px;
+    padding: 6px;
+  }
+  .round-empty > svg {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .round-workshop {
+    width: min(920px, 100%);
+  }
+  .round-workshop .workshop-top,
+  .round-workshop .workshop-actions {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .workshop-top {
+    justify-self: start;
+  }
+  .workshop-history {
+    margin-left: 0;
+  }
+  .workshop-actions {
+    justify-self: end;
+  }
+  .workshop-top .round {
+    height: 44px;
+    width: 44px;
+  }
+  .workshop-top h1,
+  .store-round > .icon,
+  .round-workshop .arrange-hint,
+  .round-workshop .round-sources > header {
+    display: none;
+  }
+  .round-workshop {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .arrange-column,
+  .round-sources {
+    grid-row: 2;
+  }
+  .arrange-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+    column-gap: 9px;
+  }
+  .order-head > span {
+    display: none;
+  }
+  .order-rows,
+  .position-tools,
+  .round-empty {
+    grid-column: 1/-1;
+  }
+  .order-rows,
+  .round-empty {
+    grid-row: 2;
+  }
+  .order-rows li {
+    min-height: 54px;
+  }
+  .round-empty {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+  .order-select .thumb {
+    width: 72px;
+  }
+  .position-tools {
+    grid-row: 3;
+  }
+  .library .round-workshop .tabs {
+    padding-bottom: 0;
+  }
+  .round-sources p {
+    font-size: 12px;
+  }
+  .round-workshop .pick-grid {
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 7px;
+  }
+}
+@media (max-height: 500px) and (max-width: 610px) {
+  .workshop-actions .try-round span {
+    display: none;
+  }
+}

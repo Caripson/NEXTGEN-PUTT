@@ -40,6 +40,7 @@ test('A Studio export adds a playable example without code or a render', () => {
       ['build', text],
       ['learn', text],
       ['examples', text],
+      ['round', text],
       ['a.b', text],
       ['two words', text],
       ['playlist', writeCourse(envelope([hole, hole]))],

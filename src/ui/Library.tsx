@@ -1,3 +1,4 @@
+import './studio.css'
 import { useEffect, useRef, useState } from 'react'
 import { bonuses, type Bonus } from '../bonus'
 import { Examples } from './Examples'
@@ -8,42 +9,31 @@ import { playable } from '../course/validate'
 import { copyOf, emptyHole } from '../editor/draft'
 import { example, scenes } from '../editor/scenes'
 import { starterShapes, template } from '../editor/templates'
-import { thumbnail } from '../editor/thumbnail'
+import { Arranger } from '../editor/arranger'
+import { RoundWorkshop } from './RoundWorkshop'
+import { Plan } from './Plan'
 import type { Game } from '../game'
 import { classic } from '../rules/styles'
 import { exportFile } from '../storage/courses'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
-import './studio.css'
 
 export function fileMessage(g: Game, e: unknown) {
   if (e instanceof ImportError)
     return g.lang.formatErrors[e.reason] + (e.field ? ' (' + e.field + ')' : '')
   return g.lang.invalidFile
 }
-const gallery = import.meta.glob<string>('./gallery/*.webp', {
-  query: '?url&no-inline',
-  import: 'default',
-  eager: true,
-})
 const covers = [undefined, ...starterShapes, ...scenes]
-// A playlist owns an immutable snapshot. Cache by object rather than hole
-// ID, which can be shared by different revisions of the same hole.
-const imgCache = new WeakMap<Hole, string>()
-export function Plan({ h, cover }: { h: Hole; cover?: string }) {
-  const src = gallery['./gallery/' + cover + '.webp']
-  if (src) return <img alt="" className="thumb" loading="lazy" decoding="async" src={src} />
-  let image = imgCache.get(h)
-  if (!image) {
-    image = thumbnail(h)
-    imgCache.set(h, image)
-  }
-  return <img alt="" className="thumb" src={image} />
-}
 const tabs = ['templates', 'myHoles', 'originals', 'examples', 'playlists'] as const
 export function Gallery({ g }: { g: Game }) {
   const [tab, setTab] = useState<(typeof tabs)[number]>(
-    g.showExamples && bonuses.length ? 'examples' : g.library.holes.length ? 'myHoles' : 'templates',
+    g.showLists
+      ? 'playlists'
+      : g.showExamples && bonuses.length
+        ? 'examples'
+        : g.library.holes.length
+          ? 'myHoles'
+          : 'templates',
   )
   const [order, setOrder] = useState<Bonus[]>([])
   const [originals, setOriginals] = useState<Hole[]>([])
@@ -89,6 +79,7 @@ export function Gallery({ g }: { g: Game }) {
       setNotice(t.invalidFile + ' · ' + fileMessage(g, error))
     }
   }
+  if (g.arrangement) return <RoundWorkshop g={g} draft={g.arrangement} />
   return (
     <main className="shade library">
       <section className="panel library-panel">
@@ -274,12 +265,50 @@ export function Gallery({ g }: { g: Game }) {
                     </div>
                   </article>
                 ))}
+              {tab === 'playlists' && (
+                <div className="start-building">
+                  <button
+                    className="quick-build-link"
+                    onClick={() => g.arrange(new Arranger(t.arrange.first))}
+                  >
+                    <span className="guide-emblem">
+                      <Icon name="list" size={25} />
+                    </span>
+                    <span>
+                      <strong>{t.arrange.title}</strong>
+                      <small>{t.arrange.intro}</small>
+                    </span>
+                    <Icon name="arrow" size={22} />
+                  </button>
+                </div>
+              )}
               {tab === 'playlists' &&
                 g.library.playlists.map((list) => (
-                  <article className="tile" key={list.id}>
-                    <Plan h={list.holes[0]} />
-                    <strong>{list.name}</strong>
-                    <small>{list.holes.map((h) => h.name).join(' → ')}</small>
+                  <article className="tile list-card" key={list.id}>
+                    <button
+                      className="open-list"
+                      aria-label={
+                        (list.draft ? t.arrange.resume : t.arrange.complete) + ' ' + list.name
+                      }
+                      aria-describedby={'list-info-' + list.id}
+                      onClick={() =>
+                        g.arrange(
+                          new Arranger(list.draft ? list.name : t.copy + ' · ' + list.name, list),
+                        )
+                      }
+                    >
+                      <Plan h={list.holes[0]} />
+                      <span className="tile-title" id={'list-title-' + list.id}>
+                        {list.name}
+                        <Icon name="pencil" size={18} />
+                      </span>
+                      <small id={'list-info-' + list.id}>
+                        {list.draft && <b>{t.draft} · </b>}
+                        {list.holes.length}{' '}
+                        {list.holes.length === 1 ? t.hole.toLowerCase() : t.sampleMany} · {t.par}{' '}
+                        {list.holes.reduce((total, h) => total + h.par, 0)}
+                      </small>
+                    </button>
                     <div className="tile-actions">
                       <button
                         aria-label={t.saveFile + ' ' + list.name}
@@ -301,9 +330,10 @@ export function Gallery({ g }: { g: Game }) {
                         <Icon name="trash" />
                       </button>
                       <button
-                        className="solid-icon"
+                        className="solid-icon list-play"
+                        aria-describedby={'list-title-' + list.id}
                         disabled={!list.holes.every(playable)}
-                        onClick={() => play(list.holes)}
+                        onClick={() => void g.configure(false, list.holes, undefined, list.name)}
                       >
                         <Icon name="play" size={18} />
                         {t.play}
@@ -311,8 +341,7 @@ export function Gallery({ g }: { g: Game }) {
                     </div>
                   </article>
                 ))}
-              {((tab === 'myHoles' && !g.library.holes.length) ||
-                (tab === 'playlists' && !g.library.playlists.length)) && (
+              {tab === 'myHoles' && !g.library.holes.length && (
                 <p className="empty-note">{t.noSaved}</p>
               )}
             </div>

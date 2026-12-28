@@ -1322,11 +1322,17 @@
   }
 }
 
+/* A wrapping row also remeasures the copy when rotating between two
+   small viewports that share the same typography. */
 .start-building {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1/-1;
-  grid-template-columns: repeat(auto-fit, minmax(min(345px, 100%), 1fr));
   gap: 10px;
+}
+.start-building > button {
+  flex: 1 1 345px;
+  min-width: 0;
 }
 .start-building .guided-build-link {
   background: linear-gradient(112deg, #244460, #244168);

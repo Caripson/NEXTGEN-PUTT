@@ -79,6 +79,10 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
                 <Icon name="route" size={19} />
                 {game.forge.title}
               </a>
+              <a href={play + '?studio=round'}>
+                <Icon name="list" size={19} />
+                {game.arrange.title}
+              </a>
               <a href={play + '?studio'}>
                 <Icon name="layers" size={19} />
                 {t.openStudio}

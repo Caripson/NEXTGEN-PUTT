@@ -15,6 +15,7 @@ const images = import.meta.glob<string>('../welcome/pictures/bonus-*.webp', {
   eager: true,
 })
 
+export const bonusPhoto = (slug: string) => images['../welcome/pictures/bonus-' + slug + '.webp']
 type Action = 'edit' | 'play' | 'match' | 'share'
 type Props = { g: Game; order: Bonus[]; setOrder: (items: Bonus[]) => void }
 
@@ -85,7 +86,7 @@ export function Examples({ g, order, setOrder }: Props) {
       <div className="library-grid example-grid" aria-busy={pending}>
         {bonuses.map((entry) => {
           const { name, slug, place, par } = entry
-          const src = images['../welcome/pictures/bonus-' + slug + '.webp']
+          const src = bonusPhoto(slug)
           const index = order.indexOf(entry)
           const chosen = index >= 0
           return (

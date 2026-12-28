@@ -9,7 +9,15 @@ import type { Bonus } from '../src/bonus'
 /** One exported hole per file. Keep the tour, templates and extra holes in
  * separate namespaces so a contribution cannot take over an existing URL. */
 export function showcase(dir = 'docs/examples') {
-  const reserved = new Set<string>([...places, ...scenes, 'world-tour', 'build', 'learn', 'examples'])
+  const reserved = new Set<string>([
+    ...places,
+    ...scenes,
+    'world-tour',
+    'build',
+    'learn',
+    'examples',
+    'round',
+  ])
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.name.endsWith('.ngputt.json'))
     .map((entry) => {

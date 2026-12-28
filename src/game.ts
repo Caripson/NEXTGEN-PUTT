@@ -25,6 +25,7 @@ import {
 } from './course/model'
 import { Database } from './storage/database'
 import { Library, downloadFile } from './storage/courses'
+import type { Arranger } from './editor/arranger'
 import type { BuildSession } from './editor/buildSession'
 import type { Recipe } from './editor/quickBuild'
 import type { Studio, ToolShelf } from './editor/studio'
@@ -126,6 +127,10 @@ export class Game {
   attempts: { name: string; remaining: number; outcome: Simulation['outcome'] }[] = []
   library = new Library(this.db)
   showExamples = false
+  showLists = false
+  arrangement?: Arranger
+  writingList = false
+  pickingHole?: 'add' | 'replace'
   store = new RoundStore(this.db, () => {
     this.storageError = true
     this.changed()
@@ -349,7 +354,7 @@ export class Game {
         if (!this.closed) await this.learn()
         return
       }
-      if (action === 'studio' && value) {
+      if (action === 'studio' && value && value !== 'examples' && value !== 'round') {
         const { scenes, example } = await import('./editor/scenes')
         const id = scenes.find((scene) => scene === value)
         const source = id ? example(id) : original ? await fetchHole(original) : extra
@@ -367,7 +372,7 @@ export class Game {
       }
       await this.home()
       if (this.closed || this.error || this.screen !== 'home') return
-      if (action === 'studio') await this.openLibrary(value === 'examples')
+      if (action === 'studio') await this.openLibrary(value === 'examples', value === 'round')
       else await this.openReplays()
     } catch (error) {
       console.error(error)
@@ -455,6 +460,8 @@ export class Game {
     }
   }
   async home() {
+    this.arrangement = undefined
+    this.pickingHole = undefined
     this.invitation = undefined
     this.sharing = undefined
     this.countDown = false
@@ -646,11 +653,41 @@ export class Game {
     await this.edit({ hole: session.layout.hole })
     if (action !== 'edit') await this.testDraft(action === 'ai')
   }
-  async openLibrary(showExamples = false) {
+  arrange(draft: Arranger) {
+    this.arrangement = draft
+    this.pickingHole = undefined
+    this.showLists = true
+    this.writingList = false
+    let write = 0
+    draft.onChange = () => {
+      if (this.arrangement !== draft) return
+      if (this.pickingHole === 'replace' && !draft.selected) this.pickingHole = undefined
+      const token = ++write
+      this.writingList = true
+      void this.library.writeArrangement(draft.file()).then(() => {
+        if (this.arrangement !== draft || token !== write) return
+        this.writingList = false
+        this.changed()
+      })
+      this.changed()
+    }
+    this.changed()
+  }
+  closeArrangement(save = false) {
+    const draft = this.arrangement
+    if (!draft || draft.inEditor) return
+    if (save && draft.holes.length) void this.library.writeArrangement(draft.file(true))
+    this.arrangement = undefined
+    this.pickingHole = undefined
+    this.changed()
+  }
+  async openLibrary(showExamples = false, lists = false) {
     this.showExamples = showExamples
+    this.showLists = lists || !!this.arrangement
     this.builder = undefined
     this.input?.cancel()
     if (this.screen === 'studio') this.studio?.d.finish()
+    this.arrangement?.endEdit()
     await this.library.open()
     this.studio?.lab?.dispose()
     this.studio = undefined
@@ -707,7 +744,9 @@ export class Game {
     if (!this.studio) return
     const serial = ++this.savingRevision
     this.saving = true
-    const ok = await this.library.save(this.studio.d.data)
+    const data = this.studio.d.data
+    this.arrangement?.capture(data.hole)
+    const ok = await this.library.save(data)
     if (!ok) this.storageError = true
     if (serial === this.savingRevision) this.saving = false
     this.changed()
@@ -742,7 +781,14 @@ export class Game {
     this.world?.rig.reset()
     studio.invalidate()
   }
-  async configure(tour = false, holes?: Hole[], place?: Hole['conditions']['place'] | Hole) {
+  async configure(
+    tour = false,
+    holes?: Hole[],
+    place?: Hole['conditions']['place'] | Hole,
+    listName?: string,
+  ) {
+    this.arrangement = undefined
+    this.pickingHole = undefined
     const sequence = ++this.setupSequence
     const preview = this.screen === 'invitation' ? this.course : undefined
     this.loading = true
@@ -773,7 +819,7 @@ export class Game {
           0,
           originals.findIndex((h) => h.id === place),
         )
-      this.setup.listName = this.lang.playlist + ' ' + (this.library.playlists.length + 1)
+      this.setup.listName = listName || this.lang.playlist + ' ' + (this.library.playlists.length + 1)
       this.screen = 'setup'
       await this.setCourse(this.setup.hole, { progress: 0.38, preview })
     } catch (error) {
@@ -1028,6 +1074,13 @@ export class Game {
           this.changed()
         }
       }
+      return
+    }
+    if (this.screen === 'library' && this.arrangement) {
+      if (this.pickingHole) {
+        this.pickingHole = undefined
+        this.changed()
+      } else this.closeArrangement()
       return
     }
     if (this.screen === 'pause') this.resume()

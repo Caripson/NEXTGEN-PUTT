@@ -3,6 +3,7 @@ import { envelope, newId, type Hole, type Part } from '../course/model'
 import { copyOf, type Snapshot } from '../editor/draft'
 import { thumbnail } from '../editor/thumbnail'
 import { Database } from './database'
+import type { RoundFile } from '../editor/arranger'
 
 export interface StoredHole extends Snapshot {
   id: string
@@ -16,10 +17,7 @@ export interface SavedSet {
   thumbnail: string
   hole: Hole
 }
-export interface Playlist {
-  id: string
-  name: string
-  holes: Hole[]
+export interface Playlist extends RoundFile {
   updated: number
 }
 export const newest = <T extends { updated: number }>(a: T, b: T) => b.updated - a.updated
@@ -90,6 +88,16 @@ export class Library {
     this.playlists = [list, ...this.playlists]
     await this.db.put('playlists', list)
     return list
+  }
+  /** Only the autosaved working copy can be updated. Finishing a round
+   * seals it, and all later edits begin with another ID. */
+  async writeArrangement(data: RoundFile) {
+    const previous = this.playlists.find((x) => x.id === data.id)
+    if (previous && !previous.draft) return false
+    if (!data.holes.length) return previous ? this.removeList(previous.id) : true
+    const list = { ...structuredClone(data), updated: Date.now() }
+    this.playlists = [list, ...this.playlists.filter((x) => x.id !== data.id)]
+    return this.db.put('playlists', list)
   }
   async removeList(id: string) {
     this.playlists = this.playlists.filter((h) => h.id !== id)

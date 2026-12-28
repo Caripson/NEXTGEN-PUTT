@@ -11,6 +11,7 @@
     "src/replay/timeline.ts",
     "src/input/pull.ts",
     "src/editor/draft.ts",
+    "src/editor/arranger.ts",
     "src/editor/brush.ts",
     "src/editor/palette.ts",
     "src/editor/templates.ts",
