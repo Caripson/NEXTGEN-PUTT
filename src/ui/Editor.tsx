@@ -11,6 +11,7 @@ import { SurfacePad } from './SurfacePad'
 import { isShape } from '../course/contour'
 import { LandscapePainter } from './LandscapePainter'
 import { ShapeBar } from './ShapeBar'
+import { SurveyPanel } from './SurveyPanel'
 import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
@@ -29,6 +30,7 @@ export function Editor({ g }: { g: Game }) {
   useLayoutEffect(() => {
     const root = ref.current?.parentElement
     if (!root) return
+    if (s.survey?.inView) return
     const header = root.querySelector('.studio-header')!
     const history = root.querySelector('.history-tools')!
     const bar = root.querySelector('.studio-viewbar')!
@@ -54,12 +56,43 @@ export function Editor({ g }: { g: Game }) {
       if (element) observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [s, small, s.drawer, s.sketch, s.sculpt, s.lab, s.landscape, !!s.shapeKey])
+  }, [
+    s,
+    small,
+    s.drawer,
+    s.sketch,
+    s.sculpt,
+    s.survey,
+    s.survey?.inView,
+    s.lab,
+    s.landscape,
+    !!s.shapeKey,
+  ])
   useEffect(() => {
     s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.survey) {
+        const m = s.survey
+        if (m.inView) {
+          if (e.code === 'KeyV') s.previewShot(false)
+          else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight')
+            m.heading += (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 0.25)
+          else if (e.code === 'ArrowUp' || e.code === 'ArrowDown')
+            s.zoom(e.code === 'ArrowUp' ? 0.94 : 1.06)
+          else return
+        } else if (e.code === 'KeyF') s.fit()
+        else if (e.code === 'KeyV') s.inspect()
+        else if (e.code === 'KeyA') m.select(0)
+        else if (e.code === 'KeyB') m.select(1)
+        else if (e.code === 'KeyI') s.closeSurvey()
+        else if (e.code === 'KeyC') s.previewShot(true)
+        else return
+        s.invalidate()
+        e.preventDefault()
+        return
+      }
       if (s.sculpt) {
         const cmd = e.metaKey || e.ctrlKey
         if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.refreshSculpt('undo')
@@ -160,6 +193,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyB') s.startPath()
       else if (e.code === 'KeyU')
         s.startSculpt(d.selected && isShape(d.selected) && !d.multiple ? d.selected : undefined)
+      else if (e.code === 'KeyI') s.startSurvey()
       else if (e.code === 'KeyJ') s.startLab()
       else if (e.code === 'KeyP') s.startLandscape()
       else if (e.code === 'KeyG') s.toggleShape()
@@ -253,15 +287,19 @@ export function Editor({ g }: { g: Game }) {
     <main
       className={
         'editor ' +
-        (s.sculpt
-          ? 'drawing sculpting '
-          : s.landscape
-            ? 'drawing planting '
-            : s.lab
-              ? 'drawing studying '
-              : s.sketch
-                ? 'drawing '
-                : '') +
+        (s.survey
+          ? s.survey.inView
+            ? 'photographing '
+            : 'drawing measuring '
+          : s.sculpt
+            ? 'drawing sculpting '
+            : s.landscape
+              ? 'drawing planting '
+              : s.lab
+                ? 'drawing studying '
+                : s.sketch
+                  ? 'drawing '
+                  : '') +
         (small ? 'mini ' : '') +
         (s.drawer ? 'expanded' : '')
       }
@@ -271,7 +309,14 @@ export function Editor({ g }: { g: Game }) {
           'edit-surface ' +
           (s.pan
             ? 'panning'
-            : s.tool || s.lab || s.sculpt || s.landscape || s.sketch || s.assembly || s.marquee
+            : s.survey ||
+                s.tool ||
+                s.lab ||
+                s.sculpt ||
+                s.landscape ||
+                s.sketch ||
+                s.assembly ||
+                s.marquee
               ? 'placing'
               : '')
         }
@@ -296,7 +341,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.sculpt ? (
+      {s.survey ? (
+        <SurveyPanel g={g} />
+      ) : s.sculpt ? (
         <SurfacePad g={g} />
       ) : s.landscape ? (
         <LandscapePainter g={g} />

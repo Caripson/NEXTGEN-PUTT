@@ -38,6 +38,10 @@ test('Height, clearance and surface are determined separately for both lanes of 
   const [top, bed] = stack
   assert.equal(top.surface, 'wood')
   assert.equal(bed.surface, 'sand')
+  const cut = profile(c, point(0, 0, -1), point(0, 0, -3))
+  assert.ok(cut.patches.length > 0 && cut.patches.every((q) => q.id === 'bed' && q.paint === 'sand'))
+  assert.ok(Math.abs(cut.patches[0].start - 0.3) < 0.00001)
+  assert.ok(Math.abs(cut.patches.at(-1)!.end - 0.7) < 0.00001)
   assert.ok(Math.abs(bed.clearance! - (1.5 - 0.2 - DECK)) < 1e-6)
   assert.ok(Math.abs(bed.grade - 0.1) < 1e-6)
   assert.ok(fallLines(c).some((q) => q.end.z > q.p.z && q.end.y < q.p.y))

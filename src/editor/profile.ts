@@ -1,5 +1,7 @@
 import {
   DECK,
+  PATCH_BELOW,
+  PATCH_ABOVE,
   WATER,
   cellAt,
   contains,
@@ -9,6 +11,7 @@ import {
   type Face,
   type Wall,
 } from '../course/geometry'
+import { outline } from '../course/contour'
 import { blend, clamp, distance, mix, point, type Point, type Surface } from '../course/model'
 
 export interface Deck extends Point {
@@ -138,6 +141,60 @@ function barrier(w: Wall, a: Point, ux: number, uz: number, length: number) {
   return { start, end, y0: at(start), y1: at(end), height: w.height, id: w.owner.id }
 }
 
+// Split at the actual polygon edges as well as the solver's vertical
+// limits. A narrow, concave or draped hazard can cover just part of a face.
+function paint(c: Course, a: Point, b: Point, geometry: Slice[]) {
+  const sections: (Slice & { paint: 'water' | 'sand' })[] = []
+  const patches = c.hole.parts.filter((q) => q.kind === 'sand' || q.kind === 'water')
+  if (!patches.length) return sections
+  const dx = b.x - a.x,
+    dz = b.z - a.z
+  const edges: number[] = []
+  const levels: number[] = []
+  for (const p of patches) {
+    if (!p.drape) levels.push(p.y - PATCH_BELOW, p.y + PATCH_ABOVE)
+    const ring = outline(p)
+    for (let i = 0; i < ring.length; i++) {
+      const q = ring[i],
+        r = ring[(i + 1) % ring.length]
+      const u = r.x - q.x,
+        v = r.z - q.z
+      const k = dx * v - dz * u
+      if (Math.abs(k) < 1e-10) continue
+      const s = ((q.x - a.x) * dz - (q.z - a.z) * dx) / k
+      if (s < 0 || s > 1) continue
+      const t = ((q.x - a.x) * v - (q.z - a.z) * u) / k
+      if (t > 0 && t < 1) edges.push(t)
+    }
+  }
+  edges.sort((a, b) => a - b)
+  let cursor = 0
+  for (const q of geometry) {
+    if (q.roof) continue
+    const { start, end, y0, y1 } = q
+    const steps = [start, end]
+    while (edges[cursor] <= start) cursor++
+    for (let i = cursor; edges[i] < end; i++) steps.push(edges[i])
+    if (y0 !== y1)
+      for (const h of levels) {
+        const t = (h - y0) / (y1 - y0)
+        if (t > 0 && t < 1) steps.push(mix(start, end, t))
+      }
+    const y = (t: number) => mix(y0, y1, (t - start) / (end - start))
+    steps.sort((a, b) => a - b)
+    for (let i = 1; i < steps.length; i++) {
+      const u = steps[i - 1],
+        v = steps[i]
+      if (v - u < 1e-7) continue
+      const mid = (u + v) / 2
+      const kind = patchAt(c, a.x + mid * dx, y(mid), a.z + mid * dz)?.kind
+      if (kind === 'sand' || kind === 'water')
+        sections.push({ ...q, start: u, end: v, y0: y(u), y1: y(v), paint: kind })
+    }
+  }
+  return sections
+}
+
 /** Exact vertical section. A roof is visible overhead, never counted as
  * playable ground in a gap. Stacked lanes are kept, even if they overlap in plan. */
 export function profile(c: Course, a: Point, b: Point) {
@@ -175,7 +232,17 @@ export function profile(c: Course, a: Point, b: Point) {
   }
   if (gaps.length) low = Math.min(low, WATER)
   const gap = gaps.reduce((biggest, [s, t]) => Math.max(biggest, (t - s) * length), 0)
-  return { length, slices, rails, gaps, gap, low, high, rise: b.y - a.y }
+  return {
+    length,
+    slices,
+    rails,
+    gaps,
+    gap,
+    low,
+    high,
+    rise: b.y - a.y,
+    patches: paint(c, a, b, slices),
+  }
 }
 
 /** A single set of evenly-spaced arrows over the visible physical deck. */

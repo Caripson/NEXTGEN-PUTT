@@ -21,7 +21,7 @@ import {
   type Hole,
 } from './course/model'
 import { Database } from './storage/database'
-import { Library } from './storage/courses'
+import { Library, downloadFile } from './storage/courses'
 import type { Studio } from './editor/studio'
 import { copyOf, Draft, type Snapshot } from './editor/draft'
 import type { Point } from './course/model'
@@ -830,7 +830,9 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.sculpt) this.studio.finishSculpt(false)
+      if (this.studio.survey?.inView) this.studio.previewShot(false)
+      else if (this.studio.survey) this.studio.closeSurvey()
+      else if (this.studio.sculpt) this.studio.finishSculpt(false)
       else if (this.studio.landscape) this.studio.finishLandscape(false)
       else if (this.studio.lab) this.studio.closeLab()
       else if (this.studio.sketch) this.studio.finishPath(false)
@@ -1032,6 +1034,31 @@ export class Game {
     r.tick = s.tick
     if (s.outcome !== 'moving') this.endStroke(s)
   }
+  // Read the resolved WebGL buffer in the drawing task. The PNG has the
+  // same field of view as the editor and no overlaid buttons or guides.
+  takePhoto() {
+    const survey = this.studio?.survey
+    if (!survey?.inView || !this.world || !this.course) return
+    const name = this.course.hole.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'NEXTGEN PUTT'
+    const fail = () => {
+      survey.photoError = true
+      this.changed()
+    }
+    try {
+      survey.photoError = false
+      this.render(0, true)
+      this.world.canvas.toBlob((blob) => {
+        if (!blob) return fail()
+        try {
+          downloadFile(name + '.png', blob)
+        } catch {
+          fail()
+        }
+      }, 'image/png')
+    } catch {
+      fail()
+    }
+  }
   private render(dt: number, drawWorld: boolean) {
     const c = this.course,
       r = this.round,
@@ -1123,6 +1150,17 @@ export class Game {
       frame.hidePole = !this.studio.d.view.inspect
       frame.time.hideScenery = !this.studio.showScenery
       frame.time.reduced = !this.studio.d.view.inspect || this.prefs.reduced
+      const survey = this.studio.survey
+      if (survey?.inView) {
+        const { floor } = survey.at
+        frame.ball = { ...frame.ball, ...frame.view.focus }
+        frame.aim = survey.heading
+        frame.hidden =
+          !survey.showBall || !floor || floor.surface === 'water' || distance(frame.ball, c.cup) < 0.16
+        frame.hidePole = false
+        frame.time.daylight = survey.sunlight
+        frame.time.reduced = this.prefs.reduced
+      }
       const study = this.studio.lab?.state
       if (study) {
         frame.ball = study.ball
@@ -1200,7 +1238,7 @@ export class Game {
         !this.transition &&
         !!this.round &&
         ['final', 'score', 'handoff'].includes(this.round.stage)) ||
-      (this.screen === 'studio' && !this.studio?.d.view.inspect)
+      (this.screen === 'studio' && !this.studio?.d.view.inspect && !this.studio?.survey?.inView)
     const changed =
       this.stageAction !== this.revision || (this.screen === 'studio' && !!this.studio?.needsFrame)
     if (!staticPage || changed || now - this.lastStageRender > 270) {

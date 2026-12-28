@@ -1,0 +1,328 @@
+.probe-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.probe-trigger {
+  background: linear-gradient(112deg, #183d58, #0f3449);
+  border: 1px solid #3c728f;
+  gap: 8px;
+  padding: 0 6px;
+  font-size: 14px;
+  border-radius: 11px;
+  color: #e0f6ff;
+}
+.probe-trigger:first-child {
+  flex: 1;
+}
+.editor .probe-trigger:hover {
+  background: #215e76;
+}
+.probe-trigger .icon {
+  color: #92d9ff;
+}
+.editor.measuring .ruler-body {
+  gap: 10px;
+  padding-top: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.ruler-body small,
+.shot-settings small,
+.shot-settings p {
+  display: block;
+  color: #bbd1de;
+  font-weight: 480;
+  font-size: 13px;
+  line-height: 1.42;
+  margin: 0;
+}
+.pin-select,
+.probe-mark > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.pin-select button,
+.probe-mark button,
+.shot-settings > button {
+  background: #ffffff0b;
+  border: 1px solid var(--edge);
+  padding: 6px;
+  font-size: 13px;
+  line-height: 1.18;
+  gap: 7px;
+  border-radius: 11px;
+}
+.pin-select button {
+  --key: #91ffdf;
+  justify-content: flex-start;
+  padding: 8px;
+}
+.pin-select button + button {
+  --key: #ffd46b;
+}
+.pin-select b {
+  color: var(--key);
+  border: 1px solid currentColor;
+  background: #0b2836;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+.pin-select span {
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+}
+.pin-select button[aria-pressed='true'] {
+  color: var(--key);
+  border-color: var(--key);
+  background: #44798751;
+}
+.section-title,
+.shot-settings label,
+.probe-mark > strong {
+  font-size: 14px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.section-title b,
+.section-title output,
+.shot-settings output {
+  color: var(--sea);
+}
+.section-chart {
+  position: relative;
+  border-radius: 10px;
+  padding: 4px;
+  background: #061f30;
+  border: 1px solid var(--edge);
+}
+.section-chart svg {
+  touch-action: pan-y;
+  cursor: crosshair;
+  height: 92px;
+  width: 100%;
+  display: block;
+}
+.section-chart input[type='range'] {
+  display: block;
+  background: transparent;
+  border: 0;
+  accent-color: #7beedd;
+  cursor: ew-resize;
+}
+.probe-data {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.probe-data span {
+  line-height: 1.3;
+  color: #a0bfce;
+  font-weight: 540;
+  font-size: 12px;
+  padding: 7px;
+  background: #ffffff08;
+  border-radius: 9px;
+}
+.probe-data strong {
+  display: block;
+  color: white;
+  font-size: 15px;
+  margin-top: 2px;
+}
+.probe-mark {
+  margin-top: 4px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.probe-mark button {
+  background: #17465a;
+}
+.probe-mark p[role='alert'] {
+  color: #ffb594;
+}
+.shot-nav,
+.shot-seat,
+.shot-settings,
+.shot-error {
+  pointer-events: auto;
+  position: absolute;
+  background: rgba(7, 33, 50, 0.94);
+  box-shadow: 0 6px 24px #05182428;
+  border: 1px solid #ceeff748;
+  border-radius: 16px;
+  color: #fff9f0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.shot-nav,
+.shot-seat {
+  padding: 5px;
+  max-width: calc(100vw - var(--left) - var(--right));
+}
+.shot-nav {
+  top: var(--top);
+  left: var(--left);
+}
+.shot-nav > span {
+  display: grid;
+  font-size: 12px;
+  color: #bcd3de;
+  min-width: 67px;
+}
+.shot-nav strong {
+  font-size: 14px;
+  color: #fff;
+}
+.shot-nav .save-photo {
+  gap: 7px;
+  color: #0b2738;
+  background: #85efd6;
+}
+.shot-nav button[aria-pressed='true'],
+.shot-settings button[aria-pressed='true'] {
+  background: #246251;
+  color: #9fffdf;
+}
+.shot-nav .studio-btn:hover,
+.shot-seat .studio-btn:hover {
+  background: #b8fbff28;
+}
+.shot-seat {
+  bottom: var(--bottom);
+  width: 360px;
+  left: calc((var(--left) + 100% - var(--right)) / 2);
+  transform: translateX(-50%);
+}
+.shot-seat label {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  color: #f3fbff;
+  padding-top: 3px;
+  font-size: 13px;
+  line-height: 1;
+}
+.shot-seat span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shot-seat b {
+  color: #91ffdf;
+}
+.shot-seat b:last-child {
+  color: #ffdc95;
+}
+.shot-seat input[type='range'],
+.shot-settings input[type='range'] {
+  cursor: ew-resize;
+  display: block;
+  accent-color: var(--sea);
+}
+.shot-settings {
+  z-index: 2;
+  right: var(--right);
+  top: var(--top);
+  width: min(298px, calc(100vw - var(--left) - var(--right)));
+  max-height: calc(100dvh - var(--top) - var(--bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 7px 16px 18px;
+  gap: 9px;
+}
+.shot-settings > * {
+  flex: none;
+}
+.shot-settings .section-title {
+  border-bottom: 1px solid var(--edge);
+}
+.shot-error {
+  padding: 10px 15px;
+  left: var(--left);
+  top: calc(var(--top) + 70px);
+}
+@media (max-width: 1080px), (max-height: 500px) {
+  .shot-settings + .shot-seat {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .shot-settings {
+    top: calc(var(--top) + 61px);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 65px);
+  }
+  .shot-nav {
+    gap: 3px;
+  }
+  .shot-nav .save-photo {
+    padding: 0 8px;
+  }
+  .ruler-body .section-chart svg {
+    touch-action: pan-y;
+    cursor: crosshair;
+    height: 66px;
+  }
+  .ruler-body .probe-data {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+@media (max-width: 380px), (max-height: 500px) {
+  .shot-nav .save-photo span {
+    display: none;
+  }
+  .shot-nav > span {
+    min-width: 60px;
+  }
+  .shot-seat {
+    gap: 2px;
+  }
+  .shot-seat input[type='range'] {
+    margin-top: -3px;
+  }
+  .shot-nav,
+  .shot-seat {
+    padding: 3px;
+  }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  .ruler-body .probe-data {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mini .ruler-body .pin-select button {
+    padding: 4px 3px;
+    gap: 3px;
+  }
+  .ruler-body .pin-select b {
+    width: 20px;
+    height: 20px;
+  }
+  .ruler-body .pin-select span {
+    font-size: 11px;
+  }
+  .editor.measuring .draw-status > .icon {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (min-width: 550px) {
+  .shot-settings {
+    top: var(--top);
+    max-height: calc(100dvh - var(--top) - var(--bottom));
+    width: min(272px, 42vw);
+  }
+}

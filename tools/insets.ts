@@ -43,7 +43,7 @@ async function inspect(page: Page, phase: string) {
             : '.guide-link,button,input:not([type=hidden]),select,[data-pull]',
         )) {
           if (
-            (el.closest('.tools-panel') && !el.closest('.studio-tabs')) ||
+            (el.closest('.tools-panel') && !el.closest('.studio-tabs, .draw-status')) ||
             el.getAttribute('type') === 'file'
           )
             continue
@@ -154,6 +154,10 @@ try {
     await button(page, 'Visa hela banan').waitFor()
     await inspect(page, 'studio')
     await inspect(page, 'compact')
+    await button(page, 'Mät banan').tap()
+    await inspect(page, 'profile')
+    await button(page, 'Bollvy').tap()
+    await inspect(page, 'lens')
     console.log({ checks, substitutions, errors: issues.length })
     if (substitutions < 10) throw Error('Missing safe-area rules. Use the production build.')
     if (issues.length) throw Error(issues.join('\n'))

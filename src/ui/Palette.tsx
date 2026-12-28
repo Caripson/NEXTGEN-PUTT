@@ -103,6 +103,25 @@ export function Palette({ g }: { g: Game }) {
           )}
         </div>
       )}
+      {!studio.search && studio.d.course.faces.length > 0 && (
+        <div className="probe-row">
+          <button type="button" className="probe-trigger" onClick={() => studio.startSurvey()}>
+            <Icon name="section" size={18} />
+            {t.survey.title}
+          </button>
+          {studio.d.hole.parts.some((p) => p.kind === 'tee') && (
+            <button
+              type="button"
+              className="probe-trigger"
+              title={t.survey.tee}
+              aria-label={t.survey.tee}
+              onClick={() => studio.startSurvey(true)}
+            >
+              <Icon name="camera" size={20} />
+            </button>
+          )}
+        </div>
+      )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (
         <div className="empty-shelf">

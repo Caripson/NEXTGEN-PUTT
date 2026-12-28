@@ -1,3 +1,4 @@
+import type { Survey } from './survey'
 import type { Sculpt } from './sculpt'
 import { effectiveMound, outline } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
@@ -259,7 +260,7 @@ export class Guides {
   }
   /** Cut the actual faces into horizontal contours. On screen, close
    * lines mean a steeper climb and gaps mean an area is flat. */
-  slopes(c: Course, id?: string, base = 0) {
+  slopes(c: Course, id?: string, base = 0, includeZero = false) {
     for (const f of c.faces) {
       if (f.roof || (id && f.owner.id !== id)) continue
       const tri = [f.a, f.b, f.c]
@@ -268,7 +269,7 @@ export class Guides {
       if (max - min < 0.00001) continue
       const step = Math.max(1, Math.ceil((max - min) / 0.6))
       for (let j = Math.floor((min - base) * 20) + 1; j <= (max - base) * 20; j += step) {
-        if (!j) continue
+        if (!j && !includeZero) continue
         const height = base + j * 0.05
         const hit: Point[] = []
         for (let i = 0; i < 3; i++) {
@@ -280,6 +281,62 @@ export class Guides {
         if (hit.length === 2)
           this.line(hit[0], hit[1], j > 0 ? '#ffe590ad' : '#86f4ffcd', j % 2 ? 1 : 1.75)
       }
+    }
+  }
+  survey(s: Survey, orbit: boolean) {
+    if (s.inView) return
+    const [a, b] = s.pins,
+      ink = '#05253d',
+      mint = '#78ffdf',
+      gold = '#ffd46b'
+    if (s.lines && !orbit) {
+      // The exact section remains available for huge imported meshes.
+      // Bound the SVG work for contours while zooming.
+      if (s.course.faces.length <= 8000) this.slopes(s.course, undefined, 0, true)
+      for (const { p, end, grade } of s.fall) {
+        const at = this.project(p),
+          to = this.project(end)
+        const dx = to.x - at.x,
+          dy = to.y - at.y,
+          d = Math.hypot(dx, dy)
+        if (d < 2.1) continue
+        const reach = Math.min(14, Math.max(3, d)),
+          wing = Math.min(4, reach * 0.52)
+        const x = at.x + (dx / d) * reach,
+          y = at.y + (dy / d) * reach
+        const tip = (side: number) =>
+          xy(x + ((-1.3 * dx + side * dy) * wing) / d, y + ((-1.3 * dy - side * dx) * wing) / d)
+        const path = 'M' + pos(at) + 'L' + xy(x, y) + 'M' + tip(-1) + 'L' + xy(x, y) + 'L' + tip(1)
+        this.path(path, '#03192585', 3.65)
+        this.path(path, grade > 0.24 ? '#ff966b' : grade > 0.08 ? '#ffdd88' : '#ddfff4', 1.64)
+      }
+    }
+    this.layer()
+    this.path('M' + pos(this.project(a)) + 'L' + pos(this.project(b)), ink, 4)
+    this.path('M' + pos(this.project(a)) + 'L' + pos(this.project(b)), '#f9ffff', 1.6, 'none', '5 4')
+    for (const [lo, hi] of s.cut.gaps) this.line(blend(a, b, lo), blend(a, b, hi), '#ffa072', 4)
+    if (orbit)
+      for (const q of s.cut.slices) {
+        const p = blend(a, b, q.start),
+          r = blend(a, b, q.end)
+        p.y = q.y0
+        r.y = q.y1
+        this.line(p, r, q.roof ? '#9bd4ff' : mint, 2.4)
+      }
+    this.layer()
+    if (s.progress > 0.001 && s.progress < 0.999) {
+      const meter = s.at
+      const base = blend(a, b, s.progress)
+      if (orbit) this.line(base, meter.p, '#ffe2ac', 2)
+      this.circle(meter.p, 7, meter.floor ? 'white' : '#ff9673', ink, 3)
+    }
+    for (const i of [0, 1] as const) {
+      const at = this.project(s.pins[i])
+      const colour = i === 0 ? mint : gold
+      const active = i === s.active
+      if (active) this.disc(at, 20, 'none', ink, 4)
+      this.disc(at, active ? 19 : 15, ink, colour, active ? 3 : 2)
+      this.text(at, i === 0 ? 'A' : 'B', colour, 14)
     }
   }
   sculpt(pad: Sculpt, c: Course, hover?: Point) {

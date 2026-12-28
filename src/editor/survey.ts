@@ -27,7 +27,7 @@ export function surfacePoint(c: Course, base: Point, one: Point, eye = Infinity)
 
 export class Survey {
   pins: [Point, Point]
-  active: Pin = 1
+  active: Pin = 0
   progress = 0
   seat?: number
   lines = true
@@ -36,6 +36,7 @@ export class Survey {
   inView = false
   showBall = true
   heading = 0
+  initialHeading = 0
   pitch = 0
   zoom = 1
   sunlight: number
@@ -61,7 +62,7 @@ export class Survey {
   }
   reset() {
     this.pins = this.endpoints()
-    this.active = 1
+    this.active = 0
     this.seek(0)
     this.update()
   }
@@ -99,6 +100,7 @@ export class Survey {
   }
   seek(t: number) {
     this.progress = clamp(t, 0, 1)
+    if (this.progress === 0 || this.progress === 1) this.active = this.progress
     this.seat = undefined
     this.fault = undefined
   }
@@ -126,6 +128,7 @@ export class Survey {
       : this.progress > 0.999
         ? normalAngle(this.yaw + 180)
         : this.yaw
+    this.initialHeading = this.heading
     this.zoom = 1
     this.pitch = 0
     this.fault = undefined

@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import {
+  WATER,
   compile,
   contains,
   floorAt,
@@ -31,6 +32,7 @@ import { placeSet, type Assembly } from './sets'
 import { Lab, type LabSettings } from './lab'
 import { Sculpt, SculptGesture } from './sculpt'
 import { Landscape } from './landscape'
+import { Survey, surfacePoint, type Marker } from './survey'
 import { Sketch } from './sketch'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
@@ -57,6 +59,8 @@ type Drag = {
     | 'pin'
     | 'marquee'
     | 'stamp'
+    | 'measure'
+    | 'look'
     | 'aim'
     | 'handle'
     | 'sculpt'
@@ -176,6 +180,7 @@ export class Studio {
   sculpt?: Sculpt
   private previewCourse?: Course
   sketch?: Sketch
+  survey?: Survey
   lab?: Lab
   trials: LabSettings = { seed: 2026 }
   private previousView?: { drawer: boolean; view: Draft['view']; pan: boolean }
@@ -212,7 +217,7 @@ export class Studio {
         : d.group
       return { pieces, move: true }
     }
-    if (!cursor || this.sculpt || this.lab || this.landscape) return
+    if (!cursor || this.survey || this.sculpt || this.lab || this.landscape) return
     if (this.assembly && !this.transfer)
       return {
         pieces: this.blueprint(this.assembly, cursor).filter(
@@ -281,6 +286,25 @@ export class Studio {
       this.invalidate()
   }
   view(seconds: number): CameraState {
+    const s = this.survey
+    if (s?.inView)
+      return {
+        mode: 'shot',
+        focus: s.eye,
+        yaw: s.heading,
+        pitch:
+          s.pitch - (innerHeight > innerWidth ? 0.058 : 0.167 * clamp((590 - innerHeight) / 222, 0, 1)),
+        zoom: s.zoom,
+        seconds,
+        offsetY:
+          innerHeight > innerWidth
+            ? clamp(0.138 - 70 / innerHeight, 0.012, 0.1)
+            : innerHeight < 480
+              ? 0.12
+              : 0.065,
+        locked: false,
+        reduced: true,
+      }
     const v = this.d.view
     const a = this.area
     return {
@@ -334,6 +358,11 @@ export class Studio {
     this.update()
   }
   zoom(factor: number) {
+    if (this.survey?.inView) {
+      this.survey.zoom = clamp(this.survey.zoom / factor, 0.42, 2.4)
+      this.invalidate()
+      return
+    }
     this.d.view.distance = clamp(this.d.view.distance * factor, 2, MAX_CAMERA_RANGE)
     this.invalidate()
   }
@@ -346,6 +375,7 @@ export class Studio {
     this.invalidate()
   }
   get showScenery() {
+    if (this.survey) return this.survey.inView || this.d.view.inspect
     return !!this.landscape || this.planScenery || this.d.view.inspect
   }
   toggleScenery() {
@@ -571,6 +601,64 @@ export class Studio {
     this.world.setTrace(this.d.showTrace ? this.d.trace : [])
     this.invalidate()
   }
+  startSurvey(tee = false) {
+    if (this.survey || this.lab || this.sketch || this.landscape || this.sculpt) return
+    this.cancel()
+    this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.clearTool()
+    this.survey = new Survey(this.d.course)
+    this.d.view.inspect = false
+    this.drawer = true
+    this.refit = true
+    this.world.setTrace([])
+    if (tee) this.previewShot(true, true)
+    this.invalidate()
+  }
+  previewShot(visible: boolean, tee = false) {
+    const probe = this.survey
+    if (!probe) return
+    this.cancel()
+    if (visible) probe.look(tee)
+    else probe.inView = false
+    this.world.rig.reset()
+    this.invalidate()
+  }
+  closeSurvey(change?: Marker) {
+    const s = this.survey
+    if (!s) return
+    this.cancel()
+    const result = change && s.marker(change)
+    if (change && !result) {
+      this.invalidate()
+      return
+    }
+    this.survey = undefined
+    this.refit = false
+    if (this.previousView) {
+      const { drawer, view, pan } = this.previousView
+      this.d.view = view
+      this.pan = pan
+      this.drawer = drawer
+      this.previousView = undefined
+    }
+    if (change && result) {
+      if (result.old) {
+        this.d.reshape([result.next])
+        this.d.select(result.old.id)
+      } else this.d.add(change, result.p, undefined, { yaw: result.yaw }, true)
+      this.tab = 'properties'
+    }
+    this.world.rig.reset()
+    this.world.setTrace(this.d.showTrace ? this.d.trace : [])
+    this.invalidate()
+  }
+  private locate(at: XY) {
+    const c = this.d.course
+    const base = this.ground(at, 0)
+    return (
+      surfacePoint(c, base, this.ground(at, 1), this.world.camera.position.y) ?? this.ground(at, WATER)
+    )
+  }
   startLab() {
     if (this.lab || this.sketch) return
     if (this.issues.some((i) => i.fatal)) {
@@ -780,11 +868,39 @@ export class Studio {
     this.fingers.set(e.pointerId, at)
     if (this.fingers.size > 1) {
       this.d.finish(true)
+      this.survey?.end(true)
       this.sketch?.end(true)
       this.landscape?.cancel()
       this.sculpt?.end(true)
       this.drag = undefined
       this.brush = undefined
+      this.invalidate()
+      return
+    }
+    if (this.survey) {
+      const probe = this.survey,
+        v = this.d.view
+      const [a, b] = probe.pins.map((q) => dist(this.screen(q), at))
+      const pin = a < 25 && a < b ? 0 : b < 25 ? 1 : undefined
+      const kind = probe.inView
+        ? 'look'
+        : this.pan || e.button === 1
+          ? 'pan'
+          : e.button === 2 || e.shiftKey || (v.inspect && pin === undefined)
+            ? 'orbit'
+            : 'measure'
+      if (kind === 'measure') {
+        probe.begin(pin ?? probe.active)
+        if (pin === undefined) probe.move(this.locate(at))
+      }
+      this.drag = {
+        kind,
+        at,
+        origin: this.ground(at, v.focus.y),
+        start: { ...v.focus },
+        anchor: kind === 'look' ? point(probe.heading, probe.pitch) : point(v.yaw, v.pitch),
+        motion: false,
+      }
       this.invalidate()
       return
     }
@@ -980,6 +1096,7 @@ export class Studio {
       const d = dist(a, other),
         n = dist(to, other)
       if (n > 12 && d > 12) this.zoom(d / n)
+      if (this.survey?.inView) return
       const a0 = this.ground(a, v.focus.y),
         a1 = this.ground(to, v.focus.y)
       v.focus = point(v.focus.x + (a0.x - a1.x) * 0.5, v.focus.y, v.focus.z + (a0.z - a1.z) * 0.5)
@@ -990,6 +1107,15 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'measure':
+        this.survey?.move(this.locate(to))
+        break
+      case 'look':
+        if (this.survey) {
+          this.survey.heading = normalAngle(drag.anchor.x + (drag.at.x - to.x) * 0.29)
+          this.survey.pitch = clamp(drag.anchor.y + (to.y - drag.at.y) * 0.004, -0.36, 1.3)
+        }
+        break
       case 'sculpt':
         drag.sculpt?.move(next)
         break
@@ -1059,6 +1185,15 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
+    if (this.survey) {
+      if (drag.kind === 'measure') {
+        if (drag.motion) this.survey.move(this.locate(p))
+        this.survey.end()
+      } else if (drag.kind === 'orbit' && !drag.motion && e.button === 0)
+        this.survey.move(this.locate(p))
+      this.invalidate()
+      return
+    }
     if (this.sculpt) {
       if (drag.sculpt) {
         drag.sculpt.finish(this.ground(p, this.sculpt.y), drag.motion)
@@ -1156,6 +1291,7 @@ export class Studio {
     if (this.fingers.has(id)) this.cancel()
   }
   cancel() {
+    this.survey?.end(true)
     this.sketch?.end(true)
     this.landscape?.cancel()
     this.sculpt?.end(true)
@@ -1167,7 +1303,7 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    if (!this.sketch && !this.lab && !this.landscape && !this.sculpt) {
+    if (!this.survey && !this.sketch && !this.lab && !this.landscape && !this.sculpt) {
       const yaw = this.tool === kind ? this.stampYaw : 0
       this.transfer = undefined
       this.clearTool()
@@ -1197,6 +1333,11 @@ export class Studio {
     this.previous = size
     const c = this.d.course
     const guides = new Guides((p) => this.screen(p))
+    if (this.survey) {
+      guides.survey(this.survey, v.inspect)
+      guides.write(root)
+      return
+    }
     if (this.sculpt) {
       const pad = this.sculpt
       const model = this.previewCourse ?? c

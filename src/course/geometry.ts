@@ -536,6 +536,8 @@ export function paintSupport(s: Course, p: Part) {
     if (host) return host
   }
 }
+export const PATCH_ABOVE = 0.06,
+  PATCH_BELOW = 0.14
 export function patchAt(s: Course, x: number, y: number, z: number): Part | undefined {
   const cell = cellAt(s, x, z)
   if (cell)
@@ -554,7 +556,7 @@ export function patchAt(s: Course, x: number, y: number, z: number): Part | unde
         }
         continue
       }
-      if (y > p.y + 0.06 || y < p.y - 0.14) continue
+      if (y > p.y + PATCH_ABOVE || y < p.y - PATCH_BELOW) continue
       if (inPatch(p, x, z)) return p
     }
 }

@@ -111,8 +111,11 @@ export function exportFile(holes: Hole[], name = holes[0].name) {
   downloadJSON(file, payload)
 }
 export function downloadJSON(filename: string, payload: string) {
+  downloadFile(filename, new Blob([payload], { type: 'application/json' }))
+}
+export function downloadFile(filename: string, data: Blob) {
   const anchor = document.createElement('a')
-  const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }))
+  const url = URL.createObjectURL(data)
   anchor.download = filename
   anchor.href = url
   document.body.appendChild(anchor)
