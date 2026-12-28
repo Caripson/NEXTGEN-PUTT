@@ -7,6 +7,8 @@ import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
 
 import { restingCamel } from './objects/camel'
+import { lightTree } from './objects/lightTree'
+import { ObservationWheels } from './objects/wheel'
 import { Mills } from './objects/mill'
 import { yacht } from './coast'
 import { plant } from './objects/plants'
@@ -189,6 +191,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const sprays = new Foliage('spray', quality)
   const lights: Lantern[] = []
   const wings = new Mills()
+  const wheels = new ObservationWheels()
   const fronds = new Foliage('frond', quality)
   let palms = 0
   let landforms = 0
@@ -339,6 +342,23 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         )
         break
       }
+      case 'wheel': {
+        const sign = p.mirror ? -1 : 1
+        wheels.add(
+          kit.metal,
+          p,
+          p.yaw,
+          h,
+          model.detail && wheels.count < 5,
+          p.color,
+          sign * (p.speed ?? 3),
+          sign * (p.phase ?? 0),
+        )
+        break
+      }
+      case 'lightTree':
+        lightTree(kit.metal, emissive, p, h, p.yaw, model.detail && index < 12, p.color, !!p.mirror)
+        break
       case 'camel':
         restingCamel(kit.cloth, p, a, h, model.detail, !!p.mirror, p.color)
         break
@@ -389,7 +409,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   )
   const glows = lights.length ? halos(lights, lampMap) : undefined
   if (glows) group.add(glows.mesh)
-  group.add(wings.build(), solid.build(), lit, shades, fronds.build())
+  group.add(wheels.build(), wings.build(), solid.build(), lit, shades, fronds.build())
   return {
     group,
     update(t: SceneTime, brightness = 1) {
@@ -401,6 +421,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)
       })
       wings.update(t.reduced ? 0 : t.seconds)
+      wheels.update(t.reduced ? 0 : t.seconds, amount)
     },
   }
 }

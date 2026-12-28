@@ -710,6 +710,8 @@ export const en = {
     redHouse: 'Boathouse',
     tower: 'Beacon',
     windmill: 'Windmill',
+    wheel: 'Ferris wheel',
+    lightTree: 'Light tree',
     skyscraper: 'Skyscraper',
     parasol: 'Parasol',
     lounger: 'Deck chair',

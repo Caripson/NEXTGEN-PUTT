@@ -2,8 +2,12 @@ import * as T from 'three'
 import { terraces, sceneryBounds } from './clearance'
 import { WATER } from '../course/geometry'
 import { point, seeded, type Point } from '../course/model'
-import { Art, glow, place, radialTexture, tint } from './art'
-import { foliage } from './relief'
+import { Art, place, tint } from './art'
+import { ObservationWheels } from './objects/wheel'
+import { lightTree } from './objects/lightTree'
+import { viaduct } from './traffic'
+import { ginger } from './botany'
+import { halos, type Lantern } from './objects/lamps'
 import { clump } from './props'
 import type { Designer } from './types'
 
@@ -13,9 +17,11 @@ export const singapore: Designer = (course, detail) => {
     salon = new Art('city'),
     city = new Art({ box: 'alloy', rod: 'alloy', orb: 'glass' }),
     lights = new Art(),
-    roof = new Art({ box: 'alloy', mesh: 'leaves', clod: 'leaves', crown: 'leaves' }),
+    roof = new Art({ bush: 'leaves', box: 'alloy', mesh: 'leaves', clod: 'leaves', crown: 'leaves' }),
     rnd = seeded(70023)
   const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
+  const cx = (minX + maxX) / 2,
+    cz = (minZ + maxZ) / 2
   const veg = course.hole.conditions.vegetation
   const high = detail !== 'low'
   function tower(p: Point, h: number, w: number, d: number, close = false) {
@@ -50,7 +56,7 @@ export const singapore: Designer = (course, detail) => {
     for (const s of [-1, 1]) {
       const x = s * (w * 0.5 - 0.056),
         z = s * (d * 0.5 - 0.027)
-      if (!close && rounded) {
+      if (!close && rounded && s > 0) {
         for (let i = 0; i < 4; i++) {
           const y = h - 0.98 - 0.56 * i
           city.put('box', place(p, 0, y), w + 0.13, 0.167, d + 0.51, rib)
@@ -99,7 +105,11 @@ export const singapore: Designer = (course, detail) => {
   if (high)
     for (let j = 0; j < 41; j++) {
       const a = 2.399 * j
-      const p = point(Math.sin(a) * (55 + 23 * rnd()), WATER, -10 + Math.cos(a) * (59 + 19 * rnd()))
+      const p = point(
+        cx + Math.sin(a) * ((maxX - minX) / 2 + 50 + 23 * rnd()),
+        WATER,
+        cz + Math.cos(a) * ((maxZ - minZ) / 2 + 49 + 19 * rnd()),
+      )
       const h = 8 + rnd() * 19
       salon.put(
         'box',
@@ -114,19 +124,22 @@ export const singapore: Designer = (course, detail) => {
   for (const s of [-1, 1]) {
     for (let i = 0; i < 12; i++) {
       const x = s > 0 ? maxX + 11.43 + rnd() * 14 : minX - 11.12 - rnd() * 12
-      tower(point(x, WATER, maxZ + 18 - i * 5.87), 6 + rnd() * 17, 3.54 + rnd() * 3, 3.38 + rnd() * 2)
+      const z = maxZ + 18 - i * 5.87
+      const court = z < minZ - 0.8 && z > minZ - 19.85
+      const px = court && s < 0 ? Math.min(x, cx - 31.35) : court && s > 0 ? Math.max(x, cx + 22.64) : x
+      tower(point(px, WATER, z), 6 + rnd() * 17, 3.54 + rnd() * 3, 3.38 + rnd() * 2)
     }
     for (let i = 0; i < 12; i++) {
       const z = s === 1 ? maxZ + 24 + rnd() * 12 : minZ - 27 - rnd() * 17
       tower(
-        point(6.31 * i - 34, WATER, z),
+        point(cx + 6.31 * i - 34, WATER, z),
         i > 4 && i < 9 ? 3.2 + rnd() * 5.6 : 5 + rnd() * 14.8,
         4.25 + rnd() * 2,
         4.7,
       )
     }
   }
-  const bay = point(3.49, WATER, minZ - 21)
+  const bay = point(cx + 3.49, WATER, minZ - 21)
   for (const s of [-1, 0, 1]) {
     const p = place(bay, s * 5.1)
     tower(p, 11.67, 3.84, 4.71, true)
@@ -168,6 +181,7 @@ export const singapore: Designer = (course, detail) => {
       lights.put('orb', place(at, 0, 0.414), 0.102, 0.092, 0.102, '#ffc067')
     }
   }
+  const lamps: Lantern[] = []
   for (const [p, sides] of terraces(course)) {
     const base = place(p, 0, -p.y + WATER, -p.length! / 2)
     tower(
@@ -183,54 +197,110 @@ export const singapore: Designer = (course, detail) => {
       roof.put('box', place(q, s * 0.31, -0.23), 0.57, 0.49, p.length!, '#313b60')
       for (let j = 0; j < 11 * veg; j++) {
         const pos = place(q, s * 0.357, 0.004, p.length! * (j / 11 - 0.476))
-        foliage(roof, pos, 0.293 + rnd() * 0.392, rnd, j % 3 === 0 ? '#64bfb1' : '#56a481', 13)
-        if (j % 4 === 0) {
-          city.put('round', place(pos, 0, 0.11), 0.112, 0.244, 0.112, '#583551')
-          lights.put('round', place(pos, 0, 0.278), 0.132, 0.074, 0.132, '#ffb759')
+        if (j % 4 !== 0) ginger(roof, pos, 0.314 + rnd() * 0.324, rnd, j % 3 === 0, high)
+        else {
+          const foot = place(pos, -0.146 * s)
+          const light = place(foot, 0, 0.358)
+          city.put('round', place(foot, 0, 0.142), 0.072, 0.307, 0.072, '#243452')
+          city.put('round', place(foot, 0, 0.281), 0.141, 0.033, 0.141, '#be763b')
+          city.put('round', place(foot, 0, 0.448), 0.15, 0.026, 0.15, '#26304c')
+          lights.put('round', light, 0.126, 0.143, 0.126, tint('#ffd387', 1.729))
+          for (let k = 0; k < 4; k++) {
+            const angle = k * 1.57 + 0.43
+            city.put(
+              'rod',
+              place(light, Math.cos(angle) * 0.064, 0, Math.sin(angle) * 0.064),
+              0.012,
+              0.146,
+              0.012,
+              '#995327',
+            )
+          }
+          lamps.push({ center: place(foot, -0.081 * s, 0.365), size: 0.72 })
         }
       }
       for (let j = 0; j < 12 * veg; j++)
         clump(
           roof,
           place(q, s * 0.35, -0.06, p.length! * (rnd() - 0.5)),
-          0.44 + rnd() * 0.24,
+          0.274 + rnd() * 0.244,
           rnd,
           '#3b9767',
           8,
         )
     }
   }
-  const map = radialTexture([
-    [0, '#ffffff'],
-    [0.065, '#fff6b8bf'],
-    [0.34, '#ffc47f3a'],
-    [1, '#ff964600'],
-  ])
-  for (let i = 0; i < 20; i++) {
-    const p = point(-32 + i * 3.58, 1.05, minZ - 9.78)
-    lights.put('orb', p, 0.17, 0.138, 0.17, '#ffdc7f')
-    group.add(glow(map, p, '#ff826e', 2.45))
+
+  const wheels = new ObservationWheels()
+  const park = point(cx - 15.856, WATER, minZ - 14.64)
+  const garden = point(cx + 2.52, WATER, minZ - 13.41)
+  function esplanade(p: Point, width: number, depth: number) {
+    city.put('box', place(p, 0, 0.12), width, 0.891, depth, '#41546e')
+    city.put('box', place(p, 0, 0.589), width + 0.12, 0.171, depth + 0.12, '#556277')
+    const green = seeded(Math.round(p.x * 381))
+    for (const s of [-1, 1]) {
+      const row = place(p, 0, 0.664, s * (depth * 0.5 - 0.3))
+      city.put('box', row, width - 0.79, 0.18, 0.647, '#242f41')
+      for (let j = 0; j < 20; j++) {
+        const q = place(row, (j / 19 - 0.5) * (width - 0.87), 0.112)
+        if (veg) {
+          roof.put(
+            'bush',
+            q,
+            1.37,
+            0.51 * veg,
+            0.72,
+            tint('#249259', 0.658 + green() * 0.628),
+            0.26 * green(),
+          )
+          if (j % 3 && high) {
+            const h = 0.63 + 0.716 * green()
+            city.beam(q, place(q, 0, h), 0.054, '#563436', 'taper')
+            for (let f = 0; f < 3; f++) {
+              const tree = place(
+                q,
+                (green() - 0.5) * 0.49,
+                h + green() * 0.256 - 0.157,
+                (green() - 0.5) * 0.39,
+              )
+              roof.put('bush', tree, 0.748, 0.731, 0.624, tint('#44ac71', 0.563 + green() * 0.645), f)
+            }
+          }
+        }
+        if (!(j % 3)) {
+          city.put('rod', place(q, 0, 0.148, 0.35 * s), 0.051, 0.674, 0.051, '#5d7983')
+          lights.put('orb', place(q, 0, 0.49, 0.35 * s), 0.126, 0.139, 0.126, '#ffb16e')
+        }
+      }
+    }
+    lights.put('box', place(p, 0, 0.436), width + 0.127, 0.048, depth + 0.128, '#ffb579')
   }
-  city.put('box', point(0, 0.63, minZ - 10), 74, 0.61, 1.42, '#454857')
-  for (let i = 0; i < 9; i++)
-    city.put('box', point(i * 8 - 32, -0.24, minZ - 10), 0.5, 2, 0.8, '#393548')
-  const cars = new Art()
-  for (let i = 0; i < 15; i++) {
-    const p = point(rnd() * 41 - 21, 1.18, minZ - 9.64)
-    cars.put('box', p, 0.64, 0.154, 0.31, '#deeaff')
-    cars.put('box', place(p, -0.64), 0.33, 0.092, 0.29, '#fa2944')
-  }
-  const traffic = cars.build(false, false),
-    bright = lights.build(false, false)
-  group.add(salon.build(false), city.build(false), bright, traffic, roof.build())
+  esplanade(park, 13.7, 5.63)
+  wheels.add(city, place(park, 0, 0.675), -12, 6.2, high, '#64d6ff', 2.36)
+  esplanade(garden, 14.61, 4.76)
+  for (const [x, z, height, accent] of [
+    [-5.26, -0.83, 3.98, '#a666fb'],
+    [-2.7, 0.74, 2.69, '#d94eff'],
+    [0.26, -0.61, 4.87, '#f46eb2'],
+    [3.25, 1.08, 3.25, '#88cdff'],
+    [5.82, -0.98, 3.91, '#b075ff'],
+  ] as const)
+    lightTree(city, lights, place(garden, x, 0.675, z), height, x * 24, high, accent)
+  const traffic = viaduct(city, lights, cx, minZ - 9.17, high)
+  const lanterns = lamps.length ? halos(lamps) : undefined
+  if (lanterns) group.add(lanterns.mesh)
+  const bright = lights.build(false, false)
+  group.add(salon.build(false), city.build(false), bright, traffic.group, roof.build(), wheels.build())
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      traffic.position.x = ((sec * 3.71) % 46) - 22
+      const value = (1.17 - 0.835 * t.daylight) * course.hole.conditions.lights
+      lanterns?.update(value, sec, t.reduced)
+      traffic.update(sec, value)
+      wheels.update(sec, value)
       bright.traverse((o) => {
-        if (o instanceof T.InstancedMesh)
-          o.material.color.setScalar((1.17 - 0.52 * t.daylight) * course.hole.conditions.lights)
+        if (o instanceof T.InstancedMesh) o.material.color.setScalar(value)
       })
     },
   }

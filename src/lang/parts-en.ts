@@ -70,6 +70,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   hut: 'Choose a wooden deck as a foundation and build a beach village beside the tee.',
   redHouse: 'Face the gable towards a jetty. Try a row of houses with different paint colours.',
   tower: 'Line up the lighthouse with a difficult putt to give the player a landmark.',
+  wheel: 'Set the wheel behind the green. Tint its lights and adjust the speed. Zero stops it.',
+  lightTree: 'Light a rooftop garden. Tint the branching crown and try a twilight view.',
   windmill: 'Adjust the sail speed. Choose Gate under Obstacles for blades that can hit the ball.',
   skyscraper: 'Vary tower heights to build a skyline. Lower daylight to see the lit windows.',
   parasol: 'Shade a pair of loungers. Choose a colour visible from across the bay.',

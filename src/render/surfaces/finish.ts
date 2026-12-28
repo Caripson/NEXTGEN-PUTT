@@ -357,8 +357,19 @@ const finishes: Record<Finish, string> = {
     float index=randomOf(floor(body.xy*425.));
     float size=clamp(vNgFacet.z*.044,.116,.673)*(.84+.25*index);
     vec2 pane=vNgFacet.xy/size;
-    vec2 st=pane/vec2(10.55,11.)+vec2(index,index*.39);
+    vec3 incoming=normalize(p-cameraPosition);
+    float facing=abs(dot(incoming,dn));
+    vec2 towards=vec2(dot(incoming,cross(vec3(0.,1.,0.),dn)),incoming.y);
+    // Set offices back behind the outer glazing. Reflections follow
+    // the viewer while the metal dividers remain on the façade.
+    vec2 scroll=.144*towards/max(.30,facing);
+    vec2 st=(pane+scroll)/vec2(10.55,11.)+vec2(index,index*.39);
     vec3 office=texture2D(ngFacade,st).rgb;
+    vec2 bay=vec2(pane.x*1.52,pane.y)+index;
+    vec2 aa=fwidth(bay);
+    vec2 boundary=abs(fract(bay)-.5);
+    vec2 strip=smoothstep(vec2(.443)-aa*.42,vec2(.482)+aa*.42,boundary);
+    float glazing=1.-.78*max(strip.x,strip.y)*(1.-smoothstep(.15,.55,max(aa.x,aa.y)));
     vec2 tile=floor(st*vec2(17.,11.));
     float night=1.-smoothstep(.17,.79,ngDay);
     float dimmer=smoothstep(.21,.62,randomOf(tile+floor(index*47.)));
@@ -367,13 +378,25 @@ const finishes: Record<Finish, string> = {
     float lit=smoothstep(.326,.65,grayOf(office));
     float cool=randomOf(tile*vec2(.98,1.05)+7.);
     vec3 radiance=mix(vec3(1.13,.77,.45),vec3(.59,1.03,1.33),smoothstep(.44,.67,cool));
-    vec3 windows=pow(office,vec3(2.1));
+    vec3 windows=pow(office,vec3(1.91))*glazing;
     float wall=1.-smoothstep(.3,.7,abs(dn.y));
     totalEmissiveRadiance+=windows*wall*(.28+ngLights*(.54+2.19*night)*mix(radiance,sector,.54)*lit*dimmer);
-    float heightShade=.55+.45*smoothstep(-1.,15.,p.y);
-    diffuseColor.rgb*=heightShade*(.416+w.y+.54*office.b);
+    float heightShade=.59+.41*smoothstep(-1.,15.,p.y);
+    diffuseColor.rgb*=heightShade*(.33+w.y+.54*office.b);
     diffuseColor.rgb+=heightShade*windows*(1.-night)*.35;
-    sheen=.28*wall+.052;
+    vec3 mirror=reflect(incoming,dn);
+    float bearing=atan(mirror.z,mirror.x);
+    vec2 rv=vec2(bearing*.434+.5,.67-mirror.y*.68);
+    vec3 twin=pow(texture2D(ngFacade,rv*vec2(2.63,1.9)+vec2(.01*index,.153)).rgb,vec3(2.4));
+    float highrise=smoothstep(.04,.44,mirror.y+.13*index);
+    float sill=.36+highrise;
+    vec3 clouds=texture2D(ngCloud,vec2(bearing*.47,.52+mirror.y)).rgb;
+    vec3 horizon=mix(vec3(.20,.073,.092),vec3(.049,.096,.264),smoothstep(.05,.46,mirror.y));
+    vec3 evening=mix(horizon,vec3(.39,.65,.82),ngDay)*(.26+.79*clouds);
+    float grazing=.083+.69*pow(1.-clamp(facing,0.,1.),2.);
+    vec3 reflection=mix(twin*(.207+.65*night*ngLights),evening,highrise);
+    totalEmissiveRadiance+=glazing*wall*grazing*(.051*sill+reflection)*(.52+.44*index);
+    sheen=.19*wall+.04;
 
   `,
 }

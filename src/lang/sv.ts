@@ -702,6 +702,8 @@ export const sv: Language = {
     redHouse: 'Sjöbod',
     tower: 'Fyr',
     windmill: 'Kvarn',
+    wheel: 'Pariserhjul',
+    lightTree: 'Ljusträd',
     skyscraper: 'Skyskrapa',
     parasol: 'Parasoll',
     lounger: 'Solstol',

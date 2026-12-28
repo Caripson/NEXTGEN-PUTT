@@ -238,7 +238,10 @@ export class Rig {
         // at the same time so the distant cup stays below the header.
         const compact = vertical || frame.offsetY ? 0 : clamp((640 - h) / 230, 0, 1)
         const d = clamp((1.665 - compact * 0.181) / zoom, 0.54, 4.7)
-        const drop = clamp((ball.y - R - c.cup.y - 0.4) * 0.162, 0, 0.346)
+        // Keep both tiers of a rooftop drop readable below the HUD. A
+        // steeper default obscures the flag with the player card on tablets.
+        const climb = c.hole.conditions.place === 'singapore' ? 0.123 : 0.162
+        const drop = clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346)
         start = boom(c, ball, yaw, d, d * (Math.max(0.08, 0.52 - compact * 0.123 + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229

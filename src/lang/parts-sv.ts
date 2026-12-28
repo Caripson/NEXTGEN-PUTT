@@ -75,6 +75,9 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   hut: 'Välj en träbrygga som fundament och bygg en strandby intill utslaget.',
   redHouse: 'Lägg boden intill vattnet och vrid gaveln mot bryggan. Prova flera fasadfärger.',
   tower: 'Ställ fyren på ett skär i förlängningen av en svår putt. Den kan bli ett riktmärke.',
+  wheel:
+    'Placera hjulet bakom banan. Välj ljusfärg och ändra rotationshastigheten. Noll stannar hjulet.',
+  lightTree: 'Ge stadens takträdgårdar ett eget ljus. Byt färg på grenarna och prova i skymning.',
   windmill: 'Ändra vingarnas hastighet. Välj Port bland hindren för vingar som kan träffa bollen.',
   skyscraper: 'Bygg en stadssiluett med varierad höjd. Sänk dagsljuset och se fönstren lysa.',
   parasol: 'Ställ ett parasoll över ett par solstolar. Välj färg som syns från andra sidan viken.',

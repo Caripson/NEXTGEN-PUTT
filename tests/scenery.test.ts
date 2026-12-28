@@ -348,3 +348,47 @@ test('Polder rows use shared moving bulbs rooted in the field and obey the veget
     disposeTree(group)
   }
 })
+
+test('Upright gondolas orbit an arbitrarily turned wheel and the entire scene rewinds', () => {
+  const { group, update } = decor(
+    [
+      { ...defaultsFor('wheel'), id: 'north', x: 3, z: -2, height: 6, phase: 0, speed: 30, yaw: 67 },
+      { ...defaultsFor('wheel'), id: 'other', speed: 0, phase: 17 },
+    ],
+    true,
+    new T.Texture(),
+  )
+  const ring = group.getObjectByName('Observation rim')
+  const cars = group.getObjectByName('Level cabins')
+  assert.ok(cars instanceof T.InstancedMesh && ring instanceof T.InstancedMesh)
+  const pose = (seconds: number, reduced = false) => {
+    update({
+      tick: Math.round(seconds * 120),
+      daylight: 0.25,
+      seconds,
+      wind: windAt(defaults(), 1, 0),
+      reduced,
+      detail: 'high',
+    })
+    return { ring: ring.instanceMatrix.array.slice(), cars: cars.instanceMatrix.array.slice() }
+  }
+  const start = pose(0)
+  const after = pose(3)
+  assert.notDeepEqual(start.ring.slice(0, 16), after.ring.slice(0, 16))
+  assert.deepEqual(start.ring.slice(16), after.ring.slice(16))
+  // Three seconds at 30 degrees/s move the first cabin from east to top.
+  assert.deepEqual(start.cars.slice(0, 12), after.cars.slice(0, 12))
+  assert.ok(Math.abs(after.cars[12] - 3) < 1e-5 && Math.abs(after.cars[14] + 2) < 1e-5)
+  assert.ok(Math.abs(after.cars[13] - start.cars[13] - 6 * 0.433) < 1e-5)
+  assert.deepEqual(start, pose(15, true))
+  assert.deepEqual(after, pose(3))
+  disposeTree(group)
+})
+test('240 wheels or light trees keep fixed draw counts', () => {
+  for (const name of ['wheel', 'lightTree'] as const) {
+    const { group } = build(name, MAX_PARTS)
+    const { draws, triangles } = inspect(group)
+    assert.ok(draws <= 9 && triangles < 410000, name + ' ' + draws + ' ' + triangles)
+    disposeTree(group)
+  }
+})

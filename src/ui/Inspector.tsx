@@ -233,6 +233,12 @@ function Properties({ g }: { g: Game }) {
           {field('phase', t.phase, -360, 360, 10, '°')}
         </>
       )}
+      {p.decor === 'wheel' && (
+        <>
+          {field('speed', t.speed, -240, 240, 1, '°/s', 3)}
+          {field('phase', t.phase, -360, 360, 5, '°', 0)}
+        </>
+      )}
       {p.decor === 'windmill' && (
         <>
           {field('speed', t.speed, -240, 240, 5, '°/s', -18)}
