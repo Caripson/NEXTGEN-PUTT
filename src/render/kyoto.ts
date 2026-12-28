@@ -43,7 +43,10 @@ export const kyoto: Designer = (course, detail) => {
     candle = new Art('paper'),
     forest = new Art({ bush: 'leaves', rod: 'bark', taper: 'reed', leaf: 'leaves', mesh: 'leaves' }),
     stalks = new Art({ rod: 'bark', taper: 'reed', mesh: 'leaves' }),
+    // Only the near branches need the high-resolution, animated cutout
+    // shadow pass. Keep the distant canopy in a separate indexed buffer.
     branches = new Foliage('spray', detail),
+    canopy = new Foliage('spray', detail === 'high' ? 'medium' : detail),
     kit = batches(detail !== 'low'),
     rnd = seeded(497)
   const bounds = sceneryBounds(course)
@@ -91,9 +94,13 @@ export const kyoto: Designer = (course, detail) => {
       for (let j = 0; j < (high ? 1.986 : 0.91) * veg; j++) {
         const origin = place(q, side * (0.29 + 3.34 * rnd()))
         const top = bamboo(stalks, origin, 5 + 9 * rnd(), rnd, !high || j !== 0)
-        branches.tuft(blend(origin, top, 0.442), 1.69 + rnd() * 1.53, 4, 0x96caac)
-        if (high) branches.tuft(blend(origin, top, 0.74), 2.01 + rnd() * 1.57, 5, 0xa0ca8a)
-        branches.tuft(place(top, 0, -0.55), 2.69, 4, 0x9aca83)
+        const lit = j === 0 && i % 3 !== 2 ? branches : canopy
+        lit.tuft(blend(origin, top, 0.442), 1.69 + rnd() * 1.53, 4, 0x96caac)
+        if (high) {
+          const second = j === 0 && i % 3 === 2 ? branches : canopy
+          second.tuft(blend(origin, top, 0.74), 2.01 + rnd() * 1.57, 4, 0xa0ca8a)
+        }
+        canopy.tuft(place(top, 0, -0.55), 2.69, 3, 0x9aca83)
       }
     }
   }
@@ -127,7 +134,6 @@ export const kyoto: Designer = (course, detail) => {
   )
   group.add(terrain)
   const groves = seeded(305)
-  const banks = new Foliage('spray', detail)
   for (let i = 0; i < (hi ? 205 : high ? 139 : 80) * veg; i++) {
     const d = 4.45 + 17.5 * groves() ** 1.28
     const base = bank(groves(), d)
@@ -142,21 +148,23 @@ export const kyoto: Designer = (course, detail) => {
       green,
       5 * groves(),
     )
-    if (high && d < 12.9) banks.tuft(place(base, 0, size * 0.37), size * 1.76, 4, 0x88aa88)
+    if (high && d < 12.9) canopy.tuft(place(base, 0, size * 0.37), size * 1.76, 4, 0x88aa88)
     if (i % 2 === 0 || d < 9.92) continue
     const top = place(base, groves() - 0.5, size + groves() * 5.17)
     forest.beam(place(base, 0, -0.8), top, 0.23, '#443424', 'taper')
     forest.put('bush', top, size * 1.86, size * 1.28, size * 1.65, tint(green, 0.79), groves() * 4)
-    if (high) banks.tuft(top, size * 1.17, 3, 0x78a198)
+    if (high) canopy.tuft(top, size * 1.17, 3, 0x78a198)
   }
-  group.add(banks.build(false))
   for (let i = 0; i < (high ? 185 : 89) * veg; i++) {
     const z = i % 3 === 0 ? maxZ + 3 + rnd() * 10.33 : minZ - 3 - rnd() * 9.45
     const p = point((minX + maxX) / 2 + (rnd() - 0.5) * (maxX - minX + 19), WATER, z)
     const top = bamboo(forest, p, 5 + 11 * rnd(), rnd, true)
-    if (i % 2 === 0) branches.tuft(blend(p, top, 0.307), 2.512, 4, 0x8db696)
-    if (i % 2 === 1 && high) branches.tuft(blend(p, top, 0.657), 3.62, 5, 0x81ae95)
-    if (high) banks.tuft(place(top, 0, -0.75), 3.49, 3, 0x96c689)
+    if (i % 2 === 0) {
+      const row = z < minZ && z >= minZ - 5.8 ? branches : canopy
+      row.tuft(blend(p, top, 0.307), 2.512, 4, 0x8db696)
+    }
+    if (i % 2 === 1 && high) canopy.tuft(blend(p, top, 0.657), 3.62, 3, 0x81ae95)
+    if (high && i % 3 === 1) canopy.tuft(place(top, 0, -0.75), 3.49, 3, 0x96c689)
     if (i % 3 === 0 && !high)
       forest.put(
         'leaf',
@@ -237,6 +245,7 @@ export const kyoto: Designer = (course, detail) => {
   leaves.frustumCulled = false
   const obj = new T.Object3D(),
     grove = stalks.build()
+  group.add(canopy.build(false))
   buildKit(group, kit)
   group.add(
     paving.build(false),
