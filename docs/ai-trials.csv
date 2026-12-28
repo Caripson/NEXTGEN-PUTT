@@ -903,11 +903,11 @@ Rookie,wadi,0,1729,4,true,0,0,12
 Rookie,wadi,1,106458,3,true,0,0,7
 Rookie,wadi,2,211187,2,true,0,0,6
 Rookie,wadi,3,315916,5,true,0,0,17
-Rookie,wadi,4,420645,7,true,0,0,27
+Rookie,wadi,4,420645,4,true,0,0,16
 Rookie,wadi,5,525374,3,true,0,0,11
 Rookie,wadi,6,630103,4,true,0,0,12
 Rookie,wadi,7,734832,4,true,0,0,12
-Rookie,wadi,8,839561,5,true,0,0,17
+Rookie,wadi,8,839561,6,true,0,0,22
 Rookie,wadi,9,944290,3,true,0,0,7
 Rookie,wadi,10,1049019,4,true,0,0,12
 Rookie,wadi,11,1153748,4,true,0,0,12
@@ -976,7 +976,7 @@ Club,wadi,13,1363206,2,true,0,0,34
 Club,wadi,14,1467935,2,true,0,0,34
 Club,wadi,15,1572664,2,true,0,0,34
 Club,wadi,16,1677393,3,true,0,0,66
-Club,wadi,17,1782122,4,true,0,0,68
+Club,wadi,17,1782122,3,true,0,0,66
 Club,wadi,18,1886851,3,true,0,0,66
 Club,wadi,19,1991580,2,true,0,0,34
 Club,wadi,20,2096309,2,true,0,0,34
@@ -996,9 +996,9 @@ Pro,wadi,3,315916,2,true,0,0,69
 Pro,wadi,4,420645,2,true,0,0,69
 Pro,wadi,5,525374,2,true,0,0,87
 Pro,wadi,6,630103,2,true,0,0,88
-Pro,wadi,7,734832,3,true,0,0,85
+Pro,wadi,7,734832,3,true,0,0,83
 Pro,wadi,8,839561,2,true,0,0,27
-Pro,wadi,9,944290,3,true,0,0,136
+Pro,wadi,9,944290,3,true,0,0,109
 Pro,wadi,10,1049019,2,true,0,0,69
 Pro,wadi,11,1153748,2,true,0,0,69
 Pro,wadi,12,1258477,2,true,0,0,69
@@ -1009,12 +1009,12 @@ Pro,wadi,16,1677393,2,true,0,0,69
 Pro,wadi,17,1782122,2,true,0,0,71
 Pro,wadi,18,1886851,2,true,0,0,33
 Pro,wadi,19,1991580,2,true,0,0,69
-Pro,wadi,20,2096309,2,true,0,0,80
+Pro,wadi,20,2096309,2,true,0,0,69
 Pro,wadi,21,2201038,2,true,0,0,69
 Pro,wadi,22,2305767,2,true,0,0,69
 Pro,wadi,23,2410496,2,true,0,0,69
 Pro,wadi,24,2515225,2,true,0,0,69
-Pro,wadi,25,2619954,3,true,0,0,121
+Pro,wadi,25,2619954,2,true,0,0,128
 Pro,wadi,26,2724683,2,true,0,0,69
 Pro,wadi,27,2829412,2,true,0,0,69
 Pro,wadi,28,2934141,3,true,0,0,94
@@ -1041,7 +1041,7 @@ Expert,wadi,18,1886851,1,true,0,0,49
 Expert,wadi,19,1991580,2,true,0,0,120
 Expert,wadi,20,2096309,2,true,0,0,74
 Expert,wadi,21,2201038,2,true,0,0,120
-Expert,wadi,22,2305767,3,true,0,0,213
+Expert,wadi,22,2305767,3,true,0,0,155
 Expert,wadi,23,2410496,2,true,0,0,108
 Expert,wadi,24,2515225,2,true,0,0,90
 Expert,wadi,25,2619954,1,true,0,0,61
@@ -1074,7 +1074,7 @@ Master,wadi,21,2201038,2,true,0,0,191
 Master,wadi,22,2305767,1,true,0,0,173
 Master,wadi,23,2410496,1,true,0,0,67
 Master,wadi,24,2515225,1,true,0,0,175
-Master,wadi,25,2619954,2,true,0,0,191
+Master,wadi,25,2619954,1,true,0,0,104
 Master,wadi,26,2724683,1,true,0,0,147
 Master,wadi,27,2829412,1,true,0,0,78
 Master,wadi,28,2934141,1,true,0,0,165
