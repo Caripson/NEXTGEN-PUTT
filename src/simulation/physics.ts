@@ -1,3 +1,4 @@
+import { underfoot } from '../course/contour'
 import {
   CUP,
   CUP_DEPTH,
@@ -94,7 +95,7 @@ export function startBall(c: Course) {
   const floor = floorAt(c, c.tee.x, c.tee.z, c.tee.y + 0.12)
   const b = atRest(point(c.tee.x, (floor ? planeY(floor, c.tee.x, c.tee.z) : c.tee.y) + R, c.tee.z))
   if (floor) {
-    b.surface = floor.surface
+    b.surface = underfoot(patchAt(c, b.x, b.y - R, b.z), floor.surface)
     b.shelter = floor.owner.shelter ?? 0
   }
   return b
@@ -121,7 +122,7 @@ export function launch(c: Course, from: Ball, shot: Shot, seed: number): Simulat
   b.vx = v * Math.sin(shot.yaw * DEG)
   b.vz = -v * Math.cos(shot.yaw * DEG)
   if (floor) {
-    b.surface = floor.surface
+    b.surface = underfoot(patchAt(c, b.x, b.y - R, b.z), floor.surface)
     b.shelter = floor.owner.shelter ?? 0
     slope(b, floor.dx, floor.dz)
   } else b.ground = false
@@ -344,7 +345,7 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
         finish(s, 'water')
         return
       }
-      b.surface = patch?.kind === 'sand' ? 'sand' : f.surface
+      b.surface = underfoot(patch, f.surface)
       b.shelter = f.owner.shelter ?? 0
       const wind = 0.013 * (1 - b.shelter)
       const g = (G * (5 / 7)) / (1 + f.dx * f.dx + f.dz * f.dz)
@@ -451,7 +452,7 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
   b.y = h
   b.ground = true
   b.shelter = f.owner.shelter ?? 0
-  b.surface = patch?.kind === 'sand' ? 'sand' : f.surface
+  b.surface = underfoot(patch, f.surface)
   if (!wasGround) {
     const vn = (b.vy - b.vx * f.dx - b.vz * f.dz) / (1 + f.dx * f.dx + f.dz * f.dz)
     if (vn < 0) {

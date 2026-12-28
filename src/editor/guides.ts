@@ -5,7 +5,7 @@ import { clearance, type Timing } from './timing'
 import { orbit } from '../course/kinematics'
 import type { Survey } from './survey'
 import type { Sculpt } from './sculpt'
-import { effectiveMound, outline } from '../course/contour'
+import { effectiveMound, outline, isPatch } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
@@ -66,6 +66,8 @@ export class Guides {
       set('fill', path.fill)
       set('stroke-width', String(path.width))
       set('stroke-dasharray', path.dash)
+      set('stroke-linejoin', 'round')
+      set('stroke-linecap', 'round')
     }
     while (root.childElementCount > this.layers.length) root.lastElementChild!.remove()
     for (const { at, text, fill, size } of this.labels) {
@@ -179,10 +181,19 @@ export class Guides {
         14,
       )
   }
-  paint(p: Point, stroke: Point[] | undefined, radius: number, erase: boolean) {
-    const color = erase ? '#ff8b76' : '#93ffd3'
+  paint(p: Point, stroke: Point[] | undefined, radius: number, erase: boolean, strokeColor?: string) {
+    const color = erase ? '#ff8b76' : (strokeColor ?? '#93ffd3')
     this.layer()
     if (stroke?.length) {
+      if (strokeColor) {
+        const edge = this.project(offset(p, 90, radius))
+        const width = 2 * Math.hypot(edge.x - this.project(p).x, edge.y - this.project(p).y)
+        this.path(
+          'M' + stroke.map((q) => pos(this.project(q))).join('L'),
+          color + 'ab',
+          Math.min(1024, width),
+        )
+      }
       this.path('M' + stroke.map((q) => pos(this.project(q))).join('L'), color, 2, 'none', '4 3')
       const stride = Math.max(1, Math.floor(stroke.length / 19))
       for (let i = 0; i < stroke.length; i += stride) this.circle(stroke[i], 3, color)
@@ -613,7 +624,7 @@ export class Guides {
     if (p.kind === 'contour' && p.id !== 'cursor') fill(outline(p))
     else if (!batch) for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
     if (p.kind === 'island') fill(outline(p))
-    if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
+    if (isPatch(p)) fill(patchCorners(p))
     if (!batch) for (const w of c.walls) if (w.owner.id === p.id) this.line(w.a, w.b, accent, 3)
     if (p.id === 'cursor' && isTrack(p)) {
       if (p.kind === 'contour') fill(outline(p))
@@ -640,7 +651,7 @@ export class Guides {
         }
         this.line(at(0, 0, -half), at(0, 0, half), accent, 2)
       } else if (p.kind === 'rail') this.line(offset(p, p.yaw, -r), offset(p, p.yaw, r), accent, 4)
-      else if (!['tee', 'cup', 'sand', 'water', 'island'].includes(p.kind)) {
+      else if (!['tee', 'cup', 'sand', 'water', 'inlay', 'island'].includes(p.kind)) {
         const ring = Array.from({ length: 32 }, (_, i) => offset(p, (i * 360) / 32, r))
         for (let i = 0; i < 32; i++) this.line(ring[i], ring[(i + 1) % 32], accent, 1.8)
         this.line(p, offset(p, p.yaw, r), accent, 2)

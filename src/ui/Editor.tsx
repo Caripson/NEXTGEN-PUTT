@@ -250,7 +250,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyI') s.startSurvey()
       else if (e.code === 'KeyT') s.startTiming()
       else if (e.code === 'KeyJ') s.startLab()
-      else if (e.code === 'KeyP') s.startLandscape()
+      else if (e.code === 'KeyP') s.startLandscape(e.shiftKey && !!d.course.faces.length)
       else if (e.code === 'KeyG') s.toggleShape()
       else if (d.selected && e.code.startsWith('Arrow') && !e.altKey) {
         const f = e.shiftKey ? 0.5 : 0.05

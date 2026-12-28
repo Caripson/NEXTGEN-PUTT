@@ -68,6 +68,15 @@
   padding: 5px;
   background: #0b2436;
 }
+.soil-kinds {
+  flex-wrap: wrap;
+}
+.soil-kinds button {
+  flex: 1 1 27%;
+}
+.soil-kinds [data-ground='inlay'] i {
+  background: linear-gradient(113deg, #579044 0 34%, #b4b1ac 34% 64%, #ba8157 64%);
+}
 .soil-kinds i {
   display: block;
   height: 18px;

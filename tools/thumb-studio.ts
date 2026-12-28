@@ -88,6 +88,7 @@ export async function thumbnails(sets = false) {
     const near =
       tool === 'island' ||
       groupOf(tool) === 'track' ||
+      tool === 'inlay' ||
       tool === 'sand' ||
       tool === 'water' ||
       tool === 'wedge'

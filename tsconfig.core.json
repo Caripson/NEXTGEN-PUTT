@@ -28,6 +28,7 @@
     "src/editor/reshape.ts",
     "src/editor/measure.ts",
     "src/editor/landscape.ts",
+    "src/editor/materialBrush.ts",
     "src/editor/planting.ts",
     "src/editor/sets.ts",
     "src/editor/spread.ts",

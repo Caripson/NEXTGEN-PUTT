@@ -1,4 +1,14 @@
-import { DEG, offset, part, point, type Mound, type OutlinePoint, type Part, type Point } from './model'
+import {
+  DEG,
+  offset,
+  part,
+  point,
+  type Mound,
+  type OutlinePoint,
+  type Part,
+  type Point,
+  type Surface,
+} from './model'
 import { inside, meshInterior, perimeterDistance, triangulate, type XZ } from './triangulate'
 
 export const rectangle: OutlinePoint[] = [
@@ -7,8 +17,17 @@ export const rectangle: OutlinePoint[] = [
   { x: 0.5, z: -0.5 },
   { x: -0.5, z: -0.5 },
 ]
-export const isShape = (p: Part) =>
-  p.kind === 'island' || p.kind === 'contour' || p.kind === 'sand' || p.kind === 'water'
+export const isPatch = (p: Part) => p.kind === 'inlay' || p.kind === 'sand' || p.kind === 'water'
+export const isShape = (p: Part) => p.kind === 'island' || p.kind === 'contour' || isPatch(p)
+/** Keep water a hazard, never a rolling material. */
+export function finishOf(p?: Part): Surface | 'water' | undefined {
+  if (p?.kind === 'inlay') return p.surface ?? 'rough'
+  if (p?.kind === 'sand' || p?.kind === 'water') return p.kind
+}
+export function underfoot(p: Part | undefined, surface: Surface) {
+  const coat = finishOf(p)
+  return !coat || coat === 'water' ? surface : coat
+}
 export const knots = (p: Part): OutlinePoint[] =>
   p.outline ?? (p.kind === 'contour' || p.kind === 'island' ? part(p.kind, '').outline! : rectangle)
 const width = (p: Part) => p.width ?? (p.kind === 'contour' || p.kind === 'island' ? 5 : 2)
@@ -33,7 +52,7 @@ export function inPatch(p: Part, x: number, z: number) {
   return !p.outline || inside(p.outline, q.x, q.z)
 }
 export function validContour(p: Part) {
-  if (p.drape !== undefined && p.kind !== 'sand' && p.kind !== 'water') return false
+  if (p.drape !== undefined && !isPatch(p)) return false
   if (
     p.kind === 'island' &&
     (p.decor ||

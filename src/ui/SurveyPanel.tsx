@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { DECK, WATER } from '../course/geometry'
+import { swatches } from '../course/finishes'
 import { normalAngle, surfaces } from '../course/model'
 import type { Survey } from '../editor/survey'
 import type { Game } from '../game'
@@ -106,13 +107,13 @@ function Elevation({ m, t, refresh }: { m: Survey; t: Language; refresh: () => v
           <path d={ground} fill="#226d68" />
           <path d={roofs} fill="#7faaca" stroke="#a1d9e5" strokeWidth=".8" />
           <path d={seams} stroke="#8affce" strokeWidth="2.6" fill="none" />
-          {(['sand', 'water'] as const).map((kind) => (
+          {([...surfaces, 'water'] as const).map((kind) => (
             <path
               key={kind}
               data-surface={kind}
               fill="none"
               strokeWidth="4"
-              stroke={kind === 'sand' ? '#ffcd81' : '#46bbff'}
+              stroke={swatches[kind]}
               d={cut.patches
                 .filter((q) => q.paint === kind)
                 .map((s) => 'M' + x(s.start) + ' ' + y(s.y0) + 'L' + x(s.end) + ' ' + y(s.y1))

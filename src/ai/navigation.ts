@@ -9,6 +9,7 @@ import {
   trackSection,
   type Course,
 } from '../course/geometry'
+import { underfoot } from '../course/contour'
 import { DEG, blend, distance, point, type Point } from '../course/model'
 
 interface Node extends Point {
@@ -131,8 +132,9 @@ export class Navigation {
           const p = point(x, y, z)
           if (blocked(c, p, 0.018)) continue
           let weight = blocked(c, p, 0.195) ? 1.16 : 1
-          if (f.surface === 'sand' || patchAt(c, x, y, z)?.kind === 'sand') weight += 1.17
-          if (f.surface === 'rough') weight += 0.48
+          const finish = underfoot(patchAt(c, x, y, z), f.surface)
+          if (finish === 'sand') weight += 1.17
+          if (finish === 'rough') weight += 0.48
           const v = makeNode(p, weight)
           this.nodes.push(v)
           column.push(v)

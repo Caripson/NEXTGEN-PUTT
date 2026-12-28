@@ -1,5 +1,6 @@
 import { islandSoil } from '../course/landform'
-import { outline } from '../course/contour'
+import { swatches } from '../course/finishes'
+import { outline, finishOf, isPatch } from '../course/contour'
 import { objects, objectTints, designBounds } from '../course/objects'
 import { isPassage, vertices } from '../course/obstacles'
 import { reach } from './palette'
@@ -102,9 +103,7 @@ export function thumbnail(h: Hole) {
   for (const f of c.faces.sort((a, b) => a.a.y - b.a.y))
     if (!f.roof)
       poly([f.a, f.b, f.c], f.owner.color ?? (f.surface === 'wood' ? '#d99263' : h.conditions.turf))
-  for (const p of h.parts)
-    if (p.kind === 'sand' || p.kind === 'water')
-      poly(patchCorners(p), p.kind === 'sand' ? '#f1ce7b' : '#22c1e0')
+  for (const p of h.parts) if (isPatch(p)) poly(patchCorners(p), p.color ?? swatches[finishOf(p)!])
   for (const p of h.parts) {
     if (p.kind === 'wedge') poly([...vertices(p)], '#e08b51')
     if (isPassage(p.kind)) poly(patchCorners(p), '#08182b66')

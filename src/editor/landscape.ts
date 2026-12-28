@@ -1,7 +1,8 @@
 import { soilAt } from '../course/landform'
-import { outline } from '../course/contour'
+import { isPatch, outline } from '../course/contour'
+import { paintDecks, eraseDecks, type Nib } from './materialBrush'
 import { MAX_PARTS } from '../course/format'
-import { contains, trackSection, type Course, type Face } from '../course/geometry'
+import { contains, paintSupport, trackSection, type Course, type Face } from '../course/geometry'
 import {
   blend,
   clamp,
@@ -55,6 +56,7 @@ export function climate(place: Place): Mix {
 }
 
 export interface Style {
+  nib?: Nib
   palette: Decoration[]
   radius: number
   density: number
@@ -181,6 +183,7 @@ export class Landscape {
   private border: Point[] = []
   private limit: number
   private prefix = 'foliage'
+  nib: Nib = { material: 'rough', radius: 0.36 }
   style: Style
   missed = false
   constructor(readonly course: Course) {
@@ -210,6 +213,18 @@ export class Landscape {
         }
       }
     }
+  }
+  get radius() {
+    return this.style.nib?.radius ?? this.style.radius
+  }
+  setDeck(on: boolean) {
+    this.cancel()
+    this.style.nib = on ? this.nib : undefined
+    this.missed = this.exhausted = this.style.erase = false
+  }
+  exhausted = false
+  onTarget(c: Course, p: Part, target: string) {
+    return isPatch(p) && (c.coatings.get(p.id) ?? paintSupport(c, p))?.id === target
   }
   get mix() {
     return currentMix(this.style.palette)
@@ -244,15 +259,22 @@ export class Landscape {
     return this.after.length > 0
   }
   get canFill() {
-    return this.border.length > 0 && this.total < MAX_PARTS
+    return !this.style.nib && this.border.length > 0 && this.total < MAX_PARTS
   }
   get canVary() {
-    return this.canUndo && !this.before.at(-1)!.gesture.style.erase
+    const last = this.before.at(-1)?.gesture.style
+    return (
+      !!last &&
+      !last.erase &&
+      !!this.style.nib === !!last.nib &&
+      this.style.nib?.target === last.nib?.target
+    )
   }
   get stroke() {
     return this.motion?.path
   }
   start(p: Point) {
+    this.exhausted = false
     this.missed = false
     this.motion = { style: structuredClone(this.style), fill: false, path: [p] }
   }
@@ -339,7 +361,23 @@ export class Landscape {
       parts.push(p)
       added.push(p)
     }
-    if (gesture.fill) {
+    if (style.nib) {
+      if (style.erase) {
+        const hit = eraseDecks(this.course, existing, gesture.path, style.nib)
+        for (const id of hit) if (this.initial.has(id)) removed.add(id)
+        added.push(...start.added.filter((p) => !hit.has(p.id)))
+      } else {
+        const strokes = paintDecks(
+          this.course,
+          gesture.path,
+          style.nib,
+          () => this.prefix + ++this.count,
+          MAX_PARTS - existing.length,
+        )
+        this.exhausted = !strokes
+        if (strokes) added.push(...strokes)
+      }
+    } else if (gesture.fill) {
       // A shuffled perimeter pass gives short and long straights equal
       // coverage per metre without favouring the first part in the file.
       const attempts = Math.min(1200, Math.ceil(this.border.length * (0.7 + style.density * 3)))
@@ -384,7 +422,7 @@ export class Landscape {
       ? removed.size === start.removed.size && added.length === start.added.length
       : !added.length
     if (this.missed) {
-      if (!style.erase) this.style.seed = (style.seed + 1) >>> 0
+      if (!style.erase && !style.nib) this.style.seed = (style.seed + 1) >>> 0
       return false
     }
     const after = { added: style.erase ? added : [...start.added, ...added], removed }
@@ -394,7 +432,7 @@ export class Landscape {
     if (this.before.length > 64) this.before.shift()
     this.after = []
     this.layer = after
-    this.style.seed = (style.seed + 1) >>> 0
+    if (!style.nib) this.style.seed = (style.seed + 1) >>> 0
     return true
   }
 }

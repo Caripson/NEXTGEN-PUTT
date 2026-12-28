@@ -349,7 +349,7 @@ export function SurfacePad({ g }: { g: Game }) {
                   />
                 </label>
               )}
-              {field && (
+              {(field || a.kind === 'inlay') && (
                 <SelectField
                   name={t.surface}
                   options={surfaces}

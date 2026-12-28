@@ -287,7 +287,7 @@ export function golfer(light?: Light) {
       if (floor) {
         const h = planeY(floor, b.x, b.z)
         const air = clamp(b.y - h - R, 0, 1.8)
-        ink.set(groundColour(c, floor, patchAt(c, b.x, h, b.z)?.kind))
+        ink.set(groundColour(c, floor, patchAt(c, b.x, h, b.z)))
         bounce.set(ink.r, ink.g, ink.b, 1 - T.MathUtils.smoothstep(air, 0, 0.33))
         shadow.position.set(b.x - 0.004, h + 0.0015, b.z + 0.009)
         shadow.quaternion.setFromUnitVectors(

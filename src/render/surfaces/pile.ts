@@ -5,6 +5,7 @@ import type { Ball } from '../../simulation/physics'
 import type { Detail } from '../types'
 import type { Materials } from './library'
 import type { contact } from './contact'
+import { finishOf } from '../../course/contour'
 import { groundColour } from './pigment'
 import { teeSpan } from './ground'
 
@@ -49,10 +50,13 @@ export class PilePatch {
       span = teeSpan(c)
     const last = n - 1
     chosen.fill(undefined)
+    const inlays = c.hole.parts.some(
+      (p) => p.kind === 'inlay' && (p.surface === 'felt' || p.surface === 'rough' || !p.surface),
+    )
     // Scan each triangle once across the nearby lattice. On an intricate
     // green, per-root searches through hundreds of faces cause large stalls.
     for (const f of c.faces) {
-      if (f.roof || (f.surface !== 'felt' && f.surface !== 'rough')) continue
+      if (f.roof || (!inlays && f.surface !== 'felt' && f.surface !== 'rough')) continue
       const { a, b, c: d } = f
       const x0 = Math.max(0, Math.floor(Math.min(a.x, b.x, d.x) / step) - ix)
       const x1 = Math.min(last, Math.floor(Math.max(a.x, b.x, d.x) / step) - ix)
@@ -86,8 +90,7 @@ export class PilePatch {
         h = hash(i, j)
       const x = (i + (h & 1023) / 1024) * step,
         z = (j + ((h >>> 10) & 1023) / 1024) * step
-      const y = elevations[k],
-        rough = f.surface === 'rough'
+      const y = elevations[k]
       if (Math.abs(y - c.cup.y) < 0.085 && (x - c.cup.x) ** 2 + (z - c.cup.z) ** 2 < (CUP + 0.019) ** 2)
         continue
       const u = x - tee.x,
@@ -97,13 +100,17 @@ export class PilePatch {
         (Math.abs(u * cs + v * sn) - span) ** 2 + (v * cs - u * sn) ** 2 < 0.073 ** 2
       )
         continue
-      if (patchAt(c, x, y, z)) continue
-      let col = colors.get(f.owner)
+      const patch = patchAt(c, x, y, z)
+      const material = finishOf(patch) ?? f.surface
+      if (material !== 'felt' && material !== 'rough') continue
+      const rough = material === 'rough'
+      const owner = patch ?? f.owner
+      let col = colors.get(owner)
       if (!col) {
-        col = new T.Color(groundColour(c, f))
-        colors.set(f.owner, col)
+        col = new T.Color(groundColour(c, f, patch))
+        colors.set(owner, col)
       }
-      this.roots.setXYZW(size, x, y, z, (h >>> 20) / 4096)
+      this.roots.setXYZW(size, x, patch ? (patch.drape ? y : patch.y) + 0.003 : y, z, (h >>> 20) / 4096)
       this.bed.setXYZW(size, f.dx, f.dz, rough ? 1 : 0, hash(j + 19, 83 - i) / 4294967296)
       this.shade.setXYZ(size, col.r, col.g, col.b)
       size++
@@ -218,7 +225,8 @@ export function makePile(
 ) {
   if (
     detail === 'low' ||
-    !c.faces.some((f) => !f.roof && (f.surface === 'felt' || f.surface === 'rough'))
+    (!c.faces.some((f) => !f.roof && (f.surface === 'felt' || f.surface === 'rough')) &&
+      !c.hole.parts.some((p) => p.kind === 'inlay'))
   )
     return
   const lie = new T.Vector3(),

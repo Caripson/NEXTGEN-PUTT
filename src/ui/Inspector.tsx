@@ -15,6 +15,7 @@ import {
 } from '../course/model'
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
+import { pigments } from '../course/finishes'
 import { isShape } from '../course/contour'
 import type { IslandSoil } from '../course/landform'
 import { LayerTools, Protected } from './LayerTools'
@@ -141,6 +142,37 @@ function Properties({ g }: { g: Game }) {
           <Icon name="contour" size={18} />
           {t.sculpt.edit}
         </button>
+      )}
+      {track && (
+        <button
+          className="area-trigger"
+          type="button"
+          onClick={() => g.studio!.startLandscape(true, p.id)}
+        >
+          <Icon name="brush" size={18} />
+          {t.coat.title}
+        </button>
+      )}
+      {k === 'inlay' && (
+        <>
+          <SelectField
+            name={t.surface}
+            options={surfaces}
+            labels={t.surfaces}
+            value={p.surface ?? 'rough'}
+            change={(surface) => d.edit({ surface })}
+          />
+          <PaintField
+            name={t.shade}
+            value={p.color ?? pigments[p.surface ?? 'rough']}
+            change={(color) => d.edit({ color })}
+          />
+          {p.color && (
+            <button className="secondary" onClick={() => d.edit({ color: undefined })}>
+              {t.restoreColor}
+            </button>
+          )}
+        </>
       )}
       <ShapeToggle g={g} />
       {k === 'island' && (

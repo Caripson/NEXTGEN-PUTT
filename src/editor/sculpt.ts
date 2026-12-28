@@ -29,10 +29,10 @@ import {
 import { MAX_PARTS } from '../course/format'
 import { withinBounds } from './selection'
 
-export type GroundTool = 'contour' | 'sand' | 'water' | 'island'
+export type GroundTool = 'contour' | 'sand' | 'water' | 'island' | 'inlay'
 export type SculptMode = 'rim' | 'rail' | 'earth'
 export type Pattern = 'rectangle' | 'oval' | 'kidney' | 'dogleg'
-export const groundTools = ['contour', 'sand', 'water', 'island'] as const
+export const groundTools = ['contour', 'sand', 'water', 'inlay', 'island'] as const
 export const patterns = ['rectangle', 'oval', 'kidney', 'dogleg'] as const
 export type Problem = 'points' | 'loop' | 'bounds' | 'peak' | 'limit' | 'markers' | 'support'
 interface Version {
@@ -168,7 +168,10 @@ export class Sculpt {
     const peaks = (source?.mounds ?? []).map((q) => ({ ...q, ...xz(toContourWorld(source!, q)) }))
     this.state = {
       kind:
-        source?.kind === 'island' || source?.kind === 'water' || source?.kind === 'sand'
+        source?.kind === 'island' ||
+        source?.kind === 'water' ||
+        source?.kind === 'sand' ||
+        source?.kind === 'inlay'
           ? source.kind
           : 'contour',
       soil: source?.kind === 'island' ? ((source.mount as IslandSoil) ?? 'auto') : 'auto',
@@ -277,7 +280,8 @@ export class Sculpt {
       if (!peaks.length) delete obj.mounds
     } else {
       delete obj.mounds
-      delete obj.surface
+      if (kind === 'inlay') obj.surface = surface
+      else delete obj.surface
       if (this.data.drape) obj.drape = true
       else delete obj.drape
     }

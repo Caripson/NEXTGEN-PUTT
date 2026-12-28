@@ -382,6 +382,7 @@ export function compile(hole: Hole): Course {
         break
       case 'sand':
       case 'water':
+      case 'inlay':
         include(s, patchCorners(p), 0, (c) => c.patches.push(p))
         break
       case 'rail':
@@ -558,7 +559,10 @@ export const PATCH_ABOVE = 0.06,
 export function patchAt(s: Course, x: number, y: number, z: number): Part | undefined {
   const cell = cellAt(s, x, z)
   if (cell)
-    for (const p of cell.patches) {
+    // Equal-height relief is drawn in file order. The most recent brush
+    // stroke covers earlier strokes, including a return to short felt.
+    for (let i = cell.patches.length - 1; i >= 0; i--) {
+      const p = cell.patches[i]
       if (p.drape) {
         const owner = s.coatings.get(p.id)
         if (!owner || !inPatch(p, x, z)) continue

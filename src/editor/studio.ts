@@ -41,6 +41,8 @@ import { Sculpt, SculptGesture } from './sculpt'
 import { Landscape } from './landscape'
 import { Survey, surfacePoint, type Marker } from './survey'
 import { Sketch } from './sketch'
+import { swatches } from '../course/finishes'
+import { isPatch } from '../course/contour'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
@@ -672,7 +674,7 @@ export class Studio {
     this.world.setTrace(this.d.showTrace ? this.d.trace : [])
     this.invalidate()
   }
-  startLandscape() {
+  startLandscape(deck = false, target?: string) {
     if (this.landscape || this.sketch || this.lab) return
     this.cancel()
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
@@ -681,10 +683,27 @@ export class Studio {
     this.d.view.yaw = this.d.view.pitch = 0
     this.paintOrbit = false
     this.landscape = new Landscape(this.d.course)
+    if (deck) {
+      this.landscape.setDeck(true)
+      this.landscape.nib.target = target
+      if (target) this.refreshPlanting()
+    }
     this.drawer = true
     this.refit = true
     this.world.setTrace([])
     this.invalidate()
+  }
+  private paintPoint(at: XY, l: Landscape) {
+    const { level, nib } = l.style
+    if (!nib) return this.ground(at, level)
+    const p = surfacePoint(
+      l.course,
+      this.ground(at, 0),
+      this.ground(at, 1),
+      this.world.camera.position.y,
+      nib.target,
+    )
+    return p ?? this.ground(at, level)
   }
   refreshPlanting(action?: 'undo' | 'redo' | 'vary' | 'fill') {
     const l = this.landscape
@@ -693,7 +712,14 @@ export class Studio {
       this.invalidate()
       return
     }
-    this.previewCourse = l.changed ? compile({ ...this.d.hole, parts: l.parts }) : this.d.course
+    const full = l.changed ? compile({ ...this.d.hole, parts: l.parts }) : this.d.course
+    const target = l.style.nib?.target
+    this.previewCourse = target
+      ? compile({
+          ...full.hole,
+          parts: full.hole.parts.filter((p) => p.id === target || l.onTarget(full, p, target)),
+        })
+      : full
     this.world.rebuild(this.previewCourse)
     this.invalidate()
   }
@@ -994,7 +1020,7 @@ export class Studio {
       )
         hit.add(q.id)
       else if (isMovingTool(q.kind) && distance(this.ground(p, q.y), q) < reach(q)) hit.add(q.id)
-      if ((q.kind === 'sand' || q.kind === 'water') && inside(this.ground(p, q.y), q)) hit.add(q.id)
+      if (isPatch(q) && inside(this.ground(p, q.y), q)) hit.add(q.id)
     }
     for (const w of c.walls) {
       if (isTrack(w.owner)) continue
@@ -1155,7 +1181,7 @@ export class Studio {
             ? 'orbit'
             : 'paint'
       this.cursor = at
-      const origin = this.ground(at, kind === 'paint' ? this.landscape.style.level : v.focus.y)
+      const origin = kind === 'paint' ? this.paintPoint(at, this.landscape) : this.ground(at, v.focus.y)
       if (kind === 'paint') this.landscape.start(origin)
       this.drag = {
         at,
@@ -1379,7 +1405,7 @@ export class Studio {
         drag.sculpt?.move(next)
         break
       case 'paint':
-        this.landscape?.extend(next)
+        if (this.landscape) this.landscape.extend(this.paintPoint(to, this.landscape))
         break
       case 'lamp':
         this.pointLight(drag, to)
@@ -1498,7 +1524,7 @@ export class Studio {
     }
     if (this.landscape) {
       if (drag.kind === 'paint') {
-        this.landscape.extend(this.ground(p, this.landscape.style.level))
+        this.landscape.extend(this.paintPoint(p, this.landscape))
         if (this.landscape.end()) this.refreshPlanting()
       }
       if (e.pointerType === 'touch') this.cursor = undefined
@@ -1649,11 +1675,18 @@ export class Studio {
     }
     if (this.landscape) {
       const l = this.landscape
-      for (const p of c.hole.parts) guides.mark(p, v.yaw)
-      if (!v.inspect) for (const p of l.result.added) guides.circle(p, 3.8, '#8ffbe2')
+      for (const p of (this.previewCourse ?? c).hole.parts) guides.mark(p, v.yaw)
+      const brush = l.style.nib
+      if (!v.inspect && !brush) for (const p of l.result.added) guides.circle(p, 3.8, '#8ffbe2')
       if (this.cursor && !this.pan && !this.paintOrbit) {
-        const p = this.ground(this.cursor, l.style.level)
-        guides.paint(p, l.stroke, l.style.radius, l.style.erase)
+        const p = this.paintPoint(this.cursor, l)
+        guides.paint(
+          p,
+          l.stroke,
+          l.radius,
+          l.style.erase,
+          brush ? (brush.color ?? swatches[brush.material]) : undefined,
+        )
       }
       guides.write(root)
       return

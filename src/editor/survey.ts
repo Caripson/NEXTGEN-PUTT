@@ -8,12 +8,12 @@ export type Marker = 'tee' | 'cup'
 
 /** Screen ray parameterised by world Y. The point returned by the top
  * view and by the orbit camera therefore lies on exactly the same plane. */
-export function surfacePoint(c: Course, base: Point, one: Point, eye = Infinity) {
+export function surfacePoint(c: Course, base: Point, one: Point, eye = Infinity, target?: string) {
   const dx = one.x - base.x,
     dz = one.z - base.z
   let hit: Point | undefined
   for (const f of c.faces) {
-    if (f.roof) continue
+    if (f.roof || (target && f.owner.id !== target)) continue
     const scale = 1 - f.dx * dx - f.dz * dz
     if (Math.abs(scale) < 1e-8) continue
     const y = planeY(f, base.x, base.z) / scale

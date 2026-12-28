@@ -66,6 +66,7 @@ export const obstacles = [
   'rotor',
   'sand',
   'water',
+  'inlay',
   ...passageTools,
   'bumper',
   'wedge',
@@ -105,7 +106,7 @@ export interface Part extends Point {
   /** Studio organisation only. Both fields are ignored by gameplay. */
   layer?: string
   locked?: boolean
-  /** Bind a sand or water shape to one physical deck on a multi-level hole. */
+  /** Bind a surface, sand or water shape to one physical deck on a multi-level hole. */
   drape?: boolean
   outline?: OutlinePoint[]
   mounds?: Mound[]
@@ -210,6 +211,8 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
       return { ...base, width: 1.6, length: 0.58, height: 0.32, speed: 85, phase: 0, trim: 'rubber' }
     case 'turnstile':
       return { ...base, length: 1.9, height: 0.21, speed: 32, phase: 30, trim: 'rubber' }
+    case 'inlay':
+      return { ...base, width: 1.65, length: 1.23, surface: 'rough' }
     case 'sand':
     case 'water':
       return { ...base, width: 2, length: 2 }

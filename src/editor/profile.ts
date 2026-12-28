@@ -11,7 +11,7 @@ import {
   type Face,
   type Wall,
 } from '../course/geometry'
-import { outline } from '../course/contour'
+import { outline, isPatch, finishOf } from '../course/contour'
 import { blend, clamp, distance, mix, point, type Point, type Surface } from '../course/model'
 
 export interface Deck extends Point {
@@ -36,8 +36,7 @@ export function decks(c: Course, x: number, z: number) {
     const y = planeY(f, x, z)
     overhead.push(y - DECK)
     if (f.roof || layers.some((q) => Math.abs(q.y - y) < 0.00001)) continue
-    const patch = patchAt(c, x, y, z)?.kind
-    const surface = patch === 'water' || patch === 'sand' ? patch : f.surface
+    const surface = finishOf(patchAt(c, x, y, z)) ?? f.surface
     layers.push({ x, y, z, dx: f.dx, dz: f.dz, id: f.owner.id, grade: Math.hypot(f.dx, f.dz), surface })
   }
   for (const p of layers)
@@ -144,8 +143,8 @@ function barrier(w: Wall, a: Point, ux: number, uz: number, length: number) {
 // Split at the actual polygon edges as well as the solver's vertical
 // limits. A narrow, concave or draped hazard can cover just part of a face.
 function paint(c: Course, a: Point, b: Point, geometry: Slice[]) {
-  const sections: (Slice & { paint: 'water' | 'sand' })[] = []
-  const patches = c.hole.parts.filter((q) => q.kind === 'sand' || q.kind === 'water')
+  const sections: (Slice & { paint: 'water' | Surface })[] = []
+  const patches = c.hole.parts.filter(isPatch)
   if (!patches.length) return sections
   const dx = b.x - a.x,
     dz = b.z - a.z
@@ -187,9 +186,8 @@ function paint(c: Course, a: Point, b: Point, geometry: Slice[]) {
         v = steps[i]
       if (v - u < 1e-7) continue
       const mid = (u + v) / 2
-      const kind = patchAt(c, a.x + mid * dx, y(mid), a.z + mid * dz)?.kind
-      if (kind === 'sand' || kind === 'water')
-        sections.push({ ...q, start: u, end: v, y0: y(u), y1: y(v), paint: kind })
+      const kind = finishOf(patchAt(c, a.x + mid * dx, y(mid), a.z + mid * dz))
+      if (kind) sections.push({ ...q, start: u, end: v, y0: y(u), y1: y(v), paint: kind })
     }
   }
   return sections

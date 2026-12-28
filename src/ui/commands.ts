@@ -78,6 +78,14 @@ export function commands(g: Game, all = false) {
     const shape = d.selected && !d.selected.locked && !d.multiple && dimensions(d.selected).length > 0
     list.push(
       {
+        id: 'material',
+        label: t.coat.title,
+        icon: 'brush',
+        tip: t.coat.desc,
+        key: '⇧ P',
+        run: track ? () => s.startLandscape(true) : undefined,
+      },
+      {
         id: 'shape',
         icon: 'ruler',
         label: t.reshape.title,

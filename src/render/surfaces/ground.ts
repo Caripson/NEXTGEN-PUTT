@@ -3,6 +3,7 @@ import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
 import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from '../../course/geometry'
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
+import { patchWindow } from './clipping'
 import { lamps } from './practicals'
 import { polish } from './reflection'
 import { terraces } from '../clearance'
@@ -11,7 +12,8 @@ import type { Detail } from '../types'
 import type { contact } from './contact'
 import type { Materials } from './library'
 
-import { groundColour } from './pigment'
+import { finishOf, isPatch } from '../../course/contour'
+import { colour, groundColour } from './pigment'
 
 const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
 const varying =
@@ -70,6 +72,9 @@ const pigment = `
   bool mouth=abs(ngPos.y-ngCup.y)<0.047;
   if(r<${CUP} && mouth)discard;
   float mat=ngTerrain.x;
+  // Full-deck triangles of an inlay are clipped to the same loop that
+  // the solver uses. No fringe of wood, stone or felt outside the stroke.
+  if((mat<2.5 || (mat>3.5 && mat<4.5)) && abs(ngEdge.w)>.001 && edgeDistance(p)<0.) discard;
   vec3 mask=texture2D(ngContact,(p+ngPlan.xy)*ngPlan.zw).rgb;
   float d=distance(ngPos,cameraPosition);
   float heightMM=0., gloss=.89, shimmer=0.;
@@ -141,7 +146,7 @@ const pigment = `
     heightMM=1.86*value-roll*1.85+cos(6.283*v)*.12;
     gloss=clamp(.48+(value-.42)*.24+roll*.26+.09*wear,.33,.79);
     shimmer=.067*(1.-gap)*(.48+wear);
-    float border=ngEdge.y-abs(ngEdge.x);
+    float border=ngEdge.w<0.?-1.:ngEdge.y-abs(ngEdge.x);
     float weather=smoothstep(.15,.83,wear+.62*(value-.51));
     base=mix(base,base*vec3(1.14,1.18,1.34),.35*weather);
     // Recessed heads in the same plank coordinates as the end grain. The
@@ -338,7 +343,7 @@ export function ground(
     for (const p of [f.a, f.b, f.c]) push(p, color, mat, f.owner)
   }
   for (const raw of c.hole.parts)
-    if (raw.kind === 'water' || raw.kind === 'sand') {
+    if (isPatch(raw)) {
       const patch = normalize(raw)
       const corners = patchCorners(patch)
       if (patch.outline) {
@@ -348,7 +353,8 @@ export function ground(
           boundaries.push(a.x, a.z, b.x, b.z)
         }
       }
-      const shade = tint(patch.kind === 'water' ? '#208aa0' : '#ecc374')
+      const material = finishOf(patch)!
+      const shade = tint(colour(c, material, patch))
       // When a single painted patch is being dragged, the supporting
       // triangles still belong to the rest of the draft.
       const surface = c.coatings.has(patch.id) || !surrounding ? c : surrounding
@@ -356,27 +362,17 @@ export function ground(
         c.coatings.get(patch.id) ??
         (patch.drape && surrounding ? paintSupport(surrounding, patch) : undefined)
       if (host) {
-        // Reuse the exact same triangle vertices. The shader clips this
-        // thin layer to the painted outline without inventing a flat floor.
-        const minX = Math.min(...corners.map((q) => q.x)),
-          maxX = Math.max(...corners.map((q) => q.x))
-        const minZ = Math.min(...corners.map((q) => q.z)),
-          maxZ = Math.max(...corners.map((q) => q.z))
+        const clip = patchWindow(corners)
         for (const f of surface.faces) {
           if (f.roof || f.owner.id !== host.id) continue
-          const { a, b, c: d } = f
-          if (
-            Math.min(a.x, b.x, d.x) > maxX ||
-            Math.max(a.x, b.x, d.x) < minX ||
-            Math.min(a.z, b.z, d.z) > maxZ ||
-            Math.max(a.z, b.z, d.z) < minZ
-          )
-            continue
-          for (const q of [a, b, d]) push(q, shade, raw.kind, patch, 0.0025)
+          const poly = clip(f.a, f.b, f.c)
+          if (!poly) continue
+          for (let i = 1; i + 1 < poly.length; i++)
+            for (const q of [poly[0], poly[i], poly[i + 1]]) push(q, shade, material, patch, 0.003)
         }
       } else if (!patch.drape) {
         for (const i of patch.outline ? triangulate(corners).flat() : [0, 1, 2, 2, 3, 0])
-          push(corners[i], shade, raw.kind, patch, 0.003)
+          push(corners[i], shade, material, patch, 0.003)
       }
     }
   const geo = new T.BufferGeometry()

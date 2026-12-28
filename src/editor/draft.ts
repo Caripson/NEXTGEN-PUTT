@@ -20,6 +20,7 @@ import { openEnds, type Join, type Plan } from './route'
 import { plantingHeight, followSoil } from './planting'
 import { layerName, lockedChange, editableCopy } from './layers'
 import { designBounds } from '../course/objects'
+import { isPatch, validContour } from '../course/contour'
 import type { Sculpt } from './sculpt'
 import { MAX_PARTS } from '../course/format'
 import {
@@ -412,16 +413,25 @@ export class Draft {
     if (selected) this.transact({ ...this.hole, parts }, selected.id)
     return selected
   }
-  /** The landscape overlay can only remove and add scenery. Provisional
+  /** The landscape overlay can only remove and add scenery or painted areas. Provisional
    * preview IDs never enter the author's file or the undo stack. */
   plant(added: readonly Part[], removed: ReadonlySet<string>) {
-    const keep = this.hole.parts.filter((p) => p.locked || p.kind !== 'decor' || !removed.has(p.id))
+    const keep = this.hole.parts.filter(
+      (p) => p.locked || (p.kind !== 'decor' && !isPatch(p)) || !removed.has(p.id),
+    )
     if (
       added.length + keep.length > MAX_PARTS ||
       (keep.length === this.hole.parts.length && !added.length)
     )
       return false
-    if (added.some((p) => p.kind !== 'decor' || !p.decor || !validCoordinates(p))) return false
+    if (
+      added.some(
+        (p) =>
+          !validCoordinates(p) ||
+          (p.kind === 'decor' ? !p.decor : !isPatch(p) || !p.drape || !validContour(p)),
+      )
+    )
+      return false
     const fresh = added.map((p) => ({ ...p, id: newId() }))
     this.transact(
       { ...this.hole, parts: [...keep, ...fresh] },
