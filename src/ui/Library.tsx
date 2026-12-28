@@ -132,6 +132,18 @@ export function Gallery({ g }: { g: Game }) {
           </p>
         )}
         <div className="library-grid" key={tab}>
+          {tab === 'templates' && (
+            <button className="quick-build-link" onClick={() => void g.quickBuild()}>
+              <span className="guide-emblem">
+                <Icon name="route" size={25} />
+              </span>
+              <span>
+                <strong>{t.forge.title}</strong>
+                <small>{t.forge.subtitle}</small>
+              </span>
+              <Icon name="arrow" size={22} />
+            </button>
+          )}
           {tab === 'templates' &&
             templates.map((h, i) => (
               <button key={i} className="tile" onClick={() => open(h)}>

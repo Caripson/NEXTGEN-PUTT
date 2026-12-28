@@ -11,7 +11,7 @@ const covers = import.meta.glob<string>('./landscapes/*.webp', {
   import: 'default',
   eager: true,
 })
-const cover = (key: string) => covers['./landscapes/' + key + '.webp']
+export const landscapeCover = (key: string) => covers['./landscapes/' + key + '.webp']
 
 /** The gallery uses small captures of the same lane in each setting. Only
  * choosing a location imports the corresponding 3D module and its maps. */
@@ -27,7 +27,7 @@ export function Landscapes({ g }: { g: Game }) {
   return (
     <>
       <button className="landscape-pick" aria-haspopup="dialog" onClick={() => show(true)}>
-        <img alt="" src={cover(selected)} decoding="async" />
+        <img alt="" src={landscapeCover(selected)} decoding="async" />
         <span>
           <Icon name="scene" size={18} />
           {t.pickLocation}
@@ -67,7 +67,7 @@ export function Landscapes({ g }: { g: Game }) {
                 >
                   <img
                     alt=""
-                    src={cover(key)}
+                    src={landscapeCover(key)}
                     width="496"
                     height="279"
                     decoding="async"

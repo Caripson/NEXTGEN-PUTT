@@ -1,6 +1,39 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  forge: {
+    title: 'Snabbbygge',
+    subtitle: 'Välj banform, hinder och miljö. Provspela direkt eller fortsätt i editorn.',
+    defaultName: 'Min nya bana',
+    steps: ['Bana', 'Hinder', 'Miljö', 'Spara'],
+    headings: ['Hur ska bollen gå?', 'Välj en utmaning', 'Var vill du spela?', 'Ge hålet ett namn'],
+    next: 'Nästa',
+    edit: 'Öppna i editorn',
+    light: 'Ljus',
+    lights: ['Lokalt ljus', 'Dagsljus', 'Kvällssol', 'Skymning'],
+    names: {
+      line: 'Rak',
+      elbow: 'Vinkel',
+      swing: 'S-kurva',
+      return: 'Hårnål',
+      fly: 'Hopp',
+      loop: 'Överfart',
+    },
+    lengths: ['Kort', 'Mellan', 'Lång'],
+    none: 'Fri väg',
+    noneHint: 'Lämna vägen öppen. Du kan alltid placera ut egna hinder i editorn.',
+    reverse: 'Spegelvänd banan',
+    builder: 'Bygg vidare',
+    decor: 'Dekor',
+    orbit: 'Dra för att vrida. Nyp för att zooma.',
+    finish:
+      'Hålet sparas i Mina banor när du öppnar det eller provspelar. Varje del går att flytta och forma i editorn.',
+    warning: 'Du lämnar Snabbbygge utan att spara hålet.',
+    leave: 'Lämna',
+    shapeHint: 'Dosering höjer kurvans ytterkant så att bollen lättare följer svängen.',
+    jumpHint: 'Få upp farten före rampen. En lång bana har ett större hopp.',
+    loopHint: 'Börja på bron och spela nedför backen. På vägen tillbaka går bollen under bron.',
+  },
   timing: {
     title: 'Hindertider',
     short: 'Tider',

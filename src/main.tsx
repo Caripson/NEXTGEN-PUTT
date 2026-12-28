@@ -8,6 +8,7 @@ import { Watch, ReplayLibrary, ChallengeResult } from './ui/Replay'
 import { Settings } from './ui/Settings'
 import './ui/style.css'
 const Configure = lazy(() => import('./ui/Setup').then((m) => ({ default: m.Configure })))
+const Builder = lazy(() => import('./ui/Builder').then((m) => ({ default: m.Builder })))
 const Gallery = lazy(() => import('./ui/Library').then((m) => ({ default: m.Gallery })))
 const Editor = lazy(() => import('./ui/Editor').then((m) => ({ default: m.Editor })))
 function App() {
@@ -65,6 +66,10 @@ function App() {
       ) : g.screen === 'setup' ? (
         <Suspense fallback={<div className="shade">{t.loading}</div>}>
           <Configure g={g} />
+        </Suspense>
+      ) : g.screen === 'builder' && g.builder ? (
+        <Suspense fallback={<div className="shade">{t.loading}</div>}>
+          <Builder g={g} />
         </Suspense>
       ) : g.screen === 'library' ? (
         <Suspense fallback={<div className="shade">{t.loading}</div>}>

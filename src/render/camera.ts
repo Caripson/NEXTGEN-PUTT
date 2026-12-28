@@ -33,6 +33,8 @@ export interface CameraState {
   locked: boolean
   reduced: boolean
   seconds: number
+  /** The builder shows the tee within a smaller window of the main canvas. */
+  shotHeight?: number
   offsetX?: number
   offsetY?: number
   range?: number
@@ -228,6 +230,10 @@ export class Rig {
         break
       }
       case 'shot': {
+        if (frame.shotHeight) {
+          fov = (2 * Math.atan(Math.tan((fov * DEG) / 2) / frame.shotHeight)) / DEG
+          shiftX = frame.offsetX ?? 0
+        }
         // Give a thumb real travel in a short landscape tab. Lower the eye
         // at the same time so the distant cup stays below the header.
         const compact = vertical || frame.offsetY ? 0 : clamp((640 - h) / 230, 0, 1)
@@ -330,7 +336,7 @@ export class Rig {
     this.shifted.lerp(new T.Vector2(shiftX, shiftY), k)
     cam.setViewOffset(w, h, this.shifted.x * w, this.shifted.y * h, w, h)
     cam.updateMatrixWorld()
-    if ((mode === 'shot' && !frame.fly) || mode === 'cup') {
+    if ((mode === 'shot' && !frame.fly && !frame.shotHeight) || mode === 'cup') {
       // Keep momentum in the chase camera, but bound the lag on hard banks.
       // The correction is a crop of the frustum, leaving the camera pose intact.
       const screen = v3(ball).project(cam)

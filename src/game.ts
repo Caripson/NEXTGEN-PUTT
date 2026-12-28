@@ -22,6 +22,8 @@ import {
 } from './course/model'
 import { Database } from './storage/database'
 import { Library, downloadFile } from './storage/courses'
+import type { BuildSession } from './editor/buildSession'
+import type { Recipe } from './editor/quickBuild'
 import type { Studio } from './editor/studio'
 import { copyOf, Draft, type Snapshot } from './editor/draft'
 import type { Point } from './course/model'
@@ -51,7 +53,16 @@ import { DT, daylightAt, windAt } from './simulation/world'
 import { preferences, savePreferences, type Preferences } from './storage/preferences'
 
 export type Screen =
-  'home' | 'game' | 'pause' | 'settings' | 'library' | 'studio' | 'setup' | 'replays' | 'watch'
+  | 'home'
+  | 'game'
+  | 'pause'
+  | 'settings'
+  | 'library'
+  | 'builder'
+  | 'studio'
+  | 'setup'
+  | 'replays'
+  | 'watch'
 const neutral = () => ({ mode: 'shot' as CameraMode, yaw: 0, zoom: 1, pitch: 0 })
 export class Game {
   private listeners = new Set<() => void>()
@@ -120,6 +131,7 @@ export class Game {
   countDown = false
   advanceFailed = false
   parentRound?: Round
+  builder?: BuildSession
   studio?: Studio
   clipboard?: import('./editor/sets').Assembly
   private testShots: Shot[] = []
@@ -288,6 +300,7 @@ export class Game {
           action === 'match' ? selected : undefined,
         )
       }
+      if (action === 'studio' && value === 'build') return await this.quickBuild()
       if (action === 'studio' && value) {
         const { scenes, example } = await import('./editor/scenes')
         const id = scenes.find((scene) => scene === value)
@@ -476,7 +489,65 @@ export class Game {
     this.challenge = undefined
     void this.closeWatch()
   }
+  async quickBuild() {
+    this.input?.cancel()
+    this.loading = true
+    this.progress = 0
+    this.changed()
+    try {
+      const [{ BuildSession }] = await Promise.all([
+        import('./editor/buildSession'),
+        this.library.open(),
+      ])
+      if (this.closed) return
+      this.builder = new BuildSession(this.lang.forge.defaultName)
+      this.screen = 'builder'
+      this.round = undefined
+      this.sim = undefined
+      await this.setCourse(this.builder.layout.hole)
+    } catch (error) {
+      console.error(error)
+      this.error = this.lang.loadError
+      this.changed()
+    }
+  }
+  async design(patch: Partial<Recipe>) {
+    const session = this.builder
+    if (!session || session.progress < 1 || this.screen !== 'builder' || this.loading) return
+    const prev = session.choice
+    try {
+      session.update(patch)
+      const next = compile(session.layout.hole)
+      const flag = flagFor(next.hole.conditions.place)
+      if (prev.place === session.choice.place) this.world!.rebuild(next, flag)
+      else {
+        session.progress = 0
+        this.changed()
+        await this.world!.load(next, flag, (n) => {
+          session.progress = n
+          this.changed()
+        })
+        if (session !== this.builder || this.closed) return
+        session.progress = 1
+      }
+      this.flagNumber = flag
+      this.course = next
+      this.changed()
+    } catch (error) {
+      console.error(error)
+      this.error = this.lang.loadError
+      this.changed()
+    }
+  }
+  async keepDesign(action: 'edit' | 'play' | 'ai') {
+    const session = this.builder
+    if (!session || session.progress < 1 || this.loading) return
+    this.builder = undefined
+    await this.edit({ hole: session.layout.hole })
+    if (action !== 'edit') await this.testDraft(action === 'ai')
+  }
   async openLibrary() {
+    this.builder = undefined
     this.input?.cancel()
     if (this.screen === 'studio') this.studio?.d.finish()
     await this.library.open()
@@ -827,6 +898,16 @@ export class Game {
       void this.home()
       return
     }
+    if (this.screen === 'builder') {
+      if (this.builder?.progress === 1 && !this.loading) {
+        if (!this.builder.touched) void this.openLibrary()
+        else {
+          this.builder.confirmLeave = !this.builder.confirmLeave
+          this.changed()
+        }
+      }
+      return
+    }
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
@@ -1143,6 +1224,10 @@ export class Game {
       if (current(r).cpu && r.stage === 'ready' && this.opponent.preview) frame.guide = 'line'
     } else if (this.screen === 'setup' && this.setup)
       frame.style = this.setup.players[this.setup.focus] ?? classic
+    if (this.screen === 'builder' && this.builder) {
+      frame.view = this.builder.view(c, interp, seconds)
+      frame.hidden = false
+    }
     if (this.screen === 'studio' && this.studio) {
       frame.view = this.studio.view(seconds)
       frame.preview = this.studio.forecast

@@ -1309,3 +1309,54 @@
     overflow-wrap: anywhere;
   }
 }
+
+.quick-build-link {
+  display: flex;
+  grid-column: 1/-1;
+  background: linear-gradient(112deg, #10575c, #17435a);
+  border: 1px solid #6be6ce66;
+  padding: 13px 18px;
+  min-height: 67px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 15px;
+  border-radius: 15px;
+}
+.quick-build-link .guide-emblem {
+  background: var(--sea);
+  border-radius: 11px;
+  color: var(--navy);
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.quick-build-link strong {
+  display: block;
+  font-size: 18px;
+}
+.quick-build-link small {
+  display: block;
+  color: #dbfdf6;
+  font-size: 14px;
+  font-weight: 450;
+  margin-top: 3px;
+}
+.quick-build-link > svg {
+  margin-left: auto;
+  color: var(--sea);
+  flex: none;
+}
+@media (max-width: 680px), (max-height: 510px) {
+  .quick-build-link {
+    padding: 9px;
+    gap: 10px;
+  }
+  .quick-build-link small {
+    font-size: 12px;
+  }
+  .quick-build-link strong {
+    font-size: 16px;
+  }
+}
