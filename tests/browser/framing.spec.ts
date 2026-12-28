@@ -54,7 +54,10 @@ async function markers(page: Page) {
 /** At this scale the fine lines fade. Measure both bright axes on the
  * composited image, sampling strips clear of the track and HTML panels. */
 async function axis(page: Page) {
-  const shot = await page.screenshot({ clip: { x: 50, y: 118, width: 180, height: 152 }, scale: 'css' })
+  // At 320 px a fitted lane's flag starts at y=118. Scan the bare
+  // grid above the flag and to the right of the help icon. Keep the
+  // horizontal probe on the other side of the projected track.
+  const shot = await page.screenshot({ clip: { x: 50, y: 101, width: 180, height: 151 }, scale: 'css' })
   return page.evaluate(
     async (src) => {
       const image = new Image()
@@ -67,21 +70,21 @@ async function axis(page: Page) {
       ctx.drawImage(image, 0, 0)
       const { data } = ctx.getImageData(0, 0, image.width, image.height)
       const green = (x: number, y: number) => data[4 * (y * image.width + x) + 1]
-      const rows = Array.from({ length: 135 }, (_, y) => {
+      const rows = Array.from({ length: 106 }, (_, y) => {
         let sum = 0
-        for (let x = 0; x < 32; x++) sum += green(x, y + 17)
+        for (let x = 0; x < 32; x++) sum += green(x, y + 34)
         return sum / 32
       })
-      const columns = Array.from({ length: 100 }, (_, x) => {
+      const columns = Array.from({ length: 74 }, (_, x) => {
         let sum = 0
-        for (let y = 0; y < 10; y++) sum += green(x + 70, y)
+        for (let y = 0; y < 10; y++) sum += green(x + 88, y)
         return sum / 10
       })
       const xPeak = Math.max(...columns),
         yPeak = Math.max(...rows)
       const contrastX = xPeak - Math.min(...columns),
         contrastY = yPeak - Math.min(...rows)
-      return { x: columns.indexOf(xPeak) + 120, y: rows.indexOf(yPeak) + 135, contrastX, contrastY }
+      return { x: columns.indexOf(xPeak) + 138, y: rows.indexOf(yPeak) + 135, contrastX, contrastY }
     },
     'data:image/png;base64,' + shot.toString('base64'),
   )
@@ -90,6 +93,7 @@ async function axis(page: Page) {
 async function panCheck(page: Page) {
   const before = await markers(page),
     first = await axis(page)
+  await page.screenshot({ path: test.info().outputPath('before-pan.png') })
   expect(first.contrastX).toBeGreaterThan(9)
   expect(first.contrastY).toBeGreaterThan(9)
   await button(page, 'Pan').tap()
@@ -112,6 +116,7 @@ async function panCheck(page: Page) {
     .poll(
       async () => {
         const second = await axis(page)
+        if (!captures.length) console.log('Grid and markers', { before, first, after, second })
         const dx = second.x - first.x,
           dy = second.y - first.y
         captures.push({ ms: Date.now() - released, dx, dy })
