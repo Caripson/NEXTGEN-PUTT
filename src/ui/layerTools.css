@@ -1,0 +1,113 @@
+.editor .layer-actions,
+.layer-names,
+.layer-protected,
+.name-layer {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.layer-actions > div,
+.layer-names > div,
+.layer-protected strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.editor .layer-actions > div button,
+.layer-names > div button {
+  min-height: 44px;
+  min-width: 44px;
+  gap: 7px;
+  padding: 0 10px;
+  border-radius: 11px;
+  font-size: 14px;
+  background: #11364a;
+}
+.layer-actions > div button:first-child,
+.layer-names > div button:first-child {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+  text-align: left;
+}
+.layer-names h3 {
+  font-size: 13px;
+  margin: 6px 0 0;
+  color: #90f4db;
+}
+.layer-names span,
+.layer-actions > div span,
+.layer-list small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.layer-names button[aria-pressed='true'] {
+  background: #78572a;
+  color: #ffde9e;
+}
+.layer-names > div > button:not(:first-child) {
+  padding: 0;
+}
+.layer-names small {
+  color: #8eedd9;
+}
+.editor .layer-actions [data-locked='true'],
+.editor .layer-names [data-locked='true'] {
+  background: #483821;
+  border-color: #d2a86491;
+  color: #ffda8b;
+}
+.layer-protected strong {
+  color: #ffdc9b;
+  font-size: 15px;
+}
+.layer-protected .piece-title span {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+.editor .layer-protected .part-preview {
+  width: 53px;
+  height: 44px;
+}
+.name-layer,
+.layer-protected {
+  border-radius: 13px;
+  padding: 11px;
+  background: #071e2ccb;
+}
+.editor .name-layer input,
+.editor .name-layer select {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 9px;
+  text-align: left;
+  font-size: 16px;
+  color: #f8f6ec;
+  background: #103142;
+  border: 1px solid #79d3ec4d;
+  border-radius: 10px;
+}
+.editor .name-layer p,
+.editor .layer-protected p {
+  margin: 3px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #bcd8e4;
+}
+.editor .layer-actions button,
+.editor .layer-protected button {
+  min-height: 44px;
+  white-space: normal;
+}
+.editor .name-layer button {
+  padding: 8px;
+  font-size: 14px;
+}

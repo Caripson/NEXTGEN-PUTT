@@ -98,8 +98,9 @@ export class Placement {
     number: number,
     time: SceneTime,
     draft?: Preview,
+    omitted?: ReadonlySet<string>,
   ) {
-    if (!draft?.pieces.length) {
+    if (!draft?.pieces.length && !omitted?.size) {
       if (this.context) this.dispose()
       return false
     }
@@ -107,7 +108,8 @@ export class Placement {
       this.dispose()
       this.context = course
     }
-    const ids = draft.move ? new Set(draft.pieces.map((p) => p.id)) : undefined
+    const ids = omitted?.size || draft?.move ? new Set(omitted) : undefined
+    if (draft?.move) for (const p of draft.pieces) ids?.add(p.id)
     const mask = ids ? JSON.stringify([time.detail, ...ids]) : ''
     if (mask !== this.mask) {
       free(this.stage)
@@ -123,6 +125,13 @@ export class Placement {
           )
         : undefined
       this.mask = mask
+    }
+    if (!draft?.pieces.length) {
+      free(this.model)
+      this.model = undefined
+      this.signature = ''
+      this.stage?.update(time, !!time.plan)
+      return !!this.stage
     }
     // A draped overlay must sample the world-space faces directly. Rigid
     // assemblies instead reuse their first mesh at every heading and height.

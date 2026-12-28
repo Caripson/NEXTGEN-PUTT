@@ -1,5 +1,5 @@
 import { connector } from './connector'
-import { compile, socketsFor, type Course, type Socket } from '../course/geometry'
+import { compile, normalize, socketsFor, type Course, type Socket } from '../course/geometry'
 import { DEG, START, END, clamp, distance, isTrack, offset, point, type Point } from '../course/model'
 import { MAX_PARTS } from '../course/format'
 import { openEnds, pathDefaults, planPath, type Join, type PathOptions, type Plan } from './route'
@@ -24,6 +24,7 @@ export function joins(course: Course) {
     for (const [index, pin] of socketsFor(p).entries()) {
       if (pin.width < 0.8 - 1e-8 || pin.width > 5 + 1e-8 || occupied(pin)) continue
       const wall = p.kind === 'contour' || index > 1 ? 0 : index === 0 ? START : END
+      if (p.locked && (normalize(p).walls ?? 0) & wall) continue
       available.push({ ...pin, width: clamp(pin.width, 0.8, 5), wall })
     }
   }

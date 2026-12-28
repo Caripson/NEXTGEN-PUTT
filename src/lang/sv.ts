@@ -1,6 +1,38 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  layer: {
+    title: 'Namngivna lager',
+    hide: 'Dölj i ovanvy',
+    show: 'Visa i ovanvy',
+    showAll: 'Visa alla lager',
+    reveal: 'Dolda lager visas i 3D och under spel. I ovanvyn kan du arbeta under dem.',
+    create: 'Skapa lager',
+    assignment: 'Välj lager',
+    label: 'Lagernamn',
+    placeholder: 'T.ex. Bryggan',
+    repeated: 'Flytta markeringen till ett befintligt lager',
+    existing: 'Välj befintligt',
+    select: 'Markera lager',
+    focus: 'Visa hela lagret',
+    remove: 'Ta ur lager',
+    save: 'Spara namn',
+    explanation:
+      'Ge delarna ett gemensamt namn. Ett namn som redan finns samlar delarna i det lagret. Markera hela lagret för att byta namn.',
+    lock: 'Lås markering',
+    unlock: 'Lås upp markering',
+    locked: 'Låst',
+    lockLayer: 'Lås lager',
+    unlockLayer: 'Lås upp lager',
+    blocked: 'En låst del påverkas. Lås upp den under Lager först.',
+    hint: 'Låsta delar ligger kvar när du ritar, drar eller suddar. Kopior går att ändra.',
+    only: 'Behåll bara olåsta delar i markeringen',
+    mark: 'Markera olåsta',
+    denied: 'Välj ett annat lagernamn.',
+    lockTip: 'Skydda markeringen mot oavsiktliga ändringar. Du kan fortfarande kopiera den.',
+    groupTip:
+      'Ge markeringen ett namn för att flytta delarna tillsammans. Lagernamn och lås följer med banfilen.',
+  },
   tools: {
     title: 'Verktygsguide',
     search: 'Sök verktyg eller delar',

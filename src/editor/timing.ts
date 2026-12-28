@@ -83,7 +83,11 @@ export class Timing {
       0,
       source.findIndex((p) => p.id === primary),
     )
-    this.checked = new Set(selected.length > 1 ? selected : this.original.keys())
+    this.checked = new Set(
+      (selected.length > 1 ? selected : [...this.original.keys()]).filter(
+        (id) => !this.original.get(id)?.locked,
+      ),
+    )
   }
   get active() {
     return this.parts[this.index]
@@ -212,6 +216,7 @@ export class Timing {
   }
   set(values: { speed?: number; phase?: number }) {
     const p = this.active
+    if (p.locked) return
     const next = { ...p, ...values }
     next.speed = clamp(next.speed ?? 0, -240, 240)
     next.phase = clamp(next.phase ?? 0, -360, 360)
@@ -219,6 +224,7 @@ export class Timing {
   }
   /** Move the start of the entire scene, leaving inter-part timing intact. */
   origin() {
+    if (this.parts.some((p) => p.locked)) return
     this.alter(
       this.parts.map((p) => ({ ...p, phase: normalAngle(phaseAt(p, this.time)) })),
       0,
@@ -226,7 +232,7 @@ export class Timing {
   }
   choose(id: string) {
     if (this.checked.has(id)) this.checked.delete(id)
-    else if (this.original.has(id)) this.checked.add(id)
+    else if (this.original.has(id) && !this.original.get(id)?.locked) this.checked.add(id)
     this.redraw(false)
   }
   /** The highlighted drive is the source. Linked followers use the list
@@ -236,7 +242,7 @@ export class Timing {
     let n = 0
     this.alter(
       this.parts.map((p) =>
-        p === this.active || !this.checked.has(p.id)
+        p.locked || p === this.active || !this.checked.has(p.id)
           ? p
           : { ...p, speed, phase: normalAngle(phase - speed * delay * ++n) },
       ),

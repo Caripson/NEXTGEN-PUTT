@@ -74,6 +74,13 @@ export function Editor({ g }: { g: Game }) {
   ])
   useEffect(() => {
     s.surface = ref.current ?? undefined
+    let timeout: number | undefined
+    d.onLocked = () => {
+      window.clearTimeout(timeout)
+      const msg = g.lang.layer.blocked
+      setNotice(msg)
+      timeout = window.setTimeout(() => setNotice((value) => (value === msg ? '' : value)), 3200)
+    }
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
@@ -177,10 +184,17 @@ export function Editor({ g }: { g: Game }) {
         return
       }
       if (e.metaKey || e.ctrlKey) {
+        if (e.code === 'KeyG' && d.selected) {
+          e.preventDefault()
+          if (e.shiftKey) d.lock(!d.anyLocked)
+          else s.nameLayer()
+        }
         if (e.code === 'KeyA') {
           e.preventDefault()
           s.clearTool()
-          d.selectMany(d.hole.parts.filter((p) => s.showScenery || p.kind !== 'decor').map((p) => p.id))
+          d.selectMany(
+            s.visible.hole.parts.filter((p) => s.showScenery || p.kind !== 'decor').map((p) => p.id),
+          )
           s.tab = 'properties'
           s.invalidate()
         }
@@ -251,6 +265,8 @@ export function Editor({ g }: { g: Game }) {
       window.removeEventListener('resize', resize)
       window.removeEventListener('blur', cancel)
       s.surface = undefined
+      d.onLocked = () => {}
+      window.clearTimeout(timeout)
     }
   }, [s, d, g])
   const tool = (
@@ -468,6 +484,7 @@ export function Editor({ g }: { g: Game }) {
                   >
                     <Icon name={symbol} size={19} />
                     {small && <span>{compact ?? label}</span>}
+                    {id === 'layers' && s.visibility.size > 0 && <Icon name="eyeOff" size={14} />}
                     {id === 'layers' && d.multiple && (
                       <em className="selection-count">{d.ids.length}</em>
                     )}

@@ -1235,6 +1235,7 @@ export class Game {
     if (this.screen === 'studio' && this.studio) {
       frame.view = this.studio.view(seconds)
       frame.preview = this.studio.forecast
+      frame.omit = this.studio.cutaway?.ids
       frame.grid = this.studio.d.grid
       frame.hidden = true
       frame.hidePole = !this.studio.d.view.inspect

@@ -24,6 +24,7 @@
     "src/editor/sketch.ts",
     "src/editor/sculpt.ts",
     "src/editor/selection.ts",
+    "src/editor/layers.ts",
     "src/editor/reshape.ts",
     "src/editor/measure.ts",
     "src/editor/landscape.ts",

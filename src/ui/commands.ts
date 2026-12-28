@@ -75,7 +75,7 @@ export function commands(g: Game, all = false) {
     moving,
   )
   if (all) {
-    const shape = d.selected && !d.multiple && dimensions(d.selected).length > 0
+    const shape = d.selected && !d.selected.locked && !d.multiple && dimensions(d.selected).length > 0
     list.push(
       {
         id: 'shape',
@@ -92,6 +92,22 @@ export function commands(g: Game, all = false) {
         tip: k.multi,
         key: 'M',
         run: () => s.multi(true),
+      },
+      {
+        id: 'name-layer',
+        icon: 'layers',
+        label: t.layer.create,
+        tip: t.layer.groupTip,
+        key: '⌘ / Ctrl G',
+        run: d.selected ? () => s.nameLayer() : undefined,
+      },
+      {
+        id: 'protect-selection',
+        icon: d.anyLocked ? 'unlock' : 'lock',
+        label: d.anyLocked ? t.layer.unlock : t.layer.lock,
+        tip: t.layer.lockTip,
+        key: '⌘ / Ctrl ⇧ G',
+        run: d.selected ? () => d.lock(!d.anyLocked) : undefined,
       },
       {
         id: 'layers',

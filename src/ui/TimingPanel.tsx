@@ -95,6 +95,7 @@ function Track({
           className="drive-join"
           title={b.follow}
           aria-label={b.follow + ' ' + label}
+          disabled={!!p.locked}
           aria-pressed={m.checked.has(p.id)}
           onClick={() => m.choose(p.id)}
         >
@@ -138,9 +139,17 @@ function Speed({ t, m }: { t: Language; m: Timing }) {
   const range = travel(p)
   return (
     <>
-      {dial('speed', t.speed, 240, 5, '°/s')}
-      {p.kind === 'gate' && !p.speed && <p>{b.zero}</p>}
-      {dial('phase', t.phase, 360, 5, '°')}
+      {p.locked ? (
+        <p>
+          <Icon name="lock" size={16} /> {t.layer.locked} · {p.speed ?? 0} °/s · {p.phase ?? 0}°
+        </p>
+      ) : (
+        <>
+          {dial('speed', t.speed, 240, 5, '°/s')}
+          {p.kind === 'gate' && !p.speed && <p>{b.zero}</p>}
+          {dial('phase', t.phase, 360, 5, '°')}
+        </>
+      )}
       <h3>{b.line}</h3>
       <div className="drive-dial">
         <NumberField
@@ -288,7 +297,8 @@ export function TimingPanel({ g }: { g: Game }) {
                     <button
                       type="button"
                       className="secondary"
-                      disabled={!m.tick}
+                      disabled={!m.tick || m.parts.some((q) => q.locked)}
+                      title={m.parts.some((q) => q.locked) ? t.layer.blocked : undefined}
                       onClick={() => m.origin()}
                     >
                       <Icon name="flag" size={17} />

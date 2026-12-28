@@ -43,12 +43,14 @@ function landscapeKey(c: Course) {
     env.bearing,
     sceneryBounds(c),
     c.tee.y,
-    c.hole.parts.filter(
-      (p) =>
-        isTrack(p) ||
-        (env.place === 'krabi' && (tidalPalm(p) || p.kind === 'island')) ||
-        (env.place === 'stockholm' && p.decor === 'redHouse'),
-    ),
+    c.hole.parts
+      .filter(
+        (p) =>
+          isTrack(p) ||
+          (env.place === 'krabi' && (tidalPalm(p) || p.kind === 'island')) ||
+          (env.place === 'stockholm' && p.decor === 'redHouse'),
+      )
+      .map((p) => ({ ...p, layer: undefined, locked: undefined })),
   ])
 }
 
@@ -63,6 +65,7 @@ export interface Frame {
   hidden?: boolean
   hidePole?: boolean
   grid?: boolean
+  omit?: ReadonlySet<string>
   pull?: BallPull
   preview?: () => Preview | undefined
 }
@@ -310,6 +313,7 @@ export class World {
       this.number,
       t,
       frame.preview?.(),
+      frame.omit,
     )
     this.field.pile?.(
       frame.ball,

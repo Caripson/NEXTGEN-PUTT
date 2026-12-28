@@ -30,6 +30,7 @@ import { plantingHeight, followSoil } from './planting'
 import { isScenery } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
 import { gauge, dimensionDrag } from './measure'
+import { PlanLayers } from './layers'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
@@ -107,7 +108,7 @@ export class Studio {
   blocked = false
   get shapeKey() {
     const p = this.d.selected
-    if (!p || this.d.multiple || this.shaping?.id !== p.id) return
+    if (!p || p.locked || this.d.multiple || this.shaping?.id !== p.id) return
     const keys = dimensions(p)
     return keys.includes(this.shaping.key) ? this.shaping.key : keys[0]
   }
@@ -127,6 +128,7 @@ export class Studio {
     }
     const p = this.d.selected
     if (!p || this.d.multiple) return
+    if (p.locked) return this.d.onLocked(p)
     this.cancel()
     this.clearTool()
     this.focus(p.id)
@@ -172,6 +174,35 @@ export class Studio {
   marquee = false
   layerShelf: Shelf = 'all'
   layerSearch = ''
+  layerNameOpen = false
+  readonly visibility = new PlanLayers()
+  get cutaway() {
+    if (
+      !this.visibility.size ||
+      this.d.view.inspect ||
+      this.sketch ||
+      this.landscape ||
+      this.sculpt ||
+      this.timing ||
+      this.lab ||
+      this.survey
+    )
+      return
+    return this.visibility.filter(this.d.course)
+  }
+  get visible() {
+    return this.cutaway?.visible ?? this.d.course
+  }
+  toggleLayer(name?: string) {
+    this.cancel()
+    this.clearTool()
+    if (name) {
+      this.visibility.toggle(name)
+      if (this.visibility.hidden(name))
+        this.d.selectMany(this.d.group.filter((p) => p.layer !== name).map((p) => p.id))
+    } else this.visibility.clear()
+    this.invalidate()
+  }
   setsOpen = false
   assembly?: Assembly
   stampYaw = 0
@@ -350,7 +381,7 @@ export class Studio {
     const extra = this.sketch?.plan.pieces
     const c = extra?.length
       ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
-      : (this.previewCourse ?? this.d.course)
+      : (this.previewCourse ?? this.visible)
     this.d.fit(w / h, this.showScenery, c)
     const range = fitCourse(
       c,
@@ -375,6 +406,7 @@ export class Studio {
     this.invalidate()
   }
   invalidate() {
+    if (this.visibility.size && !this.d.view.inspect) this.visibility.reveal(this.d.group)
     this.dirty = true
     this.update()
   }
@@ -412,6 +444,7 @@ export class Studio {
     this.invalidate()
   }
   clearTool() {
+    this.layerNameOpen = false
     this.shaping = undefined
     this.connection = undefined
     this.blocked = false
@@ -436,6 +469,7 @@ export class Studio {
     const p = this.d.hole.parts.find((v) => v.id === id)
     if (!p) return
     if (isBackdrop(p)) this.planScenery = true
+    this.visibility.reveal([p])
     this.d.select(id)
     this.d.view.focus = middle(p)
     this.d.view.distance = clamp(
@@ -444,6 +478,41 @@ export class Studio {
       this.d.view.distance,
     )
     if (this.small) this.drawer = false
+    this.invalidate()
+  }
+  nameLayer() {
+    if (!this.d.selected) return
+    this.activate('properties')
+    this.layerNameOpen = true
+    this.invalidate()
+  }
+  selectLayer(parts: Part[], focus = false) {
+    if (!parts.length) return
+    this.clearTool()
+    if (parts.some(isBackdrop)) this.planScenery = true
+    this.visibility.reveal(parts)
+    this.d.selectMany(parts.map((p) => p.id))
+    this.tab = 'properties'
+    this.drawer = !focus || !this.small
+    if (focus) {
+      const o = pivot(parts),
+        v = this.d.view
+      let radius = 1.31
+      for (const p of parts) {
+        const full = normalize(p)
+        const height = full.height ?? 0
+        radius = Math.max(
+          radius,
+          distance(middle(p), o) +
+            Math.abs(p.y - o.y) +
+            Math.max(reach(full), Math.hypot(full.width ?? 0, full.length ?? 0) * 0.51, height),
+        )
+      }
+      const a = this.area
+      const fit = a ? Math.min(a.right - a.left, a.bottom - a.top) / a.height : 1
+      v.focus = o
+      v.distance = clamp((2.48 * radius) / Math.max(0.19, fit), 3, MAX_CAMERA_RANGE)
+    }
     this.invalidate()
   }
   chooseSet(group: Assembly) {
@@ -460,7 +529,7 @@ export class Studio {
     this.invalidate()
   }
   private blueprint(assembly: Assembly, at: XY) {
-    const c = this.d.course
+    const c = this.visible
     const base = this.ground(at, this.d.view.focus.y)
     const p = this.ground(at, atSurface(c, base.x, base.z) ?? 0)
     if (this.d.grid) {
@@ -522,6 +591,7 @@ export class Studio {
     this.invalidate()
   }
   startSculpt(source?: Part) {
+    if (source?.locked) return this.d.onLocked(source)
     if (this.sculpt || this.sketch || this.lab || this.landscape || (source && !isShape(source))) return
     this.cancel()
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
@@ -663,6 +733,7 @@ export class Studio {
       this.invalidate()
       return
     }
+    if (result && result.old?.locked) return this.d.onLocked(result.old)
     this.survey = undefined
     this.refit = false
     if (this.previousView) {
@@ -867,7 +938,7 @@ export class Studio {
   private pin(p: XY) {
     let target: Socket | undefined,
       near = 24
-    for (const s of this.d.course.sockets) {
+    for (const s of this.visible.sockets) {
       const d = dist(this.screen(s), p)
       if (d < near) {
         target = s
@@ -877,7 +948,7 @@ export class Studio {
     return target
   }
   private pick(p: XY) {
-    const c = this.d.course
+    const c = this.visible
     const hit = new Set<string>()
     for (const part of [...c.hole.parts].reverse()) {
       if (isBackdrop(part) && !this.showScenery) continue
@@ -917,10 +988,13 @@ export class Studio {
     if (this.showScenery)
       for (const part of c.hole.parts)
         if (part.kind === 'island' && inside(this.ground(p, part.y), part)) hit.add(part.id)
-    return [...hit]
+    // Cycle through unlocked objects first, even through a locked bridge.
+    // Locked objects remain selectable for inspection and unlocking.
+    const locked = new Set(c.hole.parts.filter((q) => q.locked).map((q) => q.id))
+    return [...hit].sort((a, b) => Number(locked.has(a)) - Number(locked.has(b)))
   }
   private preview(tool: Tool, at: XY) {
-    const c = this.d.course
+    const c = this.visible
     const base = defaultsFor(tool)
     const target = this.d.snap && isTrack(base) ? this.pin(at) : undefined
     const from = this.ground(at, this.d.view.focus.y)
@@ -1170,7 +1244,13 @@ export class Studio {
     const id = hits[0],
       selected = this.d.selected
     const moving =
-      !this.tool && !this.pan && e.button === 0 && !e.shiftKey && id && this.d.ids.includes(id)
+      !this.tool &&
+      !this.pan &&
+      e.button === 0 &&
+      !e.shiftKey &&
+      id &&
+      this.d.ids.includes(id) &&
+      !this.d.anyLocked
     const v = this.d.view
     const type = this.tool
       ? 'add'
@@ -1287,7 +1367,11 @@ export class Studio {
         if (this.brush && this.tool) this.brush.extend(this.preview(this.tool, to))
         break
       case 'move':
-        this.d.move(drag.anchor.x + next.x - drag.origin.x, drag.anchor.z + next.z - drag.origin.z)
+        this.d.move(
+          drag.anchor.x + next.x - drag.origin.x,
+          drag.anchor.z + next.z - drag.origin.z,
+          this.visible,
+        )
         this.dirty = true
         break
       case 'orbit':
@@ -1387,9 +1471,9 @@ export class Studio {
     if (drag.kind === 'marquee') {
       if (drag.motion) {
         const { x, y } = drag.at
-        const ids = this.d.hole.parts
+        const ids = this.visible.hole.parts
           .filter((part) => {
-            if (!this.showScenery && isBackdrop(part)) return false
+            if (part.locked || (!this.showScenery && isBackdrop(part))) return false
             const at = this.screen(middle(part))
             return (at.x - x) * (at.x - p.x) <= 0 && (at.y - y) * (at.y - p.y) <= 0
           })
@@ -1481,7 +1565,7 @@ export class Studio {
     if (!this.dirty && size === this.previous) return
     this.dirty = false
     this.previous = size
-    const c = this.d.course
+    const c = this.visible
     const guides = new Guides((p) => this.screen(p))
     if (this.timing) {
       guides.timing(this.timing, v.inspect)

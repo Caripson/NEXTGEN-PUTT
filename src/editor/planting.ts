@@ -28,7 +28,7 @@ export function followSoil(before: Hole, after: Hole) {
   const updated = compile(after)
   let changed = false
   const parts = after.parts.map((p) => {
-    if (!supported(p) || previous.get(p.id) !== p) return p
+    if (p.locked || !supported(p) || previous.get(p.id) !== p) return p
     const old = plantingHeight(original, p)
     if (old === undefined || Math.abs(old - p.y) > 0.005) return p
     const y = plantingHeight(updated, p)

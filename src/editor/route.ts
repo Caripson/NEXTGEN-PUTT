@@ -59,7 +59,8 @@ export function openEnds(parts: Part[], join?: Join, target?: Join) {
   if (!join) return parts
   return parts.map((p) => {
     const remove = (p.id === join.id ? join.wall : 0) | (p.id === target?.id ? target.wall : 0)
-    return remove ? { ...p, walls: (normalize(p).walls ?? 0) & ~remove } : p
+    const current = normalize(p).walls ?? 0
+    return current & remove ? { ...p, walls: current & ~remove } : p
   })
 }
 export const finite = (p: Point) =>

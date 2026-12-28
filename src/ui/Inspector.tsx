@@ -17,6 +17,7 @@ import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
 import { isShape } from '../course/contour'
 import type { IslandSoil } from '../course/landform'
+import { LayerTools, Protected } from './LayerTools'
 import { IslandFields } from './IslandFields'
 import { BaseControls } from './BaseControls'
 import { ShapeToggle } from './ShapeBar'
@@ -468,7 +469,10 @@ export function Inspector({ g }: { g: Game }) {
   return (
     <div className="properties">
       {tab === 'properties' || tab === 'parts' ? (
-        <Properties key={d.selected?.id} g={g} />
+        <>
+          <LayerTools g={g} />
+          {d.anyLocked ? <Protected g={g} /> : <Properties key={d.selected?.id} g={g} />}
+        </>
       ) : tab === 'conditions' ? (
         <Environment g={g} />
       ) : tab === 'validation' ? (

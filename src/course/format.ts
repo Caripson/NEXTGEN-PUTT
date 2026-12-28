@@ -1,6 +1,7 @@
 import {
   MAX_KNOTS,
   MAX_MOUNDS,
+  LAYER_NAME,
   mounts,
   kinds,
   weatherEffects,
@@ -75,6 +76,8 @@ const part = object(
   {
     id,
     kind: options(kinds),
+    layer: string(LAYER_NAME),
+    locked: bool,
     x: number(-80, 80),
     y: number(-8, 24),
     z: number(-80, 80),

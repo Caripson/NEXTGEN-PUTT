@@ -18,6 +18,7 @@ import {
 } from './selection'
 import { openEnds, type Join, type Plan } from './route'
 import { plantingHeight, followSoil } from './planting'
+import { layerName, lockedChange, editableCopy } from './layers'
 import { designBounds } from '../course/objects'
 import type { Sculpt } from './sculpt'
 import { MAX_PARTS } from '../course/format'
@@ -108,7 +109,9 @@ export function signature(hole: Hole) {
   const conditions = { ...hole.conditions, turf: undefined, vegetation: undefined, lights: undefined }
   return JSON.stringify([
     conditions,
-    hole.parts.filter((p) => !isBackdrop(p)).map((p) => ({ ...p, color: undefined })),
+    hole.parts
+      .filter((p) => !isBackdrop(p))
+      .map((p) => ({ ...p, color: undefined, layer: undefined, locked: undefined })),
   ])
 }
 export function attach(p: Part, target: Socket, anchor = 0): Part {
@@ -163,6 +166,7 @@ export class Draft {
   grid = true
   trace: Point[] = []
   showTrace = true
+  onLocked: (piece: Part) => void = () => {}
   onChange: (saved: boolean) => void = () => {}
   constructor(hole: Hole, proof?: Proof) {
     this.current = {
@@ -194,6 +198,9 @@ export class Draft {
   get group() {
     const ids = new Set(this.ids)
     return this.hole.parts.filter((p) => ids.has(p.id))
+  }
+  get anyLocked() {
+    return this.group.some((p) => p.locked)
   }
   get multiple() {
     return this.ids.length > 1
@@ -264,7 +271,12 @@ export class Draft {
     this.bound = undefined
     this.onChange(true)
   }
-  private transact(hole: Hole, selected?: string | readonly string[]) {
+  private transact(hole: Hole, selected?: string | readonly string[], management = false) {
+    const blocked = !management && lockedChange(this.hole.parts, hole.parts)
+    if (blocked) {
+      this.onLocked(blocked)
+      return false
+    }
     const open = !!this.editStart
     if (!open) this.begin()
     const change =
@@ -275,6 +287,34 @@ export class Draft {
     this.bound = undefined
     if (!open) this.finish()
     else this.onChange(false)
+    return true
+  }
+  private organize(ids: readonly string[], update: (piece: Part) => void) {
+    if (!ids.length || this.editing) return false
+    const selected = new Set(ids)
+    const parts = this.hole.parts.map((piece) => {
+      if (!selected.has(piece.id)) return piece
+      const copy = { ...piece }
+      update(copy)
+      if (copy.layer === piece.layer && !!copy.locked === !!piece.locked) return piece
+      return copy
+    })
+    if (parts.every((p, i) => p === this.hole.parts[i])) return false
+    return this.transact({ ...this.hole, parts }, undefined, true)
+  }
+  assignLayer(name: string, ids = this.ids) {
+    const value = layerName(name)
+    if (!value && name) return false
+    return this.organize(ids, (part) => {
+      if (value) part.layer = value
+      else delete part.layer
+    })
+  }
+  lock(on: boolean, ids = this.ids) {
+    return this.organize(ids, (part) => {
+      if (on) part.locked = true
+      else delete part.locked
+    })
   }
   undo() {
     this.finish()
@@ -310,6 +350,7 @@ export class Draft {
     const old = uniqueMarker(kind) ? this.hole.parts.find((p) => p.kind === kind) : undefined
     if (this.hole.parts.length >= MAX_PARTS && !old) return
     let p = { ...part(kind, old?.id ?? newId(), at.x, at.z, at.y), ...props }
+    if (old?.layer) p.layer = old.layer
     if (!positioned) {
       if (target && isTrack(p)) p = attach(p, target)
       else if (this.snap && isTrack(p)) p = snapped(p, this.course)
@@ -323,15 +364,13 @@ export class Draft {
       parts.push({ ...part('straight', newId(), o.x, o.z, p.y, p.yaw), walls: 7 })
     }
     parts = parts.concat(p)
-    this.transact({ ...this.hole, parts }, p.id)
-    return p
+    if (this.transact({ ...this.hole, parts }, p.id)) return p
   }
   sculpt(pad: Sculpt) {
     if (pad.course.hole !== this.hole || pad.dragging) return false
     const { parts, part, problem } = pad.plan
     if (!parts || !part || problem) return false
-    this.transact({ ...this.hole, parts }, part.id)
-    return true
+    return this.transact({ ...this.hole, parts }, part.id)
   }
   /** Commit the preview as normal parts. Joining opens only the exact
    * end chosen for this extension, in the same undo item as the new track. */
@@ -350,8 +389,7 @@ export class Draft {
     const prior = openEnds(this.hole.parts, join, target)
     const next = { ...this.hole, parts: [...prior, ...pieces] }
     const selected = pieces.find((p) => p.kind === 'cup') ?? pieces.at(-1)!
-    this.transact(next, selected.id)
-    return true
+    return this.transact(next, selected.id)
   }
   /** One brush gesture is one revision, save, rebuild and undo entry.
    * Each object remains a normal editable, independently movable part. */
@@ -377,7 +415,7 @@ export class Draft {
   /** The landscape overlay can only remove and add scenery. Provisional
    * preview IDs never enter the author's file or the undo stack. */
   plant(added: readonly Part[], removed: ReadonlySet<string>) {
-    const keep = this.hole.parts.filter((p) => p.kind !== 'decor' || !removed.has(p.id))
+    const keep = this.hole.parts.filter((p) => p.locked || p.kind !== 'decor' || !removed.has(p.id))
     if (
       added.length + keep.length > MAX_PARTS ||
       (keep.length === this.hole.parts.length && !added.length)
@@ -391,11 +429,11 @@ export class Draft {
     )
     return true
   }
-  edit(changes: Partial<Part>, snap = false) {
+  edit(changes: Partial<Part>, snap = false, surface?: Course) {
     const p = this.selected
     if (!p) return
     let next = { ...p, ...changes }
-    if (snap && this.snap) next = snapped(next, this.course)
+    if (snap && this.snap) next = snapped(next, surface ?? this.course)
     if (!validCoordinates(next)) return
     this.transact({ ...this.hole, parts: this.hole.parts.map((a) => (a.id === p.id ? next : a)) })
   }
@@ -403,15 +441,14 @@ export class Draft {
   reshape(values: Part[]) {
     if (!values.length || values.some((p) => !validCoordinates(p))) return false
     const changes = new Map(values.map((p) => [p.id, p]))
-    this.transact({ ...this.hole, parts: this.hole.parts.map((p) => changes.get(p.id) ?? p) })
-    return true
+    return this.transact({ ...this.hole, parts: this.hole.parts.map((p) => changes.get(p.id) ?? p) })
   }
   changeGroup(update: (p: Part) => Part) {
     return this.reshape(this.group.map(update))
   }
-  translate(dx: number, dz: number, dy = 0, snap = false) {
+  translate(dx: number, dz: number, dy = 0, snap = false, surface?: Course) {
     const changes = moveBy(this.group, dx, dz, dy)
-    return this.reshape(snap && this.snap ? snapGroup(changes, this.course) : changes)
+    return this.reshape(snap && this.snap ? snapGroup(changes, surface ?? this.course) : changes)
   }
   align(axis: 'x' | 'y' | 'z', space = false) {
     return this.reshape(arrange(this.group, axis, space))
@@ -426,7 +463,7 @@ export class Draft {
         if (markers.has(p.kind)) continue
         markers.add(p.kind)
       }
-      pieces.push({ ...p, id: newId() })
+      pieces.push(editableCopy(p, newId()))
     }
     if (!pieces.length || this.hole.parts.length + pieces.length > MAX_PARTS) return false
     this.transact(
@@ -445,22 +482,22 @@ export class Draft {
       ),
     )
   }
-  move(ox: number, oz: number) {
+  move(ox: number, oz: number, surface = this.course) {
     const p = this.selected
     if (!p) return
     const unit = this.grid ? 0.05 : 0.001
     const x = Math.round(ox / unit) * unit,
       z = Math.round(oz / unit) * unit
     if (this.multiple) {
-      this.translate(x - p.x, z - p.z, 0, true)
+      this.translate(x - p.x, z - p.z, 0, true, surface)
       return
     }
-    const base = atSurface(this.course, x, z, p.y + 0.5) ?? atSurface(this.course, x, z)
+    const base = atSurface(surface, x, z, p.y + 0.5) ?? atSurface(surface, x, z)
     const y =
       !isTrack(p) && p.kind !== 'island' && this.snap
-        ? (base ?? plantingHeight(this.course, { ...p, x, z }) ?? p.y)
+        ? (base ?? plantingHeight(surface, { ...p, x, z }) ?? p.y)
         : p.y
-    this.edit({ x, z, y }, true)
+    this.edit({ x, z, y }, true, surface)
   }
   rotate(degrees = 15) {
     if (this.multiple) {
@@ -492,7 +529,7 @@ export class Draft {
     const p = this.selected
     if (!p || uniqueMarker(p.kind) || this.hole.parts.length >= MAX_PARTS) return
     const socket = socketsFor(p)[1]
-    const q = { ...p, id: newId() }
+    const q = editableCopy(p, newId())
     const next = socket && this.snap ? attach(q, socket) : { ...q, x: q.x + 0.42, z: q.z + 0.42 }
     if (!validCoordinates(next)) return
     this.transact({ ...this.hole, parts: [...this.hole.parts, next] }, next.id)

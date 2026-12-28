@@ -365,7 +365,9 @@ export class Landscape {
       }
       if (style.erase) {
         const hit = new Set(
-          parts.filter((p) => samples.some((q) => distance(p, q) <= style.radius)).map((p) => p.id),
+          parts
+            .filter((p) => !p.locked && samples.some((q) => distance(p, q) <= style.radius))
+            .map((p) => p.id),
         )
         for (const id of hit) if (this.initial.has(id)) removed.add(id)
         added.push(...start.added.filter((p) => !hit.has(p.id)))

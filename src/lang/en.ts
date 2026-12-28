@@ -1,5 +1,37 @@
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  layer: {
+    title: 'Named layers',
+    hide: 'Hide on plan',
+    show: 'Show on plan',
+    showAll: 'Show all layers',
+    reveal: 'Hidden layers return in 3D and during play. In the plan you can work below them.',
+    create: 'Group in layer',
+    assignment: 'Set layer',
+    label: 'Layer name',
+    placeholder: 'e.g. Pier',
+    repeated: 'Move selection to existing layer',
+    existing: 'Choose a layer',
+    select: 'Select layer',
+    focus: 'Frame layer',
+    remove: 'Remove from layer',
+    save: 'Apply name',
+    explanation:
+      'Choose a name to group pieces. A matching name joins an existing layer. Select the whole layer to rename it.',
+    lock: 'Lock selection',
+    unlock: 'Unlock selection',
+    locked: 'Locked',
+    lockLayer: 'Lock layer',
+    unlockLayer: 'Unlock layer',
+    blocked: 'A locked piece would change. Unlock it in Layers first.',
+    hint: 'Locked pieces stay in place when you draw, drag or erase. Copies are editable.',
+    only: 'Keep unlocked pieces selected',
+    mark: 'Select unlocked',
+    denied: 'Choose a different layer name.',
+    lockTip: 'Protect your selection from accidental edits. You can still copy it.',
+    groupTip:
+      'Name your selection so you can select or move it together. Layer names and locks travel with the file.',
+  },
   tools: {
     title: 'Tool guide',
     search: 'Find tools or parts',
