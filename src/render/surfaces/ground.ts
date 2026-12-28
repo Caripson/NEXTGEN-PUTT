@@ -165,13 +165,31 @@ const pigment = `
     gloss=mix(gloss,.34,screw);
     shimmer+=screw*.18;
   } else if (mat<2.5) {
-    vec3 cliff=texture2D(ngCliff,p*.53).rgb;
+    // Dressed pavers measured in metres with alternating stagger and a
+    // rolled edge. Gradients are taken before wrapping into a new slab.
+    vec2 uv=vec2(dot(p,ngTerrain.yz),dot(p,vec2(-ngTerrain.z,ngTerrain.y)));
+    vec2 slab=vec2(.947,.484);
+    vec2 grid=uv/slab + vec2(.5,.293);
+    grid.x+=mod(floor(grid.y),2.)*.5;
+    float shade=grain(floor(grid));
+    vec2 seam=(.5-abs(fract(grid)-.5))*slab;
+    vec2 dx=dFdx(uv),dy=dFdy(uv);
+    vec2 aa=clamp(.46*(abs(dx)+abs(dy)),.00016,.067);
+    float worn=texture2D(ngWave,uv*1.31).x;
+    float chip=smoothstep(.52,.96,worn);
+    vec2 join=1.-smoothstep(vec2(.0016)-aa,.0032+chip*.005+aa,seam);
+    join*=min(vec2(1.),vec2(.0046)/aa);
+    float groove=max(join.x,join.y);
+    float bevel=1.-smoothstep(.0022,.0089+chip*.004,min(seam.x,seam.y));
+    vec3 cliff=textureGrad(ngCliff,uv*.391+shade*vec2(.88,.61),dx*.391,dy*.391).rgb;
     float value=intensity(cliff);
-    base*=max(.13,.96+(value-.55)*1.51);
-    base*=mix(vec3(1.),cliff/max(.05,value),.22);
-    heightMM=2.7*value;
-    gloss=.68;
-    shimmer=.026;
+    float graininess=intensity(texture2D(ngCliff,uv*2.081).rgb);
+    base*=max(.13,.934+(value-.53)*.913+(shade-.5)*.216+(graininess-.492)*.646);
+    base*=mix(vec3(1.),cliff/max(.05,value),.273);
+    base*=1.-.78*groove+.077*bevel;
+    heightMM=1.94*value+.64*graininess-1.74*bevel-2.6*groove;
+    gloss=.584+.143*graininess+.107*bevel;
+    shimmer=.048*(1.-groove);
   } else if (mat>4.5) {
     vec2 flow=ngClock*min(1.7,.76+.084*length(ngGust))*vec2(.056,-.045)+ngGust*.011;
     vec4 ripple=texture2D(ngWave,p*.68+flow);

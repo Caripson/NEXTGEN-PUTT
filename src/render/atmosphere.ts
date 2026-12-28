@@ -55,7 +55,7 @@ export class Atmosphere {
       storm: { value: environments[this.place].storm ?? 0 },
       cavern: { value: this.place === 'cenote' ? 1 : 0 },
       visibility: { value: 0 },
-      ngRefractBed:{value:false},
+      ngRefractBed: { value: false },
       ngRefract: { value: null as T.Texture | null },
       time: { value: 0 },
       day: { value: 0.6 },
@@ -153,7 +153,7 @@ export class Atmosphere {
     // Keep sea-level haze on the horizon. A camera lifted to inspect a small
     // green should still be able to distinguish rail, turf and sand from above.
     const altitude = Math.max(1, cam.position.y - focus.y)
-    this.fog.density = Math.min(this.place === 'vik' ? 0.021 : 0.009, 0.225 / altitude)
+    this.fog.density = Math.min(this.place === 'vik' ? 0.0186 : 0.009, 0.225 / altitude)
     const shadowSize = time.detail === 'high' ? 2048 : 1024
     if (this.key.shadow.mapSize.x !== shadowSize) {
       this.key.shadow.map?.dispose()
@@ -182,7 +182,7 @@ export class Atmosphere {
       .set(0xd3adff)
       .lerp(new T.Color(0xffc583), clamp(day * 2, 0, 1))
       .lerp(new T.Color(0xfff1de), day ** 2)
-    this.key.intensity = (1.14 + day * 2.99) * (this.place === 'vik' ? 0.61 : 1)
+    this.key.intensity = (1.14 + day * 2.99) * (this.place === 'vik' ? 0.682 : 1)
     this.key.target.position.copy(focus)
     this.key.position.copy(this.key.target.position).addScaledVector(sun, 31)
     this.key.position.y += 9.25 + day * 8.6
@@ -190,7 +190,8 @@ export class Atmosphere {
       .set(0x694e80)
       .lerp(new T.Color(0xffbd8c), clamp(day * 1.75, 0, 1))
       .lerp(new T.Color(0xbdd7dd), day ** 2)
-    if (this.place === 'vik') this.fog.color.set(0xa6b8bf)
+    if (this.place === 'vik')
+      this.fog.color.set(0x282f56).lerp(new T.Color(0xbfced0), Math.min(1, day * 1.286))
     if (this.place === 'singapore') {
       this.fog.color.set(0x674a8c).lerp(new T.Color(0xc3cae1), day)
       this.fog.density = Math.min(0.0147, 0.26 / altitude)
@@ -244,8 +245,8 @@ export class Atmosphere {
   ) {
     const high = detail === 'high'
     if (!environments[this.place].dry) this.rim.capture(renderer, scene, detail)
-    const visibility = detail==='low' ? 0 : (environments[this.place].visibility??0)
-    this.uniforms.ngRefractBed.value=high
+    const visibility = detail === 'low' ? 0 : (environments[this.place].visibility ?? 0)
+    this.uniforms.ngRefractBed.value = high
     this.uniforms.visibility.value = visibility
     this.uniforms.ngRefract.value = visibility ? this.maps.water.sunlight() : null
     unbindDeck(this.uniforms)

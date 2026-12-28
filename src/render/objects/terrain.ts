@@ -1,3 +1,4 @@
+import { column } from './basalt'
 import { geode } from './crystal'
 import { offset } from '../../course/model'
 import { tint, place } from '../art'
@@ -5,7 +6,7 @@ import { clump } from '../botany'
 import type { Model } from './kit'
 
 export function terrain(m: Model) {
-  const { at, rnd, h, p, green, land, stone, sand, detail } = m
+  const { at, rnd, h, p, green, land, sand, detail } = m
   switch (p.decor) {
     case 'stoneArch':
       m.canyon.arch(at, rnd, p.color ?? '#d78557')
@@ -33,26 +34,17 @@ export function terrain(m: Model) {
         const ring = i === 0 ? 0 : i < 7 ? 1 : 2
         const r = ring === 0 ? 0 : ring === 1 ? 0.222 : n % 2 ? 0.385 : 0.444
         const a = p.yaw + n * (ring === 1 ? 60 : 30)
-        const y = 1 - r * 1.04 - 0.37 * rnd()
-        const q = offset(p, a, r * h, 0, (y * 0.5 - 0.043) * h)
-        const w = 0.249 * h
-        stone.put(
-          'hex',
+        const y = i ? 1 - r * 1.04 - 0.37 * rnd() : 0.986
+        const q = offset(p, a, r * h, 0, -0.089 * h)
+        column(
+          m.basalt,
           q,
-          w,
-          (y + 0.09) * h,
-          w,
-          tint('#434852', 0.59 + 0.42 * rnd()),
-          (p.yaw * Math.PI) / 180 + 0.524,
-        )
-        stone.put(
-          'hex',
-          place(q, 0, (y * 0.5 + 0.047) * h),
-          w * 0.962,
-          0.012 * h,
-          w * 0.963,
-          '#798284',
-          (p.yaw * Math.PI) / 180 + 0.524,
+          0.249 * h,
+          (y + 0.089) * h,
+          m.a + 0.524,
+          Math.floor(rnd() * 0x10000000),
+          detail,
+          p.color,
         )
       }
       break

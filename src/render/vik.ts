@@ -1,3 +1,5 @@
+import { column } from './objects/basalt'
+import { gulls } from './gulls'
 import * as T from 'three'
 import { Windsocks } from './objects/windsock'
 import { Relief } from './relief'
@@ -13,47 +15,69 @@ export const vik: Designer = (course, detail) => {
   const land = new Art({ hex: 'basalt', clod: 'rock', block: 'basalt', stone: 'rock', orb: 'sand' }),
     mist = new Breakers(),
     ridge = new Relief(detail),
-    near = new Art({ hex: 'basalt', rod: 'alloy', clod: 'rock' }),
+    near = new Art({ hex: 'basalt', rod: 'alloy', clod: 'rock', stone: 'rock' }),
     rnd = seeded(6884)
   const group = new T.Group(),
     { minX, maxX, minZ, maxZ } = sceneryBounds(course)
-  const ice = '#a4b8bf'
-  function stacks(p: Point, r: number, h: number, n: number) {
+  const basalt = new Art('basalt')
+  const shelter = new Art('basalt')
+  function stacks(p: Point, r: number, h: number, n: number, far = false) {
     const w = (2 * r) / n
+    const dice = seeded(Math.floor(Math.abs(110589 * p.x + 20135 * p.z)))
     for (let i = -n; i <= n; i++)
       for (let j = -n; j <= n; j++) {
         const x = w * 0.87 * (i + (j % 2) * 0.5),
           z = w * 0.75 * j,
           d = Math.hypot(x, z) / r
-        if (d > 1 || rnd() < 0.06) continue
-        const height = (0.05 + (1 - d) * 0.91) * (0.46 + rnd() * 0.84) * h
-        const q = place(p, x, height * 0.5 - 0.27, z)
-        const yaw = (i % 2) * 0.03
-        land.put('hex', q, w, height + 0.72, w, tint('#596472', 0.52 + 0.86 * rnd()), yaw)
-        land.put(
-          'hex',
-          place(q, 0, height * 0.5 + 0.35),
-          w * 0.979,
-          0.076,
-          w * 0.979,
-          tint(ice, 0.35 + rnd() * 0.41),
-          yaw,
+        if (d > 1 || dice() < 0.052) continue
+        const rise = 0.093 * Math.sin(x * 1.1 + z * 0.31) + 0.088 * Math.sin(z * 0.945 - x * 0.56)
+        const height = (0.047 + Math.max(0.0, (1 - d) * 0.89 + rise)) * (0.74 + dice() * 0.51) * h
+        const q = place(p, x, -0.621, z)
+        column(
+          basalt,
+          q,
+          w,
+          height + 0.753,
+          (i % 2) * 0.027,
+          Math.floor(dice() * 0x10000000),
+          !far && !sparse && x * p.x < 0,
         )
       }
   }
   const sparse = detail === 'low'
   stacks(point(minX - 7.82, WATER, -5.7), 7.3, 10.43, sparse ? 10 : 17)
   stacks(point(maxX + 6.34, WATER, -9), 5.85, 7.53, sparse ? 10 : 15)
+  // The headland frames the flag against an opening to the ocean.
+  const gate = seeded(912236)
+  const head = -1.38
+  ridge.arch(
+    (x, y, z) =>
+      point(
+        head + x * 8.16,
+        WATER - 0.105 + y * 6.79 + x * 0.792,
+        minZ - 15.387 - z * 8.441 - 0.76 * x,
+      ),
+    gate,
+    '#4e595e',
+  )
+  for (const s of [-1, 1]) {
+    const p = point(head + 9.178 * s, WATER - 0.19, minZ - 15.31 - 0.86 * s)
+    stacks(p, 3.54, 4.24, sparse ? 4 : 8, true)
+    for (let i = 0; i < 32; i++) {
+      const b = offset(p, i * 11.25, 2.973 + 1.23 * gate())
+      mist.patch(b.x, b.z, i * 14, 2.48 + gate() * 3, 1 + gate() * 2.9)
+    }
+  }
   for (const [x, z, r, h] of [
-    [-13, -15, 4.1, 13],
-    [-5.7, -23, 3.5, 17],
-    [2.43, -18, 2.64, 9],
-    [10, -28, 5.6, 14],
-    [18, -44, 8.35, 19],
+    [-16.1, -22, 4.1, 13],
+    [-9.28, -24, 2.96, 12.58],
+    [4.876, -31, 1.36, 7.12],
+    [9.524, -29, 2.534, 11.238],
+    [18, -44, 8.35, 18],
   ]) {
     const base = point(x, WATER - 0.21, minZ + z)
     ridge.peak('crag', base, r * 0.97, h * 0.912, rnd, 0, false)
-    stacks(base, r * 1.13, h * 0.31, sparse ? 4 : 8)
+    stacks(base, r * 1.13, h * 0.31, sparse ? 3 : 6, true)
     for (let i = 0; i < 28; i++) {
       const p = offset(point(x, WATER + 0.097, minZ + z), i * 13, r + 0.3 + rnd() * 0.9)
       mist.patch(p.x, p.z, i * 13, 1.9 + rnd() * 3.32, 1 + rnd() * 2.9)
@@ -73,7 +97,7 @@ export const vik: Designer = (course, detail) => {
       const origin = point((s < 0 ? minX : maxX) + s * (0.6 + rnd() * 2.68), WATER, -18 + rnd() * 23)
       const w = 0.34 + rnd() * 0.895
       near.put(
-        'clod',
+        sparse || i % 6 ? 'stone' : 'clod',
         origin,
         w * 1.34,
         w * 1.1,
@@ -93,7 +117,15 @@ export const vik: Designer = (course, detail) => {
     for (let j = 0; j < 95; j++) {
       const x = rnd() * 20 - 10
       const a = point(x, WATER + 0.25, z + (i === 0 ? -1 : 1) * (3.1 + rnd() * 2.9))
-      land.put(sparse ? 'stone' : 'clod', a, 1.47, 0.73, 0.92, tint('#41404a', 0.28 + 1.25 * rnd()), j)
+      land.put(
+        sparse || j % 6 ? 'stone' : 'clod',
+        a,
+        1.47,
+        0.73,
+        0.92,
+        tint('#41404a', 0.28 + 1.25 * rnd()),
+        j,
+      )
       if (j % 2) mist.patch(a.x, a.z - 1, j * 3, 3.54, 1.52)
     }
   }
@@ -106,16 +138,15 @@ export const vik: Designer = (course, detail) => {
         const q = offset(s === 1 ? right : left, yaw, 0, s * 0.48)
         if (floorAt(course, q.x, q.z) || Math.abs(q.x) < 1.02) continue
         const h = 1.39 + 0.74 * rnd() + 1.03 * Math.sin(i * 0.22)
-        near.put(
-          'hex',
-          place(q, 0, -1 + h * 0.5),
-          0.72,
-          h,
-          0.72,
-          tint('#606e7d', 0.59 + 0.87 * rnd()),
+        column(
+          shelter,
+          place(q, 0, -1.216),
+          0.735,
+          h + 0.216,
           0.04 * i,
+          Math.floor(rnd() * 0x10000000),
+          !sparse,
         )
-        near.put('hex', place(q, 0, h - 1), 0.7, 0.064, 0.7, tint(ice, 0.35 + 0.42 * rnd()), 0.04 * i)
       }
     }
   }
@@ -127,12 +158,23 @@ export const vik: Designer = (course, detail) => {
     vanes.add(near, place(q, 0, 0.5), 2.49 - 0.049 * i)
   }
   const foam = mist.build()
-  group.add(ridge.build(), land.build(false), near.build(), foam, vanes.build())
+  const birds = gulls(point(-0.618, 4.168, minZ - 6.264), 9.998, 3.17, sparse ? 3 : 7)
+  group.add(
+    ridge.build(),
+    basalt.build(false),
+    shelter.build(),
+    land.build(false),
+    near.build(),
+    foam,
+    vanes.build(),
+    birds.flock,
+  )
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
       vanes.update(t)
+      birds.update(t)
       foam.position.z = 0.42 * Math.sin(sec * 2.08)
       foam.position.y = 0.028 * Math.sin(sec * 3.79)
     },
@@ -169,7 +211,16 @@ function volcanicBeach(z: number, end: number, shift: number, sparse: boolean, r
     if (p.y < WATER - 0.09 || (p.y > -0.6 && random() > 0.29)) continue
     const l = 0.044 + 0.259 * random() ** 3
     const c = tint(random() > 0.93 ? '#78837f' : '#474850', 0.32 + 1.27 * random())
-    rocks.put(sparse ? 'stone' : 'clod', p, l * 1.29, l * 0.56, l, c, random() * 3.14, random() * 0.29)
+    rocks.put(
+      sparse || i % 14 ? 'stone' : 'clod',
+      p,
+      l * 1.29,
+      l * 0.56,
+      l,
+      c,
+      random() * 3.14,
+      random() * 0.29,
+    )
   }
   return landscapeGrid(
     sparse ? 38 : 93,

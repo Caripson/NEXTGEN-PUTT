@@ -23,6 +23,7 @@ export function batches(detail: boolean) {
     sakura: new Foliage('sakura', detail ? 'high' : 'low'),
     skyline: new Art('city'),
     limestone: new Art('limestone'),
+    basalt: new Art('basalt'),
     ashlar: new Art('ashlar'),
     chamber: new Art('chamber'),
     pennants: new Pennants(),

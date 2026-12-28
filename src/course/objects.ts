@@ -95,6 +95,7 @@ export const objectTints: Partial<Record<Decoration, string>> = {
   windmill: '#ad5938',
   parasol: '#f15438',
   lounger: '#198891',
+  basalt: '#555d65',
   steamer: '#173855',
   boat: '#d94932',
   buoy: '#ee513e',

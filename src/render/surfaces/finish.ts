@@ -137,18 +137,27 @@ const finishes: Record<Finish, string> = {
     sheen=.012+.084*wet;
   `,
   basalt: `
-    vec3 surface=naturalRock(p*.611,w);
+    vec3 surface=naturalRock(p*vec3(.417,.52,.535),w);
     float cuts=grayOf(surface);
-    vec3 veins=texture2D(ngWave,uv*.09).rgb;
-    float seam=fract(uv.y*1.04+veins.b*.04+cuts*.073+vNgLocal.y*.472);
+    vec3 veins=texture2D(ngWave,uv*.097).rgb;
+    float grit=grayOf(texture2D(ngCliff,uv*vec2(1.421,1.31)).rgb);
+    float seam=fract(p.y*.992+veins.b*.041+cuts*.083+p.z*.019+p.x*.052+veins.x*.162);
     float damp=1.-smoothstep(-.91,.54,p.y+.18*veins.x);
     float crack=(1.-smoothstep(.004,.028,abs(seam-.5)))*(.36+.51*veins.b);
-    float dark=max(.083,.58+1.86*(cuts-.455)+.43*veins.x-.62*crack);
-    diffuseColor.rgb*=dark*(1.-damp*.506)*vec3(.86,.95,1.);
-    float salt=smoothstep(.71,.96,cuts)*(.66+abs(dn.y));
-    diffuseColor.rgb+=vec3(.161,.221,.226)*salt;
-    relief=mix(.012,.053,smoothstep(3.,16.,length(vViewPosition)))*cuts+.008*(veins.r-crack);
-    sheen=.069+.209*damp+.06*abs(dn.y);
+    float dark=max(.083,.73+2.16*(cuts-.455)+1.2*(grit-.52)+.422*veins.x-.625*crack);
+    vec3 stone=diffuseColor.rgb*dark*vec3(.91,.97,1.);
+    float salt=smoothstep(.639,.936,cuts*.62+grit*.38)*(.63+abs(dn.y));
+    stone+=vec3(.161,.221,.226)*salt;
+    // Yellow-green lichen breaks across adjacent stones where damp air
+    // reaches the sunlit ledges. Patches stop above the high-tide stain.
+    vec3 trend=texture2D(ngWave,p.xz*.043+p.y*.021).rgb;
+    float shelf=smoothstep(-.15,.773,dn.y);
+    float lichen=smoothstep(.61,.681,trend.x*.51+veins.x*.28+cuts*.21+.21*(grit-.51)+shelf*.071);
+    vec3 green=mix(vec3(.051,.077,.034), vec3(.38,.356,.129), smoothstep(.49,.81,veins.g+grit*.34));
+    diffuseColor.rgb=mix(stone,green*(.416+1.23*(grit-.339)),lichen*(.467+.37*shelf)*(1.-damp));
+    diffuseColor.rgb*=1.-damp*.568;
+    relief=mix(.021,.071,smoothstep(3.,16.,length(vViewPosition)))*cuts+.007*(veins.r-crack+grit)+lichen*.003;
+    sheen=.069+.209*damp+.06*shelf;
   `,
   moor: `
     // Glacial valleys. Ground colour follows exposure and the local pitch

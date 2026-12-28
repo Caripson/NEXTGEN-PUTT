@@ -634,3 +634,47 @@ test('All 240 wind indicators use one striped tube, follow the live wind and rep
   }
   disposeTree(group)
 })
+
+import { column } from '../src/render/objects/basalt'
+import { Art as StoneArt } from '../src/render/art'
+
+test('Basalt pillars close around their feet and chipped crest at both levels of detail', () => {
+  const shape = (detailed: boolean) => {
+    const art = new StoneArt('basalt')
+    column(art, point(1, -0.974, -2), 0.734, 2.77, 0.341, 97621, detailed)
+    const group = art.build()
+    const { triangles } = inspect(group)
+    const g = (group.children[0] as T.Mesh).geometry
+    const points = g.getAttribute('position'),
+      normals = g.getAttribute('normal')
+    const edges = new Map<string, number>(),
+      caps: number[] = []
+    for (let i = 0; i < points.count; i++) {
+      const vertex = (k: number) => new T.Vector3().fromBufferAttribute(points, k)
+      const u = vertex(i),
+        v = vertex(i % 3 === 2 ? i - 2 : i + 1)
+      const n = new T.Vector3().fromBufferAttribute(normals, i)
+      assert.ok(Math.abs(n.length() - 1) < 1e-5)
+      const key = u.toArray().join(',') + '|' + v.toArray().join(',')
+      const rev = v.toArray().join(',') + '|' + u.toArray().join(',')
+      assert.ok(!edges.has(key))
+      edges.set(key, 1)
+      if (edges.has(rev)) {
+        edges.delete(key)
+        edges.delete(rev)
+      }
+      if (u.y < -0.9 || u.y > 1.591) caps.push(...u.toArray())
+    }
+    assert.equal(edges.size, 0)
+    disposeTree(group)
+    return { caps: [...new Set(caps)].sort((a, b) => a - b), triangles }
+  }
+  const sparse = shape(false),
+    fine = shape(true)
+  assert.ok(fine.triangles > sparse.triangles)
+  assert.deepEqual(fine.caps, sparse.caps)
+  const { group } = build('basalt', MAX_PARTS)
+  const budget = inspect(group)
+  assert.ok(budget.draws <= 4 && budget.triangles < 216000, JSON.stringify(budget))
+  disposeTree(group)
+})
