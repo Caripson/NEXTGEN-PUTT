@@ -8,7 +8,6 @@ import {
   START,
   isArc,
   isTrack,
-  mounts,
   weatherEffects,
   scenery,
   surfaces,
@@ -17,6 +16,7 @@ import {
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
 import { isShape } from '../course/contour'
+import { BaseControls } from './BaseControls'
 import { ShapeToggle } from './ShapeBar'
 import { GroupInspector, SetActions } from './GroupInspector'
 import { Landscapes } from './Landscapes'
@@ -145,13 +145,7 @@ function Properties({ g }: { g: Game }) {
               })
             }
           />
-          <SelectField
-            name={t.mount}
-            options={mounts}
-            labels={t.mounts}
-            value={p.mount ?? 'none'}
-            change={(mount) => d.edit({ mount })}
-          />
+          <BaseControls g={g} props={[p]} />
         </>
       )}
       {(hasCustomBody(k) || isMovingTool(k)) && (
@@ -164,7 +158,8 @@ function Properties({ g }: { g: Game }) {
       {field('z', 'Z', -80, 80, 0.05)}
       {field('y', t.elevation, -8, 24, 0.05)}
       {k !== 'cup' && field('yaw', t.heading, -360, 360, 5, '°')}
-      {p.width !== undefined &&
+      {k !== 'decor' &&
+        p.width !== undefined &&
         field('width', isPassage(k) ? t.openingWidth : k === 'slider' ? t.travel : t.width, 0.1, 24)}
       {p.length !== undefined && field('length', t.length, 0.05, 48)}
       {p.height !== undefined &&

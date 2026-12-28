@@ -261,7 +261,11 @@ export const sv: Language = {
   restoreColor: 'Originalfärg',
   recentTools: 'Senast använda',
   mount: 'Fundament',
-  mounts: ['Automatiskt', 'Sandö', 'Stensockel', 'Träbrygga', 'Inget'],
+  baseWidth: 'Bredd på fundament',
+  baseReset: 'Följ objektets storlek',
+  baseHint:
+    'Öar av samma material och liknande storlek flyter ihop på samma höjd. Dekor påverkar inte putten.',
+  mounts: ['Automatiskt', 'Sandö', 'Mossig strand', 'Klipphäll', 'Stensockel', 'Träbrygga', 'Inget'],
   effectLabel: 'Atmosfär',
   effectsByName: {
     clear: 'Standard',

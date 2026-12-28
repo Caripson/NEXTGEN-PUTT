@@ -1,11 +1,12 @@
 import { WATER, floorAt, type Course } from '../../course/geometry'
 import { DEG, offset, type Part } from '../../course/model'
-import { objects } from '../../course/objects'
+import { baseWidth, objects } from '../../course/objects'
 import { Art, place } from '../art'
+import { nativeSoil, type Root } from './banks'
 
 /** Automatically seat new trees and buildings beside a raised lane. Older
  * files keep the author's original anchors until a base is explicitly chosen. */
-export function foundation(c: Course, art: Art, p: Part) {
+export function foundation(c: Course, art: Art, p: Part, roots: Root[]) {
   const kind = p.decor
   if (!kind || !p.mount || p.mount === 'none' || p.y <= WATER + 0.015) return
   const def = objects[kind]
@@ -17,13 +18,9 @@ export function foundation(c: Course, art: Art, p: Part) {
         ? 'pier'
         : def.group === 'buildings'
           ? 'plinth'
-          : 'sand'
+          : nativeSoil(c.hole.conditions.place)
   }
-  const h = p.height ?? def.height
-  let r = h * def.radius
-  if (def.group === 'nature' && !['reeds', 'flowers', 'agave', 'fern', 'hedge'].includes(kind))
-    r = Math.min(r, h * 0.235)
-  const w = Math.max(0.24, r * 2.08)
+  const w = baseWidth(p, base)
   const yaw = p.yaw * DEG
   const depth = p.y - WATER + 0.12
   if (base === 'pier') {
@@ -42,18 +39,6 @@ export function foundation(c: Course, art: Art, p: Part) {
     art.put('block', place(p, 0, -0.58 * depth), w * 0.949, depth * 1.08, w * 0.949, '#ac8a67', yaw)
     art.put('block', place(p, 0, -0.098), w, 0.21, w, '#c59865', yaw)
   } else {
-    art.put('orb', place(p, 0, -depth * 0.79), w * 1.41, depth * 1.57, w * 1.53, '#e1ba7a', yaw)
-    for (let i = 0; i < 9; i++) {
-      const k = i % 3 ? 0.26 : 0.356
-      art.put(
-        'clod',
-        offset(p, p.yaw + i * 40, r * 0.97, 0, -depth * 0.38),
-        w * k,
-        depth * 0.53,
-        w * k,
-        '#987f65',
-        i,
-      )
-    }
+    roots.push({ x: p.x, y: p.y, z: p.z, radius: w / 2, soil: base })
   }
 }

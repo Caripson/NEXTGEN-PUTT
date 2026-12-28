@@ -82,7 +82,7 @@ export class SceneryCut {
     decorations.traverse((node) => {
       if (node instanceof Mesh) {
         for (const mat of Array.isArray(node.material) ? node.material : [node.material])
-          mat.clippingPlanes = planes
+          mat.clippingPlanes = mat.clippingPlanes?.length ? [...mat.clippingPlanes, ...planes] : planes
       }
     })
   }

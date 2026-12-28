@@ -20,6 +20,7 @@ import {
   type Part,
   type Point,
 } from '../course/model'
+import { baseWidth, customBase } from '../course/objects'
 import { moveBy, rotateAround, withinBounds } from './selection'
 
 export type Dimension = 'length' | 'width' | 'height' | 'rise' | 'turn' | 'yaw' | 'y' | 'bank'
@@ -29,8 +30,9 @@ export function dimensions(source: Part) {
   const d: Dimension[] = []
   const p = normalize(source)
   if (p.length != null) d.push('length')
-  if (p.width != null) d.push('width')
+  if (p.kind !== 'decor' && p.width != null) d.push('width')
   if (p.height != null) d.push('height')
+  if (customBase(p)) d.push('width')
   if (isTrack(p) && !['cross', 'fork', 'green', 'contour'].includes(p.kind)) d.push('rise')
   if (p.turn != null) d.push('turn')
   if (isArc(p)) d.push('bank')
@@ -39,6 +41,7 @@ export function dimensions(source: Part) {
   return d
 }
 export function dimensionValue(p: Part, k: Dimension) {
+  if (k === 'width' && customBase(p)) return baseWidth(p)
   return normalize(p)[k] ?? 0
 }
 export function unit(k: Dimension) {

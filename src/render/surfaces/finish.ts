@@ -17,6 +17,7 @@ export type Finish =
   | 'karst'
   | 'basalt'
   | 'sand'
+  | 'moss'
   | 'leaves'
   | 'blade'
   | 'bark'
@@ -116,6 +117,20 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb=mix(block,block*.36,stone);
     relief=.011*grain-.013*stone;
     sheen=.008;
+  `,
+  moss: `
+    vec3 surface=naturalRock(p*.59,w);
+    float stone=grayOf(surface);
+    vec3 lichen=texture2D(ngWave,p.xz*.22).rgb;
+    float grit=texture2D(ngGrass,p.xz*.99).g;
+    float rough=smoothstep(.22,.85,dn.y+.44*(lichen.r-.54)+.45*(grit-.5));
+    float wet=1.-smoothstep(-.98,-.53,p.y+.13*(lichen.g-.45));
+    float moss=rough*(1.-wet*.92);
+    vec3 rock=vec3(.179,.126,.092)*max(.23,.82+2.25*(stone-.53)+.97*(lichen.b-.5));
+    vec3 turf=diffuseColor.rgb*max(.14,.81+2.27*(grit-.46)+1.2*(lichen.g-.5));
+    diffuseColor.rgb=mix(rock,turf,moss)*(1.-wet*.7);
+    sheen=.016+.096*wet;
+    relief=mix(.035*stone,.053+.010*grit,moss);
   `,
   sand: `
     vec3 ripple=texture2D(ngWave,p.xz*.08).rgb;

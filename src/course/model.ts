@@ -80,7 +80,7 @@ export const LEFT = 1,
   RIGHT = 2,
   START = 4,
   END = 8
-export const mounts = ['auto', 'sand', 'plinth', 'pier', 'none'] as const
+export const mounts = ['auto', 'sand', 'moss', 'rock', 'plinth', 'pier', 'none'] as const
 /** Signed fractions of full width/length, relative to the centre. The
  * optional rail runs from this vertex to its successor, including closure. */
 export interface OutlinePoint {

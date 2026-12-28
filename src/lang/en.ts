@@ -260,7 +260,19 @@ export const en = {
   restoreColor: 'Original colour',
   recentTools: 'Recently used',
   mount: 'Foundation',
-  mounts: ['Automatic', 'Sand islet', 'Stone plinth', 'Wooden pier', 'None'],
+  baseWidth: 'Base width',
+  baseReset: 'Match object size',
+  baseHint:
+    'Nearby banks of the same material and a similar size merge at the same elevation. Scenery does not affect the ball.',
+  mounts: [
+    'Automatic',
+    'Sand islet',
+    'Mossy bank',
+    'Rocky outcrop',
+    'Stone plinth',
+    'Wooden pier',
+    'None',
+  ],
   effectLabel: 'Atmosphere',
   effectsByName: {
     clear: 'Default',

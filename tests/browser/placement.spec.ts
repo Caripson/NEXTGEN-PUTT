@@ -43,6 +43,25 @@ test('Preview a rotated part before committing. Touch cancellation, hover and mo
   const planted = await save()
   expect(planted.parts.length).toBe(original.parts.length + 1)
   expect(planted.parts.at(-1)?.decor).toBe('palm')
+  await page.getByLabel('Foundation', { exact: true }).selectOption('moss')
+  const width = page.getByLabel('Base width', { exact: true })
+  await width.fill('4.85')
+  await width.press('Enter')
+  await tap('Shape in view')
+  await page.getByRole('combobox', { name: 'Dimension' }).selectOption('width')
+  await expect(page.locator('.shape-value output')).toHaveText('4.85 m')
+  await capture('bank')
+  expect((await save()).parts.at(-1)).toMatchObject({
+    width: 4.85,
+    mount: 'moss',
+    height: planted.parts.at(-1)?.height,
+  })
+  await tap('Shape in view')
+  await tap('Undo')
+  await tap('Undo')
+  const restored = await save()
+  expect(restored.revision).toBeGreaterThan(planted.revision)
+  expect(restored).toEqual({ ...planted, revision: restored.revision })
   await tap('3D')
   await tap('Undo')
   await page.setViewportSize({ width: 375, height: 720 })

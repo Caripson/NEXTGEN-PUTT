@@ -90,13 +90,29 @@ export const objectTints: Partial<Record<Decoration, string>> = {
 export const scenery = Object.keys(objects) as Decoration[]
 export const isScenery = (id: string): id is Decoration => Object.hasOwn(objects, id)
 
+export const customBase = (p: Part) =>
+  p.kind === 'decor' && !!p.mount && p.mount !== 'none' && p.mount !== 'auto'
+
+/** Standard width of a building pad, or nominal shoreline diameter of a
+ * natural foundation. Explicit widths let an island grow without its tree. */
+export function baseWidth(p: Part, mount = p.mount) {
+  if (customBase(p) && p.width !== undefined) return p.width
+  const kind = p.decor ?? 'palm',
+    def = objects[kind]
+  const h = p.height ?? def.height
+  const crown = def.group === 'nature' && !['reeds', 'flowers', 'agave', 'fern', 'hedge'].includes(kind)
+  const r = h * (crown ? Math.min(def.radius, 0.235) : def.radius)
+  const hard = mount === 'pier' || mount === 'plinth'
+  return Math.min(24, Math.max(hard ? 0.24 : 0.52, r * 2.08 * (hard ? 1 : 1.58)))
+}
+
 /** The editing envelope includes the height of the roof or crown. A player's
  * camera uses the playable footprint, so remote scenery never shrinks the lane. */
 export function visitDecoration(p: Part, visit: (q: Point) => void) {
   if (!p.decor) return
   const spec = objects[p.decor],
     h = p.height ?? spec.height
-  const r = h * spec.radius
+  const r = Math.max(h * spec.radius, customBase(p) ? baseWidth(p) * 0.58 : 0)
   for (const x of [p.x - r, p.x + r])
     for (const z of [p.z - r, p.z + r]) {
       visit({ x, y: p.y, z })

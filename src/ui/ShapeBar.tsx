@@ -55,6 +55,7 @@ export function ShapeBar({ g }: { g: Game }) {
     t = g.lang,
     b = t.reshape,
     plan = s.plan!
+  const name = (key: Dimension) => (p.kind === 'decor' && key === 'width' ? t.mount : label(t, key))
   const v = dimensionValue(p, k)
   const step = unit(k) === '°' ? 1 : k === 'bank' ? 0.01 : 0.05
   const apply = (sign: number) => s.adjust(k, +(v + sign * step).toFixed(4))
@@ -103,11 +104,11 @@ export function ShapeBar({ g }: { g: Game }) {
         >
           {dimensions(p).map((n) => (
             <option key={n} value={n}>
-              {label(t, n)}
+              {name(n)}
             </option>
           ))}
         </select>
-        <span>{label(t, k)}</span>
+        <span>{name(k)}</span>
         <output>
           {+v.toFixed(3)} {unit(k)}
         </output>

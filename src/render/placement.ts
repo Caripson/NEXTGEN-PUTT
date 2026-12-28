@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { customBase } from '../course/objects'
 import { DEG, normalAngle, type Part } from '../course/model'
 import { compile, type Course } from '../course/geometry'
 import { disposeTree } from './art'
@@ -125,7 +126,7 @@ export class Placement {
     }
     // A draped overlay must sample the world-space faces directly. Rigid
     // assemblies instead reuse their first mesh at every heading and height.
-    const { origin, angle, local } = draft.pieces.some((p) => p.drape)
+    const { origin, angle, local } = draft.pieces.some((p) => p.drape || (draft.move && customBase(p)))
       ? { origin: { x: 0, y: 0, z: 0 }, angle: 0, local: [...draft.pieces] }
       : previewFrame(draft.pieces)
     const key = JSON.stringify(local)

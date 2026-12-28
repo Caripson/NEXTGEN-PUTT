@@ -29,8 +29,9 @@ import { ObstacleArt, slidingGuard } from './objects/obstacles'
 import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
 import { decor } from './props'
+import { banks, type Root } from './objects/banks'
 import { foundation } from './objects/foundation'
-import { MIRROR_LAYER, DECOR_LAYER, type Detail, type SceneTime } from './types'
+import { WORLD_LAYER, MIRROR_LAYER, DECOR_LAYER, type Detail, type SceneTime } from './types'
 import type { Materials } from './surfaces/library'
 import { contact } from './surfaces/contact'
 import { ground } from './surfaces/ground'
@@ -471,10 +472,9 @@ export function track(
 ) {
   const root = new T.Group(),
     art = new Art({ box: 'rail', round: 'alloy', rod: 'teak', mesh: 'teak' })
+  const roots: Root[] = []
   const bases = new Art({
     block: 'rock',
-    clod: 'rock',
-    orb: 'sand',
     box: 'teak',
     rod: 'teak',
     round: 'teak',
@@ -490,7 +490,7 @@ export function track(
   for (const edge of Object.values(edges)) root.add(edge.build())
   platform(c, art, detail)
   for (const p of c.hole.parts) {
-    if (p.kind === 'decor') foundation(c, bases, p)
+    if (p.kind === 'decor') foundation(surrounding ?? c, bases, p, roots)
     if (
       p.kind !== 'decor' ||
       p.decor !== 'lantern' ||
@@ -510,8 +510,12 @@ export function track(
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
-  objects.group.add(bases.build())
+  const shore = banks(surrounding ?? c, roots, detail)
+  objects.group.add(bases.build(), shore)
   markLayer(objects.group, DECOR_LAYER)
+  // Keep author-made islands in the same depth pass as dunes and the sea.
+  // Trees and buildings retain the inspection layer's foreground treatment.
+  markLayer(shore, WORLD_LAYER)
   root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
   root.traverse((node) => node.layers.enable(MIRROR_LAYER))
   return {

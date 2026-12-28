@@ -7,6 +7,7 @@ import { uniqueMarker } from '../editor/draft'
 import { pivot } from '../editor/selection'
 import { nameOf, toolOf } from '../editor/palette'
 import type { Game } from '../game'
+import { BaseControls } from './BaseControls'
 import { Icon } from './Icon'
 import { NumberField, PaintField, SelectField } from './Fields'
 import { PiecePreview } from './PiecePreview'
@@ -230,6 +231,7 @@ export function GroupInspector({ g }: { g: Game }) {
               ×1.1
             </button>
           </div>
+          <BaseControls g={g} props={props} />
           {tint.length > 0 && (
             <PaintField
               name={t.accentColor}
