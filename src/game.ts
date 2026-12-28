@@ -830,7 +830,8 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.survey?.inView) this.studio.previewShot(false)
+      if (this.studio.timing) this.studio.endTiming(false)
+      else if (this.studio.survey?.inView) this.studio.previewShot(false)
       else if (this.studio.survey) this.studio.closeSurvey()
       else if (this.studio.sculpt) this.studio.finishSculpt(false)
       else if (this.studio.landscape) this.studio.finishLandscape(false)
@@ -1161,6 +1162,11 @@ export class Game {
         frame.time.daylight = survey.sunlight
         frame.time.reduced = this.prefs.reduced
       }
+      const timing = this.studio.timing
+      if (timing) {
+        frame.time.tick = timing.time / DT
+        frame.time.phases = timing.phases
+      }
       const study = this.studio.lab?.state
       if (study) {
         frame.ball = study.ball
@@ -1189,7 +1195,10 @@ export class Game {
       this.intervals?.interrupt()
       return
     }
-    if (this.screen === 'studio') this.studio?.lab?.advance(dt)
+    if (this.screen === 'studio') {
+      this.studio?.lab?.advance(dt)
+      this.studio?.timing?.advance(dt)
+    }
     if (this.intervals) {
       const phase = this.round?.stage
       if (

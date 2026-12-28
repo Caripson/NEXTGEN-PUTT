@@ -201,6 +201,10 @@ function Properties({ g }: { g: Game }) {
       {isArc(p) && field('edgeWidth', t.edgeWidth, 0, p.width! * 0.85, 0.05)}
       {isMovingTool(k) && (
         <>
+          <button type="button" className="timing-trigger" onClick={() => g.studio!.startTiming()}>
+            <Icon name="clock" size={18} />
+            {t.timing.title}
+          </button>
           {field('speed', t.speed, -240, 240, 5, '°/s')}
           {field('phase', t.phase, -360, 360, 10, '°')}
         </>

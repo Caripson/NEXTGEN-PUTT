@@ -1,3 +1,4 @@
+import { isMovingTool } from '../course/obstacles'
 import { useRef } from 'react'
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
@@ -121,6 +122,12 @@ export function Palette({ g }: { g: Game }) {
             </button>
           )}
         </div>
+      )}
+      {!studio.search && studio.d.hole.parts.some((p) => isMovingTool(p.kind)) && (
+        <button type="button" className="timing-trigger" onClick={() => studio.startTiming()}>
+          <Icon name="clock" size={18} />
+          {t.timing.title}
+        </button>
       )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (

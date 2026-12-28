@@ -1,6 +1,37 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  timing: {
+    title: 'Hindertider',
+    short: 'Tider',
+    tracks: 'Tidslinje',
+    adjust: 'Justera',
+    line: 'Testlinje',
+    offset: 'Sidled',
+    clear: 'Fritt',
+    blocked: 'Blockerat',
+    window: 'Tidsspann',
+    follow: 'Följer',
+    from: 'Utgångspunkt',
+    slow: 'Spela i kvartsfart',
+    frameBack: 'Ett steg bakåt',
+    frameNext: 'Ett steg framåt',
+    select: 'Välj hinder',
+    group: 'Koppla ihop',
+    delay: 'Fördröjning',
+    copy: 'Synka',
+    stagger: 'Förskjut',
+    help: 'Turkos visar när en boll ryms på den streckade linjen längs varje hinder. Kontrollera slaget och restiden i Slaganalys.',
+    lane: 'Flytta linjen i sidled för det markerade hindret. Plus är åt höger i hindrets riktning.',
+    origin: 'Gör detta till startläge',
+    reset: 'Återställ alla tider',
+    zero: 'En kvarnport med hastighet noll saknar vingar.',
+    try: 'Spara och analysera slag',
+    focused: 'Visa valt hinder',
+    here: 'Slå vid',
+    choose:
+      'Välj vilka hinder som ska följa det markerade. Synka kopierar fas och hastighet. Förskjut lägger till tid för varje rad i ordning.',
+  },
   survey: {
     title: 'Mät banan',
     short: 'Mät',

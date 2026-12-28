@@ -29,6 +29,7 @@ import { gauge, dimensionDrag } from './measure'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
+import { Timing } from './timing'
 import { Lab, type LabSettings } from './lab'
 import { Sculpt, SculptGesture } from './sculpt'
 import { Landscape } from './landscape'
@@ -181,6 +182,7 @@ export class Studio {
   private previewCourse?: Course
   sketch?: Sketch
   survey?: Survey
+  timing?: Timing
   lab?: Lab
   trials: LabSettings = { seed: 2026 }
   private previousView?: { drawer: boolean; view: Draft['view']; pan: boolean }
@@ -217,7 +219,7 @@ export class Studio {
         : d.group
       return { pieces, move: true }
     }
-    if (!cursor || this.survey || this.sculpt || this.lab || this.landscape) return
+    if (!cursor || this.timing || this.survey || this.sculpt || this.lab || this.landscape) return
     if (this.assembly && !this.transfer)
       return {
         pieces: this.blueprint(this.assembly, cursor).filter(
@@ -659,6 +661,68 @@ export class Studio {
       surfacePoint(c, base, this.ground(at, 1), this.world.camera.position.y) ?? this.ground(at, WATER)
     )
   }
+  startTiming() {
+    if (this.timing || this.sketch || this.survey || this.landscape || this.sculpt || this.lab) return
+    const tool = new Timing(this.d.course, this.d.ids, (rebuild) => {
+      if (rebuild) {
+        this.previewCourse = compile(tool.preview)
+        this.world.rebuild(this.previewCourse)
+      }
+      this.invalidate()
+    })
+    if (!tool.parts.length) return
+    this.cancel()
+    this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.clearTool()
+    this.timing = tool
+    this.d.view.inspect = true
+    this.drawer = true
+    this.pan = false
+    this.world.setTrace([])
+    this.focusTiming(tool.index)
+  }
+  focusTiming(index: number) {
+    const t = this.timing
+    if (!t) return
+    t.focus(index)
+    this.refit = false
+    const p = t.active,
+      v = this.d.view
+    v.focus = offset(p, p.yaw, 0, 0, v.inspect ? p.height! * 0.27 : 0)
+    v.pitch = v.inspect ? -0.37 : 0
+    v.yaw = v.inspect ? p.yaw - 14 : 0
+    const extent = Math.max(2.66, reach(p) * 2.9, p.height! * 1.83)
+    v.distance = clamp(
+      extent * (this.small && innerWidth < innerHeight ? 2.36 : 1.75),
+      3,
+      MAX_CAMERA_RANGE,
+    )
+    this.invalidate()
+  }
+  endTiming(save: boolean, study = false) {
+    const t = this.timing
+    if (!t) return
+    t.finish()
+    this.cancel()
+    this.timing = undefined
+    this.refit = false
+    const previous = this.previousView
+    if (previous) {
+      this.drawer = previous.drawer
+      this.d.view = previous.view
+      this.pan = previous.pan
+      this.previousView = undefined
+    }
+    const applied = save && this.d.reshape(t.edits)
+    if (!applied && this.previewCourse) this.world.rebuild(this.d.course)
+    this.previewCourse = undefined
+    this.world.setTrace(this.d.showTrace ? this.d.trace : [])
+    this.invalidate()
+    if (study) {
+      this.startLab()
+      this.lab?.set({ tick: t.tick })
+    }
+  }
   startLab() {
     if (this.lab || this.sketch) return
     if (this.issues.some((i) => i.fatal)) {
@@ -953,6 +1017,19 @@ export class Studio {
       this.invalidate()
       return
     }
+    if (this.timing) {
+      const v = this.d.view
+      this.drag = {
+        at,
+        kind:
+          this.pan || e.button === 1 || (!v.inspect && e.button === 0 && !e.shiftKey) ? 'pan' : 'orbit',
+        origin: this.ground(at, v.focus.y),
+        start: { ...v.focus },
+        anchor: point(v.yaw, v.pitch, 0),
+        motion: false,
+      }
+      return
+    }
     if (this.lab) {
       this.lab.pause()
       const v = this.d.view
@@ -1185,6 +1262,16 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
+    if (this.timing) {
+      if (!drag.motion && e.button === 0 && !this.pan) {
+        const index = this.timing.parts.findIndex(
+          (q) => distance(q, this.ground(p, q.y)) < Math.max(0.38, reach(q)),
+        )
+        if (index !== -1 && index !== this.timing.index) this.focusTiming(index)
+      }
+      this.invalidate()
+      return
+    }
     if (this.survey) {
       if (drag.kind === 'measure') {
         if (drag.motion) this.survey.move(this.locate(p))
@@ -1303,7 +1390,7 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    if (!this.survey && !this.sketch && !this.lab && !this.landscape && !this.sculpt) {
+    if (!this.survey && !this.timing && !this.sketch && !this.lab && !this.landscape && !this.sculpt) {
       const yaw = this.tool === kind ? this.stampYaw : 0
       this.transfer = undefined
       this.clearTool()
@@ -1333,6 +1420,11 @@ export class Studio {
     this.previous = size
     const c = this.d.course
     const guides = new Guides((p) => this.screen(p))
+    if (this.timing) {
+      guides.timing(this.timing, v.inspect)
+      guides.write(root)
+      return
+    }
     if (this.survey) {
       guides.survey(this.survey, v.inspect)
       guides.write(root)

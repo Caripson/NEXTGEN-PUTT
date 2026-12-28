@@ -1,0 +1,255 @@
+.timing-trigger {
+  width: 100%;
+  padding: 8px;
+  background: #423863;
+  border: 1px solid #bc96f570;
+  font-size: 14px;
+  color: #f0dbff;
+  border-radius: 12px;
+  gap: 9px;
+  font-weight: 710;
+}
+.editor .timing-trigger:hover {
+  background: #54467e;
+}
+.timing .lab-tabs,
+.drive-link,
+.drive-span,
+.drive-seek {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.timing .lab-tabs {
+  border-bottom: 1px solid var(--edge);
+  padding: 4px 6px;
+}
+.timing .studio-viewbar button:first-child {
+  background: var(--sea);
+  color: #102d38;
+}
+.drive-scrub {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+.drive-scrub .drive-ruler {
+  position: absolute;
+  inset: 11px 6px;
+  margin: 0;
+  height: 22px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.drive-scrub .drive-ruler em {
+  display: none;
+}
+.drive-scrub input[type='range'] {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+}
+.drive-scrub input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 33px;
+  width: 12px;
+  background: #fffcf0;
+  border: 2px solid #082638;
+  border-radius: 5px;
+}
+.drive-scrub input::-moz-range-thumb {
+  height: 30px;
+  width: 9px;
+  background: #fffcf0;
+  border: 2px solid #082638;
+  border-radius: 5px;
+}
+.timing .draw-status b {
+  display: block;
+  color: white;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.13;
+}
+.timing .draw-status span {
+  line-height: 1.35;
+}
+@media (max-height: 500px) {
+  .timing .draw-status b {
+    font-size: 11px;
+  }
+}
+
+.drive-controls input[type='range'] {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  accent-color: var(--sea);
+  min-height: 44px;
+}
+.drive-controls input[type='range']:not(:focus) {
+  opacity: 1;
+}
+.drive-span button,
+.drive-link button {
+  flex: 1;
+  color: #e4f2f8;
+  padding: 2px 4px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 690;
+  background: #f8feff0b;
+}
+.drive-span button[aria-pressed='true'] {
+  background: #36536a;
+  color: white;
+}
+.drive-span button:last-child {
+  color: #ffd2a1;
+}
+.timing .drive-controls {
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.drive-controls .lab-trigger small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 4px 0 0;
+  color: #cbefed;
+}
+.drive-list {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.drive-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 0 2px;
+  border: 1px solid #99b4d03a;
+  background: #091e2d99;
+  border-radius: 12px;
+  padding: 4px 3px 7px 7px;
+}
+.drive-row[data-active='true'] {
+  border-color: #72e8d7;
+  background: #163d50;
+}
+.drive-target {
+  grid-column: 1;
+  min-width: 0;
+  padding: 0 2px;
+  gap: 7px;
+  justify-content: flex-start;
+  text-align: left;
+  color: #f9f8ef;
+  font-size: 13px;
+}
+.drive-target img,
+.drive-pic {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.drive-title {
+  min-width: 0;
+  line-height: 1.26;
+}
+.drive-title b {
+  display: block;
+  font-weight: 675;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.drive-title small {
+  color: #c6d7dc;
+  font-size: 12px;
+  font-weight: 470;
+}
+.drive-title i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9679;
+  margin-right: 5px;
+}
+.drive-title i[data-open='true'],
+.drive-ruler > span {
+  background: #5adfcb;
+}
+.drive-join,
+.drive-current {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  color: var(--sea);
+}
+.drive-join span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid #6c8c9d;
+}
+.drive-join[aria-pressed='true'] span {
+  background: #a5e8e2;
+  color: #10384c;
+  border-color: transparent;
+}
+.drive-ruler {
+  grid-column: 1/-1;
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  background: #914e45;
+  border-radius: 4px;
+  margin: 4px 5px 0 1px;
+}
+.drive-ruler span,
+.drive-ruler em {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.drive-ruler em {
+  width: 3px;
+  border: 1px solid #042035;
+  background: white;
+  transform: translateX(-1px);
+}
+.drive-ruler:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(8.33333% - 1px),
+    #08263870 calc(8.33333% - 1px) 8.33333%
+  );
+}
+.drive-controls .numeric {
+  margin: 0;
+}
+@media (max-width: 350px), (max-height: 500px) and (max-width: 601px) {
+  .timing .studio-viewbar .studio-btn:nth-child(3) {
+    display: none;
+  }
+}
+@media (max-height: 500px) and (max-width: 610px) {
+  .timing .studio-viewbar .studio-btn:nth-child(2) {
+    display: none;
+  }
+  .drive-pic {
+    display: none;
+  }
+}

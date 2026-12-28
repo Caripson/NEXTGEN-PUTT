@@ -12,6 +12,7 @@ import { isShape } from '../course/contour'
 import { LandscapePainter } from './LandscapePainter'
 import { ShapeBar } from './ShapeBar'
 import { SurveyPanel } from './SurveyPanel'
+import { TimingPanel } from './TimingPanel'
 import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
@@ -65,6 +66,7 @@ export function Editor({ g }: { g: Game }) {
     s.survey,
     s.survey?.inView,
     s.lab,
+    s.timing,
     s.landscape,
     !!s.shapeKey,
   ])
@@ -73,6 +75,22 @@ export function Editor({ g }: { g: Game }) {
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.timing) {
+        const m = s.timing
+        const cmd = e.metaKey || e.ctrlKey
+        if (cmd && e.code === 'KeyZ' && !e.shiftKey) m.back()
+        else if (cmd && (e.code === 'KeyZ' || e.code === 'KeyY')) m.forward()
+        else if (e.code === 'KeyF') s.fit()
+        else if (e.code === 'KeyV') s.inspect()
+        else if (e.code === 'Space' && !(e.target as HTMLElement).closest('button')) m.toggle()
+        else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight')
+          m.step((e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 12 : 1))
+        else if (e.code === 'Enter' && !(e.target as HTMLElement).closest('button,summary'))
+          s.endTiming(true)
+        else return
+        e.preventDefault()
+        return
+      }
       if (s.survey) {
         const m = s.survey
         if (m.inView) {
@@ -194,6 +212,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyU')
         s.startSculpt(d.selected && isShape(d.selected) && !d.multiple ? d.selected : undefined)
       else if (e.code === 'KeyI') s.startSurvey()
+      else if (e.code === 'KeyT') s.startTiming()
       else if (e.code === 'KeyJ') s.startLab()
       else if (e.code === 'KeyP') s.startLandscape()
       else if (e.code === 'KeyG') s.toggleShape()
@@ -211,6 +230,8 @@ export function Editor({ g }: { g: Game }) {
     const cancel = () => {
       s.cancel()
       s.lab?.pause()
+      s.timing?.finish(true)
+      s.timing?.pause()
     }
     window.addEventListener('keydown', keyboard)
     window.addEventListener('resize', resize)
@@ -287,19 +308,21 @@ export function Editor({ g }: { g: Game }) {
     <main
       className={
         'editor ' +
-        (s.survey
-          ? s.survey.inView
-            ? 'photographing '
-            : 'drawing measuring '
-          : s.sculpt
-            ? 'drawing sculpting '
-            : s.landscape
-              ? 'drawing planting '
-              : s.lab
-                ? 'drawing studying '
-                : s.sketch
-                  ? 'drawing '
-                  : '') +
+        (s.timing
+          ? 'drawing timing '
+          : s.survey
+            ? s.survey.inView
+              ? 'photographing '
+              : 'drawing measuring '
+            : s.sculpt
+              ? 'drawing sculpting '
+              : s.landscape
+                ? 'drawing planting '
+                : s.lab
+                  ? 'drawing studying '
+                  : s.sketch
+                    ? 'drawing '
+                    : '') +
         (small ? 'mini ' : '') +
         (s.drawer ? 'expanded' : '')
       }
@@ -307,7 +330,7 @@ export function Editor({ g }: { g: Game }) {
       <svg
         className={
           'edit-surface ' +
-          (s.pan
+          (s.pan || s.timing
             ? 'panning'
             : s.survey ||
                 s.tool ||
@@ -341,7 +364,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.survey ? (
+      {s.timing ? (
+        <TimingPanel g={g} />
+      ) : s.survey ? (
         <SurveyPanel g={g} />
       ) : s.sculpt ? (
         <SurfacePad g={g} />

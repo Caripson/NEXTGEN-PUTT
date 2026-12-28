@@ -246,6 +246,10 @@ export function GroupInspector({ g }: { g: Game }) {
           <h3>
             {t.obstacleParts} · {movable.length}
           </h3>
+          <button type="button" className="timing-trigger" onClick={() => g.studio!.startTiming()}>
+            <Icon name="clock" size={18} />
+            {t.timing.title}
+          </button>
           <NumberField
             name={t.speed}
             min={-240}

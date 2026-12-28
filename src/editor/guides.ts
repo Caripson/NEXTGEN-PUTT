@@ -1,3 +1,5 @@
+import { clearance, type Timing } from './timing'
+import { orbit } from '../course/kinematics'
 import type { Survey } from './survey'
 import type { Sculpt } from './sculpt'
 import { effectiveMound, outline } from '../course/contour'
@@ -82,6 +84,32 @@ export class Guides {
   }
   circle(p: Point, r: number, fill: string, border = '#082637', width = 1.6) {
     this.disc(this.project(p), r, fill, border, width)
+  }
+  timing(t: Timing, inspect: boolean) {
+    const p = t.active
+    const x = t.probe(),
+      space = clearance(p, t.time, x)
+    const extent = Math.max(0.65, reach(p) * 1.03)
+    const line = space > 0 ? '#64ffe1' : '#ff9679'
+    if (!inspect) {
+      for (const [i, q] of t.parts.entries()) {
+        if (p.id === q.id) continue
+        const base = this.project(q)
+        this.disc(base, 11, '#102937db', '#fff5dc', 1.8)
+        this.text(base, String(i + 1), '#fff5dc', 11)
+      }
+      if (p.kind === 'orbit') {
+        const ring = Array.from({ length: 41 }, (_, i) => pos(this.project(orbit(p, i * 9).a)))
+        this.path('M' + ring.join('L'), '#fffadd', 1.6, 'none', '4 4')
+      }
+    }
+    const a = offset(p, p.yaw, extent, x, 0.014),
+      b = offset(p, p.yaw, -extent, x, 0.014)
+    const path = 'M' + pos(this.project(a)) + 'L' + pos(this.project(b))
+    this.path(path, '#032b40ad', 4, 'none', '5 6')
+    this.path(path, line, 2, 'none', '5 6')
+    this.circle(a, 3.8, line)
+    this.circle(b, 5.5, line)
   }
   gauge(g: ReturnType<typeof gauge>, blocked: boolean) {
     this.layer()
