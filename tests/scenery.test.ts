@@ -211,3 +211,37 @@ test('Krabi boats run continuously on separate paths. Rewinding restores hull at
   assert.deepEqual(boats.map(pose), start)
   for (const boat of boats) disposeTree(boat.group)
 })
+
+test('The fire volume, glow and sparks share one timeline and release the volume texture on removal', () => {
+  const { group, update } = build('fire', 4)
+  let field: T.ShaderMaterial | undefined
+  let ash: T.Points | undefined
+  group.traverse((o) => {
+    if (o instanceof T.InstancedMesh && o.material instanceof T.ShaderMaterial) field = o.material
+    if (o instanceof T.Points) ash = o
+  })
+  assert(field && ash)
+  const noise = field.uniforms.field.value
+  assert(noise instanceof T.Data3DTexture)
+  assert.equal(noise.image.data?.length, 32 ** 3 * 2)
+  let disposed = 0
+  noise.addEventListener('dispose', () => disposed++)
+  const wind = windAt(defaults(), 22, 270)
+  function show(seconds: number, reduced = false) {
+    update({ tick: Math.round(seconds * 120), daylight: 0.43, seconds, wind, reduced, detail: 'high' })
+  }
+  show(2)
+  assert.equal(field.uniforms.time.value, 2)
+  assert(ash.visible)
+  show(4, true)
+  assert.equal(field.uniforms.time.value, 0)
+  assert.equal(ash.visible, false)
+  show(2)
+  assert.equal(field.uniforms.time.value, 2)
+  assert.equal(field.uniforms.wind.value.x, wind.x)
+  disposeTree(group)
+  assert.equal(disposed, 1)
+  const crowded = build('fire', MAX_PARTS)
+  assert(inspect(crowded.group).draws <= 6)
+  disposeTree(crowded.group)
+})

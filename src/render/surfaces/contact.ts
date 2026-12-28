@@ -99,8 +99,13 @@ export function contact(c: Course, detail: Detail) {
     }
   }
   for (const p of c.hole.parts) {
-    if (p.kind !== 'decor' || p.decor !== 'lantern') continue
-    const r = clamp((p.height ?? 1) * 1.8, 0.5, 4)
+    if (
+      p.kind !== 'decor' ||
+      !(p.decor === 'lantern' || p.decor === 'gardenLight' || p.decor === 'fire')
+    )
+      continue
+    const radius = p.decor === 'fire' ? 2.63 : p.decor === 'gardenLight' ? 1.45 : 1.8
+    const r = clamp((p.height ?? 1) * radius, 0.5, 4)
     const glow = ctx.createRadialGradient(p.x, p.z, 0, p.x, p.z, r)
     glow.addColorStop(0, '#00ff00')
     glow.addColorStop(0.33, '#007500')

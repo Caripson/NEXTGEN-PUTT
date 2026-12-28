@@ -32,7 +32,8 @@ export type Finish =
   | 'city'
   | 'schist'
   | 'cascade'
-  | 'flame'
+  | 'firestone'
+  | 'cinders'
 const vary = 'varying vec3 ngWorld,vNgNormal,vNgLocal;\n'
 const declarations = `
 uniform sampler2D ngCloud,ngFacade,ngSchist,ngTeak,ngCliff,ngLeaves,ngGrass,ngWave;
@@ -292,10 +293,24 @@ const finishes: Record<Finish, string> = {
     relief=.022*(white+stream.r);
     sheen=.66;
   `,
-  flame: `
-    vec3 heat=texture2D(ngWave,uv*.7-vec2(0.,ngClock*.91)).rgb;
-    diffuseColor.rgb*=1.6+heat.r;
-    totalEmissiveRadiance+=vec3(2.5,.27,.005)*(.19+heat.g*heat.g*4.);
+  firestone: `
+    float stone=grayOf(naturalRock(p*1.17,w));
+    float light=smoothstep(-.217,.57,.45*vNgLocal.y-vNgLocal.z);
+    float flicker=.86+.19*sin(ngClock*7.3+p.x)+.153*cos(ngClock*11.7+p.z);
+    totalEmissiveRadiance+=vec3(.979,.235,.034)*light*flicker*(.085+stone*stone*1.45);
+    diffuseColor.rgb*=max(.052,1.+2.81*(stone-.53));
+    relief=.017*stone;
+  `,
+  cinders: `
+    float wood=texture2D(ngTeak,p.xy*vec2(.97,.241)+p.z*.17).r;
+    float chip=grayOf(naturalRock(p*vec3(3.43,1.88,2.88),w));
+    float light=clamp(2.41*(chip-.525)+wood*.52+vNgLocal.y*.42,0.,1.);
+    float flicker=.773+.22*sin(ngClock*5.7+p.x)+.176*cos(ngClock*8.81+p.z);
+    float ember=smoothstep(.12,.48,diffuseColor.r);
+    float coal=.108+.63*ember+.85*smoothstep(.646,.994,light);
+    totalEmissiveRadiance+=vec3(1.,.139+.177*ember,.018)*flicker*(.082+light)*coal;
+    diffuseColor.rgb*=max(.052,1.+2.2*(wood-.479));
+    relief=.009*chip;
   `,
   city: `
     vec3 body=diffuseColor.rgb;
@@ -425,6 +440,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         vNgLocal=position;
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+          ${finish === 'firestone' || finish === 'cinders' ? 'vNgLocal=position;' : ''}
           ${finish === 'city' ? 'vNgFacet=vec3(abs(normal.z)>.62?vNgLocal.x:vNgLocal.z,vNgLocal.y,length(instanceMatrix[1].xyz));' : ''}
         #endif
       `,

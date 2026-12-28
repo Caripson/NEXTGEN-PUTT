@@ -28,15 +28,14 @@ export function batches(detail: boolean) {
     painted: new Art('paint'),
     sand: new Art('sand'),
     fall: new Art('cascade'),
-    flames: new Art('flame'),
+    hearth: new Art({ clod: 'firestone', rod: 'cinders', round: 'basalt', stone: 'cinders' }),
     land: new Relief(detail ? 'medium' : 'low'),
   }
 }
 export type Batches = ReturnType<typeof batches>
 export function buildKit(group: T.Group, kit: Batches) {
   for (const batch of Object.values(kit)) {
-    const obj =
-      batch instanceof Relief ? batch.build() : batch.build(batch !== kit.fall && batch !== kit.flames)
+    const obj = batch instanceof Relief ? batch.build() : batch.build(batch !== kit.fall)
     if (obj.children.length || obj instanceof T.Mesh) group.add(obj)
   }
 }

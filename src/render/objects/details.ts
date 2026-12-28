@@ -3,7 +3,7 @@ import { tint } from '../art'
 import type { Model } from './kit'
 
 export function props(m: Model) {
-  const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth, stone, flames } = m
+  const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth, stone } = m
   const plank = p.color ?? '#b1733e'
   switch (p.decor) {
     case 'rope':
@@ -51,7 +51,6 @@ export function props(m: Model) {
       solid(stone, 'orb', 0, 0.999, 0, 0.091, 0.119, 0.091, '#545753')
       for (const x of [-0.123, 0.123])
         for (const z of [-0.123, 0.123]) box(stone, x, 0.7, z, 0.058, 0.263, 0.058, '#90847a')
-      box(painted, 0, 0.698, 0, 0.186, 0.234, 0.186, '#ffe189')
       break
     }
     case 'barrel': {
@@ -117,24 +116,32 @@ export function props(m: Model) {
       break
     }
     case 'fire': {
-      for (let i = 0; i < 13; i++) {
-        const q = offset(p, (i * 360) / 13, 0.588 * h, 0, 0.09 * h)
-        stone.put('clod', q, 0.321 * h, 0.251 * h, 0.304 * h, tint('#55403b', 0.86 + 0.41 * rnd()), i)
-        beam(wood, offset(p, i * 137, 0.452 * h), at(0, 0.34, 0), 0.117, '#482a21')
-        const w = 0.115 + rnd() * 0.164
-        solid(
-          flames,
-          'cone',
-          Math.sin(i) * 0.178,
-          0.448,
-          Math.cos(i) * 0.174,
-          w,
-          0.36 + 0.65 * rnd(),
-          w,
-          i % 2 ? '#ff7b13' : '#ffce17',
-          rnd() * 0.47 - 0.22,
-          i * 0.04 - 0.25,
+      const { hearth } = m
+      solid(hearth, 'round', 0, 0.044, 0, 1.132, 0.093, 1.132, '#180d0b')
+      for (let i = 0; i < 18; i++) {
+        const heading = i * 20
+        const base = offset(p, heading, (0.568 + rnd() * 0.037) * h, 0, 0.082 * h)
+        hearth.put(
+          'clod',
+          base,
+          (0.281 + rnd() * 0.068) * h,
+          (0.206 + rnd() * 0.086) * h,
+          (0.235 + rnd() * 0.088) * h,
+          tint('#71584e', 0.7 + 0.66 * rnd()),
+          heading * DEG + Math.PI,
+          rnd() * 0.22,
+          rnd() * 0.41,
         )
+        if (i % 2 === 0)
+          beam(
+            hearth,
+            offset(p, i * 137, 0.44 * h, 0, 0.113 * h),
+            offset(p, i * 137, -0.147 * h, 0, (0.204 + 0.144 * rnd()) * h),
+            0.094 + 0.04 * rnd(),
+            '#482a21',
+          )
+        const v = offset(p, i * 137, (0.193 + rnd() * 0.204) * h, 0, 0.113 * h)
+        hearth.put('stone', v, 0.161 * h, 0.081 * h, 0.128 * h, i % 2 ? '#b74611' : '#ed740e', i)
       }
       break
     }

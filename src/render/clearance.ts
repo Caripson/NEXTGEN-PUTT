@@ -1,4 +1,4 @@
-import { Mesh, Plane, Vector3, type Object3D } from 'three'
+import { Points, Mesh, Plane, Vector3, type Object3D } from 'three'
 import { DECK, R, type Course } from '../course/geometry'
 import { designBounds, objects } from '../course/objects'
 import { DEG, LEFT, RIGHT, type Part, type Point } from '../course/model'
@@ -67,7 +67,8 @@ export class SceneryCut {
     for (const p of parts) {
       if (!p.decor) continue
       const { group, height: standard, radius } = objects[p.decor]
-      if (group !== 'buildings' && group !== 'terrain' && p.decor !== 'hedge') continue
+      if (group !== 'buildings' && group !== 'terrain' && p.decor !== 'hedge' && p.decor !== 'fire')
+        continue
       const height = p.height ?? standard
       const angle = p.yaw * DEG
       this.solids.push({
@@ -80,7 +81,7 @@ export class SceneryCut {
     }
     const planes = [this.plane]
     decorations.traverse((node) => {
-      if (node instanceof Mesh) {
+      if (node instanceof Mesh || node instanceof Points) {
         for (const mat of Array.isArray(node.material) ? node.material : [node.material])
           mat.clippingPlanes = mat.clippingPlanes?.length ? [...mat.clippingPlanes, ...planes] : planes
       }

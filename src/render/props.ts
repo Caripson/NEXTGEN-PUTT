@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { DEG, blend, clamp, offset, type Part, type Point } from '../course/model'
 import { objects, type Collection } from '../course/objects'
+import { hearths } from './objects/fire'
 import { halos, type Lantern } from './objects/lamps'
 import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
@@ -226,6 +227,13 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       case 'redHouse':
         house(solid, p, h, p.yaw, p.color, model.detail ? kit : undefined)
         break
+      case 'gardenLight': {
+        props(model)
+        const center = place(p, 0, h * 0.698)
+        paper.put('box', center, h * 0.186, h * 0.234, h * 0.186, '#ffe189', a)
+        lights.push({ center, size: h * 1.52 })
+        break
+      }
       case 'lantern': {
         const at = (k: number) => place(p, 0, k * h)
         const wood = '#69452d'
@@ -368,6 +376,11 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     }
   })
   group.add(needles.build(), blades.build(), flowers.build(), sprays.build())
+  const kindle = hearths(
+    group,
+    parts.filter((p) => p.decor === 'fire'),
+    detail,
+  )
   const glows = lights.length ? halos(lights, lampMap) : undefined
   if (glows) group.add(glows.mesh)
   group.add(wings.build(), solid.build(), lit, shades, fronds.build())
@@ -377,6 +390,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       const amount = clamp((0.81 - t.daylight) * 2.22 * brightness, 0, 1.55)
       illuminated.value = amount
       glows?.update(amount, t.seconds, t.reduced)
+      kindle?.(t)
       lit.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)
       })
