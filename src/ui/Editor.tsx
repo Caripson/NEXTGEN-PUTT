@@ -204,7 +204,8 @@ export function Editor({ g }: { g: Game }) {
         else if (e.key === 'Delete' || e.key === 'Backspace') s.sketch.remove()
         else if (e.code === 'KeyV') s.inspect()
         else if (e.code === 'KeyF') s.fit()
-        else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button')) s.finishPath(true)
+        else if (e.key === 'Enter' && !s.sketch.redraw && !(e.target as HTMLElement).closest('button'))
+          s.finishPath(true)
         else return
         e.preventDefault()
         return
@@ -298,11 +299,15 @@ export function Editor({ g }: { g: Game }) {
     }
     window.addEventListener('keydown', keyboard)
     window.addEventListener('resize', resize)
+    window.addEventListener('orientationchange', resize)
+    document.addEventListener('visibilitychange', cancel)
     window.addEventListener('blur', cancel)
     s.invalidate()
     return () => {
       window.removeEventListener('keydown', keyboard)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('orientationchange', resize)
+      document.removeEventListener('visibilitychange', cancel)
       window.removeEventListener('blur', cancel)
       s.surface = undefined
       d.onLocked = () => {}

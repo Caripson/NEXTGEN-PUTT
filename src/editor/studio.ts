@@ -293,7 +293,8 @@ export class Studio {
     const { drag, d } = this
     const cursor = this.placementCursor
     if (this.sketch) {
-      if (!d.view.inspect && !this.sketch.plan.problem) return { pieces: this.sketch.plan.pieces }
+      if (!d.view.inspect && !this.sketch.redraw && !this.sketch.plan.problem)
+        return { pieces: this.sketch.plan.pieces }
       return
     }
     if (this.fingers.size > 1 || this.pan) return
@@ -371,8 +372,10 @@ export class Studio {
       prev.right !== area.right ||
       prev.top !== area.top ||
       prev.bottom !== area.bottom
-    )
-      this.invalidate()
+    ) {
+      if (this.sketch?.data.ink && this.small) this.fit()
+      else this.invalidate()
+    }
   }
   view(seconds: number, photo = false): CameraState {
     const s = this.survey
@@ -1102,7 +1105,7 @@ export class Studio {
   }
   finishPath(apply: boolean) {
     const sketch = this.sketch
-    if (!sketch) return
+    if (!sketch || (apply && (sketch.redraw || sketch.stroke))) return
     if (apply && !this.d.layPath(sketch.plan, sketch.data.join, sketch.data.target)) return
     const saved = this.previousView
     this.cancel()
@@ -1294,6 +1297,10 @@ export class Studio {
     if (!this.surface) return
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     this.surface.setPointerCapture(e.pointerId)
+    // A mobile sheet can close just before a stroke begins. The first
+    // pen sample must use the same projection as the rest of the gesture.
+    if (this.sketch && !this.d.view.inspect)
+      this.world.rig.update(this.d.course, this.view(0), 0, innerWidth, innerHeight)
     const at = { x: e.clientX, y: e.clientY }
     this.fingers.set(e.pointerId, at)
     if (this.fingers.size > 1) {
@@ -1450,9 +1457,16 @@ export class Studio {
       return
     }
     if (this.sketch && !this.pan && e.button === 0 && !e.shiftKey) {
-      const index = this.nearPin(at)
+      const index = this.sketch.redraw ? -1 : this.nearPin(at)
       const pin = this.sketch.data.pins[index]
       if (pin) this.sketch.begin(index)
+      else if (this.sketch.redraw || !this.sketch.data.pins.length) {
+        const socket =
+          this.d.snap &&
+          !this.sketch.redraw &&
+          this.sketch.ports.some((q) => dist(this.screen(q), at) < 23)
+        if (!socket) this.sketch.beginLine(this.ground(at, 0))
+      }
       this.drag = {
         kind: pin ? 'pin' : 'draw',
         at,
@@ -1638,6 +1652,13 @@ export class Studio {
         this.studyAt(to)
         break
       case 'draw':
+        if (this.sketch?.stroke && (this.sketch.stroke.path.length > 1 || dist(drag.at, to) >= 12)) {
+          for (const sample of e.getCoalescedEvents?.() ?? []) {
+            this.sketch.stroke.add(this.ground({ x: sample.clientX, y: sample.clientY }, 0))
+          }
+          this.sketch.stroke.add(this.ground(to, 0))
+        }
+        break
       case 'stamp':
       case 'marquee':
         break
@@ -1768,6 +1789,21 @@ export class Studio {
     if (this.sketch) {
       if (drag.kind === 'pin') this.sketch.end()
       else if (drag.kind === 'draw') {
+        const pen = this.sketch.stroke
+        if (
+          pen &&
+          (pen.path.length > 1 || dist(drag.at, p) >= 12) &&
+          this.sketch.endLine(this.ground(p, 0))
+        ) {
+          this.cursor = undefined
+          this.invalidate()
+          return
+        }
+        this.sketch.stroke = undefined
+        if (this.sketch.redraw) {
+          this.sketch.toggleRedraw()
+          return
+        }
         const count = this.sketch.data.pins.length
         const join = this.d.snap
           ? this.sketch.ports
@@ -1935,7 +1971,12 @@ export class Studio {
       }
       for (const p of c.hole.parts) guides.mark(p, v.yaw)
       const hover =
-        this.cursor && !this.pan && !this.sketch.moving && this.nearPin(this.cursor) < 0
+        this.cursor &&
+        !this.pan &&
+        !this.sketch.moving &&
+        !this.sketch.redraw &&
+        !this.sketch.stroke &&
+        this.nearPin(this.cursor) < 0
           ? this.drawPoint(this.cursor, this.sketch.data.pins.length)
           : undefined
       guides.route(this.sketch, hover, this.d.snap)

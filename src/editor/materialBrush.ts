@@ -1,8 +1,9 @@
+import { simplifyLine } from './polyline'
 import { inPatch, isPatch, outline, toContourLocal, validContour } from '../course/contour'
 import type { Finish } from '../course/finishes'
 import { cellAt, contains, paintSupport, planeY, type Course } from '../course/geometry'
 import { blend, clamp, distance, MAX_KNOTS, type Part, type Point } from '../course/model'
-import { lineDistance2, perimeterDistance, type XZ } from '../course/triangulate'
+import { perimeterDistance, type XZ } from '../course/triangulate'
 import { withinBounds } from './selection'
 
 export interface Nib {
@@ -51,30 +52,6 @@ function segments(c: Course, path: Point[], style: Nib) {
     }
   }
   return runs
-}
-
-function simplify(path: Contact[], radius: number) {
-  const result = [path[0]]
-  const limit = Math.min(0.032, radius * 0.068) ** 2
-  // Iterative Ramer-Douglas-Peucker. Preserve the points where the user
-  // actually turned rather than every collinear pointer sample.
-  const ranges = [[0, path.length - 1]]
-  while (ranges.length) {
-    const [a, b] = ranges.pop()!
-    let max = limit,
-      index = -1
-    for (let i = a + 1; i < b; i++) {
-      const d = lineDistance2(path[i], path[a], path[b])
-      if (d > max) {
-        max = d
-        index = i
-      }
-    }
-    if (index < 0) {
-      if (distance(result.at(-1)!, path[b]) > 0.002) result.push(path[b])
-    } else ranges.push([index, b], [a, index])
-  }
-  return result
 }
 
 /** Round end caps, mitred interior. A very tight bend or a self-crossing
@@ -168,7 +145,7 @@ export function paintDecks(c: Course, path: Point[], nib: Nib, fresh: () => stri
   }
   for (const run of runs) {
     if (run[0].owner.locked) continue
-    if (!place(simplify(run, nib.radius))) return
+    if (!place(simplifyLine(run, Math.min(0.032, nib.radius * 0.068)))) return
   }
   return parts
 }

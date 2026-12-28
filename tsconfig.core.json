@@ -17,6 +17,8 @@
     "src/editor/quickBuild.ts",
     "src/editor/lesson.ts",
     "src/editor/route.ts",
+    "src/editor/polyline.ts",
+    "src/editor/freehand.ts",
     "src/editor/connector.ts",
     "src/editor/profile.ts",
     "src/editor/survey.ts",

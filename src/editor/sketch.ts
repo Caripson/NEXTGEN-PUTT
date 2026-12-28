@@ -1,3 +1,4 @@
+import { Freehand, fitStroke, MAX_STATIONS, type Ink, type Smoothing } from './freehand'
 import { connector } from './connector'
 import { compile, normalize, socketsFor, type Course, type Socket } from '../course/geometry'
 import { DEG, START, END, clamp, distance, isTrack, offset, point, type Point } from '../course/model'
@@ -6,6 +7,7 @@ import { openEnds, pathDefaults, planPath, type Join, type PathOptions, type Pla
 
 export interface Drawing {
   pins: Point[]
+  ink?: Ink
   active: number
   options: PathOptions
   join?: Join
@@ -31,7 +33,7 @@ export function joins(course: Course) {
   return available
 }
 
-export const MAX_PINS = 36
+export const MAX_PINS = MAX_STATIONS
 
 export class Sketch {
   private before: Drawing[] = []
@@ -40,6 +42,9 @@ export class Sketch {
   private state: Drawing
   private cached?: Plan
   private staged?: Course
+  stroke?: Freehand
+  redraw = false
+  compare = false
   readonly sockets: Join[]
   readonly capacity: number
   constructor(
@@ -57,10 +62,13 @@ export class Sketch {
   }
   get plan() {
     const { join, target, pins, options } = this.state
-    return (this.cached ??=
+    if (this.cached) return this.cached
+    const plan =
       join && target
         ? connector(this.course, join, target, pins.slice(1, -1), options, this.capacity)
-        : planPath(pins, options, this.capacity))
+        : planPath(pins, options, this.capacity)
+    if (this.state.ink?.issue && !plan.problem) plan.problem = 'ink'
+    return (this.cached = plan)
   }
   get preview() {
     if (this.plan.problem) return this.course
@@ -104,6 +112,9 @@ export class Sketch {
     return !!this.saved
   }
   private show(next: Drawing) {
+    this.stroke = undefined
+    this.redraw = false
+    if (!next.ink) this.compare = false
     this.state = next
     this.cached = undefined
     this.staged = undefined
@@ -116,7 +127,7 @@ export class Sketch {
   }
   private set(patch: Partial<Drawing>) {
     if (!this.saved) this.record(this.state)
-    this.show({ ...this.state, ...patch })
+    this.show({ ...this.state, ...(patch.pins ? { ink: undefined } : {}), ...patch })
   }
   undo() {
     this.end(true)
@@ -145,12 +156,36 @@ export class Sketch {
     this.saved = this.state
   }
   end(cancel = false) {
+    this.stroke = undefined
     const prev = this.saved
     this.saved = undefined
     if (!prev || prev === this.state) return
     if (cancel) this.show(prev)
     else if (JSON.stringify(prev) !== JSON.stringify(this.state)) this.record(prev)
     this.notify()
+  }
+  toggleRedraw() {
+    this.redraw = !this.redraw
+    this.stroke = undefined
+    this.notify()
+  }
+  beginLine(p: Point) {
+    if (!this.saved && (this.redraw || !this.state.pins.length)) this.stroke = new Freehand(p)
+  }
+  endLine(p: Point) {
+    const ink = this.stroke
+    this.stroke = undefined
+    if (!ink) return false
+    ink.add(p, true)
+    if (ink.path.length < 2) return false
+    const fit = fitStroke(ink.path, this.state.options, this.capacity, this.state.ink?.smoothing)
+    this.set({ ...fit, join: undefined, target: undefined })
+    return true
+  }
+  refine(mode: Smoothing) {
+    const { ink, options } = this.state
+    if (!ink || mode === ink.smoothing) return
+    this.set(fitStroke(ink.source, options, this.capacity, mode))
   }
   /** Lock only the end stations of a two-ended path. Internal stations
    * are free, the solver supplies the tangent at each one. */
@@ -238,8 +273,14 @@ export class Sketch {
   }
   options(changes: Partial<Omit<PathOptions, 'complete'>>) {
     const { options, join } = this.state
+    const next = { ...options, ...changes, width: join?.width ?? changes.width ?? options.width }
+    const ink = this.state.ink
+    const refit =
+      ink &&
+      (options.width !== next.width || options.radius !== next.radius || options.round !== next.round)
     this.set({
-      options: { ...options, ...changes, width: join?.width ?? changes.width ?? options.width },
+      options: next,
+      ...(refit ? fitStroke(ink!.source, next, this.capacity, ink!.smoothing) : {}),
     })
   }
 }

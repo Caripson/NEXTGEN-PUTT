@@ -15,7 +15,7 @@ test('Draw and reshape a whole hole on a phone, rotate, undo, export and play it
   await page.locator('.tile').filter({ hasText: 'Empty course' }).tap()
   await tap('Draw a hole')
   const apply = button(page, 'Apply')
-  const pins = page.locator('.edit-surface text').filter({ hasText: /^\d+$/ })
+  const pins = page.locator('.edit-surface text').filter({ hasText: /^(?:\d+|●)$/ })
   await expect(apply).toBeDisabled()
   await page.touchscreen.tap(111, 535)
   await expect(pins).toHaveCount(1)
@@ -91,5 +91,99 @@ test('Draw and reshape a whole hole on a phone, rotate, undo, export and play it
   await expect(strokes(page)).toHaveText('0')
   await tap('Back to Studio')
   await expect(page.locator('.piece-title b')).toHaveText('Cup')
+  expect(errors).toEqual([])
+})
+
+test('Sketch a complete hole with one stroke, compare fits, redraw, undo and keep the playable parts', async ({
+  page,
+  browserName,
+}, info) => {
+  test.setTimeout(360000)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await begin(page)
+  const tap = (name: string) => button(page, name).tap()
+  const capture = (key: string) => page.screenshot({ path: info.outputPath(key + '.jpg'), quality: 92 })
+  await tap('Course Studio')
+  await page.locator('.tile').filter({ hasText: 'Empty course' }).tap()
+  await tap('Draw a hole')
+  const apply = button(page, 'Apply')
+  const pins = page.locator('.edit-surface text').filter({ hasText: /^(?:\d+|●)$/ })
+  const cdp = browserName === 'chromium' ? await page.context().newCDPSession(page) : undefined
+  const trace = async () => {
+    const at = (t: number) => ({ x: 195 + 96 * Math.sin(t * Math.PI * 2), y: 630 - 484 * t, id: 1 })
+    if (cdp) {
+      for (const second of [false, true]) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0)] })
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(0.35)] })
+        if (second)
+          await cdp.send('Input.dispatchTouchEvent', {
+            type: 'touchStart',
+            touchPoints: [at(0.35), { x: 112, y: 227, id: 2 }],
+          })
+        await cdp.send('Input.dispatchTouchEvent', {
+          type: second ? 'touchEnd' : 'touchCancel',
+          touchPoints: [],
+        })
+        await expect(pins).toHaveCount(0)
+        await expect(apply).toBeDisabled()
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at(0)] })
+    } else {
+      await page.mouse.move(at(0).x, at(0).y)
+      await page.mouse.down()
+    }
+    for (let i = 1; i <= 30; i++) {
+      if (cdp)
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [at(i / 30)] })
+      else await page.mouse.move(at(i / 30).x, at(i / 30).y)
+    }
+    await capture('finger')
+    if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    else await page.mouse.up()
+  }
+  await trace()
+  await cdp?.detach()
+  await expect(apply).toBeEnabled()
+  await expect.poll(() => pins.count()).toBeGreaterThan(3)
+  const before = await pins.count()
+  await capture('line')
+  await tap('Path settings')
+  await tap('Simplify')
+  const fewer = await pins.count()
+  await tap('Precise')
+  expect(await pins.count()).toBeGreaterThanOrEqual(fewer)
+  await page.getByRole('switch', { name: 'Show my stroke' }).tap()
+  await expect(page.locator('.pen-offset')).toContainText('cm')
+  await expect(page.locator('.edit-surface text').filter({ hasText: '●' }).first()).toBeVisible()
+  await capture('comparison')
+  await tap('Smooth')
+  await expect(pins).toHaveCount(before)
+  await tap('Redraw')
+  await expect(apply).toBeDisabled()
+  await page.keyboard.press('Escape')
+  await expect(pins).toHaveCount(before)
+  await expect(apply).toBeEnabled()
+  await tap('Path settings')
+  await tap('Redraw')
+  await page.mouse.move(170, 580)
+  await page.mouse.down()
+  await page.mouse.move(171, 170, { steps: 10 })
+  await page.mouse.up()
+  await expect(pins).toHaveCount(2)
+  await tap('Undo')
+  await expect(pins).toHaveCount(before)
+  await tap('3D')
+  await tap('Fit course')
+  await capture('scene')
+  await tap('Apply')
+  const [file] = await Promise.all([page.waitForEvent('download'), tap('Export')])
+  const h = readCourse(await readFile(await file.path(), 'utf8')).holes[0]
+  expect(h.parts.filter((p) => p.kind === 'curve').length).toBeGreaterThan(0)
+  expect(h.parts.filter((p) => p.kind === 'tee' || p.kind === 'cup')).toHaveLength(2)
+  expect(validate(h).filter((i) => i.fatal)).toEqual([])
+  await tap('Playtest')
+  await expect(strokes(page)).toHaveText('0')
+  await capture('ready')
+  await tap('Back to Studio')
   expect(errors).toEqual([])
 })

@@ -48,34 +48,62 @@ export function DrawPath({ g }: { g: Game }) {
   const issue = problem && pins.length > 1
   const ports = sketch.connectable
   const canJoin = ports.length > 0 && (!pins.length || join)
-  const status = !pins.length
-    ? o.complete
-      ? b.prompt
-      : b.open
-    : pins.length === 1
-      ? canJoin
-        ? b.connectHint
-        : o.complete
-          ? b.more
-          : b.problems.finish
-      : problem
-        ? b.problems[problem]
-        : plan.crossing
-          ? b.crossing
-          : pins.length >= MAX_PINS
-            ? b.full
-            : target
-              ? b.connected + ' · ' + plan.length.toFixed(1) + ' m'
-              : join
-                ? b.joined
-                : plan.length.toFixed(1) +
-                  ' m · ' +
-                  plan.pieces.length +
-                  ' ' +
-                  t.parts.toLocaleLowerCase() +
-                  ' · ' +
-                  Math.round(100 * plan.slope) +
-                  '%'
+  const ink = sketch.data.ink,
+    pen = b.pen
+  const adjustment = ink?.suggestion
+  const remedy = adjustment
+    ? [
+        adjustment.width !== o.width ? pen.narrow + ' ' + adjustment.width.toFixed(1) + ' m' : '',
+        adjustment.radius !== o.radius
+          ? adjustment.radius
+            ? pen.radius + ' ' + adjustment.radius.toFixed(1) + ' m'
+            : pen.automatic
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
+  const startOver = () => {
+    if (d.view.inspect) s.inspect()
+    s.pan = false
+    sketch.toggleRedraw()
+    if (s.small && sketch.redraw) s.drawer = false
+    s.invalidate()
+  }
+  const status = sketch.redraw
+    ? pen.replacing
+    : !pins.length
+      ? o.complete
+        ? b.prompt
+        : canJoin
+          ? b.open
+          : pen.strip
+      : pins.length === 1
+        ? canJoin
+          ? b.connectHint
+          : o.complete
+            ? b.more
+            : b.problems.finish
+        : problem
+          ? adjustment && s.small && !s.drawer
+            ? pen.fix
+            : b.problems[problem]
+          : plan.crossing
+            ? b.crossing
+            : pins.length >= MAX_PINS
+              ? b.full
+              : target
+                ? b.connected + ' · ' + plan.length.toFixed(1) + ' m'
+                : join
+                  ? b.joined
+                  : plan.length.toFixed(1) +
+                    ' m · ' +
+                    plan.pieces.length +
+                    ' ' +
+                    t.parts.toLocaleLowerCase() +
+                    ' · ' +
+                    Math.round(100 * plan.slope) +
+                    '%'
   const p = pins[active]
   return (
     <>
@@ -93,7 +121,11 @@ export function DrawPath({ g }: { g: Game }) {
           {button('redo', t.redo, () => sketch.redo(), !sketch.canRedo)}
         </div>
         {button('trash', b.remove, () => sketch.remove(), !p)}
-        <button className="primary commit-path" disabled={!!problem} onClick={() => s.finishPath(true)}>
+        <button
+          className="primary commit-path"
+          disabled={!!problem || sketch.redraw}
+          onClick={() => s.finishPath(true)}
+        >
           <Icon name="tick" size={18} />
           {b.apply}
         </button>
@@ -145,7 +177,73 @@ export function DrawPath({ g }: { g: Game }) {
                   <p>{target ? b.connectEdit : b.portHelp}</p>
                 </section>
               )}
-              {!s.small && !canJoin && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {!s.small && !canJoin && !ink && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {p && !join && !s.lesson && (
+                <section className="pen-box">
+                  <header>
+                    <span>
+                      <Icon name="pencil" size={16} />
+                      {pen.title}
+                    </span>
+                    <button
+                      type="button"
+                      className="secondary"
+                      aria-pressed={sketch.redraw}
+                      onClick={startOver}
+                    >
+                      {sketch.redraw ? t.cancel : pen.again}
+                    </button>
+                  </header>
+                  {ink && (
+                    <>
+                      <div role="group" className="pen-fit" aria-label={pen.fit}>
+                        {(['trace', 'flow', 'simple'] as const).map((f) => (
+                          <button
+                            type="button"
+                            key={f}
+                            onClick={() => sketch.refine(f)}
+                            aria-pressed={f === ink.smoothing}
+                          >
+                            {pen[f]}
+                          </button>
+                        ))}
+                      </div>
+                      {adjustment && (
+                        <button
+                          className="pen-fix"
+                          type="button"
+                          onClick={() => sketch.options(adjustment)}
+                        >
+                          <Icon name="tick" size={16} />
+                          {pen.use} · {remedy}
+                        </button>
+                      )}
+                      {!ink.issue && (
+                        <>
+                          <div className="prop-field">
+                            {pen.show}
+                            <Switch
+                              name={pen.show}
+                              value={sketch.compare}
+                              change={(v) => {
+                                sketch.compare = v
+                                s.invalidate()
+                              }}
+                            />
+                          </div>
+                          {sketch.compare && (
+                            <div className="pen-offset">
+                              <i />
+                              {pen.error} · {Math.ceil(ink.error * 100)} cm
+                            </div>
+                          )}
+                        </>
+                      )}
+                      <p>{pen.keep}</p>
+                    </>
+                  )}
+                </section>
+              )}
               {p && (
                 <section className="path-station">
                   <div>
@@ -276,7 +374,7 @@ export function DrawPath({ g }: { g: Game }) {
                   </span>
                 </div>
               )}
-              {s.small && !canJoin && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {s.small && !canJoin && !ink && <p>{o.complete ? b.tip : b.stripTip}</p>}
               <p>{b.edit}</p>
             </div>
           </div>

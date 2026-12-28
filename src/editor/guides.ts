@@ -578,6 +578,18 @@ export class Guides {
       rough: '#688b3aed',
     }[options.surface]
     const path = (points: Point[]) => 'M' + points.map((q) => pos(this.project(q))).join('L')
+    const ink = sketch.stroke?.path
+    if (ink && ink.length > 1) {
+      const start = ink[0],
+        end = ink.at(-1)!
+      const radius = this.project(offset(start, 90, options.width * 0.5)).x - this.project(start).x
+      const d = path(ink)
+      this.path(d, '#36907392', Math.max(3, 2 * Math.abs(radius)))
+      this.path(d, '#efffd9', 2.4, 'none', '4 4')
+      this.circle(start, 8.5, '#fffbe3', '#103845', 2)
+      this.circle(end, 9.5, '#ff836e', '#ffefd2', 2)
+      return
+    }
     const outline = (points: Point[], w = 2.4) =>
       this.path(
         path(points),
@@ -608,8 +620,14 @@ export class Guides {
         this.path(path(track.map((q) => q.center)), '#fffbe1ad', 1.25, 'none', '4 6')
       }
     }
+    const raw = sketch.data.ink
+    if (raw && (sketch.compare || raw.issue)) {
+      const trace = path([...raw.source])
+      this.path(trace, '#082c37bd', 4.4)
+      this.path(trace, '#ffdc63', 1.8)
+    }
     this.layer()
-    if (snap)
+    if (snap && !sketch.redraw)
       for (const p of sketch.ports) {
         const at = this.project(p)
         this.line(p, offset(p, p.yaw, 0.66), '#b6fff1', 2)
@@ -649,12 +667,21 @@ export class Guides {
         )
       }
     this.layer()
-    for (const [i, p] of pins.entries()) {
-      const at = this.project(p)
+    // Show an uncluttered trace when the inspector opens on a phone.
+    // The full-size hit area and point picker remain available at any zoom.
+    const markers = pins.map((q) => this.project(q))
+    for (const [i, at] of markers.entries()) {
       const accent = warn && plan.at === i ? '#ff8b71' : i === active ? '#ffcf72' : '#a7fff5'
-      if (i === active) this.disc(at, 17, '#102d4366', accent, 1.8)
-      this.disc(at, 11, '#0d2b3f', accent, 1.8)
-      this.text(at, String(i + 1), accent, 12)
+      const dense =
+        i !== active &&
+        markers.some((q, j) => i !== j && Math.hypot(q.x - at.x, q.y - at.y) < (j === active ? 31 : 25))
+      const dot = dense || (sketch.compare && i !== active && i > 0 && i !== pins.length - 1)
+      if (dot) this.text(at, '●', accent, 11)
+      else {
+        if (i === active) this.disc(at, 17, '#102d4366', accent, 1.8)
+        this.disc(at, 11, '#0d2b3f', accent, 1.8)
+        this.text(at, String(i + 1), accent, 12)
+      }
       if (options.complete && i === pins.length - 1 && i > 0) {
         this.path('M' + xy(at.x, at.y - 11) + 'v-21h1l15 5-14 5v11Z', '#042032', 1, '#ff7254')
       }

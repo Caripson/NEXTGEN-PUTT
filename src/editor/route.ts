@@ -40,7 +40,7 @@ export const pathDefaults = (complete: boolean): PathOptions => ({
   complete,
 })
 export type PathProblem =
-  'start' | 'finish' | 'bounds' | 'short' | 'bend' | 'grade' | 'limit' | 'green' | 'connect'
+  'start' | 'finish' | 'ink' | 'bounds' | 'short' | 'bend' | 'grade' | 'limit' | 'green' | 'connect'
 export interface Plan {
   pieces: Part[]
   length: number
@@ -136,7 +136,12 @@ export function crossing(pieces: Part[]) {
 /** A fillet of radius r takes r*tan(turn/2) off each neighbouring leg.
  * Reserve both neighbours' minimum radii before sharing the spare length.
  * The final pieces are exactly the ones used by render, play, AI and export. */
-export function planPath(pins: readonly Point[], options: PathOptions, capacity = MAX_PARTS): Plan {
+export function planPath(
+  pins: readonly Point[],
+  options: PathOptions,
+  capacity = MAX_PARTS,
+  checkCrossings = true,
+): Plan {
   const fail = (problem: PathProblem, at = 0): Plan => ({
     pieces: [],
     length: 0,
@@ -259,5 +264,5 @@ export function planPath(pins: readonly Point[], options: PathOptions, capacity 
     Math.max(...zs) - Math.min(...zs) > 130 - margin
   )
     return fail('bounds', n)
-  return { pieces, length: total, slope, crossing: crossing(pieces) }
+  return { pieces, length: total, slope, crossing: checkCrossings && crossing(pieces) }
 }

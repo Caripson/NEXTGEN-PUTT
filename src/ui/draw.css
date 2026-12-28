@@ -224,3 +224,72 @@
   color: #c4e3e3;
   margin: 0;
 }
+
+.pen-box {
+  padding: 6px 9px;
+  color: #b6d6df;
+  background: #041d284a;
+  border: 1px solid #376276;
+  border-radius: 12px;
+}
+.pen-box header,
+.pen-box header span,
+.pen-offset,
+.pen-box > .pen-fix {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pen-box header {
+  justify-content: space-between;
+  color: #b4f7e7;
+  font-weight: 710;
+}
+.pen-box header button {
+  padding: 0 12px;
+  min-height: 44px;
+}
+.pen-fit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 7px;
+}
+.pen-box .pen-fit button,
+.pen-box > .pen-fix {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  background: #163847;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 4px 5px;
+  text-align: center;
+}
+.pen-box button[aria-pressed='true'] {
+  background: var(--sea);
+  color: #06252e;
+}
+.pen-box > .pen-fix {
+  width: 100%;
+  justify-content: center;
+  margin-top: 7px;
+  color: #ffe7c0;
+  background: #57372a;
+}
+.pen-box p {
+  margin: 5px 0;
+  font-size: 12px;
+  line-height: 1.42;
+}
+.pen-offset {
+  font-variant-numeric: tabular-nums;
+  color: #ffdf8d;
+  font-size: 12px;
+}
+.pen-offset i {
+  display: block;
+  width: 21px;
+  height: 3px;
+  background: #ffdc63;
+}
