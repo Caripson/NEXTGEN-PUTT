@@ -84,3 +84,36 @@ test('Unlit holes need no light texture. Local cells track 240 emitters without 
   )
   tex.dispose()
 })
+
+test('High lights the same paper centres as the low-cost sprites and recomputes their heights on a live atlas', () => {
+  const posts = ['lantern', 'gardenLight', 'fire'] as const
+  const fixtures = posts.map((name, i) => ({
+    ...defaultsFor(name),
+    x: i * 3,
+    y: i - 1,
+    height: 1.04,
+    id: 'lit' + i,
+  }))
+  assert.equal(lightPlan(fixtures), undefined)
+  const atlas = lightPlan(fixtures, undefined, true)!
+  const data = atlas.ngBeamAtlas.value.image.data as Float32Array
+  for (const [i, p] of fixtures.entries()) {
+    const s = source(p, true)!
+    assert.equal(s.emitter, i === 2 ? 'fire' : 'lantern')
+    assert.ok(Math.abs(s.start.y - (p.y + [0.733, 0.698, 0.426][i] * p.height)) < 1e-8)
+    assert.equal(data[4 * i], p.x)
+    assert.ok(Math.abs(data[4 * i + 1] - s.start.y) < 1e-6)
+    assert.equal(data[4 * (2 * 256 + i) + 3], i === 2 ? -2 : -1)
+  }
+  const old = data[1]
+  assert.equal(
+    atlas,
+    lightPlan(
+      fixtures.map((p) => ({ ...p, y: p.y + 1 })),
+      atlas,
+      true,
+    ),
+  )
+  assert.ok(Math.abs(data[1] - old - 1) < 1e-6)
+  atlas.ngBeamAtlas.value.dispose()
+})

@@ -17,11 +17,14 @@ export function halos(lights: Lantern[], map?: T.Texture) {
       map ??
       radialTexture([
         [0, '#ffffee'],
-        [0.12, '#ffc075bc'],
-        [0.39, '#ffa74840'],
+        [0.1, '#ffd49db5'],
+        [0.2, '#ffc17758'],
+        [0.35, '#ffb26624'],
+        [0.54, '#ff97440e'],
+        [0.79, '#f0802c03'],
         [1, '#ff771000'],
       ]),
-    color: '#ffbd66',
+    color: '#ffdf9a',
     transparent: true,
     blending: T.AdditiveBlending,
     depthWrite: false,
@@ -43,6 +46,11 @@ export function halos(lights: Lantern[], map?: T.Texture) {
         `
         vec4 mvPosition=modelViewMatrix*instanceMatrix[3];
         mvPosition.xy+=position.xy*instanceMatrix[0].x;
+        // The glow is in the air in front of the glass, not a cut
+        // through a post. Move it along the eye ray so the projected
+        // size remains constant. Nearer scenery still occludes it.
+        float lift=min(.111*instanceMatrix[0].x/max(.001,-mvPosition.z),.27);
+        mvPosition.xyz*=1.-lift;
         gl_Position=projectionMatrix*mvPosition;
         intensity=.67+flicker*sin(phase+float(gl_InstanceID));
       `,

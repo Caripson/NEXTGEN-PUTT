@@ -88,6 +88,7 @@ export const objectTints: Partial<Record<Decoration, string>> = {
   castle: '#b3a08d',
   hut: '#b07d44',
   redHouse: '#ae3e31',
+  lantern: '#754034',
   wheel: '#50ddff',
   lightTree: '#ee5bb7',
   skyscraper: '#365b78',

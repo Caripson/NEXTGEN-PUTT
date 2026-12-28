@@ -1,3 +1,4 @@
+import { lantern, lampshade } from './objects/lantern'
 import * as T from 'three'
 import { DEG, blend, clamp, offset, type Part, type Point } from '../course/model'
 import { objects, type Collection } from '../course/objects'
@@ -187,61 +188,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         lights.push({ center, size: h * 1.52 })
         break
       }
-      case 'lantern': {
-        const at = (k: number) => place(p, 0, k * h)
-        const wood = '#69452d'
-        solid.put('rod', at(0.25), h * 0.23, h * 0.91, h * 0.23, wood, a)
-        solid.put('box', at(0.5), h * 0.47, h * 0.1, h * 0.47, '#382836', a)
-        paper.put('box', at(0.735), h * 0.337, h * 0.366, h * 0.337, '#fff3ba', a)
-        for (const y of [0.485, 0.557, 0.916, 0.958]) {
-          solid.put('box', at(y), h * 0.455, h * 0.016, h * 0.455, '#ab7943', a)
-        }
-        for (let i = 0; i < 4; i++) {
-          const side = p.yaw + i * 90
-          for (const y of [0.606, 0.865]) {
-            solid.put(
-              'box',
-              offset(at(y), side, -0.17 * h),
-              h * 0.35,
-              0.011 * h,
-              0.012 * h,
-              wood,
-              side * DEG,
-            )
-          }
-          for (const s of [-1, 1]) {
-            solid.put(
-              'box',
-              offset(at(0.729), side, -0.17 * h, s * 0.127 * h),
-              h * 0.011,
-              0.389 * h,
-              0.014 * h,
-              wood,
-              side * DEG,
-            )
-          }
-          const cap = (u: number, angle: number) =>
-            offset(at(0.961 + 0.147 * u + 0.027 * u * u), side + angle, (0.382 - 0.325 * u) * h)
-          solid.quad(cap(0, -45), cap(0, 45), cap(1, 45), cap(1, -45), '#42322c', '#86533d')
-          solid.beam(cap(0, -45), cap(1, -45), h * 0.019, '#97683b')
-        }
-        for (let i = 0; i < 4; i++) {
-          solid.put(
-            'box',
-            offset(at(0.73), p.yaw + i * 90 + 45, h * 0.254),
-            h * 0.037,
-            h * 0.42,
-            h * 0.037,
-            wood,
-            a,
-          )
-        }
-        solid.put('box', at(0.94), h * 0.52, h * 0.08, h * 0.52, wood, a)
-        solid.put('round', at(1.134), h * 0.14, h * 0.04, h * 0.14, '#754933')
-        solid.put('orb', at(1.168), h * 0.094, h * 0.1, h * 0.094, '#efaa62')
-        lights.push({ center: at(0.735), size: h * 2.02 })
+      case 'lantern':
+        lights.push(lantern(model, paper))
         break
-      }
       case 'buoy':
         solid.put('cone', place(p, 0, h * 0.4), h * 0.55, h * 0.94, h * 0.55, p.color ?? '#ee513e', a)
         solid.put('round', place(p, 0, h * 0.05), h * 0.665, h * 0.123, h * 0.665, '#3b2d32')
@@ -317,18 +266,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
           )
         shader.fragmentShader =
           'varying vec3 vLamp; uniform float lit;\n' +
-          shader.fragmentShader.replace(
-            '#include <opaque_fragment>',
-            `
-          float u=min(abs(vLamp.x),abs(vLamp.z));
-          float d=length(vec2(u,vLamp.y*.81));
-          float strength=exp(-d*d*5.2);
-          float lines=sin(vLamp.y*89.)*.026;
-          vec3 paperColor=vec3(.61,.53,.42);
-          outgoingLight=paperColor*(.46+.47*strength+lines)+lit*vec3(2.4,1.14,.36)*strength;
-          #include <opaque_fragment>
-        `,
-          )
+          shader.fragmentShader.replace('#include <opaque_fragment>', lampshade)
       }
     }
   })

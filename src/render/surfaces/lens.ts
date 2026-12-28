@@ -294,9 +294,10 @@ export class Lens {
     c: Course,
     key: T.DirectionalLight,
     close: boolean,
+    conditions = c.hole.conditions,
   ) {
     const { viewToLight, solar, air, sharp, shadowAtlas } = this.data
-    const { weather, place } = c.hole.conditions
+    const { weather, place } = conditions
     const lit = this.quality !== 'low'
     sharp.value = lit && close ? focusLimit(c, camera) : 999
     shadowAtlas.value = lit && close && key.shadow.map ? key.shadow.map.texture : null

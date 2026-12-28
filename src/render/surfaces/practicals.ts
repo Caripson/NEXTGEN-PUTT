@@ -11,9 +11,28 @@ export type Source = {
   power: number
   color: T.Color
   spot: boolean
+  emitter?: 'lantern' | 'fire'
 }
 
-export function source(p: Part): Source | undefined {
+export function source(p: Part, detailed = false): Source | undefined {
+  if (
+    detailed &&
+    p.kind === 'decor' &&
+    (p.decor === 'lantern' || p.decor === 'gardenLight' || p.decor === 'fire')
+  ) {
+    const fire = p.decor === 'fire'
+    const h = p.height ?? 2
+    const centre = point(p.x, p.y + h * (fire ? 0.426 : p.decor === 'gardenLight' ? 0.698 : 0.733), p.z)
+    return {
+      start: centre,
+      target: centre,
+      emitter: fire ? 'fire' : 'lantern',
+      spot: false,
+      radius: clamp(h * (fire ? 3.72 : p.decor === 'lantern' ? 3.57 : 2.86), 0.32, 7.53),
+      power: fire ? 1.09 : 0.94,
+      color: tint(fire ? '#ff8c43' : '#ffb35a'),
+    }
+  }
   if (p.kind === 'decor' && p.decor === 'spotlight') {
     const { head, target, settings } = projector(p)
     const power = settings.intensity
@@ -55,10 +74,10 @@ interface Atlas {
   ngBeamAtlas: { value: T.DataTexture }
   ngBeamGrid: { value: T.Vector4 }
 }
-export function lightPlan(parts: Part[], live?: Atlas) {
+export function lightPlan(parts: Part[], live?: Atlas, detailed = false) {
   const sources: Source[] = []
   for (const p of parts) {
-    const row = source(p)
+    const row = source(p, detailed)
     if (row) sources.push(row)
   }
   if (!sources.length) return
@@ -95,7 +114,12 @@ export function lightPlan(parts: Part[], live?: Atlas) {
     const axis = v3(target).sub(v3(start)).normalize()
     data.set([axis.x, axis.y, axis.z, length], (columns + index) * 4)
     data.set(
-      [color.r * power, color.g * power, color.b * power, spot ? 1 : 0],
+      [
+        color.r * power,
+        color.g * power,
+        color.b * power,
+        spot ? 1 : lamp.emitter === 'fire' ? -2 : lamp.emitter ? -1 : 0,
+      ],
       (2 * columns + index) * 4,
     )
     const east = left(u),
@@ -154,6 +178,22 @@ vec3 ngPractical(vec3 here,vec3 norm,vec3 pigment){
     vec4 power=texelFetch(ngBeamAtlas,ivec2(id,2),0);
     vec3 path=here-origin.xyz;
     float len=length(path), radius=origin.w, energy=0.;
+    if(power.w<-.5){
+      // A finite source scatters off the nearest rail or vertical rise.
+      // Soften the centre and mask the metal or stone base. Range is
+      // measured in 3D so a hanging light cannot paint an entire bridge.
+      float r=len/radius;
+      if(r>=1.)continue;
+      vec3 toward=-path/max(.0001,len);
+      float falloff=(1.-smoothstep(.41,1.,r))/(.19+23.*r*r);
+      float diffuse=max(0.,dot(norm,toward));
+      float glare=pow(max(0.,dot(toward,ray)),38.);
+      float spark=power.w<-1.5?1.:smoothstep(.0,.661,.837-ngDay);
+      float visibility=1.-.86*smoothstep(.787,.991,abs(toward.y));
+      float orient=diffuse*.859+.141;
+      lit+=power.rgb*spark*visibility*falloff*(orient*(pigment*.981+.064)+glare*.179);
+      continue;
+    }
     if(power.w>.5){
       float along=dot(axis.xyz,path);
       float side=length(path-axis.xyz*along);

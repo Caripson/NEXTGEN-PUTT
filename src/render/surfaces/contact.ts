@@ -117,7 +117,7 @@ export function contact(c: Course, detail: Detail) {
   }
   const map = new T.CanvasTexture(canvas)
   map.flipY = false
-  const bulbs = lightPlan(c.hole.parts)
+  const bulbs = lightPlan(c.hole.parts, undefined, detail === 'high')
   if (bulbs) map.addEventListener('dispose', () => bulbs.ngBeamAtlas.value.dispose())
   return {
     ...bulbs,

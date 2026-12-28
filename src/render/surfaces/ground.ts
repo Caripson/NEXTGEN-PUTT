@@ -465,7 +465,7 @@ export function ground(
         float sheen=shimmer*(.08+glancing)*(1.-mask.r*.71);
         vec3 sky=mix(vec3(.22,.32,.49),vec3(.79,.84,.93),ngDay);
         outgoingLight+=sheen*(sky+vec3(1.,.51,.18)*halo*4.3);
-        outgoingLight+=(diffuseColor.rgb+.052)*ngLantern*vec3(2.25,1.04,.27)*mask.g;
+        outgoingLight+=(diffuseColor.rgb+.052)*ngLantern*vec3(2.25,1.04,.27)*mask.g*${detail === 'high' && localLights ? '.21' : '1.'};
         ${localLights ? 'outgoingLight+=ngPractical(ngPos,N,diffuseColor.rgb);' : ''}
         float led=min(ngStrip.x,ngStrip.y);
         float spill=ngLights*(.09+.91*(1.-ngDay))*max(0.,1.0-exp(-led*32.));

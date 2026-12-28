@@ -525,6 +525,7 @@ export function track(
         lightPlan(
           c.hole.parts.map((p) => (aiming && p.id === aiming.id ? aiming : p)),
           { ngBeamAtlas: plan.ngBeamAtlas, ngBeamGrid: plan.ngBeamGrid },
+          detail === 'high',
         )
       }
       move(t)

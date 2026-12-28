@@ -365,7 +365,7 @@ export class World {
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
     if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
-      if (lens) this.lens.end(r, camera, c, this.air.key, true)
+      if (lens) this.lens.end(r, camera, c, this.air.key, true, t.ambience)
       return
     }
     // A tall palm or a dense grove between the eye and the deck must not hide
@@ -387,7 +387,7 @@ export class World {
       camera.layers.mask = mask
       r.autoClear = clear
     }
-    if (lens) this.lens.end(r, camera, c, this.air.key, false)
+    if (lens) this.lens.end(r, camera, c, this.air.key, false, t.ambience)
   }
   private clearStage() {
     this.placement.dispose()
