@@ -6,6 +6,9 @@ import { halos, type Lantern } from './objects/lamps'
 import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
 
+import { moored } from './objects/steamer'
+import { house } from './objects/boathouse'
+export { house } from './objects/boathouse'
 import { restingCamel } from './objects/camel'
 import { lightTree } from './objects/lightTree'
 import { ObservationWheels } from './objects/wheel'
@@ -16,7 +19,7 @@ import { terrain } from './objects/terrain'
 import { architecture } from './objects/architecture'
 import { props } from './objects/details'
 import { seaside } from './objects/seaside'
-import { batches, local, buildKit, type Model, type Batches } from './objects/kit'
+import { batches, local, buildKit, type Model } from './objects/kit'
 type Random = () => number
 import { Meadow } from './reeds'
 import { Foliage } from './foliage'
@@ -40,82 +43,6 @@ export function blossoms(art: Art, base: Point, n: number, spread: number, rnd: 
     }
     art.put('leaf', place(head, 0, 0.026), 0.043, 0.044, 0.043, '#ffb537')
   }
-}
-export function house(
-  art: Art,
-  p: Point,
-  size: number,
-  yaw = 0,
-  color: Paint = '#ae3e31',
-  finishes?: Pick<Batches, 'tile' | 'glass'>,
-) {
-  const at = (x: number, y: number, z: number) => offset(p, yaw, z * size, x * size, y * size)
-  const box = (
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    l: number,
-    c: Paint,
-    rz = 0,
-    batch = art,
-  ) => batch.put('box', at(x, y, z), w * size, h * size, l * size, c, yaw * DEG, 0, rz)
-  box(0, 0.35, 0, 1, 0.7, 1.42, color)
-  for (const s of [-1, 1]) {
-    box(s * 0.27, 0.84, 0, 0.67, 0.077, 1.59, '#363439', -s * 0.59)
-    for (let i = 0; i < 6; i++) {
-      const t = i * 0.092
-      box(
-        s * (t + 0.042),
-        1.045 - 0.654 * t,
-        0,
-        0.122,
-        0.033,
-        1.602,
-        tint('#534443', 1 - 0.035 * i),
-        -s * 0.616,
-        finishes?.tile,
-      )
-    }
-    for (const z of [-0.803, 0.803]) box(s * 0.272, 0.847, z, 0.673, 0.064, 0.035, '#fff0d6', -s * 0.59)
-    art.beam(at(s * 0.563, 0.611, -0.804), at(s * 0.563, 0.611, 0.804), size * 0.025, '#39382d')
-    art.beam(at(s * 0.547, 0.61, 0.654), at(s * 0.54, 0.043, 0.654), size * 0.019, '#514942')
-    for (const z of [-0.7, 0.7]) box(0.48 * s, 0.35, z, 0.063, 0.76, 0.072, '#fff2d6')
-    const gable = s * 0.71
-    art.tri(at(-0.5, 0.7, gable), at(0.5, 0.7, gable), at(0, 1.04, gable), color)
-    box(0, 0.29, gable, 0.54, 0.58, 0.04, '#fff3db')
-    box(0, 0.265, gable * 1.015, 0.47, 0.52, 0.047, '#58352f')
-    box(0, 0.265, s * 0.753, 0.015, 0.52, 0.012, '#945041')
-    for (const k of [-1, 1]) {
-      art.beam(at(k * 0.21, 0.48, s * 0.756), at(k * 0.024, 0.07, s * 0.756), 0.02 * size, '#a96248')
-      box(0.052 * k, 0.242, s * 0.771, 0.019, 0.063, 0.029, '#e1a34b')
-    }
-    for (let j = -5; j <= 5; j++) {
-      box(0.502 * s, 0.35, j * 0.121, 0.018, 0.7, 0.013, tint(color, 0.73))
-    }
-    for (let j = 0; j < 3; j++) {
-      const z = -0.456 + j * 0.45
-      box(0.514 * s, 0.42, z, 0.023, 0.276, 0.24, '#fff6da')
-      box(0.531 * s, 0.42, z, 0.02, 0.216, 0.184, '#213647', 0, finishes?.glass)
-      box(0.542 * s, 0.464, z, 0.007, 0.128, 0.182, '#4e7581', 0, finishes?.glass)
-      if (finishes) {
-        box(0.557 * s, 0.286, z, 0.056, 0.016, 0.28, '#e1d3ac')
-        box(0.527 * s, 0.561, z, 0.046, 0.017, 0.254, '#e1d3ac')
-        for (const t of [-1, 1]) {
-          box(0.535 * s, 0.424, z + t * 0.101, 0.023, 0.24, 0.013, '#fff5df')
-          box(0.539 * s, 0.27, z + t * 0.084, 0.02, 0.034, 0.022, '#fff3d4')
-        }
-      }
-      box(0.548 * s, 0.42, z, 0.012, 0.224, 0.014, '#ffe9c9')
-      box(0.548 * s, 0.438, z, 0.012, 0.015, 0.187, '#ffe9c9')
-      box(0.544 * s, 0.289, z, 0.067, 0.022, 0.271, '#fff6da')
-    }
-  }
-  box(0.23, 1, 0.26, 0.12, 0.43, 0.13, '#883f34')
-  box(0.23, 1.213, 0.26, 0.159, 0.052, 0.171, '#695754')
-  box(0.23, 1.244, 0.26, 0.128, 0.018, 0.137, '#463635')
-  box(0, 1.071, 0, 0.068, 0.056, 1.63, '#322c28')
 }
 export function bamboo(art: Art, p: Point, h: number, rnd: Random, far = false) {
   const yaw = rnd() * 360
@@ -193,6 +120,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const wings = new Mills()
   const wheels = new ObservationWheels()
   const fronds = new Foliage('frond', quality)
+  let cabins = 0
+  let ferries = 0
   let palms = 0
   let landforms = 0
   for (const [index, p] of parts.entries()) {
@@ -231,7 +160,15 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         break
       }
       case 'redHouse':
-        house(solid, p, h, p.yaw, p.color, model.detail ? kit : undefined)
+        house(
+          kit.painted,
+          p,
+          h,
+          p.yaw,
+          p.color,
+          model.detail && cabins++ < 8 ? kit : undefined,
+          !!p.mirror,
+        )
         break
       case 'gardenLight': {
         props(model)
@@ -361,6 +298,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         break
       case 'camel':
         restingCamel(kit.cloth, p, a, h, model.detail, !!p.mirror, p.color)
+        break
+      case 'steamer':
+        moored(kit.painted, p, h, a, model.detail && ferries++ < 8, !!p.mirror, p.color)
         break
       case 'boat':
         yacht(kit.painted, p, p.yaw, h * 0.873, p.color ?? '#d94932')

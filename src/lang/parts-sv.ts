@@ -83,6 +83,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   parasol: 'Ställ ett parasoll över ett par solstolar. Välj färg som syns från andra sidan viken.',
   lounger: 'Rikta stolen ut mot vattnet. Duplicera och vrid den andra stolen en aning.',
   longtail: 'Placera båten i vatten vid bryggan. Vrid fören mot ön och lämna en fri vy mot flaggan.',
+  steamer: 'Förtöj ångbåten vid en brygga. Välj skrovfärg, vrid fören eller spegla båten.',
   boat: 'Lägg segelbåten i fjärran. Kontrollera från tee att masten inte förväxlas med flaggan.',
   buoy: 'Markera hoppets riktning med färgade bojar längs vattenpassagen.',
   dock: 'Lägg en båt vid bryggan. Använd en raksträcka i trä för att förlänga själva spelytan.',

@@ -16,6 +16,7 @@ export type Finish =
   | 'tile'
   | 'rock'
   | 'sandstone'
+  | 'skerry'
   | 'karst'
   | 'basalt'
   | 'sand'
@@ -28,6 +29,8 @@ export type Finish =
   | 'paper'
   | 'hedge'
   | 'glass'
+  | 'pane'
+  | 'siding'
   | 'masonry'
   | 'grass'
   | 'cloth'
@@ -63,6 +66,23 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.91+.22*dn.y;
     relief=mix(.014,.081,smoothstep(3.,16.,length(vViewPosition)))*rock;
     sheen=.014+.052*tide;
+  `,
+  skerry: `
+    // Fine-grained feldspar, ribbons of quartz and a darker splash zone.
+    float split=grayOf(naturalRock(p*vec3(.69,.88,.48),w));
+    vec3 grain=texture2D(ngCliff,uv*vec2(2.4,1.9)).rgb;
+    float grit=grayOf(grain);
+    vec3 spread=texture2D(ngWave,p.xz*vec2(.085,.167)).rgb;
+    float cut=p.x*.49+p.z*.61+p.y*.23+(spread.g-.5)*.381+(split-.54)*.35;
+    float seam=abs(fract(cut*.67)-.5);
+    float quartz=(1.-smoothstep(.0,.034+fwidth(cut)*.23,seam))*(.21+.53*grit);
+    float tide=1.-smoothstep(-.951,-.552,p.y+.13*(spread.x-.5)+.086*grit);
+    float weather=max(.14,.981+1.31*(split-.54)+1.62*(grit-.571)+.399*(spread.g-.51));
+    vec3 surface=diffuseColor.rgb*weather+vec3(.34,.32,.32)*quartz;
+    float lichen=smoothstep(.606,.84,spread.r*.65+split*.19+grit*.16)*max(.0,dn.y);
+    diffuseColor.rgb=mix(surface,vec3(.31,.38,.158),lichen*.74)*(1.-.651*tide);
+    relief=.017*split+.0035*(grit+quartz);
+    sheen=.041+.278*tide+.034*dn.y;
   `,
   sandstone: `
     vec3 grain=naturalRock(p*vec3(.183,.216,.183),w);
@@ -309,6 +329,44 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=max(.22,.96+.52*(speck-.5)+(.18*roll-.43*line+.155*(wear-.5))*imprint);
     relief=.002*speck+(.0042*roll-.006*line)*imprint;
     sheen=.081;
+  `,
+  siding: `
+    // Pine grain runs along the boards. The edges of each batten
+    // darken under the paint where water and salt would collect.
+    vec2 wood=vec2(uv.y*.39,uv.x*1.63);
+    float grain=grayOf(texture2D(ngTeak,wood).rgb);
+    float patches=texture2D(ngWave,uv*.83).z-.5;
+    float foot=smoothstep(-.40,.26,vNgLocal.y);
+    float damp=smoothstep(.32,.54,-vNgLocal.y+patches*.21);
+    float width=length(vNgLocal.xz);
+    float seam=1.-smoothstep(.004,.012,width);
+    float lift=.79+.61*(grain-.28)+.32*patches+.10*foot;
+    diffuseColor.rgb*=max(.15,lift-.43*damp-.063*seam);
+    relief=.0023*grain+.0013*patches;
+    sheen=.039;
+  `,
+  pane: `
+    // The silvering along the top of the reflected sky moves as the
+    // viewer swings around the jetty. A second shorter ray looks
+    // through the pane into the dark, warm room behind it.
+    vec3 incoming=normalize(p-cameraPosition);
+    float rake=clamp(abs(dot(incoming,dn)),.01,1.);
+    vec3 reflected=reflect(incoming,dn);
+    float bearing=atan(reflected.z,reflected.x);
+    vec2 glass=vec2(bearing*.42,.4+.53*reflected.y);
+    vec3 weather=texture2D(ngCloud,glass).rgb;
+    float trees=texture2D(ngWave,vec2(bearing*1.18,.5+reflected.y*.38)).x;
+    float air=smoothstep(-.12,.041,reflected.y-.20*(trees-.35));
+    vec3 horizon=mix(vec3(.015,.048,.045),vec3(.24,.56,.98),air);
+    vec3 reflectionSky=horizon*(.74+.89*weather)+vec3(.4,.3,.2)*exp(-17.*abs(reflected.y-.05))*air;
+    vec2 parallax=uv+vec2(dot(incoming,cross(dn,vec3(0.,1.,0.))),incoming.y)*.112/max(.32,rake);
+    float upright=texture2D(ngTeak,parallax.yx*vec2(.65,1.52)).g;
+    float room=smoothstep(.31,.58,upright);
+    float fresnel=.229+.51*pow(1.-rake,3.);
+    vec3 lantern=vec3(.79,.324,.117)*(.57+.291*room+.327*sin(parallax.y*2.7));
+    diffuseColor.rgb*=.24+.24*room;
+    totalEmissiveRadiance+=(.14+.83*ngDay)*fresnel*reflectionSky+lantern*(1.-smoothstep(.13,.74,ngDay))*ngLights*.65;
+    sheen=.19;
   `,
   glass: `
     vec3 incoming=normalize(p-cameraPosition);

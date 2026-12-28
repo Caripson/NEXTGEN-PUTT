@@ -748,6 +748,7 @@ export const en = {
     parasol: 'Parasol',
     lounger: 'Deck chair',
     longtail: 'Longtail boat',
+    steamer: 'Archipelago steamer',
     boat: 'Sailboat',
     buoy: 'Buoy',
     dock: 'Pontoon',

@@ -392,3 +392,77 @@ test('240 wheels or light trees keep fixed draw counts', () => {
     disposeTree(group)
   }
 })
+
+import { archipelago } from '../src/render/objects/steamer'
+import { Skerries } from '../src/render/skerries'
+import { point } from '../src/course/model'
+
+test('Stockholm steamer follows a closed course. Its flag, hull and wake rewind with the wind', () => {
+  const boat = archipelago(62, -45, true)
+  const weather = { ...defaults(), wind: 3, bearing: 192, gust: 0.29 }
+  const stamp = () => {
+    boat.group.updateMatrixWorld(true)
+    return [
+      boat.vessel.children[0].matrixWorld.elements.slice(),
+      boat.vessel.matrixWorld.elements.slice(),
+      Array.from(boat.flag.geometry.attributes.position.array),
+      Array.from(boat.wake.geometry.attributes.position.array),
+    ]
+  }
+  const start = windAt(weather, 837, 0)
+  boat.update(0, start)
+  const before = stamp()
+  const prev = boat.vessel.position.clone()
+  let turns = 0
+  for (let i = 1; i <= 1800; i++) {
+    boat.update(i / 10, windAt(weather, 837, i * 12))
+    const { position: p } = boat.vessel
+    assert.ok(p.distanceTo(prev) < 0.121)
+    if ((p.x - 62) * (prev.x - 62) < 0) turns++
+    assert.ok(p.z < -58.8 && p.z > -77.3)
+    const wake = boat.wake.geometry.getAttribute('position')
+    assert.ok(Math.abs(wake.getY(i % wake.count) - WATER - 0.014) < 0.00001)
+    prev.copy(p)
+  }
+  assert.equal(turns, 3)
+  const later = stamp()
+  boat.update(180, { ...start, x: 0, z: -5 })
+  const changed = stamp()
+  for (let i = 0; i < changed.length; i++) {
+    assert.notDeepEqual(later[i], before[i])
+    if (i === 2) assert.notDeepEqual(changed[i], later[i])
+    else assert.deepEqual(changed[i], later[i])
+  }
+  boat.update(0, start)
+  assert.deepEqual(stamp(), before)
+  disposeTree(boat.group)
+})
+test('Trees on a skerry sit on its actual mesh and the perimeter drops below the water', () => {
+  for (const detail of ['low', 'medium', 'high'] as const) {
+    const terrain = new Skerries(detail)
+    const sources = [1.957, 5.41, 16.98].map((r, i) =>
+      terrain.add(point(-r, WATER, 3), r, i === 1, 901 + i),
+    )
+    const mesh = terrain.build()
+    const pos = mesh.geometry.attributes.position
+    const points = new Set<string>()
+    const key = (x: number, y: number, z: number) => [x, y, z].map(Math.fround).join('/')
+    for (let i = 0; i < pos.count; i++) points.add(key(pos.getX(i), pos.getY(i), pos.getZ(i)))
+    for (const root of sources) {
+      for (let deg = -360; deg < 360; deg += 3) {
+        const { x, y, z } = root(deg, 0.763)
+        assert(points.has(key(x, y, z)))
+        assert.ok(root(deg, 1).y < WATER)
+      }
+    }
+    disposeTree(mesh)
+  }
+})
+test('A harbour of 240 steamers or boathouses stays batched', () => {
+  for (const tool of ['steamer', 'redHouse'] as const) {
+    const { group } = build(tool, MAX_PARTS)
+    const { triangles, draws } = inspect(group)
+    assert.ok(triangles < 410000 && draws < 16, tool + ' ' + triangles + ' ' + draws)
+    disposeTree(group)
+  }
+})

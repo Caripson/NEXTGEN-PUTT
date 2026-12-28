@@ -740,6 +740,7 @@ export const sv: Language = {
     parasol: 'Parasoll',
     lounger: 'Solstol',
     longtail: 'Långsvansbåt',
+    steamer: 'Skärgårdsbåt',
     boat: 'Segelbåt',
     buoy: 'Boj',
     dock: 'Flytbrygga',

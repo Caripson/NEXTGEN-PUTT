@@ -67,7 +67,13 @@ export class SceneryCut {
     for (const p of parts) {
       if (!p.decor) continue
       const { group, height: standard, radius } = objects[p.decor]
-      if (group !== 'buildings' && group !== 'terrain' && p.decor !== 'hedge' && p.decor !== 'fire')
+      if (
+        group !== 'buildings' &&
+        group !== 'terrain' &&
+        p.decor !== 'steamer' &&
+        p.decor !== 'hedge' &&
+        p.decor !== 'fire'
+      )
         continue
       const height = p.height ?? standard
       const angle = p.yaw * DEG

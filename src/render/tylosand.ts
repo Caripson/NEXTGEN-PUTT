@@ -1,3 +1,4 @@
+import { lifebuoy } from './objects/lifebuoy'
 import * as T from 'three'
 import { Foliage } from './foliage'
 import { Breakers, landscapeGrid, yacht } from './coast'
@@ -53,16 +54,7 @@ function tower(art: Art, p: Point, glass: Art, detailed: boolean) {
       for (let j = 0; j <= 4; j++)
         art.beam(rail(j * 0.25, 0), rail(j * 0.25, 0.859), 0.042, white, 'box')
     }
-    // A red and cream rescue ring hanging from the west corner.
-    const ring = (angle: number, r: number) =>
-      at(-0.812 + Math.sin(angle) * r, 2.845 + Math.cos(angle) * r, 1.53)
-    for (let i = 0; i < 32; i++) {
-      const a = (i * Math.PI) / 16,
-        b = ((i + 1) * Math.PI) / 16
-      art.beam(ring(a, 0.28), ring(b, 0.28), 0.103, i % 8 < 3 ? white : '#ef421e')
-      art.beam(ring(a, 0.366), ring(b, 0.366), 0.019, '#ebd4af')
-      if (i % 8 === 0) art.beam(ring(a, 0.278), ring(a, 0.368), 0.029, white)
-    }
+    lifebuoy(art, (x, y) => at(-0.812 + x, 2.845 + y, 1.53), 0.28)
   }
   art.put('box', at(0, 4.35, 0), 2.64, 0.18, 2.46, red, 0, 0, 0.055)
   art.put('box', at(0, 4.46, 0), 2.9, 0.082, 2.64, white, 0, 0, 0.055)

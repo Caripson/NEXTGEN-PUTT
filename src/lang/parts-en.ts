@@ -78,6 +78,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   lounger: 'Point the chair out to sea. Duplicate it and turn the second chair slightly.',
   longtail:
     'Place the boat in water by the pier. Face the bow towards the island and leave the flag in view.',
+  steamer: 'Moor a passenger steamer by a jetty. Tint the hull, turn the bow or mirror the ship.',
   boat: 'Set the sailboat in the distance. Check from the tee that the mast stays clear of the flag.',
   buoy: 'Mark the jump direction with coloured buoys along the crossing.',
   dock: 'Moor a boat beside the dock. Extend the playable surface with a wooden straight.',

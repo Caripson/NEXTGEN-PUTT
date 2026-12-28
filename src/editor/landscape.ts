@@ -26,7 +26,7 @@ export const mixes = {
   desert: ['dune', 'agave', 'ruins', 'cactus', 'pyramid', 'obelisk'],
   cliffs: ['basalt', 'rock', 'islet', 'cliff', 'waterfall'],
   forest: ['pine', 'birch', 'fern', 'flowers', 'rock'],
-  harbor: ['boat', 'longtail', 'buoy', 'dock', 'lotus'],
+  harbor: ['boat', 'longtail', 'buoy', 'dock', 'lotus', 'steamer'],
   city: ['skyscraper', 'gardenLight', 'hedge', 'palm', 'bench'],
 } as const satisfies Record<string, readonly Decoration[]>
 export type Mix = keyof typeof mixes

@@ -23,6 +23,8 @@ export function batches(detail: boolean) {
     wood: new Art('teak'),
     stem: new Art('bark'),
     glass: new Art('glass'),
+    pane: new Art('pane'),
+    siding: new Art('siding'),
     tile: new Art('tile'),
     cloth: new Art('cloth'),
     green: new Art({ crown: 'leaves', block: 'hedge', rod: 'bark', taper: 'bark', mesh: 'cloth' }),
