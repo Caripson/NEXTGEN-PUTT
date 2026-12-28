@@ -285,10 +285,16 @@ export class Atmosphere {
     unbindDeck(this.uniforms)
     // Alternate the sea and deck passes to keep the expensive frames apart.
     const index = this.frame++
-    const seaSize = environments[this.place].dry || detail === 'low' ? 0 : high ? 784 : 384
-    const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % (high ? 2 : 4) === 0)
+    // The enclosed pond has no passing boats. Once the eye settles the
+    // bamboo and sky can reuse their projection for two additional frames.
+    // Wind ripples, moving fish and refraction are shaded on every frame.
+    const pond = this.place === 'kyoto'
+    const seaSize =
+      environments[this.place].dry || detail === 'low' ? 0 : high ? (pond ? 640 : 784) : 384
+    const period = (high ? 2 : 4) + (pond && this.ocean.still(cam) ? 2 : 0)
+    const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % period === 0)
     this.uniforms.reflecting.value = sea ? 1 : 0
-    const { level, pool, wet } = this.polish
+    const { level, pool, wet, extent } = this.polish
     if (level === undefined || detail === 'low' || (!high && !pool && !wet)) return
     const active = this.deck.render(
       renderer,
@@ -296,9 +302,10 @@ export class Atmosphere {
       cam,
       this.sky,
       high ? 592 : 348,
-      index % (high ? 4 : 6) === 1,
+      index % (high ? (!pool && !wet && this.deck.still(cam) ? 8 : 4) : 6) === 1,
       level,
       0.014,
+      extent,
     )
     if (active) bindDeck(this.uniforms, this.deck, level)
   }

@@ -188,3 +188,76 @@ test('A cached waterline cuts the real supports, leaves out boats and gives the 
   before.dispose()
   buffer.dispose()
 })
+
+import { Footprint } from '../src/render/surfaces/footprint'
+import { outline } from '../src/course/contour'
+
+test('Painted varnish reflects on its own deck, without wasting passes on empty fields', () => {
+  const h = template('Painted wood', 'line')
+  const felt = reflectingSurface(compile(h), true)
+  assert(felt.extent.isEmpty())
+  const paint = {
+    ...part('inlay', 'stripe', 0, -2, 0.013, 32),
+    width: 0.17,
+    length: 1.9,
+    surface: 'wood' as const,
+    drape: true,
+  }
+  h.parts.push(paint)
+  const deck = reflectingSurface(compile(h))
+  assert.equal(deck.level, 0)
+  assert(!deck.pool)
+  for (const p of outline(paint)) assert(deck.extent.containsPoint(new T.Vector2(p.x, p.z)))
+  assert(!deck.extent.containsPoint(new T.Vector2(0, 0)))
+  paint.x = 40
+  assert.equal(reflectingSurface(compile(h)).level, undefined)
+})
+
+test('Polished footprint covers every projected sample, including ripple and blur at shifted edges', () => {
+  const area = new Footprint(),
+    proj = new T.Matrix4(),
+    cam = new T.PerspectiveCamera()
+  const rect = new T.Vector4()
+  let samples = 0,
+    reduced = 0
+  for (const [w, h, dx, dy] of [
+    [592, 333, 0, 0],
+    [192, 348, -23, 76],
+    [348, 173, 54, -8],
+  ]) {
+    const eye = new T.PerspectiveCamera(54, w / h, 0.018, 300)
+    eye.position.set(0.13, 1.08, 0.41)
+    eye.lookAt(0, 0, -3.3)
+    eye.setViewOffset(w, h, dx, dy, w, h)
+    eye.updateMatrixWorld()
+    assert(reflectCamera(cam, eye, proj, 0, 0.014))
+    for (const z of [-19, -10, -3, -1, 0, 1.29, 4]) {
+      for (const x of [-4, -0.79, 0, 1.27]) {
+        const bounds = new T.Box2(new T.Vector2(x - 0.65, z - 1.6), new T.Vector2(x + 0.65, z + 1.6))
+        const visible = area.project(rect, bounds, 0, proj, w, h)
+        if (z === 4) assert(!visible)
+        if (visible && rect.z * rect.w < w * h * 0.5) reduced++
+        for (let i = 0; i <= 12; i++)
+          for (let j = 0; j <= 16; j++) {
+            const p = new T.Vector4(x - 0.65 + (i * 1.3) / 12, 0, z - 1.6 + j * 0.2, 1).applyMatrix4(
+              proj,
+            )
+            if (p.w < 0.021) continue
+            const u = w * (0.5 + (0.5 * p.x) / p.w),
+              v = h * (0.5 + (0.5 * p.y) / p.w)
+            for (const s of [-1, 0, 1]) {
+              const a = u + s * (w * 0.0438 + 7.9),
+                b = v - s * (h * 0.0438 + 7.9)
+              if (a < 0 || b < 0 || a >= w || b >= h) continue
+              assert(
+                visible && a >= rect.x && b >= rect.y && a < rect.x + rect.z && b < rect.y + rect.w,
+              )
+              samples++
+            }
+          }
+      }
+    }
+  }
+  assert(samples > 10000)
+  assert(reduced > 10)
+})

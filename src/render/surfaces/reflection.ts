@@ -1,40 +1,9 @@
 import * as T from 'three'
-import { WATER, type Course } from '../../course/geometry'
+import { WATER } from '../../course/geometry'
 import type { Materials } from './library'
 import { reflectCamera } from './tide'
-
-/** One auxiliary mirror per hole, even for an imported course with many
- * painted pools and decks. Prefer water over timber, then the largest flat
- * reflecting area. Uneven ground fades to its material's own sky response. */
-export function reflectingSurface(c: Course, wet = c.hole.conditions.weather === 'rain') {
-  const weights = new Map<number, number>()
-  const add = (y: number, weight: number) => {
-    const plane = Math.round(y * 100) / 100
-    weights.set(plane, (weights.get(plane) ?? 0) + weight)
-  }
-  let pool = false
-  for (const p of c.hole.parts)
-    if (p.kind === 'water') {
-      const support = c.coatings.get(p.id)
-      if (p.drape && !support) continue
-      pool = true
-      add(support?.y ?? p.y, (p.width ?? 2) * (p.length ?? 2) * 18)
-    }
-  for (const { a, b, c: third, roof, surface } of c.faces) {
-    if (roof || (!wet && surface !== 'wood')) continue
-    if (Math.max(Math.abs(b.y - a.y), Math.abs(third.y - a.y)) > 0.04) continue
-    const area = Math.abs((b.x - a.x) * (third.z - a.z) - (b.z - a.z) * (third.x - a.x)) * 0.5
-    add(a.y, area * (surface === 'wood' ? 1 : 0.27))
-  }
-  let level: number | undefined
-  let best = 0
-  for (const [y, area] of weights)
-    if (area > best) {
-      level = y
-      best = area
-    }
-  return { level, pool, wet }
-}
+import { Footprint } from './footprint'
+export { reflectingSurface } from './footprint'
 
 /** An image and the exact view-projection that produced it. The game can
  * reuse it as the camera moves, without locking the reflection to the screen.
@@ -45,8 +14,16 @@ export class PlanarReflection {
   private turn = new T.Quaternion()
   private target = new T.WebGLRenderTarget(1, 1, { depthBuffer: true })
   readonly project = new T.Matrix4()
+  private footprint = new Footprint()
   private valid = false
   private level = 0
+  still(camera: T.PerspectiveCamera) {
+    return (
+      this.valid &&
+      this.eye.distanceToSquared(camera.position) < 0.0004 &&
+      Math.abs(camera.quaternion.dot(this.turn)) > 0.999981
+    )
+  }
   get map() {
     return this.target.texture
   }
@@ -62,8 +39,14 @@ export class PlanarReflection {
     refresh: boolean,
     level = WATER,
     clearance = -0.015,
+    extent?: T.Box2,
   ) {
-    if (!size || camera.position.y <= level + 0.032 || camera.position.y >= level + 16) {
+    if (
+      !size ||
+      extent?.isEmpty() ||
+      camera.position.y <= level + 0.032 ||
+      camera.position.y >= level + 16
+    ) {
       this.clear()
       return false
     }
@@ -84,10 +67,15 @@ export class PlanarReflection {
       this.clear()
       return false
     }
+    target.setSize(w, h)
+    target.scissorTest = extent !== undefined
+    if (extent && !this.footprint.project(target.scissor, extent, level, this.project, w, h)) {
+      this.clear()
+      return false
+    }
     this.eye.copy(camera.position)
     this.turn.copy(camera.quaternion)
     this.level = level
-    target.setSize(w, h)
     sky.position.copy(this.view.position)
     const last = renderer.getRenderTarget()
     const shadows = renderer.shadowMap.autoUpdate
