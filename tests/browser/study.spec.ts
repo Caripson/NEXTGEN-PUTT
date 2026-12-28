@@ -12,7 +12,7 @@ async function open(page: Page, name: string) {
   return issues
 }
 const input = (p: Page, name: string) => p.getByRole('textbox', { name, exact: true })
-async function field(p: Page, name: string, n: number) {
+async function field(p: Page, name: string, n: number | string) {
   const el = input(p, name)
   await el.fill(String(n))
   await el.press('Enter')
