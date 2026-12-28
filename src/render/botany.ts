@@ -143,3 +143,59 @@ export function ginger(
     }
   }
 }
+
+/** A notched, crinkled pad with radiating ribs and two ranks of petals.
+ * Shared by the natural pond and the scaled flower clusters in Studio. */
+export function lotus(art: Art, p: Point, radius: number, yaw: number, flower: boolean, fine: boolean) {
+  const count = fine ? 22 : 12
+  const edge = (i: number, t: number) => {
+    const a = yaw + 9 + (342 * i) / count
+    const lift = 0.043 + 0.028 * Math.cos(i * 1.53 + yaw) + 0.043 * Math.sin(i * 2.7)
+    const span = 1 + 0.051 * Math.sin(i * 5.13) - 0.21 * Math.cos((i * 6.28) / count)
+    return offset(p, a, t * radius * span, 0, t * t * radius * lift)
+  }
+  const leaf = tint('#518648', 0.87 + 0.28 * Math.sin(yaw))
+  for (let j = 0; j < count; j++) {
+    const a = edge(j, 1)
+    const b = edge(j + 1, 1)
+    const rim = tint(leaf, 1.44 + 0.2 * Math.cos(j * 2.58))
+    art.tri(p, a, b, tint(leaf, 0.49), rim, rim)
+    if (fine && j % 2 === 0) {
+      const along = blend(p, a, 0.805)
+      const mid = offset(
+        p,
+        yaw + 15 + (342 * j) / count,
+        radius * 0.055,
+        radius * 0.009,
+        radius * 0.012,
+      )
+      art.tri(p, mid, along, '#6a8e3c', '#b3c470', '#96be74')
+    }
+  }
+  if (!flower) return
+  const n = fine ? 19 : 10
+  for (let j = 0; j < n; j++) {
+    const outer = j < n * 0.59
+    const a = yaw + j * 137.506
+    const l = radius * (outer ? 0.71 : 0.41)
+    const h = radius * (outer ? 0.48 : 0.76) * (1 + 0.15 * Math.sin(j * 4.3))
+    const w = radius * (outer ? 0.184 : 0.139)
+    const foot = offset(p, a, radius * 0.07, 0, radius * 0.022)
+    const tip = offset(p, a, l, 0, h)
+    const waist = offset(p, a, l * 0.549, 0, h * 0.314)
+    const middle = outer ? '#ffeae3' : '#fff1c3'
+    for (const sign of [-1, 1]) {
+      const side = offset(waist, a, 0.02 * l, w * sign, 0.122 * h)
+      art.tri(foot, waist, side, '#c7446a', middle, '#f993b1')
+      art.tri(waist, tip, side, middle, outer ? '#f55a85' : '#ffb3bb', '#ffdce4')
+    }
+  }
+  art.put(
+    'orb',
+    offset(p, 0, 0, 0, radius * 0.31),
+    radius * 0.39,
+    radius * 0.42,
+    radius * 0.39,
+    '#f9b329',
+  )
+}

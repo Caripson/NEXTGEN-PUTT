@@ -2,6 +2,8 @@ import * as T from 'three'
 import { WATER } from '../course/geometry'
 import { blend, part, offset, point, seeded, type Point } from '../course/model'
 import { Art, glow, place, radialTexture, tint } from './art'
+import { landscapeGrid, perimeter } from './coast'
+import { lotus } from './botany'
 import { Foliage } from './foliage'
 import { sceneryBounds } from './clearance'
 import { batches, local, buildKit } from './objects/kit'
@@ -39,12 +41,13 @@ export const kyoto: Designer = (course, detail) => {
     }),
     cedar = new Art({ box: 'teak', rod: 'alloy', taper: 'teak' }),
     candle = new Art('paper'),
-    forest = new Art({ box: 'grass', rod: 'bark', taper: 'bark', leaf: 'leaves', mesh: 'leaves' }),
+    forest = new Art({ bush: 'leaves', rod: 'bark', taper: 'reed', leaf: 'leaves', mesh: 'leaves' }),
     stalks = new Art({ rod: 'bark', taper: 'reed', mesh: 'leaves' }),
     branches = new Foliage('spray', detail),
     kit = batches(detail !== 'low'),
     rnd = seeded(497)
-  const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
+  const bounds = sceneryBounds(course)
+  const { minX, maxX, minZ, maxZ } = bounds
   const veg = course.hole.conditions.vegetation,
     high = detail !== 'low'
   const map = radialTexture([
@@ -89,19 +92,72 @@ export const kyoto: Designer = (course, detail) => {
         const origin = place(q, side * (0.29 + 3.34 * rnd()))
         const top = bamboo(stalks, origin, 5 + 9 * rnd(), rnd, !high || j !== 0)
         branches.tuft(blend(origin, top, 0.442), 1.69 + rnd() * 1.53, 4, 0x96caac)
-        if (high) branches.tuft(blend(origin, top, 0.82), 2.01 + rnd() * 1.57, 5, 0xa0ca8a)
+        if (high) branches.tuft(blend(origin, top, 0.74), 2.01 + rnd() * 1.57, 5, 0xa0ca8a)
+        branches.tuft(place(top, 0, -0.55), 2.69, 4, 0x9aca83)
       }
     }
-    const edge = side > 0 ? maxX + 4.4 : minX - 4.4
-    forest.put('box', point(edge + side * 22, -0.62, -9), 45, 0.88, 57, '#5d783d')
   }
+
+  // The koi pond is enclosed by a shaded bank, not a strip of open sea.
+  // Place the next grove on the same rising profile as its roots.
+  const bank = (u: number, d: number) => {
+    const p = perimeter(bounds, u, d)
+    const hummock = Math.sin(p.x * 0.62 + p.z * 0.47) * Math.sin(p.x * 0.85 - p.z * 0.33)
+    const ridge =
+      0.68 + 0.236 * Math.sin(0.28 * p.x - 0.15 * p.z) + 0.13 * Math.sin(0.36 * p.z + 0.21 * p.x)
+    const shore = 2.26 + 0.24 * Math.sin(p.x * 1.12 + p.z * 0.89)
+    p.y =
+      WATER -
+      0.66 +
+      T.MathUtils.smoothstep(d, shore - 0.23, shore + 1.5) * (1.57 + 0.51 * hummock) +
+      Math.max(0, d - 4.65) * T.MathUtils.smoothstep(d, 3.8, 14) * ridge +
+      0.5 * Math.sin(p.x + p.z * 1.58) * Math.min(1, d / 8)
+    return p
+  }
+  const hi = detail === 'high'
+  const terrain = landscapeGrid(
+    hi ? 136 : high ? 100 : 64,
+    high ? 26 : 14,
+    (u, v) => {
+      const p = bank(u, 1.63 + v ** 1.7 * 23.4)
+      const light = 0.366 + 0.123 * Math.sin(p.x + p.z * 0.31) + 0.157 * Math.cos(p.z * 1.59) + 0.12 * v
+      return [p, tint('#698a4b', light)]
+    },
+    'grass',
+  )
+  group.add(terrain)
+  const groves = seeded(305)
+  const banks = new Foliage('spray', detail)
+  for (let i = 0; i < (hi ? 205 : high ? 139 : 80) * veg; i++) {
+    const d = 4.45 + 17.5 * groves() ** 1.28
+    const base = bank(groves(), d)
+    const size = Math.min(d * 0.43 - 1.27, 0.786 + groves() * d * 0.287)
+    const green = tint(i % 2 ? '#386e39' : '#46784d', 0.5 + 0.76 * groves())
+    forest.put(
+      'bush',
+      place(base, 0, size * 0.21),
+      size * 1.8,
+      size * 1.31,
+      size * 1.87,
+      green,
+      5 * groves(),
+    )
+    if (high && d < 12.9) banks.tuft(place(base, 0, size * 0.37), size * 1.76, 4, 0x88aa88)
+    if (i % 2 === 0 || d < 9.92) continue
+    const top = place(base, groves() - 0.5, size + groves() * 5.17)
+    forest.beam(place(base, 0, -0.8), top, 0.23, '#443424', 'taper')
+    forest.put('bush', top, size * 1.86, size * 1.28, size * 1.65, tint(green, 0.79), groves() * 4)
+    if (high) banks.tuft(top, size * 1.17, 3, 0x78a198)
+  }
+  group.add(banks.build(false))
   for (let i = 0; i < (high ? 185 : 89) * veg; i++) {
     const z = i % 3 === 0 ? maxZ + 3 + rnd() * 10.33 : minZ - 3 - rnd() * 9.45
-    const p = point(-13 + 26 * rnd(), -0.96, z)
+    const p = point((minX + maxX) / 2 + (rnd() - 0.5) * (maxX - minX + 19), WATER, z)
     const top = bamboo(forest, p, 5 + 11 * rnd(), rnd, true)
     if (i % 2 === 0) branches.tuft(blend(p, top, 0.307), 2.512, 4, 0x8db696)
     if (i % 2 === 1 && high) branches.tuft(blend(p, top, 0.657), 3.62, 5, 0x81ae95)
-    if (i % 3 === 0)
+    if (high) banks.tuft(place(top, 0, -0.75), 3.49, 3, 0x96c689)
+    if (i % 3 === 0 && !high)
       forest.put(
         'leaf',
         place(p, 0, 6.67),
@@ -119,18 +175,7 @@ export const kyoto: Designer = (course, detail) => {
       WATER + 0.048,
       minZ + (maxZ - minZ) * rnd(),
     )
-    garden.put('round', p, 0.28, 0.018, 0.28, tint('#739943', 0.62 + rnd() * 0.54))
-    if (i % 3 === 0)
-      for (let k = 0; k < 6; k++)
-        garden.put(
-          'leaf',
-          offset(p, 60 * k, 0.045, 0, 0.046),
-          0.064,
-          0.079,
-          0.12,
-          k % 2 ? '#f79db0' : '#fff3cf',
-          k * 1.047,
-        )
+    lotus(garden, p, 0.143 + 0.1 * rnd(), i * 137.508, i % 3 === 0, hi)
   }
   const gate = point((minX + maxX) / 2, -1, minZ - 2.75)
   const paving = new Art('rock')
@@ -214,8 +259,10 @@ export const kyoto: Designer = (course, detail) => {
         const sign = i % 2 ? 1 : -1
         g.position.set(
           (sign > 0 ? maxX + 0.9 : minX - 0.9) + 0.54 * Math.sin(a),
-          WATER + 0.038,
-          -3.22 - i * 1.26 + 2.11 * Math.cos(a),
+          WATER + 0.012 + 0.016 * Math.sin(2.5 * a),
+          maxZ -
+            ((i + 0.5) * (maxZ - minZ)) / school.length +
+            Math.min(1.91, (maxZ - minZ) / 4) * Math.cos(a),
         )
         g.rotation.y =
           Math.atan2(-0.54 * Math.cos(a), 2.11 * Math.sin(a)) + 0.065 * Math.sin(sec * 5 + i)

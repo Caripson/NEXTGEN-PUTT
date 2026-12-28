@@ -116,12 +116,15 @@ export function bamboo(art: Art, p: Point, h: number, rnd: Random, far = false) 
   const yaw = rnd() * 360
   const end = offset(p, yaw, (rnd() - 0.5) * 0.24 * h, 0, h)
   const green = tint('#77904a', 0.43 + rnd() * 0.84)
-  art.beam(p, end, 0.027 * h, green, 'taper')
+  const width = Math.min(0.0225 * h, 0.186)
+  const tip = blend(p, end, 0.744)
+  art.beam(p, tip, width, green, 'taper')
+  art.beam(tip, end, width * 0.735, tint(green, 1.138), 'taper')
   for (let i = 1; i < 12; i += far ? 3 : 1) {
     const q = blend(p, end, i / 12)
-    art.beam(q, blend(p, end, i / 12 + 0.005), (0.0286 - 0.00045 * i) * h, tint(green, 0.43))
+    art.beam(q, blend(p, end, i / 12 + 0.005), (1.068 - 0.025 * i) * width, tint(green, 0.43))
     if (!far)
-      art.beam(q, blend(p, end, i / 12 - 0.0019), (0.0293 - 0.00045 * i) * h, tint('#c6cb82', 0.87))
+      art.beam(q, blend(p, end, i / 12 - 0.0019), (1.092 - 0.025 * i) * width, tint('#c6cb82', 0.87))
     if (i > 5 && rnd() < 0.7) {
       for (let j = 0; j < 6; j++) {
         const a = yaw + i * 95 + j * 13

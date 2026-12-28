@@ -195,8 +195,9 @@ export class Atmosphere {
       this.key.intensity = 1.48 + day * 2
     }
     if (this.place === 'kyoto') {
-      this.fog.density = Math.min(0.034, 0.256 / altitude)
-      this.fog.color.set(0x526279).lerp(new T.Color(0xd0d5ae), day)
+      this.fog.density = Math.min(0.022, 0.195 / altitude)
+      this.fog.color.set(0x526279).lerp(new T.Color(0xc5d7bd), day)
+      this.hemi.groundColor.lerp(new T.Color(0x719870), 0.39)
     }
     const effect = this.weather
     if (effect === 'rain' || effect === 'snow' || effect === 'mist') {

@@ -1,5 +1,6 @@
 import { offset } from '../../course/model'
-import { place, tint } from '../art'
+import { tint } from '../art'
+import { lotus } from '../botany'
 import { hullArt } from './longtail'
 import type { Model } from './kit'
 
@@ -79,24 +80,9 @@ export function seaside(m: Model) {
       break
     case 'lotus':
       for (let i = 0; i < 9; i++) {
-        const q = offset(p, i * 137, h * (i + 1) * 0.142, 0, h * (0.021 + 0.042 * rnd()))
-        green.put('round', q, h * 0.86, 0.021 * h, h * 0.72, tint('#478552', 0.69 + rnd() * 0.56), i)
-        if (i % 3) continue
-        for (let j = 0; j < (m.detail ? 21 : 10); j++) {
-          const angle = p.yaw + j * 137.5
-          const spine = offset(q, angle, 0.17 * h, 0, 0.23 * h)
-          green.put(
-            'orb',
-            spine,
-            0.16 * h,
-            0.38 * h,
-            0.11 * h,
-            j < (m.detail ? 10 : 5) ? '#f5699b' : '#ffdce6',
-            (angle * Math.PI) / 180,
-            -0.6 + rnd() * 0.4,
-          )
-        }
-        green.put('orb', place(q, 0, 0.35 * h), 0.24 * h, 0.18 * h, 0.24 * h, '#f1bc2c')
+        const yaw = p.yaw + i * (p.mirror ? -137 : 137)
+        const q = offset(p, yaw, h * (i + 1) * 0.145, 0, h * (0.03 + 0.029 * rnd()))
+        lotus(green, q, h * (0.348 + 0.122 * rnd()), yaw, i % 3 === 0, m.detail)
       }
       break
   }

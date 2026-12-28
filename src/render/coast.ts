@@ -117,3 +117,31 @@ export function yacht(art: Art, p: Point, yaw: number, len: number, accent: stri
   art.beam(at(-0.04, 0.114), at(-0.53, 0.145, -0.067), 0.013 * len, '#735340')
   art.tri(at(-0.074, 1.237), at(-0.074, 1.177), at(-0.238, 1.213), accent)
 }
+
+/** A continuous apron around the author's buildable area. Allocate the same
+ * parameter range to every side so even a very narrow hole has corner vertices.
+ * The samples never enter the rectangle the designer chose to keep clear. */
+export function perimeter(
+  limits: { minX: number; maxX: number; minZ: number; maxZ: number },
+  t: number,
+  reach: number,
+) {
+  const corner = (((t % 1) + 1) % 1) * 4
+  const side = Math.floor(corner)
+  const v = corner - side
+  const { minX, minZ, maxX, maxZ } = limits
+  const l = minX - reach,
+    r = maxX + reach,
+    f = minZ - reach,
+    b = maxZ + reach
+  switch (side) {
+    case 0:
+      return point(r, 0, b + (f - b) * v)
+    case 1:
+      return point(r + (l - r) * v, 0, f)
+    case 2:
+      return point(l, 0, f + (b - f) * v)
+    default:
+      return point(l + (r - l) * v, 0, b)
+  }
+}
