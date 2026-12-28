@@ -8,13 +8,12 @@ async function save(page: Page) {
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').click()])
   return readCourse(await readFile(await file.path(), 'utf8')).holes[0]
 }
-const handle = (page: Page) => page.locator('.edit-surface [fill="#03223754"]')
+const handle = (page: Page) => page.locator('.edit-surface path[data-dimension]')
 async function drag(page: Page, dx: number, dy: number, release = true) {
   const position = await handle(page).evaluate((node) => {
-    const d = node.getAttribute('d')?.match(/^M([\d.-]+) ([\d.-]+)a23 23/)
-    if (!d) throw Error('Missing gauge')
-    const x = Number(d[1]) + 23,
-      y = Number(d[2])
+    const rect = node.getBoundingClientRect()
+    const x = rect.x + rect.width * 0.5,
+      y = rect.y + rect.height * 0.5
     if (!document.elementFromPoint(x, y)?.matches('.edit-surface')) throw Error('Obscured handle')
     return { x, y }
   })
@@ -69,7 +68,21 @@ test('Drag a linked length, turn, and elevation as transactions. Undo, cancel, u
   await tap('Locate Curve 3')
   await tap('Properties')
   await page.keyboard.press('g')
+  // A slow frame must not leave the old hit target on screen. Exercise
+  // several changes within one event turn, without waiting or polling.
+  expect(
+    await property.evaluate((el: HTMLSelectElement) => {
+      return ['turn', 'width', 'yaw', 'length'].map((key) => {
+        el.value = key
+        el.dispatchEvent(new Event('change', { bubbles: true }))
+        return document
+          .querySelector('.edit-surface path[data-dimension]')
+          ?.getAttribute('data-dimension')
+      })
+    }),
+  ).toEqual(['turn', 'width', 'yaw', 'length'])
   await property.selectOption('turn')
+  await expect(handle(page)).toHaveAttribute('data-dimension', 'turn')
   await drag(page, -48, 0)
   const turned = await save(page)
   expect(turned.parts[2].turn).toBeLessThan(90)

@@ -126,8 +126,15 @@ export class Studio {
   }
   selectDimension(key: Dimension) {
     if (!this.shaping) return
+    const changed = this.shaping.key !== key
     this.blocked = false
     this.shaping.key = key
+    // Keep the visible handle and its hit target on the same axis even
+    // before the next WebGL frame. A drag on an idle plan can start here.
+    if (changed) {
+      this.dirty = true
+      this.draw()
+    }
     this.invalidate()
   }
   adjust(key: keyof Part, value: number) {

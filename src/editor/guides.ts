@@ -22,6 +22,7 @@ const pos = ({ x, y }: Pixel) => xy(x, y)
  * each pan. Batch paths by style within each layer and reuse their DOM nodes. */
 export class Guides {
   private layers: Path[] = []
+  private handle?: { path: Path; dimension: string }
   private labels: { at: Pixel; text: string; fill: string; size: number }[] = []
   private text(at: Pixel, text: string, fill: string, size: number) {
     this.labels.push({ at, text, fill, size })
@@ -51,6 +52,8 @@ export class Guides {
       const set = (name: string, value: string) => {
         if (node.getAttribute(name) !== value) node.setAttribute(name, value)
       }
+      if (this.handle?.path === path) set('data-dimension', this.handle.dimension)
+      else if (node.hasAttribute('data-dimension')) node.removeAttribute('data-dimension')
       set('d', path.d)
       set('stroke', path.stroke)
       set('fill', path.fill)
@@ -91,6 +94,7 @@ export class Guides {
     this.disc(end, 3.8, mint, ink, 1.6)
     this.layer()
     this.disc(drag, 23, '#03223754', '#d4fff5', 1, '3 4')
+    this.handle = { path: this.layers[this.layers.length - 1], dimension: key }
     this.disc(drag, 16.3, mint, ink, 2.1)
     const at = (d: number, s: number) =>
       pos({ x: drag.x + d * v.x - s * v.y, y: drag.y + d * v.y + s * v.x })
