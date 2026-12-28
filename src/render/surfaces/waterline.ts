@@ -16,7 +16,8 @@ export function shorelineFrame(c: Course) {
 
 /** Project a shallow slice of the actual models at the waterline. Mips
  * supply increasingly broad footprints in metres for the wash, reflected
- * contact and clear shallows. Sample again only on edits / quality changes.
+ * contact and clear shallows. Blue stores the highest submerged surface
+ * in the upper 1.8 m. Sample again only on edits / quality changes.
  * The slice excludes moving boats, their wakes, the sky and the ocean itself. */
 export class Waterline {
   private target = new T.WebGLRenderTarget(1, 1, {
@@ -42,7 +43,7 @@ export class Waterline {
         vec4 world=modelMatrix*v;
         level=world.y-(${WATER.toFixed(4)});
         // A little parallax gives vertical stone walls a readable footprint.
-        world.xz+=level*vec2(.36,.18);
+        world.xz+=clamp(level,-.12,.11)*vec2(.36,.18);
         gl_Position=projectionMatrix*viewMatrix*world;
       }`,
     fragmentShader: `
@@ -50,11 +51,11 @@ export class Waterline {
       void main(){
         float solid=smoothstep(-.116,-.038,level);
         float contact=solid*(1.-smoothstep(.028,.102,level));
-        gl_FragColor=vec4(contact,solid,0.,1.);
+        gl_FragColor=vec4(contact,solid,clamp(1.+level/1.8,0.,1.),1.);
       }
     `,
   })
-  private camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 0.258)
+  private camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 1.93)
   private valid = false
   private span = 0
   readonly uniforms = {
@@ -64,7 +65,7 @@ export class Waterline {
   clear(c: Course) {
     const { x, z, span } = shorelineFrame(c)
     const cam = this.camera
-    cam.position.set(x, WATER - 0.14, z)
+    cam.position.set(x, WATER - 1.812, z)
     cam.up.set(0, 0, 1)
     cam.lookAt(x, WATER, z)
     cam.layers.set(WORLD_LAYER)

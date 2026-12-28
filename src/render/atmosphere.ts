@@ -33,7 +33,11 @@ export class Atmosphere {
   private angle: number
   private weather: Weather = 'clear'
   private field = new WeatherField(this.group)
-  constructor(c: Course, maps: Materials, plan: ReturnType<typeof contact>) {
+  constructor(
+    c: Course,
+    private maps: Materials,
+    plan: ReturnType<typeof contact>,
+  ) {
     this.place = c.hole.conditions.place
     const [zenith, horizon, deep, shallow, angle] = environments[this.place].palette
     this.angle = angle
@@ -50,6 +54,9 @@ export class Atmosphere {
       veil: { value: 0 },
       storm: { value: environments[this.place].storm ?? 0 },
       cavern: { value: this.place === 'cenote' ? 1 : 0 },
+      visibility: { value: 0 },
+      ngRefractBed:{value:false},
+      ngRefract: { value: null as T.Texture | null },
       time: { value: 0 },
       day: { value: 0.6 },
       wind: { value: new T.Vector2() },
@@ -237,6 +244,10 @@ export class Atmosphere {
   ) {
     const high = detail === 'high'
     if (!environments[this.place].dry) this.rim.capture(renderer, scene, detail)
+    const visibility = detail==='low' ? 0 : (environments[this.place].visibility??0)
+    this.uniforms.ngRefractBed.value=high
+    this.uniforms.visibility.value = visibility
+    this.uniforms.ngRefract.value = visibility ? this.maps.water.sunlight() : null
     unbindDeck(this.uniforms)
     // Alternate the sea and deck passes to keep the expensive frames apart.
     const index = this.frame++

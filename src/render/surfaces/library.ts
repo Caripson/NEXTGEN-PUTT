@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { seeded, type Part, type Place } from '../../course/model'
+import { SeaLight } from './caustics'
+import { type Part, type Place } from '../../course/model'
 import teak from '../maps/teak.webp'
 import turf from '../maps/turf.webp'
 import karst from '../maps/karst.webp'
@@ -34,42 +35,6 @@ const vegetation = {
 const urls = { teak, turf, karst, canopy, clouds, afterglow, strata, schist, facade, ...flora }
 type MapName = keyof typeof urls
 
-/** Two independent periodic slope fields. Integer wave numbers put the last texel
- * next to the first even at high magnification. Intermediate mips filter slopes
- * rather than reflected light, so highlights do not shimmer on the horizon. */
-function waveSlopes() {
-  const size = 256
-  const floats = new Float32Array(size * size * 4)
-  const data = new Uint8Array(floats.length)
-  const rand = seeded(4093)
-  const wave = new Float32Array(size)
-  for (let i = 0; i < 58; i++) {
-    const j = i % 2
-    const f = 4 + 26 * rand() ** 2
-    const a = rand() * Math.PI
-    const sx = Math.round(f * Math.sin(a)),
-      sy = Math.round(f * Math.cos(a))
-    const phase = rand() * 6.283
-    for (let n = 0; n < size; n++) wave[n] = Math.sin(phase + (2 * Math.PI * n) / size)
-    const weight = 0.89 / Math.hypot(sx, sy)
-    for (let y = 0; y < size; y++)
-      for (let x = 0; x < size; x++) {
-        const index = (y * size + x) * 4 + j * 2
-        const w = wave[(x * sx + y * sy) & 255] * weight
-        floats[index] += w * sx
-        floats[index + 1] += w * sy
-      }
-  }
-  for (let i = 0; i < data.length; i++) data[i] = Math.max(0, Math.min(255, 128 + floats[i] * 17))
-  const map = new T.DataTexture(data, size, size, T.RGBAFormat)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.magFilter = T.LinearFilter
-  map.minFilter = T.LinearMipmapLinearFilter
-  map.generateMipmaps = true
-  map.needsUpdate = true
-  return map
-}
-
 /** One owner per renderer, shared between scenes. GPU textures are passed as
  * uniforms so disposing an individual prop never destroys a neighbour's maps. */
 export class Materials {
@@ -83,7 +48,8 @@ export class Materials {
     const map = await this.get(name)
     if (!this.closed) this.leaves.set(name, map)
   }
-  readonly waves = waveSlopes()
+  readonly water = new SeaLight()
+  readonly waves = this.water.waves
   readonly uniforms = {
     ngDeckMap: { value: null as T.Texture | null },
     ngDeckProjection: { value: new T.Matrix4() },
@@ -202,6 +168,6 @@ export class Materials {
       )
     this.maps.clear()
     this.leaves.clear()
-    this.waves.dispose()
+    this.water.dispose()
   }
 }

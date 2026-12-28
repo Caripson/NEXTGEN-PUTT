@@ -155,6 +155,11 @@ test('A cached waterline cuts the real supports, leaves out boats and gives the 
       cam.updateMatrixWorld()
       const v = new T.Vector3(frame.x + 2, WATER, frame.z - 3).project(cam)
       assert.ok(Math.abs(v.x - 4 / frame.span) < 1e-8)
+      for (const depth of [0.09, 0.82, 1.8]) {
+        const submerged = new T.Vector3(frame.x, WATER - depth, frame.z).project(cam)
+        assert.ok(Math.abs(submerged.z) < 1)
+      }
+      assert.ok(Math.abs(new T.Vector3(frame.x, WATER + 0.23, frame.z).project(cam).z) > 1)
       assert.ok(Math.abs(v.y + 6 / frame.span) < 1e-8)
       if (fail) throw new Error('test interruption')
     },

@@ -17,10 +17,12 @@ interface Environment {
   dry?: boolean
   stone?: 'strata' | 'schist'
   storm?: number
+  visibility?: number
   windows?: boolean
 }
 export const environments: Record<Place, Environment> = {
   tylosand: {
+    visibility: 0.59,
     load: async () => (await import('./tylosand')).tylosand,
     palette: [0x428bc4, 0xffe6c6, 0x317da1, 0x95d6ce, -0.52],
     plants: ['spruce'],
@@ -41,6 +43,7 @@ export const environments: Record<Place, Environment> = {
     plants: ['marram', 'spray'],
   },
   madeira: {
+    visibility: 0.63,
     load: async () => (await import('./madeira')).madeira,
     palette: [0x1465a5, 0xffdfb1, 0x06447d, 0x36c8d3, 0.72],
     plants: ['bougainvillea', 'spray', 'jungle'],
@@ -53,6 +56,7 @@ export const environments: Record<Place, Environment> = {
     stone: 'strata',
   },
   kyoto: {
+    visibility: 0.33,
     load: async () => (await import('./kyoto')).kyoto,
     palette: [0x558d99, 0xffe4b7, 0x204638, 0x48a987, -0.36],
     plants: ['spray', 'sakura'],
@@ -63,21 +67,25 @@ export const environments: Record<Place, Environment> = {
     windows: true,
   },
   krabi: {
+    visibility: 1,
     load: async () => (await import('./krabi')).krabi,
     palette: [0x3587a7, 0xffcb88, 0x05545f, 0x3fc5af, 0.39],
     plants: ['bougainvillea', 'frond', 'jungle'],
   },
   giza: {
+    visibility: 0.71,
     load: async () => (await import('./giza')).giza,
     palette: [0x3f83a2, 0xffd294, 0x0d625a, 0x77c8a9, -0.35],
     plants: ['frond'],
   },
   cenote: {
+    visibility: 0.98,
     load: async () => (await import('./cenote')).cenote,
     palette: [0x217691, 0x92eef1, 0x053347, 0x09d9d3, 0.147],
     plants: ['spray', 'jungle'],
   },
   highlands: {
+    visibility: 0.26,
     load: async () => (await import('./highlands')).highlands,
     palette: [0x416698, 0xf4d693, 0x173d55, 0x408590, -0.46],
     plants: ['marram', 'spruce'],

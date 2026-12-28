@@ -68,14 +68,15 @@ void main(){
 }
 `
 export const oceanFragment = `
-uniform float time,day,reflecting,desert,storm,cavern,veil;
+uniform float time,day,reflecting,desert,storm,cavern,veil,visibility;
+uniform bool ngRefractBed;
 uniform vec3 hazeColor;
 #ifdef LOW_CUP
 uniform vec2 pocket;
 #endif
 uniform vec3 sun,deep,shallow,horizon;
 uniform vec2 wind;
-uniform sampler2D reflection,ngWave,ngContact,ngShoreMap;
+uniform sampler2D reflection,ngWave,ngContact,ngShoreMap,ngCliff,ngRefract;
 uniform vec4 ngShore;
 uniform vec4 ngPlan;
 uniform float ngLantern;
@@ -148,6 +149,49 @@ void main(){
       vec2 rim=textureLod(ngShoreMap,swellUv,max(0.,ngShore.w-.22)).rg;
       vec2 roll=textureLod(ngShoreMap,swellUv,max(0.,ngShore.w+1.79)).rg;
       vec2 near=textureLod(ngShoreMap,uv,max(0.,ngShore.w+3.12)).rg;
+      // Refract the view onto the real submerged silhouette and a
+      // sediment shelf outside it. Colour attenuation increases with
+      // path length. Keep the sky and sun at grazing angles.
+      if(visibility>.01 && dist<44. && eye.y>.054) {
+        float clear=visibility*(1.-.84*storm)*limits*smoothstep(.054,.46,eye.y)*(1.-smoothstep(25.,44.,dist));
+        if(!ngRefractBed) {
+          // A single lookup is enough to keep the travelling light on
+          // tablets. The full refracted floor is reserved for High.
+          float rays=texture2D(ngRefract,p/5.1+vec2(.019,-.023)*time+.033*crossSea+.041*slope).r;
+          color+=vec3(.07,.22,.21)*clear*(.06+.94*day)*(1.-fres)*clamp(rays*7.5-.78,-.42,2.1);
+        } else {
+          vec3 transmitted=refract(-eye,normal,1./1.333);
+          float flight=1./max(.32,-transmitted.y);
+          vec2 shift=transmitted.xz*flight;
+          float shoal=textureLod(ngShoreMap,uv,max(.0,ngShore.w+4.66)).b;
+          float shell=textureLod(ngShoreMap,uv,max(.0,ngShore.w+1.48)).b;
+          float basin=texture2D(ngWave,p*.016).b;
+          float depth=clamp(2.38+1.26*(basin-.5)-3.05*shoal-1.11*shell,.14,3.21);
+          vec2 q=uv+shift*depth*ngShore.z;
+          float ledge=textureLod(ngShoreMap,q,max(.0,ngShore.w+.26)).b;
+          depth=mix(depth,min(depth,1.8-1.74*ledge),.61);
+          vec2 bed=p+shift*depth;
+          vec4 sand=texture2D(ngWave,bed*.041);
+          vec2 fluxUv=bed+vec2(.11,-.26)*depth+.52*(sand.rg-.5);
+          vec3 pebble=texture2D(ngCliff,fluxUv*.72).rgb;
+          float ripples=sin(bed.y*18.-bed.x*8.+sand.g*9.+sand.z*4.);
+          float reef=smoothstep(.41,.70,sand.r*.46+sand.z*.25+.16*pebble.r+.15*sand.b+.34*ledge);
+          float shellGrain=smoothstep(.18,.56,pebble.g);
+          vec3 limestone=mix(vec3(.63,.77,.71),vec3(.99,.88,.68),shellGrain);
+          vec3 turquoise=vec3(.14,.335,.244)+pebble*vec3(.45,.44,.28);
+          vec3 bottom=mix(limestone*(.96+.047*ripples),turquoise,reef);
+          vec3 filterRGB=exp(-vec3(1.33,.435,.346)*max(.23,depth+.53-1.35*shoal)*flight);
+          vec3 daylight=mix(vec3(.073,.112,.184),vec3(1.16,1.17,1.09),smoothstep(.0,.76,day));
+          float first=texture2D(ngRefract,fluxUv/5.1+vec2(.019,-.023)*time+.04*crossSea).r;
+          float second=texture2D(ngRefract,fluxUv/3.7+vec2(-.031,.057)*time+.036*swell).g;
+          float flux=max(-.6,7.5*(first*.59+second*.41)-1.);
+          vec3 lit=daylight*bottom*(.9+.43*flux);
+          lit*=1.-mask.b*.5;
+          vec3 through=mix(color,lit,filterRGB);
+          through+=vec3(.0,.078,.081)*(.32+day)*clamp(shoal*3.1,.0,1.)*(1.-reef*.67);
+          color=mix(color,through,clear*(1.-fres)*(.70-.21*cavern));
+        }
+      }
       float breaker=clamp(2.07*rim.x+.54*rim.y+1.22*roll.x,0.,1.);
       float undertow=clamp(1.48*near.y+.99*roll.x,0.,1.)*limits;
       vec3 foamBed=texture2D(ngWave,p*.973+slope*.174+vec2(.095,-.038)*time).rgb;
@@ -156,6 +200,9 @@ void main(){
       float lace=smoothstep(.21,.6,abs(foamBed.z-.47)+.4*crossSea.y);
       float wake=breaker*(.18+.82*bubbles)*(.41+.44*drift+.4*storm);
       wake+=lace*undertow*.26*drift;
+      // Break a continuous white rim into thin, travelling wash and
+      // broken flecks. Solidity alone is not a permanent line of foam.
+      wake*=.57+.43*lace+.18*smoothstep(.12,.42,abs(foamBed.x-foamBed.y));
       color+=undertow*vec3(.039,.133,.079)*(.19+.81*day)*(1.-fres);
       color*=1.-.24*rim.x*limits;
       color=mix(color,mix(vec3(.33,.4,.52),vec3(.9,.985,.965),day)*(.68+.56*foamBed.g),limits*min(.89,wake));
