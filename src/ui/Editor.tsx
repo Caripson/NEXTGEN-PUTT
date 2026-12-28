@@ -382,7 +382,12 @@ export function Editor({ g }: { g: Game }) {
                     {id === 'validation' && s.issues.length > 0 && <em>{s.issues.length}</em>}
                   </button>
                 ))}
-              {small && tool(s.drawer ? 'down' : 'up', s.drawer ? t.close : t.parts, toggleDrawer)}
+              {small &&
+                tool(
+                  s.drawer ? 'down' : 'up',
+                  s.drawer ? t.close : t.openPanel + ' · ' + current[2],
+                  toggleDrawer,
+                )}
             </nav>
             {(!small || s.drawer) && (
               <div className="studio-body" key={s.tab}>

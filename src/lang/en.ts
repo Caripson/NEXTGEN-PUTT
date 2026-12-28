@@ -260,6 +260,7 @@ export const en = {
   restoreColor: 'Original colour',
   recentTools: 'Recently used',
   mount: 'Foundation',
+  openPanel: 'Open panel',
   baseWidth: 'Base width',
   baseReset: 'Match object size',
   baseHint:

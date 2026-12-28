@@ -57,6 +57,11 @@ test('Preview a rotated part before committing. Touch cancellation, hover and mo
     height: planted.parts.at(-1)?.height,
   })
   await tap('Shape in view')
+  await page.setViewportSize({ width: 390, height: 844 })
+  if (await page.locator('.studio-tabs button[aria-pressed=true]').count()) await tap('Properties')
+  await tap('Zoom in')
+  await capture('bank-mobile')
+  await page.setViewportSize({ width: 1240, height: 752 })
   await tap('Undo')
   await tap('Undo')
   const restored = await save()

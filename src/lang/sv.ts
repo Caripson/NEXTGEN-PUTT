@@ -261,6 +261,7 @@ export const sv: Language = {
   restoreColor: 'Originalfärg',
   recentTools: 'Senast använda',
   mount: 'Fundament',
+  openPanel: 'Öppna panelen',
   baseWidth: 'Bredd på fundament',
   baseReset: 'Följ objektets storlek',
   baseHint:
