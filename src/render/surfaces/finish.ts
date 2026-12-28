@@ -17,6 +17,7 @@ export type Finish =
   | 'karst'
   | 'basalt'
   | 'sand'
+  | 'volcanic'
   | 'moss'
   | 'leaves'
   | 'blade'
@@ -132,6 +133,19 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb=mix(rock,turf,moss)*(1.-wet*.7);
     sheen=.016+.096*wet;
     relief=mix(.035*stone,.053+.010*grit,moss);
+  `,
+  volcanic: `
+    vec3 tide=texture2D(ngWave,p.xz*.19).rgb;
+    float grit=grayOf(texture2D(ngCliff,p.xz*1.65).rgb);
+    float wet=1.-smoothstep(-.944,-.593,p.y+.181*(tide.r-.5)+.1*(grit-.5));
+    float dune=.5+.5*cos(p.z*39.+p.x*8.+(tide.g-.5)*8.+sin(7.*p.x));
+    float vein=smoothstep(.57,.74,tide.b+grit*.221);
+    float grains=randomOf(floor(p.xz*196.));
+    float salt=smoothstep(.87,.99,grains)*.05;
+    vec3 ash=diffuseColor.rgb*(.54+.646*tide.g+.25*tide.r+.84*(grit-.5)+.14*dune+.456*vein+grains*.26);
+    diffuseColor.rgb=(ash+salt*grit)*(1.-wet*.66);
+    sheen=.022+wet*.31;
+    relief=.009*grit+.0018*grains+.0019*dune;
   `,
   sand: `
     vec3 ripple=texture2D(ngWave,p.xz*.08).rgb;
@@ -411,12 +425,15 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
     const finish = mat.userData.finish as Finish | undefined
     if (!finish || done.has(mat)) return
     done.add(mat)
+    const footprint = mat.userData.footprint
     const numbered = !!mat.userData.numbered
     if (!numbered && detail === 'low' && (finish === 'cloth' || finish === 'paint')) return
     if (finish === 'city' && !kit.uniforms.ngFacade.value) void kit.glass().catch(() => {})
-    mat.customProgramCacheKey = () => 'ng-coat-' + finish + '-' + detail + (numbered ? '-flag' : '')
+    mat.customProgramCacheKey = () =>
+      'ng-coat-' + finish + '-' + detail + (numbered ? '-flag' : '') + (footprint ? '-bank' : '')
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, kit.uniforms)
+      if (footprint) Object.assign(shader.uniforms, footprint)
       // A printed number faces the viewer on both sides of the flag. Use its
       // ink as the backlight colour, avoiding a second texture read at sunset.
       if (numbered)
@@ -445,14 +462,23 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         #endif
       `,
         )
+      const shade = footprint
+        ? `
+        vec2 contactUv=(p.xz+ngPlan.xy)*ngPlan.zw;
+        vec2 shade=texture2D(ngContact,contactUv).bg;
+        diffuseColor.rgb*=1.-.714*shade.r;
+        totalEmissiveRadiance+=vec3(.69,.255,.057)*shade.g*(1.-ngDay)*ngLights*.28;
+      `
+        : ''
       shader.fragmentShader =
+        (footprint ? 'uniform sampler2D ngContact;uniform vec4 ngPlan;\n' : '') +
         facade +
         vary +
         declarations +
         shader.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\n' + shading + finishes[finish],
+            '#include <color_fragment>\n' + shading + finishes[finish] + shade,
           )
           .replace(
             '#include <normal_fragment_maps>',

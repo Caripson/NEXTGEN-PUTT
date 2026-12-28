@@ -109,7 +109,7 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
   }
 }
 /** Draw only boundary fascias. Interior mesh edges never become bumpers. */
-function platform(c: Course, art: Art, detail: Detail) {
+function platform(c: Course, art: Art, detail: Detail, posts: Art) {
   const rnd = seeded(32498)
   const deck = ['krabi', 'stockholm', 'cenote', 'highlands'].includes(c.hole.conditions.place)
   const edges = new Map<string, [Point, Point]>()
@@ -250,7 +250,7 @@ function platform(c: Course, art: Art, detail: Detail) {
           art.put('rod', offset(p, yaw, 0, sign * 0.242, -0.017), 0.014, 0.003, 0.014, '#382c2e')
         if (j % 11 === 0 && d > 0.08) {
           const h = p.y - WATER
-          art.put('rod', offset(p, yaw, 0, sign * 0.17, -h / 2 - 0.022), 0.18, h, 0.18, '#5b3730')
+          posts.put('rod', offset(p, yaw, 0, sign * 0.17, -h / 2 - 0.022), 0.18, h, 0.18, '#5b3730')
           art.put('rod', offset(p, yaw, 0, sign * 0.17, -0.18), 0.199, 0.045, 0.199, '#ad824e')
         }
       }
@@ -498,7 +498,13 @@ export function track(
   }
   for (const w of c.walls) edging(art, edges[w.trim], w, detail !== 'low', rand)
   for (const edge of Object.values(edges)) root.add(edge.build())
-  platform(c, art, detail)
+  // The posts terminate in the actual sea or a bank, even when a plan
+  // draws the playable deck on a separate depth layer.
+  const posts = new Art('teak')
+  platform(c, art, detail, posts)
+  const supports = posts.build()
+  markLayer(supports, WORLD_LAYER)
+  root.add(supports)
   for (const p of c.hole.parts) {
     if (p.kind === 'decor') foundation(surrounding ?? c, bases, p, roots)
     if (
@@ -522,6 +528,9 @@ export function track(
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
   const shore = banks(surrounding ?? c, roots, detail, islands(c))
+  shore.traverse((node) => {
+    if (node instanceof T.Mesh && node.material.clippingPlanes) node.material.userData.footprint = plan
+  })
   objects.group.add(bases.build(), shore)
   markLayer(objects.group, DECOR_LAYER)
   // Keep author-made islands in the same depth pass as dunes and the sea.
