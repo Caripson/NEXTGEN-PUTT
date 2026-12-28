@@ -10,7 +10,7 @@ Nio 3D-hål, par 27. Spela ensam eller turas om på samma skärm med upp till å
 
 - **Snabbspel** öppnar Krabi första gången. Dra i sidled för att sikta. Dra ned kraftkontrollen och släpp, eller använd piltangenterna och mellanslag.
 - **Lokal match** ger ett, tre eller nio hål och egna spellistor. Välj spelare, boll och eventuell datornivå per plats. **Världstour** spelar alla nio i ordning.
-- **Bygg bana** öppnar Course Studio med 72 delar och tolv miljöer. Välj **Mallar → Första putten**, flytta koppen och tryck **Provspela**. Prova **Palm → Pensel** för en hel palmlund. Exportera ett hål eller en spellista som `.ngputt.json`. Sparade rundor, favoriter och utkast finns lokalt.
+- **Bygg bana** öppnar Course Studio med 72 delar och tolv miljöer. Välj **Mallar → Första putten**, flytta koppen och tryck **Provspela**. Vill du börja från tomt finns [Två meter i Krabi](docs/STUDIO.md#två-meter-i-krabi-från-tom-bana). Prova **Palm → Pensel** för en hel palmlund. Exportera ett hål eller en spellista som `.ngputt.json`. Sparade rundor, favoriter och utkast finns lokalt.
 - **[Faraos vik](https://caripson.github.io/NEXTGEN-PUTT/play/?match=faraos-vik)** är ett extra hål byggt i editorn. Spela genom en pyramidport och en grotta mellan palmerna eller [redigera en kopia](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=faraos-vik).
 - **[Bygg vidare på spelet](https://caripson.github.io/NEXTGEN-PUTT/#develop)** visar hur du ger en egen bana en spelknapp. [Modulguiden](docs/EXTENDING.md) följer en del från banfil till spel och innehåller kod för en egen modell.
 

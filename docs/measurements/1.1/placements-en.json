@@ -1,0 +1,589 @@
+{
+  "engine": "chromium",
+  "version": "141.0.7390.37",
+  "locale": "en",
+  "width": 1250,
+  "height": 780,
+  "automaticTeeSupport": "straight",
+  "totalParts": 73,
+  "entries": [
+    {
+      "tool": "tee",
+      "label": "Tee pad",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cup",
+      "label": "Cup",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "straight",
+      "label": "Straight",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "palm",
+      "label": "Palm",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pyramid",
+      "label": "Pyramid",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cave",
+      "label": "Cave",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "curve",
+      "label": "Curve",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cross",
+      "label": "Crossing",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fork",
+      "label": "Junction",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hill",
+      "label": "Hill",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bank",
+      "label": "Banked turn",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "ramp",
+      "label": "Jump ramp",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bridge",
+      "label": "Bridge",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "tunnel",
+      "label": "Tunnel",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "green",
+      "label": "Round green",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "landing",
+      "label": "Landing",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rail",
+      "label": "Rail",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gate",
+      "label": "Gate",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rotor",
+      "label": "Spinner",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sand",
+      "label": "Sand",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "water",
+      "label": "Water",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pyramidGate",
+      "label": "Pyramid passage",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "castleGate",
+      "label": "Castle gate",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bumper",
+      "label": "Bumper",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "wedge",
+      "label": "Wedge",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "slider",
+      "label": "Slider",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "turnstile",
+      "label": "Turnstile",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pine",
+      "label": "Pine",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bamboo",
+      "label": "Bamboo",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "reeds",
+      "label": "Reeds",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "flowers",
+      "label": "Flowers",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sakura",
+      "label": "Cherry tree",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "birch",
+      "label": "Birch",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "acacia",
+      "label": "Acacia",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cactus",
+      "label": "Cactus",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "agave",
+      "label": "Agave",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fern",
+      "label": "Fern",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hedge",
+      "label": "Hedge",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rock",
+      "label": "Boulder",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "basalt",
+      "label": "Basalt",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cliff",
+      "label": "Sea stack",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "islet",
+      "label": "Rocky islet",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "dune",
+      "label": "Dune",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "waterfall",
+      "label": "Waterfall",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "geode",
+      "label": "Crystals",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "mesa",
+      "label": "Sandstone",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "obelisk",
+      "label": "Obelisk",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "ruins",
+      "label": "Temple ruins",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "torii",
+      "label": "Torii",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pagoda",
+      "label": "Pagoda",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "castle",
+      "label": "Castle",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hut",
+      "label": "Beach hut",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "redHouse",
+      "label": "Boathouse",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "tower",
+      "label": "Beacon",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "windmill",
+      "label": "Windmill",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "skyscraper",
+      "label": "Skyscraper",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lotus",
+      "label": "Water lilies",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "parasol",
+      "label": "Parasol",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lounger",
+      "label": "Deck chair",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "longtail",
+      "label": "Longtail boat",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "boat",
+      "label": "Sailboat",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "buoy",
+      "label": "Buoy",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "dock",
+      "label": "Pontoon",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rope",
+      "label": "Rope fence",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lantern",
+      "label": "Lantern",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gardenLight",
+      "label": "Stone lamp",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bench",
+      "label": "Bench",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "barrel",
+      "label": "Barrel",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "crate",
+      "label": "Crate",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sign",
+      "label": "Arrow sign",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fire",
+      "label": "Campfire",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gong",
+      "label": "Gong",
+      "image": [
+        240,
+        160
+      ]
+    }
+  ],
+  "matchingCopies": 2,
+  "errors": []
+}

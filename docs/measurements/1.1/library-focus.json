@@ -1,0 +1,78 @@
+{
+  "chromium": {
+    "key": "Tab",
+    "results": [
+      {
+        "width": 1180,
+        "height": 820,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      }
+    ],
+    "errors": []
+  },
+  "webkit": {
+    "key": "Option + Tab",
+    "results": [
+      {
+        "width": 1180,
+        "height": 820,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "steps": 96,
+        "missed": [],
+        "edges": [],
+        "small": []
+      }
+    ],
+    "errors": []
+  }
+}

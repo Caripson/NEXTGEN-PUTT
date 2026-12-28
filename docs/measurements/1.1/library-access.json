@@ -1,0 +1,1515 @@
+{
+  "tool": "axe-core 4.14.1",
+  "before": "7e86d1c",
+  "after": "cc3d1d4",
+  "before-webkit": {
+    "checks": [
+      {
+        "stage": "Mina banor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Lyktorna i Krabi\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Returen\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Faraos vik\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Temple of the Sun\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Crystal Lagoon\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"The Sea Keep\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                ".tile-open[aria-label=\"Last Light\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Lyktorna i Krabi\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Returen\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Faraos vik\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Temple of the Sun\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 33,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Lyktorna i Krabi\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Returen\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Faraos vik\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Temple of the Sun\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Crystal Lagoon\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"The Sea Keep\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                ".tile-open[aria-label=\"Last Light\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Lyktorna i Krabi\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Returen\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Faraos vik\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ],
+              [
+                "button[aria-label=\"Temple of the Sun\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [
+          {
+            "id": "label-content-name-mismatch",
+            "impact": "serious",
+            "help": "Elements must have their visible text as part of their accessible name",
+            "nodes": [
+              [
+                "button[aria-label=\"Kvällsputten\"]",
+                "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+              ]
+            ]
+          }
+        ],
+        "passes": 33,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      }
+    ]
+  },
+  "result-webkit": {
+    "labels": {
+      "labels": [
+        {
+          "lang": "sv",
+          "text": "West Coast Welcome",
+          "desc": "Utkast · v1 · Par 2"
+        },
+        {
+          "lang": "sv",
+          "text": "The Bank Shot",
+          "desc": "Utkast · v1 · Par 2"
+        },
+        {
+          "lang": "sv",
+          "text": "Black Sand",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Mill Timing",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Atlantic Curve",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Echo Canyon",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Bamboo Split",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Skyline Drop",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Last Light",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "The Sea Keep",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Crystal Lagoon",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Temple of the Sun",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Faraos vik",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Returen",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Lyktorna i Krabi",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Kvällsputten",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "West Coast Welcome",
+          "desc": "Draft · v1 · Par 2"
+        },
+        {
+          "lang": "en",
+          "text": "The Bank Shot",
+          "desc": "Draft · v1 · Par 2"
+        },
+        {
+          "lang": "en",
+          "text": "Black Sand",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Mill Timing",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Atlantic Curve",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Echo Canyon",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Bamboo Split",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Skyline Drop",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Last Light",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "The Sea Keep",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Crystal Lagoon",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Temple of the Sun",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Faraos vik",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Returen",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Lyktorna i Krabi",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Kvällsputten",
+          "desc": "Draft · v1 · Par 3"
+        }
+      ],
+      "errors": []
+    },
+    "checks": [
+      {
+        "stage": "Mina banor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      }
+    ]
+  },
+  "result-chromium": {
+    "labels": {
+      "labels": [
+        {
+          "lang": "sv",
+          "text": "West Coast Welcome",
+          "desc": "Utkast · v1 · Par 2"
+        },
+        {
+          "lang": "sv",
+          "text": "The Bank Shot",
+          "desc": "Utkast · v1 · Par 2"
+        },
+        {
+          "lang": "sv",
+          "text": "Black Sand",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Mill Timing",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Atlantic Curve",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Echo Canyon",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Bamboo Split",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Skyline Drop",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Last Light",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "The Sea Keep",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Crystal Lagoon",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Temple of the Sun",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Faraos vik",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Returen",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "sv",
+          "text": "Lyktorna i Krabi",
+          "desc": "Utkast · v1 · Par 4"
+        },
+        {
+          "lang": "sv",
+          "text": "Kvällsputten",
+          "desc": "Utkast · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "West Coast Welcome",
+          "desc": "Draft · v1 · Par 2"
+        },
+        {
+          "lang": "en",
+          "text": "The Bank Shot",
+          "desc": "Draft · v1 · Par 2"
+        },
+        {
+          "lang": "en",
+          "text": "Black Sand",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Mill Timing",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Atlantic Curve",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Echo Canyon",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Bamboo Split",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Skyline Drop",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Last Light",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "The Sea Keep",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Crystal Lagoon",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Temple of the Sun",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Faraos vik",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Returen",
+          "desc": "Draft · v1 · Par 3"
+        },
+        {
+          "lang": "en",
+          "text": "Lyktorna i Krabi",
+          "desc": "Draft · v1 · Par 4"
+        },
+        {
+          "lang": "en",
+          "text": "Kvällsputten",
+          "desc": "Draft · v1 · Par 3"
+        }
+      ],
+      "errors": []
+    },
+    "checks": [
+      {
+        "stage": "Mina banor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "Mina banor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Världstour",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Mallar",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 1180,
+        "height": 820,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 390,
+        "height": 844,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Spellistor",
+        "width": 568,
+        "height": 320,
+        "locale": "sv-SE",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            18
+          ]
+        ]
+      },
+      {
+        "stage": "My holes",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 32,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            32
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "World Tour",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            24
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            22
+          ]
+        ]
+      },
+      {
+        "stage": "Templates",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 31,
+        "incomplete": [
+          [
+            "color-contrast",
+            11
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 1180,
+        "height": 820,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 390,
+        "height": 844,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            10
+          ]
+        ]
+      },
+      {
+        "stage": "Playlists",
+        "width": 568,
+        "height": 320,
+        "locale": "en-US",
+        "violations": [],
+        "passes": 30,
+        "incomplete": [
+          [
+            "color-contrast",
+            9
+          ]
+        ]
+      }
+    ]
+  }
+}

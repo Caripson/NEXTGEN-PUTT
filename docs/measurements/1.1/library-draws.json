@@ -1,0 +1,128 @@
+[
+  {
+    "version": "eb2bcb9",
+    "warm": {
+      "draws": 3417,
+      "png": 10
+    },
+    "settled": {
+      "draws": 3577,
+      "png": 10
+    },
+    "idle": {
+      "draws": 4117,
+      "png": 10
+    },
+    "viewport": [
+      {
+        "width": 820,
+        "height": 1180,
+        "draws": 4270,
+        "png": 11
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "draws": 4402,
+        "png": 12
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "draws": 4564,
+        "png": 13
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "draws": 4708,
+        "png": 14
+      },
+      {
+        "width": 1180,
+        "height": 820,
+        "draws": 4870,
+        "png": 15
+      }
+    ],
+    "before": {
+      "draws": 5032,
+      "png": 15
+    },
+    "after": {
+      "draws": 5302,
+      "png": 15
+    },
+    "menu": {
+      "draws": 9406,
+      "png": 15
+    },
+    "restDraws": 540,
+    "panDraws": 270,
+    "rotationPNGs": 5,
+    "errors": []
+  },
+  {
+    "version": "updated",
+    "warm": {
+      "draws": 153,
+      "png": 10
+    },
+    "settled": {
+      "draws": 153,
+      "png": 10
+    },
+    "idle": {
+      "draws": 153,
+      "png": 10
+    },
+    "viewport": [
+      {
+        "width": 820,
+        "height": 1180,
+        "draws": 204,
+        "png": 10
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "draws": 248,
+        "png": 10
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "draws": 302,
+        "png": 10
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "draws": 346,
+        "png": 10
+      },
+      {
+        "width": 1180,
+        "height": 820,
+        "draws": 400,
+        "png": 10
+      }
+    ],
+    "before": {
+      "draws": 400,
+      "png": 10
+    },
+    "after": {
+      "draws": 400,
+      "png": 10
+    },
+    "menu": {
+      "draws": 4504,
+      "png": 10
+    },
+    "restDraws": 0,
+    "panDraws": 0,
+    "rotationPNGs": 0,
+    "errors": []
+  }
+]

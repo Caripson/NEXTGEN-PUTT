@@ -1,8 +1,10 @@
 # NEXTGEN PUTT 1.1 · Testprotokoll
 
-27–28 december 2026 · [Testat spelbygge](https://github.com/Caripson/NEXTGEN-PUTT/commit/f5a6eb0d43d44cbc3ef8982125d09c668055518d) · [Webbläsartester](BROWSER_RESULTS-1.1.md) · [Kör testerna själv](PUBLISHING.md) · [Protokoll från 1.0](QA.md)
+27–28 december 2026 · [Testat spelbygge](https://github.com/Caripson/NEXTGEN-PUTT/commit/cc3d1d453762a7f8e649d61f88f1477cccdab540) · [Webbläsartester](BROWSER_RESULTS-1.1.md) · [Kör testerna själv](PUBLISHING.md) · [Protokoll från 1.0](QA.md)
 
-[Bollfysik, datorer och sparfiler](#spel-och-lagring) · [AI på egna hål](#alla-sex-nivåer-på-egna-hål) · [Bildtider](#uppmätta-bildtider) · [Byggaren](#240-delar-i-byggaren) · [Laddning](#tid-tills-det-går-att-börja) · [Webbläsare](#bygge-och-webbläsare) · [Fysisk hårdvara](#det-som-återstår-på-fysisk-hårdvara)
+[Banbibliotek och import](#banbibliotek-import-och-skärmbyte) · [Bollfysik, datorer och sparfiler](#spel-och-lagring) · [AI på egna hål](#alla-sex-nivåer-på-egna-hål) · [Bildtider](#omprov-av-spel-och-byggare) · [Byggaren](#240-delar-i-byggaren) · [Laddning](#tid-tills-det-går-att-börja) · [Webbläsare](#bygge-och-webbläsare) · [Fysisk hårdvara](#det-som-återstår-på-fysisk-hårdvara)
+
+Mätningarna av bilder, ljud, laddning och spel på [det första fulltestade 1.1-bygget](https://github.com/Caripson/NEXTGEN-PUTT/commit/f5a6eb0d43d44cbc3ef8982125d09c668055518d) står kvar för jämförelse. Efter det tillkom prov för egna banor, ändringar i banbiblioteket och nya mätningar. [Slutkontrollen](#bygge-och-webbläsare) gäller versionen med alla ändringar.
 
 ## Den nya vägen in i spelet
 
@@ -45,6 +47,20 @@ I [slutmätningen](measurements/1.1/contrast.json) ingår vardera språkets nio 
 - Jag följde [exemplet med en träpollare](EXTENDING.md) i en separat kopia av koden. Bildgeneratorn skapade bild 73, importören läste den nya delen och de 15 berörda testerna gick igenom. Det är ett exempel för vidareutveckling. Spelet levereras med 72 delar.
 - Jag byggde [Kvällsputten, Lyktorna i Krabi och Returen](STUDIO.md) i den svenska editorn i WebKit, exporterade och läste in dem igen. De nya kopiorna hade samma utformning. AI-provet sänkte bollen på 1, 2 respektive 2 slag.
 
+### Alla delar på samma ritbord
+
+I [svenska WebKit](measurements/1.1/placements-sv.json) och [engelska Chromium](measurements/1.1/placements-en.json) började jag med **Tom bana** i 1250 × 780 på Låg och valde alla 72 verktyg i ordning. Playwright tryckte på varje knapp och placerade delen på ritbordet. Jag kontrollerade namnet på knappen, i placeringsrutan och i **Egenskaper**, hela byggtipset och att bilden gick att avkoda. Alla bilder var 240 × 160. Jag jämförde också delarnas X och Z i de båda exporterna. Alla koordinater stämde.
+
+Min första jämförelse väntade sig 72 delar i exporten. Jag hade missat att [byggaren](../src/editor/draft.ts) lägger till en raksträcka när den första startplattan saknar underlag. Jag kontrollerade nu den raksträckan, dess sarger och därefter alla 72 valda delar i ordning. Alla 73 hade unika id:n. Efter import och omladdning fanns två sparade hål med olika id:n i varje motor. Jag exporterade båda på nytt och jämförde delar och miljövillkor med originalexporten. Allt stämde. Detta är ett prov av verktyg och filutbyte. Delarna i det här utkastet bildar ingen sammanhängande spelväg.
+
+[Ritbord med alla delar](screens/1.1/all-parts.jpg) · [De två kopiorna i biblioteket](screens/1.1/all-parts-copies.jpg)
+
+### Från tom bana till lokal match
+
+Jag följde [Två meter i Krabi](STUDIO.md#två-meter-i-krabi-från-tom-bana) i WebKit på svenska i 1250 × 780 med palm och pyramid. Med oförändrade grundinställningar för Krabi gick en rak putt på 30 % i direkt. Frö 305920683 och kommandot `--shot 0 0.3 227` syns i [den verifierade kopian](screens/1.1/blank-verified.jpg). Jag läste tillbaka exporten med importören och simulerade samma riktning och kraft från tee med frö 1 till 30 och startsteg 0, 210, 520, 960 och 1800. Alla 150 gick i.
+
+Jag byggde även samma tvåmetershål utan dekor med pekinmatning i 390 × 844 i WebKit på Mac. Jag kontrollerade de tre delarnas lägen genom att exportera banan. Efter godkänt provspel öppnade **Utmana en vän** två människoplatser. Jag fyllde i namnen Lin och Kim, spelade en putt per person och fick 1–1. I det ena provet vann Lin [särspelet med 1–2](screens/1.1/phone-playoff.jpg). Det [ordinarie scorekortet](screens/1.1/phone-regulation.jpg) visade fortfarande 1–1. I det andra provet valde jag [delad seger](screens/1.1/phone-shared.jpg) och **Revansch**. Den nya matchen började på noll. All inmatning i de här proven kom från Playwright.
+
 ### Från export till spelknapp
 
 I [Faraos vik](examples/faraos-vik.ngputt.json) byggde jag en pyramidport och ett grottvalv på var sin sida om en U-sväng, med palmer på öarna. Export och ny import i WebKit bevarade alla 22 delar med ett nytt id. Spelets provspel gick i kopp på två slag. Jag upprepade provet från en terminal med följande kommando och de två slagen från redigerarens kontrollpanel.
@@ -66,6 +82,40 @@ De tre exemplen lästes in genom den vanliga importören. Med frö 1 och start v
 | Soltemplet | `public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0` |
 | Kristallagunen | `public/examples/lagoon.ngputt.json --seed 1 --shot -1.23 0.46 0` |
 | Havsborgen | `public/examples/keep.ngputt.json --seed 1 --shot 0.89 0.49 0` |
+
+## Banbibliotek, import och skärmbyte
+
+Vid en kontroll med alla utgåvans banfiler i en tom svensk WebKit-profil krympte korten när biblioteket fyllde skärmen. Namn och spelknappar klipptes. [Före ändringen](screens/1.1/library-before.jpg) och [efter ändringen](screens/1.1/library.jpg) visar samma 16 hål i 1180 × 820. Nu anpassar sig varje rad till sitt längsta kort. På [stående telefon](screens/1.1/library-phone.jpg) och [liggande telefon](screens/1.1/library-landscape.jpg) ligger bild och namn bredvid varandra. Den sista knappen spelar hålet direkt.
+
+- [Webbläsartestet](../tests/browser/library.spec.ts) återskapade felet på det tidigare bygget. Det öppnar en lista med 16 hål, där ett namn består av 64 W. Det kontrollerar att alla 16 miniatyrer går att avkoda till 384 × 216, växlar mellan sju skärmformat och öppnar det sista hålet. Bytet från 568 × 320 till 667 × 375 är med för att en lång rubrik tidigare kunde kapas när antalet kolumner ändrades.
+- Ett bredare prov omfattade 15 fönsterstorlekar, fyra flikar och två språk i både [WebKit](measurements/1.1/library-webkit.json) och [Chromium](measurements/1.1/library-chromium.json). Som i [provet av säkra skärmkanter](../tools/insets.ts) ersattes CSS-värdena för skärmens kanter med provmått. Varje motor visade 120 vyer, 4 470 knappytor och 1 020 namn. Alla knappar var minst 44 × 44 CSS-pixlar. Testet rullade fram sista kortet och kontrollerade träffytan i knappens mitt.
+- [Tangenterna](measurements/1.1/library-focus.json) flyttade fokus mellan sex knappar per kort i **Mina banor**, först själva kortet och sedan de fem åtgärderna. Tab i Chromium och alternativtangenten tillsammans med Tab i WebKit på macOS gav rätt ordning, synlig yta och tre pixlars fokusram i 96 steg per format. Jag provade 1180 × 820, 390 × 844, 568 × 320 och [320 × 568](screens/1.1/library-focus.png). Med enbart Tab hoppade den här WebKit-installationen förbi knapparna.
+- Från en tom profil importerade jag de sju [exempelhålen](STUDIO.md#exempelfiler) och världstouren och exporterade varje fil genom gränssnittet. Alla 16 kopior fick egna ID:n och behöll namn, par, delar och villkor. Efter omladdning startade jag **Utmana en vän** på Faraos vik. Efter ett slag och **Jag är redo** fick spelare två ta över med noll slag.
+
+### Knappnamn och kontrast
+
+När jag lade status, version och par inuti knappen ändrades också dess namn. Testerna i [WebKit](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52187796624/job/161380169989) och [Chromium](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52187796624/job/161380170045) hittade därför varken **Spring tide** eller **North lane**. En första ändring av namnet räckte för de proven. [axe-core](measurements/1.1/library-access.json) hittade ändå 28 fall i sex vyer där texten inuti knappen skilde sig från namnet. Det utökade provet som läser hela knapptexten upptäckte samma fel i ett äldre uppackat bygge.
+
+Nu är namnet knappens egen text. Raden under är ett separat element som knappen hänvisar till med `aria-describedby`. När det finns stöd för CSS `subgrid` kan raden ligga intill bilden även när rubriken upptar flera rader. Provet kontrollerar att namnet, beskrivningen och knapparna har egna ytor.
+
+Jag kontrollerade namnen och beskrivningarna för 16 hål på båda språken i WebKit och Chromium. I de 48 vyerna av de fyra flikarna rapporterade axe-core 4.14.1 inga överträdelser efter ändringen. Verktyget lämnade en del färgkontraster oavgjorda. Ett separat [prov av kontrasten](measurements/1.1/library-contrast.json) använde samma mätmetod som för välkomstsidan. För text inuti en rullningsyta tog jag bara med den del av texten som befann sig innanför ytan. WebKit visade 54 vyer på svenska och engelska med 1 352 textstycken. Alla 342 117 provpunkter klarade gränsen. Lägsta kontrast var 5,07 mot 1 för vanlig text och 9,50 mot 1 för stor text.
+
+### Tid att öppna en spellista
+
+Ett prov med Chromium och SwiftShader på en belastad iMac hann inte visa importbeskedet inom 45 sekunder. En tidigare diagnostikkörning hade också passerat 75 sekunder. Jag mätte tiden från filfältets ändringshändelse till dess att importbeskedet fanns i dokumentet. Klockan för respektive bild startade vid anropet till `toDataURL`. För 16 hål skrivs 17 PNG-bilder inklusive spellistans förhandsbild. Filval, start av spelet och hämtning av banfilen ingår inte i tiderna nedan.
+
+| Webbläsare, 840 × 550, Låg | Tidigare bygge, ms | Samma bygge med enbart läsinställning, ms | Nytt bygge, ms |
+| --- | ---: | ---: | ---: |
+| Chromium 141, SwiftShader | 48 458 och 36 130 | 181 och 184 | 203 och 181 |
+| WebKit 26 | 301 och 277 | 288 och 286 | 302 och 260 |
+
+Jag mätte [import och bildläsning i 14 körningar](measurements/1.1/library-imports.json). Det nya bygget i den här jämförelsen är [d0d7d00](https://github.com/Caripson/NEXTGEN-PUTT/commit/d0d7d0027710ffcf17ddd3dc5441b0e7c493d04c), före den sista justeringen av knappnamn och beskrivning. Den första filen hade 56 511 byte och 215 delar. Den bestod av världstouren följd av de första sju hålen en gång till. I [det tidigare bygget](https://github.com/Caripson/NEXTGEN-PUTT/commit/eb2bcb973a6bc5fb54a7c2dd555830e9f81ad242) tog själva bildläsningen 48 305 respektive 35 967 ms i Chromium. Jag körde först ordinarie inställningar, sedan två försök där provverktyget enbart lade till `willReadFrequently` på de små 2D-ytorna, därefter ordinarie igen. [Ändringen i spelet](../src/editor/thumbnail.ts) ger webbläsaren möjlighet att undvika väntan på 3D-kön. Summan för bildläsningarna i de båda nya Chromiumproven blev 78 och 82 ms. Andra jobb pågick samtidigt på datorn. De långa väntetiderna gäller just den här programvarurenderingen. Två försök per utförande räcker inte för att förutsäga tiden på en annan dator.
+
+Jag provade även **27 hål med 240 delar vardera**. Jag skapade 27 kopior av [belastningshålet](../tools/capacity.ts) med olika ID:n och namn. Filen var 1 875 319 byte. Importen tog 855 ms i Chromium och 1 423 ms i WebKit med samma mätmetod. Jag avkodade alla 27 förhandsbilder, laddade om, öppnade spellistan och exporterade den igen. Alla 6 480 delar, ordningen, namnen och miljövillkoren stämde i båda motorerna. Varje hål fick ett nytt unikt ID.
+
+### Biblioteket i vila
+
+Jag räknade [WebGL-anrop i WebKit](measurements/1.1/library-draws.json) med världstouren importerad. Under tre sekunder i vila sjönk antalet ritanrop från 540 till 0. Vid rullning över 60 bildrutor och 350 ms efteråt gick antalet från 270 till 0. Jag räknade `drawElements`, `drawArrays` och de två varianterna för instanser. Bakgrunden ritades om vid alla fem fönsterbyten och animationen fortsatte vid återgång till huvudmenyn. Spellistan behövde tidigare en ny förhandsbild vid varje storleksbyte. Nu återanvänds bilden för samma sparade version. Mätningen avser anrop till spelets WebGL-kontext. Energiförbrukningen har inte mätts.
 
 ## Spel och lagring
 
@@ -116,6 +166,8 @@ Både [Chromium](measurements/1.1/audio-chromium.json) och [WebKit](measurements
 
 ## Uppmätta bildtider
 
+[Senaste omprov med den uppdaterade byggaren](#omprov-av-spel-och-byggare)
+
 WebKit 26 på en iMac 17,1 med macOS 13.7.8, Intel Core i5-6500 3,2 GHz, 32 GB RAM och AMD Radeon R9 M390, 2 GB. Systeminformationen anger grafikkortet. WebKit rapporterar endast `Apple GPU` till testet. [Mätverktyget](../tools/performance.ts) tar tid mellan `requestAnimationFrame`-anrop. Mätningen säger hur ofta webbläsaren anropade spelet. Den mäter inte den fysiska bildskärmens fördröjning.
 
 Varje mätcell anger **medel i ms / 95:e percentil i ms / bilder per sekund**. Varje stillastående prov har 3,2 s uppvärmning och 180 mätintervall. I Krabi användes 79,8 % kraft för hoppet. Ritbuffertens mått hämtades från canvas vid början och slutet av proven. Telefon- och surfplatteformaten använder simulerad skärmstorlek och pixeltäthet på samma Mac.
@@ -127,7 +179,7 @@ Varje mätcell anger **medel i ms / 95:e percentil i ms / bilder per sekund**. V
 | [1180 × 820, 2×, Auto](measurements/1.1/verified-tablet.json) | 1628 × 1131 | 16,68 / 18 / 59,96 | 16,68 / 18 / 59,96 | 16,72 / 18 / 59,82 |
 | [1280 × 720, 1×, Hög](measurements/1.1/verified-high.json) | 1280 × 720 | 16,68 / 18 / 59,96 | 16,67 / 18 / 60,00 | 16,67 / 18 / 59,98 |
 
-### Hela touren i den här utgåvan
+### Hela touren på det första fulltestade 1.1-bygget
 
 [Alla nio miljöer](measurements/1.1/verified-tour.json). Auto, 1280 × 720, pixeltäthet 1. Jag provade siktning och en putt med 32 % kraft från varje tee. Sista kolumnen anger det längsta intervallet på respektive hål. Ritbuffertens mått var 1280 × 720 pixlar vid delprovens mätpunkter.
 
@@ -215,7 +267,7 @@ Bildtidsserierna mättes på [bygget före länkningen av bonusfiler](https://gi
 
 ### 240 delar i byggaren
 
-Jag gjorde ett sista prov på Faraos vik med 240 delar. Jag importerade hålet och jämförde alla delar efter export. I planläget ändrades ritningen vid markering och förflyttning eller med cirka 270 ms mellanrum när inget hände. Varje mätcell anger **medel i ms / 95:e percentil i ms / bilder per sekund**. Provet tog en bild mellan delproven för plan, 3D och sikte.
+Jag gjorde ett prov på Faraos vik med 240 delar. Jag importerade hålet och jämförde alla delar efter export. I planläget ändrades ritningen vid markering och förflyttning eller med cirka 270 ms mellanrum när inget hände. Varje mätcell anger **medel i ms / 95:e percentil i ms / bilder per sekund**. Provet tog en bild mellan delproven för plan, 3D och sikte.
 
 | Fönster, pixeltäthet och kvalitet | Plan | Panorera | 3D | Rotera | Sikte | Rullning |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -297,9 +349,58 @@ Vid ett tidigare försök med Över ån kördes även en separat WebKit-svit på
 
 ## Bygge och webbläsare
 
+### Slutkontroll av 1.1
+
+Jag klonade [versionen med det nya biblioteket](https://github.com/Caripson/NEXTGEN-PUTT/commit/cc3d1d453762a7f8e649d61f88f1477cccdab540) från GitHub på macOS med Node.js 22.17.0 och npm 11.7.0. Installationen med `npm ci` rapporterade inga kända sårbarheter. **86 av 86 tester** gick igenom, liksom de båda typkontrollerna, ESLint, licenskontrollen och två produktionsbyggen. Jag genererade också om banorna och schemat. Git visade inga ändringar efter körningen. [CI på GitHub](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52190531058) gick igenom.
+
+| Bas | Filer | Totalt, byte | JS-filer | Summa JS med gzip, byte | WebKit-flöden ur uppackade zip-filer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/` | 195 | 12 619 970 | 27 | 371 222 | 14 av 14 |
+| `/NEXTGEN-PUTT/` | 195 | 12 622 058 | 27 | 371 408 | 14 av 14 |
+
+Jag packade upp arkiven i nya mappar och startade en statisk HTTP-server för varje bas. [Distributionsprovet](../tools/deployment.ts) hämtade alla 195 filer från vardera servern. De stämde byte för byte med byggena. Storlekarna inkluderar även filer som bara laddas på begäran. Vite varnade för storleken på Three.js, 501 kB före och 126 kB efter gzip. Det biblioteket hämtas först när spelaren öppnar spelet.
+
+I klonens mapp körde jag följande kommando med `GAME_URL` satt till respektive server och bas. Utöver de tolv flödena från `npm run smoke` provade WebKit både import av en lågt liggande green och en bana på 128 meter i telefonformat.
+
+```sh
+npx playwright test smoke welcome library objects exchange:114 framing --project=webkit
+```
+
+Jag upprepade [uppgraderingen från 1.0](../tools/upgrade.ts) med det nya rotbygget på samma ursprung i WebKit 26 och Chromium 141. I båda motorerna låg den verifierade banan kvar oförändrad. Favoritreprisen gick att spela igen och det avbrutna slaget räknades exakt en gång.
+
+I [den fulla webbläsarkörningen](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52190530613) gick **40 av 40 flöden** igenom i [Chromium 141](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52190530613/job/161388946145) med SwiftShader och **39 av 39 tillämpliga** i [WebKit 26](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52190530613/job/161388946043). Det extra provet styr två samtidiga pekpunkter med ett Chromium-specifikt protokoll. Båda motorerna kontrollerade 195 filer under `/NEXTGEN-PUTT/`, spelade nio hål med två människoplatser och en dator, återupptog matchen efter två omladdningar och klarade 36 ljudprov vardera. Playwright styrde människoplatserna. [Flöden och tider](BROWSER_RESULTS-1.1.md).
+
+Vid panorering i WebKit visade de tre första bilderna en förflyttning på 7 × 7 pixlar. I de två följande bilderna stämde båda koordinaterna efter 475 respektive 793 ms. I Chromium stämde båda redan på de första två bilderna efter 349 och 454 ms. Bilderna omfattar även läsningen från webbläsaren. [Fördröjningen mellan markeringar och rutnät](#avvikelser-under-arbetet) kan fortfarande synas under en rörelse.
+
+### Omprov av spel och byggare
+
+Jag upprepade [bildtidsproven](#uppmätta-bildtider) med Auto i WebKit 26 på samma iMac. Telefon- och surfplatteformat är emulerade. Tabellen grupperar mätningar per scenario. Ett spann visar lägsta och högsta värdet för delproven i raden. Längst gäller ett enskilt intervall mellan bildanrop. Mätningen avser spel efter uppvärmning. Den omfattar varken laddning eller byte av miljö.
+
+| Scenario | Intervall | Medel, ms | P95, ms | Bilder/s | Längst, ms | Över 34 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Sikte och rullning på nio hål](measurements/1.1/library-tour.json), 1280 × 720, 1× | 3 313 | 16,64–17,13 | 18–24 | 58,37–60,08 | 67 | 4 |
+| [Meny, sikte och hopp i Krabi](measurements/1.1/library-phone.json), 390 × 844, 3× | 697 | 16,66–16,72 | 18–19 | 59,83–60,02 | 45 | 3 |
+| [Full byggare](measurements/1.1/library-studio.json), 1180 × 820, 2×, stilla ritvy | 240 | 16,66 | 21 | 60,02 | 32 | 0 |
+| Panorera i ritvy | 240 | 16,80 | 20 | 59,51 | 43 | 1 |
+| Inspektera i 3D | 240 | 16,67 | 19 | 60,00 | 22 | 0 |
+| Vrid 3D-vyn | 240 | 16,66 | 19 | 60,02 | 33 | 0 |
+| Sikta | 240 | 16,81 | 19 | 59,49 | 35 | 1 |
+| Rullande boll | 176 | 16,80 | 19 | 59,54 | 42 | 2 |
+
+Jag satte kraften till 32 % på originalhålen och i det fulla bygget samt 79,8 % för hoppet i telefonformat. De två intervallen på 67 ms inföll vid siktning i Vík och Singapore. Ritbufferten var 1280 × 720 respektive 538 × 1164 vid mätpunkterna i de två första serierna. I byggaren ändrades den från 1475 × 1025 till 1215 × 844 i stilla ritvy och till 1628 × 1131 under panorering. Den låg kvar på det sista värdet i övriga prov. Systemets `CPU_Speed_Limit` före och efter respektive körning var 88 och 80 för touren, 77 och 77 för Krabi samt 80 och 86 för byggaren.
+
+Jag importerade och exporterade provhålet med [240 delar](#240-delar-i-byggaren) före provspelet. Alla delar var oförändrade. WebGL ritade under vart och ett av de 240 intervallen vid panorering och alla 240 vid rotation. I stilla ritvy kan samma bild ligga kvar mellan bildanrop. Pekrörelsen är syntetisk.
+
+[Jag jämförde](../tools/compare.ts) också huvudmenyn och förhandsvisningarna i lokal match på [bygget före biblioteksändringen](https://github.com/Caripson/NEXTGEN-PUTT/commit/c541cc84cf4bc8a30bec1df6fd1b7d5b624c4d95) och slutbygget. Med samma animationstid på Hög i 1140 × 670 var alla 7 638 000 jämförda bildpunkter identiska i WebKit. Den animerade menyn prövas separat.
+
+[Den nya kontrollen av skärmkanter och WebGL](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52190530613/job/161388945796) omfattade åter 634 reglage i 56 vyer utan rapporterade fel. Efter uppvärmning ökade antalet kvarvarande WebGL-objekt från tidigare visningar inte för någon av de sju undersökta typerna. Under fyra varv genom de nio miljöerna var som mest 35 sådana objekt kvar på [Låg](measurements/1.1/library-webgl-low.json), 42 på [Mellan](measurements/1.1/library-webgl-medium.json) och 42 på [Hög](measurements/1.1/library-webgl-high.json).
+
+<details>
+<summary>Tidigare byggen och bilder från webbläsarproven</summary>
+
 En ny klon av [spelbygget](https://github.com/Caripson/NEXTGEN-PUTT/commit/f5a6eb0d43d44cbc3ef8982125d09c668055518d) från GitHub på macOS använde Node.js 22.17.0, npm 11.7.0, låsfil och `npm ci`. Alla 85 Node-tester, typkontrollerna, ESLint, beroendelicenserna och två produktionsbyggen gick igenom. Omgenerering av banor och schema lämnade den klonade källan ren. npm:s granskning vid installation rapporterade inga kända sårbarheter. [CI på GitHub](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52181615132) gick också igenom.
 
-Därefter ändrades bara [terminalverktyg och deras tester](https://github.com/Caripson/NEXTGEN-PUTT/compare/f5a6eb0d43d44cbc3ef8982125d09c668055518d...2f3f6bee58c2b0763cd009b70862b52fb5976eac). I en ny klon av [den versionen](https://github.com/Caripson/NEXTGEN-PUTT/commit/2f3f6bee58c2b0763cd009b70862b52fb5976eac) gick alla **86 tester** igenom, inklusive det nya provet med importerade spellistor. [CI körde även denna version](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52185381410). Jag jämförde resultaten från båda produktionsbyggena med de redan testade mapparna. Varje fil var identisk byte för byte. En ny körning av de 180 försöken på Faraos vik gav exakt samma slagkommandon och resultat.
+Nästa steg ändrade bara [terminalverktyg och deras tester](https://github.com/Caripson/NEXTGEN-PUTT/compare/f5a6eb0d43d44cbc3ef8982125d09c668055518d...2f3f6bee58c2b0763cd009b70862b52fb5976eac). I en ny klon av [den versionen](https://github.com/Caripson/NEXTGEN-PUTT/commit/2f3f6bee58c2b0763cd009b70862b52fb5976eac) gick alla **86 tester** igenom, inklusive det nya provet med importerade spellistor. [CI körde även denna version](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52185381410). Jag jämförde resultaten från båda produktionsbyggena med de redan testade mapparna. Varje fil var identisk byte för byte. En ny körning av de 180 försöken på Faraos vik gav exakt samma slagkommandon och resultat.
 
 | Bas | Filer | Totalt, byte | JS-filer | Summa JS med gzip, byte | WebKit-flöden ur uppackade zip-filer |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -308,13 +409,15 @@ Därefter ändrades bara [terminalverktyg och deras tester](https://github.com/C
 
 Jag jämförde alla filer i vardera uppackat arkiv med bygget och hämtade dem över en lokal statisk server med [distributionsprovet](../tools/deployment.ts). Flödena omfattade välkomstsida, språk, provputt, importer, exempel, worker, ljudaktivering och återupptagning. Även filer som hämtas senare ingår i summan. Vite varnar för storleken på Three.js, 501 kB före och cirka 126 kB efter gzip. Den laddas vid spelstart.
 
-I den [fulla körningen på GitHub](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52181614287) hämtade båda motorerna hela underkatalogbygget och fick 195 identiska filer. Chromium 141 med SwiftShader klarade 39 av 39 flöden. WebKit 26 klarade 38 av 38 tillämpliga flöden. Provet som skickar två samtidiga pekpunkter genom DevTools-protokollet är begränsat till Chromium. Varje motor spelade en verklig niohålsmatch via gränssnittet med två människoplatser, en dator, överlämningar och två omladdningar. Testföraren skötte inmatningen även för människoplatserna. Båda ljudproven kördes också på GitHub. [Tider och prov per flöde](BROWSER_RESULTS-1.1.md).
+I den [fulla körningen på GitHub](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52181614287) hämtade båda motorerna hela underkatalogbygget och fick 195 identiska filer. Chromium 141 med SwiftShader klarade 39 av 39 flöden. WebKit 26 klarade 38 av 38 tillämpliga flöden. Provet som skickar två samtidiga pekpunkter genom DevTools-protokollet är begränsat till Chromium. Varje motor spelade en verklig niohålsmatch via gränssnittet med två människoplatser, en dator, överlämningar och två omladdningar. Testföraren skötte inmatningen även för människoplatserna. Båda ljudproven kördes också på GitHub.
 
 Bilder från samma Chromiumkörning visar [slagvyn i 320 pixlars bredd](screens/1.1/play-320.jpg), [en palmlund målad med penseln](screens/1.1/grove.jpg), [en ny U-bana](screens/1.1/uturn.jpg), [ombyggt Krabi med en kvarnport](screens/1.1/mill.jpg), [åtta spelare](screens/1.1/score-eight.jpg), [en repris](screens/1.1/replay.jpg) och [försöket i Slå det där!](screens/1.1/challenge.jpg).
 
+</details>
+
 ### Avvikelser under arbetet
 
-- [WebKit i Ubuntu](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52176443034/job/161343486795) fångade [en bild under panorering](screens/1.1/grid-transition.png) där markörerna redan flyttats 18 pixlar och rutnätet bara 7. Det nya [bildprovet](../tests/browser/framing.spec.ts) kräver två bilder i följd efter draget med högst en pixels fel på båda axlarna. Det testar också återställningen. Vid [ett omprov](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52178623708/job/161350496074) stämde båda koordinaterna på de två första bilderna efter 65 och 137 ms. [Vid ett annat](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52179736476/job/161354072351) stod rutnätet kvar i tre bilder innan förflyttningen 19 × 18 pixlar syntes på två efterföljande bilder efter 463 och 780 ms. I [utgåvans körning](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52181614287/job/161360202222) syntes först 11 × 10 pixlar i två bilder, sedan hela rörelsen i båda bilderna efter 294 och 520 ms. Tiderna omfattar även läsningen av skärmbilderna. Det går att se förskjutning mellan WebGL och SVG under rörelse på en långsam enhet.
+- [WebKit i Ubuntu](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52176443034/job/161343486795) fångade [en bild under panorering](screens/1.1/grid-transition.png) där markörerna redan flyttats 18 pixlar och rutnätet bara 7. Det nya [bildprovet](../tests/browser/framing.spec.ts) kräver två bilder i följd efter draget med högst en pixels fel på båda axlarna. Det testar också återställningen. Vid [ett omprov](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52178623708/job/161350496074) stämde båda koordinaterna på de två första bilderna efter 65 och 137 ms. [Vid ett annat](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52179736476/job/161354072351) stod rutnätet kvar i tre bilder innan förflyttningen 19 × 18 pixlar syntes på två efterföljande bilder efter 463 och 780 ms. I [en senare körning](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52181614287/job/161360202222) syntes först 11 × 10 pixlar i två bilder, sedan hela rörelsen i båda bilderna efter 294 och 520 ms. Tiderna omfattar även läsningen av skärmbilderna. Det går att se förskjutning mellan WebGL och SVG under rörelse på en långsam enhet.
 - Två [Chromiumprov](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52176443034/job/161343486898) med [samma kontroll](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52178623708/job/161350496487) fick två på resultaträknaren efter ett tangentbordsslag. I den första körningens felbild var avståndet åter 13,8 m, precis som vid start. Den exakta kraften saknades i loggen. [Provet](../tests/browser/matrix.spec.ts) läser nu kommandot ur matchens journal vid första släppet. Det kontrollerar att ett andra släpp aldrig höjer kommandonumret, gör om simuleringen med samma vindfrö och jämför resultatet med sparad poäng och position efter paus. I [fyra lokala försök](measurements/1.1/keyboard.json) registrerades ett enda kommando per försök. Chromium gav 68,67 % kraft vid ett av släppen. Bollen gick i vattnet och fick en plikt. Räknaren visade två och bollen låg på startplatsen. De tre slagen som stannade på banan kostade ett vardera.
 - [En tidigare Chromiumkörning](https://github.com/Caripson/NEXTGEN-PUTT/actions/runs/52171755174/job/161328252453) klarade 38 av 39 flöden. I ett prov gick datorns första slag genom grottan direkt i kopp innan testet hade tryckt på snabbspolning. Playwright rapporterade att knappen flyttade sig. Den var olika bred under planering, sikte och putt. I det nya bygget har knappen fast utrymme för texten. Kameran tar hänsyn till knappen när den beräknar den fria ytan. [Sex datorer i följd](../tests/browser/levels.spec.ts) ger tid att kontrollera intryckt läge, nytt namn och oförändrad knappgeometri. [Grottprovet](../tests/browser/objects.spec.ts) kräver spel och verifierad export i normal hastighet. [En separat granskning](measurements/1.1/speed-control.json) kontrollerade knappens yta i 13 skärmformat på svenska och engelska. I alla 26 fallen syntes hela knappen. Den var minst 44 pixlar hög och gick att nå utan att något annat reglage låg ovanpå den.
 - I ett lokalt prov med Chromium och programvarurendering på en belastad Mac hann inte en kontroll av synliga markörer bli klar på fem sekunder efter rotation. Start och flagga syntes på skärmbilden. Med svitens vanliga gräns på 45 sekunder per kontroll gick hela [provet med rotation, panorering och val av startplatta](../tests/browser/framing.spec.ts) igenom på 20,3 s. Samma pixelkrav gäller i båda fallen.

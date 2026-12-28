@@ -17,6 +17,42 @@ Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io
 
 När ett provspel går i kopp sparar spelet slag, tidpunkter och slumpfrö lokalt. Editorn spelar igenom kommandona med samma fysik innan du får märket **Verifierad**. Ändrar du banans form eller vind behöver du provspela igen. Ett utkast kan alltid sparas och exporteras.
 
+## Två meter i Krabi från tom bana
+
+Det räcker att placera två delar för att få ett spelbart hål.
+
+1. Öppna [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio). Välj **Mallar → Tom bana**. Låt rutnätet vara på.
+2. Välj **Startplatta**. Tryck där rutnätets två turkosa axlar möts. Den första startplattan på en tom yta får en fyra meter lång raksträcka under sig. På dator syns nu **2/240** i delpanelen. Kontrollera X och Z under **Egenskaper**.
+3. Välj **Kopp**. Tryck på filten rakt framför bollen. Behåll samma X som på startplattan och minska Z med två meter. I bilderna har startplattan X = 0, Z = 0 och koppen X = 0, Z = −2. Du kan skriva in värdena i **Egenskaper**.
+4. Välj **Provspela**. Sikta rakt fram med **30 % kraft**. Den putten gick i på ett i provspelet. Välj **Tillbaka till editorn** för att fortsätta.
+
+| Startplatta och raksträcka | Koppen två meter framför bollen |
+| --- | --- |
+| [![Startplattan vid rutnätets origo](screens/1.1/blank-first.jpg)](screens/1.1/blank-first.jpg) | [![Kopp med X noll och Z minus två](screens/1.1/blank-second.jpg)](screens/1.1/blank-second.jpg) |
+
+### På telefon
+
+Öppna **Delar** i nederkanten. När du har satt ut startplattan kan du trycka **Visa hela banan** mellan rutnätet och minusknappen. Då blir det lättare att pricka rätt med fingret. Välj **Delar → Kopp** och tryck på mittlinjen ungefär en fjärdedel av banlängden från bortre kanten. Med **−** och **+** i **Egenskaper** kan du flytta koppen fem centimeter åt gången.
+
+| Välj en del | Placera koppen | Provspela | Utmana en vän |
+| --- | --- | --- | --- |
+| [![Startplatta och kopp under Delar](screens/1.1/phone-pieces.jpg)](screens/1.1/phone-pieces.jpg) | [![Kopp på mittlinjen](screens/1.1/phone-second.jpg)](screens/1.1/phone-second.jpg) | [![Rak putt med 30 procent kraft](screens/1.1/phone-aim.jpg)](screens/1.1/phone-aim.jpg) | [![Kontroll med lyckat provspel](screens/1.1/phone-back.jpg)](screens/1.1/phone-back.jpg) |
+
+Välj **Kontroll → Utmana en vän** efter provspelet. Skriv in [era namn](screens/1.1/phone-players.jpg) och välj **Starta match**. När [nästa spelare](screens/1.1/phone-pass.jpg) har tagit över trycker den personen **Jag är redo**. Vid [oavgjort](screens/1.1/phone-tie.jpg) kan ni dela segern eller spela särspel.
+
+### Lägg till två små öar
+
+Vill du återskapa bilden nedan? Välj **Palm** och tryck bredvid banan. Skriv in värdena i första raden. Gör sedan samma sak med **Pyramid**. Nivån sänker öarna mot vattnet. Höjden bestämmer hur stora föremålen är. Avstånd och höjder anges i meter.
+
+| Del | X | Z | Nivå | Höjd | Riktning | Fundament |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Palm | −3 | −7 | −0,75 | 2,7 | 0° | Automatiskt |
+| Pyramid | 6 | −9 | −0,75 | 3,1 | −15° | Sandö |
+
+Välj **3D → Visa hela banan** för att se [båda öarna](screens/1.1/blank-inspect.jpg). Prova samma slag igen. När du är nöjd kan du välja **Utmana en vän** under [Kontroll](screens/1.1/blank-verified.jpg).
+
+[![Den färdiga tvåmetersputten med palmen till vänster och pyramiden till höger](screens/1.1/blank-aim.jpg)](screens/1.1/blank-aim.jpg)
+
 ## Bygg en miljö runt hålet
 
 Öppna en redigerbar kopia av [Soltemplet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=temple), [Kristallagunen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon) eller [Havsborgen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=keep). Vill du börja från ett vanligt hål går samma delar att söka upp i **Delar**.
@@ -117,6 +153,14 @@ Välj ett av de fyra hålen i [exempelgalleriet](https://caripson.github.io/NEXT
 
 Varje import skapar en ny lokal kopia. Kontrollera den med ett nytt provspel. Filen innehåller själva hålet och dess villkor. Sparade matcher, namnen på spelarna och verifieringar stannar i webbläsaren.
 
-**Spara och dela.** Utkast sparas automatiskt på enheten. Öppna **Versioner** för att återställa en äldre utformning. Pågående matcher behåller sitt exemplar. Använd **Exportera** för en säkerhetskopia eller för att ge en vän filen. Om spelet visar **I minnet**, exportera innan du lämnar sidan.
+## Hitta och dela dina banor
+
+I **Mina banor** öppnar namnet och bilden hålet i editorn. På varje kort finns fem knappar. Från vänster kan du **utmana en vän**, **exportera**, **duplicera**, **radera** eller **spela**. Tryck på spelarknappen längst till vänster för att välja två namn och spela på samma skärm. Den turkosa spelknappen längst till höger startar ett solospel.
+
+[Se biblioteket på surfplatta](screens/1.1/library.jpg) · [Stående telefon](screens/1.1/library-phone.jpg) · [Liggande telefon](screens/1.1/library-landscape.jpg)
+
+Importerar du flera hål från en fil hittar du både de enskilda hålen under **Mina banor** och hela rundan under **Spellistor**. Spellistan behåller banorna i det skick de var när listan skapades. Vill du spela med dina senaste ändringar, skapa en ny lista i **Lokal match**.
+
+Utkast sparas automatiskt på enheten. Öppna **Versioner** för att återställa en äldre utformning. Pågående matcher behåller sitt exemplar. Använd **Exportera** för en säkerhetskopia eller för att ge en vän filen. Om spelet visar **I minnet**, exportera innan du lämnar sidan.
 
 [Banguide för alla nio hål](TOUR.md) · [Filformat](COURSE_FORMAT.md) · [Bidra med en bana](../CONTRIBUTING.md)
