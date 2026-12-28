@@ -139,6 +139,9 @@ vec3 edges(vec3 a) {
 }
 void main() {
   vec3 colour=edges(sampleColour(vUV));
+  #ifdef EDGES_ONLY
+    vec3 bloom=vec3(0.);
+  #else
   vec4 a=texture2D(gathered,vUV);
   vec4 b=texture2D(diffuse,vUV);
   float range=metres(vUV);
@@ -154,6 +157,7 @@ void main() {
     bloom=mix(bloom,extra*.25,.45);
   #endif
   colour*=1.-ao*vec3(1.,.976,.921);
+  #endif
   // A cool sky fills shadow. Leave neutral whites and the player's pigment
   // intact while warming the bounced light on the sunlit edges.
   float y=luma(colour);
@@ -231,7 +235,9 @@ export class Lens {
     light: T.Vector3,
     day: number,
   ) {
-    if (!this.enabled || detail === 'low') return false
+    // On Low, one pass handles edge coverage and the colour curve. At
+    // Auto's emergency resolution leave the whole buffer free for play.
+    if (!this.enabled || (detail === 'low' && r.getPixelRatio() < 0.8)) return false
     const { x: width, y: height } = r.getDrawingBufferSize(this.dimensions)
     if (width < 2 || height < 2) return false
     // Resolve sub-pixel foliage and flag edges on 1x screens. Bound this
@@ -247,7 +253,7 @@ export class Lens {
       this.shade.defines = { STEPS: high ? 16 : 9 }
       this.blur.defines = { AIR_STEPS: high ? 16 : 8 }
       this.blur.needsUpdate = true
-      this.finish.defines = high ? { FINE: 1 } : {}
+      this.finish.defines = high ? { FINE: 1 } : detail === 'low' ? { EDGES_ONLY: 1 } : {}
       this.shade.needsUpdate = this.finish.needsUpdate = true
       this.quality = detail
     }
@@ -291,8 +297,9 @@ export class Lens {
   ) {
     const { viewToLight, solar, air, sharp, shadowAtlas } = this.data
     const { weather, place } = c.hole.conditions
-    sharp.value = close ? focusLimit(c, camera) : 999
-    shadowAtlas.value = close && key.shadow.map ? key.shadow.map.texture : null
+    const lit = this.quality !== 'low'
+    sharp.value = lit && close ? focusLimit(c, camera) : 999
+    shadowAtlas.value = lit && close && key.shadow.map ? key.shadow.map.texture : null
     if (shadowAtlas.value) {
       viewToLight.value.multiplyMatrices(key.shadow.matrix, camera.matrixWorld)
       solar.value
@@ -326,8 +333,10 @@ export class Lens {
       r.render(this.triangle, this.camera)
     }
     try {
-      draw(this.shade, this.light)
-      draw(this.blur, this.haze)
+      if (lit) {
+        draw(this.shade, this.light)
+        draw(this.blur, this.haze)
+      }
       draw(this.finish, this.lastTarget)
     } finally {
       if (r.getRenderTarget() !== this.lastTarget) r.setRenderTarget(this.lastTarget)
