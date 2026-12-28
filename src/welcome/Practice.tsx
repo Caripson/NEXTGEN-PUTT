@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { CUP, R } from '../course/geometry'
-import { offset } from '../course/model'
+import { clamp, offset } from '../course/model'
+import { strengthColour } from '../input/pull'
 import { HZ } from '../simulation/world'
 import { Icon } from '../ui/Icon'
-import { PracticeGrip } from './PracticeGrip'
+import { PracticeGrip, type PracticeDraw } from './PracticeGrip'
 import { putt, position, lane } from './green'
 import type { WelcomeText } from './content/sv'
 
@@ -13,16 +14,20 @@ const tee = position(lane.tee),
 export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
   const [angle, aim] = useState(4)
   const [power, charge] = useState(34)
-  const [draw, preview] = useState<number>()
+  const [gesture, preview] = useState<PracticeDraw>()
+  const draw = gesture?.power
+  const heading = (turn: number) => clamp(Math.round(angle + turn), -28, 28)
+  const direction = gesture ? heading(gesture.turn) : angle
   const [animating, roll] = useState(false)
   const [outcome, set] = useState<ReturnType<typeof putt>>()
   const [index, show] = useState(0)
   const handle = useRef(0)
   useEffect(() => () => cancelAnimationFrame(handle.current), [])
-  function strike(strength = power) {
+  function strike(strength = power, yaw = angle) {
     if (animating) return
+    aim(yaw)
     charge(strength)
-    const result = putt(angle, strength)
+    const result = putt(yaw, strength)
     set(result)
     const end = result.frames.length - 1
     if (reduced) {
@@ -51,8 +56,8 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
   }
   const ball =
     outcome?.frames[index] ??
-    position(offset(lane.tee, angle, -0.47 * (draw ? (draw / 100) ** 0.72 : 0)))
-  const end = position(offset(lane.tee, angle, 1.56))
+    position(offset(lane.tee, direction, -0.47 * (draw ? (draw / 100) ** 0.72 : 0)))
+  const amount = (draw ?? power) / 100
   const success = !!outcome && !animating && outcome.message === 'ace'
   return (
     <div className="lab" data-result={!animating ? outcome?.message : undefined}>
@@ -124,16 +129,28 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
               strokeDasharray="1 9"
             />
           ) : (
-            <line
-              x1={tee.x}
-              y1={tee.y}
-              x2={end.x}
-              y2={end.y}
-              stroke="#fffbea"
-              strokeWidth="4"
-              strokeDasharray="1 10"
-              strokeLinecap="round"
-            />
+            <g transform={`translate(${tee.x} ${tee.y}) rotate(${direction})`}>
+              {Array.from({ length: 14 }, (_, i) => {
+                const fill = clamp(amount * 14 - i, 0, 1)
+                const hue = strengthColour((i + 0.5) / 14)
+                const w = 5 + fill * 2.7
+                const h = 5 + fill * (5 + i * 0.35)
+                return (
+                  <rect
+                    key={i}
+                    x={25 + i * 10 - w / 2}
+                    y={-h / 2}
+                    rx="3"
+                    width={w}
+                    height={h}
+                    fill={fill ? hue : '#fffbea'}
+                    stroke="#07263c"
+                    strokeWidth="1.25"
+                    opacity={0.55 + 0.45 * fill}
+                  />
+                )
+              })}
+            </g>
           )}
           {draw !== undefined && (
             <>
@@ -166,7 +183,13 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
           </g>
         </svg>
         {!animating && (
-          <PracticeGrip x={tee.x} y={tee.y} preview={preview} putt={strike} reset={adjust} />
+          <PracticeGrip
+            x={tee.x}
+            y={tee.y}
+            preview={preview}
+            putt={({ power, turn }) => strike(power, heading(turn))}
+            reset={adjust}
+          />
         )}
         {draw !== undefined && <b className="lab-power">{draw}%</b>}
       </div>
@@ -174,15 +197,15 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
         <label>
           {t.aim}
           <b>
-            {angle > 0 ? '+' : ''}
-            {angle}°
+            {direction > 0 ? '+' : ''}
+            {direction}°
           </b>
           <input
             type="range"
             min={-28}
             max={28}
             aria-label={t.aim}
-            value={angle}
+            value={direction}
             onChange={(e) => {
               adjust()
               aim(e.currentTarget.valueAsNumber)

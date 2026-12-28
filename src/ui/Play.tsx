@@ -19,6 +19,7 @@ export function Play({ g }: { g: Game }) {
     p = r.players[g.displayTurn],
     w = g.wind
   const hud = useRef<HTMLElement>(null)
+  const statBox = useRef<DOMRect | undefined>(undefined)
   const ready = g.canHit
   useLayoutEffect(() => {
     const node = hud.current
@@ -31,6 +32,7 @@ export function Play({ g }: { g: Game }) {
         node.clientHeight !== g.area.height
       )
         g.area = playableArea(readHud(node))
+      statBox.current = node.querySelector('.stats')?.getBoundingClientRect()
     }
     const observer = new ResizeObserver(measure)
     observer.observe(node)
@@ -42,6 +44,20 @@ export function Play({ g }: { g: Game }) {
     return () => observer.disconnect()
   }, [g, ready, g.prefs.controls, g.prefs.side, c, p])
   const charging = g.input?.charge.active
+  const pull = g.input?.charge.pull
+  const rect = statBox.current
+  let hideStats = false
+  if (rect && pull?.travel) {
+    const { x, y } = pull.delta
+    const a = pull.grip.x + x,
+      b = pull.grip.y + y
+    const margin = Math.max(10, pull.grip.radius) * 1.12 + 6
+    hideStats =
+      a + margin > rect.left &&
+      a - margin < rect.right &&
+      b + margin > rect.top &&
+      b - margin < rect.bottom
+  }
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
   const units = Math.round(g.power * 1000)
   const pct = units / 10
@@ -103,7 +119,7 @@ export function Play({ g }: { g: Game }) {
           <Icon name="pause" />
         </button>
       </div>
-      <div className="stats glass">
+      <div className={'stats glass' + (hideStats ? ' under-ball' : '')}>
         <div className="player">
           <MiniBall player={p} />
           <b>{p.name}</b>
@@ -175,7 +191,7 @@ export function Play({ g }: { g: Game }) {
             >
               <Icon name="left" />
             </button>
-            <span className="angle">{g.aim.toFixed(1)}°</span>
+            <span className="angle">{g.heading.toFixed(1)}°</span>
             <button
               aria-label={t.fineRight}
               className="glass round"

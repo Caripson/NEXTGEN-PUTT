@@ -6,6 +6,7 @@ import type { Round } from '../../src/rules/match'
 import { openLink } from '../../src/storage/link'
 import { original } from '../helpers'
 import { button, strokes } from './flows'
+import { paintedFrames } from '../ball-frame'
 
 async function open(page: Page, language: 'sv' | 'en') {
   const issues: string[] = []
@@ -223,6 +224,19 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   const order = ['West Coast Welcome', 'Last Light', 'The Bank Shot']
   await expect(names).toHaveText(order)
   const rows = page.locator('.order-grip')
+  // List changes and the IndexedDB completions must not compete with the
+  // next tap by submitting the entire 3D world again.
+  await page.evaluate(paintedFrames)
+  await page.evaluate(()=>{
+    const gl=WebGL2RenderingContext.prototype
+    const draw=gl.drawElements
+    let calls=0
+    gl.drawElements=function(...args){
+      if(this.canvas instanceof HTMLCanvasElement && this.canvas.id==='world')calls++
+      draw.apply(this,args)
+    }
+    Reflect.set(window,'backdropCalls',()=>calls)
+  })
   if (browserName === 'chromium') {
     const cdp = await page.context().newCDPSession(page)
     const p0 = await rows.first().boundingBox()
@@ -249,6 +263,9 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   await expect(names).toHaveText([order[1], order[0], order[2]])
   await tap('Undo')
   await expect(names).toHaveText(order)
+  await expect(button(page,'Redo')).toBeEnabled()
+  await page.evaluate(paintedFrames)
+  expect(await page.evaluate(()=>Reflect.get(window,'backdropCalls')())).toBe(0)
   await tap('3. The Bank Shot')
   await tap('Delete')
   await expect(names).toHaveText(order.slice(0, 2))

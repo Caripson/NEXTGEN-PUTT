@@ -266,11 +266,13 @@ export function golfer(light?: Light) {
     /** Draw a pull in front of the course on the same camera rays. The
      * anchor, simulation, guide, replay and wind all keep the real lie. */
     drawBack(camera: T.PerspectiveCamera, pull: BallPull) {
-      const { travel, delta } = pull
+      const { delta } = pull
       const { radius, scale } = projectPull(ball.position, camera, pull)
       ball.scale.setScalar(scale)
       const axis = new T.Vector3(delta.y, delta.x, 0).normalize().applyQuaternion(camera.quaternion)
-      ball.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis, travel / radius))
+      ball.quaternion.premultiply(
+        new T.Quaternion().setFromAxisAngle(axis, Math.hypot(delta.x, delta.y) / radius),
+      )
       ball.castShadow = false
       behind.visible = false
       shadow.visible = false

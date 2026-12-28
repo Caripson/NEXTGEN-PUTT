@@ -1120,7 +1120,7 @@ export const sv: Language = {
   on: 'På',
   storage: 'Lokal lagring fungerar inte. Håll fliken öppen och exportera ditt arbete.',
   helpSections: [
-    'Dra i sidled på banan för att sikta. Pilarna finjusterar 0,2° i taget. Dra bollen bakåt för att välja kraft och släpp för att slå. Dra tillbaka till startpunkten för att avbryta. Du kan också dra nedåt på sidoreglaget.',
+    'Dra i sidled på banan för att sikta. Pilarna finjusterar 0,2° i taget. Dra bollen bakåt för kraft. Prickarna fylls på ju längre du drar. Håll kvar och dra bollen åt vänster för att sikta åt höger, eller tvärtom. Släpp för att slå. För tillbaka bollen till startpunkten för att avbryta. Du kan också dra nedåt på sidoreglaget.',
     'Vrid och zooma vyn med två fingrar. På dator kan du dra med Skift nedtryckt och använda mushjulet. C byter vy och R återställer den.',
     'Sikta med piltangenterna. Håll mellanslag för att ladda och släpp för att slå. Escape avbryter eller pausar. Välj Kraft + knapp om du vill slå utan att tajma släppet.',
     'Vatten eller fall kostar slaget och ett pliktslag. Du fortsätter från senaste säkra läget. Teknisk återställning ger ingen plikt. Max åtta slag per hål.',

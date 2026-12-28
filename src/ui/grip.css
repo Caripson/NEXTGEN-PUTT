@@ -44,6 +44,10 @@ body:has(.drawing-ball) #world {
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 1px 2px #09243875);
 }
+.grip-arrow {
+  transform-origin: 32px 32px;
+  transform: rotate(var(--shot-heading, 0rad));
+}
 .grip-scale {
   width: 14px;
   position: absolute;
@@ -91,7 +95,10 @@ body:has(.drawing-ball) #world {
   background: var(--ink);
   box-shadow: 0 1px 3px #092438;
 }
-.grip-value {
+.grip-scale.steering::before {
+  display: none;
+}
+.grip-label {
   position: absolute;
   transform: translate(-50%, -50%);
   font-size: 15px;
@@ -100,10 +107,20 @@ body:has(.drawing-ball) #world {
   min-width: 72px;
   line-height: 20px;
   padding: 6px 9px;
-  border-radius: 22px;
+  border-radius: 16px;
   background: #051e32f7;
   border: 1px solid #fff9ed66;
   box-shadow: 0 2px 7px #03162362;
+}
+.grip-value,
+.grip-heading {
+  display: block;
+}
+.grip-heading {
+  color: #a4ffea;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 17px;
 }
 .hud.drawing-ball .fine,
 .hud.drawing-ball .pull {
@@ -111,6 +128,9 @@ body:has(.drawing-ball) #world {
 }
 .hud.drawing-ball .stats {
   opacity: 0.92;
+}
+.hud.drawing-ball .stats.under-ball {
+  visibility: hidden;
 }
 @media (max-width: 345px) and (orientation: portrait) {
   .ball-grip.learn .grip-hint {

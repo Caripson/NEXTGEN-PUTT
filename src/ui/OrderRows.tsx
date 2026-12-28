@@ -72,6 +72,9 @@ export function OrderRows({ g, draft }: { g: Game; draft: Arranger }) {
   function start(e: PointerEvent<HTMLButtonElement>, i: number) {
     if (!e.isPrimary || e.button !== 0 || drag.current) return
     const element = e.currentTarget
+    // A touch on this handle selects on press. Retire compatibility mouse
+    // events so they cannot move focus after the rows have swapped places.
+    if (e.pointerType === 'touch') e.preventDefault()
     element.setPointerCapture(e.pointerId)
     drag.current = {
       id: e.pointerId,

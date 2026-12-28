@@ -3,11 +3,15 @@ import '../ui/gesture.css'
 import { gripEdges } from '../input/edges'
 import { BallPull } from '../input/pull'
 
+export interface PracticeDraw {
+  power: number
+  turn: number
+}
 type Props = {
   x: number
   y: number
-  preview: (amount: number | undefined) => void
-  putt: (power: number) => void
+  preview: (draw: PracticeDraw | undefined) => void
+  putt: (draw: PracticeDraw) => void
   reset: () => void
 }
 
@@ -49,9 +53,10 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
     return () => off.abort()
   }, [cancel])
   function pull(e: PointerEvent<HTMLDivElement>) {
-    if (grip.current?.id !== e.pointerId) return 0
-    const power = grip.current.draw.move(e.clientX, e.clientY)
-    return power < 0.01 ? 0 : Math.round(power * 100)
+    if (grip.current?.id !== e.pointerId) return
+    const { draw } = grip.current
+    const power = draw.move(e.clientX, e.clientY)
+    return { power: power < 0.01 ? 0 : Math.round(power * 100), turn: draw.angle }
   }
   return (
     <div
@@ -73,6 +78,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
             height: innerHeight,
           },
           { x: e.clientX, y: e.clientY },
+          { touch: e.pointerType === 'touch' },
         )
         try {
           e.currentTarget.setPointerCapture(e.pointerId)
@@ -81,7 +87,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
         }
         grip.current = { id: e.pointerId, draw }
         reset()
-        preview(0)
+        preview({ power: 0, turn: 0 })
       }}
       onPointerMove={(e) => {
         if (grip.current?.id === e.pointerId) preview(pull(e))
@@ -91,7 +97,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
         if (grip.current?.id !== e.pointerId) return
         const value = pull(e)
         cancel()
-        if (value) putt(value)
+        if (value?.power) putt(value)
       }}
     />
   )

@@ -152,6 +152,7 @@ export class Game {
   private testShots: Shot[] = []
   private testTrail: Point[] = []
   private savingRevision = 0
+  private libraryBackdrop?: Course
   private stageAction = 0
   private lastStageRender = 0
   subscribe = (cb: () => void) => {
@@ -225,6 +226,11 @@ export class Game {
     this.dials.set(active(this.round), clamp(Math.round(thousandths), 1, 1000) / 1000)
     this.changed()
   }
+  // A charge is a preview only. Cancelling leaves the stance untouched.
+  get heading() {
+    const steer = this.input?.charge.pull?.angle
+    return steer ? normalAngle(this.aim + steer) : this.aim
+  }
   get power() {
     return this.prefs.controls === 'pull' ? (this.input?.charge.effective ?? 0) : this.dial
   }
@@ -270,18 +276,22 @@ export class Game {
     )
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false
+      this.libraryBackdrop = undefined
       this.error = ''
       this.changed()
     })
     this.input = new Controls(canvas, {
       canHit: () => this.canHit,
-      hit: (p) => this.putt(p),
+      hit: (p, angle) => this.putt(p, angle),
       adjust: (...d) => this.adjust(...d),
       outside: () => this.escape(),
       reset: () => this.resetView(),
       cycle: () => this.cycle(),
       suspend: () => this.pause(),
-      resize: () => this.world?.resize(),
+      resize: () => {
+        this.libraryBackdrop = undefined
+        this.world?.resize()
+      },
       changed: this.changed,
       speed: () => this.prefs.sensitivity,
       mode: () => this.prefs.controls,
@@ -1157,7 +1167,7 @@ export class Game {
     if (this.view.mode === 'shot') this.view.yaw = this.aim
     this.changed()
   }
-  putt(power: number) {
+  putt(power: number, steer = 0) {
     if (
       !this.canHit ||
       !this.round ||
@@ -1166,13 +1176,17 @@ export class Game {
       this.world?.renderer.getContext().isContextLost()
     )
       return
-    this.issue({ power, yaw: this.aim, tick: this.round.tick })
+    this.issue({ power, yaw: steer ? normalAngle(this.aim + steer) : this.aim, tick: this.round.tick })
   }
   private issue(shot: Shot) {
     const r = this.round
     if (!r || !this.course) return
     const s = commit(r, this.course, shot)
     if (!s) return
+    if (this.aim !== shot.yaw) {
+      this.aim = shot.yaw
+      if (this.view.mode === 'shot') this.view.yaw = this.aim
+    }
     this.serial = r.serial
     this.sim = s
     this.record(r, s)
@@ -1339,6 +1353,7 @@ export class Game {
       r = this.round,
       b = this.ball
     if (!c || !b || !this.world) return
+    if (this.screen !== 'library') this.libraryBackdrop = undefined
     const env = c.hole.conditions
     if (this.playback) {
       const { ball, time } = this.playback.state
@@ -1407,7 +1422,11 @@ export class Game {
       style: r ? r.players[this.displayTurn] : classic,
       ball: interp,
       guide: this.canHit ? this.prefs.assist : 'off',
-      aim: this.aim,
+      aim: this.heading,
+      meter:
+        this.canHit && (this.input?.charge.active || this.prefs.controls === 'set')
+          ? this.power
+          : undefined,
       pull: this.input?.charge.pull,
       ghosts: [],
     }
@@ -1481,8 +1500,11 @@ export class Game {
       this.screen === 'pause' || !!this.studio?.lab || (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
     )
-    if (drawWorld) this.world.draw(frame, dt)
-    if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, this.aim))
+    if (drawWorld) {
+      this.world.draw(frame, dt)
+      if (this.screen === 'library') this.libraryBackdrop = c
+    }
+    if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, frame.aim))
     if (this.screen === 'studio') this.studio?.draw()
   }
   private frame = (now: number) => {
@@ -1553,9 +1575,9 @@ export class Game {
     if (!staticPage || changed || now - this.lastStageRender > 270) {
       this.stageAction = this.revision
       this.lastStageRender = now
-      // Keep the ambience, but only redraw the library backdrop on entry,
-      // resize or a change to the game. Scrolling cards needs no 3D work.
-      this.render(Math.min(0.2, dt), this.screen !== 'library' || changed)
+      // An entry, resize, context restore or new course needs fresh pixels.
+      // Sorting, undo and autosaves only change the library's HTML controls.
+      this.render(Math.min(0.2, dt), this.screen !== 'library' || this.libraryBackdrop !== this.course)
     }
     if (!staticPage && (this.screen === 'game' || this.playback) && now - this.refresh > 80) {
       this.refresh = now

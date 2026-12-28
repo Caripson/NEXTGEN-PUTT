@@ -26,7 +26,7 @@ export const en: WelcomeText = {
     ],
     [
       'Set power and putt',
-      'Pull the ball back and release. A longer pull adds power. Move back to the starting point to cancel. You can also use the side control or hold and release the space bar.',
+      'Pull back on the ball. The dots show power. Drag left to aim right, or right to aim left. Release to putt or return to the start to cancel. You can also use the side control or Space.',
     ],
     [
       'Read the course',
@@ -44,7 +44,7 @@ export const en: WelcomeText = {
   aim: 'Aim',
   power: 'Power',
   diagram: 'Practice green seen from above. The ball starts to the left of the cup.',
-  practiceHint: 'Pull the ball down and release, or use the sliders.',
+  practiceHint: 'Pull down for power, sideways to aim. Release to putt.',
   tooSoft: 'A little short. Try more power.',
   hard: 'Past the cup. Try less power.',
   wide: 'Close! Fine-tune your aim.',

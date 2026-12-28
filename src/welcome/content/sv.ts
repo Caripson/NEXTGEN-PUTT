@@ -24,7 +24,7 @@ export const sv = {
     ],
     [
       'Ladda och slå',
-      'Dra bollen bakåt och släpp. Ju längre du drar, desto hårdare slår du. För tillbaka bollen till startpunkten för att avbryta. Du kan också använda sidoreglaget eller hålla inne och släppa mellanslag.',
+      'Dra bollen bakåt. Prickarna visar kraften. Dra åt vänster för att sikta åt höger eller tvärtom. Släpp för att slå, för tillbaka för att avbryta. Du kan också använda sidoreglaget eller mellanslag.',
     ],
     [
       'Läs banan',
@@ -42,7 +42,7 @@ export const sv = {
   aim: 'Sikte',
   power: 'Kraft',
   diagram: 'Övningsbana sedd uppifrån. Bollen ligger till vänster om koppen.',
-  practiceHint: 'Dra bollen nedåt och släpp, eller använd reglagen.',
+  practiceHint: 'Dra nedåt för kraft, i sidled för sikte. Släpp för att slå.',
   tooSoft: 'Lite kort. Prova mer kraft.',
   hard: 'Förbi koppen. Prova lite mindre kraft.',
   wide: 'Nästan! Finjustera siktet.',

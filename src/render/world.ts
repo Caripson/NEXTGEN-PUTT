@@ -66,6 +66,7 @@ export interface Frame {
   grid?: boolean
   omit?: ReadonlySet<string>
   pull?: BallPull
+  meter?: number
   preview?: () => Preview | undefined
 }
 export class World {
@@ -364,7 +365,15 @@ export class World {
       target.scale.setScalar(targetSize)
       target.visible = distance(frame.ball, c.cup) > 0.56 * (ballSize + targetSize)
     }
-    this.guides.update(c, frame.ball, frame.aim, frame.hidden ? 'off' : frame.guide)
+    this.guides.update(
+      c,
+      frame.ball,
+      frame.aim,
+      frame.hidden ? 'off' : frame.guide,
+      frame.meter === undefined
+        ? undefined
+        : { power: frame.meter, camera: this.camera, height: this.h, grip: !!frame.pull },
+    )
     const plan = frame.view.mode === 'edit'
     if (plan && frame.grid) {
       if (!this.grid) {

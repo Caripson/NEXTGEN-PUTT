@@ -40,15 +40,23 @@ function room(origin: Pixel, handle: Handle, axis: Pixel) {
   )
 }
 
-/** A drag only controls power. Lock its axis once the thumb leaves the
- * neutral area. Down always works, even when looking across the fairway. */
+interface Steering {
+  touch?: boolean
+  sensitivity?: number
+}
+
+/** The first move chooses a power axis. The other axis steers the shot,
+ * like pulling a sling. Measure both from the original contact each time.
+ * This keeps the power steady on a sideways correction, even at full draw. */
 export class BallPull {
   private axis?: Pixel
+  private side = 0
   travel = 0
   reach: number
   constructor(
     readonly grip: Handle,
     readonly press: Pixel,
+    private options: Steering = {},
   ) {
     this.reach = this.limit(down)
   }
@@ -61,8 +69,35 @@ export class BallPull {
   get direction() {
     return this.axis ?? down
   }
+  /** Fine corrections near the centre, faster turns further out. A change
+   * in power alone never changes the angle. Allow a little thumb drift. */
+  get angle() {
+    if (!this.side) return 0
+    const scale = clamp(550 / this.grip.width, 0.9, 1.4)
+    const x = Math.abs(this.side) * scale * (this.options.sensitivity ?? 1)
+    return (-Math.sign(this.side) * Math.atan(x * (0.0019 + x * 0.000021)) * 180) / Math.PI
+  }
+  /** Only the graphic is clipped at the safe area. Steering still works if
+   * a sideways pull approaches a notch or the rim of the screen. */
   get delta(): Pixel {
-    return { x: this.direction.x * this.travel, y: this.direction.y * this.travel }
+    const { x, y } = this.direction
+    const { insets, width, height, radius } = this.grip
+    const pad = Math.max(10, radius) * 1.12 + 3
+    const dx = x * this.travel,
+      dy = y * this.travel
+    if (!this.side) return { x: dx, y: dy }
+    return {
+      x: clamp(
+        dx + y * this.side,
+        Math.min(dx, (insets?.left ?? 0) + pad - this.grip.x),
+        Math.max(dx, width - (insets?.right ?? 0) - pad - this.grip.x),
+      ),
+      y: clamp(
+        dy - x * this.side,
+        Math.min(dy, (insets?.top ?? 0) + pad - this.grip.y),
+        Math.max(dy, height - (insets?.bottom ?? 0) - pad - this.grip.y),
+      ),
+    }
   }
   move(x: number, y: number) {
     const d = { x: x - this.press.x, y: y - this.press.y }
@@ -72,9 +107,18 @@ export class BallPull {
         back.y < 0.84 && dot(d, back) > Math.max(d.y, 0) && this.limit(back) >= 55 ? back : down
       this.reach = this.limit(this.axis)
     }
-    const distance = dot(d, this.direction)
+    const axis = this.direction
+    const distance = dot(d, axis)
     const power = powerAt(distance, this.reach)
     this.travel = power < 0.01 ? 0 : Math.min(distance, this.reach)
+    const across = d.x * axis.y - d.y * axis.x
+    const slack = this.options.touch ? 7 : 3
+    this.side = this.travel ? Math.sign(across) * Math.max(0, Math.abs(across) - slack) : 0
     return power
   }
 }
+
+/** The last two bands warn about harder putts. Size and fill convey
+ * the charge as well, so colours are never the only indication. */
+export const strengthColour = (fraction: number) =>
+  fraction <= 0.6 ? '#50f4c2' : fraction <= 0.83 ? '#ffce55' : '#ff604b'

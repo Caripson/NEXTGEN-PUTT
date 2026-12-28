@@ -20,7 +20,11 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
   const draw = input?.charge.pull
   const p = draw?.grip
   const pct = Math.round(g.power * 1000) / 10
-  const direction = draw?.direction
+  const delta = draw?.delta
+  const length = delta ? Math.hypot(delta.x, delta.y) : 0
+  const direction = length ? delta : draw?.direction
+  const heading = g.heading.toFixed(1)
+  const angled = !!draw?.angle
   const active = draw && p && direction
   let x = 0,
     y = 0
@@ -31,13 +35,17 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
         ? 1
         : p.width - p.x < 114
           ? -1
-          : Math.abs(direction.x) > 0.3
-            ? -Math.sign(direction.x)
+          : Math.abs(draw.direction.x) > 0.3
+            ? -Math.sign(draw.direction.x)
             : g.prefs.side === 'right'
               ? -1
               : 1
     x = clamp(p.x + side * (Math.max(25, p.radius) + 52), 43, p.width - 43) - p.x
-    y = clamp(p.y - (direction.y < -0.5 ? -21 : 18), 25, p.height - 25) - p.y
+    // Slide between the tether and the meter when a diagonal pull sweeps
+    // either one through the text. Do not swap sides under the pointer.
+    const sweep = (delta?.x ?? 0) * side
+    const lift = clamp(14 + sweep * 0.94, -36, 48)
+    y = clamp(p.y - (draw.direction.y < -0.5 ? -lift : lift), 35, p.height - 35) - p.y
   }
   return (
     <div
@@ -57,18 +65,18 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
       {active && (
         <>
           <div
-            className="grip-scale"
+            className={'grip-scale' + (angled ? ' steering' : '')}
             style={
               {
-                '--travel': draw.travel + 'px',
+                '--travel': length + 'px',
                 '--orb': Math.max(10, p.radius) * (1 + (0.11 * draw.travel) / draw.reach) + 'px',
                 height: draw.reach,
                 transform: 'rotate(' + Math.atan2(-direction.x, direction.y) + 'rad)',
               } as CSSProperties
             }
           >
-            <i style={{ height: draw.travel }} />
-            {draw.travel + Math.max(10, p.radius) + 8 < draw.reach && <b />}
+            <i style={{ height: length }} />
+            {!angled && draw.travel + Math.max(10, p.radius) + 8 < draw.reach && <b />}
             {draw.travel > 0 && <em />}
           </div>
           <svg className="grip-gauge" viewBox="0 0 64 64" fill="none">
@@ -93,15 +101,27 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
               transform="rotate(-90 32 32)"
             />
             {draw.travel > Math.max(18, p.radius) && (
-              <circle cx="32" cy="32" r="3" fill="#fff9ed" stroke="#09243880" strokeWidth="1.5" />
+              <path
+                className="grip-arrow"
+                d="M32 17L43 43L32 38L21 43Z"
+                fill="#fff9ed"
+                stroke="#fff9ed"
+                strokeLinejoin="round"
+                strokeWidth="1.5"
+              />
             )}
           </svg>
-          <b
-            className="grip-value"
+          <div
+            className="grip-label"
             style={{ left: 'calc(50% + ' + x + 'px)', top: 'calc(50% + ' + y + 'px)' }}
           >
-            {pct ? label : g.lang.cancel}
-          </b>
+            <b className="grip-value">{pct ? label : g.lang.cancel}</b>
+            {pct > 0 && (
+              <span className="grip-heading">
+                {g.prefs.language === 'sv' ? heading.replace('.', ',') : heading}°
+              </span>
+            )}
+          </div>
         </>
       )}
     </div>

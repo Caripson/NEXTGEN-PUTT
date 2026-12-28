@@ -25,6 +25,7 @@ const {
   WIDTH = '390',
   HEIGHT = '844',
   DPR = '2',
+  STEER = '0',
 } = process.env
 assert.ok(GAME_URL.endsWith('/') && ['chromium', 'webkit'].includes(ENGINE))
 const viewport = { width: Number(WIDTH), height: Number(HEIGHT) }
@@ -59,7 +60,10 @@ async function snap(key: string) {
 }
 async function dragTo(yaw: number, power: number) {
   const { width: w, height: h } = viewport
-  let delta = normalAngle(yaw - parseFloat(await page.locator('.angle').innerText()))
+  // For a steering run, leave the last few degrees to the hand on the
+  // ball. Read the meter, without inverting the game's steering function.
+  const coarse = STEER === '1' ? normalAngle(yaw + (captures.length % 4 < 2 ? 2.8 : -2.8)) : yaw
+  let delta = normalAngle(coarse - parseFloat(await page.locator('.angle').innerText()))
   const x = Math.round(w * 0.48),
     y = Math.round(h * 0.4)
   while (Math.abs(delta) > 0.105) {
@@ -72,7 +76,7 @@ async function dragTo(yaw: number, power: number) {
   }
   await expect
     .poll(
-      async () => Math.abs(normalAngle(parseFloat(await page.locator('.angle').innerText()) - yaw)),
+      async () => Math.abs(normalAngle(parseFloat(await page.locator('.angle').innerText()) - coarse)),
       { timeout: 15000 },
     )
     .toBeLessThan(0.25)
@@ -88,6 +92,33 @@ async function dragTo(yaw: number, power: number) {
   assert.ok(end < h && end > cy)
   await page.mouse.move(cx, end, { steps: 4 })
   const visible = await page.locator('.grip-value').innerText()
+  const heading = async () =>
+    parseFloat((await page.locator('.grip-heading').innerText()).replace(',', '.'))
+  const from = await heading()
+  if (STEER === '1') {
+    let lo = -48,
+      hi = 48,
+      best = 0,
+      miss = Infinity
+    while (lo <= hi) {
+      const offset = Math.floor((lo + hi) / 2)
+      await page.mouse.move(cx + offset, end)
+      const error = normalAngle((await heading()) - yaw)
+      if (Math.abs(error) < miss) {
+        miss = Math.abs(error)
+        best = offset
+      }
+      if (error > 0) lo = offset + 1
+      else hi = offset - 1
+    }
+    await page.mouse.move(cx + best, end)
+    assert.equal(await page.locator('.grip-value').innerText(), visible)
+  }
+  const angle = await heading()
+  if (STEER === '1') {
+    assert.ok(Math.abs(normalAngle(angle - from)) > 2)
+    assert.ok(Math.abs(normalAngle(angle - yaw)) < 0.32)
+  }
   const displayed = parseFloat(visible.replace(',', '.'))
   assert.ok(Math.abs(displayed / 100 - power) < 0.035, visible + ' instead of ' + power)
   await page.evaluate(() =>
@@ -107,7 +138,8 @@ async function dragTo(yaw: number, power: number) {
   const released = await page.evaluate(() => Reflect.get(window, 'releasedShot') as Round)
   assert.ok(released.pending && released.stage === 'moving')
   assert.ok(Math.abs(released.pending.shot.power * 100 - displayed) < 0.06)
-  return released
+  assert.ok(Math.abs(normalAngle(released.pending.shot.yaw - angle)) < 0.051)
+  return { released, from, angle, displayed }
 }
 
 try {
@@ -156,7 +188,7 @@ try {
         level: 'Master',
         person: r.turn,
       })
-      const start = await dragTo(shot.yaw, shot.power)
+      const { released: start, from, angle, displayed } = await dragTo(shot.yaw, shot.power)
       const p = start.pending!
       assert.equal(start.id, first.id)
       assert.equal(start.serial, shots.length + 1)
@@ -165,7 +197,11 @@ try {
       const result = simulate(compile(r.holes[0]), p.from, p.shot, p.seed)
       assert.notEqual(result.outcome, 'fault')
       strokes = Math.min(8, strokes + (result.outcome === 'water' ? 2 : 1))
-      shots.push({ ...p.shot, outcome: result.outcome })
+      shots.push({
+        ...p.shot,
+        outcome: result.outcome,
+        ...(STEER === '1' ? { grip: { from, angle, displayed } } : {}),
+      })
       console.log(here, strokes, result.outcome, p.shot)
       if (result.outcome === 'sunk') {
         await page.locator('.cinema').waitFor()
@@ -212,7 +248,7 @@ try {
     viewport,
     deviceScaleFactor,
     locale: 'sv-SE',
-    input: 'mouse',
+    input: STEER === '1' ? 'mouse-steer' : 'mouse',
     sunk,
     report,
     errors,

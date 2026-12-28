@@ -1129,7 +1129,7 @@ export const en = {
   on: 'On',
   storage: 'Local storage unavailable. Keep this tab open and export your work.',
   helpSections: [
-    'Drag sideways on the course to aim. The arrows adjust your aim by 0.2°. Pull the ball back for power and release to putt. Return it to the starting point to cancel. You can also pull down on the side control.',
+    'Drag sideways on the course to aim. The arrows adjust your aim by 0.2°. Pull the ball back for power. Watch the dots fill up. While holding, move the ball left to aim right, or right to aim left. Release to putt. Return it to the starting point to cancel. You can also pull down on the side control.',
     'Use two fingers to turn and zoom the camera. On a computer, use Shift + drag and the mouse wheel. C switches views. R resets the view.',
     'Use the arrow keys to aim. Hold Space to build power and release to putt. Escape cancels a stroke or pauses. Choose Power + button to putt without timing your release.',
     'Water or a fall costs the stroke plus one penalty. Play again from the last safe lie. A technical reset adds no penalty. Eight strokes is the limit per hole.',

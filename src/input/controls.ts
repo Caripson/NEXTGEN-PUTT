@@ -4,7 +4,7 @@ import { BallPull, powerAt, type Handle } from './pull'
 export type ControlStyle = 'pull' | 'set'
 export interface Listener {
   canHit: () => boolean
-  hit: (power: number) => void
+  hit: (power: number, angle?: number) => void
   adjust: (dx: number, dy: number, pinch: number, view: boolean) => void
   outside: () => void
   reset: () => void
@@ -72,6 +72,15 @@ export class Controls {
     if (!p) {
       el.hidden = true
       return
+    }
+    if (
+      el.hidden ||
+      !last ||
+      Math.abs(last.back.x - p.back.x) + Math.abs(last.back.y - p.back.y) > 1e-6
+    ) {
+      // The HUD shows the shot in screen space, including in an orbit view.
+      // BallPull retains the original handle so this cannot steer itself.
+      el.style.setProperty('--shot-heading', Math.atan2(-p.back.x, p.back.y) + 'rad')
     }
     if (
       !el.hidden &&
@@ -155,6 +164,7 @@ export class Controls {
       this.charge.pull = new BallPull(
         { ...this.handle, insets: gripEdges(grip) },
         { x: e.clientX, y: e.clientY },
+        { touch: e.pointerType === 'touch', sensitivity: this.notify.speed() },
       )
     } else if (power) {
       this.span = power.getBoundingClientRect().height - 48
@@ -188,9 +198,10 @@ export class Controls {
     const was = this.charge.source === e.pointerId
     if (was) this.charge.drag(e.pointerId, e.clientY, this.span, e.clientX)
     this.pointers.delete(e.pointerId)
+    const angle = this.charge.pull?.angle ?? 0
     const power = this.charge.release(e.pointerId)
     if (was) this.notify.changed()
-    if (power && !this.blocked && this.notify.canHit()) this.notify.hit(power)
+    if (power && !this.blocked && this.notify.canHit()) this.notify.hit(power, angle)
   }
   private lost = (e: PointerEvent) => {
     if (this.charge.source === e.pointerId || this.pointers.has(e.pointerId)) this.cancel()
