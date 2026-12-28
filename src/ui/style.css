@@ -1125,23 +1125,7 @@ input[type='range'] {
     gap: 5px 9px;
   }
   .help {
-    bottom: calc(var(--bottom) + 148px);
-    gap: 6px;
-    padding: 8px 10px;
-  }
-  .help .icon {
-    display: none;
-  }
-  .help span {
-    font-size: 11px;
-  }
-  .dial {
-    gap: 4px;
-    padding: 8px;
-    bottom: calc(var(--bottom) + 56px);
-  }
-  .dial .primary {
-    min-height: 44px;
+    bottom: calc(var(--bottom) + 156px);
   }
 }
 @media (orientation: portrait) {
@@ -1182,6 +1166,67 @@ input[type='range'] {
   }
   .has-save .resume {
     font-size: 13px;
+  }
+}
+/* Leave a clear lane for the ball and the pull arrow. Stacking the
+   percentage above the buttons keeps both targets at full size. */
+@media (orientation: portrait) and (max-height: 900px) {
+  .hud .help {
+    max-width: calc(50vw - max(var(--left), var(--right)) - 32px);
+    font-size: clamp(12px, 3.4vw, 14px);
+    padding: 6px 9px;
+    text-wrap: balance;
+  }
+  .hud .help span {
+    font-size: clamp(11px, 3vw, 12px);
+  }
+  .hud .help .icon {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (max-height: 820px) {
+  .dial {
+    width: min(226px, 50vw - max(var(--left), var(--right)) - 30px);
+    padding: 6px;
+    bottom: calc(var(--bottom) + 56px);
+  }
+  .dial .primary {
+    min-height: 44px;
+  }
+  .dial-fine {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) and (max-width: 404px) and (max-height: 820px) {
+  .dial-fine {
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+  }
+  .dial-fine span {
+    grid-row: 1;
+    grid-column: span 2;
+    padding-block: 4px;
+  }
+  .dial-fine small {
+    display: inline;
+    margin-right: 5px;
+  }
+}
+@media (orientation: portrait) and (max-height: 680px) {
+  .pull {
+    height: clamp(145px, 44vh - var(--bottom) - 8px, 208px);
+  }
+  .set-mode .dial {
+    bottom: var(--bottom);
+  }
+  .set-mode .fine {
+    left: var(--left);
+    transform: none;
+    gap: 0;
+  }
+  .set-mode.left .fine {
+    left: auto;
+    right: var(--right);
   }
 }
 @media (max-width: 720px) and (orientation: landscape) {

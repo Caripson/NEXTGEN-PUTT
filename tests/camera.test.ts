@@ -190,6 +190,28 @@ test('Narrow portrait framing keeps both markers clear of the HUD, including mir
   }
 })
 
+test('A panel off the tee centre can still cover the ball on a short phone screen', () => {
+  // At 390 × 685 the right-handed dial used to start below and to the
+  // right of the projected centre. It clipped the lower arc of the ball.
+  const hud: HudGeometry = { width: 390, height: 685, boxes: [] }
+  const krabi = compile(original('krabi'))
+  const ball = startBall(krabi)
+  const rig = new Rig()
+  rig.update(krabi, { ...state(ball), area: playableArea(hud) }, 0, hud.width, hud.height)
+  const centre = rig.ballHandle(ball, 0, hud.width, hud.height)!
+  const dial = { left: 198.5, right: 374, top: 423, bottom: 599, group: 'side' as const }
+  assert.ok(dial.left > centre.x + 3 && dial.top > centre.y + 3)
+  assert.ok(obstructed('krabi', 'shot', { ...hud, boxes: [dial] }).some((m) => m.includes('shot ball')))
+  for (const id of tourPlaces) {
+    for (const panel of [
+      { ...dial, left: 225 },
+      { ...dial, left: 16, right: 165 },
+    ]) {
+      assert.deepEqual(obstructed(id, 'shot', { ...hud, boxes: [panel] }), [])
+    }
+  }
+})
+
 test('The gallery checks the tee and cup of a supplied design against live overlays', () => {
   const subject = { ...lane().hole, name: 'South / north' }
   const screen = { width: 390, height: 844, boxes: [] }

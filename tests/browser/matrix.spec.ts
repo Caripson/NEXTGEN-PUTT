@@ -1,10 +1,8 @@
 import { test, expect, type Page, type TestInfo } from '@playwright/test'
-import { tourPlaces } from '../../src/course/model'
 import { compile } from '../../src/course/geometry'
 import { simulate } from '../../src/simulation/physics'
 import type { Round } from '../../src/rules/match'
-import { readHud } from '../../src/ui/hudLayout'
-import { obstructed } from '../framing'
+import { tourSightlines } from '../framing'
 import { begin, button, pull, strokes } from './flows'
 
 const views = [
@@ -65,9 +63,7 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
     return problems
   })
   if (section.startsWith('play-') || section.startsWith('dial-')) {
-    const hud = await page.locator('.hud').evaluate(readHud)
-    for (const id of tourPlaces)
-      for (const mode of ['shot', 'overview', 'top'] as const) issues.push(...obstructed(id, mode, hud))
+    issues.push(...(await tourSightlines(page)))
   }
   if (withImage) await page.screenshot({ path: info.outputPath(section + '.jpg'), quality: 80 })
   expect.soft(issues, section).toEqual([])
@@ -89,7 +85,8 @@ test('Touch target matrix, rotation cancels, controls and saved menu fit both or
   await button(page, 'Quick Play').tap()
   await expect(page.locator('[data-pull]')).toBeVisible()
   await page.waitForTimeout(900)
-  for (const [width, height] of views) {
+  const playViews = [...views, [320, 460], [390, 685], [414, 681]] as const
+  for (const [width, height] of playViews) {
     await pull(page, 0.4, false)
     await expect(page.locator('.charging')).toBeVisible()
     await page.setViewportSize({ width, height })
@@ -97,7 +94,7 @@ test('Touch target matrix, rotation cancels, controls and saved menu fit both or
     await page.mouse.up()
     await expect(strokes(page)).toHaveText('0')
     await page.waitForTimeout(420)
-    await inspect(page, info, 'play-' + width)
+    await inspect(page, info, 'play-' + width + 'x' + height)
   }
   await button(page, 'Pause').tap()
   await button(page, 'Settings').tap()
@@ -107,10 +104,10 @@ test('Touch target matrix, rotation cancels, controls and saved menu fit both or
   await button(page, 'Close').tap()
   await button(page, 'Resume').tap()
   await expect(button(page, 'Putt')).toBeVisible()
-  for (const [width, height] of views) {
+  for (const [width, height] of playViews) {
     await page.setViewportSize({ width, height })
     await page.waitForTimeout(360)
-    await inspect(page, info, 'dial-' + width)
+    await inspect(page, info, 'dial-' + width + 'x' + height)
   }
   const power = page.getByRole('slider', { name: 'Power' })
   await power.fill('1')

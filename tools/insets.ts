@@ -1,8 +1,6 @@
 import { webkit, expect, type Page } from '@playwright/test'
 import { paintedFrames, whiteAtGrip } from '../tests/ball-frame'
-import { readHud } from '../src/ui/hudLayout'
-import { tourPlaces } from '../src/course/model'
-import { obstructed } from '../tests/framing'
+import { tourSightlines } from '../tests/framing'
 import { gripEdges } from '../src/input/edges'
 import { button, strokes } from '../tests/browser/flows'
 
@@ -78,10 +76,7 @@ async function inspect(page: Page, phase: string) {
     checks += probe.checks
     if (!probe.checks) throw Error(key + ' has no controls')
     if (phase === 'dial' || phase === 'pull') {
-      const hud = await page.locator('.hud').evaluate(readHud)
-      for (const id of tourPlaces)
-        for (const mode of ['shot', 'overview', 'top'] as const)
-          probe.fail.push(...obstructed(id, mode, hud))
+      probe.fail.push(...(await tourSightlines(page)))
     }
     if (phase === 'pull') {
       const ball = page.locator('[data-ball-pull]')
@@ -163,7 +158,7 @@ try {
   await page.addInitScript(() =>
     localStorage.setItem(
       'ngputt.preferences.v1',
-      JSON.stringify({ quality: 'low', language: 'sv', autoReplay: false, reduced: true, tips: false }),
+      JSON.stringify({ quality: 'low', language: 'sv', autoReplay: false, reduced: true, tips: true }),
     ),
   )
   const url = process.env.GAME_URL || 'http://127.0.0.1:4187/'
