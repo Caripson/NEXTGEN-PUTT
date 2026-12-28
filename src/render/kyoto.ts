@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { WATER } from '../course/geometry'
-import { blend, part, offset, point, seeded, type Point } from '../course/model'
-import { Art, glow, place, radialTexture, tint } from './art'
+import { blend, DEG, part, offset, point, seeded, type Point } from '../course/model'
+import { Art, place, tint } from './art'
+import { halos, type Lantern } from './objects/lamps'
+import { gardenLamp } from './objects/gardenLamp'
 import { landscapeGrid, perimeter } from './coast'
 import { lotus } from './botany'
 import { Foliage } from './foliage'
@@ -16,7 +18,7 @@ export const kyoto: Designer = (course, detail) => {
   const group = new T.Group(),
     garden = new Art({
       taper: 'rock',
-      clod: 'rock',
+      clod: 'garden',
       rod: 'rock',
       box: 'rock',
       orb: 'rock',
@@ -25,8 +27,15 @@ export const kyoto: Designer = (course, detail) => {
     }),
     cedar = new Art({ box: 'teak', rod: 'alloy', taper: 'teak' }),
     candle = new Art('paper'),
-    forest = new Art({ bush: 'leaves', rod: 'bark', taper: 'reed', leaf: 'leaves', mesh: 'leaves' }),
-    stalks = new Art({ rod: 'bark', taper: 'reed', mesh: 'leaves' }),
+    forest = new Art({
+      bush: 'grove',
+      cane: 'bamboo',
+      culm: 'bamboo',
+      taper: 'reed',
+      leaf: 'leaves',
+      mesh: 'leaves',
+    }),
+    stalks = new Art({ cane: 'bamboo', culm: 'bamboo', taper: 'reed', mesh: 'leaves' }),
     // Only the near branches need the high-resolution, animated cutout
     // shadow pass. Keep the distant canopy in a separate indexed buffer.
     branches = new Foliage('spray', detail),
@@ -37,26 +46,15 @@ export const kyoto: Designer = (course, detail) => {
   const { minX, maxX, minZ, maxZ } = bounds
   const veg = course.hole.conditions.vegetation,
     high = detail !== 'low'
-  const map = radialTexture([
-    [0, '#ffffee'],
-    [0.18, '#ffb93eb4'],
-    [1, '#ff950000'],
-  ])
-  const toros: ReturnType<typeof glow>[] = []
+  const toros: Lantern[] = []
   function toro(p: Point) {
-    const stone = '#83786f'
-    garden.put('taper', place(p, 0, 0.52), 0.29, 1.04, 0.29, stone)
-    garden.put('box', place(p, 0, 0.1), 0.6, 0.15, 0.6, '#666058')
-    garden.put('box', place(p, 0, 1.08), 0.67, 0.17, 0.67, stone)
-    candle.put('box', place(p, 0, 1.36), 0.425, 0.42, 0.425, '#ffc359')
-    for (let j = 0; j < 4; j++)
-      garden.put('rod', offset(p, 45 + j * 90, 0.305, 0, 1.35), 0.087, 0.39, 0.087, stone)
-    garden.put('box', place(p, 0, 1.58), 0.79, 0.084, 0.79, stone)
-    garden.put('cone', place(p, 0, 1.71), 0.91, 0.37, 0.91, '#59564f')
-    garden.put('orb', place(p, 0, 1.98), 0.22, 0.31, 0.22, '#686459')
-    const light = glow(map, place(p, 0, 1.39, 0.24), '#ffbc5f', 1.8)
-    toros.push(light)
-    group.add(light)
+    const fixture = {
+      ...part('decor', 'garden-lamp-' + toros.length, p.x, p.z, p.y),
+      decor: 'gardenLight' as const,
+      height: 1.946,
+      yaw: p.x < 0 ? 84 : -87,
+    }
+    toros.push(gardenLamp(local(kit, fixture, high), candle))
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 34; i++) {
@@ -112,33 +110,54 @@ export const kyoto: Designer = (course, detail) => {
     high ? 26 : 14,
     (u, v) => {
       const p = bank(u, 1.63 + v ** 1.7 * 23.4)
-      const light = 0.366 + 0.123 * Math.sin(p.x + p.z * 0.31) + 0.157 * Math.cos(p.z * 1.59) + 0.12 * v
-      return [p, tint('#698a4b', light)]
+      const light = 0.45 + 0.174 * Math.sin(p.x + p.z * 0.31) + 0.157 * Math.cos(p.z * 1.59) + 0.12 * v
+      return [p, tint('#61894b', light)]
     },
-    'grass',
+    'grove',
   )
   group.add(terrain)
   const groves = seeded(305)
-  for (let i = 0; i < (hi ? 205 : high ? 139 : 80) * veg; i++) {
+  const shape = seeded(1917)
+  const crown = (center: Point, size: number, hue: T.Color, turn: number) => {
+    const n = hi && size > 1.49 ? 2 : 1
+    for (let j = 0; j < n; j++) {
+      const angle = turn * 74 + 137.508 * j
+      const at = j
+        ? offset(center, angle, size * (0.418 + 0.24 * shape()), 0, size * (0.386 * shape() - 0.191))
+        : center
+      const w = size * (j ? 0.452 + shape() * 0.248 : n > 1 ? 0.853 : 1)
+      forest.put(
+        'bush',
+        at,
+        1.76 * w,
+        w * (0.695 + 0.307 * shape()),
+        1.773 * w,
+        tint(hue, 0.76 + 0.412 * shape()),
+        angle * DEG,
+      )
+    }
+  }
+  for (let i = 0; i < (hi ? 154 : high ? 116 : 80) * veg; i++) {
     const d = 4.45 + 17.5 * groves() ** 1.28
     const base = bank(groves(), d)
     const size = Math.min(d * 0.43 - 1.27, 0.786 + groves() * d * 0.287)
     const green = tint(i % 2 ? '#386e39' : '#46784d', 0.5 + 0.76 * groves())
-    forest.put(
-      'bush',
-      place(base, 0, size * 0.21),
-      size * 1.8,
-      size * 1.31,
-      size * 1.87,
-      green,
-      5 * groves(),
-    )
-    if (high && d < 12.9) canopy.tuft(place(base, 0, size * 0.37), size * 1.76, 4, 0x88aa88)
+    crown(place(base, 0, size * 0.21), size, green, 5 * groves())
+    if (high && d < 17.9) canopy.tuft(place(base, 0, size * 0.282), size * 1.34, 4, 0x89b89e)
     if (i % 2 === 0 || d < 9.92) continue
     const top = place(base, groves() - 0.5, size + groves() * 5.17)
     forest.beam(place(base, 0, -0.8), top, 0.23, '#443424', 'taper')
-    forest.put('bush', top, size * 1.86, size * 1.28, size * 1.65, tint(green, 0.79), groves() * 4)
-    if (high) canopy.tuft(top, size * 1.17, 3, 0x78a198)
+    crown(top, size, tint(green, 0.91), groves() * 4)
+    if (high) canopy.tuft(top, size * 1.35, 5, 0x84b799)
+  }
+  // Anchor the understory on the slope itself. Fill the space between
+  // the rocks and taller tree trunks, including the end behind the tee.
+  const spaces = high ? 49 : 25
+  for (let i = 0; i < spaces * veg; i++) {
+    const edge = bank((i + 0.17 + shape() * 0.6) / Math.max(1, spaces * veg), 3.27 + 2.3 * shape())
+    const h = 0.742 + 1.168 * shape()
+    canopy.tuft(place(edge, 0, -h * 0.19), h, 6, i % 2 ? 0x9ec979 : 0x87aca2)
+    if (high) canopy.tuft(place(edge, 0, -h * 0.091), h * 0.579, 5, 0xa9c892)
   }
   for (let i = 0; i < (high ? 185 : 89) * veg; i++) {
     const z = i % 3 === 0 ? maxZ + 3 + rnd() * 10.33 : minZ - 3 - rnd() * 9.45
@@ -255,7 +274,8 @@ export const kyoto: Designer = (course, detail) => {
   leaves.frustumCulled = false
   const obj = new T.Object3D(),
     grove = stalks.build()
-  group.add(canopy.build(false))
+  const bulbs = halos(toros)
+  group.add(bulbs.mesh, canopy.build(false))
   buildKit(group, kit)
   group.add(
     paving.build(false),
@@ -270,10 +290,9 @@ export const kyoto: Designer = (course, detail) => {
   return {
     group,
     update(t) {
-      for (const light of toros)
-        light.material.opacity = 0.58 * (t.ambience ?? course.hole.conditions).lights
+      const glow = (t.ambience ?? course.hole.conditions).lights
+      bulbs.update(glow * (0.139 + Math.max(0, 0.74 - t.daylight) * 1.32), t.seconds, t.reduced)
       const sec = t.reduced ? 0 : t.seconds
-      grove.rotation.z = Math.sin(sec * 1.28) * t.wind.x * 0.008
       swim(t)
       for (let i = 0; i < leaves.count; i++) {
         const v = (i * 1.31 + sec * 0.64) % 8.2

@@ -1,3 +1,4 @@
+import { gardenLamp } from './objects/gardenLamp'
 import { lantern, lampshade } from './objects/lantern'
 import * as T from 'three'
 import { DEG, blend, clamp, offset, type Part, type Point } from '../course/model'
@@ -30,29 +31,41 @@ import { Meadow } from './reeds'
 import { Foliage } from './foliage'
 import { palm } from './botany'
 export { clump } from './botany'
-export function bamboo(art: Art, p: Point, h: number, rnd: Random, far = false) {
+export function bamboo(
+  art: Art,
+  p: Point,
+  h: number,
+  rnd: Random,
+  far = false,
+  hue: Paint = '#808f3f',
+) {
   const yaw = rnd() * 360
   const end = offset(p, yaw, (rnd() - 0.5) * 0.24 * h, 0, h)
-  const green = tint('#77904a', 0.43 + rnd() * 0.84)
+  const green = tint(hue, 0.43 + rnd() * 0.84)
   const width = Math.min(0.0225 * h, 0.186)
-  const tip = blend(p, end, 0.744)
-  art.beam(p, tip, width, green, 'taper')
-  art.beam(tip, end, width * 0.735, tint(green, 1.138), 'taper')
+  art.beam(p, end, width, green, far ? 'cane' : 'culm')
+  // Attach branching sprays at the upper nodes. A folded, tapered blade
+  // catches light independently of the shadowed side of the stem.
   for (let i = 1; i < 12; i += far ? 3 : 1) {
+    if (i <= 5 || rnd() >= 0.7) continue
     const q = blend(p, end, i / 12)
-    art.beam(q, blend(p, end, i / 12 + 0.005), (1.068 - 0.025 * i) * width, tint(green, 0.43))
-    if (!far)
-      art.beam(q, blend(p, end, i / 12 - 0.0019), (1.092 - 0.025 * i) * width, tint('#c6cb82', 0.87))
-    if (i > 5 && rnd() < 0.7) {
-      for (let j = 0; j < 6; j++) {
-        const a = yaw + i * 95 + j * 13
-        const tip = offset(q, a, h * (0.1 + 0.08 * rnd()), 0, h * (0.12 - 0.19 * rnd()))
-        art.tri(
-          q,
-          offset(blend(q, tip, 0.52), a, 0, h * 0.017, h * 0.023),
-          tip,
-          tint('#529343', 0.52 + 0.67 * rnd()),
-        )
+    const heading = yaw + i * 95
+    const elbow = offset(q, heading + 28, h * 0.062, 0, h * 0.028)
+    if (!far) art.beam(q, elbow, width * 0.142, green, 'taper')
+    for (let j = 0; j < 6; j++) {
+      const a = heading + j * 13
+      const tip = offset(q, a, h * (0.1 + 0.08 * rnd()), 0, h * (0.12 - 0.19 * rnd()))
+      const color = tint('#698f43', 0.52 + 0.67 * rnd())
+      const root = far ? q : blend(q, elbow, j / 7)
+      const mid = blend(root, tip, 0.518)
+      const broad = 0.011 * h
+      const left = offset(mid, a, 0, broad, 0.012 * h)
+      if (far) art.tri(q, left, tip, color)
+      else {
+        const rib = offset(mid, a, 0, 0, 0.017 * h)
+        const right = offset(mid, a, 0, -broad, 0.011 * h)
+        art.quad(root, left, tip, rib, tint(color, 0.58), color)
+        art.quad(root, rib, tip, right, tint(color, 0.71), tint(color, 1.28))
       }
     }
   }
@@ -87,6 +100,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     solid = new Art({
       box: 'teak',
       rod: 'bark',
+      cane: 'bamboo',
+      culm: 'bamboo',
       taper: 'bark',
       stone: 'rock',
       clod: 'rock',
@@ -144,7 +159,14 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         sprays.tuft(place(p, 0, h * 0.36), h * 0.37, 5, 0xa9ceb3)
         sprays.tuft(place(p, 0, h * 0.63), h * 0.42, 4, 0xc0e4a6)
         for (let i = 0; i < 5; i++)
-          bamboo(solid, offset(p, i * 72, h * 0.08), h * (0.76 + rnd() * 0.37), rnd, !model.detail)
+          bamboo(
+            solid,
+            offset(p, p.yaw + i * 72, h * 0.08),
+            h * (0.76 + rnd() * 0.37),
+            rnd,
+            !model.detail,
+            p.color,
+          )
         break
       case 'reeds':
         blades.add(p, h, 0xd4eec2)
@@ -193,13 +215,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
           !!p.mirror,
         )
         break
-      case 'gardenLight': {
-        props(model)
-        const center = place(p, 0, h * 0.698)
-        paper.put('box', center, h * 0.186, h * 0.234, h * 0.186, '#ffe189', a)
-        lights.push({ center, size: h * 1.52 })
+      case 'gardenLight':
+        lights.push(gardenLamp(model, paper))
         break
-      }
       case 'lantern':
         lights.push(lantern(model, paper))
         break

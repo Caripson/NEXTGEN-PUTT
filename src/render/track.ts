@@ -512,6 +512,10 @@ export function track(
     // occluded by the shore even in the foreground editing pass.
     if (node.userData.underwater) node.layers.set(WORLD_LAYER)
     else node.layers.enable(MIRROR_LAYER)
+    // Let the close, opaque lane populate the depth buffer before any
+    // forest, water or sky behind it. Preserve all explicit overlay orders.
+    if (node instanceof T.Mesh && !node.material.transparent && node.renderOrder === 0)
+      node.renderOrder = -20
     if (plan.ngBeamAtlas && node instanceof T.Mesh && node.material.userData?.finish)
       node.material.userData.bulbs = { ngBeamAtlas: plan.ngBeamAtlas, ngBeamGrid: plan.ngBeamGrid }
   })

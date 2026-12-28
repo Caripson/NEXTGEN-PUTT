@@ -26,12 +26,15 @@ export type Finish =
   | 'sand'
   | 'volcanic'
   | 'moss'
+  | 'garden'
   | 'leaves'
   | 'blade'
   | 'bark'
   | 'reed'
+  | 'bamboo'
   | 'paper'
   | 'hedge'
+  | 'grove'
   | 'glass'
   | 'pane'
   | 'siding'
@@ -261,6 +264,22 @@ const finishes: Record<Finish, string> = {
     relief=.011*grain-.013*stone;
     sheen=.008;
   `,
+  garden: `
+    // Mottled granite. Lichen catches on the sky-facing stone and
+    // shadowed, damp sides without changing the carved silhouette.
+    float slab=grayOf(naturalRock(p*1.079,w));
+    float speck=grayOf(texture2D(ngCliff,uv*3.44).rgb);
+    vec3 grain=texture2D(ngWave,uv*.47).rgb;
+    float scale=clamp(.918+(speck-.549)*1.915+(slab-.52)*1.386+.52*(grain.g-.51),.264,1.617);
+    float rain=smoothstep(.351,.692,grain.b*.6+slab*.21+speck*.196);
+    float cover=smoothstep(.427,.791,dn.y*.38+rain*.438+.371*grain.r);
+    float turf=texture2D(ngGrass,uv*1.882).g;
+    vec3 lichen=mix(vec3(.046,.068,.017),vec3(.269,.337,.095),turf);
+    diffuseColor.rgb=mix(diffuseColor.rgb,lichen,cover*.891)*scale;
+    diffuseColor.rgb*=.79+.15*dn.y;
+    relief=.0034*speck+.0079*slab+.006*cover*turf;
+    sheen=.017;
+  `,
   moss: `
     vec3 surface=naturalRock(p*.59,w);
     float stone=grayOf(surface);
@@ -325,12 +344,51 @@ const finishes: Record<Finish, string> = {
     relief=.046*v;
     sheen=.027;
   `,
+  grove: `
+    // A broad, shadowed crown under the distinct foreground sprays.
+    vec2 tilt=p.xz+vec2(.397,.838)*p.y;
+    // Blend all three leaf projections with the stable geometric normal.
+    // The hills can be nearly vertical in a long, narrow custom layout.
+    vec3 canopy=texture2D(ngLeaves,p.xz*.163+vec2(.31,.03)).rgb*w.y
+        +texture2D(ngLeaves,p.xy*.179).rgb*w.z
+        +texture2D(ngLeaves,p.zy*.154).rgb*w.x;
+    float core=grayOf(canopy);
+    vec3 dapple=texture2D(ngWave,(tilt+vec2(.19,-.45)*p.y)*.039).rgb;
+    float daylight=.744+.422*dn.y;
+    diffuseColor.rgb*=max(.154,.835+2.34*(core-.384)+1.34*(dapple.g-.483))*daylight;
+    diffuseColor.rgb*=mix(vec3(1.),canopy/max(.061,core),.296);
+    relief=.071*core+.121*dapple.r;
+    sheen=.006;
+  `,
   hedge: `
     vec3 leaves=texture2D(ngLeaves,uv*.409).rgb;
     float v=grayOf(leaves);
     diffuseColor.rgb*=max(.11,1.+1.9*(v-.408))*mix(vec3(1.),leaves/max(.025,v),.38);
     relief=.023*v;
     sheen=.029;
+  `,
+  bamboo: `
+    // Local axial distance works on the tilted stems as well as vertical
+    // ones. A fine brown sheath edge sits just below a pollen-coloured lip.
+    float h=vNgLocal.y+.5;
+    float t=h*12.;
+    vec2 side=normalize(vNgLocal.xz+vec2(.0001));
+    float a=side.x*.48+side.y*.27;
+    vec2 fibre=texture2D(ngTeak,vec2(h*.982+dot(p.xz,vec2(.062,.103)),a*.61)).rg;
+    float grain=texture2D(ngWave,vec2(a*.466,p.y*.073)+p.xz*.19).y;
+    float seam=fract(t+.5+.014*(grain-.5))-.5;
+    float fw=clamp(.721*fwidth(t),.007,.5);
+    float fade=(1.-smoothstep(.043,.19,fw))*(1.-smoothstep(.64,.93,abs(dn.y)));
+    float ridge=(1.-smoothstep(.004,.015+fw,abs(seam-.007)))*fade;
+    float crease=(1.-smoothstep(.005,.017+fw,abs(seam+.021)))*fade;
+    float groove=1.-smoothstep(.09,.31,abs(a+.182*sin(floor(t)*3.15)));
+    float shade=1.+1.06*(fibre.r-.55)+.65*(grain-.47)-.18*groove;
+    vec3 shaft=mix(diffuseColor.rgb*vec3(.69,.75,.86),diffuseColor.rgb*vec3(1.14,1.26,.94),smoothstep(.05,.46,h));
+    diffuseColor.rgb=mix(shaft,vec3(.036,.024,.009),crease*.889);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.29),ridge*.75)*max(.191,shade);
+    diffuseColor.rgb*=1.-.33*(1.-smoothstep(.0,.109,abs(seam+.049)))*fade;
+    relief=.0016*fibre.x+.0018*grain+.0031*ridge-.0012*crease-.0012*groove;
+    sheen=.116+.103*ridge;
   `,
   reed: `
     float hue=texture2D(ngTeak,vec2(p.y*.476,(p.x+p.z)*2.1)).r;
@@ -764,7 +822,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         ${falling ? 'vNgFlow=flow;' : ''}
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
-          ${finish === 'firestone' || finish === 'cinders' ? 'vNgLocal=position;' : ''}
+          ${finish === 'firestone' || finish === 'cinders' || finish === 'bamboo' ? 'vNgLocal=position;' : ''}
           ${finish === 'ashlar' ? 'vNgFacet=vec3(position.xz,length(position.xz));if(vNgFacet.z<.54)vNgFacet.z=-length(instanceMatrix[0].xyz);' : ''}
           ${finish === 'city' ? 'vNgFacet=vec3(abs(normal.z)>.62?vNgLocal.x:vNgLocal.z,vNgLocal.y,length(instanceMatrix[1].xyz));' : ''}
         #endif

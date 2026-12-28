@@ -24,6 +24,7 @@ export function batches(detail: boolean) {
     skyline: new Art('city'),
     limestone: new Art('limestone'),
     basalt: new Art('basalt'),
+    court: new Art('garden'),
     ashlar: new Art('ashlar'),
     chamber: new Art('chamber'),
     pennants: new Pennants(),

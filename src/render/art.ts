@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { culm } from './objects/culm'
 import { moulding } from './objects/moulding'
 import type { Finish } from './surfaces/finish'
 import { blend, point, type Point } from '../course/model'
@@ -17,6 +18,8 @@ type Form =
   | 'box'
   | 'rod'
   | 'taper'
+  | 'cane'
+  | 'culm'
   | 'cone'
   | 'stone'
   | 'leaf'
@@ -59,6 +62,9 @@ const shape = (kind: Form, count = 1) => {
       col.computeVertexNormals()
       return col
     }
+    case 'cane':
+    case 'culm':
+      return culm(kind === 'culm' && count <= 180)
     case 'taper':
       return new T.CylinderGeometry(0.39, 0.5, 1, 8)
     case 'cone':

@@ -296,6 +296,8 @@ export class Foliage {
     mesh.castShadow =
       (this.detail === 'high' || (this.species === 'frond' && this.detail !== 'low')) && castShadow
     mesh.receiveShadow = castShadow
+    // The alpha-tested foreground can mask the much denser distant canopy.
+    mesh.renderOrder = castShadow ? -4 : -1
     return mesh
   }
 }

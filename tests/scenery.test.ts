@@ -54,7 +54,7 @@ test('Every registered scenery model creates a finite nonempty mesh at both deta
 })
 
 test('Up to 240 mills or lamps share geometry and material batches. Rotation is independent and rewindable', () => {
-  for (const id of ['lantern', 'windmill'] as const) {
+  for (const id of ['lantern', 'gardenLight', 'bamboo', 'windmill'] as const) {
     const { group, update } = build(id, MAX_PARTS)
     const advance = (seconds: number) =>
       update({

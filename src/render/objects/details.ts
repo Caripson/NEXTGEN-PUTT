@@ -4,7 +4,7 @@ import { tint } from '../art'
 import type { Model } from './kit'
 
 export function props(m: Model) {
-  const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth, stone } = m
+  const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth } = m
   const plank = p.color ?? '#b1733e'
   switch (p.decor) {
     case 'spotlight':
@@ -40,21 +40,6 @@ export function props(m: Model) {
         for (let j = 0; j < 3; j++)
           solid(metal, 'orb', x, 0.641 + j * 0.14, 0.222 + j * 0.03, 0.027, 0.027, 0.016, '#432f23')
       }
-      break
-    }
-    case 'gardenLight': {
-      for (const [y, w, t] of [
-        [0.055, 0.44, 0.115],
-        [0.147, 0.29, 0.085],
-        [0.337, 0.147, 0.372],
-        [0.552, 0.46, 0.093],
-        [0.843, 0.585, 0.06],
-      ])
-        solid(stone, 'round', 0, y, 0, w, t, w, '#958d80')
-      solid(stone, 'cone', 0, 0.908, 0, 0.572, 0.146, 0.572, '#636d69')
-      solid(stone, 'orb', 0, 0.999, 0, 0.091, 0.119, 0.091, '#545753')
-      for (const x of [-0.123, 0.123])
-        for (const z of [-0.123, 0.123]) box(stone, x, 0.7, z, 0.058, 0.263, 0.058, '#90847a')
       break
     }
     case 'barrel': {
