@@ -30,6 +30,8 @@
     "src/editor/landscape.ts",
     "src/editor/planting.ts",
     "src/editor/sets.ts",
+    "src/editor/spread.ts",
+    "src/editor/spreadRun.ts",
     "src/editor/study.ts",
     "src/editor/study-worker.ts",
     "src/editor/scenes.ts",

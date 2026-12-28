@@ -754,6 +754,12 @@ export class Studio {
     this.world.setTrace(this.d.showTrace ? this.d.trace : [])
     this.invalidate()
   }
+  private studyAt(at: XY) {
+    const l = this.lab
+    if (!l) return
+    if (l.tab === 'map') l.zone(this.locate(at))
+    else l.aim(this.ground(at, l.lie.ball.y))
+  }
   private locate(at: XY) {
     const c = this.d.course
     const base = this.ground(at, 0)
@@ -1347,7 +1353,7 @@ export class Studio {
         if (drag.gauge) this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
         break
       case 'aim':
-        if (this.lab) this.lab.aim(this.ground(to, this.lab.lie.ball.y))
+        this.studyAt(to)
         break
       case 'draw':
       case 'stamp':
@@ -1449,7 +1455,7 @@ export class Studio {
     }
     if (this.lab) {
       if (drag.kind === 'aim' || (drag.kind === 'orbit' && !drag.motion && e.button === 0))
-        this.lab.aim(this.ground(p, this.lab.lie.ball.y))
+        this.studyAt(p)
       this.invalidate()
       return
     }

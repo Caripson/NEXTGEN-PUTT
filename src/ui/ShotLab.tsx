@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { Lab } from '../editor/lab'
 import type { StudyPoint } from '../editor/study'
 import type { Game } from '../game'
@@ -8,6 +8,7 @@ import { HZ } from '../simulation/world'
 import { Icon, type SymbolName } from './Icon'
 import { NumberField } from './Fields'
 import './lab.css'
+import { ShotMap } from './ShotMap'
 
 function plot(line: StudyPoint[], value: 'speed' | 'y') {
   const last = line.at(-1)!.frame || 1
@@ -208,7 +209,7 @@ export function ShotLab({ g }: { g: Game }) {
     l = s.lab!,
     t = g.lang,
     b = t.lab
-  const [timeline, setTimeline] = useState(false)
+  const tab = l.tab
   const ref = l.settings.reference
   const a = l.result
   const p = a?.clip
@@ -287,19 +288,24 @@ export function ShotLab({ g }: { g: Game }) {
         {(!s.small || s.drawer) && (
           <>
             <div className="lab-tabs">
-              <button type="button" aria-pressed={!timeline} onClick={() => setTimeline(false)}>
+              <button type="button" aria-pressed={tab === 'tune'} onClick={() => l.show('tune')}>
                 <Icon name="sliders" size={18} />
                 {b.tune}
               </button>
-              <button type="button" aria-pressed={timeline} onClick={() => setTimeline(true)}>
+              <button type="button" aria-pressed={tab === 'data'} onClick={() => l.show('data')}>
                 <Icon name="trajectory" size={18} />
                 {b.data}
               </button>
+              <button type="button" aria-pressed={tab === 'map'} onClick={() => l.show('map')}>
+                <Icon name="grid" size={18} />
+                {t.map.title}
+              </button>
             </div>
-            <div className="studio-body" key={timeline ? 1 : 0}>
+            <div className="studio-body" key={tab}>
               <div className="properties lab-body">
-                {!timeline && <Controls l={l} t={t} />}
-                {timeline && <Analysis l={l} t={t} />}
+                {tab === 'tune' && <Controls l={l} t={t} />}
+                {tab === 'data' && <Analysis l={l} t={t} />}
+                {tab === 'map' && <ShotMap l={l} t={t} />}
                 <div className="lab-actions">
                   <button
                     type="button"
@@ -315,7 +321,7 @@ export function ShotLab({ g }: { g: Game }) {
                     disabled={!l.ready || a?.done}
                     onClick={() => {
                       l.next()
-                      setTimeline(false)
+                      l.show('tune')
                     }}
                   >
                     {b.from}

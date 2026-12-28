@@ -11,6 +11,7 @@ import { middle } from './selection'
 import { unit } from './reshape'
 import type { gauge } from './measure'
 import type { Lab } from './lab'
+import { category, colours } from './spread'
 import type { StudyPoint } from './study'
 import type { Sketch } from './sketch'
 import { blend, distance, isTrack, offset, type Part, type Point } from '../course/model'
@@ -184,6 +185,21 @@ export class Guides {
       this.circle(ref.line.at(-1)!, 6, '#e1afff')
     }
     this.layer()
+    if (lab.tab === 'map' && lab.sweep) {
+      const area = lab.target
+      if (area) {
+        const ring = Array.from({ length: 64 }, (_, i) =>
+          pos(this.project(offset(area.centre, (i * 360) / 64, area.radius))),
+        )
+        this.path('M' + ring.join('L') + 'Z', '#75ffd3', 2, '#5fffc72e', '4 3')
+        this.circle(area.centre, 5, '#76fed1')
+      }
+      for (const row of lab.sweep.values) {
+        const band = category(row, area)
+        this.circle(row.end, band === 'hit' ? 4.1 : 3.3, colours[band], '#072637bb', 1.25)
+      }
+      this.layer()
+    }
     const result = lab.result
     if (result) {
       const { line } = result.track

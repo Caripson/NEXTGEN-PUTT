@@ -54,11 +54,24 @@ export function Editor({ g }: { g: Game }) {
         bottom: bar.getBoundingClientRect().top - 6,
       })
     }
-    const observer = new ResizeObserver(measure)
+    // A resize can switch between the bottom sheet and the side inspector.
+    // Wait for that layout to settle before notifying React. Reading during
+    // observer delivery can otherwise trigger a second resize in WebKit.
+    let pending = 0
+    const observer = new ResizeObserver(() => {
+      if (!pending)
+        pending = requestAnimationFrame(() => {
+          pending = 0
+          measure()
+        })
+    })
     for (const element of [root, header, history, bar, parts, inspector])
       if (element) observer.observe(element)
     measure()
-    return () => observer.disconnect()
+    return () => {
+      cancelAnimationFrame(pending)
+      observer.disconnect()
+    }
   }, [
     s,
     small,
@@ -146,7 +159,7 @@ export function Editor({ g }: { g: Game }) {
         return
       }
       if (s.lab) {
-        if (e.metaKey || e.ctrlKey) return
+        if (e.metaKey || e.ctrlKey || (e.target as HTMLElement).closest('.spread-grid')) return
         if (e.code === 'KeyF') s.fit()
         else if (e.code === 'KeyV') s.inspect()
         else if (e.code === 'Space' && !(e.target as HTMLElement).closest('button')) s.lab.play()

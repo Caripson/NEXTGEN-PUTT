@@ -1,4 +1,6 @@
-import type { Course } from '../course/geometry'
+import { floorAt, planeY, type Course } from '../course/geometry'
+import { SpreadRun } from './spreadRun'
+import type { Area, Plane, Scale } from './spread'
 import { clamp, direction, distance, normalAngle, type Point } from '../course/model'
 import { sample } from '../replay/timeline'
 import type { Shot } from '../simulation/physics'
@@ -28,6 +30,12 @@ export interface LabSettings {
 export class Lab {
   lie: Lie
   shot: Shot
+  tab: 'tune' | 'data' | 'map' = 'tune'
+  sweep?: SpreadRun
+  target?: Area
+  outside = false
+  private plane: Plane = 'direction'
+  private scale: Scale = 'regular'
   private worker?: Worker
   private sent = 0
   private version = 0
@@ -127,19 +135,58 @@ export class Lab {
     this.result = result
     this.redraw()
   }
-  set(patch: Partial<Shot>) {
+  show(tab: Lab['tab']) {
+    this.tab = tab
+    this.outside = false
+    if (tab === 'map' && !this.sweep) this.scan()
+    else this.redraw()
+  }
+  scan(plane = this.plane, scale = this.scale) {
+    this.sweep?.dispose()
+    this.plane = plane
+    this.scale = scale
+    this.sweep = new SpreadRun(
+      this.course,
+      { lie: this.lie, shot: this.shot, seed: this.settings.seed },
+      plane,
+      scale,
+      this.redraw,
+    )
+    this.sweep.run()
+    this.redraw()
+  }
+  select(i: number) {
+    const map = this.sweep
+    if (!map || !map.grid.commands[i]) return
+    map.selected = i
+    this.set(map.grid.commands[i], true)
+  }
+  zone(p?: Point, radius = this.target?.radius ?? 1) {
+    const floor = p && floorAt(this.course, p.x, p.z, p.y + 0.03)
+    this.outside = !!p && (!floor || Math.abs(planeY(floor, p.x, p.z) - p.y) > 0.03)
+    if (!this.outside) this.target = p ? { centre: p, radius: clamp(radius, 0.1, 5) } : undefined
+    this.redraw()
+  }
+  private clearMap() {
+    this.sweep?.dispose()
+    this.sweep = undefined
+    if (this.tab === 'map') this.tab = 'tune'
+  }
+  set(patch: Partial<Shot>, fromGrid = false) {
     const s = { ...this.shot, ...patch }
     if (!Object.values(s).every(Number.isFinite)) return
     if (Math.abs(s.yaw) > 180) s.yaw = normalAngle(s.yaw)
     s.power = clamp(s.power, 0.01, 1)
     s.tick = clamp(Math.round(s.tick), 0, 30 * HZ)
     if (s.yaw === this.shot.yaw && s.power === this.shot.power && s.tick === this.shot.tick) return
+    if (!fromGrid) this.clearMap()
     this.shot = s
     if (!this.history.length) this.settings.command = s
     this.schedule()
   }
   seed(n: number) {
     if (this.history.length || !Number.isFinite(n)) return
+    this.clearMap()
     this.settings.seed = clamp(Math.round(n), 0, 0xffffffff)
     this.schedule()
   }
@@ -155,6 +202,7 @@ export class Lab {
   next() {
     const out = this.result
     if (!this.ready || !out || out.done) return
+    this.clearMap()
     this.history.push({ from: this.lie, track: out.track })
     this.lie = out.next
     const { ball } = this.lie
@@ -169,6 +217,7 @@ export class Lab {
   back(first = false) {
     const prev = first ? this.history[0] : this.history.at(-1)
     if (!prev) return
+    this.clearMap()
     this.history.length = first ? 0 : this.history.length - 1
     this.lie = prev.from
     this.shot = { ...prev.track.shot }
@@ -208,6 +257,7 @@ export class Lab {
   }
   dispose() {
     this.disposed = true
+    this.clearMap()
     this.worker?.terminate()
     clearTimeout(this.timeout)
     cancelAnimationFrame(this.scheduled)
