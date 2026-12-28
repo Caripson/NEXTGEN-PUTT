@@ -311,6 +311,12 @@ export class World {
       t,
       frame.preview?.(),
     )
+    this.field.pile?.(
+      frame.ball,
+      !frame.hidden &&
+        (frame.view.mode === 'shot' || frame.view.mode === 'cup' || frame.view.mode === 'menu') &&
+        !frame.view.fly,
+    )
     this.player.update(c, frame.ball, frame.style, frame.ghosts, !!frame.hidden)
     const { locator, target } = this.player
     target.visible = false

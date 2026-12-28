@@ -10,13 +10,8 @@ import type { Detail } from '../types'
 import type { contact } from './contact'
 import type { Materials } from './library'
 
-const palette: Record<Surface, string> = {
-  felt: '#448955',
-  wood: '#bb875f',
-  stone: '#b5b4aa',
-  sand: '#eecc86',
-  rough: '#749243',
-}
+import { groundColour } from './pigment'
+
 const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
 const varying =
   'varying vec3 ngPos; varying vec3 ngTerrain; varying vec4 ngEdge; varying vec2 ngStrip;\n'
@@ -267,6 +262,22 @@ const pigment = `
   diffuseColor.rgb=max(vec3(.0005),base*max(.34,1.-mask.r*.91));
 `
 
+/** Both the deck pigment and the nearby pile leave a clean brass inlay. */
+export function teeSpan(c: Course) {
+  const tee = c.hole.parts.find((p) => p.kind === 'tee')
+  let span = 0.53
+  if (tee)
+    while (
+      span > 0.21 &&
+      [-1, 1].some((sign) => {
+        const at = offset(tee, tee.yaw, 0, sign * (span + 0.096))
+        return !floorAt(c, at.x, at.z, tee.y + 0.31)
+      })
+    )
+      span -= 0.05
+  return span
+}
+
 /** Mesh, opening, material and local orientation all come from the collision faces. */
 export function ground(
   c: Course,
@@ -322,11 +333,7 @@ export function ground(
   for (const f of c.faces) {
     if (f.roof && isPassage(f.owner.kind)) continue
     const mat = f.roof ? 'stone' : f.surface
-    const color = tint(
-      f.roof
-        ? palette.stone
-        : (f.owner.color ?? (mat === 'felt' ? c.hole.conditions.turf : palette[mat])),
-    )
+    const color = tint(groundColour(c, f))
     for (const p of [f.a, f.b, f.c]) push(p, color, mat, f.owner)
   }
   for (const raw of c.hole.parts)
@@ -382,16 +389,7 @@ export function ground(
   const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide })
   const cup = c.hole.parts.find((p) => p.kind === 'cup')
   const tee = c.hole.parts.find((p) => p.kind === 'tee')
-  let span = 0.53
-  if (tee)
-    while (
-      span > 0.21 &&
-      [-1, 1].some((sign) => {
-        const at = offset(tee, tee.yaw, 0, sign * (span + 0.096))
-        return !floorAt(c, at.x, at.z, tee.y + 0.31)
-      })
-    )
-      span -= 0.05
+  const span = teeSpan(c)
   const boundary = boundaries.length
     ? new T.DataTexture(
         new Float32Array(boundaries),

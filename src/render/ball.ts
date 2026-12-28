@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type { Materials } from './surfaces/library'
-import { R, floorAt, planeY, type Course } from '../course/geometry'
+import { groundColour } from './surfaces/pigment'
+import { R, floorAt, patchAt, planeY, type Course } from '../course/geometry'
 import { clamp, point, type Point } from '../course/model'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
@@ -101,7 +102,12 @@ function dimples() {
   return map
 }
 type Light = Pick<Materials['uniforms'], 'ngSun' | 'ngDisc' | 'ngDay'>
-export function ballMesh(style: Style, normal = dimples(), light?: Light) {
+export function ballMesh(
+  style: Style,
+  normal = dimples(),
+  light?: Light,
+  bounce = new T.Vector4(0, 0, 0, 0),
+) {
   const m = new T.MeshStandardMaterial({
     roughness: 0.285,
     metalness: 0.015,
@@ -113,12 +119,13 @@ export function ballMesh(style: Style, normal = dimples(), light?: Light) {
   m.onBeforeCompile = (shader) => {
     const sun = { value: new T.Vector3(-0.37, 0.68, 0.64).normalize() }
     Object.assign(shader.uniforms, {
+      ngBounce: { value: bounce },
       ngSun: light?.ngSun ?? sun,
       ngDisc: light?.ngDisc ?? sun,
       ngDay: light?.ngDay ?? { value: 0.72 },
     })
     shader.fragmentShader =
-      'uniform vec3 ngSun,ngDisc;uniform float ngDay;\n' +
+      'uniform vec3 ngSun,ngDisc;uniform float ngDay;uniform vec4 ngBounce;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -130,7 +137,7 @@ export function ballMesh(style: Style, normal = dimples(), light?: Light) {
       float pit=texture2D(normalMap,vNormalMapUv).a;
       vec3 skylight=mix(vec3(.32,.43,.815),vec3(.69,.86,1.),ngDay);
       vec3 key=mix(vec3(1.,.51,.215),vec3(1.,.956,.791),ngDay);
-      vec3 ground=vec3(.135,.115,.084);
+      vec3 ground=mix(vec3(.135,.115,.084),ngBounce.xyz,ngBounce.w*.72);
       vec3 gloss=mix(ground,skylight,smoothstep(-.19,.47,ray.y));
       float upper=smoothstep(-.86,.47,facing.y);
       float spark=pow(max(0.,dot(ray,ngDisc)),87.);
@@ -145,6 +152,12 @@ export function ballMesh(style: Style, normal = dimples(), light?: Light) {
       outgoingLight+=skylight*.19*pow(max(0.,dot(normal,normalize(vec3(-.43,.57,.71)))),33.);
       outgoingLight+=key*(.29*wash+1.74*spark+.85*rim)*smoothstep(.056,.41,ngDay);
       outgoingLight+=diffuseColor.rgb*(.133+.078*upper)*(1.-.56*ngDay);
+      // Colour from the lie falls off with height. Darken the actual
+      // contact cap with the interpolated normal, independent of dimples.
+      float slope=inverseTransformDirection(vNormal,viewMatrix).y;
+      float fill=(1.-smoothstep(-.85,.13,slope))*ngBounce.w;
+      outgoingLight+=diffuseColor.rgb*ngBounce.xyz*fill*(.125+.275*ngDay);
+      outgoingLight*=1.-.61*(1.-smoothstep(-1.,-.74,slope))*ngBounce.w;
       #include <opaque_fragment>
     `,
       )
@@ -160,7 +173,9 @@ export interface Ghost {
 }
 export function golfer(light?: Light) {
   const group = new T.Group()
-  const ball = ballMesh(classic, undefined, light)
+  const bounce = new T.Vector4(0, 0, 0, 0),
+    ink = new T.Color()
+  const ball = ballMesh(classic, undefined, light, bounce)
   // Draw only the fragments occluded by scenery or rails. A copied geometry
   // with the same depth as the visible ball never paints over its dimples.
   const behind = new T.Mesh(
@@ -251,6 +266,7 @@ export function golfer(light?: Light) {
       ball.castShadow = false
       behind.visible = false
       shadow.visible = false
+      bounce.w = 0
     },
     update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
       ball.visible = !hidden
@@ -267,9 +283,12 @@ export function golfer(light?: Light) {
       behind.visible =
         b.y > -0.6 && (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
       shadow.visible = !hidden && !!floor
+      bounce.w = 0
       if (floor) {
         const h = planeY(floor, b.x, b.z)
         const air = clamp(b.y - h - R, 0, 1.8)
+        ink.set(groundColour(c, floor, patchAt(c, b.x, h, b.z)?.kind))
+        bounce.set(ink.r, ink.g, ink.b, 1 - T.MathUtils.smoothstep(air, 0, 0.33))
         shadow.position.set(b.x - 0.004, h + 0.0015, b.z + 0.009)
         shadow.quaternion.setFromUnitVectors(
           new T.Vector3(0, 0, 1),

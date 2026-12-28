@@ -35,6 +35,7 @@ import { WORLD_LAYER, MIRROR_LAYER, DECOR_LAYER, type Detail, type SceneTime } f
 import type { Materials } from './surfaces/library'
 import { contact } from './surfaces/contact'
 import { ground } from './surfaces/ground'
+import { makePile } from './surfaces/pile'
 const trims: Record<Trim, string> = {
   wood: '#945631',
   brass: '#e39d3f',
@@ -520,6 +521,7 @@ export function track(
   root.traverse((node) => node.layers.enable(MIRROR_LAYER))
   return {
     group: root,
+    pile: makePile(root, c, detail, maps, plan),
     cut: new SceneryCut(objects.group, c.hole.parts),
     plan,
     update(t: SceneTime, hidePole: boolean) {
