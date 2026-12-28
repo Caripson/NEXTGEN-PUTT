@@ -333,8 +333,9 @@ export class Game {
         value && (action === 'match' || action === 'studio') ? await bonusHole(value) : undefined
       if (this.closed) return
       if (extra && !playable(extra)) throw new Error('Unplayable example')
+      const original = tourPlaces.find((place) => place === value)
       if (action === 'match' || action === 'tour') {
-        const selected = extra ? copyOf(extra, extra.name) : tourPlaces.find((id) => id === value)
+        const selected = extra ? copyOf(extra, extra.name) : original
         return await this.configure(
           action === 'tour',
           undefined,
@@ -350,12 +351,14 @@ export class Game {
       if (action === 'studio' && value) {
         const { scenes, example } = await import('./editor/scenes')
         const id = scenes.find((scene) => scene === value)
-        const source = id ? example(id) : extra
+        const source = id ? example(id) : original ? await fetchHole(original) : extra
+        if (this.closed) return
         if (source) {
           await this.library.open()
           if (!this.closed) {
             const { isTool } = await import('./editor/palette')
-            await this.edit({ hole: copyOf(source, id ? this.lang.scenes[id] : source.name) })
+            const name = id ? this.lang.scenes[id] : source.name
+            await this.edit({ hole: copyOf(source, original ? name + ' · ' + this.lang.copy : name) })
             if (requestedTool && isTool(requestedTool)) this.studio?.selectTool(requestedTool)
           }
           return

@@ -162,13 +162,24 @@ export function Invitation({
           </div>
           <div>
             <h2>
-              {location} <Icon name="arrow" size={15} />
+              {cities[i]}
+              {id !== 'singapore' && <span className="tour-country">, {game.countries[i]}</span>}{' '}
+              <Icon name="arrow" size={15} />
             </h2>
             <p>
               {t.hole} {digits(i + 1)}
-              <i /> {titles[i]} <i /> Par {pars[i]}
+              <i /> <span className="tour-title">{titles[i]}</span> <i /> Par {pars[i]}
             </p>
           </div>
+        </a>
+        <a
+          className="tour-remix"
+          href={play + '?studio=' + id}
+          aria-label={game.editCopy + ' · ' + titles[i]}
+          title={game.editCopy + ' · ' + titles[i]}
+        >
+          <Icon name="studio" size={20} />
+          <span>{game.editCopy}</span>
         </a>
         <div className="gallery-controls">
           <div className="markers" aria-hidden="true">

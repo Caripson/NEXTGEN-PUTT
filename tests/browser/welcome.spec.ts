@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { readCourse } from '../../src/course/format'
+import { tourPlaces } from '../../src/course/model'
+import { original } from '../helpers'
 import { cities, titles } from '../../src/course/catalog'
 import { button } from './flows'
 
@@ -28,12 +30,15 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
     await button(page, 'Next hole').click()
     await expect(page.locator('.tour-photo')).toContainText(cities[i])
     await expect(page.locator('.tour-photo')).toContainText(titles[i])
+    const remix = page.getByRole('link', { name: 'Remix · ' + titles[i], exact: true })
+    await expect(remix).toHaveAttribute('href', new RegExp('play/\\?studio=' + tourPlaces[i] + '$'))
     await page.locator('.poster img').evaluate(async (img) => await (img as HTMLImageElement).decode())
   }
   await button(page, 'Previous hole').click()
   await expect(page.locator('.tour-photo')).toContainText('Singapore')
   await button(page, 'EN · Switch language to Swedish').click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+  await expect(page.locator('.tour-remix')).toHaveAccessibleName('Bygg om · Skyline Drop')
   await page.locator('.launch .text-link').click()
   await expect(page).toHaveURL(/#play$/)
   // The tablet layout puts the lab below the instructions. Finish the
@@ -85,6 +90,21 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
   const cover = page.locator('.poster img')
   await cover.evaluate((img) => (img as HTMLImageElement).decode())
   expect(photos).toEqual([expect.stringMatching(/^krabi-small/)])
+  const controls = page.locator('.tour-remix, .gallery-controls button')
+  const positions = () =>
+    controls.evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const rect = el.getBoundingClientRect()
+        return [rect.x + scrollX, rect.y + scrollY]
+      }),
+    )
+  const initial = await positions()
+  expect(initial).toHaveLength(3)
+  for (const id of tourPlaces) {
+    await button(page, 'Next hole').tap()
+    await expect(page.locator('.tour-remix')).toHaveAttribute('href', new RegExp('studio=' + id + '$'))
+    expect(await positions(), 'stationary controls on ' + id).toEqual(initial)
+  }
   for (const [width, height] of [
     [1440, 840],
     [1024, 768],
@@ -138,6 +158,46 @@ test('The welcome page takes each match and replay shortcut to a usable screen',
     else await expect(page.getByText('Your first shot will appear here.')).toBeVisible()
     await page.goto('./')
   }
+})
+
+test('Remix opens a copy of the selected tour hole on a phone and only loads that course', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(240000)
+  const files: string[] = [],
+    problems: string[] = []
+  page.on('pageerror', (err) => problems.push(err.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400) problems.push(r.url())
+    if (r.url().endsWith('.ngputt.json')) files.push(r.url())
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./')
+  await button(page, 'Next hole').tap()
+  await page.getByRole('link', { name: 'Remix · West Coast Welcome' }).tap()
+  const source = original('tylosand')
+  const copy = source.name + ' · Copy'
+  await expect(page.locator('.studio-name input')).toHaveValue(copy)
+  await expect(page).toHaveURL(new URL('play/', baseURL).href)
+  await page.setViewportSize({ width: 1180, height: 820 })
+  await expect(page.locator('.studio-save')).toContainText('Saved')
+  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').tap()])
+  const hole = readCourse(await readFile(await file.path(), 'utf8')).holes[0]
+  expect(hole).toMatchObject({
+    name: copy,
+    revision: 1,
+    parts: source.parts,
+    conditions: source.conditions,
+    par: source.par,
+  })
+  expect(hole.id).not.toBe(source.id)
+  expect(files).toEqual([new URL('holes/tylosand.ngputt.json', baseURL).href])
+  await page.reload()
+  await button(page, 'Course Studio').tap()
+  await expect(page.locator('.tile')).toHaveCount(1)
+  await expect(page.locator('.tile')).toContainText(copy)
+  expect(problems).toEqual([])
 })
 
 test('The featured hole can open a match. A workshop picture opens exactly one editable copy even across reloads', async ({

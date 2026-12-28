@@ -27,7 +27,10 @@ const welcome = [
   '.launch a',
   '.intro p',
   '.tour-photo h2',
+  '.tour-country',
   '.tour-photo p',
+  '.tour-title',
+  '.tour-remix span',
 ]
 const menu = ['.quick', '.menu-row', '.spot b', '.spot .location', '.language', '.credit']
 
@@ -40,6 +43,7 @@ async function sample(page: Page, selectors: string[]) {
       for (const el of document.querySelectorAll(q)) {
         if (!el.getClientRects().length) continue
         const s = getComputedStyle(el)
+        if (s.clipPath === 'inset(50%)') continue
         const color = s.color.match(/[.\d]+/g)?.map(Number)
         if (!color || !s.color.startsWith('rgb')) throw new Error(s.color)
         for (const node of el.childNodes) {

@@ -206,6 +206,7 @@ svg {
 .lang,
 .toggle,
 .gallery-controls button,
+.tour-remix,
 .pin,
 .to-top {
   border: 1px solid #fff9eb61;
@@ -229,6 +230,7 @@ svg {
 .lang:hover,
 .toggle:hover,
 .gallery-controls button:hover,
+.tour-remix:hover,
 .to-top:hover {
   background: #12354cdd;
   border-color: #fffaf0;
@@ -341,6 +343,29 @@ svg {
   gap: 15px;
   min-height: 44px;
 }
+.tour-remix {
+  margin-left: auto;
+  flex: none;
+  width: auto;
+  height: 44px;
+  padding-inline: 16px;
+  border-radius: 24px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.tour-remix svg {
+  color: var(--sea);
+}
+@media (max-width: 560px) {
+  .tour-remix {
+    width: 44px;
+    padding: 0;
+  }
+  .tour-remix span {
+    display: none;
+  }
+}
 .tour-photo h2 svg {
   display: inline-block;
   transform: rotate(-40deg);
@@ -361,8 +386,26 @@ svg {
   display: block;
   color: #a6c4cd;
 }
-@media (max-width: 390px) {
-  .tour-photo h2 svg {
+@media (max-width: 500px) {
+  /* Keep the same three rows across the tour. The full location remains in the link name. */
+  .tour-country {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .tour-photo i:first-of-type {
+    display: none;
+  }
+  .tour-title {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 840px) {
+  .gallery-controls .markers {
     display: none;
   }
 }
@@ -1287,11 +1330,12 @@ footer a:hover {
   .tour-brand span {
     font-size: 11px;
   }
-  .markers {
-    display: none;
-  }
   .tour-bar {
+    gap: 10px;
     padding-bottom: max(19px, env(safe-area-inset-bottom));
+  }
+  .tour-photo i {
+    margin-inline: 5px;
   }
   .gallery-controls button {
     width: 44px;
@@ -1418,7 +1462,6 @@ footer a:hover {
   .tour-bar {
     border-top: 1px solid #fff2;
     padding-top: 19px;
-    gap: 10px;
   }
   .pin {
     display: none;
@@ -1428,9 +1471,6 @@ footer a:hover {
   }
   .tour-photo p {
     font-size: 13px;
-  }
-  .tour-photo i {
-    margin: 0 6px;
   }
   .gallery-controls {
     gap: 7px;
@@ -1491,8 +1531,12 @@ footer a:hover {
   .tour-brand {
     gap: 7px;
   }
+  .cover + .tour-bar {
+    gap: 7px;
+  }
   .tour-bar .tour-photo p {
-    max-width: 13em;
+    font-size: 12px;
+    letter-spacing: -0.02em;
   }
   .tour-photo i {
     margin: 0 3px;
