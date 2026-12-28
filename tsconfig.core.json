@@ -17,6 +17,8 @@
     "src/editor/route.ts",
     "src/editor/sketch.ts",
     "src/editor/selection.ts",
+    "src/editor/reshape.ts",
+    "src/editor/measure.ts",
     "src/editor/sets.ts",
     "src/editor/study.ts",
     "src/editor/study-worker.ts",

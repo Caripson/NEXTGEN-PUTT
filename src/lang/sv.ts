@@ -1,6 +1,20 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  reshape: {
+    title: 'Forma i vyn',
+    done: 'Klar med formen',
+    dimension: 'Mått',
+    link: 'Behåll skarvar',
+    count: 'kopplade delar',
+    tip: 'Dra i det turkosa handtaget. Delarna med turkosa punkter följer med. Stäng av kedjan för att bara ändra den valda delen.',
+    alone: 'Dra i det turkosa handtaget eller använd reglagen. Håll Alt för finjustering.',
+    closed: 'Sluten slinga. Bara den valda delen ändras. Kontrollera båda skarvarna efteråt.',
+    blocked: 'En kopplad del hamnar utanför banan.',
+    handle: 'Dra för att ändra formen',
+    less: 'Minska mått',
+    more: 'Öka mått',
+  },
   lab: {
     title: 'Slaganalys',
     short: 'Analys',

@@ -1,0 +1,101 @@
+import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { readCourse } from '../../src/course/format'
+import { validate } from '../../src/course/validate'
+import { begin, button, strokes } from './flows'
+
+async function save(page: Page) {
+  const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').click()])
+  return readCourse(await readFile(await file.path(), 'utf8')).holes[0]
+}
+const handle = (page: Page) => page.locator('.edit-surface [fill="#03223754"]')
+async function drag(page: Page, dx: number, dy: number, release = true) {
+  const position = await handle(page).evaluate((node) => {
+    const d = node.getAttribute('d')?.match(/^M([\d.-]+) ([\d.-]+)a23 23/)
+    if (!d) throw Error('Missing gauge')
+    const x = Number(d[1]) + 23,
+      y = Number(d[2])
+    if (!document.elementFromPoint(x, y)?.matches('.edit-surface')) throw Error('Obscured handle')
+    return { x, y }
+  })
+  const { x, y } = position
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + dx, y + dy, { steps: 4 })
+  if (release) await page.mouse.up()
+}
+
+test('Drag a linked length, turn, and elevation as transactions. Undo, cancel, unlink, then play', async ({
+  page,
+}, info) => {
+  test.setTimeout(360000)
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const issues = await begin(page)
+  const tap = (name: string) => button(page, name).tap()
+  const capture = (label: string) =>
+    page.screenshot({ path: info.outputPath(label + '.jpg'), quality: 92 })
+  await tap('Course Studio')
+  await tap('Templates')
+  await page.locator('.tile').filter({ hasText: 'The corner' }).tap()
+  const original = await save(page)
+  await tap('Layers')
+  await tap('Locate Straight 2')
+  await tap('Properties')
+  await tap('Shape in view')
+  const property = page.getByRole('combobox', { name: 'Dimension' })
+  await expect(property).toHaveValue('length')
+  await expect(button(page, 'Keep joins')).toHaveAttribute('aria-pressed', 'true')
+  await capture('length')
+  await drag(page, 0, -38, false)
+  await capture('resize')
+  await page.mouse.up()
+  const extended = await save(page)
+  expect(extended.parts[1].length).toBeGreaterThan(original.parts[1].length!)
+  expect(extended.parts[4].z).toBeLessThan(original.parts[4].z)
+  expect(validate(extended)).toEqual([])
+  await tap('Undo')
+  await expect(button(page, 'Undo')).toBeDisabled()
+  await drag(page, 0, 31, false)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  await page.mouse.up()
+  expect((await save(page)).parts).toEqual(original.parts)
+  await tap('Keep joins')
+  await tap('Increase dimension')
+  expect((await save(page)).parts.slice(2)).toEqual(original.parts.slice(2))
+  await tap('Undo')
+  await tap('Keep joins')
+  await tap('Finish shaping')
+  await tap('Layers')
+  await tap('Locate Curve 3')
+  await tap('Properties')
+  await page.keyboard.press('g')
+  await property.selectOption('turn')
+  await drag(page, -48, 0)
+  const turned = await save(page)
+  expect(turned.parts[2].turn).toBeLessThan(90)
+  expect(turned.parts[3].yaw).toBeCloseTo(turned.parts[2].turn!, 6)
+  expect(validate(turned)).toEqual([])
+  await page.keyboard.press('v')
+  await property.selectOption('rise')
+  await drag(page, 0, -23)
+  await capture('elevation')
+  const raised = await save(page)
+  expect(raised.parts[2].rise).toBeGreaterThan(0)
+  expect(raised.parts[4].y).toBe(raised.parts[2].rise)
+  expect(validate(raised)).toEqual([])
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await tap('Increase dimension')
+    await capture('shape-' + width)
+    await tap('Decrease dimension')
+    await drag(page, 0, 11)
+  }
+  await tap('Finish shaping')
+  await tap('Playtest')
+  await expect(strokes(page)).toHaveText('0')
+  expect(issues).toEqual([])
+})

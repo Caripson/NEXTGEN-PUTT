@@ -21,6 +21,8 @@ import {
 } from '../course/model'
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
+import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
+import { gauge, dimensionDrag } from './measure'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
@@ -40,7 +42,10 @@ type Drag = {
   at: XY
   origin: Point
   anchor: Point
-  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp' | 'aim'
+  kind:
+    'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp' | 'aim' | 'handle'
+  gauge?: ReturnType<typeof gauge>
+  plan?: Reshape
   id?: string
   motion: boolean
   start: Point
@@ -68,6 +73,60 @@ interface Workspace {
 export class Studio {
   private area?: Workspace
   private refit = false
+  private shaping?: { id: string; key: Dimension }
+  private connection?: Reshape
+  link = true
+  blocked = false
+  get shapeKey() {
+    const p = this.d.selected
+    if (!p || this.d.multiple || this.shaping?.id !== p.id) return
+    const keys = dimensions(p)
+    return keys.includes(this.shaping.key) ? this.shaping.key : keys[0]
+  }
+  get plan() {
+    if (!this.shapeKey) return
+    if (this.drag?.plan) return this.drag.plan
+    const p = this.d.selected!
+    if (this.connection?.course !== this.d.course || this.connection.source !== p)
+      this.connection = new Reshape(this.d.course, p)
+    return this.connection
+  }
+  toggleShape() {
+    if (this.shapeKey) {
+      this.cancel()
+      this.clearTool()
+      return
+    }
+    const p = this.d.selected
+    if (!p || this.d.multiple) return
+    this.cancel()
+    this.clearTool()
+    this.focus(p.id)
+    this.shaping = { key: dimensions(p)[0], id: p.id }
+    this.tab = 'properties'
+    this.invalidate()
+  }
+  selectDimension(key: Dimension) {
+    if (!this.shaping) return
+    this.blocked = false
+    this.shaping.key = key
+    this.invalidate()
+  }
+  adjust(key: keyof Part, value: number) {
+    const plan = this.plan
+    if (!plan || !isDimension(key)) {
+      this.d.edit({ [key]: value })
+      return
+    }
+    this.selectDimension(key)
+    const parts = plan.change(key, value, this.link)
+    this.blocked = !parts || !this.d.reshape(parts)
+    this.invalidate()
+  }
+  private gauge() {
+    if (!this.shapeKey || !this.area) return
+    return gauge(this.d.selected!, this.shapeKey, (p) => this.screen(p), this.area)
+  }
   surface?: SVGSVGElement
   tab: StudioTab = 'parts'
   tool?: Tool
@@ -205,6 +264,9 @@ export class Studio {
     this.invalidate()
   }
   clearTool() {
+    this.shaping = undefined
+    this.connection = undefined
+    this.blocked = false
     this.tool = undefined
     this.assembly = undefined
     this.placementError = false
@@ -572,6 +634,23 @@ export class Studio {
       this.invalidate()
       return
     }
+    const handle = this.gauge()
+    if (handle && e.button === 0 && !e.shiftKey && dist(handle.drag, at) <= 24) {
+      const plan = this.plan
+      this.d.begin()
+      this.drag = {
+        kind: 'handle',
+        at,
+        gauge: handle,
+        plan,
+        origin: point(),
+        start: point(),
+        motion: false,
+        anchor: point(),
+      }
+      this.invalidate()
+      return
+    }
     const hits = this.pick(at)
     const id = hits[0],
       selected = this.d.selected
@@ -645,6 +724,9 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'handle':
+        if (drag.gauge) this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
+        break
       case 'aim':
         if (this.lab) this.lab.aim(this.ground(to, this.lab.lie.ball.y))
         break
@@ -690,6 +772,18 @@ export class Studio {
     this.fingers.delete(e.pointerId)
     const drag = this.drag
     if (!drag) return
+    if (drag.kind === 'handle') {
+      if (drag.motion && drag.gauge)
+        this.adjust(
+          drag.gauge.key,
+          dimensionDrag(drag.gauge, drag.at, { x: e.clientX, y: e.clientY }, e.altKey),
+        )
+      if (this.blocked) this.d.finish(true)
+      else this.d.finish()
+      this.drag = undefined
+      this.invalidate()
+      return
+    }
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
@@ -759,6 +853,7 @@ export class Studio {
       const prev = hits.indexOf(this.d.selected?.id ?? '')
       const id = hits[(prev + 1) % hits.length]
       this.warning = undefined
+      if (this.shaping && id !== this.shaping.id) this.clearTool()
       this.d.select(id)
       if (id) {
         this.tab = 'properties'
@@ -833,7 +928,7 @@ export class Studio {
     guides.layer()
     for (const p of c.hole.parts) guides.mark(p, v.yaw)
     guides.layer()
-    if (this.d.snap) {
+    if (this.d.snap && !this.shapeKey) {
       const joining = this.tool && isTrack(defaultsFor(this.tool)) && this.cursor
       for (const p of c.sockets) {
         const on = joining && dist(joining, this.screen(p)) < 24
@@ -846,6 +941,18 @@ export class Studio {
       }
     }
     if (selected) guides.circle(selected, 15, 'none', accent, 2.2)
+    if (this.shapeKey && selected) {
+      const h = this.gauge()
+      const plan = this.plan!
+      if (this.link && plan.available) {
+        for (const p of this.d.hole.parts)
+          if (plan.attached.has(p.id) && (p.kind !== 'decor' || this.showScenery)) {
+            if (this.drag?.kind === 'handle') guides.outline(c, p, '#7bead0')
+            guides.circle(middle(p), 4.5, '#79ffdc')
+          }
+      }
+      if (h) guides.gauge(h, this.blocked)
+    }
     if (this.drag?.kind === 'marquee' && this.cursor) guides.rect(this.drag.at, this.cursor)
     if (this.assembly && this.cursor) {
       const parts = this.blueprint(this.assembly, this.cursor)

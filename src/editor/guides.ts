@@ -1,5 +1,7 @@
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
+import { unit } from './reshape'
+import type { gauge } from './measure'
 import type { Lab } from './lab'
 import type { StudyPoint } from './study'
 import type { Sketch } from './sketch'
@@ -74,6 +76,50 @@ export class Guides {
   }
   circle(p: Point, r: number, fill: string, border = '#082637', width = 1.6) {
     this.disc(this.project(p), r, fill, border, width)
+  }
+  gauge(g: ReturnType<typeof gauge>, blocked: boolean) {
+    this.layer()
+    const { base, end, drag, vector: v, key } = g
+    const mint = blocked ? '#ff8b76' : '#36ead0'
+    const ink = '#0b2538'
+    const link = 'M' + pos(base) + 'L' + pos(end) + 'L' + pos(drag)
+    this.path(link, ink, 5)
+    this.path(link, mint, 2.1)
+    this.disc(base, 4, mint, ink, 1.8)
+    this.disc(end, 3.8, mint, ink, 1.6)
+    this.layer()
+    this.disc(drag, 23, '#03223754', '#d4fff5', 1, '3 4')
+    this.disc(drag, 16.3, mint, ink, 2.1)
+    const at = (d: number, s: number) =>
+      pos({ x: drag.x + d * v.x - s * v.y, y: drag.y + d * v.y + s * v.x })
+    let path = ''
+    if (key === 'yaw') {
+      path =
+        'M' +
+        at(6, 4) +
+        'a7 7 0 1 1 ' +
+        (v.x * -0.7 + v.y * 9.34) +
+        ' ' +
+        (v.y * -0.7 - v.x * 9.34) +
+        'L' +
+        at(0, -5.7) +
+        'M' +
+        at(5.3, -5.34) +
+        'L' +
+        at(5.7, -10)
+    } else {
+      for (const sign of [-1, 1])
+        path += 'M' + at(sign * 4, 4.2) + 'L' + at(sign * 9, 0) + 'L' + at(sign * 4, -4.2)
+      path += 'M' + at(-9, 0) + 'L' + at(9, 0)
+    }
+    this.path(path, ink, 2.1)
+    if (Math.hypot(base.x - drag.x, base.y - drag.y) > 103)
+      this.text(
+        { x: (base.x + drag.x) / 2 - v.y * 14, y: (base.y + drag.y) / 2 + v.x * 14 },
+        String(+g.value.toFixed(3)) + ' ' + unit(key),
+        '#f1fff0',
+        14,
+      )
   }
   analysis(lab: Lab) {
     const trace = (line: StudyPoint[], color: string, width: number, dash: string) => {

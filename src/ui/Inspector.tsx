@@ -16,6 +16,7 @@ import {
 } from '../course/model'
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
+import { ShapeToggle } from './ShapeBar'
 import { GroupInspector, SetActions } from './GroupInspector'
 import { Landscapes } from './Landscapes'
 import { proofArguments, uniqueMarker } from '../editor/draft'
@@ -86,7 +87,7 @@ function Properties({ g }: { g: Game }) {
       max={max}
       step={step}
       unit={unit}
-      change={(v) => d.edit({ [key]: v })}
+      change={(v) => g.studio!.adjust(key, v)}
     />
   )
   return (
@@ -118,6 +119,7 @@ function Properties({ g }: { g: Game }) {
           <Icon name="trash" />
         </button>
       </div>
+      <ShapeToggle g={g} />
       {k === 'decor' && (
         <>
           <small className="mint">{t.sceneryOnly}</small>

@@ -832,6 +832,7 @@ export class Game {
     else if (this.screen === 'studio' && this.studio) {
       if (this.studio.lab) this.studio.closeLab()
       else if (this.studio.sketch) this.studio.finishPath(false)
+      else if (this.studio.shapeKey) this.studio.toggleShape()
       else if (this.studio.tool || this.studio.marquee || this.studio.assembly || this.studio.pan)
         this.studio.clearTool()
       else if (this.studio.d.multiple) this.studio.d.select()

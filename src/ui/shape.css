@@ -1,0 +1,128 @@
+.editor .shape-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  background: #163f4a;
+  color: #c6fff4;
+  border: 1px solid #289688;
+  border-radius: 11px;
+  flex: none;
+  font-size: 14px;
+}
+.editor .shape-toggle .icon:last-child {
+  margin-left: auto;
+}
+.editor .shape-toggle[aria-pressed='true'] {
+  background: #196b61;
+}
+.editor .shape-notes {
+  background: #062335;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #aceaeb;
+}
+.editor .shape-notes p {
+  margin: 5px 0 0;
+  color: #d5e6ed;
+  font-size: 13px;
+}
+.editor .shape-bar {
+  overflow: visible;
+  justify-content: space-between;
+  max-width: min(360px, calc(100vw - var(--panelLeft) - var(--panelRight) - 6px));
+}
+.shape-value {
+  position: relative;
+  display: flex;
+  min-width: 90px;
+  width: clamp(104px, 39vw, 149px);
+  flex-shrink: 1;
+  background: #082334;
+  height: 46px;
+  border-radius: 9px;
+  padding: 4px 23px 4px 9px;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+.shape-value span {
+  line-height: 1;
+  color: #c5e1e9;
+  font-size: 12px;
+}
+.shape-value output {
+  font-size: 15px;
+  color: var(--sea);
+  font-weight: 710;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.shape-value .icon {
+  position: absolute;
+  right: 6px;
+  top: 15px;
+  color: var(--sea);
+}
+.shape-value select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  font-size: 16px;
+  cursor: pointer;
+  opacity: 0;
+  z-index: 1;
+  appearance: auto;
+}
+.shape-value:focus-within {
+  outline: 2px solid #ffe7b0;
+}
+.editor .shape-bar .studio-btn:last-child {
+  color: #092c3c;
+  background: var(--sea);
+}
+.editor .shape-alert {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 5%;
+  right: 5%;
+  background: #612620;
+  color: #ffddcd;
+  border-radius: 8px;
+  text-align: center;
+  padding: 5px;
+  line-height: 1.16;
+  font-size: 12px;
+}
+.link-toggle {
+  position: relative;
+}
+.link-toggle span {
+  position: absolute;
+  bottom: 0;
+  right: 1px;
+  min-width: 15px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #77fad7;
+  color: #122d3d;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 780;
+}
+.editor.mini .shape-bar {
+  max-width: calc(100vw - 8px);
+}
+@media (max-height: 500px) {
+  .editor.mini .shape-bar {
+    max-width: calc(100vw - var(--left) - var(--side-space) - 6px);
+  }
+}
+@media (min-height: 501px) and (max-width: 340px) {
+  .shape-value {
+    width: 125px;
+  }
+}

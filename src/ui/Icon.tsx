@@ -1,4 +1,8 @@
 const paths = {
+  ruler: 'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3m0-6 2 2',
+  link: 'M8 16l8-8M9 6l2-2a6 6 0 0 1 8 9l-2 2M7 9l-2 2a6 6 0 1 0 8 9l2-2',
+  unlink: 'M2 2l20 20M10 5l1-1a6 6 0 0 1 8 9M6 10l-1 1a6 6 0 1 0 8 9l1-1M8 16l4-4',
+
   trajectory: 'M3 19C7 1 11 2 15 18Q18 7 22 17M2 20h20M12 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   multi: 'M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M10 3h4m-4 18h4M3 10v4m18-4v4M7.5 12l3 3 6-6',
   stacks: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

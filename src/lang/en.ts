@@ -1,5 +1,19 @@
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  reshape: {
+    title: 'Shape in view',
+    done: 'Finish shaping',
+    dimension: 'Dimension',
+    link: 'Keep joins',
+    count: 'linked parts',
+    tip: 'Drag the teal handle. Attached pieces follow the highlighted points. Turn off the chain to change only this part.',
+    alone: 'Drag the teal handle or use the controls below. Hold Alt for fine adjustments.',
+    closed: 'Closed loop. Only the selected part will move. Check both joins afterwards.',
+    blocked: 'Cannot place a linked part here.',
+    handle: 'Drag to reshape',
+    less: 'Decrease dimension',
+    more: 'Increase dimension',
+  },
   lab: {
     title: 'Shot lab',
     short: 'Shot lab',

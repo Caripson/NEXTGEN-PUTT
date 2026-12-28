@@ -367,21 +367,22 @@ export class Draft {
     if (!validCoordinates(next)) return
     this.transact({ ...this.hole, parts: this.hole.parts.map((a) => (a.id === p.id ? next : a)) })
   }
-  private replaceGroup(values: Part[]) {
+  /** Replace the specified parts in-place in the ordered draft, in one transaction. */
+  reshape(values: Part[]) {
     if (!values.length || values.some((p) => !validCoordinates(p))) return false
     const changes = new Map(values.map((p) => [p.id, p]))
     this.transact({ ...this.hole, parts: this.hole.parts.map((p) => changes.get(p.id) ?? p) })
     return true
   }
   changeGroup(update: (p: Part) => Part) {
-    return this.replaceGroup(this.group.map(update))
+    return this.reshape(this.group.map(update))
   }
   translate(dx: number, dz: number, dy = 0, snap = false) {
     const changes = moveBy(this.group, dx, dz, dy)
-    return this.replaceGroup(snap && this.snap ? snapGroup(changes, this.course) : changes)
+    return this.reshape(snap && this.snap ? snapGroup(changes, this.course) : changes)
   }
   align(axis: 'x' | 'y' | 'z', space = false) {
-    return this.replaceGroup(arrange(this.group, axis, space))
+    return this.reshape(arrange(this.group, axis, space))
   }
   /** Never discard an existing cup or tee or paste half of a group. */
   stamp(values: readonly Part[]) {
@@ -428,14 +429,14 @@ export class Draft {
   }
   rotate(degrees = 15) {
     if (this.multiple) {
-      this.replaceGroup(rotateAround(this.group, degrees))
+      this.reshape(rotateAround(this.group, degrees))
       return
     }
     if (this.selected) this.edit({ yaw: normalAngle(this.selected.yaw + degrees) })
   }
   mirror() {
     if (this.multiple) {
-      this.replaceGroup(reflect(this.group))
+      this.reshape(reflect(this.group))
       return
     }
     const p = this.selected

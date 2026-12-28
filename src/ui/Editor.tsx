@@ -7,6 +7,7 @@ import { exportFile } from '../storage/courses'
 import { BuildSets } from './BuildSets'
 import { Layers } from './Layers'
 import { customOrigin } from '../editor/sets'
+import { ShapeBar } from './ShapeBar'
 import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
@@ -50,7 +51,7 @@ export function Editor({ g }: { g: Game }) {
       if (element) observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [s, small, s.drawer, s.sketch, s.lab])
+  }, [s, small, s.drawer, s.sketch, s.lab, !!s.shapeKey])
   useEffect(() => {
     s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
@@ -130,6 +131,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyL') s.activate('layers')
       else if (e.code === 'KeyB') s.startPath()
       else if (e.code === 'KeyJ') s.startLab()
+      else if (e.code === 'KeyG') s.toggleShape()
       else if (d.selected && e.code.startsWith('Arrow') && !e.altKey) {
         const f = e.shiftKey ? 0.5 : 0.05
         e.preventDefault()
@@ -343,42 +345,46 @@ export function Editor({ g }: { g: Game }) {
               </div>
             )}
           </aside>
-          <div className="studio-viewbar">
-            {tool(
-              s.pan ? 'pan' : 'cursor',
-              t.pan,
-              () => {
-                const was = s.pan
-                s.clearTool()
-                s.pan = !was
-                s.invalidate()
-              },
-              s.pan,
-            )}
-            {tool(
-              'snap',
-              t.snap,
-              () => {
-                d.snap = !d.snap
-                s.invalidate()
-              },
-              d.snap,
-            )}
-            {tool(
-              'grid',
-              t.grid,
-              () => {
-                d.grid = !d.grid
-                s.invalidate()
-              },
-              d.grid,
-            )}
-            {tool('focus', t.fit, () => s.fit())}
-            {tool('minus', t.zoomOut, () => s.zoom(1.24))}
-            {tool('plus', t.zoomIn, () => s.zoom(1 / 1.24))}
-            {tool('cube', '3D', inspect, d.view.inspect)}
-            {!small && trace}
-          </div>
+          {s.shapeKey ? (
+            <ShapeBar g={g} />
+          ) : (
+            <div className="studio-viewbar">
+              {tool(
+                s.pan ? 'pan' : 'cursor',
+                t.pan,
+                () => {
+                  const was = s.pan
+                  s.clearTool()
+                  s.pan = !was
+                  s.invalidate()
+                },
+                s.pan,
+              )}
+              {tool(
+                'snap',
+                t.snap,
+                () => {
+                  d.snap = !d.snap
+                  s.invalidate()
+                },
+                d.snap,
+              )}
+              {tool(
+                'grid',
+                t.grid,
+                () => {
+                  d.grid = !d.grid
+                  s.invalidate()
+                },
+                d.grid,
+              )}
+              {tool('focus', t.fit, () => s.fit())}
+              {tool('minus', t.zoomOut, () => s.zoom(1.24))}
+              {tool('plus', t.zoomIn, () => s.zoom(1 / 1.24))}
+              {tool('cube', '3D', inspect, d.view.inspect)}
+              {!small && trace}
+            </div>
+          )}
           {s.setsOpen && <BuildSets g={g} />}
           {s.assembly ? (
             <div className="placement stamp-tray group-stamp">
