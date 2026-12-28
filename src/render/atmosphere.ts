@@ -11,7 +11,8 @@ const rgb = (hex: number) => new T.Color(hex).convertLinearToSRGB()
 import type { Materials } from './surfaces/library'
 import type { contact } from './surfaces/contact'
 import { anchorShadow } from './surfaces/aerial'
-import { oceanVertex, waterSheet, waveRoom, reflectCamera } from './surfaces/tide'
+import { PlanarReflection, reflectingSurface, unbindDeck, bindDeck } from './surfaces/reflection'
+import { oceanVertex, waterSheet, waveRoom } from './surfaces/tide'
 import { skyFragment, oceanFragment } from './surfaces/climate'
 
 export class Atmosphere {
@@ -22,11 +23,10 @@ export class Atmosphere {
   private sky: T.Mesh<T.SphereGeometry, T.ShaderMaterial>
   private water: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private uniforms
-  private rt = new T.WebGLRenderTarget(512, 288, { depthBuffer: true })
-  private mirror = new T.PerspectiveCamera()
+  private ocean = new PlanarReflection()
+  private deck = new PlanarReflection()
+  private polish!: ReturnType<typeof reflectingSurface>
   private frame = 0
-  private lastEye = new T.Vector3()
-  private lastTurn = new T.Quaternion()
   private place: Place
   private angle: number
   private weather: Weather = 'clear'
@@ -51,9 +51,9 @@ export class Atmosphere {
       day: { value: 0.6 },
       wind: { value: new T.Vector2() },
       pocket: { value: new T.Vector2() },
-      reflection: { value: this.rt.texture },
+      reflection: { value: this.ocean.map },
       reflecting: { value: 0 },
-      reflectionProject: { value: new T.Matrix4() },
+      reflectionProject: { value: this.ocean.project },
       room: { value: 1 },
       desert: { value: environments[this.place].dry ? 1 : 0 },
     }
@@ -107,6 +107,10 @@ export class Atmosphere {
       this.uniforms.ngContact.value = plan.ngContact.value
       this.uniforms.ngPlan.value = plan.ngPlan.value
     }
+    this.polish = reflectingSurface(c)
+    this.ocean.clear()
+    this.deck.clear()
+    unbindDeck(this.uniforms)
     this.uniforms.room.value = waveRoom(c)
     this.uniforms.reflecting.value = 0
     this.weather = c.hole.conditions.weather ?? 'clear'
@@ -219,46 +223,36 @@ export class Atmosphere {
     cam: T.PerspectiveCamera,
     detail: SceneTime['detail'],
   ) {
-    const active =
-      !environments[this.place].dry &&
-      detail !== 'low' &&
-      cam.position.y < 16 &&
-      cam.position.y > WATER + 0.032
-    const dirty =
-      !this.uniforms.reflecting.value ||
-      Math.abs(cam.aspect - this.mirror.aspect) > 0.001 ||
-      cam.position.distanceToSquared(this.lastEye) > 0.81 ||
-      Math.abs(cam.quaternion.dot(this.lastTurn)) < 0.9988
-    this.uniforms.reflecting.value = active ? 1 : 0
-    if (!active || (!dirty && ++this.frame % (detail === 'high' ? 2 : 4))) return
-    const view = this.mirror
-    if (!reflectCamera(view, cam, this.uniforms.reflectionProject.value)) {
-      this.uniforms.reflecting.value = 0
-      return
-    }
-    this.lastEye.copy(cam.position)
-    this.lastTurn.copy(cam.quaternion)
-    const size = (detail === 'high' ? 784 : 384) * Math.min(1, cam.aspect)
-    this.rt.setSize(Math.round(size), Math.round(size / cam.aspect))
-    this.sky.position.copy(view.position)
-    const last = renderer.getRenderTarget()
-    const shadows = renderer.shadowMap.autoUpdate
-    try {
-      renderer.shadowMap.autoUpdate = false
-      renderer.setRenderTarget(this.rt)
-      renderer.render(scene, view)
-    } finally {
-      renderer.setRenderTarget(last)
-      renderer.shadowMap.autoUpdate = shadows
-      this.sky.position.copy(cam.position)
-    }
+    const high = detail === 'high'
+    unbindDeck(this.uniforms)
+    // Alternate the sea and deck passes to keep the expensive frames apart.
+    const index = this.frame++
+    const seaSize = environments[this.place].dry || detail === 'low' ? 0 : high ? 784 : 384
+    const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % (high ? 2 : 4) === 0)
+    this.uniforms.reflecting.value = sea ? 1 : 0
+    const { level, pool, wet } = this.polish
+    if (level === undefined || detail === 'low' || (!high && !pool && !wet)) return
+    const active = this.deck.render(
+      renderer,
+      scene,
+      cam,
+      this.sky,
+      high ? 592 : 348,
+      index % (high ? 4 : 6) === 1,
+      level,
+      0.014,
+    )
+    if (active) bindDeck(this.uniforms, this.deck, level)
   }
   backdrop(show: boolean) {
     this.sky.visible = show
     this.water.visible = show
+    if (!show) unbindDeck(this.uniforms)
   }
   dispose() {
-    this.rt.dispose()
+    unbindDeck(this.uniforms)
+    this.ocean.dispose()
+    this.deck.dispose()
     disposeTree(this.group)
   }
 }

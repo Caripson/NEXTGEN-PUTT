@@ -3,6 +3,7 @@ import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
 import { CUP, floorAt, normalize, patchCorners, type Course } from '../../course/geometry'
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
+import { polish } from './reflection'
 import { terraces } from '../clearance'
 import { tint, v3 } from '../art'
 import type { Detail } from '../types'
@@ -20,8 +21,14 @@ const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
 const varying =
   'varying vec3 ngPos; varying vec3 ngTerrain; varying vec4 ngEdge; varying vec2 ngStrip;\n'
 const declarations = `
+#ifdef NG_POLISH
+uniform sampler2D ngDeckMap;
+uniform mat4 ngDeckProjection;
+uniform vec3 ngDeck;
+#endif
 uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
 uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
+uniform vec2 ngGust;
 uniform vec4 ngPlan;
 uniform float ngDay,ngLantern,ngClock,ngWet,ngLights;
 #ifdef NG_BOUNDARY
@@ -165,7 +172,8 @@ const pigment = `
     gloss=.68;
     shimmer=.026;
   } else if (mat>4.5) {
-    vec4 ripple=texture2D(ngWave,p*.68+ngClock*vec2(.056,-.045));
+    vec2 flow=ngClock*min(1.7,.76+.084*length(ngGust))*vec2(.056,-.045)+ngGust*.011;
+    vec4 ripple=texture2D(ngWave,p*.68+flow);
     vec4 current=texture2D(ngWave,p*.36+ngClock*vec2(-.031,.022));
     float v=ripple.g+ripple.a-1.;
     float shore=edgeDistance(p);
@@ -173,14 +181,17 @@ const pigment = `
     float depth=smoothstep(.0,.31,shore);
     float edge=1.-smoothstep(.006,.086,shore+.036*(current.x-.5));
     float caustic=pow(abs(current.y*current.z+ripple.b*ripple.r),3.);
-    vec3 deep=mix(vec3(.008,.11,.21),vec3(.016,.44,.485),.44+v);
-    base=mix(vec3(.056,.498,.495),deep,depth);
-    base+=vec3(.14,.251,.21)*caustic;
-    base+=vec3(.46,.79,.78)*edge*smoothstep(.252,.727,current.g+ripple.z-.5);
+    vec3 deep=mix(vec3(.005,.047,.085),vec3(.01,.296,.341),.46+v);
+    base=mix(vec3(.046,.239,.226),deep,depth);
+    float cycle=ngClock*.814;
+    float fold=abs(sin(p.x*23.+v*4.+cycle)+sin(p.y*18.-cycle+1.6*current.r)+sin(dot(p,vec2(17.,8.))-cycle*1.1));
+    float lobe=exp(-6.43*fold)*(1.-smoothstep(.007,.062,length(fwidth(p))));
+    base+=vec3(.118,.202,.167)*(caustic+lobe*.36);
+    base+=vec3(.235,.407,.446)*edge*smoothstep(.252,.727,current.g+ripple.z-.5);
     base*=.523+.477*smoothstep(0.,.024,shore);
-    gloss=.148;
+    gloss=.217;
     heightMM=(v+current.y-.5)*8.;
-    shimmer=.438;
+    shimmer=.186;
   } else {
     vec4 grit=texture2D(ngWave,p*.69);
     float mineral=intensity(texture2D(ngCliff,p*2.17).rgb)-.526;
@@ -224,14 +235,33 @@ const pigment = `
     gloss=mix(gloss,.32+.14*bull+.21*groove,bezel);
     shimmer=mix(shimmer,.22-.179*bull,bezel);
   }
-  if(ngWet>.0){
-    float absorbent=mat<.5||mat>2.5?.47:1.;
+  if(ngWet>.0 && mat<4.5){
+    float absorbent=mat<.5||mat>2.5?.18:1.;
     float wet=ngWet*absorbent;
     float glint=texture2D(ngWave,p*.341).y;
     base*=1.-.236*wet;
     shimmer+=wet*(.266+glint*.184);
     gloss=mix(gloss,.212+.13*glint,wet);
     heightMM*=1.-.374*wet;
+    #ifdef NG_POLISH
+      // Millimetre-scale spreading raindrop rings on hard surfaces only.
+      // A stable cell, clock and wind sample also reproduce them in replay.
+      if(absorbent>.5&&d<8.){
+        vec2 cell=p*4.29;
+        vec2 tile=floor(cell);
+        float seed=grain(tile+17.);
+        float age=fract(ngClock*(.82+.6*seed)+seed*31.743);
+        vec2 drop=vec2(seed,grain(tile.yx+32.))*.39+.305;
+        vec2 delta=fract(cell)-drop-clamp(ngGust,-8.,8.)*age*.003;
+        float reach=length(delta);
+        float scale=1.-smoothstep(.42,.91,age);
+        float band=(reach-.345*age)*22.;
+        float ring=cos(band*2.7)*exp(-abs(band)*.74)*scale;
+        float weight=1.-smoothstep(.004,.012,length(fwidth(p)));
+        heightMM+=ring*weight*1.35;
+        shimmer+=abs(ring)*weight*.21;
+      }
+    #endif
   }
   if(mouth)base*=.63+.37*smoothstep(.15,.256,r);
   diffuseColor.rgb=max(vec3(.0005),base*max(.34,1.-mask.r*.91));
@@ -381,7 +411,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
       )
     shader.fragmentShader =
       (boundary ? '#define NG_BOUNDARY\n' : '') +
-      (detail === 'low' ? '' : '#define NG_PILE\n') +
+      (detail === 'low' ? '' : '#define NG_PILE\n#define NG_POLISH\n') +
       varying +
       declarations +
       shader.fragmentShader
@@ -413,6 +443,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
         float spill=ngLights*(.09+.91*(1.-ngDay))*max(0.,1.0-exp(-led*32.));
         float dropoff=.871*exp(-led*8.6)+.129*exp(-led*2.8);
         outgoingLight+=vec3(.058,1.,1.33)*spill*dropoff*(.041+1.12*diffuseColor.g);
+        ${polish}
         #include <opaque_fragment>
       `,
         )

@@ -83,6 +83,9 @@ export class Materials {
   }
   readonly waves = waveSlopes()
   readonly uniforms = {
+    ngDeckMap: { value: null as T.Texture | null },
+    ngDeckProjection: { value: new T.Matrix4() },
+    ngDeck: { value: new T.Vector3() },
     ngTeak: { value: null as T.Texture | null },
     ngSchist: { value: null as T.Texture | null },
     ngFacade: { value: null as T.Texture | null },

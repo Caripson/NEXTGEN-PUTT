@@ -136,7 +136,10 @@ export function ballMesh(style: Style, normal = dimples(), light?: Light) {
       float spark=pow(max(0.,dot(ray,ngDisc)),87.);
       float wash=pow(max(0.,dot(ray,ngSun)),8.);
       float rim=pow(max(0.,dot(facing,ngSun)),3.)*fres;
-      outgoingLight*=mix(.65,1.08,upper)*mix(.49,1.,pit);
+      float dimples=1.-pit;
+      float bounceLight=clamp(dot(facing,normalize(vec3(-.2,.284,.734))),.0,1.);
+      outgoingLight*=mix(.59,1.095,upper)*(1.-.724*dimples);
+      outgoingLight+=skylight*diffuseColor.rgb*bounceLight*.072;
       outgoingLight+=gloss*(.116+.34*fres)*(.71+.31*ngDay);
       // A soft key keeps the moulded details legible with the sun behind them.
       outgoingLight+=skylight*.19*pow(max(0.,dot(normal,normalize(vec3(-.43,.57,.71)))),33.);

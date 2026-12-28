@@ -5,11 +5,17 @@ import { WORLD_LAYER, MIRROR_LAYER } from '../types'
 /** In a reflection, the water itself is the near clipping plane. Removing
  * submerged scenery before rasterisation keeps foundations out of the sky.
  * Return the exact view-projection used to draw the cached reflection. */
-export function reflectCamera(view: T.PerspectiveCamera, eye: T.PerspectiveCamera, project: T.Matrix4) {
+export function reflectCamera(
+  view: T.PerspectiveCamera,
+  eye: T.PerspectiveCamera,
+  project: T.Matrix4,
+  level = WATER,
+  clearance = -0.015,
+) {
   view.copy(eye)
   view.layers.set(WORLD_LAYER)
   view.layers.enable(MIRROR_LAYER)
-  view.position.y = 2 * WATER - eye.position.y
+  view.position.y = 2 * level - eye.position.y
   const forward = eye.getWorldDirection(new T.Vector3())
   forward.y *= -1
   view.lookAt(forward.add(view.position))
@@ -19,7 +25,7 @@ export function reflectCamera(view: T.PerspectiveCamera, eye: T.PerspectiveCamer
     view.updateProjectionMatrix()
   }
   view.updateMatrixWorld()
-  const plane = new T.Plane(new T.Vector3(0, 1, 0), -WATER + 0.015).applyMatrix4(
+  const plane = new T.Plane(new T.Vector3(0, 1, 0), -level - clearance).applyMatrix4(
     view.matrixWorldInverse,
   )
   const clip = new T.Vector4(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant)

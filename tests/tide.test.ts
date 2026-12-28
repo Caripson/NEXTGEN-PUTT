@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
 import { compile, WATER } from '../src/course/geometry'
+import { part } from '../src/course/model'
+import {
+  reflectingSurface,
+  PlanarReflection,
+  bindDeck,
+  unbindDeck,
+} from '../src/render/surfaces/reflection'
 import { template } from '../src/editor/templates'
 import { reflectCamera, waterSheet, waveRoom } from '../src/render/surfaces/tide'
 import { MIRROR_LAYER, WORLD_LAYER, WATER_LAYER } from '../src/render/types'
@@ -63,4 +70,43 @@ test('Sea mesh resolves the near field but stays low cost in the desert. A sea-l
   assert.equal(waveRoom(compile(hole)), 1)
   for (const p of hole.parts) p.y = WATER + 0.012
   assert.equal(waveRoom(compile(hole)), 0)
+})
+
+test('The varnish pass excludes the polished plane itself and handles a raised wet surface', () => {
+  const view = new T.PerspectiveCamera(),
+    camera = new T.PerspectiveCamera(51, 1.66, 0.018, 290)
+  camera.position.set(1, 5, 3)
+  camera.lookAt(0, 3, -4)
+  camera.updateMatrixWorld()
+  const projection = new T.Matrix4()
+  assert(reflectCamera(view, camera, projection, 3, 0.014))
+  const p = new T.Vector3(0, 3, -4)
+  assert(p.clone().applyMatrix4(projection).z < -1)
+  assert(p.clone().setY(3.018).applyMatrix4(projection).z > -1)
+  assert(Math.abs(p.clone().project(camera).y + p.clone().applyMatrix4(projection).y) < 1e-8)
+  const hole = template('Reflections', 'line')
+  assert.equal(reflectingSurface(compile(hole)).level, undefined)
+  hole.conditions.weather = 'rain'
+  assert.equal(reflectingSurface(compile(hole)).level, 0)
+  hole.conditions.weather = 'clear'
+  hole.parts[1].surface = 'wood'
+  hole.parts[1].y = 3
+  assert.equal(reflectingSurface(compile(hole)).level, 3)
+  hole.parts.push({ ...part('water', 'pond', 0, -2, 2.4), width: 2, length: 2, drape: true })
+  const surface = reflectingSurface(compile(hole))
+  assert.equal(surface.level, 3)
+  assert(surface.pool)
+  const kit = {
+    ngDeckProjection: { value: new T.Matrix4() },
+    ngDeck: { value: new T.Vector3() },
+    ngDeckMap: { value: null as T.Texture | null },
+  }
+  const mirror = new PlanarReflection()
+  bindDeck(kit, mirror, surface.level)
+  assert.equal(kit.ngDeckMap.value, mirror.map)
+  assert.equal(kit.ngDeck.value.x, 3)
+  unbindDeck(kit)
+  assert.equal(kit.ngDeckMap.value, null)
+  assert.equal(kit.ngDeck.value.y, 0)
+  mirror.dispose()
 })
