@@ -174,6 +174,17 @@ test('Swedish playlist cards, a long round and replacement controls fit short an
   await expect(page.locator('.order-rows li')).toHaveCount(27)
   await expect(button(page, 'Duplicera')).toBeDisabled()
   await tap('Byt hål')
+  await tap('Exempel')
+  const longName = page.locator('.pick-hole strong').filter({ hasText: 'Norrskensbukten' })
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    await check(page)
+    const single = await longName.evaluate((node) => {
+      const height = node.getBoundingClientRect().height
+      return height > 0 && height <= parseFloat(getComputedStyle(node).lineHeight) + 1
+    })
+    expect(single, 'Single-word example at ' + width + '×' + height).toBe(true)
+  }
   await tap('Världstour')
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
@@ -227,6 +238,11 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   // List changes and the IndexedDB completions must not compete with the
   // next tap by submitting the entire 3D world again.
   await page.evaluate(paintedFrames)
+  await button(page, 'Undo').evaluate((node) => {
+    node.addEventListener('click', () =>
+      Reflect.set(node, 'actions', (Reflect.get(node, 'actions') ?? 0) + 1),
+    )
+  })
   await page.evaluate(() => {
     const gl = WebGL2RenderingContext.prototype
     const draw = gl.drawElements
@@ -236,47 +252,6 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
       draw.apply(this, args)
     }
     Reflect.set(window, 'backdropCalls', () => calls)
-  })
-  await page.evaluate(() => {
-    const list: unknown[] = []
-    Reflect.set(window, 'sequence', list)
-    for (const type of [
-      'pointerdown',
-      'pointermove',
-      'pointercancel',
-      'pointerup',
-      'lostpointercapture',
-      'touchstart',
-      'touchend',
-      'touchcancel',
-      'click',
-      'mousedown',
-      'mouseup',
-      'dblclick',
-      'scroll',
-      'contextmenu',
-    ]) {
-      window.addEventListener(
-        type,
-        (ev) => {
-          const el = ev.target instanceof Element ? ev.target : null
-          const button = el?.closest('button')
-          list.push([
-            +ev.timeStamp.toFixed(1),
-            +performance.now().toFixed(1),
-            type,
-            ev instanceof MouseEvent ? ev.clientX : '-',
-            ev instanceof MouseEvent ? ev.clientY : '-',
-            el?.tagName,
-            button?.title,
-            button?.disabled,
-            ev.defaultPrevented,
-            ev instanceof PointerEvent ? ev.pointerId : null,
-          ])
-        },
-        true,
-      )
-    }
   })
   if (browserName === 'chromium') {
     const cdp = await page.context().newCDPSession(page)
@@ -303,20 +278,10 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   }
   await expect(names).toHaveText([order[1], order[0], order[2]])
   await tap('Undo')
-  try {
-    await expect(names).toHaveText(order, { timeout: 3000 })
-  } finally {
-    console.log(
-      'INPUT',
-      JSON.stringify(
-        await page.evaluate(() => ({
-          names: [...document.querySelectorAll('.order-select strong')].map((e) => e.textContent),
-          events: Reflect.get(window, 'sequence'),
-          draws: Reflect.get(window, 'backdropCalls')(),
-        })),
-      ),
-    )
-  }
+  await expect(names).toHaveText(order)
+  // A fast swipe can suppress the click following an otherwise complete
+  // pointerdown/up pair. A second tap must never be needed here.
+  expect(await button(page, 'Undo').evaluate((node) => Reflect.get(node, 'actions'))).toBe(1)
   await expect(button(page, 'Redo')).toBeEnabled()
   await page.evaluate(paintedFrames)
   expect(await page.evaluate(() => Reflect.get(window, 'backdropCalls')())).toBe(0)

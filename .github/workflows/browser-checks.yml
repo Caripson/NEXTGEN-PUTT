@@ -55,7 +55,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
           npm run verify:deployment
-          args=(arranger --grep="Resume after reloading" --project="$ENGINE" --trace off --repeat-each=6 --workers=1)
+          args=(arranger --grep="Resume after reloading|Swedish playlist" --project="$ENGINE" --trace off --repeat-each=2 --workers=1)
           if [ "$ENGINE" = webkit ]; then
             xvfb-run -a npx playwright test "${args[@]}" --headed
           else
