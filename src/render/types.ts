@@ -1,5 +1,5 @@
 import type * as T from 'three'
-import type { Part } from '../course/model'
+import type { Part, Conditions } from '../course/model'
 import type { Course } from '../course/geometry'
 import type { windAt } from '../simulation/world'
 export type Wind = ReturnType<typeof windAt>
@@ -7,6 +7,8 @@ export type Quality = 'auto' | 'low' | 'medium' | 'high'
 export type Detail = Exclude<Quality, 'auto'>
 export interface SceneTime {
   seconds: number
+  /** Temporary atmosphere in the editor. The saved course stays immutable. */
+  ambience?: Conditions
   tick: number
   wind: Wind
   daylight: number

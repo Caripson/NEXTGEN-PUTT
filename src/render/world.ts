@@ -299,8 +299,9 @@ export class World {
     u.ngClock.value = t.reduced ? 0 : t.seconds
     u.ngGust.value.set(t.wind.x, t.wind.z)
     u.ngSun.value.copy(this.air.key.position).sub(this.air.key.target.position).normalize()
-    u.ngLights.value = c.hole.conditions.lights
-    u.ngLantern.value = Math.min(1.7, Math.max(0, (0.82 - t.daylight) * 2.1) * c.hole.conditions.lights)
+    const lights = (t.ambience ?? c.hole.conditions).lights
+    u.ngLights.value = lights
+    u.ngLantern.value = Math.min(1.7, Math.max(0, (0.82 - t.daylight) * 2.1) * lights)
     this.env.update(t)
     this.field.update(
       t,

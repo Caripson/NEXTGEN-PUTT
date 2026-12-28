@@ -6,8 +6,7 @@ import { reflectCamera } from './tide'
 /** One auxiliary mirror per hole, even for an imported course with many
  * painted pools and decks. Prefer water over timber, then the largest flat
  * reflecting area. Uneven ground fades to its material's own sky response. */
-export function reflectingSurface(c: Course) {
-  const wet = c.hole.conditions.weather === 'rain'
+export function reflectingSurface(c: Course, wet = c.hole.conditions.weather === 'rain') {
   const weights = new Map<number, number>()
   const add = (y: number, weight: number) => {
     const plane = Math.round(y * 100) / 100

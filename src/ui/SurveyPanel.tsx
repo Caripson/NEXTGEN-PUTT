@@ -1,3 +1,4 @@
+import { SkyPanel } from './SkyPanel'
 import { useState } from 'react'
 import { DECK, WATER } from '../course/geometry'
 import { swatches } from '../course/finishes'
@@ -257,6 +258,10 @@ function Lens({ g }: { g: Game }) {
             <Icon name="swap" size={18} />
             {b.reverse}
           </button>
+          <button type="button" onClick={() => s.startSky(g.prefs.reduced)}>
+            <Icon name="sunshine" size={18} />
+            {t.sky.title}
+          </button>
           <MarkActions g={g} />
         </aside>
       )}
@@ -293,6 +298,7 @@ export function SurveyPanel({ g }: { g: Game }) {
     m = s.survey!,
     t = g.lang,
     b = t.survey
+  if (m.sky) return <SkyPanel g={g} />
   if (m.inView) return <Lens g={g} />
   const { cut, at } = m
   const { floor, layers } = at

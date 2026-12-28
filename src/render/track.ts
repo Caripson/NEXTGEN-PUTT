@@ -529,7 +529,7 @@ export function track(
       }
       move(t)
       objects.group.visible = !t.hideScenery
-      if (objects.group.visible) objects.update(t, c.hole.conditions.lights)
+      if (objects.group.visible) objects.update(t, (t.ambience ?? c.hole.conditions).lights)
       drawFlag?.(t, hidePole)
     },
   }

@@ -1,3 +1,4 @@
+import { nightSky } from './night'
 import { CUP } from '../../course/geometry'
 const fineNoise = `
 float hash(vec2 p){
@@ -17,6 +18,7 @@ uniform sampler2D ngCloud,ngDawn,ngWave;
 uniform vec2 wind;
 varying vec3 dir;
 ${fineNoise}
+${nightSky}
 void main(){
   vec3 ray=normalize(dir);
   float d=distance(ray,sun);
@@ -62,6 +64,10 @@ void main(){
   col=mix(col,hazeColor,veil*(1.-smoothstep(.028,.39,h)*.82));
   vec2 skyPix=floor(ray.xy*580.);
   col+=(1.-smoothstep(.08,.31,day))*step(.998,hash(skyPix))*.68*smoothstep(.046,.45,h);
+  if(ngNight.y>.00001) {
+    vec3 polar=skyAtNight(ray,angle,col,veil);
+    col=mix(col,polar,ngNight.y);
+  }
   col+=.006*(hash(gl_FragCoord.xy)-.5);
   gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(2.2)),1.);
   #include <colorspace_fragment>
@@ -69,6 +75,7 @@ void main(){
 `
 export const oceanFragment = `
 uniform float time,day,reflecting,desert,storm,cavern,veil,visibility;
+uniform vec4 ngNight;
 uniform bool ngRefractBed;
 uniform vec3 hazeColor;
 #ifdef LOW_CUP
@@ -133,7 +140,9 @@ void main(){
     vec3 sunlit=mix(vec3(.83,.78,.94),vec3(.95,1.14,1.08),smoothstep(.06,.68,day));
     base=mix(base,base*sunlit+vec3(.0,.075,.061)*day,lagoon);
     color=mix(base,reflected,.23+.69*fres);
+    strength*=1.-ngNight.y;
     color+=vec3(1.,.57,.183)*streak*strength*(.72+max(0.,slope.y)*.86);
+    color+=vec3(.38,.57,.928)*ngNight.y*ngNight.w*(.423*streak+flash+.12*pow(max(0.,dot(ray,sun)),129.))*(1.-veil);
     color+=vec3(1.,.84,.49)*strength*(flash*2.7+.3*pow(max(0.,dot(ray,sun)),140.));
     float glitter=pow(max(0.,dot(ray,sun)),376.);
     float spark=smoothstep(.04,.31,capillary.x*crossSea.y);
@@ -220,7 +229,8 @@ void main(){
     color*=1.-.39*mask.b;
     color+=vec3(.47,.185,.049)*ngLantern*mask.g*max(.01,.65+slope.y);
   }
-  color=mix(color,horizon*(.44+.68*day),smoothstep(42.,148.,dist)*.75);
+  vec3 horizonTint=mix(horizon*(.44+.68*day),vec3(.153,.215,.347),ngNight.y);
+  color=mix(color,horizonTint,smoothstep(42.,148.,dist)*(.75+.25*ngNight.y));
   color=mix(color,hazeColor,veil*smoothstep(8.,49.,dist));
   gl_FragColor=vec4(pow(clamp(color,0.,1.),vec3(2.2)),1.);
   #include <colorspace_fragment>

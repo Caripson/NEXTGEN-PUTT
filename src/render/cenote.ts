@@ -210,7 +210,10 @@ export const cenote: Designer = (course, detail) => {
       kit.fall.update(t)
       const sec = (clock.value = t.reduced ? 0 : t.seconds)
       level.value = 0.34 + 0.91 * t.daylight
-      motes.material.opacity = Math.min(0.91, 0.325 + 0.35 * course.hole.conditions.lights)
+      motes.material.opacity = Math.min(
+        0.91,
+        0.325 + 0.35 * (t.ambience ?? course.hole.conditions).lights,
+      )
       for (let i = 0; i < count; i++) {
         const a = 2.4 * i + sec * 0.027
         const x = cx + (dx + 1.31) * Math.sin(a),

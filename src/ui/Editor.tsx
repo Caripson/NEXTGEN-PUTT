@@ -132,7 +132,17 @@ export function Editor({ g }: { g: Game }) {
       if (s.survey) {
         const m = s.survey
         if (m.inView) {
-          if (e.code === 'KeyV') s.previewShot(false)
+          if (m.sky && (e.metaKey || e.ctrlKey) && (e.code === 'KeyZ' || e.code === 'KeyY')) {
+            if (e.shiftKey || e.code === 'KeyY') m.sky.redo()
+            else m.sky.undo()
+          } else if (m.sky && e.code === 'Space' && !(e.target as HTMLElement).closest('button'))
+            m.sky.play()
+          else if (m.sky && e.code === 'Enter' && !(e.target as HTMLElement).closest('button'))
+            s.endSky(true)
+          else if (e.code === 'KeyW') {
+            if (m.sky) s.endSky(false)
+            else s.startSky(g.prefs.reduced)
+          } else if (e.code === 'KeyV' && !m.sky) s.previewShot(false)
           else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight')
             m.heading += (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 0.25)
           else if (e.code === 'ArrowUp' || e.code === 'ArrowDown')
@@ -264,6 +274,7 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyU')
         s.startSculpt(d.selected && isShape(d.selected) && !d.multiple ? d.selected : undefined)
       else if (e.code === 'KeyI') s.startSurvey()
+      else if (e.code === 'KeyW') s.startSky(g.prefs.reduced)
       else if (e.code === 'KeyT') s.startTiming()
       else if (e.code === 'KeyJ') s.startLab()
       else if (e.code === 'KeyP') s.startLandscape(e.shiftKey && !!d.course.faces.length)

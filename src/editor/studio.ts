@@ -39,6 +39,7 @@ import { Timing } from './timing'
 import { Lab, type LabSettings } from './lab'
 import { Sculpt, SculptGesture } from './sculpt'
 import { Landscape } from './landscape'
+import { SkyStudio } from './sky'
 import { Survey, surfacePoint, type Marker } from './survey'
 import { lessonPath, prompts, stations, surround, tryObstacle, type Fixture } from './lesson'
 import { compose, type Composition } from '../render/composition'
@@ -363,7 +364,7 @@ export class Studio {
     )
       this.invalidate()
   }
-  view(seconds: number): CameraState {
+  view(seconds: number, photo = false): CameraState {
     const s = this.survey
     if (s?.inView)
       return {
@@ -380,6 +381,7 @@ export class Studio {
             : innerHeight < 480
               ? 0.12
               : 0.065,
+        ...((!photo && s.sky?.framing) || {}),
         locked: false,
         reduced: true,
       }
@@ -784,6 +786,37 @@ export class Studio {
     this.refit = true
     this.world.setTrace([])
     if (tee) this.previewShot(true, true)
+    this.invalidate()
+  }
+  startSky(reduced: boolean) {
+    if (this.survey?.sky) return
+    const direct = !this.survey
+    if (direct) this.startSurvey(true)
+    const m = this.survey
+    if (!m) return
+    this.cancel()
+    if (!m.inView) {
+      // An unfinished draft can still be lit from the first working plane.
+      m.inView = true
+      m.heading = this.d.course.tee.yaw
+      m.initialHeading = m.heading
+      this.world.rig.reset()
+    }
+    m.sky = new SkyStudio(this.d.hole.conditions, this.trials.seed, direct, reduced)
+    this.invalidate()
+  }
+  endSky(apply: boolean) {
+    const m = this.survey
+    const sky = m?.sky
+    if (!m || !sky) return
+    this.cancel()
+    m.sky = undefined
+    if (sky.direct) this.closeSurvey()
+    if (apply && sky.changed) {
+      const { weather, sky: style, ...conditions } = sky.edited
+      this.d.conditions({ ...conditions, weather, sky: style })
+      m.sunlight = sky.edited.daylight
+    }
     this.invalidate()
   }
   previewShot(visible: boolean, tee = false) {

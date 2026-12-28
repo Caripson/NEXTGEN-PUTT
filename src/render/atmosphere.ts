@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
-import { clamp, type Place, type Weather } from '../course/model'
+import { daylightRig } from '../course/sky'
+import { clamp, type Conditions, type Place, type Weather } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER, type SceneTime } from './types'
 import { disposeTree, markLayer } from './art'
 
@@ -30,6 +31,8 @@ export class Atmosphere {
   private polish!: ReturnType<typeof reflectingSurface>
   private frame = 0
   private place: Place
+  private site!: Course
+  private live?: Conditions
   private angle: number
   private weather: Weather = 'clear'
   private field = new WeatherField(this.group)
@@ -46,6 +49,7 @@ export class Atmosphere {
       ...this.rim.uniforms,
       ...plan,
       sun: { value: new T.Vector3() },
+      ngNight: { value: new T.Vector4() },
       zenith: { value: rgb(zenith) },
       horizon: { value: rgb(horizon) },
       deep: { value: rgb(deep) },
@@ -118,14 +122,41 @@ export class Atmosphere {
       this.uniforms.ngContact.value = plan.ngContact.value
       this.uniforms.ngPlan.value = plan.ngPlan.value
     }
-    this.polish = reflectingSurface(c)
+    this.site = c
+    this.live = undefined
     this.ocean.clear()
     this.rim.clear(c)
     this.deck.clear()
     unbindDeck(this.uniforms)
     this.uniforms.room.value = waveRoom(c)
     this.uniforms.reflecting.value = 0
-    this.weather = c.hole.conditions.weather ?? 'clear'
+    this.setWeather(c.hole.conditions)
+    const low = c.cup.y - CUP_DEPTH <= WATER && c.hole.parts.some((p) => p.kind === 'cup')
+    const m = this.water.material
+    this.uniforms.pocket.value.set(c.cup.x, c.cup.z)
+    if (low !== Boolean(m.defines.LOW_CUP)) {
+      if (low) m.defines.LOW_CUP = 1
+      else delete m.defines.LOW_CUP
+      m.needsUpdate = true
+    }
+  }
+  private setWeather(env: Conditions) {
+    if (this.live === env) return
+    const rain = env.weather === 'rain'
+    if (!this.live || rain !== this.polish.wet) {
+      this.polish = reflectingSurface(this.site, rain)
+      this.deck.clear()
+    }
+    const previous = this.live
+    this.live = env
+    if (
+      previous &&
+      previous.weather === env.weather &&
+      previous.wind === env.wind &&
+      previous.bearing === env.bearing
+    )
+      return
+    this.weather = env.weather ?? 'clear'
     this.uniforms.veil.value =
       this.weather === 'mist' ? 1 : this.weather === 'snow' ? 0.91 : this.weather === 'rain' ? 0.83 : 0
     this.uniforms.ngWet.value = this.weather === 'rain' ? 1 : 0
@@ -139,15 +170,7 @@ export class Atmosphere {
             ? 0.57
             : 0,
     )
-    this.field.set(c.hole.conditions)
-    const low = c.cup.y - CUP_DEPTH <= WATER && c.hole.parts.some((p) => p.kind === 'cup')
-    const m = this.water.material
-    this.uniforms.pocket.value.set(c.cup.x, c.cup.z)
-    if (low !== Boolean(m.defines.LOW_CUP)) {
-      if (low) m.defines.LOW_CUP = 1
-      else delete m.defines.LOW_CUP
-      m.needsUpdate = true
-    }
+    this.field.set(env)
   }
   update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3) {
     // Keep sea-level haze on the horizon. A camera lifted to inspect a small
@@ -164,9 +187,11 @@ export class Atmosphere {
     u.time.value = time.reduced ? 0 : time.seconds
     u.wind.value.set(time.wind.x, time.wind.z)
     const day = (u.day.value = time.daylight)
-    // Frame the same sunset on narrow screens. Lighting and reflections share this vector.
-    const azimuth = this.place === 'krabi' ? this.angle * clamp(cam.aspect * 0.69, 0.28, 1) : this.angle
-    const sun = u.sun.value.set(azimuth, day * day * 0.42 - 0.039, -1).normalize()
+    const env = time.ambience ?? this.site.hole.conditions
+    this.setWeather(env)
+    const rig = daylightRig(env, this.angle, cam.aspect, day)
+    const sun = u.sun.value.set(rig.x, rig.y, rig.z).normalize()
+    u.ngNight.value.set(rig.index, rig.moons, rig.phase, rig.illumination)
     u.ngDisc.value.copy(sun)
     this.sky.position.copy(cam.position)
     this.water.position.x = cam.position.x
@@ -222,6 +247,14 @@ export class Atmosphere {
       this.fog.density = Math.min(0.022, 0.195 / altitude)
       this.fog.color.set(0x526279).lerp(new T.Color(0xc5d7bd), day)
       this.hemi.groundColor.lerp(new T.Color(0x719870), 0.39)
+    }
+    if (rig.moons > 0 && this.place !== 'cenote') {
+      // Keep the ball readable on a moonless night. The key moves with
+      // the moon while the hemisphere gets cool, diffuse sky light.
+      this.key.color.lerp(new T.Color(0xc8e1ff), rig.moons)
+      this.key.intensity *= 1 + rig.moons * (0.77 * rig.illumination - 0.214)
+      this.hemi.color.lerp(new T.Color(0x9bceff), rig.moons * 0.79)
+      this.fog.color.lerp(new T.Color(0x304774), rig.moons * 0.7)
     }
     const effect = this.weather
     if (effect === 'rain' || effect === 'snow' || effect === 'mist') {

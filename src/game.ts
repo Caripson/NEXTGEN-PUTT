@@ -927,6 +927,7 @@ export class Game {
     else if (this.screen === 'studio' && this.studio) {
       if (this.studio.lesson) this.studio.leaveLesson()
       else if (this.studio.timing) this.studio.endTiming(false)
+      else if (this.studio.survey?.sky) this.studio.endSky(false)
       else if (this.studio.survey?.inView) this.studio.previewShot(false)
       else if (this.studio.survey) this.studio.closeSurvey()
       else if (this.studio.sculpt) this.studio.finishSculpt(false)
@@ -1143,7 +1144,7 @@ export class Game {
     }
     try {
       survey.photoError = false
-      this.render(0, true)
+      this.render(0, true, true)
       this.world.canvas.toBlob((blob) => {
         if (!blob) return fail()
         try {
@@ -1156,7 +1157,7 @@ export class Game {
       fail()
     }
   }
-  private render(dt: number, drawWorld: boolean) {
+  private render(dt: number, drawWorld: boolean, photo = false) {
     const c = this.course,
       r = this.round,
       b = this.ball
@@ -1244,7 +1245,7 @@ export class Game {
       frame.hidden = false
     }
     if (this.screen === 'studio' && this.studio) {
-      frame.view = this.studio.view(seconds)
+      frame.view = this.studio.view(seconds, photo)
       frame.preview = this.studio.forecast
       frame.omit = this.studio.cutaway?.ids
       frame.grid = this.studio.d.grid
@@ -1262,6 +1263,7 @@ export class Game {
           !survey.showBall || !floor || floor.surface === 'water' || distance(frame.ball, c.cup) < 0.16
         frame.hidePole = false
         frame.time.daylight = survey.sunlight
+        if (survey.sky) Object.assign(frame.time, survey.sky.sample)
         frame.time.reduced = this.prefs.reduced
       }
       const timing = this.studio.timing
@@ -1300,6 +1302,7 @@ export class Game {
     if (this.screen === 'studio') {
       this.studio?.lab?.advance(dt)
       this.studio?.timing?.advance(dt)
+      if (this.studio?.survey?.sky?.advance(dt)) this.changed()
     }
     if (this.intervals) {
       const phase = this.round?.stage

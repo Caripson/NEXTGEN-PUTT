@@ -83,6 +83,8 @@ vec3 scenery(vec3 source, float d){
       // at a discontinuity, so a flagpole never bleeds into the sky.
       float blur=smoothstep(sharp,sharp+36.,d);
       float radius=(.0006+.00315*blur);
+      // Leave point sources as pinpricks at night, even in a low shot.
+      radius*=mix(.348,1.,smoothstep(.15,.55,daylight));
       vec2 axis=vec2(.8846,.4664);
       vec2 lens=radius*vec2(pixel.x/pixel.y,1.);
       vec3 sum=source*1.35;

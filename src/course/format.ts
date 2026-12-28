@@ -5,6 +5,7 @@ import {
   mounts,
   kinds,
   weatherEffects,
+  skies,
   places,
   scenery,
   surfaces,
@@ -138,7 +139,11 @@ const baseConditions = {
   border: options(trims),
 }
 const conditions = object(
-  { ...baseConditions, weather: options(weatherEffects) },
+  {
+    ...baseConditions,
+    weather: options(weatherEffects),
+    sky: object({ mode: options(skies), azimuth: number(-180, 180), phase: number(0, 1) }, ['mode']),
+  },
   Object.keys(baseConditions),
 )
 const hole = object({

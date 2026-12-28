@@ -78,6 +78,14 @@ export function commands(g: Game, all = false) {
     const shape = d.selected && !d.selected.locked && !d.multiple && dimensions(d.selected).length > 0
     list.push(
       {
+        id: 'sky',
+        label: t.sky.title,
+        icon: 'sunshine',
+        tip: t.sky.tip,
+        key: 'W',
+        run: () => s.startSky(g.prefs.reduced),
+      },
+      {
         id: 'material',
         label: t.coat.title,
         icon: 'brush',

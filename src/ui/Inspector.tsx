@@ -380,6 +380,14 @@ function Environment({ g }: { g: Game }) {
   return (
     <>
       <Landscapes g={g} />
+      <button
+        type="button"
+        className="paint-trigger sky-start"
+        onClick={() => g.studio!.startSky(g.prefs.reduced)}
+      >
+        <Icon name="sunshine" size={18} />
+        {t.sky.title}
+      </button>
       <button type="button" className="paint-trigger" onClick={() => g.studio!.startLandscape()}>
         <Icon name="brush" size={18} />
         {t.paint.title}

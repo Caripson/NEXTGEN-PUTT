@@ -132,7 +132,7 @@ export const highlands: Designer = (course, detail) => {
       const sec = t.reduced ? 0 : t.seconds
       lamp.material.opacity =
         clamp(0.17 + 0.85 * Math.max(0, Math.sin(sec * 1.71)) ** 9, 0, 1) *
-        course.hole.conditions.lights
+        (t.ambience ?? course.hole.conditions).lights
       sail.position.set(
         jetty.x + Math.sin(sec * 0.089) * (1.32 + dx * 0.126),
         jetty.y + 0.059 * Math.sin(sec * 1.16),

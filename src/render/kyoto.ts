@@ -58,6 +58,7 @@ export const kyoto: Designer = (course, detail) => {
     [0.18, '#ffb93eb4'],
     [1, '#ff950000'],
   ])
+  const toros: ReturnType<typeof glow>[] = []
   function toro(p: Point) {
     const stone = '#83786f'
     garden.put('taper', place(p, 0, 0.52), 0.29, 1.04, 0.29, stone)
@@ -70,7 +71,7 @@ export const kyoto: Designer = (course, detail) => {
     garden.put('cone', place(p, 0, 1.71), 0.91, 0.37, 0.91, '#59564f')
     garden.put('orb', place(p, 0, 1.98), 0.22, 0.31, 0.22, '#686459')
     const light = glow(map, place(p, 0, 1.39, 0.24), '#ffbc5f', 1.8)
-    light.material.opacity = 0.58 * course.hole.conditions.lights
+    toros.push(light)
     group.add(light)
   }
   for (const side of [-1, 1]) {
@@ -261,6 +262,8 @@ export const kyoto: Designer = (course, detail) => {
   return {
     group,
     update(t) {
+      for (const light of toros)
+        light.material.opacity = 0.58 * (t.ambience ?? course.hole.conditions).lights
       const sec = t.reduced ? 0 : t.seconds
       grove.rotation.z = Math.sin(sec * 1.28) * t.wind.x * 0.008
       school.forEach((g, i) => {

@@ -1,3 +1,4 @@
+import type { SkyStudio } from './sky'
 import { R, WATER, contains, planeY, type Course } from '../course/geometry'
 import { clamp, direction, mix, normalAngle, offset, part, point, type Point } from '../course/model'
 import { validate, type IssueKey } from '../course/validate'
@@ -34,6 +35,7 @@ export class Survey {
   fall: ReturnType<typeof fallLines>
   cut: ReturnType<typeof profile>
   inView = false
+  sky?: SkyStudio
   showBall = true
   heading = 0
   initialHeading = 0

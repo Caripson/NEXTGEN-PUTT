@@ -20,6 +20,7 @@
     "src/editor/connector.ts",
     "src/editor/profile.ts",
     "src/editor/survey.ts",
+    "src/editor/sky.ts",
     "src/editor/timing.ts",
     "src/editor/lab.ts",
     "src/editor/sketch.ts",

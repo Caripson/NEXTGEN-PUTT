@@ -295,7 +295,7 @@ export const singapore: Designer = (course, detail) => {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      const value = (1.17 - 0.835 * t.daylight) * course.hole.conditions.lights
+      const value = (1.17 - 0.835 * t.daylight) * (t.ambience ?? course.hole.conditions).lights
       lanterns?.update(value, sec, t.reduced)
       traffic.update(sec, value)
       wheels.update(sec, value)
