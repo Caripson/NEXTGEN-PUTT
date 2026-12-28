@@ -185,6 +185,10 @@ export class Atmosphere {
       .lerp(new T.Color(0xbdd7dd), day ** 2)
     if (this.place === 'vik') this.fog.color.set(0xa6b8bf)
     if (this.place === 'singapore') this.fog.color.set(0x513f78).lerp(new T.Color(0xc3cae1), day)
+    if (this.place === 'wadi') {
+      this.fog.color.set(0x8e5361).lerp(new T.Color(0xffc28e), day)
+      this.fog.density = Math.min(0.0138, 0.257 / altitude)
+    }
     if (this.place === 'giza') {
       this.fog.color.set(0xb07065).lerp(new T.Color(0xfad4ab), day)
       this.fog.density = Math.min(0.016, 0.256 / altitude)

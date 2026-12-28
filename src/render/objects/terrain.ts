@@ -7,12 +7,16 @@ import type { Model } from './kit'
 export function terrain(m: Model) {
   const { at, rnd, h, solid, p, green, land, stone, sand, glass, fall, detail } = m
   switch (p.decor) {
+    case 'stoneArch':
+      m.canyon.arch(at, rnd, p.color ?? '#d78557')
+      break
     case 'cliff':
     case 'mesa':
     case 'islet': {
       const type = p.decor === 'mesa' ? 'mesa' : p.decor === 'islet' ? 'islet' : 'karst'
       const foliage = type === 'mesa' ? 0 : detail ? 0.42 : 0.16
-      land.peak(
+      const ridge = type === 'mesa' ? m.canyon : land
+      ridge.peak(
         type,
         place(p, 0, -0.106 * h),
         h * (type === 'islet' ? 0.886 : 0.493),

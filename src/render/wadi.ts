@@ -1,66 +1,73 @@
+import { caravan } from './caravan'
 import { Relief } from './relief'
 import { sceneryBounds } from './clearance'
 import * as T from 'three'
 import { WATER } from '../course/geometry'
 import { DEG, offset, point, seeded, type Point } from '../course/model'
-import { Art, place, radialTexture } from './art'
-import { boulder, clump } from './props'
+import { escarpment } from './escarpment'
+import { redDesert, desertLife } from './desert'
+import { Art, radialTexture } from './art'
+import { boulder } from './props'
 import type { Designer } from './types'
 
 /** Layered stone spires with iron-rich ledges and an eroded talus skirt. */
 export const wadi: Designer = (course, detail) => {
   const group = new T.Group(),
     rock = new Relief(detail),
-    floor = new Art({ clod: 'rock', box: 'masonry', mesh: 'cloth' }),
+    floor = new Art('sandstone'),
     rnd = seeded(1918)
   const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
-  const veg = course.hole.conditions.vegetation
+  const { land, y } = redDesert(course, detail)
+  const cx = (minX + maxX) / 2
+  let serial = 0
   function sandstone(p: Point, r: number, h: number, n: number) {
-    const far = n <= 2
-    rock.peak('mesa', p, r * 0.862, h, rnd, 0, far)
+    // Mesh density must not move the adjacent cliffs or seal the skyline.
+    const form = seeded(9018 + ++serial * 383)
+    const far = n <= 3
+    rock.peak('mesa', p, r * 0.862, h, form, 0, far)
     for (let i = 1; i < Math.min(n, detail === 'high' ? 5 : 3); i++) {
-      const foot = offset(p, i * 137, r * (0.53 + 0.15 * rnd()))
-      const size = r * (0.22 + 0.25 * rnd())
-      rock.peak('mesa', foot, size, h * (0.42 + 0.42 * rnd()), rnd, 0, true)
+      const foot = offset(p, i * 137, r * (0.53 + 0.15 * form()))
+      const size = r * (0.22 + 0.25 * form())
+      rock.peak('mesa', foot, size, h * (0.42 + 0.42 * form()), form, 0, true)
     }
   }
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
-      const r = 3 + 3.45 * rnd(),
-        x = s === 1 ? maxX + 1.78 * r + 1 : minX - 1.78 * r - 1
-      sandstone(point(x, WATER, maxZ + 7 - i * 8), r, 5.6 + 10.38 * rnd(), detail === 'low' ? 3 : 7)
+    for (let i = 0; i < 5; i++) {
+      const r = 3 + 3.45 * rnd()
+      const x = s > 0 ? maxX + 1.78 * r + 1.18 : minX - 1.78 * r - 1.18
+      const z = maxZ + 7 - i * 7.7
+      if (z < minZ + 3.1 && s < 0) continue
+      sandstone(point(x, WATER, z), r, 4.52 + 9.73 * rnd(), 7)
     }
-    for (let i = 0; i < 57; i++) {
+    for (let i = 0; i < 37; i++) {
       const z = minZ - 4 + (maxZ - minZ + 12) * rnd()
-      const x = s > 0 ? maxX + 1.28 + 3.26 * rnd() : minX - 1.18 - 3.54 * rnd()
-      const base = point(x, WATER + 0.04, z)
-      boulder(floor, base, 0.62 + 1.96 * rnd(), rnd, i % 2 ? '#b05435' : '#d8764a')
-      if (i < 11 * veg) clump(floor, place(base, 0, 0.4), 0.84, rnd, '#b2a34d')
+      const x = s > 0 ? maxX + 2.01 + 3.26 * rnd() : minX - 1.94 - 3.54 * rnd()
+      boulder(floor, point(x, y(x, z), z), 0.456 + 1.763 * rnd(), rnd, i % 2 ? '#b86239' : '#e79168')
     }
   }
-  for (let i = 0; i < 12; i++) {
-    const q = point(i * 6.96 - 34, WATER, minZ - 21 - rnd() * 26)
-    sandstone(q, 4.76 + rnd() * 5, 8 + rnd() * 8, i % 3 ? 1 : 4)
+  // Low northern saddle. Separate the distant ranges so there is a real
+  // window of sky both through and above the eroded bridge.
+  const gate = point(cx - 8.83, WATER, minZ - 16.5)
+  rock.arch((x, v, z) => offset(gate, -11, z * 7.49, x * 7.31, v * 7.51), seeded(16191), '#de8656')
+  for (const side of [-1, 1]) {
+    const root = offset(gate, -11, 0, side * 10.15)
+    for (let i = 0; i < 6; i++) {
+      const q = offset(root, side * 69, rnd() * 6.46, rnd() * 5.4)
+      sandstone(q, 2.24 + rnd() * 2.38, 3.8 + rnd() * (i < 2 ? 3.5 : 6.68), 3)
+    }
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = cx + i * 6.96 - 60
+    const h = Math.abs(x - cx + 15) < 19 ? 1.71 + 3.3 * rnd() : 6.87 + 9.25 * rnd()
+    sandstone(point(x, WATER, minZ - 42 - rnd() * 14), 7.29 + rnd() * 5, h, i % 3 ? 1 : 3)
   }
   for (let i = 0; i < 9; i++) {
-    const p = point(minX - 19 + i * 4.74, WATER, maxZ + 15 + 9 * rnd())
-    sandstone(p, 6.36, 8.35 + rnd() * 7, 2)
+    const p = point(cx - 24 + i * 6.34, WATER, maxZ + 15 + 9 * rnd())
+    sandstone(p, 6.36, 5.35 + rnd() * 7, 2)
   }
-  for (const { sections } of course.strips) {
-    const first = sections[0],
-      last = sections.at(-1)!
-    const w = first.right.x - first.left.x,
-      l = first.center.z - last.center.z
-    if (l > 0 && w > 0)
-      floor.put(
-        'box',
-        point(first.center.x, first.center.y - 0.72, first.center.z - l / 2),
-        w,
-        0.99,
-        l,
-        '#bd6638',
-      )
-  }
+  group.add(land, escarpment(course, detail), ...desertLife(course, detail, y))
+  const animals = caravan(cx - 1.6, minZ - 8.74, y, detail === 'high')
+  group.add(animals.group)
   const n = detail === 'low' ? 32 : 78
   const parts = new T.BufferGeometry(),
     pts = new Float32Array(3 * n)
@@ -91,11 +98,12 @@ export const wadi: Designer = (course, detail) => {
     spanZ = Math.max(18, maxZ - minZ + 6)
   const wrap = (u: number, span: number) => u - Math.floor(u / span) * span - span / 2
   motes.frustumCulled = false
-  group.add(rock.build(), floor.build(), motes)
+  group.add(rock.build(true), floor.build(), motes)
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
+      animals.update(sec)
       const dx = sec * vx * 0.51 + (t.reduced ? 0 : (t.wind.x - vx) * 0.13)
       const dz = sec * vz * 0.51 + (t.reduced ? 0 : (t.wind.z - vz) * 0.13)
       for (let i = 0; i < n; i++) {

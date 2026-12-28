@@ -6,6 +6,7 @@ import { halos, type Lantern } from './objects/lamps'
 import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
 
+import { restingCamel } from './objects/camel'
 import { Mills } from './objects/mill'
 import { yacht } from './coast'
 import { plant } from './objects/plants'
@@ -192,7 +193,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   let palms = 0
   let landforms = 0
   for (const [index, p] of parts.entries()) {
-    const larger = p.decor === 'cliff' || p.decor === 'islet' || p.decor === 'mesa'
+    const larger =
+      p.decor === 'cliff' || p.decor === 'islet' || p.decor === 'mesa' || p.decor === 'stoneArch'
     const model = local(kit, p, detail && index < 36 && (!larger || landforms++ < 8)),
       rnd = model.rnd
     const h = p.height ?? 2,
@@ -337,6 +339,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         )
         break
       }
+      case 'camel':
+        restingCamel(kit.cloth, p, a, h, model.detail, !!p.mirror, p.color)
+        break
       case 'boat':
         yacht(kit.painted, p, p.yaw, h * 0.873, p.color ?? '#d94932')
         break

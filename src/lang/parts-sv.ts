@@ -47,6 +47,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   flowers: 'Ge varje väg en egen blomfärg. Med Pensel kan du lägga ut en hel rabatt.',
   sakura: 'Prova kronblad under Atmosfär. Välj en ljus krona som kontrast till mörk bambu.',
   birch: 'Ställ ett par ljusa stammar bakom en sjöbod. Ändra lövens färg för en höstbana.',
+  camel:
+    'Placera djuret på en plan yta. Vrid det i sidled för att visa sadeltäcket och byt färg på tyget.',
   acacia: 'Rama in en ökenbana med breda kronor. Håll kronan utanför spelarens siktlinje.',
   cactus: 'Förankra en grupp i sand framför en klippa. Prova låga och höga exemplar tillsammans.',
   agave: 'Kombinera låga rosetter med högre kaktusar. Spegla en planta för att variera silhuetten.',
@@ -60,6 +62,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   dune: 'Kombinera med vass eller solstolar. Välj Sand bland hindren om bollen ska bromsas.',
   waterfall: 'Placera fallet vid en klippa och vrid det mot spelaren. Prova dis över vattnet.',
   geode: 'Välj kristallernas färg. Placera en grupp på var sida om ingången till en grotta.',
+  stoneArch:
+    'Rama in en utsikt med ett naturligt stenvalv. Lägg till Grotta för en passage med fysiska väggar.',
   mesa: 'Lägg sandstensklippor i två led med olika höjd så att det blir en dalgång.',
   pyramid:
     'Bygg en silhuett av olika stora pyramider. Välj Pyramidport om bollen ska kunna spelas genom en pyramid.',

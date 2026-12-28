@@ -15,6 +15,7 @@ export type Finish =
   | 'granite'
   | 'tile'
   | 'rock'
+  | 'sandstone'
   | 'karst'
   | 'basalt'
   | 'sand'
@@ -62,6 +63,24 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.91+.22*dn.y;
     relief=mix(.014,.081,smoothstep(3.,16.,length(vViewPosition)))*rock;
     sheen=.014+.052*tide;
+  `,
+  sandstone: `
+    vec3 grain=naturalRock(p*vec3(.183,.216,.183),w);
+    vec3 fabric=naturalRock(p*vec3(.77,.54,.77),w);
+    float base=grayOf(grain),grit=grayOf(fabric);
+    vec3 mineral=texture2D(ngWave,uv*vec2(.115,.073)).rgb;
+    float bed=p.y+.21*mineral.g+.048*sin(.83*p.x+1.123*p.z)+.317*base;
+    float seam=sin(14.03*bed)+.437*sin(38.937*bed+9.32)+.41*sin(66.2*bed);
+    float joint=1.-smoothstep(.0,.51,abs(seam+1.131)+fwidth(bed)*2.1);
+    float layer=smoothstep(.15,.83,mineral.b+.16*sin(4.3*bed+mineral.r*1.63));
+    float ledge=smoothstep(-.01,.798,dn.y+(grit-.5)*.084);
+    vec3 stains=mix(vec3(.82,.61,.725),vec3(1.09,1.24,1.18),layer);
+    float brightness=clamp(1.096+(base-.57)*2.21+(grit-.534)*.69-.237*joint,.116,1.62);
+    float light=clamp(.756+dot(ngSun,dn)*.496+dn.y*.24,.34,1.);
+    vec3 shade=mix(vec3(.672,.748,.901),vec3(1.18,1.073,.936),light);
+    diffuseColor.rgb*=brightness*mix(stains,vec3(1.1,1.28,1.24),ledge*.59)*shade;
+    relief=.114*base+.046*grit-.017*joint;
+    sheen=.012;
   `,
   karst: `
     // Limestone weathers down its face. Two independent scales of mineral

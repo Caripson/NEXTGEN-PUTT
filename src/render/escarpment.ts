@@ -69,10 +69,11 @@ export function escarpment(c: Course, detail: Detail) {
   const levels = low ? 11 : high ? 29 : 19
   const capacity = columns + (low ? 1400 : 2700)
   const base = WATER - 0.473
-  const basalt = tint(0x70685d),
-    rust = tint(0xb16e48),
+  const dry = c.hole.conditions.place === 'wadi'
+  const basalt = tint(dry ? 0xb55a35 : 0x70685d),
+    rust = tint(dry ? 0xe79665 : 0xb16e48),
     moss = tint(0x567138)
-  const vegetation = Math.min(1, c.hole.conditions.vegetation)
+  const vegetation = dry ? 0 : Math.min(1, c.hole.conditions.vegetation)
   const column = (p: Point, nx: number, nz: number) => {
     const id = key(p),
       cached = lattice.get(id)
@@ -170,9 +171,9 @@ export function escarpment(c: Course, detail: Detail) {
   geo.setAttribute('color', new T.Float32BufferAttribute(colours, 3))
   geo.computeVertexNormals()
   const mat = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-  mat.userData.finish = 'rock'
+  mat.userData.finish = dry ? 'sandstone' : 'rock'
   const mesh = new T.Mesh(geo, mat)
-  mesh.name = 'Atlantic escarpment'
+  mesh.name = dry ? 'Valley foundation' : 'Atlantic escarpment'
   mesh.receiveShadow = true
   mesh.castShadow = !low
   return mesh

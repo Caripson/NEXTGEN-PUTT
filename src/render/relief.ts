@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { DEG, blend, clamp, mix, offset, point, type Point } from '../course/model'
-import { Art, place, tint } from './art'
+import { archRings } from './objects/arch'
+import { Art, place, tint, type Paint } from './art'
 import type { Detail } from './types'
 import { Foliage } from './foliage'
 
@@ -79,6 +80,16 @@ export class Relief {
     tropical = false,
   ) {
     if (tropical) this.jungle = new Foliage('jungle', detail)
+  }
+  arch(at: (x: number, y: number, z: number) => Point, rnd: Random, color: Paint) {
+    const start = this.positions.length / 3
+    const { count, sides } = archRings(at, rnd, color, this.detail, (p, c) => this.addPoint(p, c))
+    for (let i = 0; i < count; i++)
+      for (let j = 0; j < sides; j++) {
+        const a = start + i * sides + j,
+          b = start + i * sides + ((j + 1) % sides)
+        this.indices.push(a, a + sides, b, b, a + sides, b + sides)
+      }
   }
   peak(
     type: Formation,
@@ -183,7 +194,7 @@ export class Relief {
           q = contour(i * 137.5 * DEG, u, rnd() * 0.083)
         const size = r * (0.07 + 0.28 * rnd())
         this.talus.put(
-          this.detail === 'high' ? 'clod' : 'stone',
+          this.detail === 'high' && !ochre ? 'clod' : 'stone',
           q,
           size,
           size * (0.54 + 0.86 * rnd()),
@@ -314,7 +325,7 @@ export class Relief {
     this.positions.push(p.x, p.y, p.z)
     this.pigments.push(c.r, c.g, c.b)
   }
-  build() {
+  build(sandstone = false) {
     const group = new T.Group()
     if (this.indices.length) {
       const geo = new T.BufferGeometry()
@@ -323,8 +334,10 @@ export class Relief {
       geo.setIndex(this.indices)
       geo.computeVertexNormals()
       const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-      m.userData.finish = this.jungle ? 'karst' : 'rock'
-      group.add(new T.Mesh(geo, m))
+      m.userData.finish = sandstone ? 'sandstone' : this.jungle ? 'karst' : 'rock'
+      const mesh = new T.Mesh(geo, m)
+      mesh.receiveShadow = sandstone
+      group.add(mesh)
     }
     if (this.jungle) group.add(this.jungle.build(false))
     group.add(this.copses.build(false), this.talus.build(false))

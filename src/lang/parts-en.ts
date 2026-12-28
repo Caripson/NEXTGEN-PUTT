@@ -43,6 +43,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   flowers: 'Give each route a flower colour. Paint a whole border with Brush.',
   sakura: 'Try falling petals under Atmosphere. Contrast a pale crown with dark bamboo.',
   birch: 'Place light trunks behind a boathouse. Tint the leaves for an autumn course.',
+  camel:
+    'Use a flat surface. Turn the animal sideways to show the saddle blanket and tint the woven cloth.',
   acacia: 'Frame a desert fairway with broad canopies. Keep them clear of the line of sight.',
   cactus: 'Set a cluster in sand against a cliff. Mix tall and short plants.',
   agave: 'Mix low rosettes with taller cacti. Mirror a plant to change its silhouette.',
@@ -56,6 +58,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   dune: 'Pair with reeds or loungers. Use the Sand obstacle to slow the ball.',
   waterfall: 'Set the falls beside a cliff and rotate them towards the player. Try mist over the pool.',
   geode: 'Tint the crystals. Place a group on each side of a cave entrance.',
+  stoneArch: 'Frame a view with a natural stone arch. Use Cave for a passage with solid walls.',
   mesa: 'Make a valley with two rows of sandstone formations of different heights.',
   pyramid:
     'Group pyramids of different sizes on the horizon. Choose Pyramid passage for a playable opening.',
