@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { cellAt, compile, contains, DECK, planeY, R } from '../src/course/geometry'
 import { blend, distance, part, tourPlaces, point, type Point } from '../src/course/model'
 import { Rig, cupView, midPoint, type CameraState } from '../src/render/camera'
-import { clearFoundation, groundShift } from '../src/render/clearance'
+import { clearFoundation, groundShift, terraces } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
 import { launch, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
@@ -228,4 +228,20 @@ test('A 128 m custom fairway fits the phone inspector, overhead cameras and the 
       }
     }
   }
+})
+
+test('roof gardens and neon strips follow only closed, unobstructed terrace edges', () => {
+  const hole = original('singapore')
+  const deck = hole.parts.find((p) => p.kind === 'straight')!
+  const rims = () => [...terraces(compile(hole))].find(([p]) => p.id === deck.id)?.[1]
+  assert.deepEqual(rims(), [-1, 1])
+  deck.walls = 1
+  assert.deepEqual(rims(), [-1])
+  deck.walls = 2
+  assert.deepEqual(rims(), [1])
+  deck.walls = 0
+  assert.deepEqual(rims(), [])
+  deck.walls = 3
+  hole.parts.push(part('straight', 'under', deck.x, deck.z, 0, 50))
+  assert.equal(rims(), undefined)
 })

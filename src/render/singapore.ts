@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { clearFoundation, sceneryBounds } from './clearance'
+import { terraces, sceneryBounds } from './clearance'
 import { WATER } from '../course/geometry'
 import { point, seeded, type Point } from '../course/model'
 import { Art, glow, place, radialTexture, tint } from './art'
@@ -168,11 +168,7 @@ export const singapore: Designer = (course, detail) => {
       lights.put('orb', place(at, 0, 0.414), 0.102, 0.092, 0.102, '#ffc067')
     }
   }
-  const near = course.strips.filter(
-    (s) => s.owner.kind === 'straight' && !s.owner.rise && s.owner.y > 1,
-  )
-  for (const { owner: p } of near) {
-    if (!clearFoundation(course, p)) continue
+  for (const [p, sides] of terraces(course)) {
     const base = place(p, 0, -p.y + WATER, -p.length! / 2)
     tower(
       base,
@@ -181,7 +177,7 @@ export const singapore: Designer = (course, detail) => {
       Math.max(0.5, p.length! - 0.19),
       true,
     )
-    for (const s of [-1, 1]) {
+    for (const s of sides) {
       const q = place(p, p.width! * 0.5 * s, 0, -p.length! * 0.5)
       lights.put('box', place(q, 0, 0.14), 0.12, 0.032, p.length!, '#65f6f7')
       roof.put('box', place(q, s * 0.31, -0.23), 0.57, 0.49, p.length!, '#313b60')

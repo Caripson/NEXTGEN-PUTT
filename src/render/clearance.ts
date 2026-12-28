@@ -1,7 +1,7 @@
 import { Mesh, Plane, Vector3, type Object3D } from 'three'
 import { DECK, R, type Course } from '../course/geometry'
 import { designBounds, objects } from '../course/objects'
-import { DEG, type Part, type Point } from '../course/model'
+import { DEG, LEFT, RIGHT, type Part, type Point } from '../course/model'
 
 /** Generated beaches must stay below even the lowest playable surface.
  * Ignore decorative anchors such as palms rooted at the waterline. */
@@ -25,6 +25,29 @@ export function clearFoundation(c: Course, p: Part) {
     return false
   }
   return true
+}
+
+// A terrace light is attached to a physical rail. Opening a side in the
+// editor must also remove the luminous strip, spill and planter on that side.
+export function terraces(c: Course) {
+  const edges = new Map<Part, number[]>()
+  if (c.hole.conditions.place !== 'singapore') return edges
+  for (const { owner } of c.strips) {
+    if (
+      owner.kind !== 'straight' ||
+      owner.y <= 1 ||
+      owner.rise ||
+      owner.bank ||
+      !clearFoundation(c, owner)
+    )
+      continue
+    const walls = owner.walls ?? 3
+    const sides: number[] = []
+    if (walls & LEFT) sides.push(-1)
+    if (walls & RIGHT) sides.push(1)
+    edges.set(owner, sides)
+  }
+  return edges
 }
 
 /** Leave space for the author's islands and monuments without changing

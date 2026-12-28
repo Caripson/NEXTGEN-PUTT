@@ -2,6 +2,7 @@ import { isPassage } from '../../course/obstacles'
 import * as T from 'three'
 import { CUP, floorAt, patchCorners, type Course } from '../../course/geometry'
 import { DEG, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
+import { terraces } from '../clearance'
 import { tint, v3 } from '../art'
 import type { Detail } from '../types'
 import type { contact } from './contact'
@@ -15,12 +16,13 @@ const palette: Record<Surface, string> = {
   rough: '#749243',
 }
 const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
-const varying = 'varying vec3 ngPos; varying vec3 ngTerrain; varying vec2 ngEdge;\n'
+const varying =
+  'varying vec3 ngPos; varying vec3 ngTerrain; varying vec4 ngEdge; varying vec2 ngStrip;\n'
 const declarations = `
 uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
 uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
 uniform vec4 ngPlan;
-uniform float ngDay,ngLantern,ngClock,ngWet;
+uniform float ngDay,ngLantern,ngClock,ngWet,ngLights;
 float noise1(float n){return fract(sin(n*51.19)*2784.62);}
 float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float intensity(vec3 rgb){return dot(rgb,vec3(.27,.58,.15));}
@@ -48,7 +50,21 @@ const pigment = `
     vec3 fields=texture2D(ngWave,p*.039).rgb-.5;
     float patchTone=fields.b;
     vec2 fineUv=mat2(.613,-.824,.824,.613)*p;
-    vec3 nap=texture2D(ngGrass,fineUv*mix(2.84,1.58,rough)).rgb;
+    vec2 weave=fineUv*mix(2.84,1.58,rough);
+    vec3 nap=texture2D(ngGrass,weave).rgb;
+    // Offset a second layer of fibres along the eye ray. The rough has
+    // longer tufts. The filter fades them before they shimmer at a distance.
+    #ifdef NG_PILE
+      vec2 eye=(cameraPosition.xz-p)/max(.41,d);
+      vec2 skew=mat2(.613,-.824,.824,.613)*eye;
+      vec2 delta=skew*mix(.0092,.023,rough)*(.66+nap.g);
+      vec3 root=textureGrad(ngGrass,weave-delta,dFdx(weave),dFdy(weave)).rgb;
+      float rim=smoothstep(.33,.61,nap.g+nap.r*.14);
+      float depth=(root.g-.49)*.41+.36*(nap.g-root.g);
+      float range=1.-smoothstep(1.7,6.6,d);
+      nap=mix(nap,root,range*.58*(1.-rim));
+      nap.g+=depth*range*.72;
+    #endif
     float strand=clamp((nap.g-.49)*3.16+(nap.r-.24)*.683,-.55,.61);
     float tufts=(nap.g-nap.r*.36-.397)*2.8;
     float tip=clamp(tufts*.85+fields.r*.21+strand*.67,-.41,.63);
@@ -62,9 +78,13 @@ const pigment = `
     base*=1.-smoothstep(.334,.791,base.g)*.324;
     base*=vec3(1.018+(grass.r-.28)*.87+tip*.29,1.,.945+.172*strand);
     base=mix(base,base*vec3(1.13,.91,.72),rough*.82);
-    heightMM=(blade+.57*tufts)*(2.48+rough*3.1);
+    float fibre=max(.06,.68+strand*.67);
+    float brush=max(0.,dot((cameraPosition.xz-p)/max(.001,d),vec2(.52,.855))*(stripe*2.-1.));
+    base*=1.-rough*.164+.038*fibre;
+    base+=base*vec3(.191,.126,.089)*brush;
+    heightMM=(blade+.57*tufts)*(2.56+rough*4.74);
     gloss=.86-.116*grass.g;
-    shimmer=(.026+tip*.022)*value;
+    shimmer=(.021+tip*.028+brush*.015)*value;
   } else if(mat<1.5){
     vec2 uv=vec2(dot(p,ngTerrain.yz),dot(p,vec2(-ngTerrain.z,ngTerrain.y)));
     // Keep the board index stable while the camera pans. Sample with the
@@ -118,18 +138,40 @@ const pigment = `
     shimmer=.026;
   } else if (mat>4.5) {
     vec4 ripple=texture2D(ngWave,p*.68+ngClock*vec2(.056,-.045));
+    vec4 current=texture2D(ngWave,p*.36+ngClock*vec2(-.031,.022));
     float v=ripple.g+ripple.a-1.;
-    base=mix(vec3(.008,.12,.17),vec3(.016,.44,.47),.51+v);
-    gloss=.15;
-    heightMM=v*8.;
-    shimmer=.4;
+    float shore=min(ngEdge.y-abs(ngEdge.x),ngEdge.w-abs(ngEdge.z));
+    float depth=smoothstep(.0,.31,shore);
+    float edge=1.-smoothstep(.006,.086,shore+.036*(current.x-.5));
+    float caustic=pow(abs(current.y*current.z+ripple.b*ripple.r),3.);
+    vec3 deep=mix(vec3(.008,.11,.21),vec3(.016,.44,.485),.44+v);
+    base=mix(vec3(.056,.498,.495),deep,depth);
+    base+=vec3(.14,.251,.21)*caustic;
+    base+=vec3(.46,.79,.78)*edge*smoothstep(.252,.727,current.g+ripple.z-.5);
+    base*=.523+.477*smoothstep(0.,.024,shore);
+    gloss=.148;
+    heightMM=(v+current.y-.5)*8.;
+    shimmer=.438;
   } else {
     vec4 grit=texture2D(ngWave,p*.69);
+    float mineral=intensity(texture2D(ngCliff,p*2.17).rgb)-.526;
     float value=grit.x+grit.a-1.;
-    float fine=(grain(floor(p*350.))-.5)*fade;
-    base*=.98+value*.54+fine*.38;
-    heightMM=value*4.+fine*.84;
-    gloss=.89;
+    float closeUp=1.-smoothstep(.0012,.006,length(fwidth(p)));
+    float fine=(grain(floor(p*320.))-.5)*closeUp;
+    float edge=min(ngEdge.y-abs(ngEdge.x),ngEdge.w-abs(ngEdge.z));
+    float outline=ngEdge.w>0.?edge:1.;
+    float shore=outline+(.011*mineral+.019*value+.012*fine);
+    vec2 local=mat2(ngTerrain.y,-ngTerrain.z,ngTerrain.z,ngTerrain.y)*p;
+    float rake=(local.y+.036*sin(local.x*3.14)+.008*value)*133.;
+    float tine=.5+.5*cos(rake);
+    float rakeMask=(1.-smoothstep(.79,4.,fwidth(rake)))*smoothstep(.035,.128,shore);
+    float lip=1.-smoothstep(.009,.058,shore);
+    float ridge=1.-smoothstep(.007,.036,abs(shore-.062));
+    vec3 ochre=mix(vec3(.61,.44,.297),vec3(.96,.949,.986),smoothstep(.002,.059,shore));
+    base*=ochre*max(.31,.967+value*.411+fine*.531+mineral*1.16+.173*ridge-.153*tine*rakeMask);
+    heightMM=value*3.51+fine*.81+mineral*2.94+lip*9.67-ridge*3.25-tine*2.47*rakeMask;
+    gloss=.894;
+    shimmer=.012+.168*smoothstep(.35,.5,fine);
   }
   // Grooved brass with a direction mark set flush into the lane. The
   // material follows a slope or bank, including a narrow custom tee.
@@ -172,11 +214,21 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
     colors: number[] = [],
     types: number[] = [],
     edges: number[] = []
+  const neon = terraces(c)
+  const strips: number[] = []
   const push = (p: Point, color: T.Color, mat: Surface | 'water', owner: Part, lift = 0) => {
     const yaw = owner.yaw
     const width = mat === 'wood' && !isArc(owner) && owner.kind !== 'green' ? (owner.width ?? 0) : 0
     const lateral = (p.x - owner.x) * Math.cos(yaw * DEG) + (p.z - owner.z) * Math.sin(yaw * DEG)
-    edges.push(lateral, width * 0.5)
+    if (lift) {
+      const along = (p.x - owner.x) * Math.sin(yaw * DEG) - (p.z - owner.z) * Math.cos(yaw * DEG)
+      edges.push(lateral, owner.width! * 0.5, along, owner.length! * 0.5)
+    } else edges.push(lateral, width * 0.5, 0, 0)
+    const rims = neon.get(owner)
+    strips.push(
+      rims?.includes(-1) ? owner.width! * 0.5 + lateral : 40,
+      rims?.includes(1) ? owner.width! * 0.5 - lateral : 40,
+    )
     pos.push(p.x, p.y + lift, p.z)
     colors.push(color.r, color.g, color.b)
     types.push(channel[mat], Math.cos(yaw * DEG), Math.sin(yaw * DEG))
@@ -200,7 +252,8 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  geo.setAttribute('edge', new T.Float32BufferAttribute(edges, 2))
+  geo.setAttribute('edge', new T.Float32BufferAttribute(edges, 4))
+  geo.setAttribute('strip', new T.Float32BufferAttribute(strips, 2))
   geo.setAttribute('terrain', new T.Float32BufferAttribute(types, 3))
   geo.computeVertexNormals()
   const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide })
@@ -224,13 +277,14 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
       ngCup: { value: cup ? v3(cup) : new T.Vector3(300, 0, 0) },
     })
     shader.vertexShader =
-      'attribute vec3 terrain;attribute vec2 edge;' +
+      'attribute vec3 terrain;attribute vec4 edge;attribute vec2 strip;' +
       varying +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n ngPos=position;ngTerrain=terrain;ngEdge=edge;\n',
+        '#include <begin_vertex>\n ngPos=position;ngTerrain=terrain;ngEdge=edge;ngStrip=strip;\n',
       )
     shader.fragmentShader =
+      (detail === 'low' ? '' : '#define NG_PILE\n') +
       varying +
       declarations +
       shader.fragmentShader
@@ -258,6 +312,10 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
         vec3 sky=mix(vec3(.22,.32,.49),vec3(.79,.84,.93),ngDay);
         outgoingLight+=sheen*(sky+vec3(1.,.51,.18)*halo*4.3);
         outgoingLight+=(diffuseColor.rgb+.052)*ngLantern*vec3(2.25,1.04,.27)*mask.g;
+        float led=min(ngStrip.x,ngStrip.y);
+        float spill=ngLights*(.09+.91*(1.-ngDay))*max(0.,1.0-exp(-led*32.));
+        float dropoff=.871*exp(-led*8.6)+.129*exp(-led*2.8);
+        outgoingLight+=vec3(.058,1.,1.33)*spill*dropoff*(.041+1.12*diffuseColor.g);
         #include <opaque_fragment>
       `,
         )
