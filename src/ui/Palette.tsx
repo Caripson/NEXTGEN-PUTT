@@ -62,6 +62,17 @@ export function Palette({ g }: { g: Game }) {
           )}
         </label>
       </div>
+      {!max && !studio.search && (studio.shelf === 'all' || studio.shelf === 'track') && (
+        <div className="palette-actions">
+          <button type="button" className="draw-trigger" onClick={() => studio.startPath()}>
+            <Icon name="route" size={21} />
+            {studio.d.hole.parts.some((p) => p.kind === 'cup' || p.kind === 'tee')
+              ? t.draw.strip
+              : t.draw.title}
+            <Icon name="chevron" size={16} />
+          </button>
+        </div>
+      )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (
         <div className="empty-shelf">

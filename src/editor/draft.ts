@@ -7,6 +7,7 @@ import {
   type Course,
   type Socket,
 } from '../course/geometry'
+import type { Join, Plan } from './route'
 import { designBounds } from '../course/objects'
 import { MAX_PARTS } from '../course/format'
 import {
@@ -190,8 +191,8 @@ export class Draft {
     this.current = { ...this.current, selected: id }
     this.onChange(false)
   }
-  fit(aspect: number, scenery = true) {
-    const b = scenery ? designBounds(this.course) : this.course.bounds
+  fit(aspect: number, scenery = true, course = this.course) {
+    const b = scenery ? designBounds(course) : course.bounds
     this.view.focus = point((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2, (b.minZ + b.maxZ) / 2)
     this.view.distance = Math.max(
       8,
@@ -281,6 +282,30 @@ export class Draft {
     parts = parts.concat(p)
     this.transact({ ...this.hole, parts }, p.id)
     return p
+  }
+  /** Commit the preview as normal parts. Joining opens only the exact
+   * end chosen for this extension, in the same undo item as the new track. */
+  layPath(plan: Plan, join?: Join) {
+    if (plan.problem || !plan.pieces.length || plan.pieces.length + this.hole.parts.length > MAX_PARTS)
+      return false
+    const pieces = plan.pieces.map((p) => ({ ...p, id: newId() }))
+    if (
+      pieces.some(
+        (p) =>
+          !validCoordinates(p) ||
+          (uniqueMarker(p.kind) && this.hole.parts.some((q) => q.kind === p.kind)),
+      )
+    )
+      return false
+    const prior = join
+      ? this.hole.parts.map((p) =>
+          p.id === join.id ? { ...p, walls: (normalize(p).walls ?? 0) & ~join.wall } : p,
+        )
+      : this.hole.parts
+    const next = { ...this.hole, parts: [...prior, ...pieces] }
+    const selected = pieces.find((p) => p.kind === 'cup') ?? pieces.at(-1)!
+    this.transact(next, selected.id)
+    return true
   }
   /** One brush gesture is one revision, save, rebuild and undo entry.
    * Each object remains a normal editable, independently movable part. */

@@ -1,5 +1,6 @@
 import { Vector3 } from 'three'
 import {
+  compile,
   contains,
   floorAt,
   nearestOnWall,
@@ -21,6 +22,7 @@ import {
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
 import { Guides } from './guides'
+import { Sketch } from './sketch'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
@@ -35,7 +37,7 @@ type Drag = {
   at: XY
   origin: Point
   anchor: Point
-  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick'
+  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin'
   id?: string
   motion: boolean
   start: Point
@@ -62,6 +64,7 @@ interface Workspace {
 
 export class Studio {
   private area?: Workspace
+  private refit = false
   surface?: SVGSVGElement
   tab: StudioTab = 'parts'
   tool?: Tool
@@ -72,6 +75,8 @@ export class Studio {
   pan = false
   repeat = false
   planScenery = true
+  sketch?: Sketch
+  private previousView?: { drawer: boolean; view: Draft['view']; pan: boolean }
   private brush?: Brush
   warning?: Issue
   private drag?: Drag
@@ -98,8 +103,10 @@ export class Studio {
   viewport(area: Workspace) {
     const prev = this.area
     this.area = area
-    if (!prev || prev.width !== area.width || prev.height !== area.height) this.fit()
-    else if (
+    if (this.refit || !prev || prev.width !== area.width || prev.height !== area.height) {
+      this.refit = false
+      this.fit()
+    } else if (
       prev.left !== area.left ||
       prev.right !== area.right ||
       prev.top !== area.top ||
@@ -129,9 +136,13 @@ export class Studio {
     const { width, height, left, right, top, bottom } = this.area
     const w = Math.max(50, right - left),
       h = Math.max(50, bottom - top)
-    this.d.fit(w / h, this.showScenery)
+    const extra = this.sketch?.plan.pieces
+    const c = extra?.length
+      ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
+      : this.d.course
+    this.d.fit(w / h, this.showScenery, c)
     const range = fitCourse(
-      this.d.course,
+      c,
       this.d.view.focus,
       0,
       studioAngle(this.d.view.inspect),
@@ -142,7 +153,7 @@ export class Studio {
       this.showScenery,
     )
     this.d.view.distance = clamp(
-      Math.max(range, (this.d.view.distance * height) / h),
+      Math.max(range, ((this.d.view.distance * height) / h) * (c.faces.length ? 0.8 : 1)),
       3,
       MAX_CAMERA_RANGE,
     )
@@ -204,6 +215,61 @@ export class Studio {
     }
     if (this.small) this.drawer = false
     this.invalidate()
+  }
+  startPath() {
+    this.cancel()
+    this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.tool = undefined
+    this.pan = false
+    this.warning = undefined
+    this.d.view.inspect = false
+    this.d.view.yaw = this.d.view.pitch = 0
+    this.drawer = !this.small
+    this.sketch = new Sketch(this.d.course, () => this.invalidate())
+    this.invalidate()
+  }
+  finishPath(apply: boolean) {
+    const sketch = this.sketch
+    if (!sketch) return
+    if (apply && !this.d.layPath(sketch.plan, sketch.data.join)) return
+    const saved = this.previousView
+    this.cancel()
+    this.sketch = undefined
+    this.previousView = undefined
+    if (apply) {
+      this.refit = sketch.data.options.complete
+      this.drawer = !this.small
+      this.tab = 'properties'
+    } else if (saved) {
+      this.d.view = saved.view
+      this.pan = saved.pan
+      this.drawer = saved.drawer
+    }
+    this.invalidate()
+  }
+  private drawPoint(at: XY, index: number) {
+    const sketch = this.sketch!
+    const pins = sketch.data.pins
+    const height = pins[index]?.y ?? pins.at(-1)?.y ?? 0
+    const p = this.ground(at, height)
+    const round = (n: number) => (this.d.grid ? Math.round(n * 10) / 10 : n)
+    const prev = pins[index - 1]
+    const axis = (q: number, other?: number) =>
+      this.d.snap && other !== undefined && Math.abs(q - other) < 0.14 ? other : round(q)
+    return sketch.constrain(point(axis(p.x, prev?.x), height, axis(p.z, prev?.z)), index)
+  }
+  private nearPin(at: XY) {
+    const sketch = this.sketch!
+    let found = -1,
+      d = 22
+    sketch.data.pins.forEach((v, i) => {
+      const s = dist(at, this.screen(v))
+      if (s < d) {
+        found = i
+        d = s
+      }
+    })
+    return found
   }
   private screen(p: Point) {
     const v = project.set(p.x, p.y, p.z).project(this.world.camera)
@@ -324,9 +390,24 @@ export class Studio {
     this.fingers.set(e.pointerId, at)
     if (this.fingers.size > 1) {
       this.d.finish(true)
+      this.sketch?.end(true)
       this.drag = undefined
       this.brush = undefined
       this.invalidate()
+      return
+    }
+    if (this.sketch && !this.pan && e.button === 0 && !e.shiftKey) {
+      const index = this.nearPin(at)
+      const pin = this.sketch.data.pins[index]
+      if (pin) this.sketch.begin(index)
+      this.drag = {
+        kind: pin ? 'pin' : 'draw',
+        at,
+        anchor: pin ?? point(),
+        origin: this.ground(at, pin?.y ?? 0),
+        start: point(),
+        motion: false,
+      }
       return
     }
     const hits = this.pick(at)
@@ -371,7 +452,7 @@ export class Studio {
     const to = { x: e.clientX, y: e.clientY }
     this.cursor = to
     if (!this.fingers.has(e.pointerId)) {
-      if (this.tool) this.dirty = true
+      if (this.tool || this.sketch) this.dirty = true
       return
     }
     const a = this.fingers.get(e.pointerId)!
@@ -393,6 +474,18 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'draw':
+        break
+      case 'pin': {
+        if (this.sketch) {
+          const round = (n: number) => (this.d.grid ? Math.round(n * 10) / 10 : n)
+          this.sketch.change({
+            x: round(drag.anchor.x + next.x - drag.origin.x),
+            z: round(drag.anchor.z + next.z - drag.origin.z),
+          })
+        }
+        break
+      }
       case 'add':
         if (this.brush && this.tool) this.brush.extend(this.preview(this.tool, to))
         break
@@ -424,6 +517,22 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
+    if (this.sketch) {
+      if (drag.kind === 'pin') this.sketch.end()
+      else if (drag.kind === 'draw') {
+        const count = this.sketch.data.pins.length
+        const join =
+          this.d.snap && !count
+            ? this.sketch.sockets
+                .filter((q) => dist(this.screen(q), p) < 23)
+                .sort((a, b) => dist(this.screen(a), p) - dist(this.screen(b), p))[0]
+            : undefined
+        this.sketch.add(this.drawPoint(p, count), join)
+      }
+      this.cursor = undefined
+      this.invalidate()
+      return
+    }
     if (drag.kind === 'add') {
       if (this.tool) {
         this.brush?.extend(this.preview(this.tool, p))
@@ -445,7 +554,11 @@ export class Studio {
     }
     this.invalidate()
   }
+  lost(id: number) {
+    if (this.fingers.has(id)) this.cancel()
+  }
   cancel() {
+    this.sketch?.end(true)
     this.brush = undefined
     this.cursor = undefined
     this.d.finish(true)
@@ -454,7 +567,7 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    this.place(kind, { x, y })
+    if (!this.sketch) this.place(kind, { x, y })
   }
   draw() {
     const root = this.surface
@@ -476,6 +589,16 @@ export class Studio {
     this.previous = size
     const c = this.d.course
     const guides = new Guides((p) => this.screen(p))
+    if (this.sketch) {
+      for (const p of c.hole.parts) guides.mark(p, v.yaw)
+      const hover =
+        this.cursor && !this.pan && !this.sketch.moving && this.nearPin(this.cursor) < 0
+          ? this.drawPoint(this.cursor, this.sketch.data.pins.length)
+          : undefined
+      guides.route(this.sketch, hover, this.d.snap)
+      guides.write(root)
+      return
+    }
     const selected =
       !this.showScenery && this.d.selected?.kind === 'decor' ? undefined : this.d.selected
     const accent = this.warning ? '#ff785f' : '#ffce67'

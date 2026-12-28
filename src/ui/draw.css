@@ -1,0 +1,221 @@
+.editor.drawing {
+  --panelLeft: 0px;
+}
+.palette-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 9px;
+}
+.draw-trigger {
+  flex: 1;
+  padding: 0 12px;
+  gap: 9px;
+  min-height: 46px;
+  border-radius: 11px;
+  background: linear-gradient(115deg, #14564f, #103f49);
+  border: 1px solid #39988b;
+  color: #e4ffef;
+  font-size: 14px;
+  font-weight: 690;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+.draw-trigger .icon:first-child {
+  color: #86ffde;
+}
+.draw-trigger .icon:last-child {
+  margin-left: auto;
+  color: #99eacd;
+}
+.editor .draw-trigger:hover {
+  background: #197165;
+}
+.edit-surface text {
+  font-family: inherit;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+  stroke: #072738;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.drawing-head .studio-save {
+  max-width: min(32vw, 460px);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.drawing-head .studio-name small {
+  padding: 0 0 3px;
+}
+.drawing-head .studio-name strong {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.draw-status {
+  min-height: 60px;
+  padding: 12px 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.28;
+  background: #164858;
+  border-bottom: 1px solid #8ad1ce28;
+  color: #a5ffe9;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.draw-status > .icon {
+  flex: none;
+}
+.draw-status[data-issue='true'] {
+  background: #52322a;
+  color: #ffe2b7;
+}
+.draw-status .studio-btn {
+  margin-left: auto;
+  border: 1px solid currentColor;
+  border-radius: 10px;
+}
+.drawing-controls .numeric {
+  flex-wrap: wrap;
+}
+.drawing-controls .numeric > div {
+  margin-left: auto;
+}
+.drawing-controls .properties > p {
+  margin: 6px 0;
+  color: #bad7dc;
+  font-size: 13px;
+}
+.path-station {
+  background: #ffffff08;
+  border: 1px solid #fff3;
+  border-radius: 12px;
+  padding: 0 7px 8px;
+}
+.path-station > div:first-child,
+.path-report span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.path-station > div:first-child {
+  color: #ffd27c;
+  text-align: center;
+}
+.path-station .split-path {
+  display: flex;
+  width: 100%;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.path-report {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  border-block: 1px solid #fff2;
+  padding: 12px 0;
+}
+.path-report span b {
+  color: var(--sea);
+}
+.mini.drawing .history-tools {
+  position: static;
+  background: none;
+}
+.mini.drawing .commit-path {
+  padding: 0 13px;
+  gap: 6px;
+  min-height: 44px;
+}
+.mini.drawing .studio-name {
+  min-width: 0;
+  margin-inline: 4px;
+}
+.mini.drawing .studio-name strong {
+  font-size: 16px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.mini .draw-status {
+  min-height: 58px;
+  padding: 3px 7px 3px 12px;
+  flex: none;
+  font-size: 13px;
+  line-height: 1.18;
+  order: 2;
+}
+.mini .draw-status span {
+  flex: 1;
+}
+@media (max-width: 380px) {
+  .mini.drawing .commit-path .icon {
+    display: none;
+  }
+  .mini.drawing .commit-path {
+    padding: 0 10px;
+  }
+  .mini .draw-status > .icon {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  .mini.drawing .draw-status {
+    order: 0;
+    font-size: 12px;
+    min-height: 50px;
+    padding: 2px 6px;
+  }
+  .mini.drawing .draw-status > .icon {
+    display: none;
+  }
+  .editor.mini.drawing:not(.expanded) {
+    --side-space: calc(clamp(114px, 24vw, 170px) + env(safe-area-inset-right));
+  }
+  .mini.drawing:not(.expanded) .drawing-controls {
+    width: var(--side-space);
+    right: 0;
+    padding-right: env(safe-area-inset-right);
+  }
+  .mini.drawing:not(.expanded) .draw-status {
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 13px;
+    min-height: 100%;
+  }
+  .mini.drawing:not(.expanded) .draw-status span {
+    flex: none;
+  }
+  .mini.drawing:not(.expanded) .draw-status .studio-btn {
+    width: 100%;
+  }
+}
+.path-station details {
+  margin-bottom: 5px;
+}
+.path-station summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 12px;
+  color: #b5d3e2;
+  font-variant-numeric: tabular-nums;
+}
+.path-station summary .icon {
+  margin-left: auto;
+}
+.path-station summary::-webkit-details-marker {
+  display: none;
+}
+.path-station details[open] summary .icon {
+  transform: rotate(180deg);
+}

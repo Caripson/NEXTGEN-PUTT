@@ -14,6 +14,8 @@
     "src/editor/brush.ts",
     "src/editor/palette.ts",
     "src/editor/templates.ts",
+    "src/editor/route.ts",
+    "src/editor/sketch.ts",
     "src/editor/scenes.ts",
     "src/welcome/green.ts"
   ],

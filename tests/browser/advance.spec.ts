@@ -47,8 +47,8 @@ test('Quick Play counts down after the replay and wraps from Krabi to Tylösand 
   const issues = await resume(page, krabi(), true)
   await expect(page.locator('.cinema')).toBeVisible({ timeout: 110000 })
   await expect(page.locator('.next-hole')).toHaveCount(0)
-  await button(page, 'Skip').tap()
-  await expect(page.locator('.finish')).toContainText('2 strokes')
+  // Let the recorded putt finish naturally. A replay has its own clock.
+  await expect(page.locator('.finish')).toContainText('2 strokes', { timeout: 85000 })
   await expect(page.locator('.next-photo')).toContainText('Tylösand')
   await expect(button(page, 'Stay here')).toBeVisible()
   await page.screenshot({ path: info.outputPath('next.jpg'), quality: 90 })

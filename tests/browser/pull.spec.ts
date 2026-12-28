@@ -66,7 +66,14 @@ test('Drag the projected ball, cancel safely, then putt once from its previous l
     expect((await saved(page)).serial).toBe(0)
   }
   for (const mode of ['Overview', 'Top', 'Shot']) {
+    await expect(handle(page)).toBeVisible()
+    const old = await handle(page).evaluate((el) => (el as HTMLElement).style.transform)
     await button(page, 'Change camera').click()
+    // A user grabs the ball in the newly rendered view. Wait for the
+    // renderer to project it, even on an entirely software GL backend.
+    await expect
+      .poll(() => handle(page).evaluate((el) => (el as HTMLElement).style.transform))
+      .not.toBe(old)
     await drag(page, 0.27)
     await expect(value(page), mode).toHaveText(/^2[5678]/)
     await page.keyboard.press('Escape')

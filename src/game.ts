@@ -818,7 +818,8 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.tool) {
+      if (this.studio.sketch) this.studio.finishPath(false)
+      else if (this.studio.tool) {
         this.studio.tool = undefined
         this.studio.invalidate()
       } else void this.openLibrary()
@@ -829,6 +830,7 @@ export class Game {
   }
   resetView() {
     if (this.input?.charge.active || !this.course) return
+    this.input?.placeBall(undefined)
     this.view = neutral()
     const b = this.ball
     this.aim =
@@ -840,6 +842,7 @@ export class Game {
   }
   cycle() {
     if (this.input?.charge.active) return
+    this.input?.placeBall(undefined)
     const mode = this.view.mode === 'shot' ? 'overview' : this.view.mode === 'overview' ? 'top' : 'shot'
     this.view = { ...neutral(), mode, yaw: mode === 'shot' ? this.aim : mode === 'overview' ? 19 : 0 }
     this.changed()

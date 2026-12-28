@@ -1,5 +1,6 @@
 import { patchCorners, trackSection, type Course } from '../course/geometry'
-import { isTrack, offset, type Part, type Point } from '../course/model'
+import type { Sketch } from './sketch'
+import { distance, isTrack, offset, type Part, type Point } from '../course/model'
 import { isPassage, passage, vertices } from '../course/obstacles'
 import { reach } from './palette'
 
@@ -14,6 +15,10 @@ const pos = ({ x, y }: Pixel) => xy(x, y)
  * each pan. Batch paths by style within each layer and reuse their DOM nodes. */
 export class Guides {
   private layers: Path[] = []
+  private labels: { at: Pixel; text: string; fill: string; size: number }[] = []
+  private text(at: Pixel, text: string, fill: string, size: number) {
+    this.labels.push({ at, text, fill, size })
+  }
   private batch = new Map<string, Path>()
   constructor(private project: Project) {}
   layer() {
@@ -30,6 +35,8 @@ export class Guides {
     }
   }
   write(root: SVGSVGElement) {
+    // All values here are local geometry and text nodes, never HTML.
+    while (root.lastElementChild?.localName === 'text') root.lastElementChild.remove()
     for (const [i, path] of this.layers.entries()) {
       const node =
         root.children[i] ??
@@ -44,6 +51,16 @@ export class Guides {
       set('stroke-dasharray', path.dash)
     }
     while (root.childElementCount > this.layers.length) root.lastElementChild!.remove()
+    for (const { at, text, fill, size } of this.labels) {
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+      label.setAttribute('x', String(at.x))
+      label.setAttribute('y', String(at.y + size * 0.34))
+      label.setAttribute('fill', fill)
+      label.setAttribute('text-anchor', 'middle')
+      label.setAttribute('font-size', String(size))
+      label.textContent = text
+      root.appendChild(label)
+    }
   }
   line(a: Point, b: Point, color: string, w = 1) {
     this.path(`M${pos(this.project(a))}L${pos(this.project(b))}`, color, w)
@@ -78,6 +95,90 @@ export class Guides {
   }
   cursor({ x, y }: Pixel) {
     this.path(`M${xy(x - 9, y)}h18M${xy(x, y - 9)}v18`, '#ffffffec', 1.7)
+  }
+  route(sketch: Sketch, hover?: Point, snap = true) {
+    const { pins, active, options, join } = sketch.data,
+      plan = sketch.plan
+    const warn = plan.problem && pins.length > 1
+    const color = warn ? '#ff8b71' : '#83fce4'
+    const fill = {
+      felt: '#31986ced',
+      wood: '#b67a46ed',
+      stone: '#929aaced',
+      sand: '#e5bb7eed',
+      rough: '#688b3aed',
+    }[options.surface]
+    const path = (points: Point[]) => 'M' + points.map((q) => pos(this.project(q))).join('L')
+    const outline = (points: Point[], w = 2.4) =>
+      this.path(
+        path(points),
+        options.rails ? '#ffe9b9' : color,
+        w,
+        'none',
+        options.rails ? 'none' : '6 5',
+      )
+    for (const p of plan.pieces) {
+      if (!isTrack(p)) continue
+      if (p.kind === 'green') {
+        const total = p.turn!,
+          arc = Array.from({ length: 53 }, (_, i) =>
+            offset(p, p.yaw + total * (i / 52 - 0.5), p.width! / 2),
+          )
+        this.path(path(arc) + 'Z', 'none', 0, fill)
+        outline(arc)
+      } else {
+        const n = Math.max(1, Math.ceil(Math.abs(p.turn ?? 0) / 5))
+        const track = Array.from({ length: n + 1 }, (_, i) => trackSection(p, i / n))
+        const left = track.map((q) => q.left),
+          right = track.map((q) => q.right)
+        this.path(path([...left, ...right.slice().reverse()]) + 'Z', 'none', 0, fill)
+        outline(left)
+        outline(right)
+        if (p.walls! & 4) outline([left[0], right[0]])
+        if (p.walls! & 8) outline([left[n], right[n]])
+        this.path(path(track.map((q) => q.center)), '#fffbe1ad', 1.25, 'none', '4 6')
+      }
+    }
+    this.layer()
+    if (snap && !pins.length)
+      for (const p of sketch.sockets) {
+        this.circle(p, 8, '#1ccfa6', '#082637', 2)
+        this.line(p, offset(p, p.yaw, 0.66), '#b6fff1', 2)
+      }
+    if (join && pins.length === 1) this.line(join, offset(join, join.yaw, 5), '#81f1df', 1.5)
+    if (pins.length > 1)
+      this.path(path(pins), warn ? color : '#d2ffedd9', warn ? 2.3 : 1.2, 'none', '4 4')
+    const end = pins.at(-1)
+    if (hover && (!end || distance(end, hover) > 0.23)) {
+      if (end) this.path(path([end, hover]), '#dbfdf4d4', 1.6, 'none', '4 5')
+      this.circle(hover, 5, '#173342bb', '#f4fcff', 1.6)
+    }
+    for (let i = 1; i < pins.length; i++) {
+      const a = this.project(pins[i - 1]),
+        b = this.project(pins[i])
+      const d = Math.hypot(a.x - b.x, a.y - b.y)
+      if (d < 93) continue
+      this.text(
+        {
+          x: (a.x + b.x) * 0.5 + ((a.y - b.y) * 15) / d,
+          y: (a.y + b.y) * 0.5 - ((a.x - b.x) * 15) / d,
+        },
+        distance(pins[i - 1], pins[i]).toFixed(1) + ' m',
+        '#fffbea',
+        11,
+      )
+    }
+    this.layer()
+    for (const [i, p] of pins.entries()) {
+      const at = this.project(p)
+      const accent = warn && plan.at === i ? '#ff8b71' : i === active ? '#ffcf72' : '#a7fff5'
+      if (i === active) this.disc(at, 17, '#102d4366', accent, 1.8)
+      this.disc(at, 11, '#0d2b3f', accent, 1.8)
+      this.text(at, String(i + 1), accent, 12)
+      if (options.complete && i === pins.length - 1 && i > 0) {
+        this.path('M' + xy(at.x, at.y - 11) + 'v-21h1l15 5-14 5v11Z', '#042032', 1, '#ff7254')
+      }
+    }
   }
   outline(c: Course, p: Part, accent: string) {
     this.layer()
