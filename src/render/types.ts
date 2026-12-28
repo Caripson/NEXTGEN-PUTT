@@ -27,3 +27,6 @@ export type Designer = (course: Course, detail: Detail) => Landscape
 export const WORLD_LAYER = 1
 export const WATER_LAYER = 2
 export const MIRROR_LAYER = 3
+// User-placed props keep their true depth in the 3D inspector. During a
+// gameplay survey they sit behind the playable deck for route readability.
+export const DECOR_LAYER = 4

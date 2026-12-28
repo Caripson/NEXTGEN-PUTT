@@ -20,6 +20,7 @@ import { track } from './track'
 import {
   WORLD_LAYER,
   WATER_LAYER,
+  DECOR_LAYER,
   type Detail,
   type Designer,
   type Landscape,
@@ -342,7 +343,7 @@ export class World {
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
     if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
-      if (lens) this.lens.end(r)
+      if (lens) this.lens.end(r, camera, c, this.air.key, true)
       return
     }
     // A tall palm or a dense grove between the eye and the deck must not hide
@@ -353,16 +354,18 @@ export class World {
     try {
       camera.layers.set(WORLD_LAYER)
       camera.layers.enable(WATER_LAYER)
+      if (!t.inspect) camera.layers.enable(DECOR_LAYER)
       r.render(this.scene, camera)
       r.autoClear = false
       r.clearDepth()
       camera.layers.set(0)
+      if (t.inspect) camera.layers.enable(DECOR_LAYER)
       r.render(this.scene, camera)
     } finally {
       camera.layers.mask = mask
       r.autoClear = clear
     }
-    if (lens) this.lens.end(r)
+    if (lens) this.lens.end(r, camera, c, this.air.key, false)
   }
   private clearStage() {
     this.air?.dispose()

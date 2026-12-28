@@ -30,7 +30,7 @@ import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
 import { decor } from './props'
 import { foundation } from './objects/foundation'
-import { MIRROR_LAYER, WORLD_LAYER, type Detail, type SceneTime } from './types'
+import { MIRROR_LAYER, DECOR_LAYER, type Detail, type SceneTime } from './types'
 import type { Materials } from './surfaces/library'
 import { contact } from './surfaces/contact'
 import { ground } from './surfaces/ground'
@@ -505,7 +505,7 @@ export function track(c: Course, detail: Detail, holeNumber: number, maps: Mater
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
   objects.group.add(bases.build())
-  markLayer(objects.group, WORLD_LAYER)
+  markLayer(objects.group, DECOR_LAYER)
   root.add(ground(c, detail, maps, plan), art.build(), objects.group)
   root.traverse((node) => node.layers.enable(MIRROR_LAYER))
   return {

@@ -1,5 +1,7 @@
 import * as T from 'three'
 import type { Detail } from '../types'
+import type { Course } from '../../course/geometry'
+import { aerialShader, focusShader, focusLimit } from './aerial'
 
 /**
  * All passes read this frame only. No temporal history to smear the ball, leak a
@@ -84,6 +86,7 @@ void main(){
 // average of occlusion, so the sky never picks up a broad dark silhouette.
 const spread =
   common +
+  aerialShader +
   `
 uniform sampler2D gathered;
 void main(){
@@ -100,7 +103,7 @@ void main(){
     broad+=texture2D(gathered,vUV+ray*p*(1.5+8.8*k*k)).rgb*(.091-.055*k);
     ray=mat2(-.73737,.67549,-.67549,-.73737)*ray;
   }
-  gl_FragColor=vec4(broad,a.a*.36+b.a*.16);
+  gl_FragColor=vec4(broad+haze(xyz(vUV)),a.a*.36+b.a*.16);
 }`
 
 // Preserve high-frequency detail on the carpet. Blend along strong edges
@@ -110,6 +113,7 @@ const develop =
   `
 uniform sampler2D gathered, diffuse;
 vec3 sampleColour(vec2 v){return texture2D(frame,v).rgb;}
+${focusShader}
 vec3 edges(vec3 a) {
   vec2 stepX=vec2(pixel.x,0.),stepY=vec2(0.,pixel.y);
   float l=luma(sampleColour(vUV-stepX));
@@ -138,6 +142,7 @@ void main() {
   vec4 a=texture2D(gathered,vUV);
   vec4 b=texture2D(diffuse,vUV);
   float range=metres(vUV);
+  colour=scenery(colour,range);
   float ao=mix(b.a,a.a,.22)*(1.-smoothstep(27.,62.,range));
   vec3 bloom=b.rgb;
   #ifdef FINE
@@ -190,6 +195,11 @@ export class Lens {
     frustum: { value: new T.Vector4() },
     sunlight: { value: new T.Vector3() },
     daylight: { value: 1 },
+    sharp: { value: 999 },
+    viewToLight: { value: new T.Matrix4() },
+    solar: { value: new T.Vector3() },
+    air: { value: new T.Vector4() },
+    shadowAtlas: { value: null as T.Texture | null },
   }
   private shader = (fragmentShader: string) =>
     new T.ShaderMaterial({
@@ -235,6 +245,8 @@ export class Lens {
     if (detail !== this.quality) {
       const high = detail === 'high'
       this.shade.defines = { STEPS: high ? 16 : 9 }
+      this.blur.defines = { AIR_STEPS: high ? 16 : 8 }
+      this.blur.needsUpdate = true
       this.finish.defines = high ? { FINE: 1 } : {}
       this.shade.needsUpdate = this.finish.needsUpdate = true
       this.quality = detail
@@ -270,7 +282,44 @@ export class Lens {
     }
     return true
   }
-  end(r: T.WebGLRenderer) {
+  end(
+    r: T.WebGLRenderer,
+    camera: T.PerspectiveCamera,
+    c: Course,
+    key: T.DirectionalLight,
+    close: boolean,
+  ) {
+    const { viewToLight, solar, air, sharp, shadowAtlas } = this.data
+    const { weather, place } = c.hole.conditions
+    sharp.value = close ? focusLimit(c, camera) : 999
+    shadowAtlas.value = close && key.shadow.map ? key.shadow.map.texture : null
+    if (shadowAtlas.value) {
+      viewToLight.value.multiplyMatrices(key.shadow.matrix, camera.matrixWorld)
+      solar.value
+        .copy(key.position)
+        .sub(key.target.position)
+        .transformDirection(camera.matrixWorldInverse)
+      const moisture =
+        weather === 'mist'
+          ? 1.1
+          : weather === 'rain' || weather === 'snow'
+            ? 0.1
+            : place === 'kyoto'
+              ? 0.91
+              : place === 'cenote'
+                ? 0.72
+                : place === 'krabi'
+                  ? 0.52
+                  : place === 'vik'
+                    ? 0.12
+                    : place === 'wadi'
+                      ? 0.42
+                      : 0.27
+      const strength = moisture * T.MathUtils.smoothstep(this.data.daylight.value, 0.13, 0.43)
+      if (place === 'cenote') air.value.set(0.216, 0.826, 0.947, strength)
+      else air.value.set(1, 0.823, 0.564, strength)
+    } else air.value.w = 0
+
     const draw = (mat: T.ShaderMaterial, dest: T.WebGLRenderTarget | null) => {
       this.triangle.material = mat
       r.setRenderTarget(dest)

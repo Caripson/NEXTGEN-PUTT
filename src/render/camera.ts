@@ -11,7 +11,7 @@ import {
   point,
   type Point,
 } from '../course/model'
-import { WATER_LAYER, WORLD_LAYER } from './types'
+import { WATER_LAYER, WORLD_LAYER, DECOR_LAYER } from './types'
 import type { Handle } from '../input/pull'
 import type { PlayableArea } from './framing'
 import { v3 } from './art'
@@ -146,6 +146,7 @@ export class Rig {
   constructor() {
     this.camera.layers.enable(WORLD_LAYER)
     this.camera.layers.enable(WATER_LAYER)
+    this.camera.layers.enable(DECOR_LAYER)
   }
   reset() {
     this.snap = true

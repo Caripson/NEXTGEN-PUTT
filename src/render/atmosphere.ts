@@ -10,6 +10,7 @@ import { environments } from './environments'
 const rgb = (hex: number) => new T.Color(hex).convertLinearToSRGB()
 import type { Materials } from './surfaces/library'
 import type { contact } from './surfaces/contact'
+import { anchorShadow } from './surfaces/aerial'
 import { oceanVertex, waterSheet, waveRoom, reflectCamera } from './surfaces/tide'
 import { skyFragment, oceanFragment } from './surfaces/climate'
 
@@ -166,7 +167,7 @@ export class Atmosphere {
       .lerp(new T.Color(0xffc583), clamp(day * 2, 0, 1))
       .lerp(new T.Color(0xfff1de), day ** 2)
     this.key.intensity = (1.14 + day * 2.99) * (this.place === 'vik' ? 0.61 : 1)
-    this.key.target.position.set(Math.round(focus.x), 0, Math.round(focus.z))
+    this.key.target.position.copy(focus)
     this.key.position.copy(this.key.target.position).addScaledVector(sun, 31)
     this.key.position.y += 9.25 + day * 8.6
     this.fog.color
@@ -206,6 +207,8 @@ export class Atmosphere {
       this.key.color.lerp(new T.Color(0xd0e9fa), 0.5)
       this.hemi.color.lerp(new T.Color(0xd3e7ed), 0.63)
     }
+    anchorShadow(this.key, focus)
+    this.key.shadow.normalBias = time.detail === 'high' ? 0.0105 : 0.017
     this.uniforms.hazeColor.value.copy(this.fog.color).convertLinearToSRGB()
     this.field.update(time, focus)
   }
