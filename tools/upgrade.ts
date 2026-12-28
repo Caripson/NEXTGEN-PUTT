@@ -140,7 +140,13 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
     console.log('Upgraded one recorded stroke', await score.allInnerTexts())
     await page.goto(url + 'play/')
     await click('Course Studio')
-    await page.locator('.tile-open').filter({ hasText: 'Old links' }).click()
+    // The library has already read IndexedDB. Check the saved proof here,
+    // then wait for the new scene before checking the editor's proof label.
+    const saved = page.locator('.tile').filter({ hasText: 'Old links' })
+    await expect(saved.locator('.tile-summary small')).toContainText('Verified')
+    await saved.locator('.tile-open').click()
+    await page.locator('.edit-surface').waitFor()
+    await expect(page.getByLabel('Hole name')).toHaveValue(course.name)
     await expect(page.locator('.proof-tag')).toContainText('Verified', { timeout: 10000 })
     await snap('editor')
     expect(await exportHole()).toEqual(course)
