@@ -105,7 +105,19 @@ export interface Mound {
 export const MAX_KNOTS = 48
 export const MAX_MOUNDS = 6
 export const LAYER_NAME = 36
+/** Local metres relative to the drive axle. A stop is a percentage of one
+ * full cycle, shared equally if a pin is visited on the return trip. */
+export interface DrivePin {
+  x: number
+  z: number
+  hold?: number
+}
+export interface DriveRoute {
+  loop: boolean
+  pins: DrivePin[]
+}
 export interface Part extends Point {
+  route?: DriveRoute
   /** Studio organisation only. Both fields are ignored by gameplay. */
   layer?: string
   locked?: boolean

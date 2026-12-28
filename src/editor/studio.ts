@@ -49,7 +49,14 @@ import { isPatch } from '../course/contour'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
 import type { World } from '../render/world'
-import { MAX_CAMERA_RANGE, baseFov, fitCourse, studioAngle, type CameraState } from '../render/camera'
+import {
+  MAX_CAMERA_RANGE,
+  baseFov,
+  fitCourse,
+  fitPoints,
+  studioAngle,
+  type CameraState,
+} from '../render/camera'
 import { defaultsFor, reach, type Tool, type Shelf } from './palette'
 import { isPassage, isMovingTool, insideWedge } from '../course/obstacles'
 import type { Preview } from '../render/placement'
@@ -72,6 +79,7 @@ type Drag = {
     | 'marquee'
     | 'stamp'
     | 'measure'
+    | 'route'
     | 'look'
     | 'aim'
     | 'lamp'
@@ -355,7 +363,8 @@ export class Studio {
     this.area = area
     if (this.refit || !prev || prev.width !== area.width || prev.height !== area.height) {
       this.refit = false
-      this.fit()
+      if (this.timing?.tab === 'path') this.frameMotion()
+      else this.fit()
     } else if (
       prev.left !== area.left ||
       prev.right !== area.right ||
@@ -476,6 +485,7 @@ export class Studio {
     this.pan = false
     if (this.sketch) this.refreshPath()
     this.refreshHandle()
+    if (this.timing?.tab === 'path') this.frameMotion()
     this.invalidate()
   }
   get showScenery() {
@@ -871,7 +881,7 @@ export class Studio {
       surfacePoint(c, base, this.ground(at, 1), this.world.camera.position.y) ?? this.ground(at, WATER)
     )
   }
-  startTiming() {
+  startTiming(route = false) {
     if (this.timing || this.sketch || this.survey || this.landscape || this.sculpt || this.lab) return
     const tool = new Timing(this.d.course, this.d.ids, (rebuild) => {
       if (rebuild) {
@@ -889,7 +899,22 @@ export class Studio {
     this.drawer = true
     this.pan = false
     this.world.setTrace([])
-    this.focusTiming(tool.index)
+    if (route && tool.active.kind === 'orbit') this.timingTab('path')
+    else this.focusTiming(tool.index)
+  }
+  timingTab(tab: Timing['tab']) {
+    const m = this.timing
+    if (!m || (tab === 'path' && m.active.kind !== 'orbit')) return
+    this.cancel()
+    m.finish()
+    m.tab = tab
+    this.pan = false
+    if (tab === 'path') {
+      m.pause()
+      this.d.view.inspect = false
+      this.focusTiming(m.index)
+    }
+    this.invalidate()
   }
   focusTiming(index: number) {
     const t = this.timing
@@ -907,6 +932,35 @@ export class Studio {
       3,
       MAX_CAMERA_RANGE,
     )
+    if (t.tab === 'path') this.frameMotion()
+    this.invalidate()
+  }
+  private frameMotion() {
+    const t = this.timing,
+      a = this.area
+    if (!t || !a) return
+    const v = this.d.view,
+      p = t.active
+    const { width: w, height: h } = a
+    const safe = (span: number, total: number) => Math.max(28, span - 64) / total
+    const frame = fitPoints(
+      v.focus,
+      v.yaw,
+      studioAngle(v.inspect, v.pitch),
+      baseFov(w, h),
+      w / h,
+      safe(a.right - a.left, w),
+      safe(a.bottom - a.top, h),
+      this.small ? 2 : 3.85,
+    )
+    const points = t.motion.points
+    if (points.length) {
+      for (const pin of points) {
+        frame.visit(pin)
+        if (v.inspect) frame.visit(point(pin.x, pin.y + p.height!, pin.z))
+      }
+    } else for (let i = 0; i < 16; ++i) frame.visit(offset(p, i * 22.5, reach(p)))
+    v.distance = clamp(frame.distance() * 1.14, 2, MAX_CAMERA_RANGE)
     this.invalidate()
   }
   endTiming(save: boolean, study = false) {
@@ -1232,6 +1286,7 @@ export class Studio {
     if (this.fingers.size > 1) {
       this.d.finish(true)
       this.survey?.end(true)
+      if (this.drag?.kind === 'route') this.timing?.finish(true)
       this.sketch?.end(true)
       this.landscape?.cancel()
       this.sculpt?.end(true)
@@ -1317,7 +1372,29 @@ export class Studio {
       return
     }
     if (this.timing) {
-      const v = this.d.view
+      const t = this.timing,
+        v = this.d.view
+      if (t.tab === 'path' && t.motion.editable && !this.pan && e.button === 0) {
+        const points = t.motion.points
+        const hits = points
+          .map((q, i) => ({ i, dist: dist(this.screen(q), at) }))
+          .sort((a, b) => a.dist - b.dist)
+        if (hits.length && hits[0].dist <= 23) {
+          const i = hits[0].i
+          t.pause()
+          t.motion.focus(i)
+          t.begin()
+          this.drag = {
+            at,
+            kind: 'route',
+            origin: this.ground(at, t.active.y),
+            anchor: points[i],
+            motion: false,
+            start: points[i],
+          }
+          return
+        }
+      }
       this.drag = {
         at,
         kind:
@@ -1514,6 +1591,15 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'route':
+        this.timing?.motion.move(
+          point(
+            drag.anchor.x + next.x - drag.origin.x,
+            drag.origin.y,
+            drag.anchor.z + next.z - drag.origin.z,
+          ),
+        )
+        break
       case 'measure':
         this.survey?.move(this.locate(to))
         break
@@ -1617,7 +1703,12 @@ export class Studio {
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
     if (this.timing) {
-      if (!drag.motion && e.button === 0 && !this.pan) {
+      const t = this.timing
+      if (drag.kind === 'route') {
+        t.finish(!!t.motion.issue)
+      } else if (t.tab === 'path' && t.motion.route && t.motion.editable) {
+        if (!drag.motion && e.button === 0 && !this.pan) t.motion.extend(this.ground(p, t.active.y))
+      } else if (!drag.motion && e.button === 0 && !this.pan) {
         const index = this.timing.parts.findIndex(
           (q) => distance(q, this.ground(p, q.y)) < Math.max(0.38, reach(q)),
         )
@@ -1731,6 +1822,7 @@ export class Studio {
     if (this.fingers.has(id)) this.cancel()
   }
   cancel() {
+    if (this.drag?.kind === 'route') this.timing?.finish(true)
     this.survey?.end(true)
     this.sketch?.end(true)
     this.landscape?.cancel()

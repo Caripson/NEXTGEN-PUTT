@@ -37,7 +37,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
     'Blocket rör sig i sidled. Ändra rörelselängden för att styra hur mycket av banan som blir fri.',
   shutters:
     'Två portblad glider isär. Ställ in öppningens största bredd och varje portblads bredd för sig.',
-  orbit: 'Stötfångaren går i en oval. Justera bredd och djup för att låta den korsa flera linjer.',
+  orbit: 'Stötfångaren går i en oval. Välj Rita rörelse för att dra en egen väg och lägga in stopp.',
   pendulum:
     'Slå när mässingskulan är som högst. Höj tvärbalken eller bredda passagen för en större pendelrörelse.',
   turnstile:

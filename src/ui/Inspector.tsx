@@ -217,11 +217,19 @@ function Properties({ g }: { g: Game }) {
           {isPassage(k) && <span>{t.archNote}</span>}
         </small>
       )}
+      {k === 'orbit' && (
+        <button type="button" className="timing-trigger" onClick={() => g.studio!.startTiming(true)}>
+          <Icon name="trajectory" size={18} />
+          {t.motion.title}
+          {p.route ? ' · ' + p.route.pins.length : ''}
+        </button>
+      )}
       {field('x', 'X', -80, 80, 0.05)}
       {field('z', 'Z', -80, 80, 0.05)}
       {field('y', t.elevation, -8, 24, 0.05)}
       {k !== 'cup' && field('yaw', t.heading, -360, 360, 5, '°')}
       {k !== 'decor' &&
+        !p.route &&
         p.width !== undefined &&
         field(
           'width',
@@ -235,7 +243,8 @@ function Properties({ g }: { g: Game }) {
           0.1,
           24,
         )}
-      {p.length !== undefined &&
+      {!p.route &&
+        p.length !== undefined &&
         field(
           'length',
           k === 'shutters' ? t.leafWidth : k === 'orbit' ? t.orbitDepth : t.length,

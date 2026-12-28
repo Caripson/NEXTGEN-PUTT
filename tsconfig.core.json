@@ -22,6 +22,7 @@
     "src/editor/survey.ts",
     "src/editor/sky.ts",
     "src/editor/timing.ts",
+    "src/editor/motion.ts",
     "src/editor/lab.ts",
     "src/editor/sketch.ts",
     "src/editor/sculpt.ts",

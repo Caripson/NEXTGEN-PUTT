@@ -65,7 +65,7 @@ export function reflect(parts: readonly Part[]) {
       if (isArc(p)) next.turn = -full.turn!
       else if (full.bank) next.bank = -full.bank
     }
-    if (isMovingTool(p.kind)) {
+    if (isMovingTool(p.kind) && !p.route) {
       next.speed = -(full.speed ?? 0)
       next.phase = -(full.phase ?? 0)
     }

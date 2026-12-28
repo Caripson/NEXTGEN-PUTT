@@ -12,6 +12,7 @@ import {
   trims,
   type CourseFile,
 } from './model'
+import { MAX_HOLD, MAX_PINS, PIN_LIMIT, routeIssue } from './motion'
 import { beamLimits } from './beam'
 import { validContour } from './contour'
 export const MAX_BYTES = 2 * 1024 * 1024
@@ -98,6 +99,21 @@ const part = object(
     speed: number(-240, 240),
     phase: angle,
     shelter: number(0, 1),
+    route: object({
+      loop: bool,
+      pins: array(
+        object(
+          {
+            x: number(-PIN_LIMIT, PIN_LIMIT),
+            z: number(-PIN_LIMIT, PIN_LIMIT),
+            hold: number(0, MAX_HOLD),
+          },
+          ['x', 'z'],
+        ),
+        MAX_PINS,
+        2,
+      ),
+    }),
     lamp: object({
       distance: number(...beamLimits.distance),
       rise: number(...beamLimits.rise),
@@ -222,7 +238,11 @@ export function readCourse(text: string): CourseFile {
   }
   check(data, schema, 'ngputt')
   for (const h of data.holes) {
-    for (const p of h.parts) if (!validContour(p)) throw new ImportError('value', 'outline')
+    for (const p of h.parts) {
+      if (!validContour(p)) throw new ImportError('value', 'outline')
+      if (p.route && (p.kind !== 'orbit' || routeIssue(p.route)))
+        throw new ImportError('value', 'route')
+    }
     if (new Set(h.parts.map((p) => p.id)).size !== h.parts.length) throw new ImportError('duplicate')
   }
   return data

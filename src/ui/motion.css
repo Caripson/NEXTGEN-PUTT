@@ -1,0 +1,65 @@
+.motion-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.motion-tools button {
+  font-size: 13px;
+  min-height: 44px;
+  line-height: 1.12;
+  padding: 4px;
+  gap: 5px;
+}
+.motion-presets,
+.motion-pair,
+.motion-cycle,
+.motion-index {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+}
+.motion-presets button,
+.motion-pair button,
+.motion-cycle button {
+  min-width: 44px;
+  flex: 1;
+}
+.editor .motion-presets .secondary {
+  min-width: 44px;
+  white-space: nowrap;
+  font-size: 12px;
+  flex-direction: column;
+  padding: 7px 0;
+}
+.motion-presets svg {
+  color: var(--sea);
+}
+.motion-cycle {
+  background: #061c2c;
+  border-radius: 11px;
+  padding: 3px;
+}
+.motion-cycle [aria-pressed='true'] {
+  border-radius: 9px;
+  color: #09263a;
+  background: var(--sea);
+  font-weight: 690;
+}
+.motion-index {
+  color: #fff6d8;
+  font-size: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.motion-index button {
+  width: 44px;
+}
+.timing .lab-tabs button {
+  min-width: 44px;
+  padding-inline: 2px;
+  gap: 4px;
+  font-size: 12px;
+}
+.timing .lab-tabs:has(button:nth-child(3)) svg {
+  display: none;
+}

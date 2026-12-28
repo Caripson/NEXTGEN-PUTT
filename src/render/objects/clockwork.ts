@@ -114,8 +114,8 @@ function buoy(p: Part, fine: boolean): Drive {
   const base = a.build()
   return {
     base,
-    drive(phase) {
-      base.position.copy(v3(orbit(p, phase).a))
+    drive(phase, time) {
+      base.position.copy(v3(orbit(time.drives?.get(p.id) ?? p, phase).a))
       base.rotation.y = -(phase + p.yaw) * DEG
     },
   }

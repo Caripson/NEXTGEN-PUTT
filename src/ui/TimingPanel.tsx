@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { MotionPanel } from './MotionPanel'
+import { useMemo } from 'react'
 import { phaseAt } from '../course/geometry'
 import { normalAngle, type Part } from '../course/model'
 import { clearance, openings, travel, type Timing } from '../editor/timing'
@@ -186,12 +187,13 @@ export function TimingPanel({ g }: { g: Game }) {
     t = g.lang,
     b = t.timing,
     p = m.active
-  const [adjust, view] = useState(false)
+  const adjust = m.tab === 'adjust',
+    path = m.tab === 'path'
   const open = clearance(p, m.time, m.probe()) > 0
   const followers = m.parts.filter((q) => q !== p && m.checked.has(q.id)).length
   const stamp = m.time.toFixed(3) + ' s'
-  const tabs = (selected: boolean, label: string, symbol: SymbolName) => (
-    <button type="button" aria-pressed={selected === adjust} onClick={() => view(selected)}>
+  const tabs = (selected: Timing['tab'], label: string, symbol: SymbolName) => (
+    <button type="button" aria-pressed={selected === m.tab} onClick={() => s.timingTab(selected)}>
       <Icon name={symbol} size={17} />
       {label}
     </button>
@@ -218,13 +220,15 @@ export function TimingPanel({ g }: { g: Game }) {
         </button>
       </header>
       <aside className="tools-panel panel-right drawing-controls" aria-label={b.title}>
-        <div className="draw-status" data-issue={!open}>
+        <div className="draw-status" data-issue={path ? !!m.motion.issue : !open}>
           <Icon name="clock" size={18} />
           <span>
             <b>
               {m.index + 1} · {t.partNames[p.kind]}
             </b>{' '}
-            {open ? b.clear : b.blocked} · {stamp}
+            {path && m.motion.issue
+              ? t.motion[m.motion.issue]
+              : (open ? b.clear : b.blocked) + ' · ' + stamp}
           </span>
           {s.small &&
             button(
@@ -241,10 +245,11 @@ export function TimingPanel({ g }: { g: Game }) {
         {(!s.small || s.drawer) && (
           <>
             <div className="lab-tabs">
-              {tabs(false, b.tracks, 'clock')}
-              {tabs(true, b.adjust, 'sliders')}
+              {tabs('tracks', b.tracks, 'clock')}
+              {tabs('adjust', b.adjust, 'sliders')}
+              {p.kind === 'orbit' && tabs('path', t.motion.tab, 'trajectory')}
             </div>
-            <div className="studio-body" key={adjust ? 'edit' : 'list'}>
+            <div className="studio-body" key={m.tab}>
               <div className="properties drive-controls">
                 <div className="drive-seek">
                   {button('left', b.frameBack, () => m.step(-1), !m.tick)}
@@ -263,7 +268,7 @@ export function TimingPanel({ g }: { g: Game }) {
                   </div>
                   {button('chevron', b.frameNext, () => m.step(1), m.tick >= m.span * HZ)}
                 </div>
-                {!adjust && (
+                {!adjust && !path && (
                   <div className="drive-span" role="group" aria-label={b.window}>
                     {[3, 6, 12, 30].map((v) => (
                       <button
@@ -288,8 +293,12 @@ export function TimingPanel({ g }: { g: Game }) {
                     </button>
                   </div>
                 )}
-                <div className="drive-list">{adjust ? row(p, m.index) : m.parts.map(row)}</div>
-                {adjust ? (
+                {!path && (
+                  <div className="drive-list">{adjust ? row(p, m.index) : m.parts.map(row)}</div>
+                )}
+                {path ? (
+                  <MotionPanel t={t} m={m} focus={() => s.focusTiming(m.index)} />
+                ) : adjust ? (
                   <Speed t={t} m={m} />
                 ) : (
                   <>

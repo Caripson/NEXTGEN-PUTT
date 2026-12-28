@@ -395,9 +395,10 @@ export function Editor({ g }: { g: Game }) {
       <svg
         className={
           'edit-surface ' +
-          (s.pan || s.timing
+          (s.pan || (s.timing && s.timing.tab !== 'path')
             ? 'panning'
-            : s.survey ||
+            : s.timing ||
+                s.survey ||
                 s.tool ||
                 s.lab ||
                 s.sculpt ||

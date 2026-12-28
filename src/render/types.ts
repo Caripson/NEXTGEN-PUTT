@@ -19,6 +19,7 @@ export interface SceneTime {
   plan?: boolean
   hideScenery?: boolean
   targeting?: Part
+  drives?: ReadonlyMap<string, Part>
   phases?: number[]
 }
 export interface Landscape {

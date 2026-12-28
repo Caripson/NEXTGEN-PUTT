@@ -527,8 +527,8 @@ export class Draft {
     const change: Partial<Part> = { mirror: !p.mirror }
     if (w) change.walls = (w & 12) | ((w & 1) << 1) | ((w & 2) >> 1)
     if (isArc(p)) change.turn = -(p.turn ?? 90)
-    else if (p.speed) change.speed = -p.speed
-    else if (!isTrack(p)) change.yaw = normalAngle(-p.yaw)
+    else if (p.speed && !p.route) change.speed = -p.speed
+    else if (!p.route && !isTrack(p)) change.yaw = normalAngle(-p.yaw)
     this.edit(change)
   }
   duplicate() {

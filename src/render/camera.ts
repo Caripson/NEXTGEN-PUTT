@@ -65,12 +65,36 @@ export function fitCourse(
   safeY: number,
   includeDecorations = false,
 ) {
+  const frame = fitPoints(origin, yaw, angle, fov, aspect, safeX, safeY)
+  const { visit } = frame
+  for (const f of c.faces) {
+    visit(f.a)
+    visit(f.b)
+    visit(f.c)
+  }
+  if (includeDecorations)
+    for (const p of c.hole.parts) if (p.kind === 'decor') visitDecoration(p, visit)
+  visit(point(c.cup.x, c.cup.y + 1.97, c.cup.z))
+  return frame.distance()
+}
+/** Fit auxiliary editing points with the same perspective and off-centre
+ * projection as the course. Margins are fractions of the entire canvas. */
+export function fitPoints(
+  origin: Point,
+  yaw: number,
+  angle: number,
+  fov: number,
+  aspect: number,
+  safeX: number,
+  safeY: number,
+  minimum = 3,
+) {
   const u = Math.sin(yaw * DEG),
     v = Math.cos(yaw * DEG),
     sin = Math.sin(angle),
     cos = Math.cos(angle)
   const half = Math.tan((fov * DEG) / 2)
-  let d = 3
+  let d = minimum
   const visit = (p: Point) => {
     const x = p.x - origin.x,
       y = p.y - origin.y,
@@ -83,15 +107,7 @@ export function fitCourse(
       Math.abs(sin * f + cos * y) / (half * safeY) - depth,
     )
   }
-  for (const f of c.faces) {
-    visit(f.a)
-    visit(f.b)
-    visit(f.c)
-  }
-  if (includeDecorations)
-    for (const p of c.hole.parts) if (p.kind === 'decor') visitDecoration(p, visit)
-  visit(point(c.cup.x, c.cup.y + 1.97, c.cup.z))
-  return d
+  return { visit, distance: () => d }
 }
 /** Raise and shorten the boom when the sightline crosses a railing or tunnel wall. */
 function boom(c: Course, focus: Point, yaw: number, back: number, height: number) {

@@ -34,7 +34,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   wedge: 'Use its sloping sides to split play in two directions. Turn the point towards the player.',
   slider: 'The block slides sideways. Change its travel to control how much of the lane opens up.',
   shutters: 'Two doors slide apart. Set the widest opening and the width of each panel independently.',
-  orbit: 'A travelling bumper. Stretch the orbit into an ellipse to cross several lines of play.',
+  orbit: 'A travelling bumper. Adjust its ellipse or choose Draw motion to shape a path with stops.',
   pendulum:
     'Pass under the brass weight at the top of its swing. Adjust the height and clear width of the frame.',
   turnstile: 'Two crossed arms pass more often than one. Start slowly and putt through the gap.',

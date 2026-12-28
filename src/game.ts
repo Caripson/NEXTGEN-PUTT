@@ -1345,6 +1345,7 @@ export class Game {
       if (timing) {
         frame.time.tick = timing.time / DT
         frame.time.phases = timing.phases
+        frame.time.drives = timing.drives
       }
       const study = this.studio.lab?.state
       if (study) {

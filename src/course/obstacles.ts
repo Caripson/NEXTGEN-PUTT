@@ -1,3 +1,4 @@
+import { drivePlan } from './motion'
 import { isClockwork, orbitRadius, pendulumFrame } from './kinematics'
 import { DEG, offset, passageTools, type Part, type Kind, type Point } from './model'
 
@@ -72,6 +73,7 @@ export function moverRadius(p: Part) {
     case 'shutters':
       return p.width! * 0.5 + p.length!
     case 'orbit':
+      if (p.route) return drivePlan(p.route).reach + orbitRadius(p)
       return Math.max(p.width!, p.length!) * 0.5 + orbitRadius(p)
     case 'pendulum': {
       const { arc, radius, arm } = pendulumFrame(p)

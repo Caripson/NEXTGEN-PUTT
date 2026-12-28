@@ -1,3 +1,4 @@
+import { drivePlan, followRoute } from './motion'
 import { DEG, clamp, offset, point, type Kind, type Part, type Point } from './model'
 
 export const isClockwork = (kind: Kind) =>
@@ -29,6 +30,10 @@ export function leaves(p: Part, phase: number) {
 
 export const orbitRadius = (p: Part) => clamp(p.height! * 0.673, 0.075, 0.36)
 export function orbit(p: Part, phase: number): MovingBar {
+  if (p.route) {
+    const { at, velocity } = followRoute(p, phase)
+    return { a: at, b: at, radius: orbitRadius(p), velocity }
+  }
   const rate = p.speed! * DEG,
     a = phase * DEG
   const rx = p.width! * 0.5,
@@ -73,6 +78,7 @@ export function maximumDriveArm(p: Part) {
     case 'shutters':
       return p.width! * 0.25
     case 'orbit':
+      if (p.route) return drivePlan(p.route).arm
       return Math.max(p.width!, p.length!) * 0.5
     case 'slider':
       return p.width! * 0.5

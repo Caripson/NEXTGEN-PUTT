@@ -1,3 +1,4 @@
+import { Motion } from './motion'
 import { movingWalls, normalize, phaseAt, R, type Course } from '../course/geometry'
 import { DEG, clamp, normalAngle, offset, type Part } from '../course/model'
 import { isMovingTool, moverRadius } from '../course/obstacles'
@@ -52,6 +53,8 @@ const gateCode = (parts: Part[]) =>
     .filter((p) => p.kind === 'gate' && p.speed)
     .map((p) => p.id)
     .join('/')
+const sameRoute = (a: Part, b: Part) =>
+  a.route === b.route || JSON.stringify(a.route) === JSON.stringify(b.route)
 const limit = 64
 type Page = { parts: Part[]; time: number }
 export class Timing {
@@ -62,6 +65,19 @@ export class Timing {
   private last = 0
   private shifts = new Map<string, number>()
   parts: Part[]
+  tab: 'tracks' | 'adjust' | 'path' = 'tracks'
+  private driveMap?: ReadonlyMap<string, Part>
+  readonly motion = new Motion(
+    () => this.active,
+    (route) => {
+      const p = this.active
+      this.alter(this.parts.map((q) => (q === p ? { ...q, route } : q)))
+    },
+    () => this.redraw(false),
+  )
+  get drives() {
+    return (this.driveMap ??= new Map(this.parts.map((q) => [q.id, q])))
+  }
   checked: Set<string>
   index = 0
   rate = 1
@@ -106,8 +122,12 @@ export class Timing {
     for (const p of this.parts) {
       const initial = this.original.get(p.id)!
       const a = normalize(initial)
-      if ((a.phase ?? 0) === (p.phase ?? 0) && (a.speed ?? 0) === (p.speed ?? 0)) continue
-      out.push({ ...initial, speed: p.speed ?? 0, phase: p.phase ?? 0 })
+      if ((a.phase ?? 0) === (p.phase ?? 0) && (a.speed ?? 0) === (p.speed ?? 0) && sameRoute(a, p))
+        continue
+      const next = { ...initial, speed: p.speed ?? 0, phase: p.phase ?? 0 }
+      if (p.route) next.route = p.route
+      else delete next.route
+      out.push(next)
     }
     return out
   }
@@ -129,7 +149,10 @@ export class Timing {
   }
   focus(i: number) {
     this.finish()
+    if (this.index !== i) this.motion.index = 0
     this.index = clamp(i, 0, this.parts.length - 1)
+    if (this.tab === 'path' && this.active.kind !== 'orbit') this.tab = 'tracks'
+    this.motion.reset()
     this.redraw(false)
   }
   pause() {
@@ -165,6 +188,8 @@ export class Timing {
     const difference = gateCode(this.parts) !== gateCode(page.parts)
     this.playing = false
     this.parts = page.parts
+    this.driveMap = undefined
+    this.motion.reset()
     this.time = Math.min(this.span, page.time)
     this.redraw(difference)
   }
@@ -205,7 +230,8 @@ export class Timing {
       next.every(
         (p, i) =>
           (p.speed ?? 0) === (this.parts[i].speed ?? 0) &&
-          (p.phase ?? 0) === (this.parts[i].phase ?? 0),
+          (p.phase ?? 0) === (this.parts[i].phase ?? 0) &&
+          sameRoute(p, this.parts[i]),
       )
     ) {
       if (time !== this.time) this.seek(time)

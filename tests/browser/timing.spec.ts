@@ -114,3 +114,90 @@ test('Scrub the timing ruler and fold its mobile controls while the mechanism ke
   await expect(page.locator('.editor:not(.timing)')).toBeVisible()
   expect(issues).toEqual([])
 })
+
+test('Draw a path for a bumper. Drag a pin, add a stop, scrub, preview, export and undo the whole drive', async ({
+  page,
+}, info) => {
+  test.setTimeout(420000)
+  const tap = (name: string) => button(page, name).tap()
+  const capture = (id: string) => page.screenshot({ path: info.outputPath(id + '.jpg'), quality: 92 })
+  await page.setViewportSize({ width: 1180, height: 770 })
+  const issues = await open(page)
+  const original = await save(page)
+  await tap('Obstacle timing')
+  await tap('Select obstacle 3 · Orbit bumper')
+  await tap('Motion')
+  await tap('Eight')
+  const pins = page.locator('.edit-surface text')
+  await expect(pins).toHaveCount(6)
+  await capture('eight')
+  await tap('Line')
+  await expect(pins).toHaveCount(2)
+  await tap('Split leg')
+  await expect(pins).toHaveCount(3)
+  // The text anchor is the centre of the touch handle. The WebKit
+  // protocol returns (0,0) for SVG text bounding boxes in this view.
+  const { x, y } = await pins.nth(1).evaluate((q) => ({
+    x: Number(q.getAttribute('x')),
+    y: Number(q.getAttribute('y')) - 4,
+  }))
+  expect(x).toBeGreaterThan(30)
+  expect(y).toBeGreaterThan(90)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 6, y - 54, { steps: 5 })
+  await page.mouse.up()
+  const z = page.getByRole('textbox', { name: 'Local Z', exact: true })
+  await expect(z).not.toHaveValue('0')
+  const depth = await z.inputValue()
+  await tap('Undo')
+  await expect(z).toHaveValue('0')
+  await tap('Redo')
+  await expect(z).toHaveValue(depth)
+  const wait = page.getByRole('textbox', { name: 'Hold time', exact: true })
+  await wait.fill('20')
+  await wait.press('Enter')
+  await tap('Loop')
+  await expect(button(page, 'Loop')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('slider', { name: 'Timeline', exact: true }).fill('120')
+  await tap('Be here at selected time')
+  await capture('stop')
+  await tap('3D')
+  await tap('Play')
+  const text = page.locator('.draw-status span')
+  await expect(text).not.toHaveText(await text.innerText())
+  await capture('scene')
+  await tap('Pause')
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const bar = page.locator('.motion-tools')
+    await expect.poll(() => bar.evaluate((q) => q.scrollWidth - q.clientWidth)).toBeLessThan(2)
+    await expect
+      .poll(() =>
+        pins.evaluateAll((ns) => {
+          const points = ns.map((n) => [Number(n.getAttribute('x')), Number(n.getAttribute('y'))])
+          return Math.hypot(points[0][0] - points[2][0], points[0][1] - points[2][1])
+        }),
+      )
+      .toBeGreaterThan(94)
+    await bar.locator('p').first().scrollIntoViewIfNeeded()
+    await capture('motion' + width)
+  }
+  await tap('Done')
+  const hole = await save(page)
+  const p = hole.parts.at(-1)!
+  expect(p.route?.loop).toBe(true)
+  expect(p.route?.pins).toHaveLength(3)
+  expect(p.route?.pins[1].hold).toBe(20)
+  expect(p.route?.pins[1].z).toBe(+depth)
+  expect(p.phase).not.toBe(0)
+  await tap('Undo')
+  expect((await save(page)).parts).toEqual(original.parts)
+  await tap('Redo')
+  expect((await save(page)).parts).toEqual(hole.parts)
+  expect(issues).toEqual([])
+})

@@ -2,6 +2,8 @@ import { routeSections } from './route'
 import { islands } from '../course/landform'
 import { isolines } from './planting'
 import { clearance, type Timing } from './timing'
+import { driveLine } from '../course/motion'
+import { phaseAt } from '../course/geometry'
 import { orbit } from '../course/kinematics'
 import type { Survey } from './survey'
 import type { Sculpt } from './sculpt'
@@ -116,16 +118,41 @@ export class Guides {
       space = clearance(p, t.time, x)
     const extent = Math.max(0.65, reach(p) * 1.03)
     const line = space > 0 ? '#64ffe1' : '#ff9679'
+    const route = t.tab === 'path'
+    if (p.kind === 'orbit' && (!inspect || route)) {
+      const points = p.route ? driveLine(p) : Array.from({ length: 61 }, (_, i) => orbit(p, i * 6).a)
+      const curve = 'M' + points.map((q) => pos(this.project(q))).join('L')
+      this.path(curve, '#05243499', 4.6)
+      this.path(curve, route ? '#86ffeb' : '#fffadd', 1.8, 'none', '5 4')
+      if (route) {
+        const m = t.motion
+        const current = orbit(p, phaseAt(p, t.time))
+        const rim = Array.from({ length: 36 }, (_, i) =>
+          pos(this.project(offset(current.a, i * 10, current.radius))),
+        )
+        this.path('M' + rim.join('L') + 'Z', '#ff836e', 2.4, 'none', '4 3')
+        const centre = this.project(p)
+        this.disc(centre, 4, '#021927', '#fffde0', 1.4)
+        for (const [i, pin] of m.points.entries()) {
+          const at = this.project(pin)
+          const active = i === m.index
+          const ink = active ? (m.issue ? '#ff8b76' : '#74ffe5') : '#fef1d4'
+          this.disc(at, 23, '#0b244433', ink, active ? 2 : 1, active ? 'none' : '3 5')
+          this.disc(at, 13.3, '#041d2d', ink, 2)
+          this.text(at, (i + 1).toString(), ink, 13)
+          if (p.route?.pins[i].hold) {
+            this.disc({ x: at.x + 13, y: at.y - 13 }, 5.1, '#ffb835', '#041d2d', 1.6)
+          }
+        }
+        return
+      }
+    }
     if (!inspect) {
       for (const [i, q] of t.parts.entries()) {
         if (p.id === q.id) continue
         const base = this.project(q)
         this.disc(base, 11, '#102937db', '#fff5dc', 1.8)
         this.text(base, String(i + 1), '#fff5dc', 11)
-      }
-      if (p.kind === 'orbit') {
-        const ring = Array.from({ length: 41 }, (_, i) => pos(this.project(orbit(p, i * 9).a)))
-        this.path('M' + ring.join('L'), '#fffadd', 1.6, 'none', '4 4')
       }
     }
     const a = offset(p, p.yaw, extent, x, 0.014),

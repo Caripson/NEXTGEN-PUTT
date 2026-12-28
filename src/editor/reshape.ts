@@ -29,8 +29,8 @@ export const isDimension = (v: string): v is Dimension =>
 export function dimensions(source: Part) {
   const d: Dimension[] = []
   const p = normalize(source)
-  if (p.length != null) d.push('length')
-  if (p.kind !== 'decor' && p.width != null) d.push('width')
+  if (p.length != null && !p.route) d.push('length')
+  if (p.kind !== 'decor' && p.width != null && !p.route) d.push('width')
   if (p.height != null) d.push('height')
   if (customBase(p)) d.push('width')
   if (isTrack(p) && !['cross', 'fork', 'green', 'contour'].includes(p.kind)) d.push('rise')

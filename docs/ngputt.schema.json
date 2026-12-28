@@ -326,6 +326,49 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+                "route": {
+                  "type": "object",
+                  "properties": {
+                    "loop": {
+                      "type": "boolean"
+                    },
+                    "pins": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "minimum": -4,
+                            "maximum": 4
+                          },
+                          "z": {
+                            "type": "number",
+                            "minimum": -4,
+                            "maximum": 4
+                          },
+                          "hold": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 40
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "z"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 12,
+                      "minItems": 2
+                    }
+                  },
+                  "required": [
+                    "loop",
+                    "pins"
+                  ],
+                  "additionalProperties": false
+                },
                 "lamp": {
                   "type": "object",
                   "properties": {
