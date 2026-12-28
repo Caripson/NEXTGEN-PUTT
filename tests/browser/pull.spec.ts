@@ -249,6 +249,13 @@ test('Steer during one mouse pull. The in-world meter fills, reverses and fires 
     const shown = Number.parseFloat(await value(page).innerText())
     const heading = Number.parseFloat(await angle.innerText())
     expect(Math.abs(shown - power * 100)).toBeLessThan(1.1)
+    const arcs = await page
+      .locator('.grip-levels circle[stroke-dasharray]')
+      .evaluateAll((nodes) => nodes.map((el) => parseFloat(el.getAttribute('stroke-dasharray')!)))
+    expect(arcs).toHaveLength(4)
+    expect(arcs[0] + arcs[1] + arcs[2]).toBeCloseTo(shown, 6)
+    expect(arcs[0]).toBeCloseTo(Math.min(60, shown), 6)
+    expect(arcs[2]).toBeCloseTo(Math.max(0, shown - 85), 6)
     await expect(aim).toHaveText(await angle.innerText())
     const box = await centre(page)
     expect(box.x).toBeCloseTo(x, 1)

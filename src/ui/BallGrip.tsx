@@ -1,9 +1,19 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { clamp } from '../course/model'
 import type { Game } from '../game'
+import { powerBands } from '../input/pull'
 import { Icon } from './Icon'
 import './gesture.css'
 import './grip.css'
+
+// Give each of the 20 marks one colour, sampled at its midpoint like
+// the guide on the green. Keep the leading mark continuously variable.
+const levels = powerBands.map(({ to, colour }, i) => ({
+  colour,
+  start: i ? 5 * Math.round(20 * powerBands[i - 1].to) : 0,
+  end: 5 * Math.round(20 * to),
+}))
+const rim = { cx: 32, cy: 32, r: 28, pathLength: 100 }
 
 /** One screen-space hit area follows the actual ball, using CSS pixels at
  * every render scale. The regular slider exposes the same value to AT. */
@@ -88,18 +98,25 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
               stroke="#092438ad"
               strokeWidth="7"
             />
-            <circle cx="32" cy="32" r="28" stroke="#fff9edab" strokeWidth="2" />
-            <circle
-              cx="32"
-              cy="32"
-              r="28"
-              pathLength="100"
-              strokeDasharray={pct + ' 100'}
-              stroke={pct ? '#ff7059' : 'transparent'}
-              strokeWidth="5"
-              strokeLinecap="round"
-              transform="rotate(-90 32 32)"
-            />
+            <g className="grip-levels" strokeWidth="6.2">
+              <circle {...rim} stroke="#fff9ec78" />
+              {levels.map(({ colour, start, end }) => (
+                <circle
+                  {...rim}
+                  key={colour}
+                  stroke={colour}
+                  transform={'rotate(' + (start * 3.6 - 90) + ' 32 32)'}
+                  strokeDasharray={clamp(pct - start, 0, end - start) + ' 100'}
+                />
+              ))}
+              <circle
+                {...rim}
+                stroke="#082638"
+                strokeWidth="7"
+                strokeDasharray="1.1 3.9"
+                transform="rotate(-91.98 32 32)"
+              />
+            </g>
             {draw.travel > Math.max(18, p.radius) && (
               <path
                 className="grip-arrow"

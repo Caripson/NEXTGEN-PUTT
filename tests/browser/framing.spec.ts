@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { defaults, envelope, part, type Hole } from '../../src/course/model'
 import { writeCourse } from '../../src/course/format'
 import { begin, button, strokes } from './flows'
-import { paintedFrames, whiteAtGrip } from '../ball-frame'
+import { paintedFrames, whiteAtGrip, levelRing } from '../ball-frame'
 
 /** Inspect the pixels on Studio's transparent overlay. The tee disc and the
  * flag must render in the projected SVG AND stay reachable past live controls. */
@@ -242,7 +242,12 @@ test('A 128 m import fits between the phone panels with both markers exposed to 
       scale: 'css',
     })
     const white = await page.evaluate(whiteAtGrip, { image: photo.toString('base64'), x, y: y + reach })
-    console.log(mode, { white, x, y, reach })
+    const diameter = await page
+      .locator('.grip-gauge')
+      .evaluate((el) => el.getBoundingClientRect().width)
+    const ring = await page.evaluate(levelRing, { image: photo.toString('base64'), x, y, diameter })
+    console.log(mode, { white, x, y, reach, ring })
+    for (const n of Object.values(ring)) expect.soft(n, mode).toBeGreaterThan(6)
     expect.soft(white, mode).toBeGreaterThanOrEqual(0.6)
     await page.mouse.move(x, y)
     await page.mouse.up()

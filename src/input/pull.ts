@@ -120,5 +120,10 @@ export class BallPull {
 
 /** The last two bands warn about harder putts. Size and fill convey
  * the charge as well, so colours are never the only indication. */
+export const powerBands = [
+  { to: 0.6, colour: '#50f4c2' },
+  { to: 0.83, colour: '#ffce55' },
+  { to: 1, colour: '#ff604b' },
+] as const
 export const strengthColour = (fraction: number) =>
-  fraction <= 0.6 ? '#50f4c2' : fraction <= 0.83 ? '#ffce55' : '#ff604b'
+  (powerBands.find((band) => fraction <= band.to) ?? powerBands[2]).colour

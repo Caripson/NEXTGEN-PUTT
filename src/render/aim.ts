@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { guideline, type Assist } from '../input/guide'
-import { strengthColour } from '../input/pull'
+import { powerBands } from '../input/pull'
 import type { Course } from '../course/geometry'
 import type { Point } from '../course/model'
 import { meterSegments, type MeterView } from './meter'
@@ -16,9 +16,9 @@ export function aimMarks() {
   const uniforms = {
     units: { value: -1 },
     pixel: { value: 0 },
-    soft: { value: new T.Color(strengthColour(0)) },
-    medium: { value: new T.Color(strengthColour(0.7)) },
-    hard: { value: new T.Color(strengthColour(1)) },
+    soft: { value: new T.Color(powerBands[0].colour) },
+    medium: { value: new T.Color(powerBands[1].colour) },
+    hard: { value: new T.Color(powerBands[2].colour) },
   }
   const mat = new T.ShaderMaterial({
     uniforms,
@@ -77,7 +77,7 @@ export function aimMarks() {
         float opacity=(1.-smoothstep(.85-edge,.85+edge,d))*fade;
         vec3 hue=mix(vec3(1.,.959,.836),vec3(1.,.61,.14),step(.5,info.z));
         if(meter>.5){
-          vec3 tone=info.y<=.6?soft:(info.y<=.83?medium:hard);
+          vec3 tone=info.y<=${powerBands[0].to}?soft:(info.y<=${powerBands[1].to}?medium:hard);
           hue=mix(hue,tone,smoothstep(.0,.5,fill));
           hue=mix(hue,vec3(1.),lit.y*.68);
         }
