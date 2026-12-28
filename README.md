@@ -1,30 +1,49 @@
-# NEXTGEN PUTT · Mini Golf World Tour
+# NEXTGEN PUTT · Bygg vidare på spelet
 
-**[Välkomstsida och provputt](https://caripson.github.io/NEXTGEN-PUTT/)** · [Direkt till spelet](https://caripson.github.io/NEXTGEN-PUTT/play/) · [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) · [Ladda ned spelet](https://github.com/Caripson/NEXTGEN-PUTT/releases) · Build a hole. Challenge your friends.
+**En egen bana och en egen 3D-modell** · [Spela den ordinarie versionen](https://caripson.github.io/NEXTGEN-PUTT/) · [Källkod för 1.1.0](https://github.com/Caripson/NEXTGEN-PUTT/tree/v1.1.0)
 
-Created by Johan Caripson
+Den här exempelgrenen visar hur ett hål från Course Studio dyker upp på välkomstsidan och hur du lägger till en del i byggaren. Du kan prova båda ändringarna lokalt. Spelet på GitHub Pages ligger kvar på 1.1.0 med 72 delar.
 
-[![NEXTGEN PUTT med utsikt från bryggan i Krabi](docs/screens/1.1/welcome.jpg)](https://caripson.github.io/NEXTGEN-PUTT/)
+## Följ tre små ändringar
 
-Nio 3D-hål, par 27. Spela ensam eller turas om på samma skärm med upp till åtta spelare. Bygg egna hål i Course Studio, spara favoritputtar och utmana en vän från exakt samma bolläge. Svenska och engelska ingår. Spelet behöver en webbläsare med WebGL 2.
+| Steg | Vad ändrades? | Vad kan du prova? |
+| --- | --- | --- |
+| [1. Över ån](https://github.com/Caripson/NEXTGEN-PUTT/commit/89d4750c0490480a93aa475c9113fc910e10cee6) | En [banfil](docs/examples/min-bana.ngputt.json) exporterad från byggaren. | Öppna hålet som match, ladda ned filen eller bygg om en kopia. |
+| [2. Bilden](https://github.com/Caripson/NEXTGEN-PUTT/commit/2c8ea5997fc0c3512a8e67e65a6c0f1098d1597f) | En [förhandsbild](src/welcome/pictures/bonus-min-bana.webp) tagen med spelets kamera. | Den ersätter flaggsymbolen i galleriet. Spelet fungerar även utan bilden. |
+| [3. Pollare](https://github.com/Caripson/NEXTGEN-PUTT/commit/73dcf8af05330a93ee78427af4c40c5ade76967a) | En ny del i kategorin Detaljer, med modell, färg, miniatyr, schema och texter på två språk. | Sök efter **Pollare** eller **Bollard**, ändra färg och placera flera med penseln. |
 
-- **Snabbspel** öppnar Krabi första gången. Dra i sidled för att sikta. Dra ned kraftkontrollen och släpp, eller använd piltangenterna och mellanslag.
-- **Lokal match** ger ett, tre eller nio hål och egna spellistor. Välj spelare, boll och eventuell datornivå per plats. **Världstour** spelar alla nio i ordning.
-- **Bygg bana** öppnar Course Studio med 72 delar och tolv miljöer. Välj **Mallar → Första putten**, flytta koppen och tryck **Provspela**. Vill du börja från tomt finns [Två meter i Krabi](docs/STUDIO.md#två-meter-i-krabi-från-tom-bana). Prova **Palm → Pensel** för en hel palmlund. Exportera ett hål eller en spellista som `.ngputt.json`. Sparade rundor, favoriter och utkast finns lokalt.
-- **[Faraos vik](https://caripson.github.io/NEXTGEN-PUTT/play/?match=faraos-vik)** är ett extra hål byggt i editorn. Spela genom en pyramidport och en grotta mellan palmerna eller [redigera en kopia](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=faraos-vik).
-- **[Bygg vidare på spelet](https://caripson.github.io/NEXTGEN-PUTT/#develop)** visar hur du ger en egen bana en spelknapp. [Modulguiden](docs/EXTENDING.md) följer en del från banfil till spel och innehåller kod för en egen modell.
+## Prova själv
 
-## Run locally
-
-Use Node.js 22 (22.13+) or 24+ with npm. The welcome page is at `/` and the game is at `/play/`. Both work on static hosting without keys or separate services.
+Använd Node.js 22 från 22.13 eller Node.js 24 eller senare.
 
 ```sh
+git clone --branch example/studio-1.1 --single-branch https://github.com/Caripson/NEXTGEN-PUTT.git NEXTGEN-PUTT-exempel
+cd NEXTGEN-PUTT-exempel
 npm ci
 npm run dev
 ```
 
-Run `npm test` for the simulation and rules suite or `npm run check` for the complete static build checks. Use `npm run build` followed by `npm run preview` to play the production build. Set `BASE_PATH=/NEXTGEN-PUTT/` for a project subdirectory.
+Öppna adressen som Vite skriver ut och gå till extrahålen under `/#bonus`. Välj **Redigera** på **Över ån**. Sök efter **Pollare** och tryck på vänster sida av träbryggan. För att få placeringen på bilden skriver du `-1.32` i X och `-1.77` i Z. Växla till **3D**, zooma in och tryck på delens namn för byggtipset. Välj **AI-test** eller **Provspela**.
 
-[Banguide med alla nio hål](docs/TOUR.md) · [Grafiken före och efter](docs/GRAPHICS.md) · [Bygguide med sju exempel](docs/STUDIO.md) · [How to play](docs/CONTROLS.md) · [Contributing and adding a hole](CONTRIBUTING.md) · [Course format](docs/COURSE_FORMAT.md) · [Physics](docs/PHYSICS.md) · [CPU results](docs/AI_RESULTS.md) · [Testing and publishing](docs/PUBLISHING.md) · [Mätningar och tester](docs/QA-1.1.md) · [Work log](docs/WORKLOG.md)
+Du kan också öppna `/play/?studio=min-bana&tool=bollard` direkt på din lokala server. Då är pollaren redan vald. Varje öppning skapar en ny kopia.
 
-[MIT](LICENSE) © 2026 Johan Caripson. Original code, courses, models, [material maps](art/materials/), sound, tools and documentation share this licence. [Third-party notices](THIRD_PARTY_NOTICES.md)
+![Över ån i Course Studio. En träpollare med mässingskrage står mellan lyktan och grottan.](docs/screens/example-bollard.jpg)
+
+**Om du delar hålet** fungerar den ursprungliga filen med 23 delar även i version 1.1.0. När du lägger till pollaren behöver mottagaren också ha stöd för den nya delen. Den ordinarie importören avvisar okända föremål.
+
+## Kontrollera spelbarheten
+
+Kör kommandona i projektmappen. Det första provar ett slag från tee. Det ska gå i kopp. [Webbläsartestet](tests/browser/example.spec.ts) återskapar placeringen, ändrar färg, ångrar, gör om och läser den exporterade kopian. Det provar samma slag före och efter ändringen och låter datorn spela sin egen väg.
+
+```sh
+npm run holecheck -- docs/examples/min-bana.ngputt.json --sv --seed 1 --shot -1.23 0.46 0
+npm run check
+npx playwright install webkit
+npx playwright test example --project=webkit
+```
+
+Pollaren är dekor. Vill du att bollen ska studsa mot den behövs en kollisionsyta. I [modulguiden](docs/EXTENDING.md) kan du följa pyramidportens mått från banfilen till 3D-modellen och fysiken. Kör guiden från [version 1.1.0](https://github.com/Caripson/NEXTGEN-PUTT/tree/v1.1.0) om du vill skriva koden för pollaren själv.
+
+[Bygg en bana](docs/STUDIO.md) · [Banformat](docs/COURSE_FORMAT.md) · [Fysik](docs/PHYSICS.md) · [Bidra](CONTRIBUTING.md) · [Beroenden](THIRD_PARTY_NOTICES.md)
+
+Created by Johan Caripson · Build a hole. Challenge your friends. · [MIT](LICENSE) © 2026 Johan Caripson
