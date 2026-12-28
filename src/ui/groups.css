@@ -429,3 +429,24 @@
     gap: 4px;
   }
 }
+
+/* Seven controls need 308 px before the header and safe edges. Keep them
+   all within thumb reach even with the drawer closed in landscape. */
+@media (max-height: 410px) {
+  .editor.mini:not(.expanded) {
+    --side-space: calc(102px + env(safe-area-inset-right));
+  }
+  .editor.mini:not(.expanded) .panel-right {
+    width: 102px;
+  }
+  .editor.mini:not(.expanded) .studio-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, 1fr));
+    grid-auto-rows: 44px;
+    align-content: safe center;
+    gap: 2px;
+  }
+  .editor.mini:not(.expanded) .studio-tabs .studio-btn {
+    grid-column: 1 / -1;
+  }
+}

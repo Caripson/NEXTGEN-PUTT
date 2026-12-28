@@ -158,8 +158,10 @@ export class Studio {
       studioAngle(this.d.view.inspect),
       baseFov(width, height),
       width / height,
-      (w * 0.9) / width,
-      (h * 0.9) / height,
+      // The overlays stay the same size in CSS pixels as the course
+      // shrinks. Keep 23 px for the SVG flag on short landscape screens.
+      Math.min(w * 0.9, Math.max(w * 0.6, w - 40)) / width,
+      Math.min(h * 0.9, Math.max(h * 0.58, h - 52)) / height,
       this.showScenery,
     )
     this.d.view.distance = clamp(
