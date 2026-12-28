@@ -45,6 +45,7 @@ import { Survey, surfacePoint, type Marker } from './survey'
 import { lessonPath, prompts, stations, surround, tryObstacle, type Fixture } from './lesson'
 import { compose, type Composition } from '../render/composition'
 import { Sketch } from './sketch'
+import { readPath, inPath, type PathSource } from './recover'
 import { swatches } from '../course/finishes'
 import { isPatch } from '../course/contour'
 import { Brush } from './brush'
@@ -263,6 +264,17 @@ export class Studio {
   private composition?: Composition
   fixture?: Part
   sketch?: Sketch
+  private routeSource?: { model: Course; route?: PathSource }
+  get pathSource() {
+    const model = this.d.course
+    if (this.routeSource?.model !== model) this.routeSource = { model, route: readPath(model.hole) }
+    return this.routeSource.route
+  }
+  get omitted() {
+    if (!this.d.view.inspect && this.sketch?.rework)
+      return this.sketch.revision?.omitted ?? this.sketch.rework.mask
+    return this.cutaway?.ids
+  }
   survey?: Survey
   timing?: Timing
   lab?: Lab
@@ -294,7 +306,7 @@ export class Studio {
     const cursor = this.placementCursor
     if (this.sketch) {
       if (!d.view.inspect && !this.sketch.redraw && !this.sketch.plan.problem)
-        return { pieces: this.sketch.plan.pieces }
+        return { pieces: this.sketch.revision?.moving ?? this.sketch.plan.pieces }
       return
     }
     if (this.fingers.size > 1 || this.pan) return
@@ -423,9 +435,11 @@ export class Studio {
       this.lesson === 'draw' && (this.sketch?.data.pins.length ?? 0) < 3
         ? prompts
         : this.sketch?.plan.pieces
-    const c = extra?.length
-      ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
-      : (this.previewCourse ?? this.visible)
+    const c = this.sketch?.rework
+      ? this.sketch.preview
+      : extra?.length
+        ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
+        : (this.previewCourse ?? this.visible)
     this.d.fit(w / h, this.showScenery, c)
     if (this.lesson === 'review') {
       const v = this.d.view
@@ -1078,8 +1092,10 @@ export class Studio {
     this.refit = true
     this.invalidate()
   }
-  startPath() {
+  startPath(revise = false) {
     this.cancel()
+    const source = revise ? this.pathSource : undefined
+    if (revise && !source) return
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
     this.clearTool()
     this.tool = undefined
@@ -1092,8 +1108,9 @@ export class Studio {
       this.d.course,
       () => this.refreshPath(),
       this.lesson ? lessonPath : undefined,
+      source,
     )
-    if (this.small && this.sketch.sockets.length) this.refit = true
+    if (source || (this.small && this.sketch.sockets.length)) this.refit = true
     this.invalidate()
   }
   private refreshPath() {
@@ -1106,7 +1123,12 @@ export class Studio {
   finishPath(apply: boolean) {
     const sketch = this.sketch
     if (!sketch || (apply && (sketch.redraw || sketch.stroke))) return
-    if (apply && !this.d.layPath(sketch.plan, sketch.data.join, sketch.data.target)) return
+    if (apply) {
+      const built = sketch.rework
+        ? this.d.revisePath(sketch.revision)
+        : this.d.layPath(sketch.plan, sketch.data.join, sketch.data.target)
+      if (!built) return
+    }
     const saved = this.previousView
     this.cancel()
     if (!apply && this.previewCourse && this.previewCourse !== this.d.course)
@@ -1969,7 +1991,7 @@ export class Studio {
         guides.write(root)
         return
       }
-      for (const p of c.hole.parts) guides.mark(p, v.yaw)
+      if (!this.sketch.rework) for (const p of c.hole.parts) guides.mark(p, v.yaw)
       const hover =
         this.cursor &&
         !this.pan &&
@@ -1980,6 +2002,13 @@ export class Studio {
           ? this.drawPoint(this.cursor, this.sketch.data.pins.length)
           : undefined
       guides.route(this.sketch, hover, this.d.snap)
+      if (this.sketch.rework && !this.sketch.stroke && !this.sketch.redraw) {
+        const { rework, data, revision } = this.sketch
+        if (revision && data.carry) {
+          for (const p of revision.moving)
+            if (!inPath(p)) guides.outline(this.sketch.preview, p, '#ffe19a')
+        } else for (const anchor of rework.attached) guides.outline(c, anchor.original, '#f1f3fd')
+      }
       if (this.lesson) guides.suggestions(stations, this.sketch.data.pins.length)
       guides.write(root)
       return

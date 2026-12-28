@@ -586,6 +586,12 @@ export const sv: Language = {
     short: 'Rita',
     strip: 'Rita en sträcka',
     prompt: 'Dra från start till kopp eller tryck ut punkter.',
+    revise: 'Ändra hela banan',
+    reviseTip:
+      'Flytta punkterna för att forma om vägen från start till kopp. Öar och dekor ligger kvar.',
+    carry: 'Flytta med delar',
+    anchored:
+      'Olåsta hinder och underlag följer banan. Storleken är oförändrad. Kolla utrymmet i 3D. Öar och dekor ligger kvar.',
     pen: {
       title: 'Frihand',
       strip: 'Dra ett fritt streck eller tryck för att sätta punkter.',
@@ -626,6 +632,7 @@ export const sv: Language = {
     full: '36 punkter. Bygg först och fortsätt med en ny sträcka.',
     problems: {
       start: 'Tryck på rutnätet för att börja.',
+      carry: 'Ett hinder hamnar utanför byggytan. Flytta banan eller stäng av Flytta med delar.',
       ink: 'Linjen är för snäv. Öppna kurvorna eller minska radien.',
       connect: 'För trångt för svängen. Flytta en punkt eller rita en omväg.',
       finish: 'Lägg till en punkt till.',

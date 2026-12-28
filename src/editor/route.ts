@@ -40,7 +40,17 @@ export const pathDefaults = (complete: boolean): PathOptions => ({
   complete,
 })
 export type PathProblem =
-  'start' | 'finish' | 'ink' | 'bounds' | 'short' | 'bend' | 'grade' | 'limit' | 'green' | 'connect'
+  | 'start'
+  | 'finish'
+  | 'ink'
+  | 'carry'
+  | 'bounds'
+  | 'short'
+  | 'bend'
+  | 'grade'
+  | 'limit'
+  | 'green'
+  | 'connect'
 export interface Plan {
   pieces: Part[]
   length: number
@@ -68,6 +78,10 @@ export const finite = (p: Point) =>
 const flat = 0.37 // clearance between the cup/tee centre and any change of grade
 const approach = 1.06
 const minRun = 0.15
+export const endPad = approach + flat
+export const minimumRun = (rise: number) => Math.max(minRun, Math.abs(rise) / 0.37)
+export const cornerInset = (width: number, angle: number) =>
+  (width / 2 + Math.max(0.13, 0.085 / angle)) * Math.tan(angle / 2)
 
 /** Samples used by the drawing overlay and the geometric overlap check.
  * In an eased-width connector the rim goes up the right, down the left. */
@@ -175,7 +189,7 @@ export function planPath(
     if (angle <= DEG * 0.001) return { turn: 0, angle: 0, tan: 0, min: 0, extra: 0 }
     const tan = Math.tan(angle / 2)
     // The inside rail needs room even when the change in heading is tiny.
-    const min = (width / 2 + Math.max(0.13, 0.085 / angle)) * tan
+    const min = cornerInset(width, angle)
     return { turn, angle, tan, min, extra: Math.max(0, radius * tan - min) }
   })
   const portions: number[] = []
@@ -192,7 +206,7 @@ export function planPath(
       if (before.min || after.min) return fail('bend', before.min > after.min ? i : i + 1)
       return fail('short', i + 1)
     }
-    const need = Math.max(minRun, rise / 0.37)
+    const need = minimumRun(rise)
     if (space < need) return fail('grade', i + 1)
     portions.push(Math.min(1, (space - need) / Math.max(1e-8, before.extra + after.extra)))
   }
@@ -219,7 +233,7 @@ export function planPath(
     const run = length[i] - a - b
     if (start && pad)
       make('straight', offset(from, h, -approach), h, {
-        length: approach + flat,
+        length: endPad,
         walls: walls | (rails ? START : 0),
       })
     const cap = !complete && i === n - 1 && options.cap
@@ -228,7 +242,7 @@ export function planPath(
     make('straight', offset(from, h, a), h, pad ? { ...base, rise } : base)
     if (end && pad && !green)
       make('straight', offset(to, h, -flat), h, {
-        length: approach + flat,
+        length: endPad,
         walls: walls | (rails ? END : 0),
       })
     total += Math.hypot(run, rise) + a - cuts[i] + b - cuts[i + 1]

@@ -18,7 +18,7 @@ export function DrawPath({ g }: { g: Game }) {
     s.drawer = !s.drawer
     s.invalidate()
   }
-  const title = o.complete ? b.title : b.strip
+  const title = sketch.rework ? b.revise : o.complete ? b.title : b.strip
   const button = (
     name: SymbolName,
     label: string,
@@ -139,6 +139,27 @@ export function DrawPath({ g }: { g: Game }) {
         {(!s.small || s.drawer) && (
           <div className="studio-body">
             <div className="properties">
+              {sketch.rework && (
+                <section className="pen-box revising">
+                  <header>
+                    <span>
+                      <Icon name="route" size={16} />
+                      {b.revise}
+                    </span>
+                  </header>
+                  {sketch.rework.count > 0 && (
+                    <div className="prop-field">
+                      {b.carry} ({sketch.rework.count})
+                      <Switch
+                        name={b.carry}
+                        value={!!sketch.data.carry}
+                        change={(v) => sketch.carry(v)}
+                      />
+                    </div>
+                  )}
+                  <p>{sketch.rework.count > 0 ? b.anchored : b.reviseTip}</p>
+                </section>
+              )}
               {canJoin && (
                 <section className="path-port">
                   <header>
@@ -177,7 +198,9 @@ export function DrawPath({ g }: { g: Game }) {
                   <p>{target ? b.connectEdit : b.portHelp}</p>
                 </section>
               )}
-              {!s.small && !canJoin && !ink && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {!s.small && !canJoin && !ink && !sketch.rework && (
+                <p>{o.complete ? b.tip : b.stripTip}</p>
+              )}
               {p && !join && !s.lesson && (
                 <section className="pen-box">
                   <header>
@@ -374,7 +397,9 @@ export function DrawPath({ g }: { g: Game }) {
                   </span>
                 </div>
               )}
-              {s.small && !canJoin && !ink && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {s.small && !canJoin && !ink && !sketch.rework && (
+                <p>{o.complete ? b.tip : b.stripTip}</p>
+              )}
               <p>{b.edit}</p>
             </div>
           </div>

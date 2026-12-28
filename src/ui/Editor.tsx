@@ -271,7 +271,7 @@ export function Editor({ g }: { g: Game }) {
         d.rotate(e.shiftKey ? -15 : 15)
       } else if (e.code === 'KeyM') s.multi()
       else if (e.code === 'KeyL') s.activate('layers')
-      else if (e.code === 'KeyB') s.startPath()
+      else if (e.code === 'KeyB') s.startPath(e.shiftKey)
       else if (e.code === 'KeyU')
         s.startSculpt(d.selected && isShape(d.selected) && !d.multiple ? d.selected : undefined)
       else if (e.code === 'KeyI') s.startSurvey()

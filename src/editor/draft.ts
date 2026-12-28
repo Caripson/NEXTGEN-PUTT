@@ -18,6 +18,7 @@ import {
 } from './selection'
 import { isAnimal } from '../course/fauna'
 import { openEnds, type Join, type Plan } from './route'
+import type { Revision } from './followPath'
 import { plantingHeight, followSoil } from './planting'
 import { layerName, lockedChange, editableCopy } from './layers'
 import { designBounds } from '../course/objects'
@@ -373,6 +374,15 @@ export class Draft {
     const { parts, part, problem } = pad.plan
     if (!parts || !part || problem) return false
     return this.transact({ ...this.hole, parts }, part.id)
+  }
+  revisePath(update?: Revision) {
+    if (!update || this.editing || update.source !== this.hole) return false
+    const next = update.next
+    if (next === this.hole) return true
+    if (next.parts.length > MAX_PARTS || next.parts.some((p) => !validCoordinates(p))) return false
+    const cup = next.parts.find((p) => p.kind === 'cup')
+    if (!cup) return false
+    return this.transact(next, cup.id)
   }
   /** Commit the preview as normal parts. Joining opens only the exact
    * end chosen for this extension, in the same undo item as the new track. */

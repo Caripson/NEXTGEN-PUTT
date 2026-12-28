@@ -1,5 +1,7 @@
 import { Freehand, fitStroke, MAX_STATIONS, type Ink, type Smoothing } from './freehand'
 import { connector } from './connector'
+import { Rework, type Revision } from './followPath'
+import type { PathSource } from './recover'
 import { compile, normalize, socketsFor, type Course, type Socket } from '../course/geometry'
 import { DEG, START, END, clamp, distance, isTrack, offset, point, type Point } from '../course/model'
 import { MAX_PARTS } from '../course/format'
@@ -8,6 +10,7 @@ import { openEnds, pathDefaults, planPath, type Join, type PathOptions, type Pla
 export interface Drawing {
   pins: Point[]
   ink?: Ink
+  carry?: boolean
   active: number
   options: PathOptions
   join?: Join
@@ -41,6 +44,8 @@ export class Sketch {
   private saved?: Drawing
   private state: Drawing
   private cached?: Plan
+  readonly rework?: Rework
+  private changeSet?: Revision
   private staged?: Course
   stroke?: Freehand
   redraw = false
@@ -51,7 +56,20 @@ export class Sketch {
     private course: Course,
     private notify: () => void,
     options?: Partial<Omit<PathOptions, 'complete'>>,
+    source?: PathSource,
   ) {
+    if (source && source.hole === course.hole) {
+      this.rework = new Rework(source, course)
+      this.capacity = MAX_PARTS - course.hole.parts.length + source.parts.length
+      this.sockets = []
+      this.state = {
+        pins: source.pins,
+        active: source.pins.length - 1,
+        carry: !!this.rework.count,
+        options: source.options,
+      }
+      return
+    }
     const complete = !course.hole.parts.some((p) => p.kind === 'tee' || p.kind === 'cup')
     this.state = { pins: [], active: -1, options: { ...pathDefaults(complete), ...options, complete } }
     this.sockets = joins(course)
@@ -68,10 +86,24 @@ export class Sketch {
         ? connector(this.course, join, target, pins.slice(1, -1), options, this.capacity)
         : planPath(pins, options, this.capacity)
     if (this.state.ink?.issue && !plan.problem) plan.problem = 'ink'
+    if (this.rework && !plan.problem) {
+      this.changeSet = this.rework.stage(plan.pieces, !!this.state.carry)
+      if (!this.changeSet) plan.problem = 'carry'
+    }
     return (this.cached = plan)
+  }
+  get revision() {
+    return this.plan.problem ? undefined : this.changeSet
+  }
+  carry(value: boolean) {
+    if (this.rework) this.set({ carry: value })
   }
   get preview() {
     if (this.plan.problem) return this.course
+    if (this.changeSet) {
+      if (this.changeSet.next === this.course.hole) return this.course
+      return this.staged ?? (this.staged = compile(this.changeSet.next))
+    }
     if (!this.staged) {
       const { join, target } = this.state
       const hole = this.course.hole
@@ -117,6 +149,7 @@ export class Sketch {
     if (!next.ink) this.compare = false
     this.state = next
     this.cached = undefined
+    this.changeSet = undefined
     this.staged = undefined
     this.notify()
   }
@@ -251,7 +284,8 @@ export class Sketch {
     const next = pins.filter((_, i) => i !== active)
     if (!target && join && active === 1 && next[1]) next[1] = this.tangent(next[1])
     const complete =
-      !next.length && !this.course.hole.parts.some((p) => p.kind === 'cup' || p.kind === 'tee')
+      !!this.rework ||
+      (!next.length && !this.course.hole.parts.some((p) => p.kind === 'cup' || p.kind === 'tee'))
     this.set({
       pins: next,
       active: Math.min(active, next.length - 1),

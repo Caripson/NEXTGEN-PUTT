@@ -78,6 +78,15 @@ export function commands(g: Game, all = false) {
   )
   if (all) {
     const shape = d.selected && !d.selected.locked && !d.multiple && dimensions(d.selected).length > 0
+    if (s.pathSource)
+      list.push({
+        id: 'revise',
+        icon: 'route',
+        label: t.draw.revise,
+        tip: t.draw.reviseTip,
+        key: '⇧ B',
+        run: () => s.startPath(true),
+      })
     list.push(
       {
         id: 'share',

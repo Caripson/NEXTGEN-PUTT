@@ -582,6 +582,12 @@ export const en = {
     short: 'Draw',
     strip: 'Add a route',
     prompt: 'Drag from tee to cup or tap to place points.',
+    revise: 'Edit entire path',
+    reviseTip:
+      'Move points to reshape the hole from tee to cup. The terrain and scenery stay in place.',
+    carry: 'Move with path',
+    anchored:
+      'Unlocked obstacles and patches follow the path. Their size stays fixed. Check clearances in 3D. Scenery stays in place.',
     pen: {
       title: 'Freehand',
       strip: 'Draw a line or tap to place points.',
@@ -622,6 +628,7 @@ export const en = {
     full: '36 points. Apply to add another section.',
     problems: {
       start: 'Tap the grid to start.',
+      carry: 'An obstacle is outside the build area. Move the path or disable following.',
       ink: 'Line too tight. Open a bend or reduce the radius.',
       connect: 'No room for this turn. Move a point or add a detour.',
       finish: 'Add another point.',

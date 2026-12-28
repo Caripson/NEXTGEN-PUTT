@@ -138,6 +138,17 @@ function Properties({ g }: { g: Game }) {
           <Icon name="trash" />
         </button>
       </div>
+      {(track || uniqueMarker(k)) && g.studio!.pathSource && (
+        <button
+          type="button"
+          className="area-trigger"
+          onClick={() => g.studio!.startPath(true)}
+          title={t.draw.reviseTip}
+        >
+          <Icon name="route" size={18} />
+          {t.draw.revise}
+        </button>
+      )}
       {isShape(p) && (
         <button type="button" className="area-trigger" onClick={() => g.studio!.startSculpt(selected)}>
           <Icon name="contour" size={18} />
