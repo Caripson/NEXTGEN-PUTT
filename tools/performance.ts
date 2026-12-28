@@ -6,12 +6,14 @@ import { tourPlaces } from '../src/course/model'
 import { titles } from '../src/course/catalog'
 import { en } from '../src/lang/en'
 import { dragProbe } from './drag'
+import { steeringProbe } from './steering'
 import { atCapacity } from './capacity'
 import { MAX_PARTS, readCourse } from '../src/course/format'
 import { readFile } from 'node:fs/promises'
 
 const {
   TOUR,
+  STEER,
   CAPACITY,
   COURSE,
   PAN,
@@ -32,6 +34,7 @@ const width = Number(WIDTH),
 const frames = Math.max(30, Number(SAMPLES))
 if (!['auto', 'low', 'medium', 'high'].includes(DETAIL)) throw Error('Invalid quality')
 if (!['webkit', 'chromium'].includes(ENGINE)) throw Error('Invalid engine')
+if (STEER && (TOUR || CAPACITY || COURSE)) throw Error('Run STEER separately on Krabi')
 const browser =
   ENGINE === 'webkit'
     ? await webkit.launch()
@@ -55,18 +58,18 @@ page.on('console', (m) => {
 })
 page.setDefaultTimeout(75000)
 await page.addInitScript(
-  (quality) =>
+  ({ quality, controls }) =>
     localStorage.setItem(
       'ngputt.preferences.v1',
       JSON.stringify({
         quality,
-        controls: 'set',
+        controls,
         language: 'en',
         tips: false,
         autoReplay: false,
       }),
     ),
-  DETAIL,
+  { quality: DETAIL, controls: STEER ? 'pull' : 'set' },
 )
 
 function report(label: string, items: number[]) {
@@ -153,7 +156,13 @@ try {
   }
   console.log(info)
   const scenarios: Awaited<ReturnType<typeof steady>>[] = []
-  if (CAPACITY || COURSE) {
+  if (STEER) {
+    await quick.click()
+    for (const { times, ...sample } of await steeringProbe(page, frames)) {
+      scenarios.push({ ...report('Krabi ' + sample.action, times), ...sample })
+      console.log('Draws', sample.rendered, 'Angle', sample.yaw, 'Power', sample.level)
+    }
+  } else if (CAPACITY || COURSE) {
     const bytes = COURSE ? await readFile(COURSE, 'utf8') : atCapacity()
     const files = readCourse(bytes)
     if (files.holes.length !== 1) throw Error('Use one hole for the Studio performance run')
@@ -230,7 +239,7 @@ try {
   mkdirSync('.artifacts', { recursive: true })
   const file =
     OUTPUT ??
-    `.artifacts/perf-${COURSE ? 'course-' : CAPACITY ? 'full-' : TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
+    `.artifacts/perf-${COURSE ? 'course-' : CAPACITY ? 'full-' : TOUR ? 'tour-' : STEER ? 'steer-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
   writeFileSync(file, JSON.stringify({ info, scenarios }, null, 2))
   console.log('Saved', file)
 } finally {

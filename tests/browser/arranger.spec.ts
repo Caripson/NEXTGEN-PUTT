@@ -174,6 +174,17 @@ test('Swedish playlist cards, a long round and replacement controls fit short an
   await expect(page.locator('.order-rows li')).toHaveCount(27)
   await expect(button(page, 'Duplicera')).toBeDisabled()
   await tap('Byt hål')
+  await tap('Exempel')
+  const longName = page.locator('.pick-hole strong').filter({ hasText: 'Norrskensbukten' })
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height })
+    await check(page)
+    const single = await longName.evaluate((node) => {
+      const height = node.getBoundingClientRect().height
+      return height > 0 && height <= parseFloat(getComputedStyle(node).lineHeight) + 1
+    })
+    expect(single, 'Single-word example at ' + width + '×' + height).toBe(true)
+  }
   await tap('Världstour')
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
@@ -227,15 +238,20 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   // List changes and the IndexedDB completions must not compete with the
   // next tap by submitting the entire 3D world again.
   await page.evaluate(paintedFrames)
-  await page.evaluate(()=>{
-    const gl=WebGL2RenderingContext.prototype
-    const draw=gl.drawElements
-    let calls=0
-    gl.drawElements=function(...args){
-      if(this.canvas instanceof HTMLCanvasElement && this.canvas.id==='world')calls++
-      draw.apply(this,args)
+  await button(page, 'Undo').evaluate((node) => {
+    node.addEventListener('click', () =>
+      Reflect.set(node, 'actions', (Reflect.get(node, 'actions') ?? 0) + 1),
+    )
+  })
+  await page.evaluate(() => {
+    const gl = WebGL2RenderingContext.prototype
+    const draw = gl.drawElements
+    let calls = 0
+    gl.drawElements = function (...args) {
+      if (this.canvas instanceof HTMLCanvasElement && this.canvas.id === 'world') calls++
+      draw.apply(this, args)
     }
-    Reflect.set(window,'backdropCalls',()=>calls)
+    Reflect.set(window, 'backdropCalls', () => calls)
   })
   if (browserName === 'chromium') {
     const cdp = await page.context().newCDPSession(page)
@@ -263,9 +279,12 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   await expect(names).toHaveText([order[1], order[0], order[2]])
   await tap('Undo')
   await expect(names).toHaveText(order)
-  await expect(button(page,'Redo')).toBeEnabled()
+  // A fast swipe can suppress the click following an otherwise complete
+  // pointerdown/up pair. A second tap must never be needed here.
+  expect(await button(page, 'Undo').evaluate((node) => Reflect.get(node, 'actions'))).toBe(1)
+  await expect(button(page, 'Redo')).toBeEnabled()
   await page.evaluate(paintedFrames)
-  expect(await page.evaluate(()=>Reflect.get(window,'backdropCalls')())).toBe(0)
+  expect(await page.evaluate(() => Reflect.get(window, 'backdropCalls')())).toBe(0)
   await tap('3. The Bank Shot')
   await tap('Delete')
   await expect(names).toHaveText(order.slice(0, 2))

@@ -32,6 +32,15 @@ export function OrderRows({ g, draft }: { g: Game; draft: Arranger }) {
     setTarget(undefined)
   }
   useEffect(() => {
+    // The grip owns this drag, including on browsers that suppress the
+    // next button click after interpreting a short swipe as a fling.
+    // Keep normal scrolling on the rest of the row.
+    const list = view.current
+    function ownGrip(event: TouchEvent) {
+      if (event.cancelable && event.target instanceof Element && event.target.closest('.order-grip'))
+        event.preventDefault()
+    }
+    list?.addEventListener('touchstart', ownGrip, { passive: false })
     function second(e: globalThis.PointerEvent) {
       if (drag.current && e.pointerId !== drag.current.id) cancel()
     }
@@ -41,6 +50,7 @@ export function OrderRows({ g, draft }: { g: Game; draft: Arranger }) {
     document.addEventListener('visibilitychange', cancel)
     return () => {
       cancel()
+      list?.removeEventListener('touchstart', ownGrip)
       window.removeEventListener('pointerdown', second, true)
       window.removeEventListener('resize', cancel)
       window.removeEventListener('blur', cancel)
