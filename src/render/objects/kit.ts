@@ -21,6 +21,7 @@ export function batches(detail: boolean) {
     skyline: new Art('city'),
     metal: new Art('alloy'),
     wood: new Art('teak'),
+    stem: new Art('bark'),
     glass: new Art('glass'),
     tile: new Art('tile'),
     cloth: new Art('cloth'),

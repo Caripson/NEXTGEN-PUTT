@@ -245,3 +245,39 @@ test('The fire volume, glow and sparks share one timeline and release the volume
   assert(inspect(crowded.group).draws <= 6)
   disposeTree(crowded.group)
 })
+
+import { Foliage } from '../src/render/foliage'
+import { seeded } from '../src/course/model'
+
+test('Coconut ribs stay rooted as individual high-quality blades lift in the wind, in one batch', () => {
+  let previous = 0
+  for (const detail of ['low', 'medium', 'high'] as const) {
+    const leaves = new Foliage('frond', detail)
+    const random = seeded(281)
+    for (let i = 0; i < 4; i++)
+      leaves.coconut({ x: i * 3, y: 3, z: -2 }, 3, 39 * i, random, detail !== 'low')
+    const mesh = leaves.build()
+    assert.ok(mesh instanceof T.Mesh)
+    const {
+      index,
+      attributes: { flex, uv, position, normal },
+    } = mesh.geometry as T.BufferGeometry
+    assert.ok(index && index.count > previous)
+    assert.ok(index!.count < 4 * 20000)
+    previous = index!.count
+    for (const att of [position, normal, uv, flex]) assert.ok(att.array.every(Number.isFinite))
+    assert.ok(index!.array.every((i) => i < position.count))
+    let fixed = 0,
+      moving = 0
+    for (let j = 0; j < position.count; j++) {
+      if (uv.getY(j) === 0) {
+        assert.equal(flex.getY(j), 0)
+        fixed++
+      }
+      if (flex.getY(j) > 0.03) moving++
+    }
+    assert.ok(moving > fixed && fixed >= 4 * 14 * 2)
+    assert.equal(mesh.castShadow, detail !== 'low')
+    disposeTree(mesh)
+  }
+})

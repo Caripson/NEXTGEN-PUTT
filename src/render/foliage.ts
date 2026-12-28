@@ -145,21 +145,27 @@ export class Foliage {
         k < 2 ? 0xc79962 : k % 5 ? 0x95b6c4 : 0xc2b09a,
         0.53 + 0.549 * u + 0.39 * rnd(),
       )
-      const first = this.positions.length / 3
-      for (let i = 0; i <= length; i++) {
-        const v = i / length
-        const base = offset(
+      const base = (v: number) =>
+        offset(
           p,
           heading,
           v * span,
           (Math.sin(v * 4.85) * 0.028 + lean * v * v * 0.24) * span,
           (lift - sag * v) * span * v,
         )
+      if (detail && this.detail === 'high') {
+        this.feather(base, heading, span, width, gust, flip, twist, color, elevated, k)
+        continue
+      }
+      const first = this.positions.length / 3
+      for (let i = 0; i <= length; i++) {
+        const v = i / length
+        const origin = base(v)
         for (let j = 0; j <= across; j++) {
           const s = j / across - 0.5
           const drop = width * (0.53 * Math.abs(s) + s * s * 0.92)
           const b = offset(
-            base,
+            origin,
             heading,
             width * (0.21 + 0.171 * Math.sin(v * 4.8)) * Math.abs(s),
             s * width,
@@ -176,6 +182,84 @@ export class Foliage {
             this.indices.push(a, a + 1, b, b, a + 1, b + 1)
           }
         }
+      }
+    }
+  }
+  private feather(
+    base: (v: number) => Point,
+    heading: number,
+    span: number,
+    width: number,
+    gust: number,
+    flip: boolean,
+    twist: number,
+    color: T.Color,
+    elevated: boolean,
+    k: number,
+  ) {
+    // A central rib carries two ranks of individually drooping leaflets.
+    // Map each blade back onto the frond texture. No facing-camera quads.
+    const variable = seeded((k + 4) * 7417 + Math.round(gust * 6009))
+    const pieces = elevated ? 22 : 34
+    const node = (q: Point, v: number, across: number, free: number, tone: number, flap: number) => {
+      const index = this.positions.length / 3
+      this.positions.push(q.x, q.y, q.z)
+      this.uv.push(0.5 + (flip ? -across : across), v)
+      this.flex.push(gust + 1.23 * v + free * flap, span * (v * v * 0.073 + free * 0.017))
+      const receive = (0.463 + 0.53 * v + 0.384 * Math.sin(v * Math.PI) + free * 0.183) * tone
+      this.colours.push(color.r * receive, color.g * receive, color.b * receive)
+      return index
+    }
+    const rib = this.positions.length / 3
+    for (let i = 0; i <= pieces; i++) {
+      const v = i / pieces,
+        q = base(v)
+      for (const sign of [-1, 1]) {
+        const u = sign * (0.019 - 0.015 * v)
+        node(offset(q, heading, 0, width * u), v, u, 0, 1.19, 0)
+      }
+      if (i > 0) {
+        const r = rib + 2 * (i - 1)
+        this.indices.push(r, r + 1, r + 2, r + 2, r + 1, r + 3)
+      }
+    }
+    for (const sign of [-1, 1]) {
+      let fan = 0
+      for (let i = 2; i < pieces; i++) {
+        const start = i / pieces
+        const v = start + 0.39 / pieces
+        const spread = Math.sin(Math.PI * (0.03 + 0.965 * v)) ** 0.683
+        if (i % 4 === 2 || variable() < 0.17) fan = variable() - 0.5
+        const spreadAlong = 0.109 + v * 0.54 + 0.318 * fan + 0.104 * variable()
+        const tip = spread * (0.91 + 0.23 * variable() + fan * 0.112) * (variable() < 0.054 ? 0.68 : 1)
+        const a = variable() - 0.5,
+          flutter = variable() - 0.5
+        const brightness = 0.82 + 0.382 * variable() - 0.17 * fan
+        const run = width * tip
+        const slant = twist * sign * (v + 0.38) * 0.395
+        const segment = (fraction: number, shift: number) => {
+          const here = start + (shift + 0.445) / pieces
+          const spread = fraction * run
+          const across = sign * (width * (0.013 - 0.011 * v) + spread * (0.514 - 0.121 * fraction))
+          const y = spread * (0.098 - 0.472 * fraction + 0.138 * a + slant - 0.129 * fan)
+          const q = offset(base(here), heading, spread * spreadAlong, across, y)
+          const vn = Math.min(0.997, here + fraction * 0.092 * tip)
+          return node(
+            q,
+            vn,
+            sign * (0.01 + 0.399 * tip * fraction),
+            fraction,
+            brightness * (0.96 + 0.141 * fraction),
+            0.618 * flutter,
+          )
+        }
+        const a0 = rib + 2 * i + (sign > 0 ? 1 : 0),
+          b0 = a0 + 2
+        const a1 = segment(0.576, -0.48),
+          b1 = segment(0.576, 0.52)
+        const end = segment(1, 0)
+        if (sign > 0) this.indices.push(a0, a1, b0, b0, a1, b1, a1, end, b1)
+        else this.indices.push(a0, b0, a1, b0, b1, a1, a1, b1, end)
       }
     }
   }
@@ -257,6 +341,18 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
         #include <begin_vertex>
         float wave=sin(ngClock*1.824+flex.x)+.43*sin(ngClock*3.48+flex.x*.716);
         transformed.xz+=flex.y*ngGust*(.115+.063*wave);
+        ${
+          palm
+            ? `
+          float air=min(6.,length(ngGust));
+          float flutter=sin(ngClock*4.781+8.64*flex.x+uv.y*4.17);
+          float vane=sin(ngClock*1.381+flex.x*3.47);
+          float edge=abs(uv.x-.5);
+          transformed.y+=flex.y*air*(.067*vane+edge*.15*flutter);
+          transformed.xz+=flex.y*vec2(ngGust.y,-ngGust.x)*(.071*vane+edge*.076*flutter);
+        `
+            : ''
+        }
       `,
         )
       if (palm) {

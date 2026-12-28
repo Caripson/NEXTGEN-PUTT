@@ -38,6 +38,48 @@ export function clump(
   }
 }
 
+/** Overlapping sheaths leave angled scars along the trunk. Join the full
+ * circumference between scars so there are no cracks at oblique angles. */
+function palmBark(wood: Art, h: number, yaw: number, centre: (u: number) => Point, rnd: Random) {
+  const n = 39,
+    sides = 12
+  const loop = (t: number, swell: number, step: number) => {
+    const at = centre(t)
+    const radius = h * (0.0243 - 0.0084 * t + 0.017 * Math.exp(-32 * t) + 0.0027 * t ** 8)
+    return Array.from({ length: sides }, (_, i) => {
+      const theta = (i * 2 * Math.PI) / sides
+      const lift = 0.0028 * Math.sin(theta + step * 1.853) + 0.0015 * Math.sin(2 * theta + step * 0.505)
+      const contour =
+        1 + 0.048 * Math.sin(theta * 4 + step * 0.118) + 0.031 * Math.sin(theta * 7 + step * 2.7)
+      return offset(at, yaw + (i * 360) / sides, radius * contour * swell, 0, h * lift)
+    })
+  }
+  let last = loop(-0.006, 1.08, -1)
+  for (let i = 1; i <= n; i++) {
+    const t = i / n
+    const light = 0.71 + 0.532 * rnd()
+    const irregular = (rnd() - 0.5) * 0.24
+    const scuff = loop(t + irregular / n, 1.059, i)
+    const edge = loop(t + (0.178 + irregular) / n, 0.974, i)
+    const base = i > n - 5 ? '#826234' : '#9a8169'
+    for (let j = 0; j < sides; j++) {
+      const k = (j + 1) % sides
+      const shade =
+        light * (0.92 + 0.137 * Math.sin(j * 3.928 + i * 0.591) + 0.061 * Math.cos(i * 3.1 + j))
+      const top = tint(base, shade * 1.18)
+      const scar = tint('#63442f', shade * 0.84)
+      wood.quad(last[j], last[k], scuff[k], scuff[j], tint(base, shade * 0.72), top)
+      wood.quad(scuff[j], scuff[k], edge[k], edge[j], tint(base, shade * 0.92), scar)
+      if (i === n) {
+        wood.tri(edge[j], edge[k], centre(1.02), scar)
+        const foot = offset(edge[j], yaw + j * 30, h * 0.028, 0, h * 0.031)
+        wood.tri(foot, last[j], edge[k], tint('#948745', shade), scar, top)
+      }
+    }
+    last = edge
+  }
+}
+
 export function palm(
   wood: Art,
   fronds: Foliage,
@@ -46,18 +88,22 @@ export function palm(
   yaw: number,
   rnd: Random,
   detail: boolean,
+  stem?: Art,
 ) {
   const centre = (u: number) =>
     offset(p, yaw, h * (0.38 * u - 0.21 * u * u), h * 0.042 * Math.sin(u * 4), u * h)
-  const rings = detail ? 39 : 19
-  for (let i = 0; i < rings; i++) {
-    const t = i / rings
-    const a = centre(t),
-      b = centre((i + 1.09) / rings)
-    const width = h * (0.051 - 0.018 * t + 0.029 * Math.exp(-32 * t))
-    wood.beam(a, b, width, tint(i % 3 ? '#8a6e57' : '#7a5e47', 0.76 + 0.49 * rnd()), 'rod')
-    if (detail)
-      wood.beam(a, blend(a, b, 0.17), width * 1.042, tint('#53443b', 0.73 + 0.6 * rnd()), 'rod')
+  if (detail && stem) palmBark(stem, h, yaw, centre, rnd)
+  else {
+    const rings = detail ? 39 : 19
+    for (let i = 0; i < rings; i++) {
+      const t = i / rings
+      const a = centre(t),
+        b = centre((i + 1.09) / rings)
+      const width = h * (0.051 - 0.018 * t + 0.029 * Math.exp(-32 * t))
+      wood.beam(a, b, width, tint(i % 3 ? '#8a6e57' : '#7a5e47', 0.76 + 0.49 * rnd()), 'rod')
+      if (detail)
+        wood.beam(a, blend(a, b, 0.17), width * 1.042, tint('#53443b', 0.73 + 0.6 * rnd()), 'rod')
+    }
   }
   for (let j = 0; j < (detail ? 12 : 5); j++) {
     const a = j * 137.508

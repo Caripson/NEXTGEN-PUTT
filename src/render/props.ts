@@ -198,7 +198,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       a = p.yaw * DEG
     switch (p.decor) {
       case 'palm':
-        palm(solid, fronds, p, h, p.yaw, rnd, detail && palms++ < 12)
+        palm(solid, fronds, p, h, p.yaw, rnd, detail && palms++ < 12, kit.stem)
         break
       case 'pine':
         needles.fir(solid, p, h, index > 26)
