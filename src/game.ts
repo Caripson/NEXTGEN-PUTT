@@ -125,6 +125,7 @@ export class Game {
   challenge?: Clip
   attempts: { name: string; remaining: number; outcome: Simulation['outcome'] }[] = []
   library = new Library(this.db)
+  showExamples = false
   store = new RoundStore(this.db, () => {
     this.storageError = true
     this.changed()
@@ -366,7 +367,7 @@ export class Game {
       }
       await this.home()
       if (this.closed || this.error || this.screen !== 'home') return
-      if (action === 'studio') await this.openLibrary()
+      if (action === 'studio') await this.openLibrary(value === 'examples')
       else await this.openReplays()
     } catch (error) {
       console.error(error)
@@ -633,7 +634,8 @@ export class Game {
     await this.edit({ hole: session.layout.hole })
     if (action !== 'edit') await this.testDraft(action === 'ai')
   }
-  async openLibrary() {
+  async openLibrary(showExamples = false) {
+    this.showExamples = showExamples
     this.builder = undefined
     this.input?.cancel()
     if (this.screen === 'studio') this.studio?.d.finish()

@@ -77,6 +77,7 @@ export const sv = {
   bonus: 'Fler hål byggda i Course Studio',
   bonusInfo:
     'Tryck på en bild för att starta en lokal match. Välj Redigera för att göra en egen kopia.',
+  bonusRound: 'Välj flera hål',
   bonusPlay: 'Spela',
   par: 'Par',
   openStudio: 'Öppna byggaren',

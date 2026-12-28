@@ -38,6 +38,7 @@ test('A Studio export adds a playable example without code or a render', () => {
       ['world-tour', text],
       ['build', text],
       ['learn', text],
+      ['examples', text],
       ['a.b', text],
       ['two words', text],
       ['playlist', writeCourse(envelope([hole, hole]))],
@@ -60,7 +61,15 @@ test('A Studio export adds a playable example without code or a render', () => {
 
 test('All included examples use the original bytes and independent public addresses', () => {
   const extras = showcase()
-  for (const slug of ['faraos-vik', 'lyktorna', 'lotusdammen', 'pendelbron', 'putten', 'returen']) {
+  for (const slug of [
+    'faraos-vik',
+    'lyktorna',
+    'lotusdammen',
+    'norrskensbukten',
+    'pendelbron',
+    'putten',
+    'returen',
+  ]) {
     const item = extras.find((row) => row.info.slug === slug)
     assert.ok(item)
     assert.equal(item.source, readFileSync('docs/examples/' + slug + '.ngputt.json', 'utf8'))
@@ -124,4 +133,27 @@ test('The bridge rewards timing. Identical launches a moment later can hit each 
     assert(shot.tick >= earliest)
     assert(completesCourse(c, 2026, [shot]))
   }
+})
+
+test('The aurora cove has a one-stroke bridge and a sheltered route through the actual cave', () => {
+  const { hole } = showcase().find(({ info }) => info.slug === 'norrskensbukten')!
+  const c = compile(hole)
+  assert.equal(hole.conditions.sky?.mode, 'polar')
+  assert.equal(c.movers.length, 1)
+  assert.equal(c.movers[0].route?.pins.length, 3)
+  const shot = (yaw: number, power: number, tick = 120) => ({ yaw, power, tick })
+  const wind = shotSeed(2026, 0, 0)
+  assert.ok(completesCourse(c, 2026, [shot(-0.8, 0.59)]))
+  const later = simulate(c, startBall(c), shot(-0.8, 0.59, 180), wind)
+  assert.notEqual(later.outcome, 'sunk')
+  assert.ok(later.events.some((e) => e.kind === 'bank'))
+  const approach = shot(-36.5, 0.82)
+  let sheltered = false
+  const path = simulate(c, startBall(c), approach, wind, ({ ball }) => {
+    if (ball.x < -3.4 && Math.abs(ball.z + 7.9) < 0.09 && ball.shelter === 1) sheltered = true
+  })
+  assert.equal(sheltered, true)
+  assert.equal(path.outcome, 'stopped')
+  assert.equal(path.events.filter((e) => e.kind === 'bank').length, 3)
+  assert.ok(completesCourse(c, 2026, [approach, shot(6, 0.07)]))
 })

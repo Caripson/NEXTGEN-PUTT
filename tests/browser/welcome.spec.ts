@@ -124,6 +124,7 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     [768, 1024],
     [390, 844],
     [844, 390],
+    [844, 328],
     [568, 320],
     [320, 568],
   ]) {
@@ -134,6 +135,13 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     await expect(cta).toBeVisible()
     const box = (await cta.boundingBox())!
     expect(box.y + box.height, 'launch at ' + width).toBeLessThanOrEqual(height)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    for (const item of await controls.all()) {
+      const area = (await item.boundingBox())!
+      expect(area.y + area.height, 'gallery control at ' + width + '×' + height).toBeLessThanOrEqual(
+        height,
+      )
+    }
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const tiny = await page
       .locator('a:visible,button:visible,input:visible,summary:visible')

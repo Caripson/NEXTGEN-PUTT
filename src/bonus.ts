@@ -22,10 +22,10 @@ export const bonuses = __STUDIO_EXPORTS__.map((entry) => ({
     '.ngputt.json',
 }))
 
-export async function bonusHole(slug: string): Promise<Hole | undefined> {
+export async function bonusHole(slug: string, signal?: AbortSignal): Promise<Hole | undefined> {
   const entry = bonuses.find((item) => item.slug === slug)
   if (!entry) return
-  const response = await fetch(entry.url)
+  const response = await fetch(entry.url, { signal })
   if (!response.ok) throw Error('Cannot open ' + entry.slug)
   const { holes } = readCourse(await response.text())
   const h = holes[0]

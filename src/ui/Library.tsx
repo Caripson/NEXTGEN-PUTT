@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { bonuses, type Bonus } from '../bonus'
+import { Examples } from './Examples'
 import { available, cities, fetchHole } from '../course/catalog'
 import { ImportError } from '../course/format'
 import { places, type Hole } from '../course/model'
@@ -38,10 +40,12 @@ export function Plan({ h, cover }: { h: Hole; cover?: string }) {
   }
   return <img alt="" className="thumb" src={image} />
 }
+const tabs = ['templates', 'myHoles', 'originals', 'examples', 'playlists'] as const
 export function Gallery({ g }: { g: Game }) {
-  const [tab, setTab] = useState<'templates' | 'myHoles' | 'originals' | 'playlists'>(
-    g.library.holes.length ? 'myHoles' : 'templates',
+  const [tab, setTab] = useState<(typeof tabs)[number]>(
+    g.showExamples && bonuses.length ? 'examples' : g.library.holes.length ? 'myHoles' : 'templates',
   )
+  const [order, setOrder] = useState<Bonus[]>([])
   const [originals, setOriginals] = useState<Hole[]>([])
   const [notice, setNotice] = useState('')
   const [remove, setRemove] = useState('')
@@ -112,192 +116,211 @@ export function Gallery({ g }: { g: Game }) {
           />
         </header>
         <nav className="tabs library-tabs">
-          {(['templates', 'myHoles', 'originals', 'playlists'] as const).map((item) => (
-            <button
-              key={item}
-              onClick={() => {
-                setNotice('')
-                setTab(item)
-              }}
-              aria-pressed={tab === item}
-              className={tab === item ? 'selected' : ''}
-            >
-              {t[item]}
-            </button>
-          ))}
+          {tabs
+            .filter((item) => item !== 'examples' || bonuses.length > 0)
+            .map((item) => (
+              <button
+                key={item}
+                aria-label={t[item]}
+                onClick={() => {
+                  setNotice('')
+                  setTab(item)
+                }}
+                aria-pressed={tab === item}
+                className={tab === item ? 'selected' : ''}
+              >
+                <span className="full-tab">{t[item]}</span>
+                <span className="short-tab">{t.shortTabs[item]}</span>
+              </button>
+            ))}
         </nav>
         {notice && (
           <p className="notice" role="status">
             {notice}
           </p>
         )}
-        <div className="library-grid" key={tab}>
-          {tab === 'templates' && (
-            <div className="start-building">
-              <button className="guided-build-link" onClick={() => void g.learn()}>
-                <span className="guide-emblem">
-                  <Icon name="pencil" size={25} />
-                </span>
-                <span>
-                  <strong>{t.lesson.title}</strong>
-                  <small>{t.lesson.intro}</small>
-                </span>
-                <Icon name="arrow" size={22} />
-              </button>
-              <button className="quick-build-link" onClick={() => void g.quickBuild()}>
-                <span className="guide-emblem">
-                  <Icon name="route" size={25} />
-                </span>
-                <span>
-                  <strong>{t.forge.title}</strong>
-                  <small>{t.forge.subtitle}</small>
-                </span>
-                <Icon name="arrow" size={22} />
-              </button>
+        {tab === 'examples' ? (
+          <Examples g={g} order={order} setOrder={setOrder} />
+        ) : (
+          <>
+            <div className="library-grid" key={tab}>
+              {tab === 'templates' && (
+                <div className="start-building">
+                  <button className="guided-build-link" onClick={() => void g.learn()}>
+                    <span className="guide-emblem">
+                      <Icon name="pencil" size={25} />
+                    </span>
+                    <span>
+                      <strong>{t.lesson.title}</strong>
+                      <small>{t.lesson.intro}</small>
+                    </span>
+                    <Icon name="arrow" size={22} />
+                  </button>
+                  <button className="quick-build-link" onClick={() => void g.quickBuild()}>
+                    <span className="guide-emblem">
+                      <Icon name="route" size={25} />
+                    </span>
+                    <span>
+                      <strong>{t.forge.title}</strong>
+                      <small>{t.forge.subtitle}</small>
+                    </span>
+                    <Icon name="arrow" size={22} />
+                  </button>
+                </div>
+              )}
+              {tab === 'templates' &&
+                templates.map((h, i) => (
+                  <button key={i} className="tile" onClick={() => open(h)}>
+                    {i ? (
+                      <Plan h={h} cover={covers[i]} />
+                    ) : (
+                      <div className="new-thumb">
+                        <Icon name="plus" size={40} />
+                      </div>
+                    )}
+                    <span className="tile-title">
+                      {i ? h.name : t.empty}
+                      <Icon name="arrow" size={18} />
+                    </span>
+                    <small>
+                      {i
+                        ? t.par +
+                          ' ' +
+                          h.par +
+                          ' · ' +
+                          h.parts.length +
+                          ' ' +
+                          t.parts.toLocaleLowerCase()
+                        : t.blankDesc}
+                    </small>
+                  </button>
+                ))}
+              {tab === 'originals' &&
+                originals.map((h) => (
+                  <article className="tile" key={h.id}>
+                    <Plan h={h} cover={h.id} />
+                    <strong>{h.name}</strong>
+                    <small>
+                      {cities[places.indexOf(h.conditions.place)]} · {t.par} {h.par}
+                    </small>
+                    <div className="tile-actions">
+                      <button className="secondary" onClick={() => copy(h)}>
+                        <Icon name="studio" size={18} />
+                        {t.editCopy}
+                      </button>
+                      <button
+                        className="solid-icon"
+                        aria-label={t.play + ' ' + h.name}
+                        onClick={() => play([h])}
+                      >
+                        <Icon name="play" size={18} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              {tab === 'myHoles' &&
+                g.library.holes.map(({ hole: h, thumbnail: img, proof, selected }) => (
+                  <article key={h.id} className="tile">
+                    <button
+                      className="tile-open"
+                      aria-describedby={'summary-' + h.id}
+                      onClick={() => void g.edit({ hole: h, proof, selected })}
+                    >
+                      <img className="thumb" src={img} alt="" />
+                      <span className="tile-title">
+                        {h.name}
+                        <Icon name="pencil" size={18} />
+                      </span>
+                    </button>
+                    <div className="tile-summary">
+                      <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
+                        {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
+                      </small>
+                      <button
+                        type="button"
+                        aria-label={t.link.title + ' ' + h.name}
+                        title={t.link.title}
+                        onClick={() => g.share([h])}
+                      >
+                        <Icon name="share" size={18} />
+                      </button>
+                    </div>
+                    <div className="tile-actions">
+                      <button
+                        aria-label={t.duel + ' ' + h.name}
+                        title={t.duel}
+                        disabled={!playable(h)}
+                        onClick={() => void g.duel(h)}
+                      >
+                        <Icon name="players" size={19} />
+                      </button>
+                      <button aria-label={t.saveFile + ' ' + h.name} onClick={() => download([h])}>
+                        <Icon name="download" size={19} />
+                      </button>
+                      <button aria-label={t.duplicate + ' ' + h.name} onClick={() => copy(h)}>
+                        <Icon name="copy" size={19} />
+                      </button>
+                      <button aria-label={t.remove + ' ' + h.name} onClick={() => setRemove(h.id)}>
+                        <Icon name="trash" size={19} />
+                      </button>
+                      <button
+                        className="solid-icon"
+                        aria-label={t.play + ' ' + h.name}
+                        disabled={!playable(h)}
+                        onClick={() => play([h])}
+                      >
+                        <Icon name="play" size={18} />
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              {tab === 'playlists' &&
+                g.library.playlists.map((list) => (
+                  <article className="tile" key={list.id}>
+                    <Plan h={list.holes[0]} />
+                    <strong>{list.name}</strong>
+                    <small>{list.holes.map((h) => h.name).join(' → ')}</small>
+                    <div className="tile-actions">
+                      <button
+                        aria-label={t.saveFile + ' ' + list.name}
+                        onClick={() => download(list.holes, list.name)}
+                      >
+                        <Icon name="download" />
+                      </button>
+                      <button
+                        aria-label={t.link.title + ' ' + list.name}
+                        title={t.link.title}
+                        onClick={() => g.share(list.holes, list.name)}
+                      >
+                        <Icon name="share" size={19} />
+                      </button>
+                      <button
+                        aria-label={t.remove + ' ' + list.name}
+                        onClick={() => setRemove(list.id)}
+                      >
+                        <Icon name="trash" />
+                      </button>
+                      <button
+                        className="solid-icon"
+                        disabled={!list.holes.every(playable)}
+                        onClick={() => play(list.holes)}
+                      >
+                        <Icon name="play" size={18} />
+                        {t.play}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              {((tab === 'myHoles' && !g.library.holes.length) ||
+                (tab === 'playlists' && !g.library.playlists.length)) && (
+                <p className="empty-note">{t.noSaved}</p>
+              )}
             </div>
-          )}
-          {tab === 'templates' &&
-            templates.map((h, i) => (
-              <button key={i} className="tile" onClick={() => open(h)}>
-                {i ? (
-                  <Plan h={h} cover={covers[i]} />
-                ) : (
-                  <div className="new-thumb">
-                    <Icon name="plus" size={40} />
-                  </div>
-                )}
-                <span className="tile-title">
-                  {i ? h.name : t.empty}
-                  <Icon name="arrow" size={18} />
-                </span>
-                <small>
-                  {i
-                    ? t.par + ' ' + h.par + ' · ' + h.parts.length + ' ' + t.parts.toLocaleLowerCase()
-                    : t.blankDesc}
-                </small>
-              </button>
-            ))}
-          {tab === 'originals' &&
-            originals.map((h) => (
-              <article className="tile" key={h.id}>
-                <Plan h={h} cover={h.id} />
-                <strong>{h.name}</strong>
-                <small>
-                  {cities[places.indexOf(h.conditions.place)]} · {t.par} {h.par}
-                </small>
-                <div className="tile-actions">
-                  <button className="secondary" onClick={() => copy(h)}>
-                    <Icon name="studio" size={18} />
-                    {t.editCopy}
-                  </button>
-                  <button
-                    className="solid-icon"
-                    aria-label={t.play + ' ' + h.name}
-                    onClick={() => play([h])}
-                  >
-                    <Icon name="play" size={18} />
-                  </button>
-                </div>
-              </article>
-            ))}
-          {tab === 'myHoles' &&
-            g.library.holes.map(({ hole: h, thumbnail: img, proof, selected }) => (
-              <article key={h.id} className="tile">
-                <button
-                  className="tile-open"
-                  aria-describedby={'summary-' + h.id}
-                  onClick={() => void g.edit({ hole: h, proof, selected })}
-                >
-                  <img className="thumb" src={img} alt="" />
-                  <span className="tile-title">
-                    {h.name}
-                    <Icon name="pencil" size={18} />
-                  </span>
-                </button>
-                <div className="tile-summary">
-                  <small id={'summary-' + h.id} className={proof ? 'mint' : ''}>
-                    {proof ? t.verified : t.draft} · v{h.revision} · {t.par} {h.par}
-                  </small>
-                  <button
-                    type="button"
-                    aria-label={t.link.title + ' ' + h.name}
-                    title={t.link.title}
-                    onClick={() => g.share([h])}
-                  >
-                    <Icon name="share" size={18} />
-                  </button>
-                </div>
-                <div className="tile-actions">
-                  <button
-                    aria-label={t.duel + ' ' + h.name}
-                    title={t.duel}
-                    disabled={!playable(h)}
-                    onClick={() => void g.duel(h)}
-                  >
-                    <Icon name="players" size={19} />
-                  </button>
-                  <button aria-label={t.saveFile + ' ' + h.name} onClick={() => download([h])}>
-                    <Icon name="download" size={19} />
-                  </button>
-                  <button aria-label={t.duplicate + ' ' + h.name} onClick={() => copy(h)}>
-                    <Icon name="copy" size={19} />
-                  </button>
-                  <button aria-label={t.remove + ' ' + h.name} onClick={() => setRemove(h.id)}>
-                    <Icon name="trash" size={19} />
-                  </button>
-                  <button
-                    className="solid-icon"
-                    aria-label={t.play + ' ' + h.name}
-                    disabled={!playable(h)}
-                    onClick={() => play([h])}
-                  >
-                    <Icon name="play" size={18} />
-                  </button>
-                </div>
-              </article>
-            ))}
-          {tab === 'playlists' &&
-            g.library.playlists.map((list) => (
-              <article className="tile" key={list.id}>
-                <Plan h={list.holes[0]} />
-                <strong>{list.name}</strong>
-                <small>{list.holes.map((h) => h.name).join(' → ')}</small>
-                <div className="tile-actions">
-                  <button
-                    aria-label={t.saveFile + ' ' + list.name}
-                    onClick={() => download(list.holes, list.name)}
-                  >
-                    <Icon name="download" />
-                  </button>
-                  <button
-                    aria-label={t.link.title + ' ' + list.name}
-                    title={t.link.title}
-                    onClick={() => g.share(list.holes, list.name)}
-                  >
-                    <Icon name="share" size={19} />
-                  </button>
-                  <button aria-label={t.remove + ' ' + list.name} onClick={() => setRemove(list.id)}>
-                    <Icon name="trash" />
-                  </button>
-                  <button
-                    className="solid-icon"
-                    disabled={!list.holes.every(playable)}
-                    onClick={() => play(list.holes)}
-                  >
-                    <Icon name="play" size={18} />
-                    {t.play}
-                  </button>
-                </div>
-              </article>
-            ))}
-          {((tab === 'myHoles' && !g.library.holes.length) ||
-            (tab === 'playlists' && !g.library.playlists.length)) && (
-            <p className="empty-note">{t.noSaved}</p>
-          )}
-        </div>
-        <footer>
-          <small>{t.fileHint}</small>
-        </footer>
+            <footer>
+              <small>{t.fileHint}</small>
+            </footer>
+          </>
+        )}
       </section>
       {remove && (
         <Modal label={t.confirmDelete} dismiss={() => setRemove('')} confirm>

@@ -45,6 +45,13 @@ export function BonusHoles({ t }: { t: WelcomeText }) {
             </article>
           )
         })}
+        {bonuses.length > 1 && (
+          <a className="bonus-round" href={play + '?studio=examples'}>
+            <Icon name="list" size={27} />
+            <b>{t.bonusRound}</b>
+            <Icon name="arrow" size={19} />
+          </a>
+        )}
       </div>
     </section>
   )

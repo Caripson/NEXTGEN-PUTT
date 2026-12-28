@@ -78,6 +78,7 @@ export const en: WelcomeText = {
   ],
   bonus: 'More holes made with Course Studio',
   bonusInfo: 'Tap a picture to set up a local match. Choose Edit to make a copy of your own.',
+  bonusRound: 'Choose several holes',
   bonusPlay: 'Play',
   par: 'Par',
   openStudio: 'Open Course Studio',
