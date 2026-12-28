@@ -117,7 +117,7 @@ svg {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: max(650px, min(100svh, 68vw));
+  min-height: min(100svh, max(650px, 68vw));
   background: #0a2b3d;
   color: #fffaf0;
   overflow: hidden;
@@ -144,7 +144,7 @@ svg {
     90deg,
     rgba(3, 25, 40, 0.93) 0%,
     rgba(4, 27, 42, 0.81) 22%,
-    rgba(5, 30, 44, 0.53) 43%,
+    rgba(5, 30, 44, 0.58) 43%,
     rgba(5, 30, 44, 0.07) 60%,
     transparent 73%
   );
@@ -154,7 +154,7 @@ svg {
   z-index: -1;
   background:
     linear-gradient(0deg, #041c2eda 0%, transparent 21%),
-    linear-gradient(180deg, #041f31bd, #041f3194 53px, transparent clamp(102px, 23%, 195px));
+    linear-gradient(180deg, #041f31bd, #041f31a1 53px, transparent clamp(102px, 23%, 195px));
 }
 .mast {
   display: flex;
@@ -1171,7 +1171,7 @@ footer a:hover {
 }
 @media (min-width: 1700px) {
   .hero {
-    min-height: min(65vw, max(100svh, 51vw));
+    min-height: min(65vw, 100svh);
   }
 }
 @media (min-width: 721px) and (max-aspect-ratio: 5/4) {
@@ -1385,7 +1385,7 @@ footer a:hover {
       90deg,
       #031928ec,
       #041b2ac7 23%,
-      #051e2c96 54%,
+      #051e2ca6 54%,
       #051e2c0f 73%,
       transparent 88%
     );
@@ -1465,7 +1465,17 @@ footer a:hover {
     display: none;
   }
 }
-@media (min-aspect-ratio: 2 / 1) and (max-height: 480px) {
+/* Keep the ball in frame when a wide window is only partly maximised. */
+@media (min-aspect-ratio: 2 / 1) and (min-height: 601px) {
+  .cover {
+    padding-block: 3svh;
+  }
+  .intro p,
+  .launch {
+    margin-top: 4svh;
+  }
+}
+@media (min-aspect-ratio: 2 / 1) {
   .poster img {
     width: 196svh;
     position: absolute;
@@ -1643,15 +1653,16 @@ footer a:hover {
 :root.reduced *:after {
   transition: none !important;
 }
-@media (orientation: portrait) and (max-width: 520px) and (max-height: 658px) {
+@media (orientation: portrait) and (max-width: 720px) and (max-height: 740px) {
   .hero {
-    --cover-height: min(106vw, 46svh);
+    --cover-height: min(106vw, 49svh, max(43svh, 100svh - 315px));
+    min-height: 100svh;
   }
   .cover {
     padding-bottom: 14px;
   }
   .wordmark {
-    font-size: clamp(72px, 21vw, 86px);
+    font-size: clamp(72px, 21vw, min(104px, 14svh));
   }
   .intro p {
     font-size: 16px;
@@ -1664,7 +1675,26 @@ footer a:hover {
     min-height: 46px;
   }
   .tour-bar {
-    padding: 10px 0 max(12px, env(safe-area-inset-bottom));
+    padding: clamp(10px, 8svh - 35px, 18px) 0 max(12px, env(safe-area-inset-bottom));
+  }
+}
+@media (orientation: portrait) and (max-width: 520px) and (max-height: 548px) {
+  .hero {
+    --cover-height: min(48svh, max(41svh, 100svh - 273px));
+  }
+  .wordmark {
+    font-size: min(19vw, 14svh);
+  }
+  .cover {
+    padding-bottom: 10px;
+  }
+  .intro p {
+    margin-top: 8px;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .launch {
+    margin-top: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

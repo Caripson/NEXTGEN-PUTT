@@ -41,7 +41,7 @@ async function inspect(page: Page, phase: string) {
         const boxes: { x: number; y: number; r: number; b: number; name: string }[] = []
         for (const el of document.querySelectorAll<HTMLElement>(
           welcome
-            ? '.mast a,.mast button,.launch a'
+            ? '.mast a,.mast button,.launch a,.tour-bar a,.tour-bar button'
             : '.guide-link,button,input:not([type=hidden]),select,[data-pull]',
         )) {
           if (

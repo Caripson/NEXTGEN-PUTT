@@ -175,6 +175,14 @@ export class World {
   }
   async load(course: Course, number: number, report?: (n: number) => void) {
     const serial = ++this.serial
+    if (course === this.course && number === this.number) {
+      // The exact compiled preview is still on the GPU. Keep it and draw
+      // the new viewpoint through the normal first-frame barrier.
+      this.setTrace([])
+      this.rig.reset()
+      report?.(0.9)
+      return
+    }
     report?.(0.12)
     const [design, bind] = await Promise.all([
       environments[course.hole.conditions.place].load(),

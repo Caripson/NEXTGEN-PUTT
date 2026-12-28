@@ -119,13 +119,18 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     expect(await positions(), 'stationary controls on ' + id).toEqual(initial)
   }
   for (const [width, height] of [
+    [1920, 670],
     [1440, 840],
     [1024, 768],
+    [1024, 601],
     [768, 1024],
     [390, 844],
     [844, 390],
     [844, 328],
     [568, 320],
+    [414, 659],
+    [375, 667],
+    [320, 520],
     [320, 568],
   ]) {
     await page.setViewportSize({ width, height })
@@ -136,7 +141,8 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     const box = (await cta.boundingBox())!
     expect(box.y + box.height, 'launch at ' + width).toBeLessThanOrEqual(height)
     await page.evaluate(() => window.scrollTo(0, 0))
-    for (const item of await controls.all()) {
+    // The three-line caption can extend beyond the circular buttons.
+    for (const item of await page.locator('.tour-bar a,.tour-bar button').all()) {
       const area = (await item.boundingBox())!
       expect(area.y + area.height, 'gallery control at ' + width + '×' + height).toBeLessThanOrEqual(
         height,

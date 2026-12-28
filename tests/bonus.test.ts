@@ -12,8 +12,9 @@ import { completesCourse } from '../src/editor/draft'
 import { startBall, simulate } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { template } from '../src/editor/templates'
-import { envelope } from '../src/course/model'
-import { writeCourse } from '../src/course/format'
+import { envelope, places } from '../src/course/model'
+import { readCourse, writeCourse } from '../src/course/format'
+import { auroraExport } from '../tools/aurora'
 import { showcase } from '../tools/showcase'
 
 test('A Studio export adds a playable example without code or a render', () => {
@@ -133,6 +134,24 @@ test('The bridge rewards timing. Identical launches a moment later can hit each 
     assert(shot.tick >= earliest)
     assert(completesCourse(c, 2026, [shot]))
   }
+})
+
+test('The authoring example reproduces the exact file and preserves both decks across all sites', () => {
+  const file = readFileSync('docs/examples/norrskensbukten.ngputt.json', 'utf8')
+  assert.equal(auroraExport(), file)
+  const { holes } = readCourse(auroraExport(places))
+  const original = readCourse(file).holes[0]
+  assert.deepEqual(
+    holes.map((h) => h.conditions.place),
+    places,
+  )
+  assert.equal(new Set(holes.map((h) => h.id)).size, places.length)
+  for (const h of holes) {
+    assert.deepEqual(h.parts, original.parts)
+    assert(completesCourse(compile(h), 2026, [{ yaw: -0.8, power: 0.59, tick: 120 }]))
+  }
+  assert.throws(() => auroraExport(['unknown']))
+  assert.throws(() => auroraExport(['highlands', 'highlands']))
 })
 
 test('The aurora cove has a one-stroke bridge and a sheltered route through the actual cave', () => {

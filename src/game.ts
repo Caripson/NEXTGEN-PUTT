@@ -402,9 +402,21 @@ export class Game {
    * can be underneath the new controls while shaders are still compiling. */
   private async setCourse(
     hole: Hole,
-    { flag, progress = 0, enter }: { flag?: number; progress?: number; enter?: () => void } = {},
+    {
+      flag,
+      progress = 0,
+      enter,
+      preview,
+    }: {
+      flag?: number
+      progress?: number
+      enter?: () => void
+      preview?: Course
+    } = {},
   ) {
-    const course = compile(hole)
+    // Only the invitation and match setup own immutable previews. An edited
+    // or re-imported copy may share an ID and still need different geometry.
+    const course = preview?.hole === hole ? preview : compile(hole)
     this.course = course
     this.loading = true
     this.flagNumber = flag ?? this.number
@@ -732,6 +744,7 @@ export class Game {
   }
   async configure(tour = false, holes?: Hole[], place?: Hole['conditions']['place'] | Hole) {
     const sequence = ++this.setupSequence
+    const preview = this.screen === 'invitation' ? this.course : undefined
     this.loading = true
     this.progress = 0
     this.changed()
@@ -762,7 +775,7 @@ export class Game {
         )
       this.setup.listName = this.lang.playlist + ' ' + (this.library.playlists.length + 1)
       this.screen = 'setup'
-      await this.setCourse(this.setup.hole, { progress: 0.38 })
+      await this.setCourse(this.setup.hole, { progress: 0.38, preview })
     } catch (error) {
       console.error(error)
       this.error = this.lang.loadError
@@ -948,7 +961,11 @@ export class Game {
       this.intro()
     }
     if (this.course?.hole !== holes[0] || numbered || this.flagNumber !== flag)
-      return this.setCourse(holes[0], { flag, enter })
+      return this.setCourse(holes[0], {
+        flag,
+        enter,
+        preview: this.screen === 'setup' ? this.course : undefined,
+      })
     // Quick Play on the visible tee keeps its continuous camera transition.
     enter()
     this.changed()

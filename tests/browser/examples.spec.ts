@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { readCourse } from '../../src/course/format'
-import { openLink } from '../../src/storage/link'
+import { courseLink, openLink } from '../../src/storage/link'
+import { envelope } from '../../src/course/model'
 import { begin, button, strokes } from './flows'
 
 const name = 'Norrskensbukten'
@@ -160,5 +161,57 @@ test('A damaged example can be retried. Leaving the tab cancels its request befo
   await tap('Play ' + name)
   await expect(page.locator('.course-title b')).toContainText(name)
   await expect(strokes(page)).toHaveText('0')
+  expect(errors).toEqual([])
+})
+
+test('Keep the same first hole on the GPU from invitation through setup to tee-off', async ({
+  page,
+}) => {
+  test.setTimeout(300000)
+  const errors = await begin(page)
+  const tap = (label: string) => button(page, label).tap()
+  const file = envelope(await Promise.all(slugs.map(load)), 'A moonlit round')
+  await page.goto(await courseLink(file, page.url()))
+  const nav = page.locator('.invite-nav')
+  await expect(nav).toContainText(name)
+  await page.evaluate(() => {
+    const gl = document.querySelector<HTMLCanvasElement>('#world')!.getContext('webgl2')!
+    const remove = gl.deleteBuffer
+    let calls = 0
+    gl.deleteBuffer = (buffer) => {
+      remove.call(gl, buffer)
+      if (buffer) calls++
+    }
+    Reflect.set(window, 'releasedBuffers', () => calls)
+  })
+  const released = () => page.evaluate(() => Reflect.get(window, 'releasedBuffers')() as number)
+  // Use a real course change in this browser as a control. The player's
+  // ball and guide can release a small number of buffers on their own.
+  await tap('Next')
+  await expect(nav).toContainText(titles[1])
+  await expect(button(page, 'Previous')).toBeEnabled()
+  const full = await released()
+  await tap('Previous')
+  await expect(nav).toContainText(name)
+  await expect(button(page, 'Set up local match')).toBeEnabled()
+  const before = await released()
+  await tap('Set up local match')
+  await expect(page.locator('.preview-entry')).toHaveText(
+    titles.map((title, i) => String(i + 1) + '. ' + title),
+  )
+  const setup = await released()
+  await tap('Start match')
+  await expect(strokes(page)).toHaveText('0')
+  await expect(page.locator('.course-title b')).toContainText(name)
+  const played = await released()
+  console.log('World buffers deleted', {
+    next: full,
+    previous: before - full,
+    setup: setup - before,
+    play: played - setup,
+  })
+  expect(full).toBeGreaterThan(10)
+  expect(before - full).toBeGreaterThan(10)
+  expect(played - before).toBeLessThan(full / 10)
   expect(errors).toEqual([])
 })
