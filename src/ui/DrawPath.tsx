@@ -12,7 +12,7 @@ export function DrawPath({ g }: { g: Game }) {
     sketch = s.sketch!,
     t = g.lang,
     b = t.draw
-  const { active, pins, options: o, join } = sketch.data,
+  const { active, pins, options: o, join, target } = sketch.data,
     plan = sketch.plan
   const toggle = () => {
     s.drawer = !s.drawer
@@ -46,30 +46,36 @@ export function DrawPath({ g }: { g: Game }) {
   )
   const problem = plan.problem
   const issue = problem && pins.length > 1
+  const ports = sketch.connectable
+  const canJoin = ports.length > 0 && (!pins.length || join)
   const status = !pins.length
     ? o.complete
       ? b.prompt
       : b.open
     : pins.length === 1
-      ? o.complete
-        ? b.more
-        : b.problems.finish
+      ? canJoin
+        ? b.connectHint
+        : o.complete
+          ? b.more
+          : b.problems.finish
       : problem
         ? b.problems[problem]
         : plan.crossing
           ? b.crossing
           : pins.length >= MAX_PINS
             ? b.full
-            : join
-              ? b.joined
-              : plan.length.toFixed(1) +
-                ' m · ' +
-                plan.pieces.length +
-                ' ' +
-                t.parts.toLocaleLowerCase() +
-                ' · ' +
-                Math.round(100 * plan.slope) +
-                '%'
+            : target
+              ? b.connected + ' · ' + plan.length.toFixed(1) + ' m'
+              : join
+                ? b.joined
+                : plan.length.toFixed(1) +
+                  ' m · ' +
+                  plan.pieces.length +
+                  ' ' +
+                  t.parts.toLocaleLowerCase() +
+                  ' · ' +
+                  Math.round(100 * plan.slope) +
+                  '%'
   const p = pins[active]
   return (
     <>
@@ -101,7 +107,45 @@ export function DrawPath({ g }: { g: Game }) {
         {(!s.small || s.drawer) && (
           <div className="studio-body">
             <div className="properties">
-              {!s.small && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {canJoin && (
+                <section className="path-port">
+                  <header>
+                    <Icon name="link" size={17} />
+                    {b.pair}
+                  </header>
+                  <label>
+                    {join ? b.portB : b.portA}
+                    <select
+                      aria-label={join ? b.portB : b.portA}
+                      value={target ? String(sketch.sockets.indexOf(target)) : ''}
+                      onChange={(e) => {
+                        const id = e.currentTarget.value
+                        if (!id) sketch.detach()
+                        else {
+                          const port = sketch.sockets[Number(id)]
+                          sketch.add(port, port)
+                          if (s.small && join) s.drawer = false
+                          s.invalidate()
+                        }
+                      }}
+                    >
+                      <option value="">{b.choose}</option>
+                      {ports.map((q) => {
+                        const i = sketch.sockets.indexOf(q)
+                        const layer = d.hole.parts.findIndex((p) => p.id === q.id)
+                        return (
+                          <option key={i} value={i}>
+                            {i + 1} · {t.partNames[d.hole.parts[layer].kind]} {layer + 1} ·{' '}
+                            {+q.width.toFixed(2)} m · {Math.round(q.yaw)}°
+                          </option>
+                        )
+                      })}
+                    </select>
+                  </label>
+                  <p>{target ? b.connectEdit : b.portHelp}</p>
+                </section>
+              )}
+              {!s.small && !canJoin && <p>{o.complete ? b.tip : b.stripTip}</p>}
               {p && (
                 <section className="path-station">
                   <div>
@@ -116,7 +160,7 @@ export function DrawPath({ g }: { g: Game }) {
                       active === pins.length - 1,
                     )}
                   </div>
-                  {active === 0 && join ? (
+                  {(active === 0 && join) || (active === pins.length - 1 && target) ? (
                     <p>
                       {b.joined} · {p.y.toFixed(2)} m
                     </p>
@@ -131,7 +175,7 @@ export function DrawPath({ g }: { g: Game }) {
                       change={(y) => sketch.change({ y })}
                     />
                   )}
-                  {(!join || active > 1) && (
+                  {(!join || (target ? active > 0 && active < pins.length - 1 : active > 1)) && (
                     <details>
                       <summary>
                         X {+p.x.toFixed(2)} · Z {+p.z.toFixed(2)} m<Icon name="down" size={14} />
@@ -170,7 +214,14 @@ export function DrawPath({ g }: { g: Game }) {
               <h3>{b.adjust}</h3>
               {join ? (
                 <div className="prop-field">
-                  {t.width} <b>{join.width.toFixed(2)} m</b>
+                  {t.width}{' '}
+                  <b>
+                    {join.width.toFixed(2)}
+                    {target &&
+                      Math.abs(join.width - target.width) > 0.001 &&
+                      ' → ' + target.width.toFixed(2)}{' '}
+                    m
+                  </b>
                 </div>
               ) : (
                 <NumberField
@@ -199,7 +250,7 @@ export function DrawPath({ g }: { g: Game }) {
                 value={o.surface}
                 change={(surface) => sketch.options({ surface })}
               />
-              {o.complete ? flag('round', b.green) : o.rails && flag('cap', b.end)}
+              {o.complete ? flag('round', b.green) : !target && o.rails && flag('cap', b.end)}
               {flag('bank', b.bank)}
               {flag('rails', t.rails)}
               <div className="prop-field">
@@ -225,7 +276,7 @@ export function DrawPath({ g }: { g: Game }) {
                   </span>
                 </div>
               )}
-              {s.small && <p>{o.complete ? b.tip : b.stripTip}</p>}
+              {s.small && !canJoin && <p>{o.complete ? b.tip : b.stripTip}</p>}
               <p>{b.edit}</p>
             </div>
           </div>
@@ -236,11 +287,12 @@ export function DrawPath({ g }: { g: Game }) {
           'pencil',
           b.short,
           () => {
+            if (d.view.inspect) s.inspect()
             s.pan = false
             s.invalidate()
           },
           false,
-          !s.pan,
+          !s.pan && !d.view.inspect,
         )}
         {button(
           'pan',
@@ -265,6 +317,7 @@ export function DrawPath({ g }: { g: Game }) {
         {button('focus', t.fit, () => s.fit())}
         {button('minus', t.zoomOut, () => s.zoom(1.24))}
         {button('plus', t.zoomIn, () => s.zoom(1 / 1.24))}
+        {button('cube', '3D', () => s.inspect(), false, d.view.inspect)}
       </div>
     </>
   )

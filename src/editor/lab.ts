@@ -91,7 +91,7 @@ export class Lab {
           job.hole = this.course.hole
         }
         this.worker.postMessage(job)
-        this.timeout = window.setTimeout(() => this.retryOnPage(), 10000)
+        this.timeout = self.setTimeout(() => this.retryOnPage(), 10000)
         return
       } catch {
         this.retryOnPage()

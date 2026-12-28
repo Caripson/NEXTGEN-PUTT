@@ -280,6 +280,16 @@ export const en = {
   },
   draw: {
     title: 'Draw a hole',
+    portA: 'Start at socket',
+    portB: 'Connect to socket',
+    choose: 'Choose a socket',
+    connectHint: 'Tap another socket to join both ends, or tap the grid to extend.',
+    pair: 'Join two sockets',
+    connectEdit:
+      'Tap a point along the way to steer the route. Both end rails open when you apply. A change of width creates a flat editable green.',
+    connected: 'Ends connected',
+    portHelp:
+      'Join two turquoise sockets. The route follows both headings, widths and elevations. Tap the grid to draw your own path.',
     short: 'Draw',
     strip: 'Add a route',
     prompt: 'Tap the grid for the tee. The last point becomes the cup.',
@@ -305,6 +315,7 @@ export const en = {
     full: '36 points. Apply to add another section.',
     problems: {
       start: 'Tap the grid to start.',
+      connect: 'No room for this turn. Move a point or add a detour.',
       finish: 'Add another point.',
       bounds: 'Move points closer. Each leg can be up to 44 m.',
       short: 'Move these points further apart.',

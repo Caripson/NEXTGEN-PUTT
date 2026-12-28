@@ -1,35 +1,31 @@
-import { normalize, socketsFor, type Course, type Socket } from '../course/geometry'
+import { connector } from './connector'
+import { compile, socketsFor, type Course, type Socket } from '../course/geometry'
 import { DEG, START, END, clamp, distance, isTrack, offset, point, type Point } from '../course/model'
 import { MAX_PARTS } from '../course/format'
-import { pathDefaults, planPath, type Join, type PathOptions, type Plan } from './route'
+import { openEnds, pathDefaults, planPath, type Join, type PathOptions, type Plan } from './route'
 
 export interface Drawing {
   pins: Point[]
   active: number
   options: PathOptions
   join?: Join
+  target?: Join
 }
 
-/** Only an unoccupied end with a matching width can start an extension.
- * Branch sockets and plugs without a rectangular rim are left alone. */
+/** Include the branch mouths of a junction, a round green's entrance
+ * chord and every open edge of a freeform green. Only a closed end-cap
+ * needs to be removed when committing the connection. */
 export function joins(course: Course) {
   const available: Join[] = []
   const occupied = (p: Socket) =>
     course.sockets.some((q) => q.id !== p.id && distance(p, q) < 0.05 && Math.abs(p.y - q.y) < 0.04)
   for (const p of course.hole.parts) {
-    if (!isTrack(p) || p.kind === 'green') continue
-    if (p.kind === 'contour') {
-      for (const pin of socketsFor(p))
-        if (pin.width >= 0.8 && pin.width <= 5 && !occupied(pin)) available.push({ ...pin, wall: 0 })
-      continue
+    if (!isTrack(p)) continue
+    for (const [index, pin] of socketsFor(p).entries()) {
+      if (pin.width < 0.8 - 1e-8 || pin.width > 5 + 1e-8 || occupied(pin)) continue
+      const wall = p.kind === 'contour' || index > 1 ? 0 : index === 0 ? START : END
+      available.push({ ...pin, width: clamp(pin.width, 0.8, 5), wall })
     }
-    const width = normalize(p).width!
-    if (width < 0.8 || width > 5) continue
-    socketsFor(p)
-      .slice(0, 2)
-      .forEach((pin, index) => {
-        if (!occupied(pin)) available.push({ ...pin, wall: index ? END : START })
-      })
   }
   return available
 }
@@ -42,22 +38,59 @@ export class Sketch {
   private saved?: Drawing
   private state: Drawing
   private cached?: Plan
+  private staged?: Course
   readonly sockets: Join[]
   readonly capacity: number
   constructor(
-    course: Course,
+    private course: Course,
     private notify: () => void,
   ) {
     const complete = !course.hole.parts.some((p) => p.kind === 'tee' || p.kind === 'cup')
     this.state = { pins: [], active: -1, options: pathDefaults(complete) }
-    this.sockets = complete ? [] : joins(course)
+    this.sockets = joins(course)
     this.capacity = MAX_PARTS - course.hole.parts.length
   }
   get data() {
     return this.state
   }
   get plan() {
-    return (this.cached ??= planPath(this.state.pins, this.state.options, this.capacity))
+    const { join, target, pins, options } = this.state
+    return (this.cached ??=
+      join && target
+        ? connector(this.course, join, target, pins.slice(1, -1), options, this.capacity)
+        : planPath(pins, options, this.capacity))
+  }
+  get preview() {
+    if (this.plan.problem) return this.course
+    if (!this.staged) {
+      const { join, target } = this.state
+      const hole = this.course.hole
+      const keep = openEnds(hole.parts, join, target)
+      const used = new Set(keep.map((p) => p.id))
+      const pieces = this.plan.pieces.map((p) => {
+        let id = p.id
+        while (used.has(id)) id = 'p' + id
+        return id === p.id ? p : { ...p, id }
+      })
+      this.staged = compile({ ...hole, parts: [...keep, ...pieces] })
+    }
+    return this.staged
+  }
+  get ports() {
+    const { pins, join, target } = this.state
+    if (!pins.length) return this.sockets
+    if (!join || target) return []
+    return this.sockets.filter((q) => q !== join && distance(q, join) > 0.2)
+  }
+  get connectable() {
+    const { join } = this.state
+    return !join ? this.sockets : this.sockets.filter((q) => q !== join && distance(q, join) > 0.2)
+  }
+  detach() {
+    if (!this.state.target) return
+    const next = this.state.pins.slice(0, -1)
+    if (next[1]) next[1] = this.tangent(next[1])
+    this.set({ pins: next, active: next.length - 1, target: undefined })
   }
   get canUndo() {
     return this.before.length > 0
@@ -71,6 +104,7 @@ export class Sketch {
   private show(next: Drawing) {
     this.state = next
     this.cached = undefined
+    this.staged = undefined
     this.notify()
   }
   private record(previous: Drawing) {
@@ -116,34 +150,54 @@ export class Sketch {
     else if (JSON.stringify(prev) !== JSON.stringify(this.state)) this.record(prev)
     this.notify()
   }
-  /** The first leg of a joined section follows the existing tangent. */
+  /** Lock only the end stations of a two-ended path. Internal stations
+   * are free, the solver supplies the tangent at each one. */
   constrain(q: Point, index: number) {
-    const join = this.state.join
-    if (!join || index > 1) return q
+    const { join, target, pins } = this.state
+    if (!join) return q
     if (!index) return point(join.x, join.y, join.z)
+    if (target && index === pins.length - 1) return point(target.x, target.y, target.z)
+    return index === 1 && !target ? this.tangent(q) : q
+  }
+  private tangent(q: Point) {
+    const join = this.state.join!
     const x = q.x - join.x,
       z = q.z - join.z
     const along = x * Math.sin(join.yaw * DEG) - z * Math.cos(join.yaw * DEG)
     return offset(join, join.yaw, Math.max(0.1, along), 0, q.y - join.y)
   }
-  add(q: Point, join?: Join) {
-    const { pins, options } = this.state
+  add(q: Point, socket?: Join) {
+    const { pins, options, join, target } = this.state
+    if (socket && (!pins.length || join)) {
+      if (pins.length >= MAX_PINS && !target) return
+      const p = point(socket.x, socket.y, socket.z)
+      if (!pins.length) {
+        this.set({
+          pins: [p],
+          active: 0,
+          join: socket,
+          options: { ...options, complete: false, width: socket.width },
+        })
+      } else if (join && distance(join, socket) > 0.2 && socket !== target) {
+        const copy = target ? pins.slice(0, -1) : [...pins]
+        this.set({ pins: [...copy, p], active: copy.length, target: socket })
+      }
+      return
+    }
     if (pins.length >= MAX_PINS) return
-    if (join && !pins.length && !options.complete) {
-      this.set({
-        pins: [point(join.x, join.y, join.z)],
-        active: 0,
-        join,
-        options: { ...options, width: join.width },
-      })
+    if (target) {
+      const index = Math.max(1, Math.min(pins.length - 1, this.state.active + 1))
+      const copy = [...pins]
+      copy.splice(index, 0, q)
+      this.set({ pins: copy, active: index })
       return
     }
     const p = this.constrain(q, pins.length)
     this.set({ pins: [...pins, p], active: pins.length })
   }
   change(patch: Partial<Point>) {
-    const { pins, active, join } = this.state
-    if (!pins[active] || (join && active === 0)) return
+    const { pins, active, join, target } = this.state
+    if (!pins[active] || (join && active === 0) || (target && active === pins.length - 1)) return
     const copy = [...pins]
     const p = { ...pins[active], ...patch }
     p.y = clamp(p.y, -0.75, 24)
@@ -151,14 +205,22 @@ export class Sketch {
     this.set({ pins: copy })
   }
   remove() {
-    const { active, pins, join } = this.state
+    const { active, pins, join, target, options } = this.state
     if (!pins[active]) return
+    if (target && active === pins.length - 1) {
+      this.detach()
+      return
+    }
     const next = pins.filter((_, i) => i !== active)
-    if (join && active === 1 && next[1]) next[1] = this.constrain(next[1], 1)
+    if (!target && join && active === 1 && next[1]) next[1] = this.tangent(next[1])
+    const complete =
+      !next.length && !this.course.hole.parts.some((p) => p.kind === 'cup' || p.kind === 'tee')
     this.set({
       pins: next,
       active: Math.min(active, next.length - 1),
       join: active === 0 ? undefined : join,
+      target: active === 0 ? undefined : target,
+      options: !next.length ? { ...options, complete } : options,
     })
   }
   /** Add a height station midway along a leg for crests and split levels. */

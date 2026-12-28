@@ -17,6 +17,10 @@ test('Domain, editor data, AI and practice green have no third-party, rendering,
     'ai/worker',
     'editor/draft',
     'editor/brush',
+    'editor/connector',
+    'editor/timing',
+    'editor/survey',
+    'editor/lab',
     'welcome/green',
   ]) {
     assert.ok(core.has(resolve('src/' + name + '.ts')), name)

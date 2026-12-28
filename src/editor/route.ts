@@ -1,5 +1,6 @@
 import {
   DEG,
+  blend,
   END,
   START,
   LEFT,
@@ -14,8 +15,9 @@ import {
   type Point,
   type Surface,
 } from '../course/model'
+import { outline } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
-import { WATER, trackSection, type Socket } from '../course/geometry'
+import { WATER, normalize, trackSection, type Socket } from '../course/geometry'
 
 export interface PathOptions {
   width: number
@@ -37,7 +39,8 @@ export const pathDefaults = (complete: boolean): PathOptions => ({
   cap: true,
   complete,
 })
-export type PathProblem = 'start' | 'finish' | 'bounds' | 'short' | 'bend' | 'grade' | 'limit' | 'green'
+export type PathProblem =
+  'start' | 'finish' | 'bounds' | 'short' | 'bend' | 'grade' | 'limit' | 'green' | 'connect'
 export interface Plan {
   pieces: Part[]
   length: number
@@ -50,23 +53,46 @@ export interface Join extends Socket {
   wall: number
 }
 
-const finite = (p: Point) =>
+/** Preview and commit use the same end-rail masks. No changes are made
+ * to either original part while the route is being shaped. */
+export function openEnds(parts: Part[], join?: Join, target?: Join) {
+  if (!join) return parts
+  return parts.map((p) => {
+    const remove = (p.id === join.id ? join.wall : 0) | (p.id === target?.id ? target.wall : 0)
+    return remove ? { ...p, walls: (normalize(p).walls ?? 0) & ~remove } : p
+  })
+}
+export const finite = (p: Point) =>
   Math.abs(p.x) <= 80 && Math.abs(p.z) <= 80 && p.y > WATER + 0.02 && p.y <= 24
 const flat = 0.37 // clearance between the cup/tee centre and any change of grade
 const approach = 1.06
 const minRun = 0.15
 
+/** Samples used by the drawing overlay and the geometric overlap check.
+ * In an eased-width connector the rim goes up the right, down the left. */
+export function routeSections(p: Part, degrees = 5) {
+  if (p.kind === 'contour') {
+    const rim = outline(p)
+    return Array.from({ length: rim.length / 2 }, (_, i) => {
+      const left = rim[(rim.length - i) % rim.length],
+        right = rim[i + 1]
+      return { left, right, center: blend(left, right, 0.5) }
+    })
+  }
+  const n = Math.max(1, Math.ceil(Math.abs(p.turn ?? 0) / degrees))
+  return Array.from({ length: n + 1 }, (_, i) => trackSection(p, i / n))
+}
+
 /** Intersect the actual outside edges (including curves), so an overpass
  * at a different height can cross without a spurious flat junction. */
-function crossing(pieces: Part[]) {
+export function crossing(pieces: Part[]) {
   type Edge = { a: Point; b: Point; i: number }
   const edges: Edge[] = []
   for (const [i, p] of pieces.entries()) {
     if (!isTrack(p) || p.kind === 'green') continue
-    const n = Math.max(1, Math.ceil(Math.abs(p.turn ?? 0) / 8))
-    let prev = trackSection(p, 0)
-    for (let k = 1; k <= n; k++) {
-      const next = trackSection(p, k / n)
+    const run = routeSections(p, 8)
+    let prev = run[0]
+    for (const next of run.slice(1)) {
       for (const side of ['left', 'right', 'center'] as const) {
         const a = prev[side],
           b = next[side],

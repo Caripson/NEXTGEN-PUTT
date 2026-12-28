@@ -219,3 +219,38 @@
 .path-station details[open] summary .icon {
   transform: rotate(180deg);
 }
+
+.path-port {
+  padding: 12px;
+  background: linear-gradient(115deg, #14564f66, #103f494f);
+  border: 1px solid #39988b88;
+  border-radius: 12px;
+  min-width: 0;
+}
+.path-port header {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 710;
+  color: #a0ffe0;
+}
+.path-port label {
+  display: block;
+  color: #e2ffff;
+  font-size: 13px;
+  margin: 9px 0;
+}
+.path-port select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+.path-port p {
+  font-size: 13px;
+  line-height: 1.41;
+  color: #c4e3e3;
+  margin: 0;
+}

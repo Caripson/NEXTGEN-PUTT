@@ -281,6 +281,16 @@ export const sv: Language = {
   },
   draw: {
     title: 'Rita bana',
+    portA: 'Börja på fästpunkt',
+    portB: 'Anslut till fästpunkt',
+    choose: 'Välj fästpunkt',
+    connectHint: 'Tryck på nästa fästpunkt för att koppla ihop eller på rutnätet för att förlänga.',
+    pair: 'Koppla ihop två ändar',
+    connectEdit:
+      'Tryck på kartan för att styra vägen via en extra punkt. Bygg öppnar båda ändarna. Vid olika bredd får du en plan övergång som kan formas om.',
+    connected: 'Ändarna passar ihop',
+    portHelp:
+      'Tryck på två turkosa ändar. Sträckan följer riktning, bredd och höjd i båda ändar. Tryck på rutnätet för att rita fritt.',
     short: 'Rita',
     strip: 'Rita en sträcka',
     prompt: 'Tryck på rutnätet för start. Sista punkten blir kopp.',
@@ -306,6 +316,7 @@ export const sv: Language = {
     full: '36 punkter. Bygg först och fortsätt med en ny sträcka.',
     problems: {
       start: 'Tryck på rutnätet för att börja.',
+      connect: 'För trångt för svängen. Flytta en punkt eller rita en omväg.',
       finish: 'Lägg till en punkt till.',
       bounds: 'Flytta ihop punkterna. Max 44 m per sträcka.',
       short: 'Öka avståndet mellan punkterna.',

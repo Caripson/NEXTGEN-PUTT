@@ -216,8 +216,11 @@ export class Studio {
     this.redraw = false
     const { drag, d } = this
     const cursor = this.placementCursor
+    if (this.sketch) {
+      if (!d.view.inspect && !this.sketch.plan.problem) return { pieces: this.sketch.plan.pieces }
+      return
+    }
     if (this.fingers.size > 1 || this.pan) return
-    if (this.sketch && !this.sketch.plan.problem) return { pieces: this.sketch.plan.pieces }
     if (drag?.motion && (drag.kind === 'move' || drag.kind === 'handle')) {
       const ids = drag.kind === 'handle' && this.link ? drag.plan?.attached : undefined
       const pieces = ids?.size
@@ -380,6 +383,7 @@ export class Studio {
     this.d.view.yaw = this.d.view.inspect ? -22 : 0
     this.d.view.pitch = 0
     this.pan = false
+    if (this.sketch) this.refreshPath()
     this.refreshHandle()
     this.invalidate()
   }
@@ -779,15 +783,26 @@ export class Studio {
     this.d.view.inspect = false
     this.d.view.yaw = this.d.view.pitch = 0
     this.drawer = !this.small
-    this.sketch = new Sketch(this.d.course, () => this.invalidate())
+    this.sketch = new Sketch(this.d.course, () => this.refreshPath())
+    if (this.small && this.sketch.sockets.length) this.refit = true
+    this.invalidate()
+  }
+  private refreshPath() {
+    if (!this.sketch) return
+    const next = this.d.view.inspect ? this.sketch.preview : this.d.course
+    if (next !== (this.previewCourse ?? this.d.course)) this.world.rebuild(next)
+    this.previewCourse = next
     this.invalidate()
   }
   finishPath(apply: boolean) {
     const sketch = this.sketch
     if (!sketch) return
-    if (apply && !this.d.layPath(sketch.plan, sketch.data.join)) return
+    if (apply && !this.d.layPath(sketch.plan, sketch.data.join, sketch.data.target)) return
     const saved = this.previousView
     this.cancel()
+    if (!apply && this.previewCourse && this.previewCourse !== this.d.course)
+      this.world.rebuild(this.d.course)
+    this.previewCourse = undefined
     this.sketch = undefined
     this.previousView = undefined
     if (apply) {
@@ -804,7 +819,13 @@ export class Studio {
   private drawPoint(at: XY, index: number) {
     const sketch = this.sketch!
     const pins = sketch.data.pins
-    const height = pins[index]?.y ?? pins.at(-1)?.y ?? 0
+    const section =
+      sketch.data.target && index === pins.length
+        ? Math.min(pins.length - 1, sketch.data.active + 1)
+        : undefined
+    const height = section
+      ? (pins[section - 1].y + pins[section].y) * 0.5
+      : (pins[index]?.y ?? pins.at(-1)?.y ?? 0)
     const p = this.ground(at, height)
     const round = (n: number) => (this.d.grid ? Math.round(n * 10) / 10 : n)
     const prev = pins[index - 1]
@@ -1065,6 +1086,18 @@ export class Studio {
         origin: this.ground(at, v.focus.y),
         start: { ...v.focus },
         anchor: point(v.yaw, v.pitch, 0),
+        motion: false,
+      }
+      return
+    }
+    if (this.sketch && this.d.view.inspect) {
+      const v = this.d.view
+      this.drag = {
+        kind: this.pan || e.button === 1 ? 'pan' : 'orbit',
+        at,
+        anchor: point(v.yaw, v.pitch),
+        start: { ...v.focus },
+        origin: this.ground(at, v.focus.y),
         motion: false,
       }
       return
@@ -1330,12 +1363,11 @@ export class Studio {
       if (drag.kind === 'pin') this.sketch.end()
       else if (drag.kind === 'draw') {
         const count = this.sketch.data.pins.length
-        const join =
-          this.d.snap && !count
-            ? this.sketch.sockets
-                .filter((q) => dist(this.screen(q), p) < 23)
-                .sort((a, b) => dist(this.screen(a), p) - dist(this.screen(b), p))[0]
-            : undefined
+        const join = this.d.snap
+          ? this.sketch.ports
+              .filter((q) => dist(this.screen(q), p) < 23)
+              .sort((a, b) => dist(this.screen(a), p) - dist(this.screen(b), p))[0]
+          : undefined
         this.sketch.add(this.drawPoint(p, count), join)
       }
       this.cursor = undefined
@@ -1482,6 +1514,11 @@ export class Studio {
       return
     }
     if (this.sketch) {
+      if (v.inspect) {
+        for (const p of this.sketch.preview.hole.parts) if (p.kind === 'tee') guides.mark(p, v.yaw)
+        guides.write(root)
+        return
+      }
       for (const p of c.hole.parts) guides.mark(p, v.yaw)
       const hover =
         this.cursor && !this.pan && !this.sketch.moving && this.nearPin(this.cursor) < 0

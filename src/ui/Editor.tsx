@@ -154,6 +154,7 @@ export function Editor({ g }: { g: Game }) {
         if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.sketch.undo()
         else if (cmd && (e.code === 'KeyY' || e.code === 'KeyZ')) s.sketch.redo()
         else if (e.key === 'Delete' || e.key === 'Backspace') s.sketch.remove()
+        else if (e.code === 'KeyV') s.inspect()
         else if (e.code === 'KeyF') s.fit()
         else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button')) s.finishPath(true)
         else return

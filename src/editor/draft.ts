@@ -16,7 +16,7 @@ import {
   snapGroup,
   withinBounds as validCoordinates,
 } from './selection'
-import type { Join, Plan } from './route'
+import { openEnds, type Join, type Plan } from './route'
 import { plantingHeight, followSoil } from './planting'
 import { designBounds } from '../course/objects'
 import type { Sculpt } from './sculpt'
@@ -335,7 +335,7 @@ export class Draft {
   }
   /** Commit the preview as normal parts. Joining opens only the exact
    * end chosen for this extension, in the same undo item as the new track. */
-  layPath(plan: Plan, join?: Join) {
+  layPath(plan: Plan, join?: Join, target?: Join) {
     if (plan.problem || !plan.pieces.length || plan.pieces.length + this.hole.parts.length > MAX_PARTS)
       return false
     const pieces = plan.pieces.map((p) => ({ ...p, id: newId() }))
@@ -347,11 +347,7 @@ export class Draft {
       )
     )
       return false
-    const prior = join
-      ? this.hole.parts.map((p) =>
-          p.id === join.id && join.wall ? { ...p, walls: (normalize(p).walls ?? 0) & ~join.wall } : p,
-        )
-      : this.hole.parts
+    const prior = openEnds(this.hole.parts, join, target)
     const next = { ...this.hole, parts: [...prior, ...pieces] }
     const selected = pieces.find((p) => p.kind === 'cup') ?? pieces.at(-1)!
     this.transact(next, selected.id)

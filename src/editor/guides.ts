@@ -1,3 +1,4 @@
+import { routeSections } from './route'
 import { islands } from '../course/landform'
 import { isolines } from './planting'
 import { clearance, type Timing } from './timing'
@@ -453,7 +454,7 @@ export class Guides {
     }
   }
   route(sketch: Sketch, hover?: Point, snap = true) {
-    const { pins, active, options, join } = sketch.data,
+    const { pins, active, options, join, target } = sketch.data,
       plan = sketch.plan
     const warn = plan.problem && pins.length > 1
     const color = warn ? '#ff8b71' : '#83fce4'
@@ -483,8 +484,8 @@ export class Guides {
         this.path(path(arc) + 'Z', 'none', 0, fill)
         outline(arc)
       } else {
-        const n = Math.max(1, Math.ceil(Math.abs(p.turn ?? 0) / 5))
-        const track = Array.from({ length: n + 1 }, (_, i) => trackSection(p, i / n))
+        const track = routeSections(p),
+          n = track.length - 1
         const left = track.map((q) => q.left),
           right = track.map((q) => q.right)
         this.path(path([...left, ...right.slice().reverse()]) + 'Z', 'none', 0, fill)
@@ -496,34 +497,45 @@ export class Guides {
       }
     }
     this.layer()
-    if (snap && !pins.length)
-      for (const p of sketch.sockets) {
-        this.circle(p, 8, '#1ccfa6', '#082637', 2)
+    if (snap)
+      for (const p of sketch.ports) {
+        const at = this.project(p)
         this.line(p, offset(p, p.yaw, 0.66), '#b6fff1', 2)
+        this.circle(p, 11, '#0f7065', '#89ffe3', 1.8)
+        if (sketch.sockets.length <= 24)
+          this.text(at, String(sketch.sockets.indexOf(p) + 1), '#f1fffa', 11)
       }
     if (join && pins.length === 1) this.line(join, offset(join, join.yaw, 5), '#81f1df', 1.5)
-    if (pins.length > 1)
+    if (pins.length > 1 && (!target || warn))
       this.path(path(pins), warn ? color : '#d2ffedd9', warn ? 2.3 : 1.2, 'none', '4 4')
-    const end = pins.at(-1)
+    const end = target ? pins[Math.min(active, pins.length - 2)] : pins.at(-1)
     if (hover && (!end || distance(end, hover) > 0.23)) {
-      if (end) this.path(path([end, hover]), '#dbfdf4d4', 1.6, 'none', '4 5')
+      if (end)
+        this.path(
+          path(target ? [end, hover, pins[Math.min(active + 1, pins.length - 1)]] : [end, hover]),
+          '#dbfdf4d4',
+          1.6,
+          'none',
+          '4 5',
+        )
       this.circle(hover, 5, '#173342bb', '#f4fcff', 1.6)
     }
-    for (let i = 1; i < pins.length; i++) {
-      const a = this.project(pins[i - 1]),
-        b = this.project(pins[i])
-      const d = Math.hypot(a.x - b.x, a.y - b.y)
-      if (d < 93) continue
-      this.text(
-        {
-          x: (a.x + b.x) * 0.5 + ((a.y - b.y) * 15) / d,
-          y: (a.y + b.y) * 0.5 - ((a.x - b.x) * 15) / d,
-        },
-        distance(pins[i - 1], pins[i]).toFixed(1) + ' m',
-        '#fffbea',
-        11,
-      )
-    }
+    if (!target)
+      for (let i = 1; i < pins.length; i++) {
+        const a = this.project(pins[i - 1]),
+          b = this.project(pins[i])
+        const d = Math.hypot(a.x - b.x, a.y - b.y)
+        if (d < 93) continue
+        this.text(
+          {
+            x: (a.x + b.x) * 0.5 + ((a.y - b.y) * 15) / d,
+            y: (a.y + b.y) * 0.5 - ((a.x - b.x) * 15) / d,
+          },
+          distance(pins[i - 1], pins[i]).toFixed(1) + ' m',
+          '#fffbea',
+          11,
+        )
+      }
     this.layer()
     for (const [i, p] of pins.entries()) {
       const at = this.project(p)
