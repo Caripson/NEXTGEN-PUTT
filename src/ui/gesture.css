@@ -1,0 +1,7 @@
+[data-ball-pull],
+[data-lab-pull] {
+  --grip-top: env(safe-area-inset-top);
+  --grip-bottom: env(safe-area-inset-bottom);
+  --grip-left: env(safe-area-inset-left);
+  --grip-right: env(safe-area-inset-right);
+}

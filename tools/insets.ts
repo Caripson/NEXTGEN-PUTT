@@ -2,6 +2,7 @@ import { webkit, expect, type Page } from '@playwright/test'
 import { readHud } from '../src/ui/hudLayout'
 import { tourPlaces } from '../src/course/model'
 import { obstructed } from '../tests/framing'
+import { gripEdges } from '../src/input/edges'
 import { button, strokes } from '../tests/browser/flows'
 
 // The harness changes only CSS safe-area values received by this isolated
@@ -80,6 +81,35 @@ async function inspect(page: Page, phase: string) {
       for (const id of tourPlaces)
         for (const mode of ['shot', 'overview', 'top'] as const)
           probe.fail.push(...obstructed(id, mode, hud))
+    }
+    if (phase === 'pull') {
+      const ball = page.locator('[data-ball-pull]')
+      const b = await ball.boundingBox()
+      if (!b) throw Error(key + ' missing ball grip')
+      const insets = await ball.evaluate(gripEdges)
+      if (
+        insets.top !== top ||
+        insets.bottom !== bottom ||
+        insets.left !== side ||
+        insets.right !== side
+      )
+        probe.fail.push('ball did not receive safe edges ' + JSON.stringify(insets))
+      if (Math.min(b.width, b.height) < 44) probe.fail.push('small ball grip')
+      const x = b.x + b.width / 2,
+        y = b.y + b.height / 2
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      const reach = await page
+        .locator('.grip-scale')
+        .evaluate((el) => el.getBoundingClientRect().height)
+      if (y + reach > height - bottom - 11.9) probe.fail.push('full power in the home gesture area')
+      await page.mouse.move(x, y + reach + 1)
+      await expect(page.locator('.grip-value')).toHaveText('100%')
+      await page.screenshot({ path: out + '/full-' + width + '.jpg', quality: 90, scale: 'css' })
+      await page.mouse.move(x, y)
+      await page.mouse.up()
+      await expect(strokes(page)).toHaveText('0')
+      checks++
     }
     await page.waitForTimeout(330)
     await page.screenshot({

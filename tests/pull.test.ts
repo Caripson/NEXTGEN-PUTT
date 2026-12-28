@@ -95,3 +95,32 @@ test('The handle follows the projected tee on nine holes in all three views, wit
     }
   }
 })
+
+test('Full power clears the home area and side cutout in either orientation, even from an off-centre grip', () => {
+  const grip = {
+    ...handle,
+    width: 852,
+    height: 393,
+    x: 426,
+    y: 237,
+    radius: 16,
+    insets: { left: 59, right: 59, bottom: 21, top: 0 },
+  }
+  for (const dy of [-22, 0, 22]) {
+    const p = { x: grip.x, y: grip.y + dy }
+    const draw = new BallPull(grip, p)
+    assert.ok(draw.reach > 95)
+    assert.ok(grip.y + draw.reach + grip.radius * 1.11 < grip.height - 21)
+    assert.ok(p.y + draw.reach <= grip.height - 21 - 11.99)
+    assert.equal(draw.move(p.x, p.y + draw.reach + 0.1), 1)
+    assert.equal(draw.move(p.x, p.y), 0)
+  }
+  for (const x of [180, 672]) {
+    const sign = x < 400 ? -1 : 1
+    const actual = { ...grip, x, back: { x: sign, y: 0 } }
+    const pull = new BallPull(actual, actual)
+    assert.equal(pull.move(x + sign * 142, grip.y), 1)
+    const end = x + pull.delta.x
+    assert.ok(end - 18 > 59 && end + 18 < grip.width - 59)
+  }
+})

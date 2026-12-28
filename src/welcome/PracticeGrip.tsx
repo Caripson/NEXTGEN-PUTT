@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react'
+import '../ui/gesture.css'
+import { gripEdges } from '../input/edges'
 import { BallPull } from '../input/pull'
 
 type Props = {
@@ -65,6 +67,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
             x: rect.x + rect.width / 2,
             y: rect.y + rect.height / 2,
             radius: 14,
+            insets: gripEdges(e.currentTarget),
             back: { x: -1, y: 0 },
             width: innerWidth,
             height: innerHeight,

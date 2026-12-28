@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { clamp } from '../course/model'
 import type { Game } from '../game'
 import { Icon } from './Icon'
+import './gesture.css'
 import './grip.css'
 
 /** One screen-space hit area follows the actual ball, using CSS pixels at

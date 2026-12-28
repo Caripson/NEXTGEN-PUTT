@@ -11,6 +11,7 @@ export interface Handle extends Pixel {
   back: Pixel
   width: number
   height: number
+  insets?: { top: number; right: number; bottom: number; left: number }
 }
 export const deadZone = 9
 export const exponent = 1.39
@@ -22,16 +23,20 @@ const dot = (a: Pixel, b: Pixel) => a.x * b.x + a.y * b.y
 /** Leave space for the thumb and the phone's home gesture. Start from the
  * actual press, even if it is near the outer edge of the hit area. */
 function room(origin: Pixel, handle: Handle, axis: Pixel) {
-  function edge(pos: number, n: number, size: number) {
+  const safe = handle.insets
+  const side = axis.x > 0 ? safe?.right : safe?.left
+  const end = axis.y > 0 ? safe?.bottom : safe?.top
+  const radius = Math.max(10, handle.radius) * 1.12 + 3
+  function edge(pos: number, n: number, size: number, inset = 0, rim = 12) {
     if (Math.abs(n) < 0.001) return Infinity
-    const pad = Math.min(42, size * 0.063)
+    const pad = Math.max(26, Math.min(42, size * 0.063), inset + rim)
     return ((n > 0 ? size - pos : pos) - pad) / Math.abs(n)
   }
   return Math.min(
-    edge(origin.x, axis.x, handle.width),
-    edge(origin.y, axis.y, handle.height),
-    edge(handle.x, axis.x, handle.width),
-    edge(handle.y, axis.y, handle.height),
+    edge(origin.x, axis.x, handle.width, side),
+    edge(origin.y, axis.y, handle.height, end),
+    edge(handle.x, axis.x, handle.width, side, radius),
+    edge(handle.y, axis.y, handle.height, end, radius),
   )
 }
 

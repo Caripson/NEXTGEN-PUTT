@@ -1,4 +1,5 @@
 import { clamp } from '../course/model'
+import { gripEdges } from './edges'
 import { BallPull, powerAt, type Handle } from './pull'
 export type ControlStyle = 'pull' | 'set'
 export interface Listener {
@@ -151,7 +152,10 @@ export class Controls {
     if (this.blocked || this.notify.mode() !== 'pull' || e.button !== 0 || e.shiftKey) return
     if (grip && this.handle) {
       this.charge.begin(e.pointerId, e.clientY)
-      this.charge.pull = new BallPull(this.handle, { x: e.clientX, y: e.clientY })
+      this.charge.pull = new BallPull(
+        { ...this.handle, insets: gripEdges(grip) },
+        { x: e.clientX, y: e.clientY },
+      )
     } else if (power) {
       this.span = power.getBoundingClientRect().height - 48
       this.charge.begin(e.pointerId, e.clientY)
