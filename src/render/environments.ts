@@ -38,7 +38,7 @@ export const environments: Record<Place, Environment> = {
   kinderdijk: {
     load: async () => (await import('./kinderdijk')).kinderdijk,
     palette: [0x467eae, 0xffebc7, 0x315e5c, 0x8db79a, 0.4],
-    plants: ['marram'],
+    plants: ['marram', 'spray'],
   },
   madeira: {
     load: async () => (await import('./madeira')).madeira,

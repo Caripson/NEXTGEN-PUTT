@@ -313,3 +313,38 @@ test('Dune grass and bulrushes use fixed roots, flexing tips and at most two ins
     }
   }
 })
+
+import { kinderdijk } from '../src/render/kinderdijk'
+
+test('Polder rows use shared moving bulbs rooted in the field and obey the vegetation dial', () => {
+  let populated = 0
+  for (const density of [0, 1, 2]) {
+    const h = original('kinderdijk')
+    h.conditions.vegetation = density
+    const { group } = kinderdijk(compile(h), 'high')
+    let petals = 0,
+      batches = 0
+    group.traverse((o) => {
+      if (!(o instanceof T.InstancedMesh) || !o.material.userData.meadow) return
+      const blade = o.geometry.getAttribute('blade'),
+        v = o.geometry.getAttribute('position')
+      if (v.count > 160) return
+      assert.equal(blade.count, v.count)
+      for (let i = 0; i < blade.count; i++) {
+        if (v.getY(i) === 0) assert.equal(blade.getX(i), 0)
+        else assert.ok(blade.getX(i) > 0)
+      }
+      batches++
+      petals += o.count
+    })
+    if (!density) assert.equal(petals, 0)
+    else {
+      assert.ok(petals > populated)
+      assert.ok(batches <= 8 && batches > 0)
+      populated = petals
+    }
+    const { triangles } = inspect(group)
+    assert.ok(triangles < 580000, 'kinderdijk ' + triangles)
+    disposeTree(group)
+  }
+})

@@ -27,10 +27,40 @@ function tower(art: Art, p: Point, yaw: number, size: number, wall = '#ad5938', 
   art.put('rod', at(0, 0.68), size * 0.62, size * 0.047, size * 0.62, oak)
   art.put('box', at(0, 0.12, 0.267), size * 0.133, size * 0.22, size * 0.036, cream, yaw * DEG)
   art.put('box', at(0, 0.12, 0.284), size * 0.099, size * 0.2, size * 0.024, '#283f38', yaw * DEG)
-  if (elaborate)
+  if (elaborate) {
+    // The white timber door, its two flanking planks and the gallery
+    // are built on the tower, outside the swept radius of the sails.
+    const plank = (x: number, y: number, z: number, w: number, h: number, l: number, c: string) =>
+      art.put('box', at(x, y, z), size * w, size * h, size * l, c, yaw * DEG)
+    for (let i = 0; i < 5; i++)
+      plank((i - 2) * 0.018, 0.12, 0.297, 0.0173, 0.192, 0.005, i % 2 ? '#2f574a' : '#355941')
+    for (const y of [0.054, 0.139, 0.197]) plank(0, y, 0.303, 0.094, 0.007, 0.006, oak)
+    for (const s of [-1, 1]) {
+      art.beam(at(s * 0.076, 0.224, 0.28), at(0, 0.255, 0.28), size * 0.011, cream, 'box')
+      art.beam(at(s * 0.076, 0.224, 0.31), at(0, 0.255, 0.31), size * 0.007, oak)
+    }
+    art.put('orb', at(0.032, 0.119, 0.306), size * 0.012, size * 0.012, size * 0.01, '#f8cb78')
+    art.put('round', at(0, 1.158), size * 0.268, size * 0.014, size * 0.246, oak)
+    art.put('orb', at(0, 1.146), size * 0.266, size * 0.077, size * 0.249, '#433730')
+    art.put('rod', at(0, 1.194), size * 0.022, size * 0.044, size * 0.022, '#814029')
+    art.put('orb', at(0, 1.222), size * 0.036, size * 0.037, size * 0.036, '#e1ac55')
     for (let i = 0; i < 16; i++) {
       const q = offset(at(0, 0.695), i * 22.5, 0.293 * size)
       art.beam(q, place(q, 0, size * 0.108), 0.012 * size, cream)
+      art.beam(
+        offset(at(0, 0.577), i * 22.5, 0.213 * size),
+        offset(at(0, 0.657), i * 22.5, 0.278 * size),
+        0.013 * size,
+        oak,
+        'box',
+      )
+      art.beam(
+        place(q, 0, size * 0.048),
+        offset(at(0, 0.743), (i + 1) * 22.5, 0.293 * size),
+        0.006 * size,
+        cream,
+        'box',
+      )
       art.beam(
         place(q, 0, size * 0.107),
         offset(at(0, 0.802), (i + 1) * 22.5, 0.293 * size),
@@ -38,6 +68,7 @@ function tower(art: Art, p: Point, yaw: number, size: number, wall = '#ad5938', 
         cream,
       )
     }
+  }
   for (const y of [0.36, 0.55, 0.872])
     for (let i = 0; i < 6; i += elaborate ? 1 : 2) {
       const q = offset(at(0, y), i * 60 + yaw, (0.278 - 0.084 * y) * size)
