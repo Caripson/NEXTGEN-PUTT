@@ -34,6 +34,7 @@ test('A Studio export adds a playable example without code or a render', () => {
       ['krabi', text],
       ['temple', text],
       ['world-tour', text],
+      ['build', text],
       ['a.b', text],
       ['two words', text],
       ['playlist', writeCourse(envelope([hole, hole]))],
