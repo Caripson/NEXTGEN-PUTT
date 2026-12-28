@@ -384,6 +384,7 @@
                     "bench",
                     "barrel",
                     "crate",
+                    "windsock",
                     "sign",
                     "fire",
                     "gong"

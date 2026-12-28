@@ -79,6 +79,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   hut: 'Välj en träbrygga som fundament och bygg en strandby intill utslaget.',
   redHouse: 'Lägg boden intill vattnet och vrid gaveln mot bryggan. Prova flera fasadfärger.',
   tower: 'Ställ fyren på ett skär i förlängningen av en svår putt. Den kan bli ett riktmärke.',
+  windsock:
+    'Ställ den intill en bro eller ramp. Struten visar vindriktningen och lyfter när vinden tilltar.',
   wheel:
     'Placera hjulet bakom banan. Välj ljusfärg och ändra rotationshastigheten. Noll stannar hjulet.',
   lightTree: 'Ge stadens takträdgårdar ett eget ljus. Byt färg på grenarna och prova i skymning.',

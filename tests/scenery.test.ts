@@ -583,3 +583,54 @@ test('Seabirds bank along the path and both moving wings remain attached in a re
   }
   disposeTree(flock)
 })
+
+import { sockProfile } from '../src/render/objects/windsock'
+
+test('Windsocks droop in calm conditions and lift in gusts without stretching the fabric', () => {
+  for (const n of [10, 20]) {
+    for (const speed of [0, 0.53, 2.51, 4.7, 9.88]) {
+      for (let i = 0; i < 30; i++) {
+        const profile = sockProfile(n, i * 0.347, speed)
+        let length = 0
+        for (let j = 1; j <= n; j++) {
+          const a = profile[j - 1],
+            b = profile[j]
+          length += Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+        }
+        assert.ok(Math.abs(length - 0.437) < 1e-10)
+        const tail = profile[n]
+        if (speed === 0) assert.ok(tail.y < 0.563 && tail.across < 0.026)
+        if (speed >= 4.7) assert.ok(tail.y > 0.81 && tail.x > 0.521)
+      }
+    }
+  }
+})
+
+test('All 240 wind indicators use one striped tube, follow the live wind and replay exactly', () => {
+  const { group, update } = build('windsock', MAX_PARTS)
+  const { draws, triangles } = inspect(group)
+  assert.ok(draws <= 6 && triangles < 143000, draws + ' draws and ' + triangles + ' triangles')
+  const socks: T.InstancedMesh[] = []
+  group.traverse((o) => {
+    if (o instanceof T.InstancedMesh && o.material.userData.finish === 'cloth') socks.push(o)
+  })
+  assert.equal(socks.length, 2)
+  assert.equal(socks[0].geometry.attributes.position, socks[1].geometry.attributes.position)
+  const pose = (seconds: number, bearing: number, reduced = false, speed = 4.2) => {
+    const wind = windAt({ ...defaults(), wind: speed, bearing, gust: 0 }, 7, seconds * 120)
+    update({ seconds, wind, detail: 'high', daylight: 0.4, tick: seconds * 120, reduced })
+    const axis = new T.Vector3(1, 0, 0).transformDirection(
+      new T.Matrix4().fromArray(socks[0].instanceMatrix.array),
+    )
+    if (speed > 0) assert.ok((axis.x * wind.x + axis.z * wind.z) / speed > 0.99)
+    return [socks[0].geometry.attributes.position.array.slice(), socks[0].instanceMatrix.array.slice()]
+  }
+  for (const bearing of [-90, 0, 90, 173, 212]) {
+    const p = pose(1, bearing)
+    assert.notDeepEqual(p, pose(3, bearing))
+    assert.deepEqual(p, pose(1, bearing))
+    assert.deepEqual(pose(9, bearing, true), pose(3, bearing, true))
+    assert.deepEqual(pose(3, bearing, false, 0), pose(7, bearing, false, 0))
+  }
+  disposeTree(group)
+})

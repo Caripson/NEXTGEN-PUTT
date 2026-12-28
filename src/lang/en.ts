@@ -814,6 +814,7 @@ export const en = {
     redHouse: 'Boathouse',
     tower: 'Beacon',
     windmill: 'Windmill',
+    windsock: 'Windsock',
     wheel: 'Ferris wheel',
     lightTree: 'Light tree',
     skyscraper: 'Skyscraper',

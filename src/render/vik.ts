@@ -1,10 +1,11 @@
 import * as T from 'three'
+import { Windsocks } from './objects/windsock'
 import { Relief } from './relief'
 import { Breakers, landscapeGrid } from './coast'
 import { groundShift, sceneryBounds } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { point, offset, seeded, clamp, type Point } from '../course/model'
-import { Art, place, tint, v3 } from './art'
+import { Art, place, tint } from './art'
 import type { Designer } from './types'
 
 /** Sections of a basalt colonnade, staggered across true hexagonal rows. */
@@ -118,36 +119,20 @@ export const vik: Designer = (course, detail) => {
       }
     }
   }
-  const flags: T.Group[] = []
+  const vanes = new Windsocks()
   for (let i = 0; i < 4; i++) {
-    const q = point(minX - 0.22, 0, -3.2 - i * 3)
-    const flag = new Art('cloth')
-    near.put('rod', place(q, 0, 0.59), 0.041, 3.91, 0.041, '#cbc7b5')
-    for (let j = 0; j < 3; j++) {
-      const h = 0.29 * (1 - j / 3),
-        r = 0.453 * j
-      flag.quad(
-        point(r, h),
-        point(r + 0.453, h - 0.097, 0.072),
-        point(r + 0.453, -h + 0.097, 0.072),
-        point(r, -h),
-        j % 2 ? '#fffbd9' : '#ff623f',
-      )
-    }
-    const bar = flag.build()
-    bar.position.copy(v3(place(q, 0, 2.13)))
-    flags.push(bar)
+    const q = point(minX - 0.197, WATER - 0.035, -3.42 - i * 2.88)
+    near.put('hex', place(q, 0, 0.147), 0.58, 0.72, 0.58, tint('#323848', 0.95 + 0.13 * i))
+    near.put('rod', place(q, 0, 0.524), 0.235, 0.06, 0.235, '#594e35')
+    vanes.add(near, place(q, 0, 0.5), 2.49 - 0.049 * i)
   }
   const foam = mist.build()
-  group.add(ridge.build(), land.build(false), near.build(), foam, ...flags)
+  group.add(ridge.build(), land.build(false), near.build(), foam, vanes.build())
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      flags.forEach((f, i) => {
-        f.rotation.y = Math.atan2(-t.wind.z, t.wind.x) + 0.115 * Math.sin(sec * 5 + i)
-        f.rotation.z = 0.074 * Math.sin(sec * 9 + i) - 0.19 / (1 + t.wind.speed)
-      })
+      vanes.update(t)
       foam.position.z = 0.42 * Math.sin(sec * 2.08)
       foam.position.y = 0.028 * Math.sin(sec * 3.79)
     },

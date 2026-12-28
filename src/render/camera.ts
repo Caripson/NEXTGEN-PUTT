@@ -262,7 +262,9 @@ export class Rig {
                 ? 0.321
                 : place === 'tylosand'
                   ? 0.424
-                  : 0.52
+                  : place === 'vik'
+                    ? 0.399
+                    : 0.52
         const eye = Math.min(horizon, 0.52 - compact * 0.123)
         start = boom(c, ball, yaw, d, d * (Math.max(0.08, eye + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.

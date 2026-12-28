@@ -12,6 +12,7 @@ import { house } from './objects/boathouse'
 export { house } from './objects/boathouse'
 import { restingCamel } from './objects/camel'
 import { lightTree } from './objects/lightTree'
+import { Windsocks } from './objects/windsock'
 import { ObservationWheels } from './objects/wheel'
 import { Mills } from './objects/mill'
 import { yacht } from './coast'
@@ -120,6 +121,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const lights: Lantern[] = []
   const wings = new Mills()
   const wheels = new ObservationWheels()
+  const windsocks = new Windsocks()
   const fronds = new Foliage('frond', quality)
   let cabins = 0
   let ferries = 0
@@ -265,6 +267,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         )
         break
       }
+      case 'windsock':
+        windsocks.add(kit.metal, p, h, p.color)
+        break
       case 'wheel': {
         const sign = p.mirror ? -1 : 1
         wheels.add(
@@ -335,7 +340,15 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   )
   const glows = lights.length ? halos(lights, lampMap) : undefined
   if (glows) group.add(glows.mesh)
-  group.add(wheels.build(), wings.build(), solid.build(), lit, shades, fronds.build())
+  group.add(
+    windsocks.build(),
+    wheels.build(),
+    wings.build(),
+    solid.build(),
+    lit,
+    shades,
+    fronds.build(),
+  )
   return {
     group,
     update(t: SceneTime, brightness = 1) {
@@ -349,6 +362,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)
       })
       wings.update(t.reduced ? 0 : t.seconds)
+      windsocks.update(t)
       wheels.update(t.reduced ? 0 : t.seconds, amount)
     },
   }
