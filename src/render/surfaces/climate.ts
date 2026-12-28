@@ -158,7 +158,7 @@ void main(){
           // A single lookup is enough to keep the travelling light on
           // tablets. The full refracted floor is reserved for High.
           float rays=texture2D(ngRefract,p/5.1+vec2(.019,-.023)*time+.033*crossSea+.041*slope).r;
-          color+=vec3(.07,.22,.21)*clear*(.06+.94*day)*(1.-fres)*clamp(rays*7.5-.78,-.42,2.1);
+          color+=vec3(.043,.124,.119)*clear*(.06+.94*day)*(1.-fres)*clamp(rays*7.5-.78,-.42,2.1);
         } else {
           vec3 transmitted=refract(-eye,normal,1./1.333);
           float flight=1./max(.32,-transmitted.y);

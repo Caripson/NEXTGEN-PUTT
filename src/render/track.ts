@@ -34,6 +34,7 @@ import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
 import { islands, soilAt } from '../course/landform'
 import { decor } from './props'
 import { banks, type Root } from './objects/banks'
+import { pier, edgeBoards } from './objects/pier'
 import { foundation } from './objects/foundation'
 import { WORLD_LAYER, MIRROR_LAYER, DECOR_LAYER, type Detail, type SceneTime } from './types'
 import type { Materials } from './surfaces/library'
@@ -110,13 +111,16 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
   }
 }
 /** Draw only boundary fascias. Interior mesh edges never become bumpers. */
-function platform(c: Course, art: Art, detail: Detail, posts: Art) {
-  const rnd = seeded(32498)
+function platform(c: Course, art: Art, detail: Detail, posts: Art, clearance: Course) {
   const deck = ['krabi', 'stockholm', 'cenote', 'highlands'].includes(c.hole.conditions.place)
   const edges = new Map<string, [Point, Point]>()
   const key = (a: Point) => [a.x, a.y, a.z].map((v) => Math.round(v * 10000)).join(',')
   for (const f of c.faces) {
     if (f.roof && isPassage(f.owner.kind)) continue
+    // Close the soffit at the exact underside used for airborne contacts.
+    // The playing side already contains the real cup cutout.
+    const bottom = (p: Point) => place(p, 0, -DECK)
+    art.tri(bottom(f.c), bottom(f.b), bottom(f.a), deck ? '#663a28' : '#797475')
     for (const [a, b] of [
       [f.a, f.b],
       [f.b, f.c],
@@ -219,44 +223,8 @@ function platform(c: Course, art: Art, detail: Detail, posts: Art) {
     }
   }
   if (!deck) return
-  for (const { sections, owner } of c.strips) {
-    const length = owner.length ?? 3
-    if (length < 0.7 || owner.kind === 'ramp') continue
-    for (const side of ['left', 'right'] as const) {
-      const sign = side === 'right' ? 1 : -1
-      const samples = Math.ceil(length / 0.215)
-      const interpolate = (q: number) => {
-        const i = Math.min(sections.length - 2, Math.floor(q))
-        const f = q - i
-        const a = sections[i],
-          b = sections[i + 1]
-        return { p: blend(a[side], b[side], f), yaw: a.yaw + (b.yaw - a.yaw) * f }
-      }
-      for (let j = 0; j < samples; j++) {
-        const { p, yaw } = interpolate(((j + 0.5) / samples) * (sections.length - 1))
-        const d = distance(
-          interpolate((j / samples) * (sections.length - 1)).p,
-          interpolate(((j + 1) / samples) * (sections.length - 1)).p,
-        )
-        art.put(
-          'box',
-          offset(p, yaw, 0, sign * 0.109, -0.067),
-          0.36,
-          0.097,
-          d * 0.974,
-          tint('#ae693d', 0.59 + 0.69 * rnd()),
-          yaw * DEG,
-        )
-        if (detail === 'high')
-          art.put('rod', offset(p, yaw, 0, sign * 0.242, -0.017), 0.014, 0.003, 0.014, '#382c2e')
-        if (j % 11 === 0 && d > 0.08) {
-          const h = p.y - WATER
-          posts.put('rod', offset(p, yaw, 0, sign * 0.17, -h / 2 - 0.022), 0.18, h, 0.18, '#5b3730')
-          art.put('rod', offset(p, yaw, 0, sign * 0.17, -0.18), 0.199, 0.045, 0.199, '#ad824e')
-        }
-      }
-    }
-  }
+  edgeBoards(c, art, detail)
+  pier(c, posts, detail, clearance)
 }
 function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
   const obstacles = new ObstacleArt()
@@ -501,8 +469,8 @@ export function track(
   for (const edge of Object.values(edges)) root.add(edge.build())
   // The posts terminate in the actual sea or a bank, even when a plan
   // draws the playable deck on a separate depth layer.
-  const posts = new Art('teak')
-  platform(c, art, detail, posts)
+  const posts = new Art({ rod: 'pile', box: 'teak', hex: 'alloy' })
+  platform(c, art, detail, posts, surrounding ?? c)
   const supports = posts.build()
   markLayer(supports, WORLD_LAYER)
   root.add(supports)

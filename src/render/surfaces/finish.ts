@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { WATER } from '../../course/geometry'
 import { lamps } from './practicals'
 import { reedMaterial } from '../reeds'
 import { leafMaterial } from '../foliage'
@@ -10,6 +11,7 @@ import type { Materials } from './library'
 export type Finish =
   | 'paint'
   | 'teak'
+  | 'pile'
   | 'rail'
   | 'brass'
   | 'rubber'
@@ -390,6 +392,18 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.69+.45*brushed;
     relief=.00048*brushed;
     sheen=.37;
+  `,
+  pile: `
+    float grain=grayOf(texture2D(ngTeak,vec2(p.y*.77,dot(p.xz,vec2(1.37,1.9)))).rgb);
+    float barnacle=texture2D(ngWave,p.xy*1.76+p.zz*.86).r;
+    float level=p.y-(${WATER.toFixed(5)})+.12*(barnacle-.5);
+    float damp=1.-smoothstep(.056,.172,level);
+    float salt=smoothstep(.115,.159,level)*(1.-smoothstep(.167,.223,level));
+    diffuseColor.rgb*=max(.15,.83+1.34*(grain-.4));
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.21,.36,.33),damp);
+    diffuseColor.rgb+=vec3(.051,.055,.039)*(salt*.61+damp*smoothstep(.59,.87,barnacle));
+    relief=.0023*grain+.004*barnacle*damp;
+    sheen=.065+.24*damp;
   `,
   teak: `
     vec3 wood=texture2D(ngTeak,uv*vec2(.7,1.19)).rgb;
