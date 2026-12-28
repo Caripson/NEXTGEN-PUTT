@@ -7,6 +7,15 @@ import {
   type Course,
   type Socket,
 } from '../course/geometry'
+import {
+  arrange,
+  moveBy,
+  reflect,
+  repeat,
+  rotateAround,
+  snapGroup,
+  withinBounds as validCoordinates,
+} from './selection'
 import type { Join, Plan } from './route'
 import { designBounds } from '../course/objects'
 import { MAX_PARTS } from '../course/format'
@@ -72,6 +81,7 @@ export function completesCourse(c: Course, seed: number, shots: Shot[]) {
 export interface Snapshot {
   hole: Hole
   selected?: string
+  selection?: string[]
   proof?: Proof
 }
 export interface StudioView {
@@ -129,8 +139,8 @@ export function snapped(p: Part, course: Course, threshold = 0.57) {
   })
   return fixed ? attach(p, fixed, index) : p
 }
-function validCoordinates(p: Part) {
-  return Math.abs(p.x) <= 80 && Math.abs(p.z) <= 80 && p.y >= -8 && p.y <= 24
+function selectedFields(ids: readonly string[]) {
+  return { selected: ids.at(-1), selection: ids.length > 1 ? [...ids] : undefined }
 }
 export const uniqueMarker = (kind: Kind) => kind === 'tee' || kind === 'cup'
 export const atSurface = (c: Course, x: number, z: number, ceiling = Infinity) => {
@@ -175,6 +185,16 @@ export class Draft {
   get selected() {
     return this.hole.parts.find((p) => p.id === this.current.selected)
   }
+  get ids(): readonly string[] {
+    return this.current.selection ?? (this.current.selected ? [this.current.selected] : [])
+  }
+  get group() {
+    const ids = new Set(this.ids)
+    return this.hole.parts.filter((p) => ids.has(p.id))
+  }
+  get multiple() {
+    return this.ids.length > 1
+  }
   get canUndo() {
     return this.before.length > 0
   }
@@ -188,8 +208,19 @@ export class Draft {
     return !!this.editStart
   }
   select(id?: string) {
-    this.current = { ...this.current, selected: id }
+    this.current = { ...this.current, selected: id, selection: undefined }
     this.onChange(false)
+  }
+  selectMany(ids: readonly string[]) {
+    const known = new Set(this.hole.parts.map((p) => p.id))
+    this.current = {
+      ...this.current,
+      ...selectedFields([...new Set(ids)].filter((id) => known.has(id))),
+    }
+    this.onChange(false)
+  }
+  toggle(id: string) {
+    this.selectMany(this.ids.includes(id) ? this.ids.filter((i) => i !== id) : [...this.ids, id])
   }
   fit(aspect: number, scenery = true, course = this.course) {
     const b = scenery ? designBounds(course) : course.bounds
@@ -228,10 +259,14 @@ export class Draft {
     this.bound = undefined
     this.onChange(true)
   }
-  private transact(hole: Hole, selected = this.current.selected) {
+  private transact(hole: Hole, selected?: string | readonly string[]) {
     const open = !!this.editStart
     if (!open) this.begin()
-    this.current = { ...this.current, hole, selected }
+    const change =
+      selected === undefined
+        ? {}
+        : selectedFields(typeof selected === 'string' ? (selected ? [selected] : []) : selected)
+    this.current = { ...this.current, hole, ...change }
     this.bound = undefined
     if (!open) this.finish()
     else this.onChange(false)
@@ -332,20 +367,77 @@ export class Draft {
     if (!validCoordinates(next)) return
     this.transact({ ...this.hole, parts: this.hole.parts.map((a) => (a.id === p.id ? next : a)) })
   }
+  private replaceGroup(values: Part[]) {
+    if (!values.length || values.some((p) => !validCoordinates(p))) return false
+    const changes = new Map(values.map((p) => [p.id, p]))
+    this.transact({ ...this.hole, parts: this.hole.parts.map((p) => changes.get(p.id) ?? p) })
+    return true
+  }
+  changeGroup(update: (p: Part) => Part) {
+    return this.replaceGroup(this.group.map(update))
+  }
+  translate(dx: number, dz: number, dy = 0, snap = false) {
+    const changes = moveBy(this.group, dx, dz, dy)
+    return this.replaceGroup(snap && this.snap ? snapGroup(changes, this.course) : changes)
+  }
+  align(axis: 'x' | 'y' | 'z', space = false) {
+    return this.replaceGroup(arrange(this.group, axis, space))
+  }
+  /** Never discard an existing cup or tee or paste half of a group. */
+  stamp(values: readonly Part[]) {
+    const markers = new Set(this.hole.parts.filter((p) => uniqueMarker(p.kind)).map((p) => p.kind))
+    const pieces: Part[] = []
+    for (const p of values) {
+      if (!validCoordinates(p)) return false
+      if (uniqueMarker(p.kind)) {
+        if (markers.has(p.kind)) continue
+        markers.add(p.kind)
+      }
+      pieces.push({ ...p, id: newId() })
+    }
+    if (!pieces.length || this.hole.parts.length + pieces.length > MAX_PARTS) return false
+    this.transact(
+      { ...this.hole, parts: [...this.hole.parts, ...pieces] },
+      pieces.map((p) => p.id),
+    )
+    return true
+  }
+  copies(n: number, step: Point, angle = 0) {
+    return this.stamp(
+      repeat(
+        this.group.filter((p) => !uniqueMarker(p.kind)),
+        n,
+        step,
+        angle,
+      ),
+    )
+  }
   move(ox: number, oz: number) {
     const p = this.selected
     if (!p) return
     const unit = this.grid ? 0.05 : 0.001
     const x = Math.round(ox / unit) * unit,
       z = Math.round(oz / unit) * unit
+    if (this.multiple) {
+      this.translate(x - p.x, z - p.z, 0, true)
+      return
+    }
     const base = atSurface(this.course, x, z, p.y + 0.5) ?? atSurface(this.course, x, z)
     const y = !isTrack(p) && this.snap ? (base ?? p.y) : p.y
     this.edit({ x, z, y }, true)
   }
   rotate(degrees = 15) {
+    if (this.multiple) {
+      this.replaceGroup(rotateAround(this.group, degrees))
+      return
+    }
     if (this.selected) this.edit({ yaw: normalAngle(this.selected.yaw + degrees) })
   }
   mirror() {
+    if (this.multiple) {
+      this.replaceGroup(reflect(this.group))
+      return
+    }
     const p = this.selected
     if (!p) return
     const w = normalize(p).walls ?? 0
@@ -357,6 +449,10 @@ export class Draft {
     this.edit(change)
   }
   duplicate() {
+    if (this.multiple) {
+      this.copies(1, point(0.55, 0, 0.55))
+      return
+    }
     const p = this.selected
     if (!p || uniqueMarker(p.kind) || this.hole.parts.length >= MAX_PARTS) return
     const socket = socketsFor(p)[1]
@@ -367,10 +463,8 @@ export class Draft {
   }
   remove() {
     if (!this.selected) return
-    this.transact(
-      { ...this.hole, parts: this.hole.parts.filter((p) => p.id !== this.current.selected) },
-      '',
-    )
+    const ids = new Set(this.ids)
+    this.transact({ ...this.hole, parts: this.hole.parts.filter((p) => !ids.has(p.id)) }, '')
   }
   verify(player: string, seed: number, shots: Shot[]) {
     if (!completesCourse(this.course, seed, shots)) return

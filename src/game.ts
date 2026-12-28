@@ -121,6 +121,7 @@ export class Game {
   advanceFailed = false
   parentRound?: Round
   studio?: Studio
+  clipboard?: import('./editor/sets').Assembly
   private testShots: Shot[] = []
   private testTrail: Point[] = []
   private savingRevision = 0
@@ -495,7 +496,8 @@ export class Game {
     this.changed()
     const { Studio } = await import('./editor/studio')
     const d = new Draft(snapshot.hole, snapshot.proof)
-    if (snapshot.selected) d.select(snapshot.selected)
+    if (snapshot.selection) d.selectMany(snapshot.selection)
+    else if (snapshot.selected) d.select(snapshot.selected)
     const studio = new Studio(d, this.world!, this.changed)
     this.studio = studio
     d.onChange = (save) => {
@@ -819,10 +821,10 @@ export class Game {
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
       if (this.studio.sketch) this.studio.finishPath(false)
-      else if (this.studio.tool) {
-        this.studio.tool = undefined
-        this.studio.invalidate()
-      } else void this.openLibrary()
+      else if (this.studio.tool || this.studio.marquee || this.studio.assembly || this.studio.pan)
+        this.studio.clearTool()
+      else if (this.studio.d.multiple) this.studio.d.select()
+      else void this.openLibrary()
     } else if (this.screen === 'settings') {
       this.screen = this.returnScreen
       this.changed()

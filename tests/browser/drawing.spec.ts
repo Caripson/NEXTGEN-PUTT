@@ -26,14 +26,19 @@ test('Draw and reshape a whole hole on a phone, rotate, undo, export and play it
   await expect(pins).toHaveCount(4)
   const status = page.locator('.draw-status')
   await expect(status).toContainText('7 parts')
-  const pos = (await pins.last().boundingBox())!
-  await page.mouse.move(pos.x + pos.width / 2, pos.y + pos.height / 2)
+  // WebKit's computed text box is local to the SVG glyph. These guide
+  // coordinates are the actual CSS-pixel projection on the edit surface.
+  const y = async () => Number(await pins.last().getAttribute('y')) - 4
+  const x = Number(await pins.last().getAttribute('x'))
+  const prev = await y()
+  await page.mouse.move(x, prev)
   await page.mouse.down()
-  await page.mouse.move(pos.x + pos.width / 2, pos.y - 57, { steps: 5 })
+  await page.mouse.move(x, prev - 57, { steps: 5 })
   await page.mouse.up()
+  await expect.poll(y).toBeLessThan(prev - 47)
   await expect(pins).toHaveCount(4)
   await tap('Undo')
-  expect(Math.abs((await pins.last().boundingBox())!.y - pos.y)).toBeLessThan(1)
+  await expect.poll(y).toBeCloseTo(prev, 1)
   await tap('Path settings')
   await page.getByRole('switch', { name: 'Round green' }).tap()
   await expect(status).toContainText('8 parts')
@@ -57,9 +62,8 @@ test('Draw and reshape a whole hole on a phone, rotate, undo, export and play it
       .poll(() =>
         pins.evaluateAll((nodes) =>
           nodes.every((el) => {
-            const b = el.getBoundingClientRect()
             return document
-              .elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)
+              .elementFromPoint(Number(el.getAttribute('x')), Number(el.getAttribute('y')) - 4)
               ?.classList.contains('edit-surface')
           }),
         ),

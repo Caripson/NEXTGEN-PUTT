@@ -1,5 +1,5 @@
-import { MAX_BYTES, ImportError, readCourse, writeCourse } from '../course/format'
-import { envelope, newId, type Hole } from '../course/model'
+import { localTitle, MAX_BYTES, ImportError, readCourse, writeCourse } from '../course/format'
+import { envelope, newId, type Hole, type Part } from '../course/model'
 import { copyOf, type Snapshot } from '../editor/draft'
 import { thumbnail } from '../editor/thumbnail'
 import { Database } from './database'
@@ -9,6 +9,12 @@ export interface StoredHole extends Snapshot {
   updated: number
   thumbnail: string
   history: Snapshot[]
+}
+export interface SavedSet {
+  id: string
+  updated: number
+  thumbnail: string
+  hole: Hole
 }
 export interface Playlist {
   id: string
@@ -20,14 +26,17 @@ export const newest = <T extends { updated: number }>(a: T, b: T) => b.updated -
 export class Library {
   holes: StoredHole[] = []
   playlists: Playlist[] = []
+  sets: SavedSet[] = []
   constructor(private db: Database) {}
   async open() {
-    const [holes, playlists] = await Promise.all([
+    const [holes, playlists, sets] = await Promise.all([
       this.db.all<StoredHole>('holes'),
       this.db.all<Playlist>('playlists'),
+      this.db.all<SavedSet>('sets'),
     ])
     this.holes = holes.sort(newest)
     this.playlists = playlists.sort(newest)
+    this.sets = sets.sort(newest)
   }
   find(id: string) {
     return this.holes.find((h) => h.id === id)
@@ -38,7 +47,12 @@ export class Library {
     if (prev && prev.hole.revision > revision) return false
     const history = prev ? [...prev.history] : []
     if (prev && prev.hole.revision !== revision)
-      history.unshift({ hole: prev.hole, proof: prev.proof, selected: prev.selected })
+      history.unshift({
+        hole: prev.hole,
+        proof: prev.proof,
+        selected: prev.selected,
+        selection: prev.selection,
+      })
     const row: StoredHole = {
       ...structuredClone(data),
       id,
@@ -52,6 +66,19 @@ export class Library {
   async remove(id: string) {
     this.holes = this.holes.filter((h) => h.id !== id)
     return this.db.delete('holes', id)
+  }
+  /** A set is an ordinary course fragment in its own local collection.
+   * It can be exported as a draft without bringing over a verification. */
+  async saveSet(name: string, source: Hole, parts: Part[]) {
+    if (!parts.length) return
+    const hole = copyOf({ ...source, parts }, localTitle(name, source.name))
+    const row = { hole, id: hole.id, updated: Date.now(), thumbnail: thumbnail(hole) }
+    this.sets = [row, ...this.sets]
+    return this.db.put('sets', row)
+  }
+  async removeSet(id: string) {
+    this.sets = this.sets.filter((s) => s.id !== id)
+    return this.db.delete('sets', id)
   }
   async saveList(name: string, holes: Hole[]) {
     const list = {

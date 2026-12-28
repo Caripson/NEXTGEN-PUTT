@@ -1,4 +1,5 @@
 import { patchCorners, trackSection, type Course } from '../course/geometry'
+import { middle } from './selection'
 import type { Sketch } from './sketch'
 import { distance, isTrack, offset, type Part, type Point } from '../course/model'
 import { isPassage, passage, vertices } from '../course/obstacles'
@@ -180,14 +181,36 @@ export class Guides {
       }
     }
   }
-  outline(c: Course, p: Part, accent: string) {
+  rect(a: Pixel, b: Pixel) {
+    const path = 'M' + pos(a) + 'H' + b.x + 'V' + b.y + 'H' + a.x + 'Z'
+    this.path(path, '#85ffdf', 1.8, '#49e5ac29', '5 4')
+  }
+  group(c: Course, parts: Part[], color: string) {
     this.layer()
+    const ids = new Set(parts.map((p) => p.id))
+    for (const f of c.faces)
+      if (ids.has(f.owner.id) && !f.roof) {
+        this.path(
+          'M' + [f.a, f.b, f.c].map((q) => pos(this.project(q))).join('L') + 'Z',
+          'none',
+          0,
+          color + '39',
+        )
+      }
+    for (const w of c.walls) if (ids.has(w.owner.id)) this.line(w.a, w.b, color, 2.4)
+    for (const p of parts) {
+      if (!isTrack(p)) this.outline(c, p, color, true)
+      this.circle(middle(p), 5.5, color, '#0c2942', 1.6)
+    }
+  }
+  outline(c: Course, p: Part, accent: string, batch = false) {
+    if (!batch) this.layer()
     const fill = (points: Point[]) => {
       this.path('M' + points.map((q) => pos(this.project(q))).join('L') + 'Z', 'none', 0, accent + '4d')
     }
-    for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
+    if (!batch) for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
     if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
-    for (const w of c.walls) if (w.owner.id === p.id) this.line(w.a, w.b, accent, 3)
+    if (!batch) for (const w of c.walls) if (w.owner.id === p.id) this.line(w.a, w.b, accent, 3)
     if (p.id === 'cursor' && isTrack(p)) {
       if (p.kind === 'green')
         fill(Array.from({ length: 36 }, (_, i) => offset(p, i * 10, p.width! / 2)))

@@ -16,6 +16,7 @@ import {
 } from '../course/model'
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
+import { GroupInspector, SetActions } from './GroupInspector'
 import { Landscapes } from './Landscapes'
 import { proofArguments, uniqueMarker } from '../editor/draft'
 import { Icon } from './Icon'
@@ -29,12 +30,25 @@ function Properties({ g }: { g: Game }) {
   const t = g.lang,
     d = g.studio!.d,
     selected = d.selected
+  if (d.multiple) return <GroupInspector g={g} />
   if (!selected)
     return (
       <div className="prop-help">
         <Icon name="cursor" size={31} />
         <p>{t.selectPart}</p>
         <p>{t.socketHelp}</p>
+        <button
+          className="secondary expand-selection"
+          onClick={() => g.studio!.multi()}
+          aria-pressed={g.studio!.marquee}
+        >
+          <Icon name="multi" size={18} />
+          {t.selection.multi}
+        </button>
+        <button className="secondary expand-selection" onClick={() => g.studio!.activate('layers')}>
+          <Icon name="list" size={18} />
+          {t.selection.layers} · {d.hole.parts.length}
+        </button>
       </div>
     )
   const p = normalize(selected)
@@ -234,6 +248,7 @@ function Properties({ g }: { g: Game }) {
           change={(trim) => d.edit({ trim: trim || undefined })}
         />
       )}
+      <SetActions g={g} />
     </>
   )
 }

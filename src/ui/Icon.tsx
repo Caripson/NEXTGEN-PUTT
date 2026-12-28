@@ -1,4 +1,9 @@
 const paths = {
+  multi: 'M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M10 3h4m-4 18h4M3 10v4m18-4v4M7.5 12l3 3 6-6',
+  stacks: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  save: 'M5 3h14v18l-7-5-7 5zM9 8h6m-3-3v6',
+  spread: 'M3 4v16M21 4v16M7 12h10M9 9l-3 3 3 3M15 9l3 3-3 3',
+  line: 'M3 12h18M7 7h3v10H7zM14 4h3v16h-3z',
   brush:
     'M8 15 18.5 3.2C20.8 1.1 23.2 3.4 21 5.7L10 17m-4-3c-3.1 1-1 5-4 7 6.4 1.6 10-1.6 8.3-5.3A4 4 0 0 0 6 14Z',
   eyeOff: 'M3 3l18 18M10 5q7-1 12 7l-3 4M6 7l-4 5q7 9 14 6M10 10a3 3 0 0 0 4 4',

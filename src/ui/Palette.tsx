@@ -18,7 +18,7 @@ export function Palette({ g }: { g: Game }) {
   function filter(group: Shelf | 'recent', query = '') {
     studio.shelf = group
     studio.search = query
-    studio.tool = undefined
+    studio.clearTool()
     studio.invalidate()
     if (panel.current) panel.current.scrollTop = 0
   }
@@ -70,6 +70,18 @@ export function Palette({ g }: { g: Game }) {
               ? t.draw.strip
               : t.draw.title}
             <Icon name="chevron" size={16} />
+          </button>
+          <button
+            type="button"
+            className="sets-trigger"
+            aria-haspopup="dialog"
+            onClick={() => {
+              studio.setsOpen = true
+              studio.invalidate()
+            }}
+          >
+            <Icon name="stacks" size={18} />
+            {t.selection.sets}
           </button>
         </div>
       )}

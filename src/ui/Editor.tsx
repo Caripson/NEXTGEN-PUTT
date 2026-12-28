@@ -4,6 +4,9 @@ import type { StudioTab } from '../editor/studio'
 import { isScenery } from '../course/objects'
 import { isTool, nameOf } from '../editor/palette'
 import { exportFile } from '../storage/courses'
+import { BuildSets } from './BuildSets'
+import { Layers } from './Layers'
+import { customOrigin } from '../editor/sets'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
@@ -63,7 +66,33 @@ export function Editor({ g }: { g: Game }) {
         e.preventDefault()
         return
       }
+      if (s.assembly) {
+        if (e.code === 'KeyR') {
+          e.preventDefault()
+          s.turnSet(e.shiftKey ? -15 : 15)
+        }
+        return
+      }
       if (e.metaKey || e.ctrlKey) {
+        if (e.code === 'KeyA') {
+          e.preventDefault()
+          s.clearTool()
+          d.selectMany(d.hole.parts.filter((p) => s.showScenery || p.kind !== 'decor').map((p) => p.id))
+          s.tab = 'properties'
+          s.invalidate()
+        }
+        if (e.code === 'KeyC' && d.ids.length) {
+          e.preventDefault()
+          g.clipboard = {
+            name: d.hole.name,
+            parts: structuredClone(d.group),
+            origin: customOrigin(d.group),
+          }
+        }
+        if (e.code === 'KeyV' && g.clipboard) {
+          e.preventDefault()
+          s.chooseSet(g.clipboard)
+        }
         if (e.code === 'KeyZ') {
           e.preventDefault()
           if (e.shiftKey) d.redo()
@@ -83,8 +112,17 @@ export function Editor({ g }: { g: Game }) {
       } else if (e.code === 'KeyR') {
         e.preventDefault()
         d.rotate(e.shiftKey ? -15 : 15)
-      } else if (e.code === 'KeyB') s.startPath()
-      else if (e.code === 'KeyF') s.fit()
+      } else if (e.code === 'KeyM') s.multi()
+      else if (e.code === 'KeyL') s.activate('layers')
+      else if (e.code === 'KeyB') s.startPath()
+      else if (d.selected && e.code.startsWith('Arrow') && !e.altKey) {
+        const f = e.shiftKey ? 0.5 : 0.05
+        e.preventDefault()
+        d.translate(
+          e.code === 'ArrowRight' ? f : e.code === 'ArrowLeft' ? -f : 0,
+          e.code === 'ArrowDown' ? f : e.code === 'ArrowUp' ? -f : 0,
+        )
+      } else if (e.code === 'KeyF') s.fit()
       else if (e.code === 'KeyV') s.inspect()
       else if (e.code === 'KeyD') s.toggleScenery()
     }
@@ -99,7 +137,7 @@ export function Editor({ g }: { g: Game }) {
       window.removeEventListener('blur', cancel)
       s.surface = undefined
     }
-  }, [s, d])
+  }, [s, d, g])
   const tool = (
     symbol: SymbolName,
     label: string,
@@ -131,12 +169,13 @@ export function Editor({ g }: { g: Game }) {
       },
       d.showTrace,
     )
-  const tabs: [StudioTab, SymbolName, string][] = [
+  const tabs: [StudioTab, SymbolName, string, string?][] = [
     ['parts', 'layers', t.parts],
-    ['properties', 'sliders', t.inspector],
-    ['conditions', 'scene', t.environment],
+    ['properties', 'sliders', t.inspector, t.edit],
+    ['layers', 'list', t.selection.layers],
+    ['conditions', 'scene', t.environment, t.selection.scene],
     ['validation', s.issues.length ? 'warning' : 'tick', t.validation],
-    ['versions', 'clock', t.versions],
+    ['versions', 'clock', t.versions, t.selection.history],
   ]
   const current = tabs.find(([id]) => id === s.tab)!
   const palette = small && s.tab === 'parts'
@@ -166,7 +205,10 @@ export function Editor({ g }: { g: Game }) {
       }
     >
       <svg
-        className={'edit-surface ' + (s.pan ? 'panning' : s.tool || s.sketch ? 'placing' : '')}
+        className={
+          'edit-surface ' +
+          (s.pan ? 'panning' : s.tool || s.sketch || s.assembly || s.marquee ? 'placing' : '')
+        }
         ref={ref}
         aria-label="Course Studio 3D"
         onPointerDown={(e) => s.down(e.nativeEvent)}
@@ -241,7 +283,7 @@ export function Editor({ g }: { g: Game }) {
             <nav className="studio-tabs">
               {tabs
                 .filter(([id]) => small || id !== 'parts')
-                .map(([id, symbol, label]) => (
+                .map(([id, symbol, label, compact]) => (
                   <button
                     key={id}
                     aria-label={label}
@@ -256,7 +298,10 @@ export function Editor({ g }: { g: Game }) {
                     }}
                   >
                     <Icon name={symbol} size={19} />
-                    {small && <span>{label}</span>}
+                    {small && <span>{compact ?? label}</span>}
+                    {id === 'layers' && d.multiple && (
+                      <em className="selection-count">{d.ids.length}</em>
+                    )}
                     {id === 'validation' && s.issues.length > 0 && <em>{s.issues.length}</em>}
                   </button>
                 ))}
@@ -265,7 +310,13 @@ export function Editor({ g }: { g: Game }) {
             {(!small || s.drawer) && (
               <div className="studio-body" key={s.tab}>
                 {!small && <header>{s.tab === 'parts' ? t.inspector : current[2]}</header>}
-                {palette ? <Palette g={g} /> : <Inspector g={g} />}
+                {palette ? (
+                  <Palette g={g} />
+                ) : s.tab === 'layers' ? (
+                  <Layers g={g} />
+                ) : (
+                  <Inspector g={g} />
+                )}
               </div>
             )}
           </aside>
@@ -274,8 +325,9 @@ export function Editor({ g }: { g: Game }) {
               s.pan ? 'pan' : 'cursor',
               t.pan,
               () => {
-                s.pan = !s.pan
-                s.tool = undefined
+                const was = s.pan
+                s.clearTool()
+                s.pan = !was
                 s.invalidate()
               },
               s.pan,
@@ -304,7 +356,35 @@ export function Editor({ g }: { g: Game }) {
             {tool('cube', '3D', inspect, d.view.inspect)}
             {!small && trace}
           </div>
-          {s.tool && isScenery(s.tool) ? (
+          {s.setsOpen && <BuildSets g={g} />}
+          {s.assembly ? (
+            <div className="placement stamp-tray group-stamp">
+              <span>
+                <b>{s.assembly.name}</b>
+                <small>{s.placementError ? t.selection.noRoom : t.stamp}</small>
+              </span>
+              <button className="studio-btn" aria-label={t.rotate} onClick={() => s.turnSet(15)}>
+                <Icon name="refresh" size={17} />
+                {s.stampYaw}°
+              </button>
+              <button className="studio-btn" aria-label={t.cancel} onClick={() => s.clearTool()}>
+                <Icon name="close" size={17} />
+              </button>
+            </div>
+          ) : s.marquee ? (
+            <div className="placement stamp-tray group-stamp">
+              <span>
+                <b>
+                  {t.selection.multi} · {d.ids.length}
+                </b>
+                <small>{t.selection.box}</small>
+              </span>
+              <button className="secondary" onClick={() => s.multi(false)}>
+                <Icon name="tick" size={17} />
+                {t.selection.finish}
+              </button>
+            </div>
+          ) : s.tool && isScenery(s.tool) ? (
             <div className="placement stamp-tray">
               <span>
                 <b>{nameOf(t, s.tool)}</b>

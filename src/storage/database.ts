@@ -1,6 +1,6 @@
 /** IndexedDB keeps versioned, structured copies. Memory remains authoritative if a write fails. */
-export type Collection = 'holes' | 'playlists' | 'replays' | 'matches'
-const collections: Collection[] = ['holes', 'playlists', 'replays', 'matches']
+export type Collection = 'holes' | 'playlists' | 'replays' | 'matches' | 'sets'
+const collections: Collection[] = ['holes', 'playlists', 'replays', 'matches', 'sets']
 export class Database {
   private connection?: Promise<IDBDatabase | null>
   private cache = new Map<Collection, Map<string, unknown>>()
@@ -20,7 +20,8 @@ export class Database {
     if (!this.connection)
       this.connection = new Promise<IDBDatabase | null>((resolve) => {
         try {
-          const request = indexedDB.open('nextgen-putt', 1)
+          // v2 adds reusable Studio sets, leaving existing saves and replays untouched.
+          const request = indexedDB.open('nextgen-putt', 2)
           request.onupgradeneeded = () => {
             for (const name of collections) {
               if (!request.result.objectStoreNames.contains(name))

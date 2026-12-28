@@ -2,7 +2,8 @@
 import * as T from 'three'
 import { compile, R } from '../src/course/geometry'
 import { defaults, part } from '../src/course/model'
-import { catalogue, defaultsFor, groupOf } from '../src/editor/palette'
+import { exampleNames, examples, type Example } from '../src/editor/sets'
+import { catalogue, defaultsFor, groupOf, toolOf, type Tool } from '../src/editor/palette'
 import { WORLD_LAYER } from '../src/render/types'
 import { track } from '../src/render/track'
 import { Materials } from '../src/render/surfaces/library'
@@ -11,7 +12,7 @@ import { disposeTree } from '../src/render/art'
 import { ballMesh, classic } from '../src/render/ball'
 import { windAt } from '../src/simulation/world'
 
-export async function thumbnails() {
+export async function thumbnails(sets = false) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   renderer.setSize(480, 320)
   const small = document.createElement('canvas')
@@ -22,14 +23,15 @@ export async function thumbnails() {
   const scene = new T.Scene()
   const env = defaults()
   const maps = new Materials()
+  // Prepare clears plants belonging to previous holes. Load the full catalogue afterwards.
+  const ready = await maps.prepare('krabi', () => {})
+  ready()
   await Promise.all(
     (['spruce', 'spray', 'marram', 'sakura', 'frond', 'bougainvillea'] as const).map((s) =>
       maps.loadSheet(s),
     ),
   )
   await maps.glass()
-  const ready = await maps.prepare('krabi', () => {})
-  ready()
   const light = new T.DirectionalLight('#fff2d6', 2.48)
   light.position.set(-5, 8, 2)
   const rim = new T.DirectionalLight('#ffecbe', 2.67)
@@ -40,11 +42,13 @@ export async function thumbnails() {
   const output: Record<string, string> = {}
   const camera = new T.OrthographicCamera(-1.5, 1.5, 1, -1, 0.01, 200)
   camera.layers.enable(WORLD_LAYER)
-  for (const tool of catalogue) {
+  for (const key of sets ? exampleNames : catalogue) {
+    const group = sets ? examples[key as Example] : undefined
+    const tool = group ? toolOf(group[0]) : (key as Tool)
     const piece = defaultsFor(tool)
     piece.mount = 'none'
     if (tool === 'rotor') piece.phase = 58
-    const parts = [piece]
+    const parts = group ? group.map((p) => ({ ...p, mount: 'none' as const })) : [piece]
     if (tool === 'tee' || tool === 'cup')
       parts.push({
         ...part('straight', 'mat', 0, 0.67),
@@ -82,6 +86,14 @@ export async function thumbnails() {
       near ? 0.98 : 0.45,
       1,
     ).normalize()
+    if (group)
+      axis
+        .set(
+          0.42,
+          key === 'gauntlet' || key === 'slalom' || key === 'pier' ? 1.31 : near ? 0.72 : 0.4,
+          1,
+        )
+        .normalize()
     if (tool === 'hill') axis.set(1, 0.42, 0.33).normalize()
     camera.position.copy(target).addScaledVector(axis, 40)
     camera.up.set(0, 1, 0)
@@ -114,7 +126,7 @@ export async function thumbnails() {
     camera.translateY((80 - (maxY + minY + 1) / 2) / 80 / camera.zoom)
     camera.zoom *= Math.min(216 / (maxX + 1 - minX), 148 / (maxY + 1 - minY))
     render()
-    output[tool] = small.toDataURL('image/webp', 0.9)
+    output[key] = small.toDataURL('image/webp', 0.9)
     obj.plan.ngContact.value.dispose()
     disposeTree(obj.group)
   }

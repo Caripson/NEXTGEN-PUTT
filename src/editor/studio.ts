@@ -22,6 +22,8 @@ import {
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
 import { Guides } from './guides'
+import { middle, pivot } from './selection'
+import { placeSet, type Assembly } from './sets'
 import { Sketch } from './sketch'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
@@ -31,13 +33,13 @@ import { defaultsFor, reach, type Tool, type Shelf } from './palette'
 import { isPassage, isMovingTool, insideWedge } from '../course/obstacles'
 import { atSurface, Draft, attach, snapped } from './draft'
 
-export type StudioTab = 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
+export type StudioTab = 'layers' | 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
 type XY = { x: number; y: number }
 type Drag = {
   at: XY
   origin: Point
   anchor: Point
-  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin'
+  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp'
   id?: string
   motion: boolean
   start: Point
@@ -68,6 +70,14 @@ export class Studio {
   surface?: SVGSVGElement
   tab: StudioTab = 'parts'
   tool?: Tool
+  marquee = false
+  layerShelf: Shelf = 'all'
+  layerSearch = ''
+  setsOpen = false
+  assembly?: Assembly
+  stampYaw = 0
+  placementError = false
+  private pendingDraw = false
   shelf: Shelf | 'recent' = 'all'
   search = ''
   lastTools: Tool[] = []
@@ -183,18 +193,96 @@ export class Studio {
     this.planScenery = !this.planScenery
     if (!this.showScenery) {
       if (this.tool && isScenery(this.tool)) this.tool = undefined
-      if (this.d.selected?.kind === 'decor') this.d.select()
+      if (this.assembly) this.assembly = undefined
+      if (this.d.group.some((p) => p.kind === 'decor'))
+        this.d.selectMany(this.d.group.filter((p) => p.kind !== 'decor').map((p) => p.id))
     }
     this.invalidate()
   }
+  clearTool() {
+    this.tool = undefined
+    this.assembly = undefined
+    this.placementError = false
+    this.marquee = false
+    this.cursor = undefined
+    this.pan = false
+    this.warning = undefined
+    this.invalidate()
+  }
+  multi(on = !this.marquee) {
+    this.clearTool()
+    this.marquee = on
+    if (on && this.small) this.drawer = false
+    if (!on && this.d.ids.length) this.tab = 'properties'
+    this.invalidate()
+  }
+  focus(id: string) {
+    const p = this.d.hole.parts.find((v) => v.id === id)
+    if (!p) return
+    if (p.kind === 'decor') this.planScenery = true
+    this.d.select(id)
+    this.d.view.focus = middle(p)
+    this.d.view.distance = clamp(
+      Math.max(8, ((p.length ?? p.height ?? 3) + 2) * 1.6),
+      4,
+      this.d.view.distance,
+    )
+    if (this.small) this.drawer = false
+    this.invalidate()
+  }
+  chooseSet(group: Assembly) {
+    this.clearTool()
+    this.setsOpen = false
+    this.assembly = group
+    this.stampYaw = 0
+    if (group.parts.some((p) => p.kind === 'decor')) this.planScenery = true
+    if (this.small) this.drawer = false
+    this.invalidate()
+  }
+  turnSet(degrees: number) {
+    this.stampYaw = normalAngle(this.stampYaw + degrees)
+    this.invalidate()
+  }
+  private blueprint(assembly: Assembly, at: XY) {
+    const c = this.d.course
+    const base = this.ground(at, this.d.view.focus.y)
+    const p = this.ground(at, atSurface(c, base.x, base.z) ?? 0)
+    if (this.d.grid) {
+      p.x = Math.round(p.x * 10) / 10
+      p.z = Math.round(p.z * 10) / 10
+    }
+    const face = this.d.snap ? floorAt(c, p.x, p.z) : undefined
+    let yaw = this.stampYaw
+    if (face) {
+      const strip = c.strips.find((v) => v.owner.id === face.owner.id)
+      if (strip) {
+        const section = strip.sections.reduce((q, next) =>
+          distance(q.center, p) < distance(next.center, p) ? q : next,
+        )
+        yaw += section.yaw
+        const heading = (section.yaw * Math.PI) / 180
+        const side =
+          (p.x - section.center.x) * Math.cos(heading) + (p.z - section.center.z) * Math.sin(heading)
+        if (Math.abs(side) < 0.32) {
+          p.x -= side * Math.cos(heading)
+          p.z -= side * Math.sin(heading)
+        }
+      }
+      p.y = planeY(face, p.x, p.z)
+    }
+    return placeSet(assembly, p, yaw)
+  }
   activate(tab: StudioTab) {
+    this.clearTool()
     this.tab = tab
     this.drawer = true
     this.tool = undefined
     this.invalidate()
   }
   selectTool(kind: Tool) {
-    this.tool = this.tool === kind ? undefined : kind
+    const was = this.tool
+    this.clearTool()
+    this.tool = was === kind ? undefined : kind
     this.repeat = false
     if (this.tool && isScenery(kind)) this.planScenery = true
     this.pan = false
@@ -219,6 +307,7 @@ export class Studio {
   startPath() {
     this.cancel()
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.clearTool()
     this.tool = undefined
     this.pan = false
     this.warning = undefined
@@ -410,10 +499,30 @@ export class Studio {
       }
       return
     }
+    if (
+      !this.sketch &&
+      !this.tool &&
+      !this.pan &&
+      e.button === 0 &&
+      (this.assembly || this.marquee || e.metaKey || e.ctrlKey || (e.shiftKey && !this.d.view.inspect))
+    ) {
+      this.cursor = at
+      this.drag = {
+        kind: this.assembly ? 'stamp' : 'marquee',
+        at,
+        anchor: point(),
+        origin: point(),
+        motion: false,
+        start: point(),
+      }
+      this.invalidate()
+      return
+    }
     const hits = this.pick(at)
     const id = hits[0],
       selected = this.d.selected
-    const moving = !this.tool && !this.pan && e.button === 0 && !e.shiftKey && id && id === selected?.id
+    const moving =
+      !this.tool && !this.pan && e.button === 0 && !e.shiftKey && id && this.d.ids.includes(id)
     const v = this.d.view
     const type = this.tool
       ? 'add'
@@ -452,7 +561,15 @@ export class Studio {
     const to = { x: e.clientX, y: e.clientY }
     this.cursor = to
     if (!this.fingers.has(e.pointerId)) {
-      if (this.tool || this.sketch) this.dirty = true
+      if ((this.tool || this.sketch || this.assembly) && !this.pendingDraw) {
+        // Hover updates only SVG guides. Avoid re-rendering the entire scene.
+        this.pendingDraw = true
+        requestAnimationFrame(() => {
+          this.pendingDraw = false
+          this.dirty = true
+          this.draw()
+        })
+      }
       return
     }
     const a = this.fingers.get(e.pointerId)!
@@ -475,6 +592,8 @@ export class Studio {
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
       case 'draw':
+      case 'stamp':
+      case 'marquee':
         break
       case 'pin': {
         if (this.sketch) {
@@ -533,6 +652,37 @@ export class Studio {
       this.invalidate()
       return
     }
+    if (drag.kind === 'marquee') {
+      if (drag.motion) {
+        const { x, y } = drag.at
+        const ids = this.d.hole.parts
+          .filter((part) => {
+            if (!this.showScenery && part.kind === 'decor') return false
+            const at = this.screen(middle(part))
+            return (at.x - x) * (at.x - p.x) <= 0 && (at.y - y) * (at.y - p.y) <= 0
+          })
+          .map((part) => part.id)
+        this.d.selectMany(e.metaKey || e.ctrlKey || e.shiftKey ? [...this.d.ids, ...ids] : ids)
+      } else {
+        const id = this.pick(p)[0]
+        if (id) this.d.toggle(id)
+        else this.d.select()
+      }
+      this.tab = 'properties'
+      if (this.small) this.drawer = false
+      this.invalidate()
+      return
+    }
+    if (drag.kind === 'stamp') {
+      if (this.assembly) {
+        if (this.d.stamp(this.blueprint(this.assembly, p))) {
+          this.tab = 'properties'
+          this.clearTool()
+        } else this.placementError = true
+      }
+      this.invalidate()
+      return
+    }
     if (drag.kind === 'add') {
       if (this.tool) {
         this.brush?.extend(this.preview(this.tool, p))
@@ -567,7 +717,10 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    if (!this.sketch) this.place(kind, { x, y })
+    if (!this.sketch) {
+      this.clearTool()
+      this.place(kind, { x, y })
+    }
   }
   draw() {
     const root = this.surface
@@ -602,7 +755,11 @@ export class Studio {
     const selected =
       !this.showScenery && this.d.selected?.kind === 'decor' ? undefined : this.d.selected
     const accent = this.warning ? '#ff785f' : '#ffce67'
-    if (selected) guides.outline(c, selected, accent)
+    const group = this.d.group.filter((p) => this.showScenery || p.kind !== 'decor')
+    if (group.length > 1) {
+      guides.group(c, group, '#ffc56b')
+      guides.circle(pivot(group), 5, '#ffb44d')
+    } else if (selected) guides.outline(c, selected, accent)
     guides.layer()
     for (const p of c.hole.parts) guides.mark(p, v.yaw)
     guides.layer()
@@ -619,6 +776,12 @@ export class Studio {
       }
     }
     if (selected) guides.circle(selected, 15, 'none', accent, 2.2)
+    if (this.drag?.kind === 'marquee' && this.cursor) guides.rect(this.drag.at, this.cursor)
+    if (this.assembly && this.cursor) {
+      const parts = this.blueprint(this.assembly, this.cursor)
+      guides.group(compile({ ...c.hole, parts }), parts, '#7affd8')
+      guides.cursor(this.cursor)
+    }
     if (this.tool && this.cursor) {
       if (this.brush) {
         for (const piece of this.brush.stamps) {

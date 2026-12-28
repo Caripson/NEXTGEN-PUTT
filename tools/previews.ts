@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from '@playwright/test'
 import { build } from 'vite'
+import { exampleNames } from '../src/editor/sets'
 import { catalogue } from '../src/editor/palette'
 import type * as Lab from './thumb-studio'
 
@@ -28,19 +29,22 @@ try {
   })
   page.on('pageerror', (e) => errors.push(String(e)))
   await page.addScriptTag({ content: result.output[0].code })
-  const images = await page.evaluate(() =>
-    (Reflect.get(globalThis, 'PuttThumbs') as typeof Lab).thumbnails(),
+  const sets = process.argv.includes('--sets')
+  const ids = sets ? exampleNames : catalogue
+  const images = await page.evaluate(
+    (groups) => (Reflect.get(globalThis, 'PuttThumbs') as typeof Lab).thumbnails(groups),
+    sets,
   )
   assert.deepEqual(errors, [])
-  assert.equal(Object.keys(images).length, catalogue.length)
-  const dir = process.env.OUTPUT ?? 'src/ui/previews'
+  assert.equal(Object.keys(images).length, ids.length)
+  const dir = process.env.OUTPUT ?? (sets ? 'src/ui/sets' : 'src/ui/previews')
   mkdirSync(dir, { recursive: true })
-  for (const tool of catalogue) {
+  for (const tool of ids) {
     const url = images[tool]
     assert.ok(url?.startsWith('data:image/webp;base64,'), tool)
     writeFileSync(dir + '/' + tool + '.webp', Buffer.from(url.split(',')[1], 'base64'))
   }
-  console.log('Rendered', catalogue.length, 'thumbnails in', dir)
+  console.log('Rendered', ids.length, 'thumbnails in', dir)
 } finally {
   await browser.close()
 }
