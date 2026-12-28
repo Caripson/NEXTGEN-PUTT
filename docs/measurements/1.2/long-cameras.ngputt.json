@@ -1,0 +1,1495 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Kameraprov 128 m",
+  "holes": [
+    {
+      "name": "Bay tylosand",
+      "id": "north-tylosand",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "tylosand",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay stockholm",
+      "id": "north-stockholm",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "stockholm",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay vik",
+      "id": "north-vik",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "vik",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay kinderdijk",
+      "id": "north-kinderdijk",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "kinderdijk",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay madeira",
+      "id": "north-madeira",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "madeira",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay wadi",
+      "id": "north-wadi",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "wadi",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay kyoto",
+      "id": "north-kyoto",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "kyoto",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay singapore",
+      "id": "north-singapore",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "singapore",
+        "daylight": 0.1,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay krabi",
+      "id": "north-krabi",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "krabi",
+        "daylight": 0.53,
+        "cycle": true,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay giza",
+      "id": "north-giza",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "giza",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay cenote",
+      "id": "north-cenote",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "cenote",
+        "daylight": 0.42,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "name": "Bay highlands",
+      "id": "north-highlands",
+      "revision": 1,
+      "par": 5,
+      "conditions": {
+        "place": "highlands",
+        "daylight": 0.87,
+        "cycle": false,
+        "wind": 1.6,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#33936b",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "mat0",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 64,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat1",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat4",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat5",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -16,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat6",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -32,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "mat7",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -48,
+          "yaw": 0,
+          "width": 2.4,
+          "length": 16,
+          "walls": 3
+        },
+        {
+          "id": "start",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 63,
+          "yaw": 0
+        },
+        {
+          "id": "end",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -63,
+          "yaw": 0
+        }
+      ]
+    }
+  ]
+}

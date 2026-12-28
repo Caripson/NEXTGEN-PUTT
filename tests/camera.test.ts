@@ -190,6 +190,26 @@ test('Narrow portrait framing keeps both markers clear of the HUD, including mir
   }
 })
 
+test('The gallery checks the tee and cup of a supplied design against live overlays', () => {
+  const subject = { ...lane().hole, name: 'South / north' }
+  const screen = { width: 390, height: 844, boxes: [] }
+  const cover = { left: 0, right: 390, top: 0, bottom: 844, group: 'test-cover' }
+  for (const mode of ['shot', 'overview', 'top'] as const) {
+    assert.deepEqual(obstructed(subject, mode, screen, []), [])
+    const issues = obstructed(subject, mode, screen, [cover])
+    assert.equal(issues.length, 2)
+    for (const marker of ['cup', 'ball']) {
+      assert.ok(
+        issues.some(
+          (issue) =>
+            issue.startsWith(subject.name + ' ' + mode + ' ' + marker) &&
+            issue.endsWith('covered by test-cover'),
+        ),
+      )
+    }
+  }
+})
+
 test('A 128 m custom fairway fits the phone inspector, overhead cameras and the open Studio drawer', () => {
   const width = 320,
     height = 568

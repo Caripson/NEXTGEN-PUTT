@@ -1,7 +1,9 @@
 /** Capture live cameras in the built game. No test hooks in the game runtime. */
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
-import { tourPlaces, type TourPlace } from '../src/course/model'
+import { tourPlaces, envelope, type Hole, type TourPlace } from '../src/course/model'
+import { readCourse, writeCourse } from '../src/course/format'
+import { validate } from '../src/course/validate'
 import { paintedFrames } from '../tests/ball-frame'
 import { readHud } from '../src/ui/hudLayout'
 import { obstructed } from '../tests/framing'
@@ -11,6 +13,7 @@ import { original } from '../tests/helpers'
 import { changedStudioPixels } from './studio-frames'
 
 const {
+  COURSE,
   WIDTH,
   HEIGHT,
   DETAIL,
@@ -29,7 +32,8 @@ const {
   SIDE,
   TIPS,
 } = process.env
-const out = OUTPUT ?? '.artifacts/gallery'
+const subjects = COURSE ? readCourse(readFileSync(COURSE, 'utf8')).holes : tourPlaces
+const out = OUTPUT ?? (COURSE ? '.artifacts/course-gallery' : '.artifacts/gallery')
 const width = Number(WIDTH ?? 1120),
   height = Number(HEIGHT ?? 680)
 const language = LANGUAGE === 'sv' ? 'sv' : 'en'
@@ -102,7 +106,7 @@ async function capture(name: string) {
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
-async function inspect(id: TourPlace, mode: 'shot' | 'overview' | 'top') {
+async function inspect(id: TourPlace | Hole, mode: 'shot' | 'overview' | 'top') {
   const hud = await page.locator('.hud').evaluate(readHud)
   const extras = await page.locator('.pin-hint,.help').evaluateAll((nodes) =>
     nodes.map((el) => {
@@ -117,17 +121,40 @@ try {
     waitUntil: 'domcontentloaded',
   })
   await button(t.quick).waitFor()
-  if (!GUIDE) await capture('menu')
-  for (const [i, id] of tourPlaces.entries()) {
-    if (ONLY && !ONLY.split(',').includes(id)) continue
-    if (GUIDE) {
+  if (!GUIDE && !COURSE) await capture('menu')
+  let selected = 0
+  for (const [i, subject] of subjects.entries()) {
+    const place = typeof subject === 'string' ? subject : subject.conditions.place
+    if (ONLY && !ONLY.split(',').includes(place)) continue
+    selected++
+    const start = errors.length
+    // Only the validated environment and ordinal reach the filesystem. Course
+    // names can contain duplicate titles, dots or slashes.
+    const id = typeof subject === 'string' ? subject : String(i + 1).padStart(2, '0') + '-' + place
+    if (typeof subject !== 'string') {
+      const bad = validate(subject).filter((warning) => warning.fatal)
+      if (bad.length) throw Error(id + ' is not playable: ' + JSON.stringify(bad))
+      // Import one at a time. The most recent import is the top card, even
+      // if another revision with the same name appeared earlier in the file.
+      await button(t.studio).click()
+      await page.locator('input[type=file]').setInputFiles({
+        name: id + '.ngputt.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(writeCourse(envelope([subject]))),
+      })
+      const message = await page.locator('.library .notice').innerText()
+      if (!message.startsWith(t.imported)) throw Error(id + ' ' + message)
+      await button(t.play + ' ' + subject.name)
+        .first()
+        .click()
+    } else if (GUIDE) {
       // Opening the original directly preserves the tour number on the flag and in the HUD.
       await button(t.studio).click()
       await page
         .locator('.library-tabs')
         .getByRole('button', { name: t.originals, exact: true })
         .click()
-      await button(t.play + ' ' + original(id).name).click()
+      await button(t.play + ' ' + original(subject).name).click()
       await page.locator('.course-title strong').waitFor()
       if ((await page.locator('.course-title strong').textContent()) !== String(i + 1).padStart(2, '0'))
         throw Error('Unexpected hole number in ' + id)
@@ -140,17 +167,14 @@ try {
     }
     await page.locator(controls === 'set' ? '.dial' : '[data-pull]').waitFor()
     await capture(id)
-    await inspect(id, 'shot')
+    await inspect(subject, 'shot')
     if (GUIDE && !TOP) {
       await button(t.pause).click()
       await button(t.home).click()
-      console.log(
-        id,
-        errors.filter((e) => e.startsWith(id)),
-      )
+      console.log(id, errors.slice(start))
       continue
     }
-    if (DUSK && id === 'krabi') {
+    if (DUSK && subject === 'krabi') {
       await page.waitForTimeout(66000)
       await capture('krabi-evening')
       await page.waitForTimeout(68000)
@@ -158,19 +182,17 @@ try {
     }
     await button(t.camera).click()
     await capture(id + '-overview')
-    await inspect(id, 'overview')
+    await inspect(subject, 'overview')
     if (TOP) {
       await button(t.camera).click()
       await capture(id + '-top')
-      await inspect(id, 'top')
+      await inspect(subject, 'top')
     }
     await button(t.pause).click()
     await button(t.home).click()
-    console.log(
-      id,
-      errors.filter((e) => e.startsWith(id)),
-    )
+    console.log(id, errors.slice(start))
   }
+  if (!selected && COURSE) throw Error('No holes matched ONLY in this course file')
   if (STUDIO) {
     await button(t.studio).click()
     await page.locator('.library-tabs').getByRole('button', { name: t.originals, exact: true }).click()

@@ -1,5 +1,5 @@
 import { compile } from '../src/course/geometry'
-import type { TourPlace } from '../src/course/model'
+import type { Hole, TourPlace } from '../src/course/model'
 import { startBall } from '../src/simulation/physics'
 import { playableArea, type HudGeometry } from '../src/render/framing'
 import { Rig, midPoint } from '../src/render/camera'
@@ -12,14 +12,15 @@ type Overlay = { left: number; right: number; top: number; bottom: number; group
  * outside the low camera needs a direction cue. Both inspection cameras must
  * show both markers directly. Test three extra CSS pixels around the controls. */
 export function obstructed(
-  id: TourPlace,
+  source: TourPlace | Hole,
   mode: 'shot' | 'overview' | 'top',
   hud: HudGeometry,
   liveOverlays?: Overlay[],
 ) {
   const { width, height } = hud
   const issues: string[] = []
-  const c = compile(original(id)),
+  const id = typeof source === 'string' ? source : source.name
+  const c = compile(typeof source === 'string' ? original(source) : source),
     rig = new Rig(),
     ball = startBall(c)
   const focus = mode === 'shot' ? ball : midPoint(c)
