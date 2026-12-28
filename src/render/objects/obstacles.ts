@@ -3,6 +3,7 @@ import { DECK } from '../../course/geometry'
 import { curb, passage, sliderRadius, vertices } from '../../course/obstacles'
 import { DEG, offset, point, seeded, type Part, type Point } from '../../course/model'
 import { cartouche, wing } from './egypt'
+import { bastion } from './fort'
 import { grotto } from './grotto'
 import { Art, place, tint, type Paint } from '../art'
 
@@ -52,13 +53,14 @@ export function pyramid(
  * separate layer so the player can read the hidden lane from above. */
 export class ObstacleArt {
   private piers = new Art({
-    round: 'masonry',
-    box: 'masonry',
+    round: 'ashlar',
+    box: 'ashlar',
     block: 'rock',
     clod: 'rock',
     crown: 'leaves',
     stone: 'rock',
   })
+  private chamber = new Art('chamber')
   private limestone = new Art('limestone')
   private vault = new Art('limestone')
   private ornateCount = 0
@@ -68,8 +70,8 @@ export class ObstacleArt {
   private moss = new Art('hedge')
   private rock = new Art('flowstone')
   private cap = new Art({
-    box: 'masonry',
-    round: 'masonry',
+    box: 'ashlar',
+    round: 'ashlar',
     clod: 'rock',
     block: 'rock',
     crown: 'leaves',
@@ -123,7 +125,7 @@ export class ObstacleArt {
     const cave = p.kind === 'cave',
       egypt = p.kind === 'pyramidGate'
     const color = p.color ?? (cave ? '#77695b' : egypt ? '#dfb56f' : '#a59587')
-    const ornate = egypt && detail && this.ornateCount++ < 10
+    const ornate = !cave && detail && this.ornateCount++ < 10
     const span = 2 * (x + r)
     const pierH = h + DECK
     const rnd = seeded(Math.round(p.width! * 210))
@@ -182,20 +184,18 @@ export class ObstacleArt {
         }
       } else {
         for (const end of [-1, 1]) {
-          const tower = (y: number) => at(s * x, y, end * (z - r))
-          this.cap.put('round', tower(pierH + 0.13 * h), 2 * r, 0.37 * h, 2 * r, color)
-          for (let k = 0; k < 7; k++) {
-            this.cap.put(
-              'box',
-              offset(tower(pierH + 0.348 * h), p.yaw + (k * 360) / 7, r * 0.83),
-              r * 0.44,
-              0.145 * h,
-              r * 0.325,
-              color,
-              a + (k * 2 * Math.PI) / 7,
-            )
-          }
-          this.gear.put('box', at(s * x, h * 0.7, end * z), 0.22 * r, 0.19 * h, 0.026, '#372d31', a)
+          bastion(
+            this.piers,
+            this.cap,
+            this.trim,
+            this.chamber,
+            at(s * x, 0, end * (z - r)),
+            p.yaw + (end < 0 ? 180 : 0),
+            r,
+            pierH,
+            color,
+            ornate,
+          )
         }
       }
     }
@@ -282,6 +282,7 @@ export class ObstacleArt {
     root.add(
       this.grottoWall.build(),
       this.piers.build(),
+      this.chamber.build(),
       this.limestone.build(),
       this.gear.build(),
       this.trim.build(),

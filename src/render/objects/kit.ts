@@ -2,6 +2,7 @@ import * as T from 'three'
 import { DEG, offset, seeded, type Part, type Point } from '../../course/model'
 import { Art, type Paint } from '../art'
 import { Foliage } from '../foliage'
+import { Pennants } from './pennant'
 import { Cascades } from './cascade'
 import { Relief } from '../relief'
 
@@ -22,6 +23,9 @@ export function batches(detail: boolean) {
     sakura: new Foliage('sakura', detail ? 'high' : 'low'),
     skyline: new Art('city'),
     limestone: new Art('limestone'),
+    ashlar: new Art('ashlar'),
+    chamber: new Art('chamber'),
+    pennants: new Pennants(),
     metal: new Art('alloy'),
     wood: new Art('teak'),
     stem: new Art('bark'),

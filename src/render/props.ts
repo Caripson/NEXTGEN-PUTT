@@ -6,6 +6,7 @@ import { halos, type Lantern } from './objects/lamps'
 import { Art, place, tint, type Paint } from './art'
 import type { SceneTime } from './types'
 
+import { beacon } from './objects/beacon'
 import { moored } from './objects/steamer'
 import { house } from './objects/boathouse'
 export { house } from './objects/boathouse'
@@ -131,6 +132,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       p.decor === 'mesa' ||
       p.decor === 'stoneArch' ||
       p.decor === 'sphinx' ||
+      p.decor === 'castle' ||
       p.decor === 'dune' ||
       p.decor === 'waterfall'
     const model = local(kit, p, detail && index < 36 && (!larger || landforms++ < 8)),
@@ -245,33 +247,11 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
         emissive.put('orb', place(p, 0, h * 0.975), h * 0.169, h * 0.135, h * 0.169, '#ffb631')
         solid.put('rod', place(p, 0, h * 0.18), h * 0.66, h * 0.16, h * 0.66, '#fff1c4', a)
         break
-      case 'tower':
-        solid.put('taper', place(p, 0, h * 0.43), h * 0.36, h * 0.88, h * 0.36, '#ffe7c0', a)
-        solid.put('round', place(p, 0, h * 0.77), h * 0.33, h * 0.14, h * 0.33, p.color ?? '#c54631', a)
-        solid.put('round', place(p, 0, h * 0.9), h * 0.39, h * 0.07, h * 0.39, '#4e4350', a)
-        emissive.put('rod', place(p, 0, h * 0.98), h * 0.19, h * 0.13, h * 0.19, '#ffdd83', a)
-        solid.put('cone', place(p, 0, h * 1.09), h * 0.34, h * 0.14, h * 0.34, p.color ?? '#c54631', a)
-        for (let i = 0; i < 12; i++) {
-          const at = (k: number, t: number) => offset(p, p.yaw + k * 30, 0.163 * h, 0, t * h)
-          kit.metal.beam(at(i, 0.894), at(i, 1.043), h * 0.009, '#273647')
-          kit.metal.beam(at(i, 1.028), at(i + 1, 1.028), h * 0.009, '#4e5867')
-          kit.metal.beam(at(i, 0.966), at(i + 1, 0.966), h * 0.006, '#4e5867')
-          if (i % 3 === 0)
-            for (let j = 0; j < 3; j++) {
-              const t = 0.32 + j * 0.162
-              kit.wood.put(
-                'box',
-                at(i, t),
-                0.039 * h,
-                0.071 * h,
-                0.029 * h,
-                '#264e5a',
-                a + 30 * i * DEG,
-              )
-            }
-        }
-        kit.metal.beam(place(p, 0, h * 1.12), place(p, 0, h * 1.255), h * 0.012, '#41333a')
+      case 'tower': {
+        const center = beacon(model)
+        lights.push({ center, size: 1.021 * h })
         break
+      }
       case 'windmill': {
         wings.add(
           kit.stone,
@@ -363,6 +343,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       illuminated.value = amount
       glows?.update(amount, t.seconds, t.reduced)
       kit.fall.update(t)
+      kit.pennants.update(t)
       kindle?.(t)
       lit.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)

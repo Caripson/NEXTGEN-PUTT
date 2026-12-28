@@ -33,12 +33,15 @@ export type Finish =
   | 'pane'
   | 'siding'
   | 'masonry'
+  | 'ashlar'
+  | 'chamber'
   | 'limestone'
   | 'grass'
   | 'cloth'
   | 'alloy'
   | 'city'
   | 'schist'
+  | 'moor'
   | 'cascade'
   | 'quartz'
   | 'filament'
@@ -145,6 +148,27 @@ const finishes: Record<Finish, string> = {
     relief=mix(.012,.053,smoothstep(3.,16.,length(vViewPosition)))*cuts+.008*(veins.r-crack);
     sheen=.069+.209*damp+.06*abs(dn.y);
   `,
+  moor: `
+    // Glacial valleys. Ground colour follows exposure and the local pitch
+    // of the scree. Salt darkens only the stone at the actual waterline.
+    vec3 surface=naturalRock(p*vec3(.195,.232,.193),w);
+    vec3 wash=texture2D(ngWave,uv*.099).rgb;
+    float rock=grayOf(surface);
+    vec3 scree=naturalRock(p*vec3(.76,.802,.529),w);
+    float grit=grayOf(scree);
+    float strip=grayOf(texture2D(ngWave,p.xz*.024+vec2(.045,.037)*p.y).rgb);
+    float frost=smoothstep(12.64,18.922,p.y+5.*(rock-.53)+2.4*(wash.x-.5));
+    float stone=smoothstep(.247,.865,.98-abs(dn.y)+1.15*(rock-.553)+.715*(strip-.5));
+    float heather=smoothstep(.569,.727,strip+.68*(grit-.5)+.28*(wash.b-.5));
+    float shore=1.-smoothstep(-.85,-.349,p.y+.432*(rock-.51));
+    vec3 grass=mix(vec3(.64,.817,.277),vec3(.811,.427,.512),heather*.823);
+    vec3 bed=mix(grass,vec3(.64,.585,.58),stone);
+    float variegation=max(.101,.924+2.053*(rock-.53)+1.91*(grit-.52)+1.242*(strip-.5));
+    vec3 cliff=diffuseColor.rgb*bed*variegation;
+    diffuseColor.rgb=mix(cliff*(1.-.531*shore),vec3(.79,.829,.87),frost*(1.-.76*stone)*.84);
+    relief=.117*rock+.02*grit+.071*stone;
+    sheen=.012+.084*shore;
+  `,
   schist: `
     vec3 surface=texture2D(ngSchist,uv*.472).rgb;
     float lum=grayOf(surface);
@@ -170,6 +194,47 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb=stone+vec3(.094,.071,.047)*salt;
     relief=.017*grain+.0031*flake-.0037*pits-.0041*seam;
     sheen=.012+.024*salt;
+  `,
+  ashlar: `
+    // Irregular lengths of dressed fieldstone, with continuous courses
+    // around drum towers. The slab width closes at the rear seam.
+    vec3 surface=naturalRock(p*vec3(.813,.912,.814),w);
+    vec3 wash=texture2D(ngWave,uv*.328).rgb;
+    float rock=grayOf(surface);
+    vec2 wobble=(wash.gb-.5)*.069+(rock-.555)*vec2(.183,.092);
+    float row=uv.y*6.38+wobble.y;
+    float stepKey=randomOf(vec2(floor(row),14.7));
+    float size=2.57+stepKey*1.528;
+    float lengthways=uv.x*size;
+    #ifdef USE_INSTANCING
+      if(vNgFacet.z<0. && w.y<.51){
+        float arc=.5+atan(vNgFacet.x,vNgFacet.y)/6.283185;
+        float slices=max(4.,floor(size*3.14159*(-vNgFacet.z)+.5));
+        lengthways=arc*slices;
+      }
+    #endif
+    vec2 face=vec2(lengthways+stepKey*3.74+wobble.x,row);
+    vec2 cell=abs(fract(face)-.5);
+    float grit=grayOf(texture2D(ngCliff,uv*vec2(2.42,2.01)).rgb);
+    float dress=randomOf(floor(face));
+    float crease=max(smoothstep(.441,.493,cell.x),smoothstep(.404,.491,cell.y));
+    float joint=mix(crease,.147,smoothstep(.13,.74,fwidth(uv.y*6.38)));
+    float dark=max(.17,.715+.37*dress+1.62*(rock-.527)+1.2*(grit-.553)+.32*(wash.g-.5));
+    vec3 stone=diffuseColor.rgb*dark*mix(vec3(.82,.931,1.08),vec3(1.145,.984,.797),dress);
+    float weather=.37*wash.g+.524*rock+.17*grit+.124*max(0.,dn.y);
+    float lichen=smoothstep(.648,.881,weather+.06*joint);
+    float damp=(1.-smoothstep(-.23,.57,p.y+.844*(rock-.57)));
+    diffuseColor.rgb=mix(stone,vec3(.083,.108,.031)*(.18+1.93*wash.b),lichen*.76)*(1.-.485*joint-.32*damp);
+    relief=.014*rock+.0049*grit-.0087*joint+.0027*dress;
+    sheen=.019+.08*damp;
+  `,
+  chamber: `
+    // Recesses with warm windows, masked by actual transoms and stonework.
+    float room=randomOf(floor(p.xz*1.79));
+    float light=(1.-smoothstep(.11,.77,ngDay))*ngLights*smoothstep(.099,.38,room);
+    float flutter=.956+.099*sin(ngClock*7.3+room*4.)+.086*cos(ngClock*2.7+room*8.);
+    totalEmissiveRadiance+=vec3(2.73,.946,.184)*light*flutter*(.46+.941*room);
+    sheen=.13;
   `,
   masonry: `
     vec2 grid=uv*vec2(1.95,4.38);
@@ -656,7 +721,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
            totalEmissiveRadiance*=ink;`,
         )
       const falling = finish === 'cascade' ? 'varying vec4 vNgFlow;\n' : ''
-      const facade = finish === 'city' ? 'varying vec3 vNgFacet;\n' : ''
+      const facade = finish === 'city' || finish === 'ashlar' ? 'varying vec3 vNgFacet;\n' : ''
       shader.vertexShader =
         (falling ? 'attribute vec4 flow;\n' + falling : '') +
         facade +
@@ -672,6 +737,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
           ${finish === 'firestone' || finish === 'cinders' ? 'vNgLocal=position;' : ''}
+          ${finish === 'ashlar' ? 'vNgFacet=vec3(position.xz,length(position.xz));if(vNgFacet.z<.54)vNgFacet.z=-length(instanceMatrix[0].xyz);' : ''}
           ${finish === 'city' ? 'vNgFacet=vec3(abs(normal.z)>.62?vNgLocal.x:vNgLocal.z,vNgLocal.y,length(instanceMatrix[1].xyz));' : ''}
         #endif
       `,

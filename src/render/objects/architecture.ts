@@ -1,6 +1,7 @@
-import { DEG, offset } from '../../course/model'
+import { offset } from '../../course/model'
 import { tint } from '../art'
 import { pyramid } from './obstacles'
+import { fortress } from './fort'
 import { sphinx } from './sphinx'
 import { cartouche } from './egypt'
 import type { Model } from './kit'
@@ -168,36 +169,9 @@ export function architecture(m: Model) {
         solid(metal, 'round', 0, 0.862 + 0.018 * j, 0, 0.07 - 0.007 * j, 0.01, 0.07 - 0.007 * j, gold)
       break
     }
-    case 'castle': {
-      const stoneTone = p.color ?? '#b3a08d'
-      box(stone, 0, 0.276, 0, 1.035, 0.566, 0.643, stoneTone)
-      box(stone, 0, 0.442, 0.057, 0.612, 0.883, 0.484, '#c8baab')
-      box(wood, 0, 0.18, -0.331, 0.216, 0.36, 0.027, '#63342b')
-      solid(wood, 'round', 0, 0.36, -0.332, 0.217, 0.024, 0.217, '#63342b', Math.PI / 2)
-      for (const x of [-0.5, 0.5])
-        for (const z of [-0.31, 0.31]) {
-          solid(stone, 'round', x, 0.356, z, 0.34, 0.712, 0.34, stoneTone)
-          solid(stone, 'round', x, 0.681, z, 0.375, 0.051, 0.375, '#decbb0')
-          solid(painted, 'cone', x, 0.828, z, 0.39, 0.295, 0.39, '#543642')
-          solid(metal, 'orb', x, 0.974, z, 0.044, 0.044, 0.044, gold)
-          for (let i = 0; i < 6; i++)
-            stone.put(
-              'box',
-              offset(at(x, 0.471, z), p.yaw + i * 60, 0.171 * h),
-              0.039 * h,
-              0.149 * h,
-              0.013 * h,
-              '#352932',
-              a + i * 60 * DEG,
-            )
-        }
-      for (let j = -2; j < 3; j++) {
-        box(stone, j * 0.125, 0.91, 0.057, 0.069, 0.061, 0.482, stoneTone)
-        box(glass, j * 0.119, 0.716, -0.189, 0.048, 0.101, 0.017, '#624958')
-        for (const z of [-0.28, 0.28]) box(stone, j * 0.137, 0.593, z, 0.081, 0.085, 0.081, '#ccc0af')
-      }
+    case 'castle':
+      fortress(m)
       break
-    }
     case 'hut': {
       box(wood, 0, 0.14, 0, 1.018, 0.061, 0.86, '#88502e')
       box(wood, 0, 0.397, 0.106, 0.844, 0.472, 0.568, p.color ?? '#b07d44')

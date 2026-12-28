@@ -1,5 +1,6 @@
 import { lifebuoy } from './objects/lifebuoy'
 import * as T from 'three'
+import { gulls } from './gulls'
 import { Foliage } from './foliage'
 import { Breakers, landscapeGrid, yacht } from './coast'
 import { batches, local, buildKit } from './objects/kit'
@@ -236,28 +237,14 @@ export const tylosand: Designer = (course, detail) => {
     surf.patch(x, edge + 0.3 - rnd() * 3.7, 4 * rnd() - 2, 6 + rnd() * 15, 1.4 + rnd() * 2.49)
   }
   const foam = surf.build()
-  const gulls = Array.from({ length: 6 }, (_, i) => {
-    const bird = new Art()
-    for (const s of [-1, 1]) {
-      bird.tri(point(), point(s * 0.26, 0.12), point(s * 0.17, 0.054, 0.14), '#fff5dc')
-      bird.tri(
-        point(s * 0.16, 0.081, 0.14),
-        point(s * 0.26, 0.12),
-        point(s * 0.46, -0.01, 0.058),
-        '#383840',
-      )
-    }
-    const b = bird.build(false)
-    b.position.set(-6 + i * 1.4, 4 + Math.sin(i) * 1.13, edge - 3 - i * 2.4)
-    return b
-  })
+  const birds = gulls(point((minX + maxX) * 0.5, 4.27, edge - 8.91), 12.71, 5.384, 6)
   const land = new T.Group()
   buildKit(land, kit)
   land.add(trees.build(false), grass.build(), beach, buildings.build(), detailArt.build())
   land.position.y = groundShift(course, -0.34)
   const marina = boats.build(false)
   marina.userData.drifting = true
-  group.add(land, foam, marina, ...gulls)
+  group.add(land, foam, marina, birds.flock)
   return {
     group,
     update(t) {
@@ -265,11 +252,7 @@ export const tylosand: Designer = (course, detail) => {
       marina.position.y = 0.044 * Math.sin(sec * 1.01)
       marina.position.x = 5 * Math.sin(sec * 0.038)
       foam.position.z = 0.42 * Math.sin(sec * 1.14)
-      gulls.forEach((g, i) => {
-        g.position.x = -6 + i * 1.4 + Math.sin(sec * 0.24 + i * 0.27) * 6
-        g.rotation.z = Math.sin(sec * 1.9 + i) * 0.3
-        g.position.y = 4 + Math.sin(i + sec * 0.48) * 1.13
-      })
+      birds.update(t)
     },
   }
 }

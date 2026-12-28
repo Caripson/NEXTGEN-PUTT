@@ -68,10 +68,11 @@ export function example(scene: Scene): Hole {
     }
   } else {
     file.name = 'The Sea Keep'
+    file.revision = 2
     conditions.daylight = 0.863
     conditions.border = 'stone'
     conditions.turf = '#568d48'
-    add('castleGate', -0.07, -6.627)
+    add('castleGate', 0.129, -6.627, { height: 1.662, width: 1.256, length: 0.911 })
     add('slider', 0, -3.46, { width: 1.84, speed: 82 })
     add('cup', 0.141, -9.029)
     for (const s of [-1, 1]) {

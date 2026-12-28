@@ -475,3 +475,111 @@ test('The oasis can display a full Studio collection of carved guardians or obel
     disposeTree(group)
   }
 })
+
+import { bens, promontory } from '../src/render/bens'
+
+test('Highland headlands close at sea and anchor every planted root to its rendered triangle', () => {
+  const base = point(-14.63, -1.27, 29.3)
+  for (const detail of [true, false]) {
+    const { mesh, top } = promontory(base, 8.719, 5.763, detail)
+    const probe = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0))
+    for (let i = 0; i < 56; i++) {
+      const q = top(i * 2.39, (i % 7) * 0.116 + 0.044)
+      probe.ray.origin.set(q.x, 12, q.z)
+      const hits = probe.intersectObject(mesh)
+      assert.ok(hits.some(({ point: p }) => Math.abs(p.y - q.y - 0.021) < 0.00001))
+      assert.ok(top(i * 2.39, 1).y < -0.91)
+    }
+    const bounds = { minX: -8, maxX: 5, minZ: -15, maxZ: 4 }
+    for (const ridge of [bens(bounds, detail, true), bens(bounds, detail, false)]) {
+      const coords = ridge.geometry.attributes.position
+      for (let j = 0; j < coords.count; j++) {
+        const x = coords.getX(j),
+          z = coords.getZ(j)
+        assert.ok(x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ)
+        if (j % (detail ? 473 : 269) === 0) {
+          const first = new T.Vector3().fromBufferAttribute(coords, j)
+          const last = new T.Vector3().fromBufferAttribute(coords, j + (detail ? 472 : 268))
+          assert.ok(first.distanceTo(last) < 0.0001)
+        }
+      }
+      disposeTree(ridge)
+    }
+    disposeTree(mesh)
+  }
+})
+test('Studio flags share one cloth, keep their mast pinned and rewind with wind and clock', () => {
+  const { group, update } = build('castle', MAX_PARTS)
+  const { draws, triangles } = inspect(group)
+  assert.ok(draws <= 20 && triangles < 455000, draws + ' draws and ' + triangles + ' triangles')
+  const flags: T.Mesh[] = []
+  group.traverse((o) => {
+    if (o instanceof T.Mesh && o.material.userData.finish === 'cloth' && !o.frustumCulled) flags.push(o)
+  })
+  assert.equal(flags.length, 1)
+  const geo = flags[0].geometry
+  const pose = (seconds: number, bearing: number, reduced = false) => {
+    update({
+      seconds,
+      wind: windAt({ ...defaults(), wind: 3, bearing, gust: 0 }, 12, 0),
+      tick: seconds * 120,
+      detail: 'high',
+      daylight: 0.4,
+      reduced,
+    })
+    return geo.attributes.position.array.slice()
+  }
+  const first = pose(1, 90),
+    later = pose(3, 90)
+  assert.notDeepEqual(first, later)
+  assert.deepEqual(first.slice(0, 3), later.slice(0, 3))
+  assert.deepEqual(first, pose(1, 90))
+  assert.notDeepEqual(first, pose(1, -90))
+  assert.deepEqual(pose(1, 90, true), pose(3, 90, true))
+  disposeTree(group)
+})
+
+import { gulls } from '../src/render/gulls'
+
+test('Seabirds bank along the path and both moving wings remain attached in a rewind', () => {
+  const { flock, update } = gulls(point(-15, 4, 0), 12.71, 5.384, 6)
+  const batches = flock.children as T.InstancedMesh[]
+  const pose = (seconds: number, reduced = false) => {
+    update({
+      seconds,
+      wind: windAt(defaults(), 51, seconds * 120),
+      tick: seconds * 120,
+      detail: 'high',
+      daylight: 0.4,
+      reduced,
+    })
+    return batches.map((m) => m.instanceMatrix.array.slice())
+  }
+  const first = pose(0)
+  assert.notDeepEqual(first, pose(3))
+  assert.deepEqual(first, pose(0))
+  assert.deepEqual(pose(9, true), pose(3, true))
+  for (let i = 0; i < 38; i++) {
+    pose(i * 0.59)
+    for (let n = 0; n < 6; n++) {
+      const [torso, r, l, wr, wl] = batches.map((m) => {
+        const mat = new T.Matrix4()
+        m.getMatrixAt(n, mat)
+        assert.ok(Math.abs(mat.determinant() - 1) < 0.00001)
+        return mat
+      })
+      for (const [shoulder, hand, s] of [
+        [r, wr, 1],
+        [l, wl, -1],
+      ] as const) {
+        const joint = (p: T.Vector3, parent: T.Matrix4, child: T.Matrix4) =>
+          assert.ok(
+            p.applyMatrix4(parent).distanceTo(new T.Vector3().setFromMatrixPosition(child)) < 0.00001,
+          )
+        joint(new T.Vector3(0.038 * s, 0.027, -0.007), torso, shoulder)
+        joint(new T.Vector3(0.255 * s, 0, 0), shoulder, hand)
+      }
+    }
+  }
+  disposeTree(flock)
+})

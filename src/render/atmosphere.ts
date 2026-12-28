@@ -198,7 +198,7 @@ export class Atmosphere {
     }
     if (this.place === 'highlands') {
       this.fog.color.set(0x646e8c).lerp(new T.Color(0xb6ccd5), day)
-      this.fog.density = Math.min(0.014, 0.232 / altitude)
+      this.fog.density = Math.min(0.0105, 0.229 / altitude)
     }
     if (this.place === 'cenote') {
       this.fog.density = Math.min(0.042, 0.35 / altitude)

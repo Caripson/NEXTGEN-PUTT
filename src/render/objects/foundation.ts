@@ -36,6 +36,22 @@ export function foundation(c: Course, art: Art, p: Part, roots: Root[]) {
       })
       return
     }
+    if (kind === 'castle' || kind === 'hedge' || kind === 'tower') {
+      const h = p.height ?? def.height
+      roots.push({
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        radius: Math.max(0.39, Math.min(3.21, h * (kind === 'castle' ? 0.48 : 0.31))),
+        soil: 'moss',
+        box: {
+          w: h * (kind === 'castle' ? 0.67 : kind === 'tower' ? 0.16 : 0.98),
+          l: h * (kind === 'castle' ? 0.469 : kind === 'tower' ? 0.16 : 0.27),
+          yaw: p.yaw * DEG,
+        },
+      })
+      return
+    }
     base =
       def.group === 'details' || def.group === 'waterfront' || kind === 'redHouse'
         ? 'pier'

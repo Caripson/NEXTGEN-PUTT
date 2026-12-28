@@ -5,7 +5,7 @@
   "holes": [
     {
       "id": "keep",
-      "revision": 1,
+      "revision": 2,
       "name": "The Sea Keep",
       "conditions": {
         "place": "highlands",
@@ -54,13 +54,13 @@
         {
           "id": "piece4",
           "kind": "castleGate",
-          "x": -0.07,
+          "x": 0.129,
           "y": 0,
           "z": -6.627,
           "yaw": 0,
-          "width": 1.28,
-          "length": 1.06,
-          "height": 1.13,
+          "width": 1.256,
+          "length": 0.911,
+          "height": 1.662,
           "trim": "stone"
         },
         {
