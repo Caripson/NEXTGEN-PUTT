@@ -237,7 +237,15 @@ export class Rig {
         // Give a thumb real travel in a short landscape tab. Lower the eye
         // at the same time so the distant cup stays below the header.
         const compact = vertical || frame.offsetY ? 0 : clamp((640 - h) / 230, 0, 1)
-        const d = clamp((1.665 - compact * 0.181) / zoom, 0.54, 4.7)
+        // On tall phones keep the ball and its touch target as large as
+        // before, but fit more of the far bank and horizon between the edges.
+        const wide =
+          vertical && !frame.shotHeight && frame.offsetY === undefined
+            ? clamp(aspect / 0.659, 0.738, 1)
+            : 1
+        const baseScale = 0.5 / Math.tan(fov * DEG * 0.5)
+        if (wide < 1) fov = (2 * Math.atan(0.5 / (baseScale * wide))) / DEG
+        const d = clamp(((1.665 - compact * 0.181) * wide) / zoom, 0.54, 4.7)
         // Keep both tiers of a rooftop drop readable below the HUD. A
         // steeper default obscures the flag with the player card on tablets.
         const climb = c.hole.conditions.place === 'singapore' ? 0.123 : 0.162
@@ -261,6 +269,7 @@ export class Rig {
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
         shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : compact * 0.115 + 0.029)
+        shiftY -= Math.tan(0.229) * baseScale * (1 - wide)
         if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
           // Fitting the furthest direction (looking straight at the cup) keeps
           // the field of view independent of horizontal aiming. Preserve ball Y.

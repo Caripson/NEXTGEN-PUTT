@@ -47,6 +47,29 @@ test('Every original fits an overview and a straight down view, including the fl
       }
   }
 })
+test('Tall phone shots leave room to see the banks while keeping a finger-sized ball', () => {
+  for (const id of tourPlaces) {
+    const c = compile(original(id)),
+      rig = new Rig()
+    const ball = startBall(c)
+    for (const [w, h] of [
+      [390, 844],
+      [375, 812],
+      [430, 932],
+    ]) {
+      rig.reset()
+      rig.update(c, state(ball, c.tee.yaw), 0, w, h)
+      const cone = (2 * Math.atan((Math.tan((rig.camera.fov * Math.PI) / 360) * w) / h) * 180) / Math.PI
+      assert.ok(cone > 39 && cone < 43, id + ' FOV ' + cone)
+      const grip = rig.ballHandle(ball, c.tee.yaw, w, h)!
+      assert.ok(
+        grip.radius >= 0.023 * h && grip.radius <= 0.029 * h,
+        id + ' visible radius ' + grip.radius,
+      )
+      assert.ok(grip.y > 0.6 * h && grip.y < 0.63 * h)
+    }
+  }
+})
 test('Charging freezes projection and camera pose. A low tunnel shortens the boom', () => {
   const c = lane({ kind: 'tunnel', height: 0.77 })
   const rig = new Rig(),
