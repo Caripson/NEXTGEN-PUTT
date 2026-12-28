@@ -110,3 +110,76 @@ test('The varnish pass excludes the polished plane itself and handles a raised w
   assert.equal(kit.ngDeck.value.y, 0)
   mirror.dispose()
 })
+
+import { Waterline, shorelineFrame } from '../src/render/surfaces/waterline'
+
+test('A cached waterline cuts the real supports, leaves out boats and gives the renderer back intact', () => {
+  const h = template('Island', 'jump')
+  h.parts.push({ ...part('island', 'rock', 12, 3, 0.12, 37), width: 11, length: 19 })
+  const c = compile(h)
+  const frame = shorelineFrame(c)
+  const mask = new Waterline()
+  mask.clear(c)
+  const scene = new T.Scene()
+  const stationary = new T.Group(),
+    boat = new T.Group(),
+    hidden = new T.Group()
+  boat.userData.drifting = hidden.userData.drifting = true
+  hidden.visible = false
+  scene.add(stationary, boat, hidden)
+  const before = (scene.overrideMaterial = new T.MeshBasicMaterial())
+  let captures = 0,
+    fail = false
+  const buffer = new T.WebGLRenderTarget()
+  let current = buffer
+  let clear = new T.Color('#aa0231'),
+    alpha = 0.49
+  const mock = {
+    getRenderTarget: () => current,
+    setRenderTarget: (q: T.WebGLRenderTarget) => (current = q),
+    getClearColor: (out: T.Color) => out.copy(clear),
+    getClearAlpha: () => alpha,
+    setClearColor: (color: T.ColorRepresentation, a: number) => {
+      clear = new T.Color(color)
+      alpha = a
+    },
+    shadowMap: { autoUpdate: true },
+    render: (s: T.Scene, cam: T.OrthographicCamera) => {
+      captures++
+      assert.equal(s, scene)
+      assert.notEqual(s.overrideMaterial, before)
+      assert.ok(stationary.visible && !boat.visible && !hidden.visible)
+      assert.equal(mock.shadowMap.autoUpdate, false)
+      assert.ok(!cam.layers.isEnabled(WATER_LAYER))
+      assert.ok(cam.layers.isEnabled(MIRROR_LAYER))
+      cam.updateMatrixWorld()
+      const v = new T.Vector3(frame.x + 2, WATER, frame.z - 3).project(cam)
+      assert.ok(Math.abs(v.x - 4 / frame.span) < 1e-8)
+      assert.ok(Math.abs(v.y + 6 / frame.span) < 1e-8)
+      if (fail) throw new Error('test interruption')
+    },
+  }
+  const renderer = mock as unknown as T.WebGLRenderer
+  mask.capture(renderer, scene, 'low')
+  assert.equal(captures, 0)
+  mask.capture(renderer, scene, 'medium')
+  mask.capture(renderer, scene, 'medium')
+  assert.equal(captures, 1)
+  mask.capture(renderer, scene, 'high')
+  assert.equal(captures, 2)
+  assert.ok(mask.uniforms.ngShoreMap.value)
+  assert.equal(mask.uniforms.ngShoreMap.value.generateMipmaps, true)
+  mask.clear(c)
+  assert.equal(mask.uniforms.ngShoreMap.value, null)
+  fail = true
+  assert.throws(() => mask.capture(renderer, scene, 'high'), /test interruption/)
+  assert.equal(current, buffer)
+  assert.equal(alpha, 0.49)
+  assert.ok(clear.equals(new T.Color('#aa0231')))
+  assert.ok(boat.visible && !hidden.visible)
+  assert.equal(scene.overrideMaterial, before)
+  assert.equal(mock.shadowMap.autoUpdate, true)
+  mask.dispose()
+  before.dispose()
+  buffer.dispose()
+})

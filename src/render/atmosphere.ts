@@ -12,6 +12,7 @@ import type { Materials } from './surfaces/library'
 import type { contact } from './surfaces/contact'
 import { anchorShadow } from './surfaces/aerial'
 import { PlanarReflection, reflectingSurface, unbindDeck, bindDeck } from './surfaces/reflection'
+import { Waterline } from './surfaces/waterline'
 import { oceanVertex, waterSheet, waveRoom } from './surfaces/tide'
 import { skyFragment, oceanFragment } from './surfaces/climate'
 
@@ -24,6 +25,7 @@ export class Atmosphere {
   private water: T.Mesh<T.PlaneGeometry, T.ShaderMaterial>
   private uniforms
   private ocean = new PlanarReflection()
+  private rim = new Waterline()
   private deck = new PlanarReflection()
   private polish!: ReturnType<typeof reflectingSurface>
   private frame = 0
@@ -37,6 +39,7 @@ export class Atmosphere {
     this.angle = angle
     this.uniforms = {
       ...maps.uniforms,
+      ...this.rim.uniforms,
       ...plan,
       sun: { value: new T.Vector3() },
       zenith: { value: rgb(zenith) },
@@ -74,6 +77,7 @@ export class Atmosphere {
     )
     // Draw the opaque course first. Depth rejection then saves the procedural
     // water and cloud shading on covered pixels, including in the reflection.
+    this.sky.userData.drifting = true
     this.sky.renderOrder = 80
     markLayer(this.sky, WORLD_LAYER)
     this.water = new T.Mesh(
@@ -109,6 +113,7 @@ export class Atmosphere {
     }
     this.polish = reflectingSurface(c)
     this.ocean.clear()
+    this.rim.clear(c)
     this.deck.clear()
     unbindDeck(this.uniforms)
     this.uniforms.room.value = waveRoom(c)
@@ -224,6 +229,7 @@ export class Atmosphere {
     detail: SceneTime['detail'],
   ) {
     const high = detail === 'high'
+    if (!environments[this.place].dry) this.rim.capture(renderer, scene, detail)
     unbindDeck(this.uniforms)
     // Alternate the sea and deck passes to keep the expensive frames apart.
     const index = this.frame++
@@ -251,6 +257,7 @@ export class Atmosphere {
   }
   dispose() {
     unbindDeck(this.uniforms)
+    this.rim.dispose()
     this.ocean.dispose()
     this.deck.dispose()
     disposeTree(this.group)

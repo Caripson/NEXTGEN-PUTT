@@ -192,6 +192,7 @@ export const tylosand: Designer = (course, detail) => {
   )
   land.position.y = groundShift(course, -0.34)
   const marina = boats.build(false)
+  marina.userData.drifting = true
   group.add(land, foam, marina, ...gulls)
   return {
     group,

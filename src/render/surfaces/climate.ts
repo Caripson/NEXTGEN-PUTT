@@ -75,7 +75,8 @@ uniform vec2 pocket;
 #endif
 uniform vec3 sun,deep,shallow,horizon;
 uniform vec2 wind;
-uniform sampler2D reflection,ngWave,ngContact;
+uniform sampler2D reflection,ngWave,ngContact,ngShoreMap;
+uniform vec4 ngShore;
 uniform vec4 ngPlan;
 uniform float ngLantern;
 varying vec3 world;
@@ -138,6 +139,27 @@ void main(){
     color+=vec3(.96,.91,.67)*glitter*strength*.45*spark;
     float foam=smoothstep(.54,.91,abs(slope.y))*(.2+.49*storm);
     color=mix(color,vec3(.91,.973,.959),foam);
+    vec2 along=(p-ngShore.xy)*ngShore.z;
+    float extent=max(abs(along.x),abs(along.y));
+    if(ngShore.z>0.&&extent<.49){
+      vec2 uv=along+.5;
+      float limits=1.-smoothstep(.413,.49,extent);
+      vec2 swellUv=uv+ngShore.z*((swell-.5)*.24+(crossSea-.5)*.156+(tide.xy-.5)*.1);
+      vec2 rim=textureLod(ngShoreMap,swellUv,max(0.,ngShore.w-.22)).rg;
+      vec2 roll=textureLod(ngShoreMap,swellUv,max(0.,ngShore.w+1.79)).rg;
+      vec2 near=textureLod(ngShoreMap,uv,max(0.,ngShore.w+3.12)).rg;
+      float breaker=clamp(2.07*rim.x+.54*rim.y+1.22*roll.x,0.,1.);
+      float undertow=clamp(1.48*near.y+.99*roll.x,0.,1.)*limits;
+      vec3 foamBed=texture2D(ngWave,p*.973+slope*.174+vec2(.095,-.038)*time).rgb;
+      float drift=.5+.5*sin(p.y*3.817+p.x*1.294+2.32*time+tide.z*6.28);
+      float bubbles=smoothstep(.33,.72,.56*foamBed.x+.17*capillary.x+.27*crossSea.x+.18*breaker);
+      float lace=smoothstep(.21,.6,abs(foamBed.z-.47)+.4*crossSea.y);
+      float wake=breaker*(.18+.82*bubbles)*(.41+.44*drift+.4*storm);
+      wake+=lace*undertow*.26*drift;
+      color+=undertow*vec3(.039,.133,.079)*(.19+.81*day)*(1.-fres);
+      color*=1.-.24*rim.x*limits;
+      color=mix(color,mix(vec3(.33,.4,.52),vec3(.9,.985,.965),day)*(.68+.56*foamBed.g),limits*min(.89,wake));
+    }
     if(cavern>.5){
       vec2 caustic=p*.34+.13*slope;
       float lattice=.0;

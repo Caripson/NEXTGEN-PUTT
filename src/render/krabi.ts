@@ -204,12 +204,13 @@ export const krabi: Designer = (course, detail) => {
     }
   }
   const [boat, passing] = longtails(north, high)
+  boat.group.userData.drifting = passing.group.userData.drifting = true
   const islands = beach.build()
   islands.add(strand.build(), flowers.build(), lilies.build())
   islands.position.y = shift
   if (palms.length && shift > -0.39) {
     const foam = surf.build()
-    foam.material.opacity = 0.64
+    foam.material.opacity = detail === 'low' ? 0.55 : 0.23
     group.add(foam)
   }
   group.add(scene.build(), islands, boat.group, passing.group)

@@ -171,6 +171,7 @@ export const stockholm: Designer = (course, detail) => {
     near.put('cone', place(q, 0, 1.21), 0.28, 0.32, 0.28, '#d6382c')
   }
   const boat = steamer()
+  boat.userData.drifting = true
   group.add(land.build(false), near.build(), needles.build(false), rushes.build(), surf.build(), boat)
   return {
     group,
