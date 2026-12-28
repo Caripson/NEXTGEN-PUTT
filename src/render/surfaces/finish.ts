@@ -18,6 +18,7 @@ export type Finish =
   | 'basalt'
   | 'sand'
   | 'leaves'
+  | 'blade'
   | 'bark'
   | 'reed'
   | 'paper'
@@ -125,6 +126,18 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=v*(1.-wet*.48);
     relief=.005*(grit+dune);
     sheen=.025+wet*.23;
+  `,
+  blade: `
+    vec2 leafUv=(p.xy+p.zy*vec2(.831,.031))*vec2(.71,1.93);
+    vec3 vein=texture2D(ngTeak,leafUv).rgb;
+    float spring=grayOf(vein);
+    vec3 variegation=texture2D(ngLeaves,(p.xy+p.zy*vec2(.73,.038))*.528).rgb;
+    float backlight=pow(max(0.,dot(normalize(p-cameraPosition),ngDisc)),3.);
+    float vertical=.25+.75*abs(dot(ngSun,dn));
+    diffuseColor.rgb*=max(.13,.41+spring*.918+(grayOf(variegation)-.38)*1.59);
+    totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.98,.49)*vertical*ngDay*(.106+.61*backlight);
+    relief=.0016*spring+.0032*variegation.g;
+    sheen=.084;
   `,
   leaves: `
     vec3 leaves=texture2D(ngLeaves,uv*.253).rgb;

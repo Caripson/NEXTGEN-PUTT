@@ -6,6 +6,8 @@ import { Art, place } from './art'
 import { blossoms, boulder, clump, tidalPalm } from './props'
 import type { Designer } from './types'
 import { Breakers } from './coast'
+import { ginger } from './botany'
+import { Strand } from './strand'
 import { Relief, foliage } from './relief'
 import { Foliage } from './foliage'
 import { longtail } from './objects/longtail'
@@ -31,6 +33,8 @@ export const longtails = (north: number, high: boolean) => [
 export const krabi: Designer = (course, detail) => {
   const group = new T.Group()
   const flowers = new Foliage('bougainvillea', detail)
+  const strand = new Strand()
+  const lilies = new Art({ rod: 'reed', mesh: 'blade' })
   const scene = new Relief(detail, true),
     beach = new Art({ orb: 'sand', stone: 'rock', clod: 'rock', mesh: 'cloth', leaf: 'leaves' }),
     rnd = seeded(4073)
@@ -106,7 +110,7 @@ export const krabi: Designer = (course, detail) => {
       [1.44, 0.375, 3.52],
       [-3.63, -3.155, 1.92],
     ]) {
-      beach.put('orb', onIsland(x, -1.03, d), 2 * r * scale, 1.46, 2 * r * scale, '#ffd692')
+      strand.bank(onIsland(x, -0.3, d), r * scale, '#ffd692', true, high)
     }
     for (let i = 0; i < 78; i++) {
       const a = (i / 77 - 0.5) * 222
@@ -132,20 +136,26 @@ export const krabi: Designer = (course, detail) => {
   // Limit the cost of the generated understory independently from the palms.
   // All anchors keep their islands, even in a dense brush stroke.
   for (const [index, { x, z }] of palms.entries()) {
-    beach.put('orb', point(x, -0.97, z), 3.26, 1.46, 3.04, '#e6be83')
+    const bank = strand.bank(point(x, -0.24, z), 1.586, '#edc586', index < 8, high)
     if (index >= (high ? 8 : 3)) continue
-    for (let i = 0; i < 42 * density; i++) {
-      const origin = offset(point(x, -0.35, z), i * 137.5, 0.9 * rnd())
-      if (i % 11 === 0 && exposed(origin, 0.81)) flowers.tuft(origin, 0.9, 4, 0xffdbac)
-      if (exposed(origin, 0.46))
-        foliage(beach, origin, 0.28 + 0.56 * rnd(), rnd, i % 2 ? '#337335' : '#789831', 11)
+    const leaves = seeded(index * 1793 + 314)
+    for (let i = 0; i < (high ? 28 : 12) * density; i++) {
+      const root = bank(i * 137.5, 0.1 + leaves() * 0.529)
+      const origin = place(root, 0, -0.091)
+      if (i % 7 === 0 && exposed(origin, 0.81))
+        flowers.tuft(origin, 0.69 + leaves() * 0.39, 4, 0xffdbac)
+      const size = 0.41 + 0.594 * leaves()
+      if (exposed(origin, size * 0.83)) {
+        if (high) ginger(lilies, origin, size, leaves, i % 4 === 0, detail === 'high' && index < 4)
+        else foliage(beach, origin, size, rnd, i % 2 ? '#337335' : '#789831', 9)
+      }
     }
     if (shift > -0.39) {
       // A ragged, wet shingle line where the surf meets the limestone.
       for (let j = 0; j < (high ? 36 : 18); j++) {
         const a = j * (high ? 10 : 20)
-        const r = 1.493 + shoreline() * 0.192
-        const base = offset(point(x, WATER + 0.017, z), a, r)
+        const base = bank(a, 0.958 + shoreline() * 0.097)
+        base.y = WATER + 0.017
         if (high) {
           const size = 0.135 + shoreline() * 0.296
           if (detail === 'high') boulder(beach, base, size, shoreline, j % 3 ? '#5c5343' : '#796e5b')
@@ -174,15 +184,27 @@ export const krabi: Designer = (course, detail) => {
       }
     }
     for (let j = 0; j < 15; j++) {
-      const q = offset(point(x, -0.59, z), j * 24, 1.19)
-      if (exposed(q, 0.6)) boulder(beach, q, 0.5 + rnd() * 0.45, rnd)
-      if (density > 0 && j % 2 && exposed(q, 1))
-        clump(beach, place(q, 0, 0.28), rnd() * 0.74 + 0.48, rnd)
+      const q = bank(j * 24, 0.784 + leaves() * 0.105)
+      const rock = place(q, 0, -0.072)
+      if (exposed(rock, 0.62))
+        boulder(beach, rock, 0.384 + leaves() * 0.517, rnd, j % 3 ? '#928070' : '#746650')
+      if (density > 0 && j % 2 && exposed(q, 1)) {
+        const root = place(bank(j * 24 + 9, 0.69), 0, -0.098)
+        clump(
+          lilies,
+          root,
+          0.487 + leaves() * 0.52,
+          leaves,
+          j % 3 ? '#779539' : '#71a055',
+          high ? 9 : 5,
+        )
+        if (high) ginger(lilies, root, 0.638 + leaves() * 0.295, leaves, j % 3 === 0, detail === 'high')
+      }
     }
   }
   const [boat, passing] = longtails(north, high)
   const islands = beach.build()
-  islands.add(flowers.build())
+  islands.add(strand.build(), flowers.build(), lilies.build())
   islands.position.y = shift
   if (palms.length && shift > -0.39) {
     const foam = surf.build()
