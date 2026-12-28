@@ -2,7 +2,7 @@
 
 Choose the globe on the welcome page or the main menu to switch between Swedish and English. On the main menu, tap the speaker to mute. The audio context starts on user interaction. Settings also has separate sliders for effects and ambience, graphics presets, aim aids, reduced motion and credits.
 
-The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. The welcome putt uses the game solver in isolation. It never advances a round. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
+The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. On the practice green, pull the ball to the left or down to charge, then release. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
 
 ## At the ball
 
@@ -10,14 +10,16 @@ The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt
 | --- | --- | --- |
 | Aim | Drag sideways on the scene | Drag or use ← and → |
 | Fine aim | Tap the two arrows for steps of 0.2° | Click the arrows |
-| Hit | Pull the power handle down, release | Drag the handle or hold and release Space |
-| Cancel | Return to the top dead zone | Return to zero or press Escape |
+| Putt | Pull the ball back and release | Drag the ball or hold and release Space |
+| Cancel | Move back to the start of the drag | Return to zero or press Escape |
 | Inspect | Move two fingers, pinch to zoom | Shift-drag or right-drag, wheel to zoom |
 | Cycle shot, overview and top views | Camera button | C |
 | Reset view | Target button | R |
 | Pause | Pause button | Escape |
 
-Give the power control one finger. A second touch, lost pointer, rotation or switching away cancels the gesture. The first 9 CSS pixels are a dead zone. Short pulls give finer control. Choose **Power + button** in settings to use a slider and separate strike button. The minus and plus buttons change power by 0.1 percentage point at a time. Keyboard arrows do the same when the slider has focus. Each player keeps their slider setting for the current hole in this session. It starts at 48% on a new hole, a fresh challenge attempt or after a reload. Swap sides if desired. Keyboard shortcuts yield to form fields and a focused button keeps its usual Space behaviour.
+Set your aim first. Hold the ball with one finger. Pull down, or pull back along the aim line in an overhead view. The camera and direction stay fixed while you charge. Short pulls give finer control. The first 9 CSS pixels are neutral. A tap, returning to zero, a second touch, lost contact, rotation or switching away cancels the putt. The side handle also works.
+
+Choose **Power + button** in settings to use a slider and separate strike button. The minus and plus buttons change power by 0.1 percentage point at a time. Keyboard arrows do the same when the slider has focus. Each player keeps their slider setting for the current hole in this session. It starts at 48% on a new hole, a fresh challenge attempt or after a reload. Swap sides if desired. Keyboard shortcuts yield to form fields and a focused button keeps its usual Space behaviour.
 
 Wind readings are metres per second. The arrow shows the direction of travel relative to the view. Wind matters most during jumps. The short guide traces the deck. A small flag at the side of the screen points towards an off-screen cup when assistance is enabled. Select bank assistance to estimate the first rebound. In overview and top view a white ring marks your ball and a coral ring identifies the cup. The camera fits the course between the visible controls. An overview helps align takeoff and landing on the final two holes. A moving windmill is easiest to time with the shadow of a blade.
 
@@ -29,7 +31,11 @@ In **Settings → Game**, turn on **Measure frame times**. Play a few shots, pau
 
 ## On one device
 
-Quick Play starts on Last Light in Krabi, then remembers the last hole. For a group, choose Local Match, select a single hole, three, nine or a playlist and choose the participants on the same screen. World Tour runs from Tylösand to Krabi. Rotate the ball preview by dragging. Colour and pattern have no physical effect. At least one person plays. Each computer has an independent difficulty from Rookie through Master. The speed control shortens the computer presentation.
+Quick Play starts on Last Light in Krabi, then remembers the last hole. On the original holes you have five seconds on the results screen before the next tee. Krabi leads to Tylösand. Choose **Next hole** to leave immediately or **Stay here** to look at the result and play again. Interacting with the scorecard or hiding the tab also stops the countdown. You can disable **Settings → Game → Auto-advance to next hole**.
+
+For a group, choose Local Match, select a single hole, three, nine or a playlist and choose the participants on the same screen. World Tour runs from Tylösand to Krabi. The group moves on together after seven seconds on the scorecard between holes. The last result stays open. Playoffs, practice challenges and editor tests stay under manual control.
+
+Rotate the ball preview by dragging. Colour and pattern have no physical effect. At least one person plays. Each computer has an independent difficulty from Rookie through Master. The speed control shortens the computer presentation.
 
 Everyone takes one stroke in turn and retains their own lie. Pass the device at the ready screen. The wind and moving obstacles restart from equal conditions for the same stroke number. Handoffs, pauses and replays stop the match clock. Water or a fall adds one penalty to the stroke and restores the last legal position. A technical recovery adds no penalty. Eight is the maximum including penalties. The lowest score begins the next hole with stable order for ties. Lowest total wins. Tied leaders can share the win or play off.
 
@@ -39,9 +45,13 @@ The scorecard keeps names, totals and the difference to par visible. On small sc
 
 ## Build a first hole
 
-Choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use **Last shot** to compare the trace with your design. On small screens the button is next to Undo and Redo.
+See [the full illustrated walkthrough](WORKSHOP.md) for a step-by-step build and a test of the Pendelbron timing window.
 
-A successful run stores the seed and release commands in the local version. Open **Checks** to see them. Changing the geometry or wind requires a fresh test. The browser keeps up to 18 earlier snapshots per hole under **Versions**. **Export** downloads an open file for another player. **Import** always creates a separate copy. You can also choose any original in **World Tour** from Studio and select **Remix**.
+Use the [guided build](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=learn). Tap three numbered points or draw a continuous path, then choose **Apply**. Paint palms beside the rail, continue to 3D and choose a gate. Test the result directly or open **All tools**. For a different starting layout, use [Quick build](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=build). Look for the tool guide in the editor or press **?**.
+
+To practise on a ready-made green, choose **Course Studio → First putt**. Select the cup and drag it to another flat patch of green. Use a turquoise socket to extend the track, or place a rail from the kit. **Environment** changes the location and wind. **Checks** lists any problems. Tap an item to centre the part. Press **Playtest** to putt or use the CPU icon for a Master test. Returning to Studio keeps the camera, selected part and undo history. Use **Last shot** to compare the trace with your design. On small screens the button is next to Undo and Redo.
+
+A successful run stores the seed and release commands in the local version. Open **Checks** to see them. Changing the geometry or wind requires a fresh test. The browser keeps up to 18 earlier snapshots per hole under **Versions**. **Share link** makes a snapshot anyone with the link can open, play or copy. No course is uploaded. Large designs can use **Export**, which downloads the same open format. **Import** always creates a separate copy. You can also choose any original in **World Tour** from Studio and select **Remix**.
 
 When a palm, house or other scenery sits between a close camera and the ball, the foreground decoration is cut away in the aiming and cup views. Its shadow and reflections remain. The full model is still visible in the editor. Rails and playable gates keep their collision shapes.
 

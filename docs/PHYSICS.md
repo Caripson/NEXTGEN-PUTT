@@ -20,6 +20,16 @@ Each track compiles to height planes over triangles and finite rail segments. A 
 
 Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Rolling angular velocity uses the local surface normal crossed with the tangent velocity, divided by the ball radius. It integrates into a unit quaternion used by live play and recorded highlights. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate has two posts, an overhead lintel and four radial blades clipped at the current sphere height. The blade speed at the contact changes the outgoing velocity.
 
+## Drawing, timing and contact
+
+[Ball pull](../src/input/pull.ts) reads the projected ball and uses the available screen space along the drag. After a neutral 9 px, power is the clamped fraction of available travel raised to 1.39. Values below 1% leave the gesture unarmed. The ball follows the drag visually. Its physical lie stays fixed until a valid release commits one ordinary shot command. This keeps the recorded start independent of both resolution and finger travel.
+
+A [drawn green](../src/course/contour.ts) uses a constrained perimeter triangulation. Interior sample rings follow the crest, maximum gradient and foot of each mound. The collision planes and the rendered track share these vertices. An open edge omits exactly the corresponding rail segment. The last matching paint patch at the ball's level determines the material. Decorative terrain is kept below the lane and outside the collision mesh.
+
+[Moving obstacles](../src/course/kinematics.ts) use phase in degrees and signed speed in degrees per second. The paired shutters translate in opposite directions. A pendulum has a spherical bob and capsule rod. Its surface velocity scales with distance from the pivot. A travelling bumper follows an ellipse or the author's cubic path. The path solver divides the cycle between travel and dwell. A derivative bound limits the step while the bumper is moving. Both collision and display sample the same phase.
+
+[Shot map](../src/editor/spread.ts) evaluates an array of 9 × 9 possible releases with a common lie and seed. It compares direction, power and delay in pairs. A second worker runs the normal simulation for each cell. The timing ruler reports clearance at a selected line. Shot analysis also accounts for the ball's travel time to the obstacle. Neither diagnostic awards a verified finish.
+
 ## Cup and recovery
 
 Inside the opening the floor no longer supports the centre. Gravity and contact with the circular lip in the radial/vertical plane determine whether a ball falls in, circles, rebounds or crosses the opening. Below the lip, the inner cylinder confines the ball. The pocket sits entirely inside the 0.16 m deck. A single terminal event occurs once a ball that entered from above has sunk more than 0.094 m below the lip. The same horizontal position on a lower level cannot score. The inside of a cup on a low green stays dry below the waterline. There is no attraction term. One regression changes the same grazing shot from 44.6% to 44.7% power. The slower ball travels about 331° around the rim before dropping. The faster one escapes.

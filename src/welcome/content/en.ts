@@ -65,7 +65,7 @@ export const en: WelcomeText = {
   build: [
     [
       'Draw a path',
-      'Tap the three numbered points or choose a route of your own. Drag a point to adjust the bend. Choose Apply.',
+      'Tap the three numbered points or draw a freehand path with your finger. Drag the points to shape the bend and choose Apply.',
     ],
     [
       'Set the scene',
@@ -73,7 +73,7 @@ export const en: WelcomeText = {
     ],
     [
       'Playtest and share',
-      'Play it yourself or run an AI test. Open All tools to change the wind, paint sand or analyse a jump. Share the hole as a .ngputt.json file.',
+      'Play it yourself or run an AI test. Open All tools to change the wind, paint sand or analyse a jump. Share a link or export the hole as a .ngputt.json file.',
     ],
   ],
   bonus: 'More holes made with Course Studio',
@@ -89,7 +89,7 @@ export const en: WelcomeText = {
   select: 'Use in',
   available: 'pieces',
   storage:
-    'Holes and rounds are stored locally in your browser. Export your courses to take them to another device.',
+    'Holes and rounds are stored locally in your browser. A shared link carries a copy of the course. Choose Export to keep a backup.',
   open: 'Open source · MIT',
   devTitle: 'Extend the game',
   devIntro:

@@ -9,7 +9,7 @@ Båda motorerna körde produktionsbygget under `/NEXTGEN-PUTT/` på en statisk H
 | [Export och import av en spellista i rätt ordning, åtta platser och sex datornivåer](../tests/browser/exchange.spec.ts#L8) | Godkänd · 30,4 s | Godkänd · 17,3 s |
 | [Importerad bana under bro och genom låg tunnel fram till koppen](../tests/browser/exchange.spec.ts#L71) | Godkänd · 19,2 s | Godkänd · 11,7 s |
 | [Importerad green vid vattenytan med verifierad putt i editorn](../tests/browser/exchange.spec.ts#L114) | Godkänd · 11,6 s | Godkänd · 7,0 s |
-| [128 m långt hål, rotation och flytt av start, flagga och båda rutnätsaxlarna i telefonformat](../tests/browser/framing.spec.ts#L155) | Godkänd · 9,3 s | Godkänd · 6,5 s |
+| [128 m långt hål, rotation och flytt av start, flagga och båda rutnätsaxlarna i telefonformat](../tests/browser/framing.spec.ts#L160) | Godkänd · 9,3 s | Godkänd · 6,5 s |
 | [Åtta spelare på samma hål, med jämförelse av workerns sex nivåer och bokförda slag](../tests/browser/levels.spec.ts#L6) | Godkänd · 37,7 s | Godkänd · 30,7 s |
 | [Fullt bibliotek med miniatyrer, namn, beskrivningar och fem reglage per kort i sju storlekar. Rotation och spel på sista hålet](../tests/browser/library.spec.ts#L51) | Godkänd · 7,3 s | Godkänd · 3,7 s |
 | [Två människoplatser och en Master över två omladdningar](../tests/browser/match.spec.ts#L4) | Godkänd · 53,2 s | Godkänd · 27,3 s |

@@ -1,8 +1,10 @@
 # Bygg ditt första hål
 
+**[Rita en egen bana steg för steg](WORKSHOP.md)** eller starta [Bygg med guiden](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=learn) för att få hjälp direkt i spelet. Här hittar du mallar, en tvåmetersputt, nio exempelfiler och ett recept för att bygga om Krabi. Bilder med det tidigare verktygsfältet visar version 1.1.
+
 [Öppna Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) eller välj **Bygg bana** i huvudmenyn. Du kan börja med en mall, bygga från tomt eller göra en egen kopia av ett hål i världstouren.
 
-Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 72 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
+Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 89 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
 
 [Se delbiblioteket](screens/1.1/catalogue.jpg) · [Jämför pyramid och pyramidport på telefon](screens/1.1/catalogue-search.jpg)
 
@@ -10,7 +12,7 @@ Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io
 
 1. Välj **Mallar → Första putten**. Startplattan och koppen finns redan på plats. Ge hålet ett eget namn.
 2. Öppna **Miljö** och välj vind **1 m/s**. Tryck på **Provspela**. På telefon kan du fälla ihop panelen för att se hela hålet.
-3. Sikta rakt fram och prova **46,7 %** kraft på den här mallen. Dra kraftkontrollen nedåt och släpp. Vill du ställa in slaget i förväg väljer du **Inställningar → Styrning → Kraft + knapp**. Knapparna **−** och **+** ändrar kraften med 0,1 procentenhet i taget.
+3. Sikta rakt fram och prova **46,7 %** kraft på den här mallen. Dra bollen bakåt och släpp. Om du föredrar sidoreglaget kan du fortfarande dra det nedåt. Vill du ställa in slaget i förväg väljer du **Inställningar → Styrning → Kraft + knapp**. Knapparna **−** och **+** ändrar kraften med 0,1 procentenhet i taget.
 4. Välj **Tillbaka till editorn**. Med **Senaste slaget** kan du visa och dölja spåret. På en liten skärm finns knappen bredvid **Ångra** och **Gör om**. Flytta koppen en liten bit, provspela igen och se hur mycket du behöver ändra riktningen.
 
 ![Första putten i den svenska editorn](screens/1.1/studio-start.jpg)
@@ -70,12 +72,12 @@ Du kan även öppna en kopia med verktyget redan valt. Tryck bredvid banan för 
 | Kategori | Exempel |
 | --- | --- |
 | Bana | Startplatta, kopp, raksträcka, kurva, dosering, bro, tunnel, hoppramp, landning |
-| Hinder | Sarg, port, grotta, rotor, glidblock, kryssrotor, studspelare, kil, sand, vatten |
+| Hinder | Sarg, port, grotta, rotor, glidblock, kryssrotor, studspelare, kil, pendel, dubbelport, sand, vatten |
 | Växter | Palm, tall, bambu, körsbärsträd, häck, kaktus |
 | Landskap | Klippor, öar, basalt, sanddyner, vattenfall, kristaller |
 | Byggnader | Pyramider, ruiner, pagoder, borgar, kvarnar, skyskrapor |
-| Strand & hav | Parasoll, solstolar, bryggor, båtar, lotusblommor |
-| Detaljer | Lyktor, bänkar, rep, skyltar, lådor, gonggong |
+| Strand & hav | Parasoll, bryggor, ångbåt, koi, lotusblommor |
+| Detaljer | Lyktor, strålkastare, vindstrut, bänkar, rep, skyltar, lådor, gonggong |
 
 Dekor har inga kollisioner. Välj en fysisk del under **Hinder** när du vill påverka slaget. Du kan kombinera en dekoration med en sarg eller studspelare. Kontrollera alltid i 3D att bollen har en läsbar väg till koppen. Gränsen är 240 delar per hål.
 
@@ -138,7 +140,7 @@ De tre fristående pyramiderna står på sandöar. Sex palmer, fyra lyktor och t
 
 [![Fler hål byggda i Course Studio](screens/1.1/bonus.jpg)](https://caripson.github.io/NEXTGEN-PUTT/#bonus)
 
-Välj ett av de fyra hålen i [exempelgalleriet](https://caripson.github.io/NEXTGEN-PUTT/#bonus) för att spela direkt eller hämta en fil med nedladdningsknappen under bilden. Om du använder tabellen nedan, öppna en fil och välj **Download raw file** på GitHub. Behåll filändelsen `.ngputt.json`. Välj sedan **Bygg bana → Importera** i spelet.
+Välj ett av de sex hålen i [exempelgalleriet](https://caripson.github.io/NEXTGEN-PUTT/#bonus) för att spela direkt eller hämta en fil med nedladdningsknappen under bilden. Om du använder tabellen nedan, öppna en fil och välj **Download raw file** på GitHub. Behåll filändelsen `.ngputt.json`. Välj sedan **Bygg bana → Importera** i spelet.
 
 | Fil | Öva på |
 | --- | --- |
@@ -149,13 +151,15 @@ Välj ett av de fyra hålen i [exempelgalleriet](https://caripson.github.io/NEXT
 | [Kristallagunen](../public/examples/lagoon.ngputt.json) | Grottvalv, vattenfall och studspelare |
 | [Havsborgen](../public/examples/keep.ngputt.json) | Borgport och tajmning för ett glidblock |
 | [Faraos vik](examples/faraos-vik.ngputt.json) | Två passager med en U-sväng emellan |
+| [Lotusdammen](examples/lotusdammen.ngputt.json) | Måla en damm och låt koikarpar simma mellan näckrosorna |
+| [Pendelbron](examples/pendelbron.ngputt.json) | Synka pendel, skjutport och rörligt hinder |
 | [Hela världstouren](../public/examples/world-tour.ngputt.json) | En ordnad runda med nio hål |
 
 Varje import skapar en ny lokal kopia. Kontrollera den med ett nytt provspel. Filen innehåller själva hålet och dess villkor. Sparade matcher, namnen på spelarna och verifieringar stannar i webbläsaren.
 
 ## Hitta och dela dina banor
 
-I **Mina banor** öppnar namnet och bilden hålet i editorn. På varje kort finns fem knappar. Från vänster kan du **utmana en vän**, **exportera**, **duplicera**, **radera** eller **spela**. Tryck på spelarknappen längst till vänster för att välja två namn och spela på samma skärm. Den turkosa spelknappen längst till höger startar ett solospel.
+I **Mina banor** öppnar namnet och bilden hålet i editorn. Vid namnet finns **Dela länk**. Under bilden finns fem åtgärder. Från vänster kan du **utmana en vän**, **exportera**, **duplicera**, **radera** eller **spela**. Tryck på spelarknappen längst till vänster för att välja två namn och spela på samma skärm. Den turkosa spelknappen längst till höger startar ett solospel.
 
 [Se biblioteket på surfplatta](screens/1.1/library.jpg) · [Stående telefon](screens/1.1/library-phone.jpg) · [Liggande telefon](screens/1.1/library-landscape.jpg)
 

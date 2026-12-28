@@ -52,7 +52,12 @@ All dimensions are metres. Positive X is right, positive Y up, forward is negati
 | `slider` | Guard moving across the lane, perpendicular to yaw. Width is the full centre travel, length the centre-to-centre span of the bar. The horizontal offset is half the travel times the sine of the phase. |
 | `bumper`, `wedge` | Round bumper with diameter given by width, or triangular cushioned rail pointing in yaw direction. Both use the selected trim. |
 | `cave`, `castleGate`, `pyramidGate` | Passage on top of existing track. Width is the clear span between jambs and height the centre clearance. The cave has a curved roof. The shared [profile](../src/course/obstacles.ts) defines the height at each section. |
-| `water`, `sand` | Centred, rotated rectangles. Water is a hazard and sand increases rolling loss. Match the desired surface height. |
+| `shutters` | Paired sliding leaves of length `length`. At phase 0 the opening is closed. At 180° it reaches the full `width`. |
+| `pendulum` | Clear width between posts and pivot height above deck. At phase 0 the bob is at its lowest point. The rod and bob both collide. |
+| `orbit` | Moving post. The default ellipse spans `width` across and `length` along the track. `height` determines the collision radius. A drawn route replaces the ellipse. |
+| `contour` | A playable triangulated area with optional hills. Each edge can have a rail. |
+| `water`, `sand`, `inlay` | Rotated rectangle or custom outline. Water is a hazard, sand slows rolling and an inlay applies its `surface` to an existing deck. |
+| `island` | Terrain for scenery. Set `mount` to `auto`, `sand`, `rock` or `moss`. Use `edgeWidth` for the shore in metres. Only playable decks support a ball. |
 | `decor` | Choose `decor` from the [object catalogue](../src/course/objects.ts), for example `palm`, `pyramid` or `waterfall`. These objects have no ball collision. |
 
 Add rail bits to set `walls`. Left is 1, right 2, entrance 4 and exit 8. For example, 3 keeps both longitudinal sides and leaves the ends open. On the round green, the two sides control the two halves of its arc and 4 closes the remaining entrance. Surface choices are `felt`, `wood`, `stone`, `sand` and `rough`. Border trim is `wood`, `brass`, `stone` or `rubber`. A shelter value of 1 blocks wind on that surface.
@@ -60,6 +65,37 @@ Add rail bits to set `walls`. Left is 1, right 2, entrance 4 and exit 8. For exa
 Select one of the nine tour places or `giza`, `cenote` or `highlands` in `conditions.place`. These three landscapes are available to Studio independently of the tour. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
 
 The optional `conditions.weather` field accepts `clear`, `mist`, `rain`, `snow`, `petals` or `fireflies`. Its default is `clear`, which uses the location's own sky. These effects change rendering and ambience, while the actual wind and playing surface control the shot. Reduced motion suppresses moving particles.
+
+Use optional `conditions.sky` with `mode` set to `local`, `moon`, `polar` or `meteor`. The optional `azimuth` sets the bearing from −180 to 180 degrees. Omit it to use the local composition. Lunar `phase` runs from 0 to 1 with a full moon at 0.5. Wind and its bearing remain separate.
+
+### Drawn surfaces
+
+The [outline](../src/course/contour.ts) is a simple loop of 3–48 `{x,z}` vertices in the part's local rectangle. Both coordinates are fractions in [−0.5, 0.5] scaled by width and length. At yaw zero, positive X is right and negative Z is forward. Do not repeat the first point. Only a `contour` can set `rail: true` on a vertex. It affects the edge to the next vertex, including the last edge back to the start. A tangent connection opens that edge in both the scene and the solver.
+
+A `contour` or `island` can have up to six `mounds`. Each has a centre `x,z` strictly inside the outline, a radius of 0.1–10 m and a signed height of −3 to 3 m. The [effective radius](../src/course/contour.ts) stays inside the perimeter. The height is limited to 70% of that radius. The surface joins the flat rim with zero slope. `island` terrain fits below lane undersides and leaves jump corridors clear.
+
+A patch of `water`, `sand` or `inlay` may set `drape: true`. The editor selects a host at the patch height and clips the paint to that deck. One stroke crossing a seam can produce multiple parts. The last matching patch at the ball's level wins. A bridge does not change the surface below it. See [Lotusdammen](examples/lotusdammen.ngputt.json).
+
+### Motion, lights and layers
+
+A moving post, koi or butterfly may include a [route](../src/course/motion.ts). Pin coordinates use local **metres**, unlike outline fractions. X and Z each fit within ±4 m. Use 2–12 pins for return travel or 3–12 for a loop. Consecutive points are at least 6 cm apart. The summed straight segments including the return or closing segment are at most 12 m. Each optional `hold` is a percentage of one cycle. The total must fit within 40%. A return journey splits the hold at an interior point between the two visits.
+
+```json
+{
+  "id": "keeper", "kind": "orbit", "x": 0, "y": 0, "z": -2, "yaw": 0,
+  "width": 1.6, "length": 1, "height": 0.28, "speed": 90, "phase": 0,
+  "route": {
+    "loop": false,
+    "pins": [{"x": -0.8, "z": 0, "hold": 8}, {"x": 0, "z": -0.4}, {"x": 0.8, "z": 0}]
+  }
+}
+```
+
+Set `speed` in degrees per second, including negative values for reverse motion, and `phase` in degrees. The [kinematics](../src/course/kinematics.ts) module gives the mesh, obstacle timing panel and solver the same position and velocity at a given phase. The [Pendelbron example](examples/pendelbron.ngputt.json) combines three independent mechanisms.
+
+A `spotlight` decoration can store `lamp` with horizontal `distance` (0.05–24 m), target `rise` relative to the base (±12 m), `radius` (0.12–12 m) and `intensity` (0–3). Its yaw aims the light. The screen preview uses a bounded set of local light sources.
+
+Parts may have a shared `layer` name of up to 36 characters and a boolean `locked`. Hiding layers in the editor is temporary. Neither field changes ball motion. Brush strokes, route sketches and building kits save ordinary parts. Imported files require no drawing history or user library.
 
 Scenery accepts an optional `mount`. Use `auto` to choose a base outside the track, `sand`, `plinth` or `pier` for a specific base, and `none` for a bare model. Omitting `mount` keeps legacy anchors. A brush stroke creates ordinary `decor` parts with distinct IDs, heights and yaw angles. It introduces no script or generator into the file. The examples below are individual entries for the parts array.
 
@@ -72,6 +108,12 @@ Scenery accepts an optional `mount`. Use `auto` to choose a base outside the tra
 ```
 
 Open [Temple of the Sun](../public/examples/temple.ngputt.json), [Crystal Lagoon](../public/examples/lagoon.ngputt.json) or [The Sea Keep](../public/examples/keep.ngputt.json) for complete data. See the [extension guide](EXTENDING.md) for a headless check.
+
+## Share links
+
+[Share link](../src/storage/link.ts) serialises a compact file in the URL fragment. `#course=1g.` carries gzip data and `#course=1u.` carries raw UTF-8. Both use unpadded base64url. The sender checks the entire URL against 16,384 characters. The reader bounds the fragment to the same limit and caps decoded data at 96 KiB and 480 parts in total. Both sides use the file importer. Use an ordinary file for larger courses and apps that truncate long links.
+
+Anyone with the URL can read the hole and layer names and pass on a copy. The link encodes a snapshot. Later changes stay local. Players, scores, local verification and replay history stay on the original device. The recipient can preview without saving, then play, save or edit.
 
 ## Import, editing and verification
 

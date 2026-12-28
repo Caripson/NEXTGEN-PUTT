@@ -59,6 +59,15 @@ Så här såg det ut i en testklon när jag lade till ett femte hål med namnet 
 
 Detta flöde gäller bidrag i en klon av koden. När du spelar på GitHub Pages förblir dina egna hål lokala tills du själv väljer att dela exporten. En export blir aldrig publicerad genom att du trycker på **Spara** eller **Provspela**.
 
+### Utöka byggaren
+
+En ny ritfunktion kan bygga på befintliga delar. [Frihand](../src/editor/freehand.ts) omvandlar pekrörelsen till punkter. [Banritaren](../src/editor/route.ts) räknar ut tangentpunkter, höjder och radier. [Utkastet](../src/editor/draft.ts) sparar hela ändringen i ett ångringssteg. [Återläsningen](../src/editor/recover.ts) hittar kurvorna i vanliga banfiler så att en importerad sträcka går att ändra igen.
+
+- Lägg geometrin i en fristående funktion som tar in vanliga TypeScript-värden. Ta med filen i [tsconfig.core.json](../tsconfig.core.json). Prova både ett giltigt bygge och ett avbrutet försök som lämnar utkastet orört.
+- Registrera verktyget i [kommandolistan](../src/ui/commands.ts). Håll pekgest och förhandsvisning i [Studio](../src/editor/studio.ts) och [ritstödet](../src/editor/guides.ts). Lägg knappar och texter i React respektive språkfilerna.
+- Testa import, låsta lager, markering, ångra och gör om. [Snabbbygge](../src/editor/quickBuild.ts) och [den guidade byggaren](../src/editor/lesson.ts) använder samma byggdelar och kan återanvända funktionen. Kör `npm run test:builder` efter ändringar i de verktygen.
+- [Hindrens rörelser](../src/course/kinematics.ts) delar lägen och hastigheter med simuleringen. [Slagkartan](../src/editor/spread.ts) provar spelkommandon genom [analysarbetaren](../src/editor/study-worker.ts). [Delningslänkar](../src/storage/link.ts) läser om den slutliga banfilen genom samma importör som filväljaren.
+
 ## 2. Följ en del från fil till spel
 
 På [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#develop) kan du välja **Ett nytt hål**, **Ett miljöföremål**, **Ett spelbart hinder** eller **En ny miljö**. Varje val länkar till fem av projektets filer med ett kort råd om var du kan börja. Om du vill börja med en viss del kan du också öppna [delbiblioteket](https://caripson.github.io/NEXTGEN-PUTT/#studio), välja den och trycka på **Visa koden**. [Se en bild av guiden för spelbara hinder](screens/1.1/develop.jpg).

@@ -63,7 +63,7 @@ export const sv = {
   build: [
     [
       'Rita vägen',
-      'Tryck på de tre numrerade punkterna eller välj din egen väg. Dra i en punkt för att justera kurvan. Tryck på Bygg.',
+      'Tryck på de tre numrerade punkterna eller dra med fingret för att rita fritt. Flytta punkterna för att justera kurvan och tryck på Bygg.',
     ],
     [
       'Forma miljön',
@@ -71,7 +71,7 @@ export const sv = {
     ],
     [
       'Provspela och dela',
-      'Spela själv eller välj AI-test. Öppna Alla verktyg för att ändra vind, måla sand eller analysera ett hopp. Dela hålet som en .ngputt.json-fil.',
+      'Spela själv eller välj AI-test. Öppna Alla verktyg för att ändra vind, måla sand eller analysera ett hopp. Dela hålet med en länk eller en .ngputt.json-fil.',
     ],
   ],
   bonus: 'Fler hål byggda i Course Studio',
@@ -88,7 +88,7 @@ export const sv = {
   select: 'Välj i',
   available: 'delar',
   storage:
-    'Hål och rundor sparas lokalt i din webbläsare. Exportera dina hål om du vill flytta dem till en annan enhet.',
+    'Hål och rundor sparas lokalt i din webbläsare. En delningslänk innehåller en kopia av banan. Använd Exportera för en säkerhetskopia.',
   open: 'Öppen källkod · MIT',
   devTitle: 'Bygg vidare på spelet',
   devIntro:

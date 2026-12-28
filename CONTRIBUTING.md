@@ -6,13 +6,15 @@ Use Node.js 22 (22.13+) or 24+ with npm. Run `npm ci`, then `npm run dev`. Keep 
 
 To add a playable example without editing code, drop a single verified hole export into `docs/examples/`, for instance `my-course.ngputt.json`. Restart Vite. At `/#bonus`, check its match and edit links and compare the download with your file. Optionally add the card by running `ONLY=bonus-my-course npm run postcards`. See [the module guide](docs/EXTENDING.md) for filenames, installation and the separate steps to contribute a World Tour hole.
 
-For a walkthrough with screenshots and seven example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
+For a walkthrough with screenshots and nine example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
 
 1. Open [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio), choose **First putt** under templates and give it a name. For a remix, choose **World Tour**, then **Remix** on an original. Copies get their own local identity.
 2. Select the cup and drag it onto a different flat spot. Pick a rail or obstacle from the visual parts tray. Move it away from both markers. Select an existing part to edit dimensions, surface or rails. Drag an open end near a socket to align direction and height. Inspect the result in 3D.
 3. Choose location, light, wind and par. A gate with nonzero speed has rotating blades. Leave the launch edge of a jump open and place a landing piece across the gap.
 4. Select any validation warning to locate it. Use **Playtest** or **AI playtest**, then return with the same selection and history. Review the last trace and adjust. Only a recorded completion replayed through the solver verifies the current design. Changes to play conditions or geometry require another test.
 5. Export the hole. Import it again in Studio to check the file. To share several holes in order, pick a playlist in Local Match, add holes and use the export button. Imports create new local entries. Keep exported copies when moving between devices.
+
+See [the workshop guide](docs/WORKSHOP.md) for freehand paths, custom outlines, planting, motion, links and the shot map. Use the same defaults and units as the existing editor. A routed obstacle must agree across the simulation, playback and editor. Test contact at the middle of its travel, near reversal and during a wait.
 
 ## Choose the module
 
