@@ -200,7 +200,7 @@
 
 /* Keep play, match, remix and save together on a short screen. An
    unfinished game or a long custom title may still need vertical scroll. */
-@media (max-height: 430px), (orientation: portrait) and (max-height: 740px) {
+@media (max-height: 430px), (orientation: portrait) and (max-height: 800px) {
   .invite-card {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

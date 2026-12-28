@@ -168,6 +168,8 @@ test('A damaged link is recoverable. An ordered playlist previews and starts a m
   await page.screenshot({ path: info.outputPath('route.jpg') })
   for (const [width, height] of [
     [320, 460],
+    [412, 741],
+    [428, 768],
     [568, 320],
   ]) {
     await page.setViewportSize({ width, height })
