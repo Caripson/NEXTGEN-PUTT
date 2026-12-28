@@ -202,7 +202,10 @@ try {
   } else if (TOUR) {
     for (const [i, place] of tourPlaces.entries()) {
       await button(en.studio).click()
-      await button(en.originals).click()
+      await page
+        .locator('.library-tabs')
+        .getByRole('button', { name: en.originals, exact: true })
+        .click()
       await button(en.play + ' ' + titles[i]).click()
       await power.fill('320')
       const number = await page.locator('.course-title strong').textContent()

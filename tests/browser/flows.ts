@@ -53,4 +53,8 @@ export async function touchPull(page: Page, power: number) {
   await cdp.detach()
 }
 export const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+// The main menu has its own World Tour button while IndexedDB opens.
+// Scope this one to the gallery so a test can never start a match here.
+export const openOriginals = (page: Page) =>
+  page.locator('.library-tabs').getByRole('button', { name: 'World Tour', exact: true }).tap()
 export const strokes = (page: Page) => page.getByTestId('strokes')

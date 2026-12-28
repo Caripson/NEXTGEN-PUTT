@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { begin, button, pull, strokes } from './flows'
+import { openOriginals, begin, button, pull, strokes } from './flows'
 
 test('Create, edit, undo, verify, revisit, export and import without overwriting', async ({
   page,
@@ -85,7 +85,7 @@ test('All original parts editable on a narrow portrait then landscape phone', as
   await page.setViewportSize({ width: 390, height: 844 })
   const issues = await begin(page)
   await button(page, 'Course Studio').tap()
-  await button(page, 'World Tour').tap()
+  await openOriginals(page)
   await page
     .locator('.tile')
     .filter({ hasText: 'Last Light' })

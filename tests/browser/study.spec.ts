@@ -1,12 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { readCourse } from '../../src/course/format'
-import { begin, button, strokes } from './flows'
+import { openOriginals, begin, button, strokes } from './flows'
 
 async function open(page: Page, name: string) {
   const issues = await begin(page)
   await button(page, 'Course Studio').tap()
-  await button(page, 'World Tour').tap()
+  await openOriginals(page)
   await page.locator('.tile').filter({ hasText: name }).getByRole('button', { name: 'Remix' }).tap()
   await expect(page.locator('.edit-surface')).toBeVisible()
   return issues

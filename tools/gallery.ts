@@ -95,7 +95,10 @@ try {
     if (GUIDE) {
       // Opening the original directly preserves the tour number on the flag and in the HUD.
       await button(t.studio).click()
-      await button(t.originals).click()
+      await page
+        .locator('.library-tabs')
+        .getByRole('button', { name: t.originals, exact: true })
+        .click()
       await button(t.play + ' ' + original(id).name).click()
       await page.locator('.course-title strong').waitFor()
       if ((await page.locator('.course-title strong').textContent()) !== String(i + 1).padStart(2, '0'))
@@ -142,7 +145,7 @@ try {
   }
   if (STUDIO) {
     await button(t.studio).click()
-    await button(t.originals).click()
+    await page.locator('.library-tabs').getByRole('button', { name: t.originals, exact: true }).click()
     await page
       .locator('.tile')
       .filter({ hasText: 'Last Light' })

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { readCourse } from '../../src/course/format'
-import { begin, button } from './flows'
+import { openOriginals, begin, button } from './flows'
 
 async function save(page: Page) {
   const [file] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').tap()])
@@ -17,7 +17,7 @@ test('Measure the Krabi gap, orbit, photograph and set the opening angle in a si
   await page.setViewportSize({ width: 1280, height: 720 })
   const errors = await begin(page)
   await tap('Course Studio')
-  await tap('World Tour')
+  await openOriginals(page)
   await page
     .locator('.tile')
     .filter({ hasText: 'Last Light' })

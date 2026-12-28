@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { original } from '../helpers'
 import { readCourse } from '../../src/course/format'
-import { begin, button, pull, strokes } from './flows'
+import { openOriginals, begin, button, pull, strokes } from './flows'
 
 test('Tablet remix moves the pin, adds a windmill, changes wind, verifies, exports and challenges a friend', async ({
   page,
@@ -18,7 +18,7 @@ test('Tablet remix moves the pin, adds a windmill, changes wind, verifies, expor
     await expect(edit).toHaveValue(value)
   }
   await button(page, 'Course Studio').tap()
-  await button(page, 'World Tour').tap()
+  await openOriginals(page)
   await page
     .locator('.tile')
     .filter({ hasText: 'Last Light' })
