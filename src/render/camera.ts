@@ -197,13 +197,13 @@ export class Rig {
         yaw = c.tee.yaw + (vertical ? -0.5 : 9.3) + Math.sin(t * 0.16) * (vertical ? 0.54 : 1.65)
         const short = h < 510 && !vertical
         fov = vertical ? 55 : short ? 51 : 47.5
-        const d = vertical ? 1.31 : short ? 1.25 : 1.2
+        const d = vertical ? 1.31 : short ? 1.19 : 1.09
         start = offset(
           ball,
           yaw,
           -d,
           0,
-          (vertical ? (h < 660 ? 0.319 : 0.392) : short ? 0.51 : 0.507) + 0.004 * Math.sin(t * 0.42),
+          (vertical ? (h < 660 ? 0.319 : 0.392) : short ? 0.48 : 0.456) + 0.004 * Math.sin(t * 0.42),
         )
         const angle = vertical ? 0.175 : short ? 0.164 : 0.151
         look = offset(start, yaw, 4, 0, -4 * Math.tan(angle))
@@ -230,7 +230,7 @@ export class Rig {
         // Give a thumb real travel in a short landscape tab. Lower the eye
         // at the same time so the distant cup stays below the header.
         const compact = vertical || frame.offsetY ? 0 : clamp((640 - h) / 230, 0, 1)
-        const d = clamp((1.93 - compact * 0.35) / zoom, 0.54, 4.7)
+        const d = clamp((1.665 - compact * 0.181) / zoom, 0.54, 4.7)
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * 0.26, 0, 0.4)
         start = boom(c, ball, yaw, d, d * (Math.max(0.08, 0.52 - compact * 0.123 + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.

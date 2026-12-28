@@ -392,24 +392,32 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   for (let j = 0; j < 9; j++) {
     const length = j === 0 ? CUP_DEPTH + 0.039 : 0.23
     const centre = 0.039 + 0.229 * j - length / 2
-    pole.put('rod', point(0, centre), 0.025, length, 0.025, j % 2 ? '#fff9e0' : '#21313e')
+    pole.put('rod', point(0, centre), 0.036, length, 0.036, j % 2 ? '#fff9e0' : '#21313e')
   }
   pole.put('orb', point(0, 1.916), 0.081, 0.081, 0.081, '#ffcc6d')
   const assembly = pole.build()
   hole.add(assembly)
   const map = texture(384, 246, (ctx) => {
-    ctx.fillStyle = '#ff3e37'
+    const dye = ctx.createLinearGradient(0, 0, 384, 145)
+    dye.addColorStop(0, '#e7242e')
+    dye.addColorStop(0.64, '#ff453c')
+    dye.addColorStop(1, '#fb3731')
+    ctx.fillStyle = dye
     ctx.fillRect(0, 0, 384, 246)
-    ctx.fillStyle = '#ff9882'
-    ctx.fillRect(12, 0, 6, 246)
+    ctx.fillStyle = '#ff9482'
+    ctx.fillRect(15, 0, 5, 246)
+    ctx.strokeStyle = '#ffae87'
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([6, 3])
+    ctx.strokeRect(25, 6, 352, 234)
     ctx.fillStyle = '#ffffff'
-    ctx.font = 'italic 900 166px Arial, sans-serif'
+    ctx.font = 'italic 900 182px Arial, sans-serif'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     ctx.fillText(String(holeNumber), 187, 136)
   })
-  const cloth = new T.PlaneGeometry(0.76, 0.48, 18, 6)
-  cloth.translate(0.384, 1.61, 0)
+  const cloth = new T.PlaneGeometry(0.804, 0.502, 32, 10)
+  cloth.translate(0.426, 1.61, 0)
   const clothMaterial = new T.MeshLambertMaterial({
     map,
     side: T.DoubleSide,
@@ -432,11 +440,16 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
     for (let i = 0; i < attr.count; i++) {
       const x = rest[i * 3],
         y = rest[i * 3 + 1]
+      const span = x - 0.024
+      const flutter = Math.sin(t - 10.15 * span + 1.6 * y)
+      const twist = Math.sin(t * 1.52 - 18.2 * span - 2.84 * y)
+      const fold = Math.sin(22.7 * span - 2.13 * t + 4.4 * y)
+      const curl = (y - 1.6) * Math.sin(1.63 * t + span * 7.5)
       attr.setXYZ(
         i,
-        x,
-        y + (0.032 * Math.cos(t + 7 * x) - lift) * x,
-        (0.082 * Math.sin(t - 11 * x + y) + 0.046 * Math.sin(t * 1.52 - 19 * x - 2 * y)) * x,
+        x - 0.019 * span * (2 - flutter + twist),
+        y + (0.032 * flutter + 0.009 * fold - lift) * span,
+        (0.101 * flutter + 0.034 * twist + 0.013 * fold + 0.105 * curl) * span,
       )
     }
     attr.needsUpdate = true

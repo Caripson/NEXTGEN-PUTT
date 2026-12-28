@@ -3,11 +3,13 @@ import { type Course } from '../course/geometry'
 import { sceneryBounds } from './clearance'
 import { tidalPalm } from './props'
 import { distance, isTrack, type Point } from '../course/model'
-import { guideline, type Assist } from '../input/guide'
+import { aimMarks } from './aim'
+import type { Assist } from '../input/guide'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
 import { disposeTree, markLayer, v3 } from './art'
 import { finishTree } from './surfaces/finish'
+import { Lens } from './surfaces/lens'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
 import { planGrid } from './grid'
@@ -66,20 +68,16 @@ export class World {
   readonly scene = new T.Scene()
   readonly rig = new Rig()
   private materials = new Materials()
+  private lens = new Lens()
   private air?: Atmosphere
   private env?: Landscape
   private designer?: Designer
   private number = 1
   private field?: ReturnType<typeof track>
-  private player = golfer()
+  private player = golfer(this.materials.uniforms)
   private course?: Course
-  private guides = new T.InstancedMesh(
-    new T.SphereGeometry(1, 8, 6),
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.94 }),
-    72,
-  )
+  private guides = aimMarks()
   private grid?: ReturnType<typeof planGrid>
-  private guideKey = ''
   private serial = 0
   private w = 1
   private h = 1
@@ -97,19 +95,19 @@ export class World {
   ) {
     this.renderer = new T.WebGLRenderer({
       canvas,
-      antialias:
-        quality === 'high' ||
-        (quality === 'auto' && navigator.hardwareConcurrency >= 6 && devicePixelRatio < 1.6),
+      // Scene antialiasing lives in the offscreen pass. Avoid a second MSAA
+      // allocation for the canvas that only receives the resolved frame.
+      antialias: false,
       alpha: false,
       powerPreference: 'high-performance',
       stencil: false,
     })
+    this.quality = quality
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.renderer.info.autoReset = false
     this.renderer.localClippingEnabled = true
-    this.guides.frustumCulled = false
-    this.scene.add(this.player.group, this.guides)
+    this.scene.add(this.player.group, this.guides.mesh)
     this.resize()
   }
   get camera() {
@@ -213,7 +211,6 @@ export class World {
     this.scene.fog = this.air.fog
     this.scene.add(this.air.group, this.env.group, this.field.group)
     this.rig.reset()
-    this.guideKey = ''
     report?.(0.9)
   }
   rebuild(c: Course, number: number) {
@@ -243,7 +240,6 @@ export class World {
     finishTree(next.group, this.materials, this.detail)
     this.field = next
     this.scene.add(next.group)
-    this.guideKey = ''
   }
   setTrace(points: Point[]) {
     if (this.trail) {
@@ -258,28 +254,6 @@ export class World {
     )
     this.trail.renderOrder = 10
     this.scene.add(this.trail)
-  }
-  private drawGuide(c: Course, f: Frame) {
-    const g = this.guides
-    g.visible = f.guide !== 'off' && !f.hidden
-    if (!g.visible) return
-    const b = f.ball
-    const key = [b.x, b.y, b.z, f.guide, f.aim].join('/')
-    if (key === this.guideKey) return
-    this.guideKey = key
-    const { marks, bounce } = guideline(c, b, f.aim, f.guide)
-    const matrix = new T.Matrix4(),
-      color = new T.Color()
-    g.count = marks.length
-    marks.forEach((p, i) => {
-      const r = i === bounce ? 0.047 : i % 3 === 0 ? 0.025 : 0.016
-      matrix.makeScale(r, r * 0.58, r)
-      matrix.setPosition(p.x, p.y, p.z)
-      g.setMatrixAt(i, matrix)
-      g.setColorAt(i, color.set(bounce >= 0 && i >= bounce ? '#ffd36c' : '#fffbe5'))
-    })
-    g.instanceMatrix.needsUpdate = true
-    if (g.instanceColor) g.instanceColor.needsUpdate = true
   }
   private adapt(dt: number) {
     if (dt <= 0) return
@@ -340,7 +314,7 @@ export class World {
       target.scale.setScalar(targetSize)
       target.visible = distance(frame.ball, c.cup) > 0.56 * (ballSize + targetSize)
     }
-    this.drawGuide(c, frame)
+    this.guides.update(c, frame.ball, frame.aim, frame.hidden ? 'off' : frame.guide)
     const plan = frame.view.mode === 'edit'
     if (plan && frame.grid) {
       if (!this.grid) {
@@ -365,8 +339,10 @@ export class World {
     if (!t.survey && (frame.view.mode === 'shot' || frame.view.mode === 'cup'))
       this.field.cut.follow(camera.position, frame.ball)
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
-    if (!t.survey) {
+    const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
+    if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
+      if (lens) this.lens.end(r)
       return
     }
     // A tall palm or a dense grove between the eye and the deck must not hide
@@ -386,6 +362,7 @@ export class World {
       camera.layers.mask = mask
       r.autoClear = clear
     }
+    if (lens) this.lens.end(r)
   }
   private clearStage() {
     this.air?.dispose()
@@ -400,6 +377,7 @@ export class World {
     this.serial++
     this.clearStage()
     disposeTree(this.scene)
+    this.lens.dispose()
     this.materials.dispose()
     this.renderer.dispose()
   }

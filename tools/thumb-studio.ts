@@ -60,7 +60,7 @@ export async function thumbnails(sets = false) {
     const c = compile({ id: 'mini', revision: 1, par: 1, name: 'Studio', conditions: env, parts })
     const obj = track(c, 'high', 1, maps)
     if (tool === 'tee') {
-      const ball = ballMesh(classic)
+      const ball = ballMesh(classic, undefined, maps.uniforms)
       ball.scale.setScalar(3.6)
       ball.position.set(0, R * 3.6, 0)
       obj.group.add(ball)

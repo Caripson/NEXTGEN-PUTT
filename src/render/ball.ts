@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Materials } from './surfaces/library'
 import { R, floorAt, planeY, type Course } from '../course/geometry'
 import { clamp, point, type Point } from '../course/model'
 import type { BallPull } from '../input/pull'
@@ -81,7 +82,9 @@ export function dimpleField() {
       pixels[at] = 128 - 127 * k * dx
       pixels[at + 1] = 128 - 127 * k * dy
       pixels[at + 2] = Math.floor(128 + 127 * Math.sqrt(1 - k * k))
-      pixels[at + 3] = 255
+      // Cavity visibility in alpha survives mipmapping even where the tangent
+      // normals of a dimple average to zero at phone resolution.
+      pixels[at + 3] = 255 - Math.round(92 * Math.max(0, 1 - d * d) ** 2)
     }
   }
   field = pixels
@@ -97,45 +100,64 @@ function dimples() {
   map.needsUpdate = true
   return map
 }
-export function ballMesh(style: Style, normal = dimples()) {
+type Light = Pick<Materials['uniforms'], 'ngSun' | 'ngDisc' | 'ngDay'>
+export function ballMesh(style: Style, normal = dimples(), light?: Light) {
   const m = new T.MeshStandardMaterial({
-    roughness: 0.255,
+    roughness: 0.285,
     metalness: 0.015,
     map: patternMap(style),
     normalMap: normal,
-    normalScale: new T.Vector2(1.13, 1.13),
+    normalScale: new T.Vector2(1.32, 1.32),
     emissive: '#131518',
   })
   m.onBeforeCompile = (shader) => {
-    // A broad overcast sky reflection and a warm bounce from the green.
-    // Keep the dimple normal in these terms even on the shaded side.
-    shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      `
+    const sun = { value: new T.Vector3(-0.37, 0.68, 0.64).normalize() }
+    Object.assign(shader.uniforms, {
+      ngSun: light?.ngSun ?? sun,
+      ngDisc: light?.ngDisc ?? sun,
+      ngDay: light?.ngDay ?? { value: 0.72 },
+    })
+    shader.fragmentShader =
+      'uniform vec3 ngSun,ngDisc;uniform float ngDay;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
       vec3 eyeBall=normalize(vViewPosition);
+      vec3 facing=inverseTransformDirection(normal,viewMatrix);
       vec3 ray=inverseTransformDirection(reflect(-eyeBall,normal),viewMatrix);
-      vec3 sunLine=normalize(vec3(-.37,.68,.64));
-      float fres=pow(max(0.,1.-max(0.,dot(eyeBall,normal))),3.);
-      vec3 gloss=vec3(.61,.81,1.)*smoothstep(.19,.62,ray.y);
-      gloss+=vec3(.45,.32,.14)*(1.-smoothstep(-.86,-.13,ray.y));
-      outgoingLight*=.79+.24*normal.y+.24*normal.z;
-      outgoingLight+=gloss*(.114+.34*fres);
-      outgoingLight+=vec3(.31,.36,.51)*pow(max(.0,dot(normal,sunLine)),66.);
+      float cosine=clamp(dot(eyeBall,normal),0.,1.);
+      float fres=pow(1.-cosine,3.);
+      float pit=texture2D(normalMap,vNormalMapUv).a;
+      vec3 skylight=mix(vec3(.32,.43,.815),vec3(.69,.86,1.),ngDay);
+      vec3 key=mix(vec3(1.,.51,.215),vec3(1.,.956,.791),ngDay);
+      vec3 ground=vec3(.135,.115,.084);
+      vec3 gloss=mix(ground,skylight,smoothstep(-.19,.47,ray.y));
+      float upper=smoothstep(-.86,.47,facing.y);
+      float spark=pow(max(0.,dot(ray,ngDisc)),87.);
+      float wash=pow(max(0.,dot(ray,ngSun)),8.);
+      float rim=pow(max(0.,dot(facing,ngSun)),3.)*fres;
+      outgoingLight*=mix(.65,1.08,upper)*mix(.49,1.,pit);
+      outgoingLight+=gloss*(.116+.34*fres)*(.71+.31*ngDay);
+      // A soft key keeps the moulded details legible with the sun behind them.
+      outgoingLight+=skylight*.19*pow(max(0.,dot(normal,normalize(vec3(-.43,.57,.71)))),33.);
+      outgoingLight+=key*(.29*wash+1.74*spark+.85*rim)*smoothstep(.056,.41,ngDay);
+      outgoingLight+=diffuseColor.rgb*(.133+.078*upper)*(1.-.56*ngDay);
       #include <opaque_fragment>
     `,
-    )
+      )
   }
   const sphere = new T.Mesh(new T.SphereGeometry(R, 56, 36), m)
   sphere.castShadow = true
+  sphere.receiveShadow = true
   return sphere
 }
 export interface Ghost {
   position: Point
   style: Style
 }
-export function golfer() {
+export function golfer(light?: Light) {
   const group = new T.Group()
-  const ball = ballMesh(classic)
+  const ball = ballMesh(classic, undefined, light)
   // Draw only the fragments occluded by scenery or rails. A copied geometry
   // with the same depth as the visible ball never paints over its dimples.
   const behind = new T.Mesh(
