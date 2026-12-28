@@ -3,6 +3,10 @@ import { test } from 'node:test'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { compile } from '../src/course/geometry'
+import { completesCourse } from '../src/editor/draft'
+import { startBall, simulate } from '../src/simulation/physics'
+import { shotSeed } from '../src/simulation/world'
 import { template } from '../src/editor/templates'
 import { envelope } from '../src/course/model'
 import { writeCourse } from '../src/course/format'
@@ -50,11 +54,27 @@ test('A Studio export adds a playable example without code or a render', () => {
 
 test('All included examples use the original bytes and independent public addresses', () => {
   const extras = showcase()
-  for (const slug of ['faraos-vik', 'lyktorna', 'putten', 'returen']) {
+  for (const slug of ['faraos-vik', 'lyktorna', 'lotusdammen', 'putten', 'returen']) {
     const item = extras.find((row) => row.info.slug === slug)
     assert.ok(item)
     assert.equal(item.source, readFileSync('docs/examples/' + slug + '.ngputt.json', 'utf8'))
     assert.equal(item.hole.name, item.info.name)
   }
   assert.equal(new Set(extras.map(({ info }) => info.slug)).size, extras.length)
+})
+
+test('The sculpted garden accepts a two-putt approach and a faster break. Missing right finds water.', () => {
+  const { hole } = showcase().find(({ info }) => info.slug === 'lotusdammen')!
+  const c = compile(hole)
+  const green = hole.parts.find((p) => p.kind === 'contour')!
+  assert.equal(green.mounds?.length, 4)
+  assert.equal(c.walls.length, green.outline?.length)
+  assert.equal(c.coatings.size, 3)
+  for (const owner of c.coatings.values()) assert.equal(owner.id, green.id)
+  const shot = (yaw: number, power: number) => ({ yaw, power, tick: 360 })
+  assert.ok(completesCourse(c, 2026, [shot(4, 0.55)]))
+  assert.ok(completesCourse(c, 2026, [shot(6, 0.49), shot(13.2, 0.2)]))
+  const run = (yaw: number) => simulate(c, startBall(c), shot(yaw, 0.55), shotSeed(2026, 0, 0))
+  assert.equal(run(15).outcome, 'water')
+  assert.equal(run(-18).ball.surface, 'sand')
 })
