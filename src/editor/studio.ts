@@ -24,6 +24,7 @@ import { isScenery } from '../course/objects'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
+import { Lab, type LabSettings } from './lab'
 import { Sketch } from './sketch'
 import { Brush } from './brush'
 import { validate, type Issue } from '../course/validate'
@@ -39,7 +40,7 @@ type Drag = {
   at: XY
   origin: Point
   anchor: Point
-  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp'
+  kind: 'move' | 'pan' | 'orbit' | 'add' | 'pick' | 'draw' | 'pin' | 'marquee' | 'stamp' | 'aim'
   id?: string
   motion: boolean
   start: Point
@@ -86,6 +87,8 @@ export class Studio {
   repeat = false
   planScenery = true
   sketch?: Sketch
+  lab?: Lab
+  trials: LabSettings = { seed: 2026 }
   private previousView?: { drawer: boolean; view: Draft['view']; pan: boolean }
   private brush?: Brush
   warning?: Issue
@@ -306,6 +309,37 @@ export class Studio {
     if (this.small) this.drawer = false
     this.invalidate()
   }
+  startLab() {
+    if (this.lab || this.sketch) return
+    if (this.issues.some((i) => i.fatal)) {
+      this.activate('validation')
+      return
+    }
+    this.cancel()
+    this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
+    this.clearTool()
+    this.d.view.inspect = false
+    this.drawer = true
+    this.refit = true
+    this.world.setTrace([])
+    this.lab = new Lab(this.d.course, this.trials, () => this.invalidate())
+    this.invalidate()
+  }
+  closeLab() {
+    if (!this.lab) return
+    this.cancel()
+    this.lab.dispose()
+    this.lab = undefined
+    const saved = this.previousView
+    if (saved) {
+      this.drawer = saved.drawer
+      this.d.view = saved.view
+      this.pan = saved.pan
+    }
+    this.world.setTrace(this.d.showTrace ? this.d.trace : [])
+    this.previousView = undefined
+    this.invalidate()
+  }
   startPath() {
     this.cancel()
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
@@ -487,6 +521,24 @@ export class Studio {
       this.invalidate()
       return
     }
+    if (this.lab) {
+      this.lab.pause()
+      const v = this.d.view
+      this.drag = {
+        at,
+        kind:
+          this.pan || e.button === 1
+            ? 'pan'
+            : v.inspect || e.button === 2 || e.shiftKey
+              ? 'orbit'
+              : 'aim',
+        origin: this.ground(at, v.focus.y),
+        start: { ...v.focus },
+        anchor: point(v.yaw, v.pitch, 0),
+        motion: false,
+      }
+      return
+    }
     if (this.sketch && !this.pan && e.button === 0 && !e.shiftKey) {
       const index = this.nearPin(at)
       const pin = this.sketch.data.pins[index]
@@ -593,6 +645,9 @@ export class Studio {
     drag.motion = true
     const next = this.ground(to, drag.origin.y)
     switch (drag.kind) {
+      case 'aim':
+        if (this.lab) this.lab.aim(this.ground(to, this.lab.lie.ball.y))
+        break
       case 'draw':
       case 'stamp':
       case 'marquee':
@@ -638,6 +693,12 @@ export class Studio {
     this.drag = undefined
     if (drag.kind === 'move') this.d.finish()
     const p = { x: e.clientX, y: e.clientY }
+    if (this.lab) {
+      if (drag.kind === 'aim' || (drag.kind === 'orbit' && !drag.motion && e.button === 0))
+        this.lab.aim(this.ground(p, this.lab.lie.ball.y))
+      this.invalidate()
+      return
+    }
     if (this.sketch) {
       if (drag.kind === 'pin') this.sketch.end()
       else if (drag.kind === 'draw') {
@@ -719,7 +780,7 @@ export class Studio {
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
-    if (!this.sketch) {
+    if (!this.sketch && !this.lab) {
       this.clearTool()
       this.place(kind, { x, y })
     }
@@ -744,6 +805,13 @@ export class Studio {
     this.previous = size
     const c = this.d.course
     const guides = new Guides((p) => this.screen(p))
+    if (this.lab) {
+      guides.analysis(this.lab)
+      const cup = c.hole.parts.find((p) => p.kind === 'cup')
+      if (cup) guides.mark(cup, v.yaw)
+      guides.write(root)
+      return
+    }
     if (this.sketch) {
       for (const p of c.hole.parts) guides.mark(p, v.yaw)
       const hover =

@@ -318,6 +318,7 @@ export class Game {
     this.closed = true
     cancelAnimationFrame(this.raf)
     this.input?.dispose()
+    this.studio?.lab?.dispose()
     this.world?.dispose()
   }
   option<K extends keyof Preferences>(key: K, value: Preferences[K]) {
@@ -356,6 +357,7 @@ export class Game {
     this.parentRound = undefined
     this.shareWinner = false
     this.previewing = false
+    this.studio?.lab?.dispose()
     this.studio = undefined
     this.world?.setTrace([])
     this.screen = 'home'
@@ -478,6 +480,7 @@ export class Game {
     this.input?.cancel()
     if (this.screen === 'studio') this.studio?.d.finish()
     await this.library.open()
+    this.studio?.lab?.dispose()
     this.studio = undefined
     this.round = undefined
     this.sim = undefined
@@ -541,7 +544,7 @@ export class Game {
       name: cpu ? 'Master' : this.lang.player + ' 1',
       cpu: cpu ? 'Master' : undefined,
     }
-    await this.start('test', [studio.d.hole], [player])
+    await this.start('test', [studio.d.hole], [player], studio.trials.seed)
     this.world?.rig.reset()
   }
   returnToEditor() {
@@ -565,6 +568,7 @@ export class Game {
     this.loading = true
     this.progress = 0
     this.changed()
+    this.studio?.lab?.dispose()
     this.studio = undefined
     this.round = undefined
     this.sim = undefined
@@ -653,6 +657,7 @@ export class Game {
     this.opponent.cancel()
     this.round = r
     this.setup = undefined
+    this.studio?.lab?.dispose()
     this.studio = undefined
     await this.setCourse(r.holes[r.index])
     this.sim = resumeStroke(r, this.course!)
@@ -742,7 +747,12 @@ export class Game {
     this.opponent.fast = !this.opponent.fast
     this.changed()
   }
-  async start(mode: Mode, holes: Hole[], players: Player[]) {
+  async start(
+    mode: Mode,
+    holes: Hole[],
+    players: Player[],
+    seed = Math.floor(Math.random() * 4294967296),
+  ) {
     this.setupSequence++
     this.countDown = false
     this.advanceFailed = false
@@ -760,7 +770,7 @@ export class Game {
         ['local', 'tour', 'playoff'].includes(mode) ? 1 : flagFor(holes[0].conditions.place),
       )
     this.setup = undefined
-    this.round = createRound(mode, holes, players, this.course!, Math.floor(Math.random() * 4294967296))
+    this.round = createRound(mode, holes, players, this.course!, seed)
     this.screen = 'game'
     if (mode !== 'test' && mode !== 'challenge') this.store.remember(holes[0])
     this.persist()
@@ -820,7 +830,8 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.sketch) this.studio.finishPath(false)
+      if (this.studio.lab) this.studio.closeLab()
+      else if (this.studio.sketch) this.studio.finishPath(false)
       else if (this.studio.tool || this.studio.marquee || this.studio.assembly || this.studio.pan)
         this.studio.clearTool()
       else if (this.studio.d.multiple) this.studio.d.select()
@@ -1108,13 +1119,19 @@ export class Game {
       frame.hidePole = !this.studio.d.view.inspect
       frame.time.hideScenery = !this.studio.showScenery
       frame.time.reduced = !this.studio.d.view.inspect || this.prefs.reduced
+      const study = this.studio.lab?.state
+      if (study) {
+        frame.ball = study.ball
+        frame.hidden = false
+        frame.time = { ...study.time, reduced: this.prefs.reduced, hideScenery: frame.time.hideScenery }
+      }
     }
     this.audio.update(
       env,
       frame.time,
       frame.ball,
       this.prefs,
-      this.screen === 'pause' || (r?.stage === 'handoff' && !this.transition),
+      this.screen === 'pause' || !!this.studio?.lab || (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
     )
     if (drawWorld) this.world.draw(frame, dt)
@@ -1130,6 +1147,7 @@ export class Game {
       this.intervals?.interrupt()
       return
     }
+    if (this.screen === 'studio') this.studio?.lab?.advance(dt)
     if (this.intervals) {
       const phase = this.round?.stage
       if (

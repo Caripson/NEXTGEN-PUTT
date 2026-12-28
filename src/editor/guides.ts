@@ -1,5 +1,7 @@
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
+import type { Lab } from './lab'
+import type { StudyPoint } from './study'
 import type { Sketch } from './sketch'
 import { distance, isTrack, offset, type Part, type Point } from '../course/model'
 import { isPassage, passage, vertices } from '../course/obstacles'
@@ -72,6 +74,61 @@ export class Guides {
   }
   circle(p: Point, r: number, fill: string, border = '#082637', width = 1.6) {
     this.disc(this.project(p), r, fill, border, width)
+  }
+  analysis(lab: Lab) {
+    const trace = (line: StudyPoint[], color: string, width: number, dash: string) => {
+      const points = line.map((q) => pos(this.project(q)))
+      this.path('M' + points.join('L'), color, width, 'none', dash)
+    }
+    for (const entry of lab.history) trace(entry.track.line, '#f8f6ddab', 2, '3 4')
+    const ref = lab.settings.reference
+    if (ref) {
+      trace(ref.line, '#2c124a99', 5, 'none')
+      trace(ref.line, '#e1afff', 2.8, '6 4')
+      this.circle(ref.line.at(-1)!, 6, '#e1afff')
+    }
+    this.layer()
+    const result = lab.result
+    if (result) {
+      const { line } = result.track
+      trace(line, '#041d32d7', 6, 'none')
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1],
+          b = line[i]
+        this.line(a, b, lab.pending ? '#c2ced2' : a.flying || b.flying ? '#ffcd62' : '#6bffe1', 3)
+      }
+      this.layer()
+      const seen: Pixel[] = []
+      let n = 0
+      for (const hit of result.clip.events) {
+        if (!['bank', 'land', 'lip'].includes(hit.kind)) continue
+        n++
+        const at = this.project(hit)
+        if (seen.some((p) => Math.hypot(p.x - at.x, p.y - at.y) < 20) || seen.length >= 20) continue
+        seen.push(at)
+        const colour = hit.kind === 'bank' ? '#ff9271' : hit.kind === 'land' ? '#ffcb57' : '#eee7c5'
+        this.disc(at, 6, colour, '#062435', 1.8)
+        this.text({ x: at.x + 11, y: at.y - 10 }, String(n), colour, 13)
+      }
+      const last = line.at(-1)!
+      const color =
+        result.clip.outcome === 'sunk'
+          ? '#9dffd6'
+          : result.clip.outcome === 'stopped'
+            ? '#fff5cd'
+            : '#ff785f'
+      this.circle(last, 7.5, color)
+      this.circle(last, 3, '#0e2634', 'none', 0)
+    }
+    const ball = lab.state?.ball ?? lab.lie.ball
+    this.layer()
+    this.circle(lab.lie.ball, 5, '#fff8e4')
+    this.circle(ball, 12, 'none', '#0f283e', 4)
+    this.circle(ball, 12, 'none', '#fffcdf', 2)
+    if (!lab.cursor) {
+      const end = offset(lab.lie.ball, lab.shot.yaw, 1.09)
+      this.circle(end, 3.8, '#fffae6')
+    }
   }
   mark(p: Part, yaw: number) {
     if (p.kind === 'tee') {

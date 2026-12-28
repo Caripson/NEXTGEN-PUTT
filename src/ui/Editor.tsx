@@ -7,6 +7,7 @@ import { exportFile } from '../storage/courses'
 import { BuildSets } from './BuildSets'
 import { Layers } from './Layers'
 import { customOrigin } from '../editor/sets'
+import { ShotLab } from './ShotLab'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
@@ -49,12 +50,25 @@ export function Editor({ g }: { g: Game }) {
       if (element) observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [s, small, s.drawer, s.sketch])
+  }, [s, small, s.drawer, s.sketch, s.lab])
   useEffect(() => {
     s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.lab) {
+        if (e.metaKey || e.ctrlKey) return
+        if (e.code === 'KeyF') s.fit()
+        else if (e.code === 'KeyV') s.inspect()
+        else if (e.code === 'Space' && !(e.target as HTMLElement).closest('button')) s.lab.play()
+        else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight')
+          s.lab.set({
+            yaw: s.lab.shot.yaw + (e.code === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 0.1),
+          })
+        else return
+        e.preventDefault()
+        return
+      }
       if (s.sketch) {
         const cmd = e.metaKey || e.ctrlKey
         if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.sketch.undo()
@@ -115,6 +129,7 @@ export function Editor({ g }: { g: Game }) {
       } else if (e.code === 'KeyM') s.multi()
       else if (e.code === 'KeyL') s.activate('layers')
       else if (e.code === 'KeyB') s.startPath()
+      else if (e.code === 'KeyJ') s.startLab()
       else if (d.selected && e.code.startsWith('Arrow') && !e.altKey) {
         const f = e.shiftKey ? 0.5 : 0.05
         e.preventDefault()
@@ -126,7 +141,10 @@ export function Editor({ g }: { g: Game }) {
       else if (e.code === 'KeyV') s.inspect()
       else if (e.code === 'KeyD') s.toggleScenery()
     }
-    const cancel = () => s.cancel()
+    const cancel = () => {
+      s.cancel()
+      s.lab?.pause()
+    }
     window.addEventListener('keydown', keyboard)
     window.addEventListener('resize', resize)
     window.addEventListener('blur', cancel)
@@ -201,13 +219,16 @@ export function Editor({ g }: { g: Game }) {
   return (
     <main
       className={
-        'editor ' + (s.sketch ? 'drawing ' : '') + (small ? 'mini ' : '') + (s.drawer ? 'expanded' : '')
+        'editor ' +
+        (s.lab ? 'drawing studying ' : s.sketch ? 'drawing ' : '') +
+        (small ? 'mini ' : '') +
+        (s.drawer ? 'expanded' : '')
       }
     >
       <svg
         className={
           'edit-surface ' +
-          (s.pan ? 'panning' : s.tool || s.sketch || s.assembly || s.marquee ? 'placing' : '')
+          (s.pan ? 'panning' : s.tool || s.lab || s.sketch || s.assembly || s.marquee ? 'placing' : '')
         }
         ref={ref}
         aria-label="Course Studio 3D"
@@ -225,7 +246,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.sketch ? (
+      {s.lab ? (
+        <ShotLab g={g} />
+      ) : s.sketch ? (
         <DrawPath g={g} />
       ) : (
         <>

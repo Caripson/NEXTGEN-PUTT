@@ -85,6 +85,13 @@ export function Palette({ g }: { g: Game }) {
           </button>
         </div>
       )}
+      {!studio.search && studio.d.hole.parts.some((p) => p.kind === 'tee') && (
+        <button type="button" className="lab-trigger" onClick={() => studio.startLab()}>
+          <Icon name="trajectory" size={21} />
+          {t.lab.title}
+          <Icon name="chevron" size={16} />
+        </button>
+      )}
       {max && <p>{t.courseLimit}</p>}
       {!all.length && (
         <div className="empty-shelf">

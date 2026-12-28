@@ -1,4 +1,5 @@
 const paths = {
+  trajectory: 'M3 19C7 1 11 2 15 18Q18 7 22 17M2 20h20M12 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   multi: 'M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M10 3h4m-4 18h4M3 10v4m18-4v4M7.5 12l3 3 6-6',
   stacks: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   save: 'M5 3h14v18l-7-5-7 5zM9 8h6m-3-3v6',
