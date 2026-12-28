@@ -75,7 +75,15 @@ test('Rotation and reflection maintain arc sockets, support, wall sides and movi
   const [, a, b, c] = d.group
   assert.ok(distance(socketsFor(a)[1], b) < 1e-10)
   assert.ok(distance(socketsFor(b)[1], c) < 1e-10)
-  for (const kind of ['rotor', 'turnstile', 'slider', 'gate'] as const) {
+  for (const kind of [
+    'rotor',
+    'turnstile',
+    'slider',
+    'gate',
+    'shutters',
+    'orbit',
+    'pendulum',
+  ] as const) {
     const p = { ...part(kind, 'gate', 2, 1.2, 0, 31), speed: 48, phase: 22 }
     const ordinary = movingWalls(p, 1.42, 0.055)
     const reflected = reflect([p, part('rail', 'other', -2)])[0]

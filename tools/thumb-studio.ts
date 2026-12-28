@@ -49,6 +49,7 @@ export async function thumbnails(sets = false) {
     const piece = defaultsFor(tool)
     piece.mount = 'none'
     if (tool === 'rotor') piece.phase = 58
+    if (tool === 'pendulum') piece.phase = 28
     const parts = group ? group.map((p) => ({ ...p, mount: 'none' as const })) : [piece]
     if (tool === 'tee' || tool === 'cup')
       parts.push({

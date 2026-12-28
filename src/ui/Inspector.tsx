@@ -70,6 +70,9 @@ function Properties({ g }: { g: Game }) {
         turnstile: '#13727c',
         rotor: '#eb5743',
         slider: '#c83235',
+        shutters: '#a6342b',
+        orbit: '#187f91',
+        pendulum: '#195849',
       } as Partial<Record<Part['kind'], string>>
     )[k]
   const field = (
@@ -160,8 +163,25 @@ function Properties({ g }: { g: Game }) {
       {k !== 'cup' && field('yaw', t.heading, -360, 360, 5, '°')}
       {k !== 'decor' &&
         p.width !== undefined &&
-        field('width', isPassage(k) ? t.openingWidth : k === 'slider' ? t.travel : t.width, 0.1, 24)}
-      {p.length !== undefined && field('length', t.length, 0.05, 48)}
+        field(
+          'width',
+          isPassage(k) || k === 'shutters' || k === 'pendulum'
+            ? t.openingWidth
+            : k === 'orbit'
+              ? t.orbitWidth
+              : k === 'slider'
+                ? t.travel
+                : t.width,
+          0.1,
+          24,
+        )}
+      {p.length !== undefined &&
+        field(
+          'length',
+          k === 'shutters' ? t.leafWidth : k === 'orbit' ? t.orbitDepth : t.length,
+          0.05,
+          48,
+        )}
       {p.height !== undefined &&
         field(
           'height',

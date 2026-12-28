@@ -14,7 +14,8 @@ import {
   type Course,
   type Wall,
 } from '../course/geometry'
-import { DEG, clamp, point, type Point, type Surface, type Trim } from '../course/model'
+import { pendulumSurface } from '../course/kinematics'
+import { DEG, clamp, point, type Part, type Point, type Surface, type Trim } from '../course/model'
 import { isRotating, moverRadius, slideVelocity } from '../course/obstacles'
 import { DT, HZ, windAt } from './world'
 
@@ -213,6 +214,39 @@ function rail(s: Simulation, w: Wall, omega = 0, axisX = 0, axisZ = 0, slideX = 
     emit(s, 'bank', -vn, w.trim)
   }
 }
+function swingContact(p: Part, s: Simulation, seconds: number) {
+  const b = s.ball
+  const body = pendulumSurface(p, phaseAt(p, seconds), b)
+  if (body.distance >= R) return
+  const { centre, velocity: v, radius } = body
+  const dx = b.x - centre.x,
+    dy = b.y - centre.y,
+    dz = b.z - centre.z
+  const touching = b.ground && dy < 0
+  // A grounded ball cannot be forced through the deck. Solve the contact
+  // on its horizontal section instead. In the air the full normal applies.
+  const overlap = touching ? Math.sqrt(Math.max(0, (radius + R) ** 2 - dy * dy)) : radius + R
+  const d = Math.hypot(dx, touching ? 0 : dy, dz)
+  const nx = d > 1e-8 ? dx / d : Math.sin(p.yaw * DEG)
+  const ny = touching || d < 1e-8 ? 0 : dy / d
+  const nz = d > 1e-8 ? dz / d : -Math.cos(p.yaw * DEG)
+  const correction = overlap - d + 1e-6
+  b.x += nx * correction
+  b.y += ny * correction
+  b.z += nz * correction
+  const speed = (v.x - b.vx) * nx + (v.y - b.vy) * ny + (v.z - b.vz) * nz
+  if (speed < 1e-7) return
+  const trim = p.trim ?? 'brass'
+  const impulse = speed * (1 + restitution[trim])
+  b.vx += impulse * nx
+  b.vy += impulse * ny
+  b.vz += impulse * nz
+  if (b.vy > 0.06) b.ground = false
+  if (speed > 0.08 && s.tick - s.lastBank >= 3) {
+    s.lastBank = s.tick
+    emit(s, 'bank', speed, trim)
+  }
+}
 function collideWalls(c: Course, s: Simulation, seconds: number) {
   const b = s.ball,
     cell = cellAt(c, b.x, b.z)
@@ -220,8 +254,13 @@ function collideWalls(c: Course, s: Simulation, seconds: number) {
   for (const p of c.movers) {
     const range = moverRadius(p) + 0.25
     if (Math.abs(p.x - b.x) > range || Math.abs(p.z - b.z) > range) continue
+    if (p.kind === 'pendulum') {
+      swingContact(p, s, seconds)
+      continue
+    }
     for (const w of movingWalls(p, seconds, b.y)) {
-      if (isRotating(p.kind)) rail(s, w, p.speed! * DEG, p.x, p.z)
+      if (w.velocity) rail(s, w, 0, 0, 0, w.velocity.x, w.velocity.z)
+      else if (isRotating(p.kind)) rail(s, w, p.speed! * DEG, p.x, p.z)
       else {
         const speed =
           p.kind === 'slider'

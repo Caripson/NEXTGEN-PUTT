@@ -1,4 +1,6 @@
-import { WATER } from '../course/geometry'
+import { isClockwork } from '../course/kinematics'
+import { moverRadius } from '../course/obstacles'
+import { WATER, normalize } from '../course/geometry'
 import { part, trackTools, obstacles, type Decoration, type Kind, type Part } from '../course/model'
 import { collections, isScenery, objects, scenery, type Collection } from '../course/objects'
 interface PaletteLabels {
@@ -29,9 +31,11 @@ export function defaultsFor(tool: Tool): Part {
 export const reach = (p: Part) =>
   p.kind === 'decor'
     ? (p.height ?? 3) * objects[p.decor ?? 'palm'].radius
-    : p.kind === 'slider'
-      ? ((p.width ?? 1.6) + (p.length ?? 0.58)) / 2
-      : (p.width ?? p.length ?? 0.65) / 2
+    : isClockwork(p.kind)
+      ? moverRadius(normalize(p))
+      : p.kind === 'slider'
+        ? ((p.width ?? 1.6) + (p.length ?? 0.58)) / 2
+        : (p.width ?? p.length ?? 0.65) / 2
 export const quick: Tool[] = ['tee', 'cup', 'straight', 'palm', 'pyramid', 'cave']
 const simplify = (s: string) =>
   s

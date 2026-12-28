@@ -25,6 +25,8 @@ import {
   type Trim,
 } from '../course/model'
 import { isPassage, hasCustomBody, isRotating, slidePosition } from '../course/obstacles'
+import { isClockwork } from '../course/kinematics'
+import { clockworkModel } from './objects/clockwork'
 import { ObstacleArt, slidingGuard } from './objects/obstacles'
 import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
@@ -43,7 +45,7 @@ const trims: Record<Trim, string> = {
   rubber: '#255971',
 }
 function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number) {
-  if (hasCustomBody(w.owner.kind)) return
+  if (hasCustomBody(w.owner.kind) || w.owner.kind === 'pendulum') return
   if (w.owner.kind === 'gate' && w.a.y > w.owner.y) return
   const { a, b, radius: r, height: h, trim } = w
   const width = 2 * r
@@ -256,10 +258,15 @@ function platform(c: Course, art: Art, detail: Detail) {
 }
 function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
   const obstacles = new ObstacleArt()
-  const arms: { base: T.Group; p: Part }[] = []
+  const arms: { base: T.Group; p: Part; drive?: (phase: number, time: SceneTime) => void }[] = []
   for (const raw of c.hole.parts) {
     const p = normalize(raw)
     if (hasCustomBody(p.kind)) obstacles.add(p, detail !== 'low')
+    if (isClockwork(p.kind)) {
+      const { base, drive } = clockworkModel(p, detail !== 'low')
+      root.add(base)
+      arms.push({ base, p, drive })
+    }
     if (p.kind === 'slider') {
       const base = slidingGuard(p)
       root.add(base)
@@ -359,9 +366,10 @@ function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
   const roofs = obstacles.build(root)
   return (time: SceneTime) => {
     roofs.visible = !(time.plan || time.survey)
-    for (const [index, { base, p }] of arms.entries()) {
+    for (const [index, { base, p, drive }] of arms.entries()) {
       const phase = time.phases?.[index] ?? phaseAt(p, time.tick * DT)
-      if (p.kind === 'gate') base.rotation.z = phase * DEG
+      if (drive) drive(phase, time)
+      else if (p.kind === 'gate') base.rotation.z = phase * DEG
       else if (p.kind === 'slider') base.position.copy(v3(slidePosition(p, phase)))
       else base.rotation.y = -(p.yaw + phase) * DEG
     }

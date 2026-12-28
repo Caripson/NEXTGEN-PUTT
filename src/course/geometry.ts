@@ -20,6 +20,7 @@ import {
   type Trim,
 } from './model'
 
+import { leaves, maximumDriveArm, orbit, pendulum, pendulumFrame, type MovingBar } from './kinematics'
 import { contourMesh, outline, knots, inPatch } from './contour'
 import { area, triangulate } from './triangulate'
 import {
@@ -60,6 +61,7 @@ export interface Face {
   roof: boolean
 }
 export interface Wall {
+  velocity?: Point
   a: Point
   b: Point
   height: number
@@ -428,6 +430,20 @@ export function compile(hole: Hole): Course {
         }
         break
       }
+      case 'pendulum': {
+        const { post } = pendulumFrame(p)
+        const top = (side: number, up: number) =>
+          offset(p, p.yaw, 0, side * (p.width! * 0.5 + post), up)
+        for (const sign of [-1, 1]) {
+          const foot = top(sign, 0)
+          addWall(s, p, foot, foot, p.height! + post, post)
+        }
+        addWall(s, p, top(-1, p.height! - post), top(1, p.height! - post), 2 * post, post)
+        s.movers.push(p)
+        break
+      }
+      case 'shutters':
+      case 'orbit':
       case 'turnstile':
       case 'slider':
       case 'rotor':
@@ -474,7 +490,7 @@ export function compile(hole: Hole): Course {
       if (support) s.coatings.set(p.id, support)
     }
   for (const p of s.movers) {
-    const arm = p.kind === 'slider' ? p.width! * 0.5 : moverRadius(p)
+    const arm = maximumDriveArm(p)
     s.maxMovingSpeed = Math.max(s.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
   }
   if (!Number.isFinite(s.bounds.minX))
@@ -561,9 +577,27 @@ export function patchAt(s: Course, x: number, y: number, z: number): Part | unde
     }
 }
 export const phaseAt = (p: Part, seconds: number) => (p.phase ?? 0) + (p.speed ?? 0) * seconds
-/** Four windmill blades rotate in a vertical plane. Clip each blade against the sphere's horizontal slice. */
+function bar(p: Part, motion: MovingBar): Wall {
+  const { a, b, radius, velocity } = motion
+  const wall = segment(p, a, b, p.height!, radius, p.trim ?? 'rubber')
+  wall.velocity = velocity
+  return wall
+}
+
+/** Horizontal sections used by colliders, thumbnails and Studio. A pendulum's
+ * sphere and rod use their full 3D distances in the contact solver. */
 export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
   const angle = phaseAt(p, seconds)
+  if (p.kind === 'shutters') return leaves(p, angle).map((m) => bar(p, m))
+  if (p.kind === 'orbit') return [bar(p, orbit(p, angle))]
+  if (p.kind === 'pendulum') {
+    const { centre, radius } = pendulum(p, angle)
+    const slice = (R + radius) ** 2 - (y - centre.y) ** 2
+    if (slice <= 0) return []
+    const at = point(centre.x, y, centre.z)
+    // The overlap test expands every wall by one ball radius.
+    return [segment(p, at, at, R, Math.sqrt(slice) - R, p.trim ?? 'brass')]
+  }
   if (isRotating(p.kind)) {
     const blade = (yaw: number) =>
       segment(
@@ -590,6 +624,7 @@ export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
       ),
     ]
   }
+  // Clip each windmill blade against the ball's horizontal slice.
   const result: Wall[] = []
   const h = p.height!,
     axis = p.y + h

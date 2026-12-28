@@ -21,6 +21,7 @@ type Form =
   | 'stone'
   | 'leaf'
   | 'orb'
+  | 'sphere'
   | 'hex'
   | 'round'
 const shape = (kind: Form, count = 1) => {
@@ -66,6 +67,8 @@ const shape = (kind: Form, count = 1) => {
       return new T.DodecahedronGeometry(0.5, 0)
     case 'leaf':
       return new T.IcosahedronGeometry(0.55, 0)
+    case 'sphere':
+      return new T.SphereGeometry(0.5, 24, 16)
     case 'orb':
       return new T.IcosahedronGeometry(0.5, 1)
   }

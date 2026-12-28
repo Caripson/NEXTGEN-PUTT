@@ -1,8 +1,10 @@
+import { isClockwork, orbitRadius, pendulumFrame } from './kinematics'
 import { DEG, offset, passageTools, type Part, type Kind, type Point } from './model'
 
 export const isPassage = (kind: Kind) => (passageTools as readonly Kind[]).includes(kind)
 export const isRotating = (kind: Kind) => kind === 'rotor' || kind === 'turnstile'
-export const isMovingTool = (kind: Kind) => isRotating(kind) || kind === 'gate' || kind === 'slider'
+export const isMovingTool = (kind: Kind) =>
+  isClockwork(kind) || isRotating(kind) || kind === 'gate' || kind === 'slider'
 export const hasCustomBody = (kind: Kind) => isPassage(kind) || kind === 'wedge' || kind === 'bumper'
 
 /** x and z are expressed locally looking through the arch. Width and height
@@ -61,9 +63,21 @@ export const slidePosition = (p: Part, phase: number) =>
   offset(p, p.yaw, 0, (Math.sin(phase * DEG) * p.width!) / 2)
 export const slideVelocity = (p: Part, phase: number) =>
   ((Math.cos(phase * DEG) * p.width!) / 2) * p.speed! * DEG
-export const moverRadius = (p: Part) =>
-  p.kind === 'gate'
-    ? p.height!
-    : p.kind === 'slider'
-      ? (p.width! + p.length!) * 0.5 + sliderRadius
-      : p.length! * 0.5
+export function moverRadius(p: Part) {
+  switch (p.kind) {
+    case 'gate':
+      return p.height!
+    case 'slider':
+      return (p.width! + p.length!) * 0.5 + sliderRadius
+    case 'shutters':
+      return p.width! * 0.5 + p.length!
+    case 'orbit':
+      return Math.max(p.width!, p.length!) * 0.5 + orbitRadius(p)
+    case 'pendulum': {
+      const { arc, radius, arm } = pendulumFrame(p)
+      return Math.sin(arc) * arm + radius
+    }
+    default:
+      return p.length! * 0.5
+  }
+}

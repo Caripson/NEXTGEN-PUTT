@@ -32,6 +32,11 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
     'Använd kilens sneda sidor för att dela upp spelet i två riktningar. Vrid spetsen mot spelaren.',
   slider:
     'Blocket rör sig i sidled. Ändra rörelselängden för att styra hur mycket av banan som blir fri.',
+  shutters:
+    'Två portblad glider isär. Ställ in öppningens största bredd och varje portblads bredd för sig.',
+  orbit: 'Stötfångaren går i en oval. Justera bredd och djup för att låta den korsa flera linjer.',
+  pendulum:
+    'Slå när mässingskulan är som högst. Höj tvärbalken eller bredda passagen för en större pendelrörelse.',
   turnstile:
     'Två korsade armar passerar tätare än en rotor. Börja långsamt och prova att slå mellan dem.',
   palm: 'Välj Pensel och dra längs stranden. Palmerna får små skillnader i höjd och riktning.',

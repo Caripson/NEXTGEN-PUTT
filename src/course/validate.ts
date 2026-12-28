@@ -91,6 +91,7 @@ export function validate(hole: Hole, c = compile(hole)): Issue[] {
       Math.abs(c.tee.y - p.y) < 0.12
     )
       add('moving', p.id)
+    if (p.kind === 'pendulum' && (p.height! < 0.42 || p.width! < 0.35)) add('narrow', p.id)
     if (isPassage(p.kind) && (p.height! < 0.33 || p.width! < 0.21 || p.length! < 0.24))
       add('narrow', p.id)
     if (!isTrack(p)) continue

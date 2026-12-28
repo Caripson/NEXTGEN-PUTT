@@ -181,6 +181,9 @@
                     "wedge",
                     "slider",
                     "turnstile",
+                    "shutters",
+                    "orbit",
+                    "pendulum",
                     "decor"
                   ]
                 },

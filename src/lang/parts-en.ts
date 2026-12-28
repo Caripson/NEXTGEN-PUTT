@@ -30,6 +30,10 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
     'The round surface redirects the ball according to the point of contact. Try an off-centre hit.',
   wedge: 'Use its sloping sides to split play in two directions. Turn the point towards the player.',
   slider: 'The block slides sideways. Change its travel to control how much of the lane opens up.',
+  shutters: 'Two doors slide apart. Set the widest opening and the width of each panel independently.',
+  orbit: 'A travelling bumper. Stretch the orbit into an ellipse to cross several lines of play.',
+  pendulum:
+    'Pass under the brass weight at the top of its swing. Adjust the height and clear width of the frame.',
   turnstile: 'Two crossed arms pass more often than one. Start slowly and putt through the gap.',
   palm: 'Choose Brush and drag along the shore. Palms vary slightly in height and direction.',
   pine: 'Use Brush to make a row behind the green as a dark backdrop for the flag.',

@@ -70,6 +70,9 @@ export const obstacles = [
   'wedge',
   'slider',
   'turnstile',
+  'shutters',
+  'orbit',
+  'pendulum',
 ] as const
 export const kinds = [...trackTools, ...obstacles, 'decor'] as const
 export type Place = (typeof places)[number]
@@ -191,6 +194,12 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
       return { ...base, width: 0.5, height: 0.39, trim: 'rubber' }
     case 'wedge':
       return { ...base, width: 1.36, length: 1.05, height: 0.28, trim: 'brass' }
+    case 'shutters':
+      return { ...base, width: 1.27, length: 0.62, height: 0.31, speed: 86, phase: 55, trim: 'wood' }
+    case 'orbit':
+      return { ...base, width: 1.72, length: 0.93, height: 0.27, speed: 98, phase: 0, trim: 'rubber' }
+    case 'pendulum':
+      return { ...base, width: 2, height: 1.24, speed: 109, phase: 0, trim: 'brass' }
     case 'slider':
       return { ...base, width: 1.6, length: 0.58, height: 0.32, speed: 85, phase: 0, trim: 'rubber' }
     case 'turnstile':
