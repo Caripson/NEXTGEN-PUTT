@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { Navigation } from '../src/ai/navigation'
+import { plan } from '../src/ai/planner'
 import { compile } from '../src/course/geometry'
 import { completesCourse } from '../src/editor/draft'
 import { startBall, simulate } from '../src/simulation/physics'
@@ -54,7 +56,7 @@ test('A Studio export adds a playable example without code or a render', () => {
 
 test('All included examples use the original bytes and independent public addresses', () => {
   const extras = showcase()
-  for (const slug of ['faraos-vik', 'lyktorna', 'lotusdammen', 'putten', 'returen']) {
+  for (const slug of ['faraos-vik', 'lyktorna', 'lotusdammen', 'pendelbron', 'putten', 'returen']) {
     const item = extras.find((row) => row.info.slug === slug)
     assert.ok(item)
     assert.equal(item.source, readFileSync('docs/examples/' + slug + '.ngputt.json', 'utf8'))
@@ -77,4 +79,32 @@ test('The sculpted garden accepts a two-putt approach and a faster break. Missin
   const run = (yaw: number) => simulate(c, startBall(c), shot(yaw, 0.55), shotSeed(2026, 0, 0))
   assert.equal(run(15).outcome, 'water')
   assert.equal(run(-18).ball.surface, 'sand')
+})
+
+test('The bridge rewards timing. Identical launches a moment later can hit each independent clockwork drive', () => {
+  const { hole } = showcase().find(({ info }) => info.slug === 'pendelbron')!
+  const c = compile(hole),
+    ball = startBall(c)
+  const seed = shotSeed(2026, 0, 0)
+  const command = (tick: number) => ({ yaw: -0.6, power: 0.56, tick })
+  assert.deepEqual(
+    c.movers.map((p) => p.kind),
+    ['pendulum', 'shutters', 'orbit'],
+  )
+  assert.ok(completesCourse(c, 2026, [command(120)]))
+  for (const [tick, kind] of [
+    [60, 'rubber'],
+    [150, 'brass'],
+    [300, 'wood'],
+  ] as const) {
+    const stroke = simulate(c, ball, command(tick), seed)
+    assert.equal(stroke.events.find((e) => e.kind === 'bank')?.material, kind)
+    assert.notEqual(stroke.outcome, 'sunk')
+  }
+  const nav = new Navigation(c)
+  for (let earliest = 0; earliest < 480; earliest += 60) {
+    const { shot } = plan(nav, { seed, ball, level: 'Master', earliest, person: 1 })
+    assert(shot.tick >= earliest)
+    assert(completesCourse(c, 2026, [shot]))
+  }
 })

@@ -1,0 +1,685 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Pendelbron",
+  "holes": [
+    {
+      "id": "pendelbron",
+      "revision": 1,
+      "name": "Pendelbron",
+      "par": 3,
+      "conditions": {
+        "place": "highlands",
+        "daylight": 0.55,
+        "cycle": false,
+        "wind": 2.1,
+        "bearing": 38,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1.55,
+        "turf": "#388863",
+        "border": "wood",
+        "weather": "fireflies"
+      },
+      "parts": [
+        {
+          "id": "bridge1",
+          "kind": "bridge",
+          "x": 0,
+          "y": 0,
+          "z": 1.04,
+          "yaw": 0,
+          "width": 2.95,
+          "length": 4.34,
+          "surface": "wood",
+          "walls": 7
+        },
+        {
+          "id": "bridge2",
+          "kind": "bridge",
+          "x": 0,
+          "y": 0,
+          "z": -3.3,
+          "yaw": 0,
+          "width": 2.95,
+          "length": 1.75,
+          "surface": "felt",
+          "walls": 3,
+          "rise": -0.19,
+          "trim": "brass"
+        },
+        {
+          "id": "bridge3",
+          "kind": "bridge",
+          "x": 0,
+          "y": -0.19,
+          "z": -5.05,
+          "yaw": 0,
+          "width": 2.95,
+          "length": 1.65,
+          "surface": "felt",
+          "walls": 3
+        },
+        {
+          "id": "bridge4",
+          "kind": "contour",
+          "x": 0.11944,
+          "y": -0.19,
+          "z": -10.5616,
+          "yaw": 0,
+          "width": 6.268,
+          "length": 7.7232,
+          "outline": [
+            {
+              "x": -0.25437779,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": -0.39384812,
+              "z": 0.43160348,
+              "rail": true
+            },
+            {
+              "x": -0.46185067,
+              "z": 0.38122022,
+              "rail": true
+            },
+            {
+              "x": -0.5,
+              "z": 0.33003936,
+              "rail": true
+            },
+            {
+              "x": -0.48570517,
+              "z": 0.2637456,
+              "rail": true
+            },
+            {
+              "x": -0.42030632,
+              "z": 0.18855397,
+              "rail": true
+            },
+            {
+              "x": -0.41867262,
+              "z": 0.09010773,
+              "rail": true
+            },
+            {
+              "x": -0.48095724,
+              "z": -0.02236379,
+              "rail": true
+            },
+            {
+              "x": -0.49729419,
+              "z": -0.16124922,
+              "rail": true
+            },
+            {
+              "x": -0.46615188,
+              "z": -0.31352807,
+              "rail": true
+            },
+            {
+              "x": -0.35751117,
+              "z": -0.42324425,
+              "rail": true
+            },
+            {
+              "x": -0.18155712,
+              "z": -0.48011187,
+              "rail": true
+            },
+            {
+              "x": -0.02104659,
+              "z": -0.5,
+              "rail": true
+            },
+            {
+              "x": 0.10897256,
+              "z": -0.48104413,
+              "rail": true
+            },
+            {
+              "x": 0.23599234,
+              "z": -0.41044127,
+              "rail": true
+            },
+            {
+              "x": 0.34810466,
+              "z": -0.29481044,
+              "rail": true
+            },
+            {
+              "x": 0.37587747,
+              "z": -0.17249845,
+              "rail": true
+            },
+            {
+              "x": 0.31670708,
+              "z": -0.05497203,
+              "rail": true
+            },
+            {
+              "x": 0.34325463,
+              "z": 0.06869898,
+              "rail": true
+            },
+            {
+              "x": 0.45303127,
+              "z": 0.18692045,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": 0.29232753,
+              "rail": true
+            },
+            {
+              "x": 0.4797575,
+              "z": 0.37503833,
+              "rail": true
+            },
+            {
+              "x": 0.40440332,
+              "z": 0.43931013,
+              "rail": true
+            },
+            {
+              "x": 0.21626675,
+              "z": 0.5
+            }
+          ],
+          "surface": "felt",
+          "mounds": [
+            {
+              "x": -0.37323548,
+              "z": -0.15387404,
+              "height": 0.23,
+              "radius": 1.24
+            },
+            {
+              "x": 0.36543714,
+              "z": 0.30836959,
+              "height": 0.26,
+              "radius": 1.21
+            }
+          ]
+        },
+        {
+          "id": "bridge5",
+          "kind": "sand",
+          "x": 1.90292,
+          "y": -0.19,
+          "z": -9.74292,
+          "yaw": 0,
+          "width": 1.41736,
+          "length": 1.29736,
+          "outline": [
+            {
+              "x": 0.5,
+              "z": 0.11269039
+            },
+            {
+              "x": 0.30312694,
+              "z": 0.39091694
+            },
+            {
+              "x": -0.12380764,
+              "z": 0.5
+            },
+            {
+              "x": -0.4001524,
+              "z": 0.43882962
+            },
+            {
+              "x": -0.5,
+              "z": 0.21314053
+            },
+            {
+              "x": -0.40427273,
+              "z": -0.03548745
+            },
+            {
+              "x": -0.12194502,
+              "z": -0.28374545
+            },
+            {
+              "x": 0.12730711,
+              "z": -0.44357773
+            },
+            {
+              "x": 0.32011627,
+              "z": -0.5
+            },
+            {
+              "x": 0.44835469,
+              "z": -0.30859592
+            }
+          ],
+          "drape": true
+        },
+        {
+          "id": "bridge6",
+          "kind": "sand",
+          "x": -2.27442,
+          "y": -0.19,
+          "z": -8.273216,
+          "yaw": 0,
+          "width": 1.19948,
+          "length": 1.117344,
+          "outline": [
+            {
+              "x": -0.5,
+              "z": 0.14448549
+            },
+            {
+              "x": -0.32072231,
+              "z": 0.4240055
+            },
+            {
+              "x": 0.07798379,
+              "z": 0.5
+            },
+            {
+              "x": 0.35010171,
+              "z": 0.43676433
+            },
+            {
+              "x": 0.47012039,
+              "z": 0.24022682
+            },
+            {
+              "x": 0.5,
+              "z": 0.01271587
+            },
+            {
+              "x": 0.43693934,
+              "z": -0.22443938
+            },
+            {
+              "x": 0.19470104,
+              "z": -0.40085775
+            },
+            {
+              "x": -0.20400507,
+              "z": -0.5
+            },
+            {
+              "x": -0.44304198,
+              "z": -0.31235501
+            }
+          ],
+          "drape": true
+        },
+        {
+          "id": "bridge7",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "bridge8",
+          "kind": "cup",
+          "x": -0.09,
+          "y": -0.19,
+          "z": -12.46,
+          "yaw": 0
+        },
+        {
+          "id": "bridge9",
+          "kind": "pendulum",
+          "x": 0,
+          "y": 0,
+          "z": -2.95,
+          "yaw": 0,
+          "width": 2.438,
+          "height": 1.335,
+          "speed": 82,
+          "phase": 22,
+          "trim": "brass"
+        },
+        {
+          "id": "bridge10",
+          "kind": "shutters",
+          "x": 0,
+          "y": -0.19,
+          "z": -5.97,
+          "yaw": 0,
+          "width": 1.26,
+          "length": 0.787,
+          "height": 0.31,
+          "speed": 82,
+          "phase": 42,
+          "trim": "wood"
+        },
+        {
+          "id": "bridge11",
+          "kind": "orbit",
+          "x": 0,
+          "y": -0.19,
+          "z": -8.53,
+          "yaw": 0,
+          "width": 2.47,
+          "length": 1.58,
+          "height": 0.31,
+          "speed": 82,
+          "phase": -13,
+          "trim": "rubber"
+        },
+        {
+          "id": "bridge12",
+          "kind": "decor",
+          "x": -1.76,
+          "y": 0.01,
+          "z": -1.55,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.73,
+          "mount": "pier",
+          "width": 0.48
+        },
+        {
+          "id": "bridge13",
+          "kind": "decor",
+          "x": -2.141,
+          "y": -0.19,
+          "z": -5.725,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.643,
+          "mount": "rock",
+          "width": 1.22
+        },
+        {
+          "id": "bridge14",
+          "kind": "decor",
+          "x": -2.93,
+          "y": -0.19,
+          "z": -11.11,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.87,
+          "mount": "moss",
+          "width": 1.22
+        },
+        {
+          "id": "bridge15",
+          "kind": "decor",
+          "x": -3.71,
+          "y": -0.19,
+          "z": -12.31,
+          "yaw": 60,
+          "decor": "pine",
+          "height": 4.029999999999999,
+          "mount": "moss",
+          "width": 3.44
+        },
+        {
+          "id": "bridge16",
+          "kind": "decor",
+          "x": -4.52,
+          "y": -0.19,
+          "z": -13.11,
+          "yaw": 30,
+          "decor": "pine",
+          "height": 3.24,
+          "mount": "moss",
+          "width": 2.93
+        },
+        {
+          "id": "bridge17",
+          "kind": "decor",
+          "x": -6.78,
+          "y": -0.19,
+          "z": -8.12,
+          "yaw": 24,
+          "decor": "castle",
+          "height": 3.3299999999999996,
+          "mount": "rock",
+          "width": 5.04
+        },
+        {
+          "id": "bridge18",
+          "kind": "decor",
+          "x": -4.29,
+          "y": -0.19,
+          "z": -6.39,
+          "yaw": 34,
+          "decor": "pine",
+          "height": 3.9000000000000004,
+          "mount": "moss",
+          "width": 2.92
+        },
+        {
+          "id": "bridge19",
+          "kind": "decor",
+          "x": -3.27,
+          "y": -0.19,
+          "z": -7.119,
+          "yaw": 23,
+          "decor": "flowers",
+          "height": 0.6,
+          "mount": "moss",
+          "width": 1.84
+        },
+        {
+          "id": "bridge20",
+          "kind": "decor",
+          "x": -3.53,
+          "y": -0.19,
+          "z": -6.454,
+          "yaw": 43,
+          "decor": "fern",
+          "height": 0.6,
+          "mount": "moss",
+          "width": 1.4
+        },
+        {
+          "id": "bridge21",
+          "kind": "decor",
+          "x": -3.45,
+          "y": -0.19,
+          "z": -8.94,
+          "yaw": 81,
+          "decor": "rock",
+          "height": 0.923,
+          "mount": "rock",
+          "width": 1.74
+        },
+        {
+          "id": "bridge22",
+          "kind": "decor",
+          "x": -1.67,
+          "y": -0.19,
+          "z": -14.149,
+          "yaw": 114,
+          "decor": "flowers",
+          "height": 0.74,
+          "mount": "moss",
+          "width": 1.81
+        },
+        {
+          "id": "bridge23",
+          "kind": "decor",
+          "x": 1.76,
+          "y": 0.01,
+          "z": -1.55,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.73,
+          "mount": "pier",
+          "width": 0.48
+        },
+        {
+          "id": "bridge24",
+          "kind": "decor",
+          "x": 2.141,
+          "y": -0.19,
+          "z": -5.725,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.643,
+          "mount": "rock",
+          "width": 1.22
+        },
+        {
+          "id": "bridge25",
+          "kind": "decor",
+          "x": 2.93,
+          "y": -0.19,
+          "z": -11.11,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.87,
+          "mount": "moss",
+          "width": 1.22
+        },
+        {
+          "id": "bridge26",
+          "kind": "decor",
+          "x": 3.71,
+          "y": -0.19,
+          "z": -12.31,
+          "yaw": 60,
+          "decor": "pine",
+          "height": 3.07,
+          "mount": "moss",
+          "width": 3.44
+        },
+        {
+          "id": "bridge27",
+          "kind": "decor",
+          "x": 4.52,
+          "y": -0.19,
+          "z": -13.11,
+          "yaw": 30,
+          "decor": "pine",
+          "height": 5.24,
+          "mount": "moss",
+          "width": 2.93
+        },
+        {
+          "id": "bridge28",
+          "kind": "decor",
+          "x": 6.78,
+          "y": -0.19,
+          "z": -8.12,
+          "yaw": -24,
+          "decor": "castle",
+          "height": 3.69,
+          "mount": "rock",
+          "width": 5.04
+        },
+        {
+          "id": "bridge29",
+          "kind": "decor",
+          "x": 4.29,
+          "y": -0.19,
+          "z": -6.39,
+          "yaw": 34,
+          "decor": "pine",
+          "height": 2.84,
+          "mount": "moss",
+          "width": 2.92
+        },
+        {
+          "id": "bridge30",
+          "kind": "decor",
+          "x": 3.27,
+          "y": -0.19,
+          "z": -7.119,
+          "yaw": 23,
+          "decor": "flowers",
+          "height": 0.6,
+          "mount": "moss",
+          "width": 1.84
+        },
+        {
+          "id": "bridge31",
+          "kind": "decor",
+          "x": 3.53,
+          "y": -0.19,
+          "z": -6.454,
+          "yaw": 43,
+          "decor": "fern",
+          "height": 0.6,
+          "mount": "moss",
+          "width": 1.4
+        },
+        {
+          "id": "bridge32",
+          "kind": "decor",
+          "x": 3.45,
+          "y": -0.19,
+          "z": -8.94,
+          "yaw": 81,
+          "decor": "rock",
+          "height": 0.923,
+          "mount": "rock",
+          "width": 1.74
+        },
+        {
+          "id": "bridge33",
+          "kind": "decor",
+          "x": 1.67,
+          "y": -0.19,
+          "z": -14.149,
+          "yaw": 114,
+          "decor": "flowers",
+          "height": 0.74,
+          "mount": "moss",
+          "width": 1.81
+        },
+        {
+          "id": "bridge34",
+          "kind": "decor",
+          "x": -6.64,
+          "y": -0.19,
+          "z": -21.45,
+          "yaw": 20,
+          "decor": "castle",
+          "height": 5.03,
+          "mount": "rock",
+          "width": 8.11
+        },
+        {
+          "id": "bridge35",
+          "kind": "decor",
+          "x": 1.86,
+          "y": -0.19,
+          "z": -18.48,
+          "yaw": 57,
+          "decor": "pine",
+          "height": 4.51,
+          "mount": "moss",
+          "width": 3.64
+        },
+        {
+          "id": "bridge36",
+          "kind": "decor",
+          "x": -5.68,
+          "y": -0.96,
+          "z": -3.63,
+          "yaw": 72,
+          "decor": "boat",
+          "height": 1.32,
+          "mount": "none"
+        },
+        {
+          "id": "bridge37",
+          "kind": "decor",
+          "x": 6.67,
+          "y": -0.96,
+          "z": -3.23,
+          "yaw": 65,
+          "decor": "buoy",
+          "height": 0.99,
+          "mount": "none"
+        }
+      ]
+    }
+  ]
+}
