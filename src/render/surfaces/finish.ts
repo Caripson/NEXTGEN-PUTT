@@ -14,6 +14,7 @@ export type Finish =
   | 'granite'
   | 'tile'
   | 'rock'
+  | 'karst'
   | 'basalt'
   | 'sand'
   | 'leaves'
@@ -56,6 +57,30 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.91+.22*dn.y;
     relief=mix(.014,.081,smoothstep(3.,16.,length(vViewPosition)))*rock;
     sheen=.014+.052*tide;
+  `,
+  karst: `
+    // Limestone weathers down its face. Two independent scales of mineral
+    // streaks, warm deposits, wet undercuts and mats of hanging vegetation.
+    vec3 surface=naturalRock(p*vec3(.236,.161,.236),w);
+    vec3 breaks=naturalRock(p*vec3(.73,.41,.73),w);
+    vec3 noise=texture2D(ngWave,uv*vec2(.079,.022)).rgb;
+    float seam=grayOf(surface);
+    float ridge=grayOf(breaks);
+    float wet=1.-smoothstep(-.97,.23,p.y+.26*noise.b);
+    float erosion=clamp(.65+(seam-.565)*2.71+(ridge-.518)*.94+(noise.x-.5)*.49,.18,1.52);
+    float wash=smoothstep(.22,.71,noise.g+.41*(ridge-.5));
+    float ledge=smoothstep(-.37,.52,dn.y);
+    float flank=clamp(.59+.52*dot(dn,ngSun)+.31*dn.y,.14,1.);
+    vec3 buried=mix(vec3(.43,.58,.684),vec3(1.42,1.13,.91),flank);
+    vec3 lime=mix(vec3(.849,.986,1.13),vec3(1.17,.944,.77),wash);
+    float moss=smoothstep(.004,.023,diffuseColor.g-diffuseColor.r+(ridge-.59)*.029);
+    vec3 leaf=texture2D(ngLeaves,(p.xy+p.zy*vec2(.891,.07))*.305).rgb;
+    float area=smoothstep(.2,.48,grayOf(leaf));
+    vec3 limestone=diffuseColor.rgb*erosion*buried*lime*(.63+.56*ledge);
+    vec3 canopy=leaf*leaf*(.39+flank*.87)*vec3(.68,1.13,.71);
+    diffuseColor.rgb=mix(limestone,canopy,moss)*mix(1.,.28,wet);
+    relief=.128*seam+.047*ridge+.097*moss*area;
+    sheen=.012+.084*wet;
   `,
   basalt: `
     vec3 surface=naturalRock(p*.611,w);

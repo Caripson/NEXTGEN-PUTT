@@ -179,6 +179,11 @@ export class Foliage {
       }
     }
   }
+  drape(p: Point, yaw: number, span: number, drop: number) {
+    if (drop < 0.14) return
+    this.bough(p, yaw, span * 0.37, -drop, span * 1.18, span * 0.04, 0x86bea7, span * 0.018)
+    this.bough(p, yaw - 13, span * 0.46, -drop * 0.73, span * 0.56, span * 0.17, 0xc0d898, span * 0.059)
+  }
   crown(q: Point, yaw: number, size: number, amount: number, tone: Paint) {
     for (let j = 0; j < amount; j++) {
       const a = yaw + (j === 0 ? 0 : j === 1 ? -71 : 79)

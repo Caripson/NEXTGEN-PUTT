@@ -97,6 +97,12 @@ export class Relief {
       0.093 * Math.sin(3.0 * a + a1 + u * 1.6) +
       0.041 * Math.sin(5.0 * a - a0) +
       0.022 * Math.cos(23 * a + a2)
+    const line = (a: number) => {
+      // Water and soil collect in the same creases. Some wooded shelves run
+      // almost down to the sea, with exposed walls in between.
+      const cuts = Math.pow(0.5 + 0.5 * Math.cos(a * 5 + a0 + 0.85 * Math.sin(a * 3 + a2)), 3)
+      return 0.68 + 0.13 * Math.cos(a * 3 + a1) + 0.046 * Math.sin(13 * a + a2) - cuts * 0.39
+    }
     const contour = (a: number, v: number, extra: number) => {
       const u = Math.min(v, 0.999999)
       const wave = cap(u, a)
@@ -106,7 +112,12 @@ export class Relief {
         Math.sin(24 * a + u * 1.6 + a2) * 0.032
       const layer = ochre
         ? 0.049 * Math.sin(47 * u + a2 + wave) + 0.026 * Math.cos(108 * u + a0)
-        : 0.017 * Math.sin(33 * u + a2 + wave * 4)
+        : tropical
+          ? 0.022 * Math.sin(31 * u + wave * 3) +
+            0.037 * Math.sin(17 * u + a2 + a * 3) +
+            0.089 * Math.max(0, Math.sin(7 * a + a1 + u * 1.03)) ** 5 -
+            0.06 * Math.exp(-108 * (u - 0.093) ** 2)
+          : 0.017 * Math.sin(33 * u + a2 + wave * 4)
       const f = 1 + 0.139 * Math.sin(3 * a + a0 + u * 0.88) + wave * 0.59 + flutes + layer + extra
       const radius = profile(base, u) * r * f
       const t = 1 - Math.max(0, u - 0.88) * 7.6
@@ -128,13 +139,18 @@ export class Relief {
         const hot = (rnd() - 0.5) * 0.084
         const q = contour(a, v, hot)
         const rock = ochre ? '#c76239' : tropical ? '#938c7e' : type === 'crag' ? '#77797b' : '#918371'
-        const soil = ochre ? '#cb7544' : '#345136'
+        const soil = ochre ? '#cb7544' : tropical ? '#264e33' : '#345136'
         const band =
           0.86 +
           Math.sin(a * 7 + a0) * 0.17 +
           0.09 * Math.sin(17 * a + v * 1.84) +
           0.056 * Math.cos(54 * v)
-        const capTone = vegetation > 0 ? clamp((v - 0.855 + cap(v, a)) * 9, 0, 1) : 0
+        const capTone =
+          vegetation > 0
+            ? this.jungle
+              ? clamp((v - line(a) + hot) * 11 + 0.34, 0, 1) * clamp(vegetation * 1.5, 0, 1)
+              : clamp((v - 0.855 + cap(v, a)) * 9, 0, 1)
+            : 0
         const tone = tint(rock).lerp(tint(soil), capTone)
         const light = clamp(band + hot * 4, 0.42, 1.3) * (i === 0 ? 0.37 : 1) * (v < 0.092 ? 0.76 : 1)
         this.addPoint(q, tone.multiplyScalar(light))
@@ -171,14 +187,42 @@ export class Relief {
       }
 
     if (!vegetation) return
+    // Interpolate the actual two triangles of a cliff cell. Sampling the
+    // analytic contour again would leave some roots hanging in mid-air at a
+    // different mesh resolution, especially at the undercut of the rock.
+    const anchorAt = (a: number, v: number) => {
+      const x = ((a / (Math.PI * 2)) % 1) * n,
+        y = Math.min(m - 0.00001, v * m)
+      const j = Math.floor(x),
+        i = Math.floor(y),
+        u = x - j,
+        t = y - i
+      const vertex = (xx: number, yy: number) => {
+        const k = (first + (i + yy) * n + ((j + xx) % n)) * 3
+        return point(this.positions[k], this.positions[k + 1], this.positions[k + 2])
+      }
+      const root = u + t <= 1 ? vertex(0, 0) : vertex(1, 1)
+      const b = vertex(1, 0),
+        d = vertex(0, 1),
+        k = Math.abs(1 - u - t)
+      const l = u + t <= 1 ? u : 1 - t,
+        r = u + t <= 1 ? t : 1 - u
+      return point(
+        root.x * k + b.x * l + d.x * r,
+        root.y * k + b.y * l + d.y * r,
+        root.z * k + b.z * l + d.z * r,
+      )
+    }
     const count = Math.floor(vegetation * (far ? 60 : 289) * budget)
     for (let i = 0; i < count; i++) {
       const a = i * 137.508 * DEG
-      const y =
-        i % 6 === 0
+      const edge = line(a)
+      const y = this.jungle
+        ? clamp(edge + (1 - edge) * Math.pow(rnd(), 1.28) - (i % 7 === 0 ? 0.077 : 0), 0.117, 0.999)
+        : i % 6 === 0
           ? 0.078 + rnd() * 0.77
           : clamp(0.737 + 0.073 * Math.cos(a * 4 + a0) + 0.29 * rnd(), 0.39, 0.997)
-      const q = contour(a, y, 0.021)
+      const q = anchorAt(a, y)
       const spread = r * (0.059 + 0.116 * rnd()) * (y < 0.615 ? 0.76 : 1) * (far ? 1.69 : 1)
       const shade = 0.63 + 0.72 * rnd() - 0.12 * (1 - y)
       const color = tint(['#2c5e33', '#5b782c', '#33602e', '#456425', '#3d5d29'][i % 5], shade)
@@ -187,11 +231,17 @@ export class Relief {
         // Break up a continuous dark canopy with folded sprays of leaf tips.
         // On the cliff face the tips grow from real crevices instead of
         // equally-sized spheres suspended outside the stone.
-        const rising = y > 0.668
-        const scale = rising ? 1.13 : 0.76
-        const width = spread * scale
-        const anchor = offset(q, angle, rising ? 0 : -width * 0.119)
-        if (rising && i % 3 === 0)
+        const rising = y > edge + 0.055
+        const width = spread * (rising ? 1.31 : 1.04)
+        const anchor = offset(q, angle, width * 0.13)
+        if (!far && this.detail !== 'low' && !rising && i % 3 !== 0)
+          this.jungle.drape(
+            anchor,
+            angle,
+            width,
+            Math.min(width * (0.75 + 1.09 * rnd()), q.y - p.y - 0.32),
+          )
+        if (i % 3 === 0)
           this.copses.put(
             'stone',
             anchor,
@@ -206,7 +256,7 @@ export class Relief {
           angle,
           width,
           far ? 1 : this.detail === 'high' ? 3 : 2,
-          tint(i % 5 ? 0x9fc6c3 : 0xdddf96, shade * 0.972),
+          tint(i % 5 ? 0x8acbc8 : 0xd4e399, shade * (rising ? 1.05 : 0.75)),
         )
         continue
       }
@@ -263,7 +313,7 @@ export class Relief {
       geo.setIndex(this.indices)
       geo.computeVertexNormals()
       const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-      m.userData.finish = 'rock'
+      m.userData.finish = this.jungle ? 'karst' : 'rock'
       group.add(new T.Mesh(geo, m))
     }
     if (this.jungle) group.add(this.jungle.build(false))

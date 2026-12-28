@@ -10,6 +10,7 @@ import { environments } from './environments'
 const rgb = (hex: number) => new T.Color(hex).convertLinearToSRGB()
 import type { Materials } from './surfaces/library'
 import type { contact } from './surfaces/contact'
+import { oceanVertex, waterSheet, waveRoom, reflectCamera } from './surfaces/tide'
 import { skyFragment, oceanFragment } from './surfaces/climate'
 
 export class Atmosphere {
@@ -23,6 +24,8 @@ export class Atmosphere {
   private rt = new T.WebGLRenderTarget(512, 288, { depthBuffer: true })
   private mirror = new T.PerspectiveCamera()
   private frame = 0
+  private lastEye = new T.Vector3()
+  private lastTurn = new T.Quaternion()
   private place: Place
   private angle: number
   private weather: Weather = 'clear'
@@ -49,6 +52,8 @@ export class Atmosphere {
       pocket: { value: new T.Vector2() },
       reflection: { value: this.rt.texture },
       reflecting: { value: 0 },
+      reflectionProject: { value: new T.Matrix4() },
+      room: { value: 1 },
       desert: { value: environments[this.place].dry ? 1 : 0 },
     }
     this.sky = new T.Mesh(
@@ -71,16 +76,10 @@ export class Atmosphere {
     this.sky.renderOrder = 80
     markLayer(this.sky, WORLD_LAYER)
     this.water = new T.Mesh(
-      new T.PlaneGeometry(340, 340),
+      waterSheet(!!environments[this.place].dry),
       new T.ShaderMaterial({
         uniforms: this.uniforms,
-        vertexShader: `varying vec3 world;varying vec4 projectPos;
-      void main(){
-        vec4 wp=modelMatrix*vec4(position,1.);
-        world=wp.xyz;
-        projectPos=projectionMatrix*viewMatrix*wp;
-        gl_Position=projectPos;
-      }`,
+        vertexShader: oceanVertex,
         fragmentShader: oceanFragment,
       }),
     )
@@ -107,6 +106,8 @@ export class Atmosphere {
       this.uniforms.ngContact.value = plan.ngContact.value
       this.uniforms.ngPlan.value = plan.ngPlan.value
     }
+    this.uniforms.room.value = waveRoom(c)
+    this.uniforms.reflecting.value = 0
     this.weather = c.hole.conditions.weather ?? 'clear'
     this.uniforms.veil.value =
       this.weather === 'mist' ? 1 : this.weather === 'snow' ? 0.91 : this.weather === 'rain' ? 0.83 : 0
@@ -214,31 +215,39 @@ export class Atmosphere {
     cam: T.PerspectiveCamera,
     detail: SceneTime['detail'],
   ) {
-    const active = !environments[this.place].dry && detail !== 'low' && cam.position.y < 16
+    const active =
+      !environments[this.place].dry &&
+      detail !== 'low' &&
+      cam.position.y < 16 &&
+      cam.position.y > WATER + 0.032
+    const dirty =
+      !this.uniforms.reflecting.value ||
+      Math.abs(cam.aspect - this.mirror.aspect) > 0.001 ||
+      cam.position.distanceToSquared(this.lastEye) > 0.81 ||
+      Math.abs(cam.quaternion.dot(this.lastTurn)) < 0.9988
     this.uniforms.reflecting.value = active ? 1 : 0
-    if (!active || this.frame++ % (detail === 'high' ? 2 : 4)) return
+    if (!active || (!dirty && ++this.frame % (detail === 'high' ? 2 : 4))) return
     const view = this.mirror
-    view.copy(cam)
-    view.layers.set(WORLD_LAYER)
-    view.position.y = 2 * WATER - cam.position.y
-    const dir = cam.getWorldDirection(new T.Vector3())
-    dir.y *= -1
-    view.lookAt(dir.add(view.position))
-    if (view.view?.enabled) {
-      view.view.offsetY *= -1
-      view.updateProjectionMatrix()
+    if (!reflectCamera(view, cam, this.uniforms.reflectionProject.value)) {
+      this.uniforms.reflecting.value = 0
+      return
     }
+    this.lastEye.copy(cam.position)
+    this.lastTurn.copy(cam.quaternion)
     const size = (detail === 'high' ? 784 : 384) * Math.min(1, cam.aspect)
     this.rt.setSize(Math.round(size), Math.round(size / cam.aspect))
     this.sky.position.copy(view.position)
     const last = renderer.getRenderTarget()
     const shadows = renderer.shadowMap.autoUpdate
-    renderer.shadowMap.autoUpdate = false
-    renderer.setRenderTarget(this.rt)
-    renderer.render(scene, view)
-    renderer.setRenderTarget(last)
-    renderer.shadowMap.autoUpdate = shadows
-    this.sky.position.copy(cam.position)
+    try {
+      renderer.shadowMap.autoUpdate = false
+      renderer.setRenderTarget(this.rt)
+      renderer.render(scene, view)
+    } finally {
+      renderer.setRenderTarget(last)
+      renderer.shadowMap.autoUpdate = shadows
+      this.sky.position.copy(cam.position)
+    }
   }
   backdrop(show: boolean) {
     this.sky.visible = show

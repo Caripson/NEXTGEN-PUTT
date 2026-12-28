@@ -22,7 +22,8 @@ export interface Landscape {
   update: (time: SceneTime) => void
 }
 export type Designer = (course: Course, detail: Detail) => Landscape
-// The mirror sees the horizon and mounted scenery, never its own water plane.
+// The mirror sees the coast, supports and lane, never the player, guides or water plane.
 // The course overlay uses layer 0 with a fresh depth buffer when viewed from above.
 export const WORLD_LAYER = 1
 export const WATER_LAYER = 2
+export const MIRROR_LAYER = 3

@@ -80,6 +80,7 @@ uniform vec4 ngPlan;
 uniform float ngLantern;
 varying vec3 world;
 varying vec4 projectPos;
+varying vec2 tilt;
 ${fineNoise}
 void main(){
   #ifdef LOW_CUP
@@ -107,24 +108,34 @@ void main(){
     float amp=(.091+.017*min(speed,7.)+storm*.09)*(1.-.41*cavern);
     vec2 slope=(swell-.5)*vec2(.79,1.66)+(crossSea-.5)*1.12+(capillary-.5)*.81;
     slope+=(tide.xw-.5)*.84;
-    vec3 normal=normalize(vec3(slope.x*amp,1.,slope.y*amp));
+    vec3 normal=normalize(vec3(slope.x*amp+tilt.x,1.,slope.y*amp+tilt.y));
     vec3 ray=reflect(-eye,normal);
     float fres=pow(max(0.,1.-max(0.,dot(eye,normal))),3.);
     vec3 base=mix(deep,shallow,clamp(tide.b*.92+.21*tide.r-.14+.28*slope.y,0.,1.));
     base*=.43+.75*day;
     vec3 reflected=mix(horizon,vec3(.18,.32,.52),sqrt(abs(ray.y)))*(.3+.81*day);
-    if(reflecting>.5){
+    if(reflecting>.5&&projectPos.w>.025){
       vec2 screen=projectPos.xy/projectPos.w*.5+.5;
-      vec2 uv=vec2(screen.x,1.-screen.y)+slope*vec2(.044,.125)*(.62+amp*4.);
-      reflected=pow(max(texture2D(reflection,clamp(uv,.002,.998)).rgb,vec3(0.)),vec3(.4545));
+      vec2 shift=(slope+tilt*5.)*vec2(.047,.14)*(.82+amp*3.)*(1.-.53*smoothstep(8.,45.,dist));
+      vec2 uv=screen+shift;
+      vec2 edge=min(vec2(1.)-uv,uv);
+      float visible=smoothstep(.0,.053,min(edge.x,edge.y));
+      vec3 mirror=texture2D(reflection,clamp(uv,.002,.998)).rgb;
+      reflected=mix(reflected,pow(max(mirror,vec3(0.)),vec3(.4545)),visible);
     }
     float strength=smoothstep(.04,.32,day)*(1.-storm*.85)*(1.-cavern);
     float separation=length(ray.xz-sun.xz);
     float flash=pow(max(.0,dot(ray,sun)),1680.);
     float streak=exp(-19.*separation)*max(0.,1.-abs(ray.y-sun.y)*2.65);
-    color=mix(base,reflected,.177+.74*fres);
+    float lagoon=clamp(.19+.28*tide.r-.25*fres+.41*mask.b,0.,.53);
+    vec3 sunlit=mix(vec3(.83,.78,.94),vec3(.95,1.14,1.08),smoothstep(.06,.68,day));
+    base=mix(base,base*sunlit+vec3(.0,.075,.061)*day,lagoon);
+    color=mix(base,reflected,.23+.69*fres);
     color+=vec3(1.,.57,.183)*streak*strength*(.72+max(0.,slope.y)*.86);
     color+=vec3(1.,.84,.49)*strength*(flash*2.7+.3*pow(max(0.,dot(ray,sun)),140.));
+    float glitter=pow(max(0.,dot(ray,sun)),376.);
+    float spark=smoothstep(.04,.31,capillary.x*crossSea.y);
+    color+=vec3(.96,.91,.67)*glitter*strength*.45*spark;
     float foam=smoothstep(.54,.91,abs(slope.y))*(.2+.49*storm);
     color=mix(color,vec3(.91,.973,.959),foam);
     if(cavern>.5){

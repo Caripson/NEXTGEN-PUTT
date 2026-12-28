@@ -30,7 +30,7 @@ import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
 import { decor } from './props'
 import { foundation } from './objects/foundation'
-import { WORLD_LAYER, type Detail, type SceneTime } from './types'
+import { MIRROR_LAYER, WORLD_LAYER, type Detail, type SceneTime } from './types'
 import type { Materials } from './surfaces/library'
 import { contact } from './surfaces/contact'
 import { ground } from './surfaces/ground'
@@ -387,7 +387,13 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   )
   base.rotation.x = -Math.PI / 2
   base.position.y = -CUP_DEPTH
-  hole.add(ring, base)
+  const bead = new T.Mesh(
+    new T.TorusGeometry(CUP + 0.001, 0.0026, 6, 56),
+    new T.MeshStandardMaterial({ color: '#d9b670', roughness: 0.31, metalness: 0.28 }),
+  )
+  bead.rotation.x = -Math.PI * 0.5
+  bead.position.y = 0.003
+  hole.add(ring, base, bead)
   const pole = new Art()
   for (let j = 0; j < 9; j++) {
     const length = j === 0 ? CUP_DEPTH + 0.039 : 0.23
@@ -497,16 +503,11 @@ export function track(c: Course, detail: Detail, holeNumber: number, maps: Mater
     detail !== 'low',
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
-  if (c.hole.parts.some((p) => p.kind === 'tee'))
-    for (const sign of [-1, 1]) {
-      const p = offset(c.tee, c.tee.yaw, 0, sign * 0.53, 0.002)
-      art.put('round', p, 0.077, 0.004, 0.077, '#dab979')
-      art.put('round', place(p, 0, 0.003), 0.049, 0.004, 0.049, '#fff5d5')
-    }
   const plan = contact(c, detail)
   objects.group.add(bases.build())
   markLayer(objects.group, WORLD_LAYER)
   root.add(ground(c, detail, maps, plan), art.build(), objects.group)
+  root.traverse((node) => node.layers.enable(MIRROR_LAYER))
   return {
     group: root,
     cut: new SceneryCut(objects.group, c.hole.parts),
