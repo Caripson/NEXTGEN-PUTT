@@ -5,6 +5,7 @@ import { envelope } from '../../src/course/model'
 import { validate } from '../../src/course/validate'
 import { generate, recipe } from '../../src/editor/quickBuild'
 import { readPath } from '../../src/editor/recover'
+import { paintedFrames } from '../ball-frame'
 import { begin, button, strokes } from './flows'
 
 test('Reopen the whole path on an imported bend. Carry its gate, inspect, undo and reopen after play', async ({
@@ -12,7 +13,13 @@ test('Reopen the whole path on an imported bend. Carry its gate, inspect, undo a
 }, info) => {
   test.setTimeout(300000)
   const tap = (name: string) => button(page, name).tap()
-  const capture = (key: string) => page.screenshot({ path: info.outputPath(key + '.jpg'), quality: 92 })
+  const capture = async (key: string) => {
+    // The HTML handles can appear before the switch between plan and 3D
+    // has reached the composited WebGL view.
+    await expect(button(page, '3D')).toHaveAttribute('aria-pressed', String(key === 'rebuild'))
+    await page.evaluate(paintedFrames)
+    await page.screenshot({ path: info.outputPath(key + '.jpg'), quality: 92 })
+  }
   const exportHole = async () => {
     const [file] = await Promise.all([page.waitForEvent('download'), tap('Export')])
     return readCourse(await readFile(await file.path(), 'utf8')).holes[0]

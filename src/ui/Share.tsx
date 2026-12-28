@@ -273,6 +273,8 @@ export function Invitation({ g }: { g: Game }) {
           </span>
         </div>
         <p>{all ? b.temp : b.draft}</p>
+        {ready(h) && g.store.hasRound('quick') && <small className="share-note">{b.warning}</small>}
+        {all && g.store.hasRound('group') && <small className="share-note">{b.group}</small>}
         {ready(h) && (
           <button
             type="button"
@@ -295,8 +297,6 @@ export function Invitation({ g }: { g: Game }) {
             {b.match}
           </button>
         )}
-        {ready(h) && g.store.hasRound('quick') && <small className="share-note">{b.warning}</small>}
-        {all && g.store.hasRound('group') && <small className="share-note">{b.group}</small>}
         <div className="share-row">
           <button
             type="button"

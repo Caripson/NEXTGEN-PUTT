@@ -100,16 +100,17 @@ test('Share with a second profile. Preview is ephemeral, copies are independent,
     expect(await localIds(other)).toEqual([])
     const save = button(other, 'Save a copy')
     for (const [width, height] of [
+      [320, 460],
       [320, 568],
       [568, 320],
+      [390, 685],
       [390, 844],
       [844, 390],
       [1180, 820],
     ]) {
       await other.setViewportSize({ width, height })
-      const card = other.locator('.invite-card')
-      await expect.poll(() => card.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThan(2)
-      await other.screenshot({ path: info.outputPath('invite' + width + '.jpg') })
+      await visibleChoices(other, 4)
+      await other.screenshot({ path: info.outputPath(`invite-${width}x${height}.jpg`) })
     }
     await save.tap()
     await expect(other.locator('.tile-open')).toHaveCount(1)
@@ -128,7 +129,9 @@ test('Share with a second profile. Preview is ephemeral, copies are independent,
     const saved = await journal()
     expect(saved).toBeTruthy()
     await open()
-    await expect(other.locator('.invite-card .share-note')).toBeVisible()
+    const warning = other.locator('.invite-card .share-note')
+    await expect(warning).toBeVisible()
+    expect(await warning.evaluate((el) => el.nextElementSibling?.textContent)).toBe('Play this hole')
     expect(await journal()).toBe(saved)
     await button(other, 'Remix').tap()
     await expect(other.locator('.edit-surface')).toBeVisible()
@@ -163,6 +166,15 @@ test('A damaged link is recoverable. An ordered playlist previews and starts a m
   await tap('Next')
   await expect(page.locator('.invite-nav')).toContainText(holes[1].name)
   await page.screenshot({ path: info.outputPath('route.jpg') })
+  for (const [width, height] of [
+    [320, 460],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await visibleChoices(page, 6)
+  }
+  await page.screenshot({ path: info.outputPath('small-round.jpg') })
+  await page.setViewportSize({ width: 840, height: 550 })
   await tap('Set up local match')
   await expect(page.locator('.setup-go')).toContainText('2 holes')
   expect(await localIds(page)).toEqual([])
@@ -176,3 +188,34 @@ test('A damaged link is recoverable. An ordered playlist previews and starts a m
   expect(list).toEqual(holes.map((h) => h.name))
   expect(issues).toEqual([])
 })
+
+// For an ordinary shared hole or short round, the last row of buttons
+// must be reachable without scrolling. A long custom name can still scroll.
+async function visibleChoices(page: Page, count: number) {
+  const card = page.locator('.invite-card')
+  await expect(card.getByRole('button')).toHaveCount(count)
+  await expect
+    .poll(() =>
+      card.evaluate((el) => {
+        const { top, left, right, bottom } = el.getBoundingClientRect()
+        if (top < 0 || left < 0 || right > innerWidth || bottom > innerHeight) return 'outside'
+        if (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+          return 'overflow'
+        for (const b of el.querySelectorAll('button')) {
+          const r = b.getBoundingClientRect()
+          if (
+            r.left < left ||
+            r.right > right ||
+            r.top < top ||
+            r.bottom > bottom ||
+            r.width < 44 ||
+            r.height < 44 ||
+            b.scrollWidth > b.clientWidth + 1
+          )
+            return b.textContent || b.ariaLabel || 'clipped'
+        }
+        return 'visible'
+      }),
+    )
+    .toBe('visible')
+}
