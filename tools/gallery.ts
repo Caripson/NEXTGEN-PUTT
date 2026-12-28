@@ -70,7 +70,31 @@ await page.addInitScript(
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 async function capture(name: string) {
   await page.waitForTimeout(800)
-  await page.screenshot({ path: out + '/' + name + '.jpg', quality: GUIDE ? 86 : 92 })
+  const image = await page.screenshot({ path: out + '/' + name + '.jpg', quality: GUIDE ? 86 : 92 })
+  if (name === 'menu') {
+    // The title and buttons can appear even on a failed or late GL frame.
+    // Sample the composited sky and pier, clear of the desktop controls.
+    const range = await page.evaluate(async (jpg) => {
+      const photo = new Image()
+      photo.src = 'data:image/jpeg;base64,' + jpg
+      await photo.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = 40
+      canvas.height = 30
+      const ctx = canvas.getContext('2d')!
+      const w = photo.naturalWidth,
+        h = photo.naturalHeight
+      ctx.drawImage(photo, 0.54 * w, 0.18 * h, 0.37 * w, 0.48 * h, 0, 0, 40, 30)
+      const pixels = ctx.getImageData(0, 0, 40, 30).data
+      const grey = []
+      for (let i = 0; i < pixels.length; i += 4)
+        grey.push((pixels[i] + 2 * pixels[i + 1] + pixels[i + 2]) / 4)
+      grey.sort((a, b) => a - b)
+      return grey[grey.length - 13] - grey[12]
+    }, image.toString('base64'))
+    console.log('Menu scene brightness range', range)
+    if (range < 40) errors.push('The sky and pier are missing from the first menu screenshot')
+  }
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */

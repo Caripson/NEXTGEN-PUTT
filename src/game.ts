@@ -401,6 +401,14 @@ export class Game {
       this.progress = progress + (1 - progress) * n
       this.changed()
     })
+    if (this.screen === 'home' && hole.id === 'krabi' && this.flagNumber === 9) {
+      // Assembling the scene does not compile its shaders. Keep the splash
+      // until the very first frame of the real menu has been drawn.
+      this.render(0, true)
+      this.progress = 0.96
+      this.changed()
+      await this.world!.presented()
+    }
     this.progress = 1
     this.loading = false
     this.changed()
@@ -441,6 +449,7 @@ export class Game {
     this.studio = undefined
     this.world?.setTrace([])
     this.screen = 'home'
+    this.view = neutral()
     this.toast = ''
     this.busy = 0
     this.fly = 0
@@ -453,7 +462,6 @@ export class Game {
         if (sequence !== this.setupSequence) return
         await this.setCourse(hole)
       }
-      this.view = neutral()
       this.changed()
     } catch (error) {
       console.error(error)

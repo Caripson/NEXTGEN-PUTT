@@ -219,6 +219,26 @@ export class World {
     this.rig.reset()
     report?.(0.9)
   }
+  /** A finished scene graph can still be several frames ahead of the GPU.
+   * Give the browser a paint opportunity and observe the fence without
+   * blocking the UI thread. Bound polling even if the driver stalls. */
+  async presented() {
+    const gl = this.renderer.getContext()
+    if (!('fenceSync' in gl)) {
+      await new Promise(requestAnimationFrame)
+      return
+    }
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    try {
+      gl.flush()
+      for (let frame = 0; frame < 32; frame++) {
+        await new Promise(requestAnimationFrame)
+        if (!fence || gl.isContextLost() || gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED) break
+      }
+    } finally {
+      if (fence) gl.deleteSync(fence)
+    }
+  }
   rebuild(c: Course, number = this.number) {
     // A committed edit can move the coast, roof supports or planted islands.
     // The top-down drag preview is drawn by Studio until the gesture ends.
