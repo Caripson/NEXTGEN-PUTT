@@ -12,6 +12,7 @@ import { finishTree } from './surfaces/finish'
 import { Lens } from './surfaces/lens'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
+import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
 import { underPressure } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
@@ -63,6 +64,7 @@ export interface Frame {
   hidePole?: boolean
   grid?: boolean
   pull?: BallPull
+  preview?: () => Preview | undefined
 }
 export class World {
   readonly renderer: T.WebGLRenderer
@@ -78,6 +80,7 @@ export class World {
   private player = golfer(this.materials.uniforms)
   private course?: Course
   private guides = aimMarks()
+  private placement = new Placement()
   private grid?: ReturnType<typeof planGrid>
   private serial = 0
   private w = 1
@@ -300,6 +303,14 @@ export class World {
       t,
       frame.hidePole ?? (frame.view.mode !== 'menu' && distance(frame.ball, c.cup) < 1.9),
     )
+    this.field.group.visible = !this.placement.show(
+      this.scene,
+      c,
+      this.materials,
+      this.number,
+      t,
+      frame.preview?.(),
+    )
     this.player.update(c, frame.ball, frame.style, frame.ghosts, !!frame.hidden)
     const { locator, target } = this.player
     target.visible = false
@@ -368,6 +379,7 @@ export class World {
     if (lens) this.lens.end(r, camera, c, this.air.key, false)
   }
   private clearStage() {
+    this.placement.dispose()
     this.air?.dispose()
     if (this.field) {
       this.field.plan.ngContact.value.dispose()

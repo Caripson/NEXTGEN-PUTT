@@ -302,13 +302,15 @@ export class Draft {
   conditions(diff: Partial<Conditions>) {
     this.transact({ ...this.hole, conditions: { ...this.hole.conditions, ...diff } })
   }
-  add(kind: Kind, at: Point, target?: Socket, props: Partial<Part> = {}) {
+  add(kind: Kind, at: Point, target?: Socket, props: Partial<Part> = {}, positioned = false) {
     const old = uniqueMarker(kind) ? this.hole.parts.find((p) => p.kind === kind) : undefined
     if (this.hole.parts.length >= MAX_PARTS && !old) return
     let p = { ...part(kind, old?.id ?? newId(), at.x, at.z, at.y), ...props }
-    if (target && isTrack(p)) p = attach(p, target)
-    else if (this.snap && isTrack(p)) p = snapped(p, this.course)
-    else if (!isTrack(p)) p.y = atSurface(this.course, p.x, p.z) ?? p.y
+    if (!positioned) {
+      if (target && isTrack(p)) p = attach(p, target)
+      else if (this.snap && isTrack(p)) p = snapped(p, this.course)
+      else if (!isTrack(p)) p.y = atSurface(this.course, p.x, p.z) ?? p.y
+    }
     if (!validCoordinates(p)) return
     let parts = old ? this.hole.parts.filter((q) => q.id !== old.id) : [...this.hole.parts]
     if (kind === 'tee' && !floorAt(this.course, p.x, p.z) && !old && parts.length < MAX_PARTS - 1) {

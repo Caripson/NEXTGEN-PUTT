@@ -462,7 +462,13 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
     cloth.computeVertexNormals()
   }
 }
-export function track(c: Course, detail: Detail, holeNumber: number, maps: Materials) {
+export function track(
+  c: Course,
+  detail: Detail,
+  holeNumber: number,
+  maps: Materials,
+  surrounding?: Course,
+) {
   const root = new T.Group(),
     art = new Art({ box: 'rail', round: 'alloy', rod: 'teak', mesh: 'teak' })
   const bases = new Art({
@@ -506,7 +512,7 @@ export function track(c: Course, detail: Detail, holeNumber: number, maps: Mater
   const plan = contact(c, detail)
   objects.group.add(bases.build())
   markLayer(objects.group, DECOR_LAYER)
-  root.add(ground(c, detail, maps, plan), art.build(), objects.group)
+  root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
   root.traverse((node) => node.layers.enable(MIRROR_LAYER))
   return {
     group: root,

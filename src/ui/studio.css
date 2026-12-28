@@ -1266,3 +1266,46 @@
     height: 60px;
   }
 }
+
+.editor .stamp-tray.part-stamp {
+  max-width: min(420px, calc(100% - var(--panelLeft) - var(--panelRight) - 13px));
+  white-space: normal;
+}
+.part-stamp small {
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+}
+.part-stamp .yaw-tool {
+  color: #b1f1e4;
+  font-variant-numeric: tabular-nums;
+}
+.stamp-tray.part-stamp button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 8px;
+}
+@media (max-width: 550px), (max-height: 500px) {
+  .editor .stamp-tray.part-stamp {
+    max-width: 96vw;
+  }
+  .part-stamp button > span {
+    display: none;
+  }
+  .stamp-tray.part-stamp button {
+    padding-inline: 5px;
+  }
+  .part-stamp > span {
+    max-width: min(41vw, 160px);
+  }
+}
+@media (max-height: 500px) {
+  .editor.mini .stamp-tray.part-stamp {
+    max-width: min(58vw, 340px);
+  }
+  .part-stamp small {
+    display: none;
+  }
+  .part-stamp b {
+    overflow-wrap: anywhere;
+  }
+}

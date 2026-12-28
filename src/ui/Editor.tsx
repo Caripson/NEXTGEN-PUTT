@@ -109,7 +109,7 @@ export function Editor({ g }: { g: Game }) {
         e.preventDefault()
         return
       }
-      if (s.assembly) {
+      if (s.assembly || (s.tool && e.code === 'KeyR' && !e.metaKey && !e.ctrlKey)) {
         if (e.code === 'KeyR') {
           e.preventDefault()
           s.turnSet(e.shiftKey ? -15 : 15)
@@ -280,11 +280,16 @@ export function Editor({ g }: { g: Game }) {
         onPointerDown={(e) => s.down(e.nativeEvent)}
         onPointerUp={(e) => s.up(e.nativeEvent)}
         onPointerMove={(e) => s.move(e.nativeEvent)}
+        onPointerLeave={() => s.leave()}
         onPointerCancel={() => s.cancel()}
         onLostPointerCapture={(e) => s.lost(e.pointerId)}
         onContextMenu={(e) => e.preventDefault()}
         onWheel={(e) => s.zoom(Math.exp(e.deltaY * 0.001))}
-        onDragOver={(e) => e.preventDefault()}
+        onDragOver={(e) => {
+          e.preventDefault()
+          s.over({ x: e.clientX, y: e.clientY })
+        }}
+        onDragLeave={() => s.leave()}
         onDrop={(e) => {
           e.preventDefault()
           const kind = e.dataTransfer.getData('application/x-putt')
@@ -460,33 +465,43 @@ export function Editor({ g }: { g: Game }) {
                 {t.selection.finish}
               </button>
             </div>
-          ) : s.tool && isScenery(s.tool) ? (
-            <div className="placement stamp-tray">
+          ) : s.tool ? (
+            <div className="placement stamp-tray part-stamp">
               <span>
                 <b>{nameOf(t, s.tool)}</b>
-                <small>{s.repeat ? t.brushHint : t.stamp}</small>
+                <small>{isScenery(s.tool) ? (s.repeat ? t.brushHint : t.stamp) : t.chooseSpot}</small>
               </span>
-              <button
-                type="button"
-                aria-pressed={s.repeat}
-                onClick={() => {
-                  s.repeat = !s.repeat
-                  s.invalidate()
-                }}
-              >
-                <Icon name="brush" size={17} />
-                {t.brush}
-              </button>
+              {isScenery(s.tool) && (
+                <button
+                  type="button"
+                  aria-pressed={s.repeat}
+                  aria-label={t.brush}
+                  title={t.brush}
+                  onClick={() => {
+                    s.repeat = !s.repeat
+                    s.invalidate()
+                  }}
+                >
+                  <Icon name="brush" size={17} />
+                  <span>{t.brush}</span>
+                </button>
+              )}
+              {s.tool !== 'cup' && (
+                <button
+                  type="button"
+                  className="studio-btn yaw-tool"
+                  aria-label={t.placeTurn}
+                  title={t.placeTurn + ' (R)'}
+                  onClick={() => s.turnSet(15)}
+                >
+                  <Icon name="refresh" size={17} />
+                  {s.stampYaw}°
+                </button>
+              )}
               <button className="studio-btn" aria-label={t.close} onClick={() => s.selectTool(s.tool!)}>
                 <Icon name="close" size={17} />
               </button>
             </div>
-          ) : s.tool ? (
-            <button className="placement" onClick={() => s.selectTool(s.tool!)}>
-              <b>{nameOf(t, s.tool)}</b>
-              {t.chooseSpot}
-              <Icon name="close" size={17} />
-            </button>
           ) : (
             !s.showScenery && (
               <button className="placement" onClick={() => s.toggleScenery()} title={t.showScenery}>

@@ -1117,6 +1117,7 @@ export class Game {
       frame.style = this.setup.players[this.setup.focus] ?? classic
     if (this.screen === 'studio' && this.studio) {
       frame.view = this.studio.view(seconds)
+      frame.preview = this.studio.forecast
       frame.grid = this.studio.d.grid
       frame.hidden = true
       frame.hidePole = !this.studio.d.view.inspect
@@ -1200,7 +1201,8 @@ export class Game {
         !!this.round &&
         ['final', 'score', 'handoff'].includes(this.round.stage)) ||
       (this.screen === 'studio' && !this.studio?.d.view.inspect)
-    const changed = this.stageAction !== this.revision
+    const changed =
+      this.stageAction !== this.revision || (this.screen === 'studio' && !!this.studio?.needsFrame)
     if (!staticPage || changed || now - this.lastStageRender > 270) {
       this.stageAction = this.revision
       this.lastStageRender = now

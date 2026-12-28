@@ -133,7 +133,9 @@ export function Palette({ g }: { g: Game }) {
                   onDragStart={(e) => {
                     e.dataTransfer.setData('application/x-putt', tool)
                     e.dataTransfer.effectAllowed = 'copy'
+                    studio.dragTool(tool)
                   }}
+                  onDragEnd={() => studio.dragTool()}
                   aria-pressed={studio.tool === tool}
                   onClick={() => studio.selectTool(tool)}
                 >

@@ -215,6 +215,45 @@ export class Guides {
       }
     }
   }
+  stamp(parts: Part[], at: Pixel, degrees: number) {
+    // One perimeter for a kit. Drawing the footprint of every tree and
+    // flower would obscure the very model being placed.
+    const corners = parts.flatMap((p) => {
+      const r = reach(p)
+      const m = middle(p)
+      return [
+        offset(m, p.yaw, -r, -r),
+        offset(m, p.yaw, r, r),
+        offset(m, p.yaw, r, -r),
+        offset(m, p.yaw, -r, r),
+      ].map(this.project)
+    })
+    const xs = corners.map((p) => p.x),
+      ys = corners.map((p) => p.y)
+    const x0 = Math.min(...xs),
+      x1 = Math.max(...xs),
+      y0 = Math.min(...ys),
+      y1 = Math.max(...ys)
+    if (corners.length) {
+      for (const x of [x0, x1])
+        for (const y of [y0, y1]) {
+          const marker = 'M' + xy(x, y + (y === y0 ? 10 : -10)) + 'V' + y + 'h' + (x === x0 ? 10 : -10)
+          this.path(marker, '#003047', 4)
+          this.path(marker, '#79ffdc', 2)
+        }
+    }
+    this.cursor(at)
+    this.text({ x: at.x, y: at.y - 28 }, degrees + '°', '#e0fff8', 13)
+  }
+  position(part: Part, cursor: Pixel) {
+    const s = (v: number) => String(+v.toFixed(2))
+    this.text(
+      { x: cursor.x, y: cursor.y - 29 },
+      'X ' + s(part.x) + '   Z ' + s(part.z) + '  ·  ' + s(part.yaw) + '°',
+      '#dffffc',
+      12,
+    )
+  }
   cursor({ x, y }: Pixel) {
     this.path(`M${xy(x - 9, y)}h18M${xy(x, y - 9)}v18`, '#ffffffec', 1.7)
   }

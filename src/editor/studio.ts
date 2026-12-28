@@ -38,7 +38,8 @@ import type { World } from '../render/world'
 import { MAX_CAMERA_RANGE, baseFov, fitCourse, studioAngle, type CameraState } from '../render/camera'
 import { defaultsFor, reach, type Tool, type Shelf } from './palette'
 import { isPassage, isMovingTool, insideWedge } from '../course/obstacles'
-import { atSurface, Draft, attach, snapped } from './draft'
+import type { Preview } from '../render/placement'
+import { atSurface, Draft, attach, snapped, uniqueMarker } from './draft'
 
 export type StudioTab = 'layers' | 'parts' | 'properties' | 'conditions' | 'validation' | 'versions'
 type XY = { x: number; y: number }
@@ -183,6 +184,70 @@ export class Studio {
   private drag?: Drag
   private fingers = new Map<number, XY>()
   private cursor?: XY
+  private transfer?: Tool
+  private redraw = false
+  get needsFrame() {
+    return this.redraw
+  }
+  private get placementCursor() {
+    if (this.cursor) return this.cursor
+    // Touch has no hover phase. Show where a part would land, at the
+    // centre of the unobstructed view, as soon as the drawer closes.
+    if (!this.area || this.transfer || this.repeat || !(this.tool || this.assembly) || this.pan) return
+    const a = this.area
+    return { x: (a.left + a.right) * 0.5, y: (a.top + a.bottom) * 0.5 }
+  }
+  // Called after the editor camera has settled, before drawing. Only the
+  // final pointer release changes the draft and creates an undo item.
+  forecast = (): Preview | undefined => {
+    this.redraw = false
+    const { drag, d } = this
+    const cursor = this.placementCursor
+    if (this.fingers.size > 1 || this.pan) return
+    if (this.sketch && !this.sketch.plan.problem) return { pieces: this.sketch.plan.pieces }
+    if (drag?.motion && (drag.kind === 'move' || drag.kind === 'handle')) {
+      const ids = drag.kind === 'handle' && this.link ? drag.plan?.attached : undefined
+      const pieces = ids?.size
+        ? d.hole.parts.filter((p) => ids.has(p.id) || d.selected?.id === p.id)
+        : d.group
+      return { pieces, move: true }
+    }
+    if (!cursor || this.sculpt || this.lab || this.landscape) return
+    if (this.assembly && !this.transfer)
+      return {
+        pieces: this.blueprint(this.assembly, cursor).filter(
+          (p) => !uniqueMarker(p.kind) || !d.hole.parts.some((other) => other.kind === p.kind),
+        ),
+      }
+    const tool = this.transfer ?? this.tool
+    if (!tool) return
+    const p = this.preview(tool, cursor)
+    if (
+      p.kind === 'tee' &&
+      !d.hole.parts.some((q) => q.kind === 'tee') &&
+      !floorAt(d.course, p.x, p.z)
+    ) {
+      const at = offset(p, p.yaw, -1)
+      return {
+        pieces: [{ ...defaultsFor('straight'), ...at, yaw: p.yaw, walls: 7, id: 'tee-base' }, p],
+      }
+    }
+    return { pieces: [p] }
+  }
+  dragTool(tool?: Tool) {
+    this.transfer = tool
+    if (!tool) this.leave()
+  }
+  over(p: XY) {
+    if (!this.transfer) return
+    this.cursor = p
+    this.redraw = this.dirty = true
+  }
+  leave() {
+    if (!this.cursor || this.fingers.size) return
+    this.cursor = undefined
+    this.redraw = this.dirty = true
+  }
   private dirty = true
   private previous = ''
   private checks?: { hole: Draft['hole']; issues: Issue[] }
@@ -300,6 +365,7 @@ export class Studio {
     this.tool = undefined
     this.assembly = undefined
     this.placementError = false
+    this.stampYaw = 0
     this.marquee = false
     this.cursor = undefined
     this.pan = false
@@ -661,10 +727,12 @@ export class Studio {
       p.x = Math.round(p.x * 10) / 10
       p.z = Math.round(p.z * 10) / 10
     }
-    const raw = { ...base, x: p.x, y: p.y, z: p.z }
+    const yaw = tool === this.tool ? this.stampYaw : 0
+    const raw = { ...base, x: p.x, y: p.y, z: p.z, yaw: normalAngle(base.yaw + yaw) }
     if (target) return attach(raw, target)
     if (isTrack(base)) return this.d.snap ? snapped(raw, c) : raw
     const face = floorAt(c, p.x, p.z)
+    if (face) raw.y = planeY(face, p.x, p.z)
     if (
       face &&
       this.d.snap &&
@@ -673,9 +741,10 @@ export class Studio {
       const strip = c.strips.find((s) => s.owner.id === face.owner.id)
       if (strip)
         raw.yaw = normalAngle(
-          strip.sections.reduce((q, next) =>
-            distance(q.center, p) < distance(next.center, p) ? q : next,
-          ).yaw,
+          yaw +
+            strip.sections.reduce((q, next) =>
+              distance(q.center, p) < distance(next.center, p) ? q : next,
+            ).yaw,
         )
     }
     return raw
@@ -692,7 +761,7 @@ export class Studio {
     if (isScenery(tool)) this.planScenery = true
     const part = this.brush
       ? this.d.scatter(this.brush.stamps)
-      : this.d.add(p.kind, p, undefined, props)
+      : this.d.add(p.kind, p, undefined, props, true)
     this.brush = undefined
     if (part) {
       this.lastTools = [tool, ...this.lastTools.filter((v) => v !== tool)].slice(0, 6)
@@ -836,6 +905,10 @@ export class Studio {
       this.invalidate()
       return
     }
+    if (this.tool) {
+      this.cursor = at
+      this.dirty = this.redraw = true
+    }
     const hits = this.pick(at)
     const id = hits[0],
       selected = this.d.selected
@@ -883,7 +956,12 @@ export class Studio {
         (this.tool || this.sketch || this.sculpt || this.assembly || this.landscape) &&
         !this.pendingDraw
       ) {
-        // Hover updates only SVG guides. Avoid re-rendering the entire scene.
+        // Only a placement or a sketch changes 3D geometry. Other tools
+        // only need a redraw of their vector guides.
+        if (this.tool || this.assembly) {
+          this.dirty = this.redraw = true
+          return
+        }
         this.pendingDraw = true
         requestAnimationFrame(() => {
           this.pendingDraw = false
@@ -1090,7 +1168,12 @@ export class Studio {
   }
   drop(kind: Tool, x: number, y: number) {
     if (!this.sketch && !this.lab && !this.landscape && !this.sculpt) {
+      const yaw = this.tool === kind ? this.stampYaw : 0
+      this.transfer = undefined
       this.clearTool()
+      this.tool = kind
+      this.stampYaw = yaw
+      this.repeat = false
       this.place(kind, { x, y })
     }
   }
@@ -1191,19 +1274,25 @@ export class Studio {
       if (h) guides.gauge(h, this.blocked)
     }
     if (this.drag?.kind === 'marquee' && this.cursor) guides.rect(this.drag.at, this.cursor)
-    if (this.assembly && this.cursor) {
-      const parts = this.blueprint(this.assembly, this.cursor)
-      guides.group(compile({ ...c.hole, parts }), parts, '#7affd8')
-      guides.cursor(this.cursor)
+    const at = this.placementCursor
+    if (this.assembly && at && !this.transfer) {
+      const parts = this.blueprint(this.assembly, at)
+      guides.stamp(parts, at, this.stampYaw)
     }
-    if (this.tool && this.cursor) {
+    const active = this.transfer ?? this.tool
+    if (active && at) {
       if (this.brush) {
         for (const piece of this.brush.stamps) {
           guides.outline(c, piece, '#86fff3')
           guides.circle(piece, 4, '#aaffef')
         }
-      } else guides.outline(c, this.preview(this.tool, this.cursor), '#86fff3')
-      guides.cursor(this.cursor)
+      } else {
+        const part = this.preview(active, at)
+        if (part.kind === 'tee' || part.kind === 'cup') guides.mark(part, v.yaw)
+        else guides.outline(c, part, '#86fff3')
+        guides.position(part, at)
+      }
+      guides.cursor(at)
     }
     guides.write(root)
   }

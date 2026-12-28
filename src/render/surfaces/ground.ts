@@ -1,7 +1,7 @@
 import { isPassage } from '../../course/obstacles'
 import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
-import { CUP, floorAt, normalize, patchCorners, type Course } from '../../course/geometry'
+import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from '../../course/geometry'
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
 import { polish } from './reflection'
 import { terraces } from '../clearance'
@@ -268,7 +268,13 @@ const pigment = `
 `
 
 /** Mesh, opening, material and local orientation all come from the collision faces. */
-export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnType<typeof contact>) {
+export function ground(
+  c: Course,
+  detail: Detail,
+  maps: Materials,
+  plan: ReturnType<typeof contact>,
+  surrounding?: Course,
+) {
   const pos: number[] = [],
     colors: number[] = [],
     types: number[] = [],
@@ -335,7 +341,12 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
         }
       }
       const shade = tint(patch.kind === 'water' ? '#208aa0' : '#ecc374')
-      const host = c.coatings.get(patch.id)
+      // When a single painted patch is being dragged, the supporting
+      // triangles still belong to the rest of the draft.
+      const surface = c.coatings.has(patch.id) || !surrounding ? c : surrounding
+      const host =
+        c.coatings.get(patch.id) ??
+        (patch.drape && surrounding ? paintSupport(surrounding, patch) : undefined)
       if (host) {
         // Reuse the exact same triangle vertices. The shader clips this
         // thin layer to the painted outline without inventing a flat floor.
@@ -343,7 +354,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
           maxX = Math.max(...corners.map((q) => q.x))
         const minZ = Math.min(...corners.map((q) => q.z)),
           maxZ = Math.max(...corners.map((q) => q.z))
-        for (const f of c.faces) {
+        for (const f of surface.faces) {
           if (f.roof || f.owner.id !== host.id) continue
           const { a, b, c: d } = f
           if (
