@@ -1,0 +1,57 @@
+diff --git a/src/course/objects.ts b/src/course/objects.ts
+index 12d3fc8..a279b87 100644
+--- a/src/course/objects.ts
++++ b/src/course/objects.ts
+@@ -62,2 +62,3 @@ export const objects = {
+   lantern: item('details', 0.78, 0.26),
++  bollard: item('details', 0.78, 0.21),
+   spotlight: item('details', 1.42, 0.201),
+@@ -112,2 +113,3 @@ export const objectTints: Partial<Record<Decoration, string>> = {
+   buoy: '#ee513e',
++  bollard: '#855138',
+   spotlight: '#ffcb79',
+diff --git a/src/lang/en.ts b/src/lang/en.ts
+index ce05ea8..c167633 100644
+--- a/src/lang/en.ts
++++ b/src/lang/en.ts
+@@ -967,2 +967,3 @@ export const en = {
+     lantern: 'Lantern',
++    bollard: 'Bollard',
+     spotlight: 'Spotlight',
+diff --git a/src/lang/parts-en.ts b/src/lang/parts-en.ts
+index ebdb30c..58d50d9 100644
+--- a/src/lang/parts-en.ts
++++ b/src/lang/parts-en.ts
+@@ -94,2 +94,3 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
+   lantern: 'Put a lantern at each fork. Try sunset and adjust lighting under Environment.',
++  bollard: 'Mark the edge of a pier with bollards. Add a rail if you want the ball to bounce back.',
+   spotlight: 'Drag the crosshair to a surface. Adjust the colour, brightness and throw. Try twilight.',
+diff --git a/src/lang/parts-sv.ts b/src/lang/parts-sv.ts
+index fc02304..b2a25aa 100644
+--- a/src/lang/parts-sv.ts
++++ b/src/lang/parts-sv.ts
+@@ -101,2 +101,3 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
+   lantern: 'Sätt en lykta vid varje vägval. Prova solnedgång och justera belysningen i Miljö.',
++  bollard: 'Markera bryggans kant med pollare. Lägg till en sarg om bollen ska studsa tillbaka.',
+   spotlight: 'Dra krysset till en yta. Välj färg, styrka och räckvidd. Prova gärna i skymning.',
+diff --git a/src/lang/sv.ts b/src/lang/sv.ts
+index 9cca967..43f7c2d 100644
+--- a/src/lang/sv.ts
++++ b/src/lang/sv.ts
+@@ -959,2 +959,3 @@ export const sv: Language = {
+     lantern: 'Lykta',
++    bollard: 'Pollare',
+     spotlight: 'Strålkastare',
+diff --git a/src/render/objects/details.ts b/src/render/objects/details.ts
+index a9c55e9..59f5efd 100644
+--- a/src/render/objects/details.ts
++++ b/src/render/objects/details.ts
+@@ -9,2 +9,8 @@ export function props(m: Model) {
+   switch (p.decor) {
++    case 'bollard': {
++      solid(wood, 'round', 0, 0.48, 0, 0.32, 0.96, 0.32, p.color ?? '#855138')
++      solid(metal, 'round', 0, 0.84, 0, 0.35, 0.09, 0.35, '#d8a557')
++      solid(metal, 'round', 0, 0.97, 0, 0.38, 0.06, 0.38, '#8e6433')
++      break
++    }
+     case 'spotlight':

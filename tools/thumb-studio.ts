@@ -2,8 +2,8 @@
 import * as T from 'three'
 import { compile, R } from '../src/course/geometry'
 import { defaults, part } from '../src/course/model'
-import { exampleNames, examples, type Example } from '../src/editor/sets'
-import { catalogue, defaultsFor, groupOf, toolOf, type Tool } from '../src/editor/palette'
+import { examples, type Example } from '../src/editor/sets'
+import { defaultsFor, groupOf, toolOf, type Tool } from '../src/editor/palette'
 import { DECOR_LAYER, WORLD_LAYER } from '../src/render/types'
 import { track } from '../src/render/track'
 import { Materials } from '../src/render/surfaces/library'
@@ -12,7 +12,7 @@ import { disposeTree } from '../src/render/art'
 import { ballMesh, classic } from '../src/render/ball'
 import { windAt } from '../src/simulation/world'
 
-export async function thumbnails(sets = false) {
+export async function thumbnails(sets: boolean, ids: readonly (Example | Tool)[]) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
   renderer.setSize(480, 320)
   const small = document.createElement('canvas')
@@ -43,7 +43,7 @@ export async function thumbnails(sets = false) {
   const camera = new T.OrthographicCamera(-1.5, 1.5, 1, -1, 0.01, 200)
   camera.layers.enable(WORLD_LAYER)
   camera.layers.enable(DECOR_LAYER)
-  for (const key of sets ? exampleNames : catalogue) {
+  for (const key of ids) {
     const group = sets ? examples[key as Example] : undefined
     const tool = group ? toolOf(group[0]) : (key as Tool)
     const piece = defaultsFor(tool)
