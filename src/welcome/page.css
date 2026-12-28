@@ -357,6 +357,18 @@ svg {
 .tour-remix svg {
   color: var(--sea);
 }
+/* A touch can stay active past the change of hole. Keep the next target
+   under the finger throughout the press and release. */
+.tour-bar :is(button, a):active {
+  transform: none;
+}
+.gallery-controls button:active,
+.tour-remix:active,
+.tour-photo:active .pin {
+  background: #115461;
+  border-color: var(--sea);
+  color: var(--sea);
+}
 @media (max-width: 560px) {
   .tour-remix {
     width: 44px;
@@ -443,6 +455,10 @@ svg {
   flex-shrink: 0;
 }
 .markers {
+  /* Eight 6px dots, a 26px active marker and eight gaps. Retapping during
+     the width transition must not resize the controls at either side. */
+  width: 122px;
+  justify-content: center;
   gap: 6px;
   margin-right: 21px;
 }

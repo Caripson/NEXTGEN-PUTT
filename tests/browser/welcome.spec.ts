@@ -100,6 +100,19 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     )
   const initial = await positions()
   expect(initial).toHaveLength(3)
+  // Chromium can retain :active after a touch has dispatched its click.
+  // Check during a held press as well as after each tap, on all three targets.
+  for (const control of await controls.all()) {
+    await control.hover()
+    await page.mouse.down()
+    try {
+      expect(await control.evaluate((el) => el.matches(':active'))).toBe(true)
+      expect(await positions(), 'stationary controls while pressed').toEqual(initial)
+    } finally {
+      await page.mouse.move(2, 2)
+      await page.mouse.up()
+    }
+  }
   for (const id of tourPlaces) {
     await button(page, 'Next hole').tap()
     await expect(page.locator('.tour-remix')).toHaveAttribute('href', new RegExp('studio=' + id + '$'))
