@@ -14,14 +14,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: [chromium, webkit]
-    name: Playwright · ${{ matrix.engine }}
+        include:
+          - { engine: chromium, index: 1, total: 2 }
+          - { engine: chromium, index: 2, total: 2 }
+          - { engine: webkit, index: 1, total: 1 }
+    name: Playwright · ${{ matrix.engine }} · ${{ matrix.index }}/${{ matrix.total }}
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     env:
       BASE_PATH: /NEXTGEN-PUTT/
       GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
       ENGINE: ${{ matrix.engine }}
+      SHARD: ${{ matrix.index }}/${{ matrix.total }}
       SOFTWARE_GL: "1"
       LIBGL_ALWAYS_SOFTWARE: "1"
       WEBKIT_DISABLE_DMABUF_RENDERER: "1"
@@ -53,7 +57,7 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
           npm run verify:deployment
-          args=(--project="$ENGINE" --trace off --max-failures=3)
+          args=(--project="$ENGINE" --shard="$SHARD" --trace off --max-failures=3)
           if [ "$ENGINE" = webkit ]; then
             xvfb-run -a npx playwright test "${args[@]}" --headed
           else
@@ -70,7 +74,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: screens-${{ matrix.engine }}
+          name: screens-${{ matrix.engine }}-${{ matrix.index }}
           path: test-results/
           retention-days: 7
           if-no-files-found: ignore
