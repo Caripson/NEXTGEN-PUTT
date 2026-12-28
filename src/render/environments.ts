@@ -43,7 +43,7 @@ export const environments: Record<Place, Environment> = {
   madeira: {
     load: async () => (await import('./madeira')).madeira,
     palette: [0x1465a5, 0xffdfb1, 0x06447d, 0x36c8d3, 0.72],
-    plants: ['bougainvillea'],
+    plants: ['bougainvillea', 'spray', 'jungle'],
     stone: 'schist',
   },
   wadi: {

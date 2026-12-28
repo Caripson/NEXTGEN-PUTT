@@ -2,11 +2,13 @@ import * as T from 'three'
 import { WATER, floorAt, trackSection } from '../course/geometry'
 import { DEG, offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
-import { boulder, clump } from './props'
+import { boulder } from './props'
+import { ginger } from './botany'
+import { escarpment } from './escarpment'
 import { Foliage } from './foliage'
 import { Breakers, yacht } from './coast'
 import { sceneryBounds } from './clearance'
-import { Relief, foliage } from './relief'
+import { Relief } from './relief'
 import type { Designer } from './types'
 
 function villa(art: Art, p: Point, yaw: number, scale: number) {
@@ -75,7 +77,13 @@ export const madeira: Designer = (course, detail) => {
     sea = new Art({ mesh: 'cloth' }),
     flowers = new Foliage('bougainvillea', detail),
     surf = new Breakers(),
-    rocks = new Relief(detail),
+    rocks = new Relief(detail, true),
+    growth = new Art({ mesh: 'blade', rod: 'bark' }),
+    spray = new Foliage('spray', detail === 'low' ? 'low' : 'medium'),
+    grove = new Foliage('spray', detail === 'high' ? 'medium' : 'low'),
+    border = new Art('masonry'),
+    vines = new Art({ taper: 'bark', rod: 'teak' }),
+    petals = seeded(2785),
     rnd = seeded(6201)
   const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
   const low = detail === 'low',
@@ -113,13 +121,31 @@ export const madeira: Designer = (course, detail) => {
           plots.tri(side, next, place(base, k * s * 0.49, k * 1.02 + 1, k * 0.169), field)
         else plots.quad(side, next, trace(k + 1, j + 1, false), trace(k + 1, j, false), field)
         if (veg <= 0 || rnd() > (far ? 0.49 : 0.84) * veg) continue
-        const r = 0.45 + rnd() * (far ? 1.58 : 0.879)
-        const plant = place(side, 0, 0.074)
-        const color = tint(['#537430', '#42602e', '#607b34', '#839238'][j % 4], 0.729 + rnd() * 0.491)
-        plots.put(far || low ? 'stone' : 'bush', plant, r * 1.49, r * 0.898, r * 1.35, color, j)
-        if (!far && j % 6 === 1 && k % 2 && veg > 0)
-          flowers.tuft(plant, r, 3, k % 3 ? '#ffcba8' : '#ffb9cf')
-        else if (!far && j % 2 && k % 3) foliage(garden, plant, r, rnd, '#5e8a36', low ? 5 : 12)
+        const r = 0.387 + rnd() * (far ? 1.68 : 0.916)
+        const plant = place(side, 0, 0.033)
+        const color = tint(['#537430', '#42602e', '#607b34', '#839238'][j % 4], 0.647 + rnd() * 0.43)
+        const front = !far && k > 0 && (j < steps * 0.277 || j > steps * 0.75)
+        const leaves = front ? spray : grove
+        plots.put(far || low ? 'stone' : 'bush', plant, r * 1.14, r * 0.714, r * 1.248, color, j)
+        if (front || !low)
+          leaves.crown(plant, j * 137.508, r * 0.753, front ? 2 : 1, k % 2 ? 0xb9d396 : 0xdbeca3)
+        if (!front) continue
+        if (k % 2 && j % 4 === 0) {
+          flowers.tuft(plant, r * 0.86, 3, k % 3 ? '#ffcba8' : '#ffb9cf')
+          flowers.drape(plant, 90, r, Math.min(r * 0.697, 0.786))
+        } else if (j % 3 === 0) spray.drape(plant, 90, r * 0.819, Math.min(r * 0.93, 0.93))
+        else if (k % 4 === 1 && !low) ginger(growth, plant, r * 0.83, petals, false, false)
+        if (k % 3 === 0 && j % 3 === 0) {
+          // Vineyard stakes follow the curve of the dry-stone ledge.
+          let prev: Point | undefined
+          for (let l = 0; l <= 3; l++) {
+            const root = trace(k, j + l, true)
+            const at = place(root, 0, 0.736)
+            vines.beam(root, at, 0.059, '#754920', 'taper')
+            if (prev) vines.beam(prev, at, 0.024, '#63402d')
+            prev = at
+          }
+        }
       }
     }
     const centre = place(base, n * s * 0.49, n * 1.02 - 0.14, n * 0.16)
@@ -128,8 +154,15 @@ export const madeira: Designer = (course, detail) => {
       for (const sign of [-1, 1]) {
         const p = place(centre, sign * 1.97, -0.11, sign * 0.91)
         if (veg > 0) {
-          plots.put('taper', place(p, 0, 0.587), 0.267, 1.331, 0.295, '#593e29')
-          plots.put('crown', place(p, 0, 1.346), 1.461, 1.47, 1.521, '#678139', sign)
+          // Slender cypress stands around the villa roofs.
+          const h = 2.76 + petals() * 1.89
+          vines.beam(p, place(p, 0, h * 0.904), 0.148, '#57412d', 'taper')
+          for (let j = 0; j < 7; j++) {
+            const q = place(p, 0, h * (0.243 + j * 0.108))
+            const w = h * (0.236 - j * 0.0216)
+            plots.put('bush', q, w, 0.426 * h, w, tint('#37572d', 0.815 + 0.17 * petals()), j)
+            grove.crown(q, 157 * j, w * 0.793, low ? 1 : 2, 0x84998f)
+          }
         }
       }
     }
@@ -158,43 +191,40 @@ export const madeira: Designer = (course, detail) => {
     }
     return true
   }
+  // Keep the decorative budget bounded on courses made of very long
+  // strips. Every strip retains its wall, even when plantings thin out.
+  let crags = low ? 3 : 6
+  const rimTicks = course.strips.reduce(
+    (n, s) => n + Math.max(2, Math.round((s.owner.length ?? 2) / 0.67)),
+    0,
+  )
+  const stride = Math.max(1, Math.ceil(rimTicks / (low ? 98 : 185)))
+  let station = 0
   for (const { sections, owner } of course.strips) {
     if (owner.kind === 'bridge') continue
     if (owner.kind === 'bank') {
       const inner = trackSection(owner, 0.57)
       const q = offset(inner.center, inner.yaw, 0, Math.sign(owner.turn ?? 1) * 4.57, -1)
-      for (let i = 0; i < 7; i++) {
-        const h = 4.94 - 0.49 * i,
-          base = offset(q, 51 * i, i * 0.21)
-        if (!space(base, 1.85)) continue
-        if (base.y > WATER + 2.8)
-          garden.put(
-            'hex',
-            place(base, 0, (WATER - base.y) / 2),
-            2.48,
-            base.y - WATER + 1.5,
-            2.34,
-            '#926148',
-            i,
-          )
-        garden.put('clod', base, 2.411, h * 1.87, 2.156, tint('#847464', 0.69 + rnd() * 0.51), i, 0.06)
-        if (veg <= 0) continue
-        for (let l = 0; l < (low ? 7 : 19); l++) {
-          const side = offset(base, i * 27 + l * 137, 0.975, 0, h * rnd() * 0.765)
-          foliage(garden, side, 1.12, rnd, '#568338', 7)
-          if (l % 3 === 0) flowers.tuft(side, 1.136, 3, l % 2 ? '#ffdab6' : '#ffb9cf')
-        }
-        garden.put(
-          'crown',
-          place(base, 0, h * 0.79),
-          1.79,
-          1.28,
-          1.75,
-          tint('#578336', 0.65 + rnd() * 0.57),
-          i,
+      if (crags > 0 && space(q, 2.77) && q.y > WATER + 0.86) {
+        crags--
+        const bottom = point(q.x, WATER - 0.679, q.z)
+        rocks.peak(
+          'islet',
+          bottom,
+          2.046,
+          q.y - bottom.y + 3.546,
+          rnd,
+          veg * 1.18,
+          false,
+          (root, yaw, w, i) => {
+            if (root.y < q.y - 1.06 || i % 6) return
+            if (i % 18 === 0 || i % 42 === 0) {
+              flowers.crown(root, yaw, Math.max(w * 1.41, 0.331), 3, 0xffb5c2)
+              flowers.drape(root, yaw, 0.664, 0.41)
+            } else if (i % 12 === 0) ginger(growth, root, 0.584 + w * 0.57, petals, i % 24 === 0, !low)
+            else spray.drape(root, yaw, w * 1.9, 0.762 + w)
+          },
         )
-        if (veg > 0)
-          flowers.tuft(place(base, 0, h * 0.863), 1.71, low ? 3 : 6, i % 2 ? '#ffd3e4' : '#ffcea8')
       }
     }
     const n = Math.max(2, Math.round((owner.length ?? 2) / 0.67))
@@ -211,33 +241,26 @@ export const madeira: Designer = (course, detail) => {
         garden.put('box', base, 0.43, 0.83, length + 0.021, j % 3 ? '#d2ad89' : '#f6d2a4', v.yaw * DEG)
         garden.put('box', place(base, 0, 0.35), 0.49, 0.11, length + 0.065, '#ffe8c7', v.yaw * DEG)
       }
-      garden.put(
-        'clod',
-        place(v.center, 0, -0.835 * h - 0.356),
-        w * 1.18,
-        h * 1.244,
-        2.39,
-        tint('#947967', 0.73 + 0.61 * rnd()),
-        0.12 * j,
-      )
+
+      if (station++ % stride) continue
       const edge = offset(v.left, v.yaw, 0, -0.73, -v.left.y - 0.49)
       boulder(garden, edge, 0.96, rnd, '#6d5149')
-      if (veg > 0 && j % 3 === 0) clump(garden, place(edge, 0, 0.4), 0.79, rnd, '#3f8f45')
+      if (veg > 0 && j % 3 === 0 && h > 1.92)
+        spray.drape(place(edge, 0.02, 0.28), v.yaw - 90, 0.781, 0.502)
       surf.patch(edge.x, edge.z, v.yaw, 5.43, 3.37)
-      if (j % 2 === 0 && veg > 0) {
+      if (j % 2 === 0 && veg > 0 && h > 1.24) {
         const pergola = offset(v.left, v.yaw, 0, -0.725, -0.47)
         if (space(pergola, 0.54)) {
-          garden.put(
-            'box',
-            offset(pergola, v.yaw, 0, 0.254, -0.077),
-            0.98,
-            0.43,
-            1.31,
-            '#af835c',
-            v.yaw * DEG,
-          )
-          flowers.tuft(pergola, 0.926, 5, j % 3 ? '#ffd4b5' : '#ffd1ee')
-          foliage(garden, pergola, 0.82, rnd, '#639849', 11)
+          const root = offset(pergola, v.yaw, 0, 0.218, -0.096)
+          border.put('box', root, 0.716, 0.376, 1.367, '#a97952', v.yaw * DEG)
+          border.put('box', place(root, 0, 0.139), 0.803, 0.101, 1.386, '#e1ba86', v.yaw * DEG)
+          const seat = place(root, 0, 0.147)
+          if (j % 6 === 0) ginger(growth, seat, 0.835, petals, true, !low)
+          else flowers.tuft(seat, 0.766, 5, j % 3 ? '#ffdead' : '#ffd1ee')
+          spray.crown(seat, v.yaw - 90, 0.589, 3, 0xc0db9d)
+          const edge = offset(seat, v.yaw, 0, -0.3)
+          spray.drape(edge, v.yaw - 90, 0.739, 0.871)
+          if (j % 4 === 0) flowers.drape(edge, v.yaw - 90, 0.856, 1.165)
         }
       }
     }
@@ -249,10 +272,16 @@ export const madeira: Designer = (course, detail) => {
   const foam = surf.build()
   group.add(
     rocks.build(),
+    escarpment(course, detail),
     plots.build(false),
+    spray.build(!low),
+    growth.build(!low),
+    grove.build(false),
+    vines.build(!low),
+    border.build(),
     stone.build(false),
     flowers.build(),
-    houses.build(false),
+    houses.build(!low),
     sea.build(false),
     garden.build(),
     foam,

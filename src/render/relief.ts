@@ -80,7 +80,16 @@ export class Relief {
   ) {
     if (tropical) this.jungle = new Foliage('jungle', detail)
   }
-  peak(type: Formation, p: Point, r: number, h: number, rnd: Random, vegetation = 0, far = false) {
+  peak(
+    type: Formation,
+    p: Point,
+    r: number,
+    h: number,
+    rnd: Random,
+    vegetation = 0,
+    far = false,
+    onLedge?: (root: Point, yaw: number, span: number, index: number) => void,
+  ) {
     const base = sections[type],
       ochre = type === 'mesa',
       tropical = type === 'karst'
@@ -224,6 +233,7 @@ export class Relief {
           : clamp(0.737 + 0.073 * Math.cos(a * 4 + a0) + 0.29 * rnd(), 0.39, 0.997)
       const q = anchorAt(a, y)
       const spread = r * (0.059 + 0.116 * rnd()) * (y < 0.615 ? 0.76 : 1) * (far ? 1.69 : 1)
+      onLedge?.(q, i * 137.508, spread, i)
       const shade = 0.63 + 0.72 * rnd() - 0.12 * (1 - y)
       const color = tint(['#2c5e33', '#5b782c', '#33602e', '#456425', '#3d5d29'][i % 5], shade)
       if (this.jungle) {
