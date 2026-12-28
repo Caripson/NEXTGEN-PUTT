@@ -283,6 +283,7 @@ export const sv: Language = {
     boat: 'Segelbåt',
     buoy: 'Boj',
     dock: 'Flytbrygga',
+    bollard: 'Pollare',
     rope: 'Repstaket',
     lantern: 'Lykta',
     gardenLight: 'Stenlykta',

@@ -72,6 +72,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   boat: 'Lägg segelbåten i fjärran. Kontrollera från tee att masten inte förväxlas med flaggan.',
   buoy: 'Markera hoppets riktning med färgade bojar längs vattenpassagen.',
   dock: 'Lägg en båt vid bryggan. Använd en raksträcka i trä för att förlänga själva spelytan.',
+  bollard: 'Markera bryggans kant med pollare. Lägg till en sarg om bollen ska studsa tillbaka.',
   rope: 'Placera längs en strandpromenad. Använd även en sarg om bollen ska stanna på banan.',
   lantern: 'Sätt en lykta vid varje vägval. Prova solnedgång och justera belysningen i Miljö.',
   gardenLight: 'Ställ lyktan vid en damm eller på en stensockel bredvid en bro.',

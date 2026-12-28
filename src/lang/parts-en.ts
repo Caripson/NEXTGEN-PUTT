@@ -70,6 +70,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   boat: 'Set the sailboat in the distance. Check from the tee that the mast stays clear of the flag.',
   buoy: 'Mark the jump direction with coloured buoys along the crossing.',
   dock: 'Moor a boat beside the dock. Extend the playable surface with a wooden straight.',
+  bollard: 'Mark the edge of a pier with bollards. Add a rail if you want the ball to bounce back.',
   rope: 'Line a boardwalk with rope. Add a rail to keep the ball on the course.',
   lantern: 'Put a lantern at each fork. Try sunset and adjust lighting under Environment.',
   gardenLight: 'Place a lantern by a pond or on a stone base beside a bridge.',

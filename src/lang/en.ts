@@ -286,6 +286,7 @@ export const en = {
     boat: 'Sailboat',
     buoy: 'Buoy',
     dock: 'Pontoon',
+    bollard: 'Bollard',
     rope: 'Rope fence',
     lantern: 'Lantern',
     gardenLight: 'Stone lamp',

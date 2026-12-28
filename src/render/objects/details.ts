@@ -6,6 +6,12 @@ export function props(m: Model) {
   const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth, stone, flames } = m
   const plank = p.color ?? '#b1733e'
   switch (p.decor) {
+    case 'bollard': {
+      solid(wood, 'round', 0, 0.48, 0, 0.32, 0.96, 0.32, p.color ?? '#855138')
+      solid(metal, 'round', 0, 0.84, 0, 0.35, 0.09, 0.35, '#d8a557')
+      solid(metal, 'round', 0, 0.97, 0, 0.38, 0.06, 0.38, '#8e6433')
+      break
+    }
     case 'rope':
       for (const x of [-1.26, 0, 1.26]) {
         solid(wood, 'round', x, 0.491, 0, 0.128, 0.987, 0.128, '#854b31')
