@@ -47,10 +47,11 @@ export function example(scene: Scene): Hole {
     for (const s of [-1, 1]) prop('sphinx', s * 2.715, -9.967, 1.688, s * 21)
   } else if (scene === 'lagoon') {
     file.name = 'Crystal Lagoon'
+    file.revision = 2
     conditions.daylight = 0.48
     conditions.wind = 1.3
     conditions.turf = '#339469'
-    add('cave', 0, -4.22, { width: 1.48, length: 2.63, height: 1.19 })
+    add('cave', 0, -4.22, { width: 1.48, length: 2.63, height: 1.529 })
     add('bumper', 0.88, -1.851)
     add('bumper', -0.88, -6.8)
     add('cup', -0.19, -8.86)

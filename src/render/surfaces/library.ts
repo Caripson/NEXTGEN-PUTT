@@ -22,6 +22,7 @@ const flora = { frond, jungle, spruce, marram, spray, bougainvillea, sakura }
 export type Species = keyof typeof flora
 import { environments } from '../environments'
 const vegetation = {
+  waterfall: 'jungle',
   acacia: 'jungle',
   birch: 'jungle',
   sakura: 'sakura',

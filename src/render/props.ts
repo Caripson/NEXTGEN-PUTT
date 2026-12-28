@@ -131,7 +131,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       p.decor === 'mesa' ||
       p.decor === 'stoneArch' ||
       p.decor === 'sphinx' ||
-      p.decor === 'dune'
+      p.decor === 'dune' ||
+      p.decor === 'waterfall'
     const model = local(kit, p, detail && index < 36 && (!larger || landforms++ < 8)),
       rnd = model.rnd
     const h = p.height ?? 2,
@@ -361,6 +362,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       const amount = clamp((0.81 - t.daylight) * 2.22 * brightness, 0, 1.55)
       illuminated.value = amount
       glows?.update(amount, t.seconds, t.reduced)
+      kit.fall.update(t)
       kindle?.(t)
       lit.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)

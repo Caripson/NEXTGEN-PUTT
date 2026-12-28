@@ -75,7 +75,7 @@ export const environments: Record<Place, Environment> = {
   cenote: {
     load: async () => (await import('./cenote')).cenote,
     palette: [0x217691, 0x92eef1, 0x053347, 0x09d9d3, 0.147],
-    plants: ['spray'],
+    plants: ['spray', 'jungle'],
   },
   highlands: {
     load: async () => (await import('./highlands')).highlands,

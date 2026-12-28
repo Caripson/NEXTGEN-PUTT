@@ -64,9 +64,9 @@ export class ObstacleArt {
   private ornateCount = 0
   private trim = new Art('alloy')
   private gear = new Art('paint')
-  private grottoWall = new Art('rock')
+  private grottoWall = new Art('flowstone')
   private moss = new Art('hedge')
-  private rock = new Art('rock')
+  private rock = new Art('flowstone')
   private cap = new Art({
     box: 'masonry',
     round: 'masonry',
@@ -77,7 +77,7 @@ export class ObstacleArt {
     rod: 'teak',
   })
   private top = new Art('alloy')
-  private crystal = new Art()
+  private crystal = new Art('quartz')
   add(p: Part, detail: boolean) {
     if (p.kind === 'bumper') {
       const h = p.height!,
@@ -286,7 +286,7 @@ export class ObstacleArt {
       this.gear.build(),
       this.trim.build(),
       high,
-      this.crystal.build(false, false),
+      this.crystal.build(false),
     )
     return high
   }

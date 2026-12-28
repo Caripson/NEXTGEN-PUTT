@@ -2,6 +2,7 @@ import * as T from 'three'
 import { DEG, offset, seeded, type Part, type Point } from '../../course/model'
 import { Art, type Paint } from '../art'
 import { Foliage } from '../foliage'
+import { Cascades } from './cascade'
 import { Relief } from '../relief'
 
 /** One shared set of instance batches per course, not a draw call per brick. */
@@ -24,6 +25,7 @@ export function batches(detail: boolean) {
     metal: new Art('alloy'),
     wood: new Art('teak'),
     stem: new Art('bark'),
+    crystal: new Art('quartz'),
     glass: new Art('glass'),
     pane: new Art('pane'),
     siding: new Art('siding'),
@@ -33,7 +35,7 @@ export function batches(detail: boolean) {
     green: new Art({ crown: 'leaves', block: 'hedge', rod: 'bark', taper: 'bark', mesh: 'cloth' }),
     painted: new Art('paint'),
     sand: new Art('sand'),
-    fall: new Art('cascade'),
+    fall: new Cascades(),
     hearth: new Art({ clod: 'firestone', rod: 'cinders', round: 'basalt', stone: 'cinders' }),
     canyon: new Relief(detail ? 'medium' : 'low'),
     land: new Relief(detail ? 'medium' : 'low'),
@@ -42,8 +44,7 @@ export function batches(detail: boolean) {
 export type Batches = ReturnType<typeof batches>
 export function buildKit(group: T.Group, kit: Batches) {
   for (const batch of Object.values(kit)) {
-    const obj =
-      batch instanceof Relief ? batch.build(batch === kit.canyon) : batch.build(batch !== kit.fall)
+    const obj = batch instanceof Relief ? batch.build(batch === kit.canyon) : batch.build()
     if (obj.children.length || obj instanceof T.Mesh) group.add(obj)
   }
 }

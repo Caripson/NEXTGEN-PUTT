@@ -75,6 +75,7 @@ export const objectTints: Partial<Record<Decoration, string>> = {
   fern: '#388a3c',
   agave: '#659e78',
   hedge: '#417c44',
+  waterfall: '#87cadb',
   geode: '#5fe0f0',
   stoneArch: '#d78557',
   sphinx: '#deaf71',

@@ -1,3 +1,4 @@
+import { quartz } from './crystal'
 import { DEG, blend, offset, type Part } from '../../course/model'
 import { passage } from '../../course/obstacles'
 import { DECK } from '../../course/geometry'
@@ -53,28 +54,26 @@ export function grotto(
       wall.put('clod', s, 1.96 * r, 0.477 * h, 1.674 * r, colour(), yaw, 0, -0.268 * side)
     }
     if (!opening && i % 2) {
-      const base = at(side * (clear + 0.032 * r), h * (0.126 + 0.24 * rnd()), a)
-      for (let j = 0; j < 4; j++) {
-        const tip = offset(
+      const base = at(side * (clear + 0.022 * r), h * (0.101 + 0.267 * rnd()), a)
+      // Thin exposed quartz at the contact plane, like a seam in the
+      // calcite. Keep the faceted faces within millimetres of the wall.
+      for (let j = 0; j < (detail ? 6 : 3); j++) {
+        const end = offset(
           base,
           p.yaw,
-          (j - 1.6) * r * 0.271,
-          -side * r * 0.053,
-          h * (0.063 + 0.22 * rnd()),
+          (j - 2.27) * r * 0.225,
+          -side * r * 0.021,
+          h * (0.051 + 0.173 * rnd()),
         )
-        const c = j % 2 ? '#43a4a8' : '#6dc8dc'
-        crystal.beam(base, tip, r * 0.129, c, 'hex')
-        const end = place(tip, 0, h * 0.054)
-        for (let l = 0; l < 6; l++) {
-          crystal.tri(
-            offset(tip, l * 60, r * 0.065),
-            offset(tip, (l + 1) * 60, r * 0.065),
-            end,
-            tint(c, 0.6 + 0.49 * rnd()),
-            c,
-            '#e1faff',
-          )
-        }
+        quartz(
+          crystal,
+          base,
+          end,
+          r * (0.067 + rnd() * 0.032),
+          j % 3 ? '#3ccfe7' : '#9e7bfe',
+          rnd,
+          detail,
+        )
       }
     }
     for (let j = 0; j < 3; j++) {

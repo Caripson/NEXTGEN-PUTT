@@ -245,7 +245,7 @@ export class Rig {
         // At the oasis and in the sinkhole the landmarks rise almost
         // vertically. Reveal the passage without sacrificing pull distance.
         const place = c.hole.conditions.place
-        const horizon = place === 'giza' ? 0.298 : place === 'cenote' ? 0.391 : 0.52
+        const horizon = place === 'giza' ? 0.298 : place === 'cenote' ? 0.347 : 0.52
         const eye = Math.min(horizon, 0.52 - compact * 0.123)
         start = boom(c, ball, yaw, d, d * (Math.max(0.08, eye + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.

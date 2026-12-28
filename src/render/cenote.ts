@@ -49,6 +49,20 @@ function shafts(
   mesh.position.set(p.x + h * 0.133, p.y + h * 0.47, p.z)
   return mesh
 }
+export function cascades(bounds: ReturnType<typeof sceneryBounds>) {
+  const { minX, maxX, minZ, maxZ, maxY } = bounds
+  const size = Math.min(7.86, Math.max(12.6, maxY + 9) * 0.5)
+  const pad = 0.856 * size + 0.74
+  return [-1, 1].map((side) => {
+    const x = side < 0 ? minX - pad : maxX + pad
+    const z = (minZ + maxZ) * 0.5 - (side === 1 ? 0.41 : -0.35) * (maxZ - minZ) * 0.5
+    return {
+      ...part('decor', 'cascade' + side, x, z, WATER, side * 62),
+      height: size,
+      decor: 'waterfall' as const,
+    }
+  })
+}
 /** A sinkhole cut through a roof of limestone. The opening expands around
  * the authored geometry so neither the swing camera nor the pin is boxed in. */
 export const cenote: Designer = (course, detail) => {
@@ -63,7 +77,7 @@ export const cenote: Designer = (course, detail) => {
   const dx = (maxX - minX) / 2,
     dz = (maxZ - minZ) / 2
   const h = Math.max(12.6, maxY + 9)
-  const rock = new Art('rock'),
+  const rock = new Art('flowstone'),
     vines = new Art('leaves'),
     leaves = new Foliage('spray', detail)
   const spray = new Breakers(),
@@ -92,7 +106,7 @@ export const cenote: Designer = (course, detail) => {
           0.587 + 0.121 * Math.sin(a * 8) + 0.173 * Math.cos(a * 24 + v) + 0.15 * Math.sin(6.283 * v)
         return [wall(a, v), tint(v > 0.684 ? '#5c7760' : v < 0.34 ? '#407078' : '#7f7567', c)]
       },
-      'rock',
+      'flowstone',
     ),
   )
   const n = high ? 183 : near ? 132 : 80
@@ -148,17 +162,10 @@ export const cenote: Designer = (course, detail) => {
       }
     }
   }
-  for (const s of [-1, 1]) {
-    const x = cx + s * (dx + 2.96),
-      z = cz - (s === 1 ? dz * 0.41 : -dz * 0.35)
-    terrain(
-      local(
-        kit,
-        { ...part('decor', 'cascade' + s, x, z, WATER, s * 62), height: h * 0.5, decor: 'waterfall' },
-        near,
-      ),
-    )
-    spray.patch(x - s * 2.16, z + 1.32, s * 62, 4.52, 2.53)
+  for (const p of cascades(sceneryBounds(course))) {
+    terrain(local(kit, p, near))
+    const splash = offset(p, p.yaw, -0.461 * p.height)
+    spray.patch(splash.x, splash.z, p.yaw, 0.727 * p.height, 0.412 * p.height)
   }
   const clock = { value: 0 },
     level = { value: 0.6 }
@@ -200,6 +207,7 @@ export const cenote: Designer = (course, detail) => {
       const scale = t.survey ? 0.239 : t.inspect ? 0.41 : 1
       group.scale.y = scale
       group.position.y = WATER * (1 - scale)
+      kit.fall.update(t)
       const sec = (clock.value = t.reduced ? 0 : t.seconds)
       level.value = 0.34 + 0.91 * t.daylight
       motes.material.opacity = Math.min(0.91, 0.325 + 0.35 * course.hole.conditions.lights)

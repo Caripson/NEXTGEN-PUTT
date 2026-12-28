@@ -39,6 +39,8 @@ export type Finish =
   | 'city'
   | 'schist'
   | 'cascade'
+  | 'quartz'
+  | 'flowstone'
   | 'firestone'
   | 'cinders'
 const vary = 'varying vec3 ngWorld,vNgNormal,vNgLocal;\n'
@@ -403,13 +405,76 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.95+.13*thread;
     sheen=.018;
   `,
+  quartz: `
+    // View-dependent internal reflection and fine inclusions. The shared
+    // normal field doubles as a refraction lookup and stays fixed in stone.
+    vec3 incoming = normalize(p-cameraPosition);
+    vec3 side = faceforward(dn,incoming,dn);
+    vec3 into = refract(incoming,side,.644);
+    vec3 across = reflect(into,normalize(side+vec3(.113,.14,-.066)));
+    vec3 deep = p+.21*across;
+    vec3 shards = texture2D(ngWave,vec2(deep.x+deep.z*1.1,deep.y)*.64).rgb;
+    float split = texture2D(ngWave,deep.yz*vec2(1.34,.957)+shards.xy*.16).b;
+    vec3 skyRay=reflect(incoming,side);
+    vec2 st = vec2(atan(skyRay.z,skyRay.x)*.419,.48+skyRay.y*.52);
+    vec3 mantle=texture2D(ngCloud,st).rgb;
+    float wrap=pow(1.-clamp(-dot(side,incoming),0.,1.),2.7);
+    float bright=smoothstep(.53,.98,dot(skyRay,normalize(ngSun+vec3(.01,.52,.094))));
+    float fracture=smoothstep(.623,.91,split+.46*(shards.r-.5));
+    float speck=pow(max(.0,split),10.);
+    float prism=.93+.37*sin(17.2*deep.z-22.*deep.y+shards.r*2.7);
+    vec3 gem=diffuseColor.rgb;
+    vec3 fire=mix(gem,vec3(1.),.55*fracture+.17*bright);
+    diffuseColor.rgb=gem*max(.14,.37+.91*shards.x+.31*split);
+    totalEmissiveRadiance+=ngLights*(.29*prism+.11)*gem
+      +fire*(.11+.62*fracture+2.7*speck+bright*1.7)
+      +mantle*wrap*(.24+.38*prism+.52*bright);
+    sheen=.772;
+    relief=.00024*split;
+  `,
+  flowstone: `
+    // Dark calcite, pale mineral veins, upward moss, and reflected waves
+    // that move across the wet stone at the level of the pool.
+    vec3 sampleA=naturalRock(p*vec3(.51,.21,.51),w);
+    vec3 sampleB=naturalRock(p*vec3(1.79,1.08,1.79),w);
+    float strata=grayOf(sampleA);
+    float bed=grayOf(sampleB);
+    vec3 chip=texture2D(ngWave,uv*.417).rgb;
+    float ridge=length(sampleA-.52);
+    float fold=sin((p.x+p.z)*23.1+p.y*1.44+strata*7.52+chip.g*2.1);
+    float lichen=smoothstep(.28,.72,(gl_FrontFacing?dn.y:-dn.y)+1.08*(chip.r-.5)+.89*(strata-.52));
+    vec3 moss=texture2D(ngLeaves,uv*1.05).rgb;
+    float veins=smoothstep(.055,.327,ridge)*(.77+.21*fold);
+    float wet=1.-smoothstep(.0,2.284,p.y+chip.g-.6);
+    vec3 stone=diffuseColor.rgb*vec3(.85,.96,1.06)*max(.28,1.08+1.91*(strata-.5)+1.62*(bed-.5)+.17*fold)+veins*.104;
+    diffuseColor.rgb=mix(stone*(1.-.4*wet),moss*vec3(.37,.567,.41),lichen*.735);
+    vec2 window=p.xz*.217+vec2(.171,.66)*p.y;
+    vec3 wave=texture2D(ngWave,window*.49+.024*ngClock).rgb;
+    float wash=texture2D(ngWave,window-wave.rg*.18-.046*ngClock).b;
+    float caustic=.45*pow(max(0.,wave.g+.37*wash),5.)+.81*smoothstep(.561,.91,wash+wave.b-.57);
+    totalEmissiveRadiance+=wet*vec3(.017,.079,.102)*(.53+caustic)*(.76+.41*ngDay);
+    relief=.017*strata+.012*bed+.004*veins+.002*fold+.008*lichen;
+    sheen=.026+.241*wet;
+  `,
   cascade: `
-    vec2 pos=vec2(p.x+p.z,p.y+ngClock*1.73);
-    vec3 stream=texture2D(ngWave,pos*vec2(.62,.094)).rgb;
-    float white=texture2D(ngWave,pos*vec2(1.34,.24)-stream.rg*.064).y;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),smoothstep(.42,.91,white)*.84);
-    relief=.022*(white+stream.r);
-    sheen=.66;
+    // Advection in free-fall time stretches the streaks as water speeds up.
+    vec2 sheet=vNgFlow.xy;
+    float spray=vNgFlow.z;
+    bool pool=vNgFlow.w<0.;
+    vec2 st=vec2(sheet.x,(sheet.y-ngClock)*.83);
+    vec3 stream=texture2D(ngWave,st*vec2(.831,.416)).rgb;
+    vec3 strand=texture2D(ngWave,st*vec2(2.16,.727)+stream.xy*.064).rgb;
+    float drift=texture2D(ngWave,st*vec2(3.64,.261)+.034*strand.yx).b;
+    float mist=smoothstep(.668,.992,spray);
+    float white=smoothstep(.236,.824,drift*.52+strand.r*.61+.21*stream.b-.139);
+    float foam=smoothstep(.38,.93,white+mist*.37+.217*(1.-smoothstep(.0,.32,spray)));
+    float fade=pool?clamp(vNgFlow.w+1.5,0.,1.):.78+.22*vNgFlow.w;
+    float mask=pool?fade*(.485+.512*white):(.36+.51*white+.132*mist)*fade;
+    diffuseColor.a*=mask;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.78*foam+.21*mist);
+    totalEmissiveRadiance+=mix(vec3(.017,.046,.054),vec3(.269,.383,.438),foam)*(.23+.88*ngDay);
+    relief=.017*(white+stream.r);
+    sheen=.61;
   `,
   firestone: `
     float stone=grayOf(naturalRock(p*1.17,w));
@@ -575,8 +640,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
            diffuseColor.rgb*=ink;
            totalEmissiveRadiance*=ink;`,
         )
+      const falling = finish === 'cascade' ? 'varying vec4 vNgFlow;\n' : ''
       const facade = finish === 'city' ? 'varying vec3 vNgFacet;\n' : ''
       shader.vertexShader =
+        (falling ? 'attribute vec4 flow;\n' + falling : '') +
         facade +
         vary +
         shader.vertexShader.replace(
@@ -586,6 +653,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         vNgNormal=inverseTransformDirection(transformedNormal,viewMatrix);
         ngWorld=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz+cameraPosition;
         vNgLocal=position;
+        ${falling ? 'vNgFlow=flow;' : ''}
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
           ${finish === 'firestone' || finish === 'cinders' ? 'vNgLocal=position;' : ''}
@@ -603,6 +671,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         : ''
       shader.fragmentShader =
         (footprint ? 'uniform sampler2D ngContact;uniform vec4 ngPlan;\n' : '') +
+        falling +
         facade +
         vary +
         declarations +
