@@ -4,10 +4,11 @@ import { BallPull, powerAt, type Handle } from '../src/input/pull'
 import { Charge } from '../src/input/controls'
 import { Rig, midPoint } from '../src/render/camera'
 import { v3 } from '../src/render/art'
-import { compile } from '../src/course/geometry'
+import { compile, R } from '../src/course/geometry'
+import { projectPull } from '../src/render/ball'
 import { tourPlaces, type Point } from '../src/course/model'
 import { startBall } from '../src/simulation/physics'
-import { original } from './helpers'
+import { lane, original } from './helpers'
 
 const handle: Handle = { x: 195, y: 510, width: 390, height: 844, radius: 18, back: { x: 0, y: 1 } }
 test('Ball power uses touch displacement, ignores lateral drift and releases once', () => {
@@ -123,4 +124,57 @@ test('Full power clears the home area and side cutout in either orientation, eve
     const end = x + pull.delta.x
     assert.ok(end - 18 > 59 && end + 18 < grip.width - 59)
   }
+})
+
+test('The pulled ball clears the near plane and tracks the grip on a 128 m course', () => {
+  const c = lane({ length: 128 })
+  const b = startBall(c)
+  let furthestPlane = 0
+  for (const [w, h] of [
+    [320, 568],
+    [844, 390],
+    [1180, 820],
+    [1280, 720],
+  ]) {
+    for (const mode of ['shot', 'overview', 'top'] as const) {
+      for (const zoom of [1, 0.45]) {
+        const rig = new Rig()
+        rig.update(
+          c,
+          {
+            mode,
+            zoom,
+            focus: mode === 'shot' ? b : midPoint(c),
+            yaw: mode === 'overview' ? 19 : 0,
+            pitch: 0,
+            locked: false,
+            reduced: true,
+            seconds: 0,
+          },
+          0,
+          w,
+          h,
+        )
+        const camera = rig.camera
+        furthestPlane = Math.max(furthestPlane, camera.near)
+        const handle = rig.ballHandle(b, 0, w, h)!
+        assert.ok(handle)
+        const pull = new BallPull(handle, handle)
+        for (const fraction of [0.3, 1]) {
+          pull.move(handle.x, handle.y + fraction * pull.reach)
+          const rendered = v3(b)
+          const { radius, scale } = projectPull(rendered, camera, pull)
+          const depth = -rendered.clone().applyMatrix4(camera.matrixWorldInverse).z
+          assert.ok(depth - R * scale > camera.near)
+          assert.ok(depth + R * scale < camera.far)
+          const size = (R * scale * h * camera.projectionMatrix.elements[5]) / (2 * depth)
+          assert.ok(radius >= 10 && Math.abs(size - radius) < 1e-6)
+          const p = rendered.project(camera)
+          assert.ok(Math.abs(((p.x + 1) * w) / 2 - handle.x) < 1e-6)
+          assert.ok(Math.abs(((1 - p.y) * h) / 2 - handle.y - pull.travel) < 1e-6)
+        }
+      }
+    }
+  }
+  assert.ok(furthestPlane > 1)
 })

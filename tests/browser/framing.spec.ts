@@ -1,7 +1,8 @@
 import { test, expect, type Page } from '@playwright/test'
 import { defaults, envelope, part, type Hole } from '../../src/course/model'
 import { writeCourse } from '../../src/course/format'
-import { begin, button } from './flows'
+import { begin, button, strokes } from './flows'
+import { paintedFrames, whiteAtGrip } from '../ball-frame'
 
 /** Inspect the pixels on Studio's transparent overlay. The tee disc and the
  * flag must render in the projected SVG AND stay reachable past live controls. */
@@ -161,6 +162,7 @@ test('A 128 m import fits between the phone panels with both markers exposed to 
   page,
 }, info) => {
   test.setTimeout(300000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const issues = await begin(page)
   const h: Hole = {
     name: 'North lane',
@@ -218,5 +220,33 @@ test('A 128 m import fits between the phone panels with both markers exposed to 
   await page.touchscreen.tap(x, y)
   await button(page, 'Properties').tap()
   await expect(page.locator('.piece-title')).toContainText('Tee pad')
+  await button(page, 'Playtest').tap()
+  await expect(strokes(page)).toHaveText('0')
+  for (const mode of ['overview', 'top']) {
+    await button(page, 'Change camera').tap()
+    const grip = page.locator('[data-ball-pull]')
+    await expect(grip).toBeVisible()
+    await page.evaluate(paintedFrames)
+    const b = (await grip.boundingBox())!
+    const x = b.x + b.width / 2
+    const y = b.y + b.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    const reach = await page.locator('.grip-scale').evaluate((el) => el.getBoundingClientRect().height)
+    await page.mouse.move(x, y + reach + 1)
+    await expect(page.locator('.grip-value')).toHaveText('100%')
+    await page.evaluate(paintedFrames)
+    const photo = await page.screenshot({
+      path: info.outputPath('pull-' + mode + '.jpg'),
+      quality: 92,
+      scale: 'css',
+    })
+    const white = await page.evaluate(whiteAtGrip, { image: photo.toString('base64'), x, y: y + reach })
+    console.log(mode, { white, x, y, reach })
+    expect.soft(white, mode).toBeGreaterThanOrEqual(0.6)
+    await page.mouse.move(x, y)
+    await page.mouse.up()
+    await expect(strokes(page)).toHaveText('0')
+  }
   expect(issues).toEqual([])
 })

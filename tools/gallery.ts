@@ -2,6 +2,7 @@
 import { mkdirSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
 import { tourPlaces, type TourPlace } from '../src/course/model'
+import { paintedFrames } from '../tests/ball-frame'
 import { readHud } from '../src/ui/hudLayout'
 import { obstructed } from '../tests/framing'
 import { en } from '../src/lang/en'
@@ -70,6 +71,7 @@ await page.addInitScript(
 )
 const button = (name: string) => page.getByRole('button', { name, exact: true })
 async function capture(name: string) {
+  await page.evaluate(paintedFrames)
   await page.waitForTimeout(800)
   const image = await page.screenshot({ path: out + '/' + name + '.jpg', quality: GUIDE ? 86 : 92 })
   if (name === 'menu') {
@@ -184,11 +186,6 @@ try {
     const plan = await capture('studio')
     await mode.click()
     await mode.and(page.locator('[aria-pressed="true"]')).waitFor()
-    // Compiling the first scenery shaders can take longer than a fixed delay.
-    // Give the renderer and compositor a fresh set of frames after the UI changes.
-    await page.evaluate(async () => {
-      for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)
-    })
     const inspection = await capture('studio-3d')
     const frames: [string, string] = [plan.toString('base64'), inspection.toString('base64')]
     const difference = await page.evaluate(changedStudioPixels, frames)

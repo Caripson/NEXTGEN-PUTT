@@ -1,4 +1,5 @@
 import { webkit, expect, type Page } from '@playwright/test'
+import { paintedFrames, whiteAtGrip } from '../tests/ball-frame'
 import { readHud } from '../src/ui/hudLayout'
 import { tourPlaces } from '../src/course/model'
 import { obstructed } from '../tests/framing'
@@ -105,7 +106,20 @@ async function inspect(page: Page, phase: string) {
       if (y + reach > height - bottom - 11.9) probe.fail.push('full power in the home gesture area')
       await page.mouse.move(x, y + reach + 1)
       await expect(page.locator('.grip-value')).toHaveText('100%')
-      await page.screenshot({ path: out + '/full-' + width + '.jpg', quality: 90, scale: 'css' })
+      await page.evaluate(paintedFrames)
+      const photo = await page.screenshot({
+        path: out + '/full-' + width + '.jpg',
+        quality: 90,
+        scale: 'css',
+      })
+      const white = await page.evaluate(whiteAtGrip, {
+        image: photo.toString('base64'),
+        x,
+        y: y + reach,
+      })
+      console.log(key, 'white ball coverage', (100 * white).toFixed(1) + '%', { x, y: y + reach })
+      if (white < 0.6) probe.fail.push('ball missing at full pull')
+      checks++
       await page.mouse.move(x, y)
       await page.mouse.up()
       await expect(strokes(page)).toHaveText('0')

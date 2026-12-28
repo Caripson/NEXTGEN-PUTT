@@ -171,6 +171,24 @@ export interface Ghost {
   position: Point
   style: Style
 }
+/** Project a pulled ball through the target pixel, in front of the scenery.
+ * A zoomed-out camera advances its near plane to retain depth precision on
+ * large holes. The plane is perpendicular to the camera, so the distance
+ * along an oblique ray alone is not a sufficient visibility test. */
+export function projectPull(position: T.Vector3, camera: T.PerspectiveCamera, pull: BallPull) {
+  const { grip, travel, delta } = pull
+  const depth = -position.clone().applyMatrix4(camera.matrixWorldInverse).z
+  const projected = position.clone().project(camera)
+  projected.x = ((grip.x + delta.x) * 2) / grip.width - 1
+  projected.y = 1 - ((grip.y + delta.y) * 2) / grip.height
+  projected.unproject(camera)
+  const ray = projected.distanceTo(camera.position)
+  const k = Math.min(0.35, Math.max(0.41 / Math.max(0.01, ray), (2 * camera.near) / depth))
+  position.lerpVectors(camera.position, projected, k)
+  const radius = Math.max(grip.radius, 10) * (1 + (0.11 * travel) / pull.reach)
+  return { radius, scale: (k * radius) / grip.radius }
+}
+
 export function golfer(light?: Light) {
   const group = new T.Group()
   const bounce = new T.Vector4(0, 0, 0, 0),
@@ -248,19 +266,9 @@ export function golfer(light?: Light) {
     /** Draw a pull in front of the course on the same camera rays. The
      * anchor, simulation, guide, replay and wind all keep the real lie. */
     drawBack(camera: T.PerspectiveCamera, pull: BallPull) {
-      const { grip, travel, delta } = pull
-      const rx = grip.x + delta.x,
-        ry = grip.y + delta.y
-      const projected = ball.position.clone().project(camera)
-      projected.x = (rx * 2) / grip.width - 1
-      projected.y = 1 - (ry * 2) / grip.height
-      projected.unproject(camera)
-      // Moving the mesh along its ray keeps it clear of the deck, bank and
-      // foreground props. Compensate its size, even in a bird's-eye view.
-      const k = Math.min(0.35, 0.41 / Math.max(0.01, projected.distanceTo(camera.position)))
-      ball.position.lerpVectors(camera.position, projected, k)
-      const radius = Math.max(grip.radius, 10) * (1 + (0.11 * travel) / pull.reach)
-      ball.scale.setScalar((k * radius) / grip.radius)
+      const { travel, delta } = pull
+      const { radius, scale } = projectPull(ball.position, camera, pull)
+      ball.scale.setScalar(scale)
       const axis = new T.Vector3(delta.y, delta.x, 0).normalize().applyQuaternion(camera.quaternion)
       ball.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis, travel / radius))
       ball.castShadow = false
