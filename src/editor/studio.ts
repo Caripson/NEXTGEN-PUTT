@@ -137,13 +137,17 @@ export class Studio {
     const changed = this.shaping.key !== key
     this.blocked = false
     this.shaping.key = key
-    // Keep the visible handle and its hit target on the same axis even
-    // before the next WebGL frame. A drag on an idle plan can start here.
-    if (changed) {
-      this.dirty = true
-      this.draw()
-    }
+    if (changed) this.refreshHandle()
     this.invalidate()
+  }
+  /** A change of projection and a change of axis can both precede the
+   * next WebGL frame. Project the gizmo with the requested camera now.
+   * Otherwise the first 3D frame moves it out from under the pointer. */
+  private refreshHandle() {
+    if (!this.shapeKey || !this.area || !this.surface) return
+    this.world.rig.update(this.d.course, this.view(0), 0, innerWidth, innerHeight)
+    this.dirty = true
+    this.draw()
   }
   adjust(key: keyof Part, value: number) {
     const plan = this.plan
@@ -376,6 +380,7 @@ export class Studio {
     this.d.view.yaw = this.d.view.inspect ? -22 : 0
     this.d.view.pitch = 0
     this.pan = false
+    this.refreshHandle()
     this.invalidate()
   }
   get showScenery() {

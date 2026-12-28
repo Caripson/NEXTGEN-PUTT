@@ -67,6 +67,16 @@ export function ShapeBar({ g }: { g: Game }) {
           {b.blocked}
         </span>
       )}
+      <button
+        type="button"
+        className="studio-btn"
+        title="3D"
+        aria-label="3D"
+        aria-pressed={s.d.view.inspect}
+        onClick={() => s.inspect()}
+      >
+        <Icon name="cube" size={19} />
+      </button>
       {plan.available && (
         <button
           type="button"

@@ -32,12 +32,12 @@
 .editor .shape-bar {
   overflow: visible;
   justify-content: space-between;
-  max-width: min(360px, calc(100vw - var(--panelLeft) - var(--panelRight) - 6px));
+  max-width: min(406px, calc(100vw - var(--panelLeft) - var(--panelRight) - 6px));
 }
 .shape-value {
   position: relative;
   display: flex;
-  min-width: 90px;
+  min-width: 86px;
   width: clamp(104px, 39vw, 149px);
   flex-shrink: 1;
   background: #082334;
@@ -124,5 +124,9 @@
 @media (min-height: 501px) and (max-width: 340px) {
   .shape-value {
     width: 125px;
+    padding-inline: 5px 17px;
+  }
+  .shape-value .icon {
+    right: 2px;
   }
 }

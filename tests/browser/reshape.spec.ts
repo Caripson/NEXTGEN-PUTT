@@ -88,8 +88,18 @@ test('Drag a linked length, turn, and elevation as transactions. Undo, cancel, u
   expect(turned.parts[2].turn).toBeLessThan(90)
   expect(turned.parts[3].yaw).toBeCloseTo(turned.parts[2].turn!, 6)
   expect(validate(turned)).toEqual([])
-  await page.keyboard.press('v')
-  await property.selectOption('rise')
+  // Switch camera and dimension in a single event loop turn. Remember
+  // precisely the target the player sees before the first oblique frame.
+  const beforeFrame = await property.evaluate((el: HTMLSelectElement) => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, code: 'KeyV', key: 'v' }))
+    el.value = 'rise'
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+    return document.querySelector('.edit-surface path[data-dimension="rise"]')?.getAttribute('d')
+  })
+  expect(beforeFrame).toBeTruthy()
+  await expect(button(page, '3D')).toHaveAttribute('aria-pressed', 'true')
+  await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
+  expect(await handle(page).getAttribute('d')).toEqual(beforeFrame)
   await drag(page, 0, -23)
   await capture('elevation')
   const raised = await save(page)
@@ -102,8 +112,25 @@ test('Drag a linked length, turn, and elevation as transactions. Undo, cancel, u
     [568, 320],
   ]) {
     await page.setViewportSize({ width, height })
+    await tap('3D')
+    await expect(button(page, '3D')).toHaveAttribute('aria-pressed', width === 320 ? 'true' : 'false')
     await tap('Increase dimension')
     await capture('shape-' + width)
+    expect(
+      await page.locator('.shape-bar button, .shape-bar select').evaluateAll((nodes) =>
+        nodes.every((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect()
+          return (
+            x >= 0 &&
+            y >= 0 &&
+            x + width <= innerWidth &&
+            y + height <= innerHeight &&
+            width >= 44 &&
+            height >= 44
+          )
+        }),
+      ),
+    ).toBe(true)
     await tap('Decrease dimension')
     await drag(page, 0, 11)
   }
