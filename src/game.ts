@@ -310,7 +310,7 @@ export class Game {
         const holes = data.holes.map((h) => copyOf(h, h.name))
         this.invitation = { file: envelope(holes, data.name), index: 0 }
         this.screen = 'invitation'
-        await this.setCourse(holes[0], 1)
+        await this.setCourse(holes[0], { flag: 1 })
       } catch (error) {
         if (this.closed) return
         this.invitation = undefined
@@ -396,22 +396,29 @@ export class Game {
     this.screen = 'settings'
     this.changed()
   }
-  private async setCourse(hole: Hole, flagNumber?: number, progress = 0) {
-    this.course = compile(hole)
+  /** Load with input and the clock suspended. Install the new camera, lie
+   * and turn before drawing, so neither the old course nor a menu camera
+   * can be underneath the new controls while shaders are still compiling. */
+  private async setCourse(
+    hole: Hole,
+    { flag, progress = 0, enter }: { flag?: number; progress?: number; enter?: () => void } = {},
+  ) {
+    const course = compile(hole)
+    this.course = course
     this.loading = true
-    this.flagNumber = flagNumber ?? this.number
-    await this.world!.load(this.course, this.flagNumber, (n) => {
+    this.flagNumber = flag ?? this.number
+    await this.world!.load(course, this.flagNumber, (n) => {
       this.progress = progress + (1 - progress) * n
       this.changed()
     })
-    if (this.screen === 'home' && hole.id === 'krabi' && this.flagNumber === 9) {
-      // Assembling the scene does not compile its shaders. Keep the splash
-      // until the very first frame of the real menu has been drawn.
-      this.render(0, true)
-      this.progress = 0.96
-      this.changed()
-      await this.world!.presented()
-    }
+    if (this.closed || course !== this.course) return
+    enter?.()
+    this.render(0, true)
+    this.progress = 0.96
+    this.changed()
+    await this.world!.presented()
+    if (this.closed || course !== this.course) return
+    this.last = 0
     this.progress = 1
     this.loading = false
     this.changed()
@@ -428,7 +435,7 @@ export class Game {
     entry.index = (entry.index + delta + list.length) % list.length
     this.progress = 0
     try {
-      await this.setCourse(list[entry.index], entry.index + 1)
+      await this.setCourse(list[entry.index], { flag: entry.index + 1 })
     } catch {
       this.linkError = 'invalid'
       await this.home()
@@ -495,11 +502,14 @@ export class Game {
       this.countDown = false
       this.resumeAfterReplay = this.round
     }
-    if (!instant) await this.setCourse(clip.hole, clip.flag)
-    this.playback = new Playback(clip, instant)
-    this.screen = 'watch'
-    this.world?.rig.reset()
-    this.last = 0
+    const enter = () => {
+      this.playback = new Playback(clip, instant)
+      this.screen = 'watch'
+      this.world?.rig.reset()
+      this.last = 0
+    }
+    if (!instant) return this.setCourse(clip.hole, { flag: clip.flag, enter })
+    enter()
     this.changed()
   }
   async closeWatch() {
@@ -515,8 +525,8 @@ export class Game {
     } else if (this.resumeAfterReplay) {
       const r = (this.round = this.resumeAfterReplay)
       this.resetReplay()
-      await this.setCourse(r.holes[r.index])
       this.screen = 'game'
+      await this.setCourse(r.holes[r.index])
     } else {
       this.resetReplay()
       await this.home()
@@ -533,8 +543,7 @@ export class Game {
     this.playback = undefined
     this.challenge = clip
     this.attempts = []
-    await this.setCourse(clip.hole, clip.flag)
-    this.retryChallenge()
+    await this.setCourse(clip.hole, { flag: clip.flag, enter: () => this.retryChallenge() })
   }
   retryChallenge() {
     if (!this.challenge || !this.course) return
@@ -751,7 +760,7 @@ export class Game {
         )
       this.setup.listName = this.lang.playlist + ' ' + (this.library.playlists.length + 1)
       this.screen = 'setup'
-      await this.setCourse(this.setup.hole, undefined, 0.38)
+      await this.setCourse(this.setup.hole, { progress: 0.38 })
     } catch (error) {
       console.error(error)
       this.error = this.lang.loadError
@@ -815,20 +824,19 @@ export class Game {
     this.setup = undefined
     this.studio?.lab?.dispose()
     this.studio = undefined
-    await this.setCourse(r.holes[r.index])
-    this.sim = resumeStroke(r, this.course!)
-    if (this.sim) this.record(r, this.sim)
-    this.serial = r.serial
-    this.busy = 0
-    this.previous = undefined
-    this.screen = 'game'
-    this.clock.reset()
-    this.resetView()
-    if (r.pending) {
-      this.aim = r.pending.shot.yaw
-      this.view.yaw = this.aim
-    }
-    this.changed()
+    await this.setCourse(r.holes[r.index], {
+      enter: () => {
+        this.sim = resumeStroke(r, this.course!)
+        if (this.sim) this.record(r, this.sim)
+        this.serial = r.serial
+        this.busy = 0
+        this.previous = undefined
+        this.screen = 'game'
+        this.clock.reset()
+        this.resetView()
+        if (r.pending) this.aim = this.view.yaw = r.pending.shot.yaw
+      },
+    })
   }
   async advanceHole() {
     const r = this.round,
@@ -851,15 +859,18 @@ export class Game {
         await this.start(r.mode, [hole], r.players)
         if (paused || document.hidden) this.pause()
       } else {
-        await this.setCourse(next.hole, r.index + 2)
-        if (this.round !== r) return
-        nextHole(r, this.course!)
-        this.store.remember(next.hole)
-        this.persist()
-        this.clock.reset()
-        this.resetView()
-        this.intro()
-        this.changed()
+        await this.setCourse(next.hole, {
+          flag: r.index + 2,
+          enter: () => {
+            if (this.round !== r) return
+            nextHole(r, this.course!)
+            this.store.remember(next.hole)
+            this.persist()
+            this.clock.reset()
+            this.resetView()
+            this.intro()
+          },
+        })
       }
     } catch {
       // A missing connection must not discard the score or arm a new timer.
@@ -922,18 +933,22 @@ export class Game {
     this.world?.setTrace([])
     const numbered = ['local', 'tour', 'playoff'].includes(mode)
     const flag = numbered ? 1 : singleFlag(holes[0])
+    const enter = () => {
+      this.setup = undefined
+      this.round = createRound(mode, holes, players, this.course!, seed)
+      this.screen = 'game'
+      if (mode !== 'test' && mode !== 'challenge') this.store.remember(holes[0])
+      this.persist()
+      this.clock.reset()
+      this.toast = ''
+      this.busy = 0
+      this.resetView()
+      this.intro()
+    }
     if (this.course?.hole !== holes[0] || numbered || this.flagNumber !== flag)
-      await this.setCourse(holes[0], flag)
-    this.setup = undefined
-    this.round = createRound(mode, holes, players, this.course!, seed)
-    this.screen = 'game'
-    if (mode !== 'test' && mode !== 'challenge') this.store.remember(holes[0])
-    this.persist()
-    this.clock.reset()
-    this.toast = ''
-    this.busy = 0
-    this.resetView()
-    this.intro()
+      return this.setCourse(holes[0], { flag, enter })
+    // Quick Play on the visible tee keeps its continuous camera transition.
+    enter()
     this.changed()
   }
   private intro() {
@@ -970,6 +985,7 @@ export class Game {
     this.changed()
   }
   escape() {
+    if (this.loading) return
     if (this.flying && this.screen === 'game' && this.round?.stage === 'ready') {
       this.skipIntro()
       return
