@@ -66,6 +66,10 @@ test('Sculpt a playable green, lift a hill, open a rail, inspect in 3D, play and
   await expect(page.locator('.piece-title b')).toHaveText('Freeform green')
   await tap('Draw area')
   await tap('Sand')
+  await expect(page.getByRole('switch', { name: 'Follow the deck' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
   for (const [x, y] of [
     [370, 351],
     [462, 352],
@@ -80,6 +84,8 @@ test('Sculpt a playable green, lift a hill, open a rail, inspect in 3D, play and
   await tap('Apply')
   const updated = await save(page)
   expect(updated.parts.find((p) => p.kind === 'sand')?.outline).toHaveLength(10)
+  expect(updated.parts.find((p) => p.kind === 'sand')?.drape).toBe(true)
+  expect(validate(updated)).toEqual([])
   expect(updated.parts.find((p) => p.kind === 'contour')).toEqual(shape)
   expect(errors).toEqual([])
 })

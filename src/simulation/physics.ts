@@ -347,7 +347,12 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
   }
   if (!wasGround && b.vy <= 0) {
     const patch = patchAt(c, b.x, b.y - R, b.z)
-    if (patch?.kind === 'water' && b.y - R <= patch.y && previousY - R >= patch.y - 0.001) {
+    if (
+      patch?.kind === 'water' &&
+      !patch.drape &&
+      b.y - R <= patch.y &&
+      previousY - R >= patch.y - 0.001
+    ) {
       finish(s, 'water')
       return
     }

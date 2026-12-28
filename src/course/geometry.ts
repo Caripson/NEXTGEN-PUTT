@@ -21,7 +21,7 @@ import {
 } from './model'
 
 import { contourMesh, outline, knots, inPatch } from './contour'
-import { area } from './triangulate'
+import { area, triangulate } from './triangulate'
 import {
   curb,
   isRotating,
@@ -103,6 +103,7 @@ export interface Course {
   sockets: Socket[]
   movers: Part[]
   grid: Map<number, Cell>
+  coatings: Map<string, Part>
   bounds: Bounds
   maxMovingSpeed: number
 }
@@ -355,6 +356,7 @@ export function compile(hole: Hole): Course {
     sockets: [],
     movers: [],
     grid: new Map(),
+    coatings: new Map(),
     maxMovingSpeed: 0,
     bounds: {
       minX: Infinity,
@@ -466,6 +468,11 @@ export function compile(hole: Hole): Course {
       }
     }
   }
+  for (const p of hole.parts)
+    if (p.drape) {
+      const support = paintSupport(s, p)
+      if (support) s.coatings.set(p.id, support)
+    }
   for (const p of s.movers) {
     const arm = p.kind === 'slider' ? p.width! * 0.5 : moverRadius(p)
     s.maxMovingSpeed = Math.max(s.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
@@ -497,10 +504,56 @@ export function floorAt(s: Course, x: number, z: number, ceiling = Infinity): Fa
     }
   return out
 }
+// Project a painted hazard onto the deck whose height is closest to the
+// chosen level. Bind once per compile, never per ball, so the same projection
+// is used by rendering, AI and the solver. Probe triangle interiors when
+// the centre of a concave shape lies in its cut-out.
+export function paintSupport(s: Course, p: Part) {
+  const at = (x: number, z: number) => {
+    const cell = cellAt(s, x, z)
+    let nearest = Infinity,
+      out: Part | undefined
+    if (cell)
+      for (const f of cell.faces) {
+        if (f.roof || f.owner.id === p.id || !contains(f, x, z)) continue
+        const d = Math.abs(planeY(f, x, z) - p.y)
+        if (d < nearest - 1e-7) {
+          out = f.owner
+          nearest = d
+        }
+      }
+    return out
+  }
+  const main = inPatch(p, p.x, p.z) && at(p.x, p.z)
+  if (main) return main
+  const rim = patchCorners(p)
+  for (const [a, b, c] of triangulate(rim)) {
+    const host = at((rim[a].x + rim[b].x + rim[c].x) / 3, (rim[a].z + rim[b].z + rim[c].z) / 3)
+    if (host) return host
+  }
+  for (const q of rim) {
+    const host = at(q.x, q.z)
+    if (host) return host
+  }
+}
 export function patchAt(s: Course, x: number, y: number, z: number): Part | undefined {
   const cell = cellAt(s, x, z)
   if (cell)
     for (const p of cell.patches) {
+      if (p.drape) {
+        const owner = s.coatings.get(p.id)
+        if (!owner || !inPatch(p, x, z)) continue
+        for (const f of cell.faces) {
+          if (
+            !f.roof &&
+            f.owner.id === owner.id &&
+            contains(f, x, z) &&
+            Math.abs(planeY(f, x, z) - y) < 0.019
+          )
+            return p
+        }
+        continue
+      }
       if (y > p.y + 0.06 || y < p.y - 0.14) continue
       if (inPatch(p, x, z)) return p
     }

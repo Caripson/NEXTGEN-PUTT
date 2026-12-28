@@ -165,3 +165,24 @@ test('course files bound custom outlines, knot count and mound placement and pre
   fails({ outline: Array(49).fill(fork[0]) })
   fails({ outline: fork.slice(0, 2) })
 })
+
+test('paint adheres to just one physical layer, including the slope directly under a bridge', () => {
+  const hill = { ...part('hill', 'hill', 0, 2), height: 0.48, length: 4, width: 4 }
+  const bridge = { ...part('bridge', 'bridge', 0, 2, 2), width: 3 }
+  const sand = { ...part('sand', 'trap'), drape: true, width: 3, length: 3 }
+  const stamp = () => compile({ ...hole(hill), parts: [hill, sand, bridge] })
+  let c = stamp()
+  assert.equal(c.coatings.get('trap')?.id, 'hill')
+  for (const z of [-1.25, 0, 0.68, 1.14]) {
+    const y = planeY(floorAt(c, 0, z, 1)!, 0, z)
+    assert.equal(patchAt(c, 0, y, z)?.id, 'trap')
+    assert.equal(patchAt(c, 0, 2, z), undefined)
+  }
+  sand.y = 1.96
+  c = stamp()
+  assert.equal(c.coatings.get('trap')?.id, 'bridge')
+  assert.equal(patchAt(c, 0, 2, 0)?.id, 'trap')
+  assert.equal(patchAt(c, 0, 0.48, 0), undefined)
+  sand.z = 10
+  assert.ok(validate(stamp().hole).some((i) => i.key === 'support' && i.id === 'trap'))
+})

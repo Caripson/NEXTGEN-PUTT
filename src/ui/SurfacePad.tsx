@@ -185,7 +185,20 @@ export function SurfacePad({ g }: { g: Game }) {
                   ))}
                 </div>
               )}
-              <p>{hint}</p>
+              {!view.inspect && a.nodes.length > 0 && <p>{hint}</p>}
+              {!field && (
+                <>
+                  <label className="prop-field">
+                    {b.drape}
+                    <Switch
+                      name={b.drape}
+                      value={a.drape}
+                      change={(drape) => change(() => pad.change({ drape }))}
+                    />
+                  </label>
+                  {a.drape && <p>{b.follow}</p>}
+                </>
+              )}
               {a.nodes.length > 0 && controls}
               {earth ? (
                 <>
@@ -355,7 +368,7 @@ export function SurfacePad({ g }: { g: Game }) {
       <div className="studio-viewbar">
         {tool(
           'pencil',
-          b.rim,
+          b.title,
           () => {
             if (view.inspect) s.inspect()
             s.pan = false

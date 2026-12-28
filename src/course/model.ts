@@ -97,6 +97,8 @@ export interface Mound {
 export const MAX_KNOTS = 48
 export const MAX_MOUNDS = 6
 export interface Part extends Point {
+  /** Bind a sand or water shape to one physical deck on a multi-level hole. */
+  drape?: boolean
   outline?: OutlinePoint[]
   mounds?: Mound[]
   id: string

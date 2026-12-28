@@ -32,6 +32,8 @@ float edgeDistance(vec2 p){
   #ifdef NG_BOUNDARY
     if(ngEdge.w<0.){
       float nearest=100.;
+      bool draped=ngEdge.y>0.5;
+      bool inside=!draped;
       int row=int(ngEdge.x+.5);
       int count=int(-ngEdge.w+.5);
       for(int k=0;k<${MAX_KNOTS};k++){
@@ -39,10 +41,11 @@ float edgeDistance(vec2 p){
         vec4 ab=texelFetch(ngBoundary,ivec2(k,row),0);
         vec2 d=ab.zw-ab.xy;
         vec2 v=p-ab.xy;
+        if(draped&&((ab.y>p.y)!=(ab.w>p.y))&&p.x<ab.x+(v.y*d.x)/d.y)inside=!inside;
         vec2 r=v-d*clamp(dot(v,d)/max(1e-12,dot(d,d)),0.,1.);
         nearest=min(nearest,dot(r,r));
       }
-      return sqrt(nearest);
+      return inside?sqrt(nearest):-1.;
     }
   #endif
   if(ngEdge.w<.001)return 1.;
@@ -166,6 +169,7 @@ const pigment = `
     vec4 current=texture2D(ngWave,p*.36+ngClock*vec2(-.031,.022));
     float v=ripple.g+ripple.a-1.;
     float shore=edgeDistance(p);
+    if(shore<0.) discard;
     float depth=smoothstep(.0,.31,shore);
     float edge=1.-smoothstep(.006,.086,shore+.036*(current.x-.5));
     float caustic=pow(abs(current.y*current.z+ripple.b*ripple.r),3.);
@@ -184,6 +188,7 @@ const pigment = `
     float closeUp=1.-smoothstep(.0012,.006,length(fwidth(p)));
     float fine=(grain(floor(p*320.))-.5)*closeUp;
     float outline=edgeDistance(p);
+    if(outline<0.) discard;
     float shore=outline+(.011*mineral+.019*value+.012*fine);
     vec2 local=mat2(ngTerrain.y,-ngTerrain.z,ngTerrain.z,ngTerrain.y)*p;
     float rake=(local.y+.036*sin(local.x*3.14)+.008*value)*133.;
@@ -264,7 +269,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
         : 0
     const lateral = (p.x - owner.x) * Math.cos(yaw * DEG) + (p.z - owner.z) * Math.sin(yaw * DEG)
     if (lift && owner.outline)
-      edges.push(boundaries.length / (MAX_KNOTS * 4) - 1, 0, 0, -owner.outline.length)
+      edges.push(boundaries.length / (MAX_KNOTS * 4) - 1, owner.drape ? 1 : 0, 0, -owner.outline.length)
     else if (lift) {
       const along = (p.x - owner.x) * Math.sin(yaw * DEG) - (p.z - owner.z) * Math.cos(yaw * DEG)
       edges.push(lateral, owner.width! * 0.5, along, owner.length! * 0.5)
@@ -299,8 +304,31 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
           boundaries.push(a.x, a.z, b.x, b.z)
         }
       }
-      for (const i of patch.outline ? triangulate(corners).flat() : [0, 1, 2, 2, 3, 0])
-        push(corners[i], tint(patch.kind === 'water' ? '#208aa0' : '#ecc374'), raw.kind, patch, 0.003)
+      const shade = tint(patch.kind === 'water' ? '#208aa0' : '#ecc374')
+      const host = c.coatings.get(patch.id)
+      if (host) {
+        // Reuse the exact same triangle vertices. The shader clips this
+        // thin layer to the painted outline without inventing a flat floor.
+        const minX = Math.min(...corners.map((q) => q.x)),
+          maxX = Math.max(...corners.map((q) => q.x))
+        const minZ = Math.min(...corners.map((q) => q.z)),
+          maxZ = Math.max(...corners.map((q) => q.z))
+        for (const f of c.faces) {
+          if (f.roof || f.owner.id !== host.id) continue
+          const { a, b, c: d } = f
+          if (
+            Math.min(a.x, b.x, d.x) > maxX ||
+            Math.max(a.x, b.x, d.x) < minX ||
+            Math.min(a.z, b.z, d.z) > maxZ ||
+            Math.max(a.z, b.z, d.z) < minZ
+          )
+            continue
+          for (const q of [a, b, d]) push(q, shade, raw.kind, patch, 0.0025)
+        }
+      } else if (!patch.drape) {
+        for (const i of patch.outline ? triangulate(corners).flat() : [0, 1, 2, 2, 3, 0])
+          push(corners[i], shade, raw.kind, patch, 0.003)
+      }
     }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))

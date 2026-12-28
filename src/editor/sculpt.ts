@@ -1,4 +1,4 @@
-import { compile, floorAt, planeY, type Course } from '../course/geometry'
+import { compile, floorAt, paintSupport, planeY, type Course } from '../course/geometry'
 import {
   knots,
   rectangle,
@@ -32,7 +32,7 @@ export type SculptMode = 'rim' | 'rail' | 'earth'
 export type Pattern = 'rectangle' | 'oval' | 'kidney' | 'dogleg'
 export const groundTools = ['contour', 'sand', 'water'] as const
 export const patterns = ['rectangle', 'oval', 'kidney', 'dogleg'] as const
-export type Problem = 'points' | 'loop' | 'bounds' | 'peak' | 'limit' | 'markers'
+export type Problem = 'points' | 'loop' | 'bounds' | 'peak' | 'limit' | 'markers' | 'support'
 interface Version {
   kind: GroundTool
   surface: Surface
@@ -42,6 +42,7 @@ interface Version {
   active: number
   peak: number
   markers: boolean
+  drape: boolean
 }
 interface SurfacePlan {
   part?: Part
@@ -164,12 +165,13 @@ export class Sculpt {
     this.state = {
       kind: source?.kind === 'water' || source?.kind === 'sand' ? source.kind : 'contour',
       surface: source?.surface ?? 'felt',
-      level: source?.y ?? level,
+      level: source?.y ?? clamp(level, -8, 24),
       nodes,
       peaks,
       active: nodes.length - 1,
       peak: peaks.length - 1,
       markers: this.automatic,
+      drape: source ? !!source.drape : !!course.faces.length,
     }
   }
   get data() {
@@ -247,6 +249,7 @@ export class Sculpt {
       })),
     }
     if (field) {
+      delete obj.drape
       obj.surface = surface
       obj.mounds = peaks.map((m) => {
         const q = toContourLocal(obj, m.x, m.z)
@@ -256,8 +259,11 @@ export class Sculpt {
     } else {
       delete obj.mounds
       delete obj.surface
+      if (this.data.drape) obj.drape = true
+      else delete obj.drape
     }
     if (!validContour(obj)) return { problem: 'peak' }
+    if (obj.drape && !paintSupport(this.course, obj)) return { problem: 'support' }
     const parts = this.course.hole.parts.map((p) => (p.id === obj.id ? obj : p))
     if (!this.source) parts.push(obj)
     if (field && markers && !this.pending) {
@@ -297,7 +303,7 @@ export class Sculpt {
       this.restore(entry)
     }
   }
-  change(patch: Partial<Pick<Version, 'kind' | 'surface' | 'level' | 'markers'>>) {
+  change(patch: Partial<Pick<Version, 'kind' | 'surface' | 'level' | 'markers' | 'drape'>>) {
     this.commit(patch)
   }
   pattern(name: Pattern, focus: Point) {

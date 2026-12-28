@@ -32,6 +32,7 @@ export function inPatch(p: Part, x: number, z: number) {
   return !p.outline || inside(p.outline, q.x, q.z)
 }
 export function validContour(p: Part) {
+  if (p.drape !== undefined && p.kind !== 'sand' && p.kind !== 'water') return false
   if (!(p.outline || p.mounds)) return true
   if (!isShape(p)) return false
   const loop = knots(p)

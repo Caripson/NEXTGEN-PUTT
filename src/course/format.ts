@@ -96,6 +96,7 @@ const part = object(
     decor: options(scenery),
     mount: options(mounts),
     mirror: bool,
+    drape: bool,
     outline: array(
       object({ x: number(-0.5, 0.5), z: number(-0.5, 0.5), rail: bool }, ['x', 'z']),
       MAX_KNOTS,

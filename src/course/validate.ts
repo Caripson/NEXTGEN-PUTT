@@ -30,6 +30,7 @@ export type IssueKey =
   | 'disconnected'
   | 'jump'
   | 'exposed'
+  | 'support'
   | 'tooClose'
   | 'moving'
 export interface Issue {
@@ -82,6 +83,7 @@ export function validate(hole: Hole, c = compile(hole)): Issue[] {
   if (!c.faces.length) add('empty')
   for (const raw of hole.parts) {
     const p = normalize(raw)
+    if (p.drape && !c.coatings.has(p.id)) add('support', p.id)
     if (
       isMovingTool(p.kind) &&
       p.speed &&
