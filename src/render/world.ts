@@ -46,7 +46,7 @@ function landscapeKey(c: Course) {
     c.hole.parts.filter(
       (p) =>
         isTrack(p) ||
-        (env.place === 'krabi' && tidalPalm(p)) ||
+        (env.place === 'krabi' && (tidalPalm(p) || p.kind === 'island')) ||
         (env.place === 'stockholm' && p.decor === 'redHouse'),
     ),
   ])

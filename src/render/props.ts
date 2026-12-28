@@ -15,8 +15,9 @@ import { props } from './objects/details'
 import { seaside } from './objects/seaside'
 import { batches, local, buildKit, type Model, type Batches } from './objects/kit'
 type Random = () => number
+import { Meadow } from './reeds'
 import { Foliage } from './foliage'
-import { clump, palm } from './botany'
+import { palm } from './botany'
 export { clump } from './botany'
 export function blossoms(art: Art, base: Point, n: number, spread: number, rnd: Random, color: Paint) {
   for (let i = 0; i < n; i++) {
@@ -182,7 +183,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   const kit = batches(detail)
   const quality = detail ? (parts.length > 80 ? 'medium' : 'high') : 'low'
   const needles = new Foliage('spruce', quality)
-  const blades = new Foliage('marram', quality)
+  const blades = new Meadow('rush', quality)
   const flowers = new Foliage('bougainvillea', quality)
   const sprays = new Foliage('spray', quality)
   const lights: Lantern[] = []
@@ -213,8 +214,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
           bamboo(solid, offset(p, i * 72, h * 0.08), h * (0.76 + rnd() * 0.37), rnd, !model.detail)
         break
       case 'reeds':
-        blades.tuft(p, h, 5, 0xc3de89)
-        clump(solid, p, h * 0.89, rnd, '#718943', 6)
+        blades.add(p, h, 0xd4eec2)
+        blades.add(place(p, h * 0.157, 0, h * 0.18), h * 0.77, 0xe9f9af)
         break
       case 'flowers': {
         solid.put('box', place(p, 0, -h * 0.103), h * 0.88, h * 0.23, h * 1.02, '#a74e2d', a)

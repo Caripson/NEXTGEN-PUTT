@@ -26,7 +26,6 @@ const vegetation = {
   palm: 'frond',
   pine: 'spruce',
   bamboo: 'spray',
-  reeds: 'marram',
   flowers: 'bougainvillea',
 } as const
 const urls = { teak, turf, karst, canopy, clouds, afterglow, strata, schist, facade, ...flora }

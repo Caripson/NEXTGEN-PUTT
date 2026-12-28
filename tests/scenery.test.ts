@@ -281,3 +281,35 @@ test('Coconut ribs stay rooted as individual high-quality blades lift in the win
     disposeTree(mesh)
   }
 })
+
+import { Meadow } from '../src/render/reeds'
+test('Dune grass and bulrushes use fixed roots, flexing tips and at most two instance batches', () => {
+  for (const species of ['marram', 'rush'] as const) {
+    let last = 0
+    for (const detail of ['low', 'medium', 'high'] as const) {
+      const nursery = new Meadow(species, detail)
+      for (let i = 0; i < 240; i++) nursery.add({ x: i * 0.23, y: -0.54, z: -2 }, 0.74 + i / 480)
+      const root = nursery.build()
+      const { draws, triangles } = inspect(root)
+      assert.ok(draws <= 2 && triangles < 120000 && triangles > last)
+      last = triangles
+      let sprouts = 0
+      for (const m of root.children) {
+        assert.ok(m instanceof T.InstancedMesh)
+        sprouts += m.count
+        const { blade, position, color } = m.geometry.attributes
+        assert.ok(blade.count === position.count && position.count === color.count)
+        let anchored = 0,
+          moving = 0
+        for (let j = 0; j < position.count; j++) {
+          if (blade.getX(j) === 0) anchored++
+          if (blade.getX(j) > 0.71) moving++
+        }
+        assert.ok(anchored >= 20 && moving >= 1)
+        assert.ok(m.geometry.index?.array.every((i: number) => i < position.count))
+      }
+      assert.equal(sprouts, 240)
+      disposeTree(root)
+    }
+  }
+})

@@ -23,7 +23,7 @@ export const environments: Record<Place, Environment> = {
   tylosand: {
     load: async () => (await import('./tylosand')).tylosand,
     palette: [0x428bc4, 0xffe6c6, 0x317da1, 0x95d6ce, -0.52],
-    plants: ['marram', 'spruce'],
+    plants: ['spruce'],
   },
   stockholm: {
     load: async () => (await import('./stockholm')).stockholm,

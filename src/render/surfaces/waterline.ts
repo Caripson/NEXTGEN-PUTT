@@ -100,7 +100,9 @@ export class Waterline {
           node instanceof T.Points ||
           node instanceof T.Sprite ||
           (node instanceof T.Mesh &&
-            (node.material.userData?.breakers || node.material.userData?.species))
+            (node.material.userData?.breakers ||
+              node.material.userData?.species ||
+              node.material.userData?.meadow))
         ) {
           skip.push(node)
           node.visible = false

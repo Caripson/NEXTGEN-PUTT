@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { reedMaterial } from '../reeds'
 import { leafMaterial } from '../foliage'
 import type { Detail } from '../types'
 import type { Materials } from './library'
@@ -151,11 +152,17 @@ const finishes: Record<Finish, string> = {
     vec3 ripple=texture2D(ngWave,p.xz*.08).rgb;
     float grit=grayOf(texture2D(ngCliff,p.xz*.82).rgb);
     float wet=1.-smoothstep(-.97,-.66,p.y+.12*(ripple.r-.5));
-    float dune=.5+.5*cos(p.z*54.+p.x*14.+(ripple.g-.5)*8.);
-    float v=.705+.24*ripple.g+.21*ripple.r+.39*(grit-.5)+.044*dune;
-    diffuseColor.rgb*=v*(1.-wet*.48);
-    relief=.005*(grit+dune);
-    sheen=.025+wet*.23;
+    vec3 streaks=texture2D(ngWave,p.xz*.482).rgb;
+    float phase=p.z*42.+p.x*9.+(ripple.g-.5)*15.+sin(3.*p.x+streaks.g*1.746);
+    float dune=.5+.5*cos(phase);
+    float interference=.58+.42*cos(phase*.523+streaks.z*3.59);
+    float duneArea=smoothstep(.316,.767,ripple.r+.44*(streaks.x-.36))*(1.-wet);
+    float v=.725+.188*ripple.g+.23*ripple.r+.4*(grit-.5)+.08*dune*duneArea+.154*(streaks.x-.5);
+    float grain=randomOf(floor(p.xz*372.));
+    float speck=1.-smoothstep(.002,.006,fwidth(p.x)+fwidth(p.z));
+    diffuseColor.rgb*=(v+speck*(grain-.5)*.212)*(1.-wet*.48);
+    relief=.0033*grit+.001*streaks.b+.0044*duneArea*dune*interference;
+    sheen=.022+wet*.23+.153*speck*smoothstep(.9,1.,grain);
   `,
   blade: `
     vec2 leafUv=(p.xy+p.zy*vec2(.831,.031))*vec2(.71,1.93);
@@ -416,6 +423,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         `,
           )
       }
+      return
+    }
+    if (mat.userData.meadow && mat instanceof T.MeshLambertMaterial) {
+      reedMaterial(o, mat, kit)
       return
     }
     if (mat.userData.species && mat instanceof T.MeshLambertMaterial) {

@@ -4,7 +4,8 @@ import { offset, point, seeded } from '../course/model'
 import { Art, place, tint } from './art'
 import { Foliage } from './foliage'
 import { sceneryBounds } from './clearance'
-import { clump, house } from './props'
+import { Meadow } from './reeds'
+import { house } from './props'
 import type { Designer } from './types'
 
 import { Mills } from './objects/mill'
@@ -14,7 +15,7 @@ export const kinderdijk: Designer = (course, detail) => {
     garden = new Art({ box: 'grass', clod: 'leaves', crown: 'leaves', taper: 'bark' }),
     bed = new Art({ leaf: 'cloth', mesh: 'cloth' }),
     bank = new Art('masonry'),
-    reeds = new Art({ mesh: 'cloth', taper: 'bark' }),
+    reeds = new Meadow('rush', detail),
     plumes = new Foliage('marram', detail),
     rnd = seeded(3235)
   const veg = course.hole.conditions.vegetation
@@ -70,11 +71,10 @@ export const kinderdijk: Designer = (course, detail) => {
     }
     for (let i = 0; i < (low ? 27 : 62) * veg; i++) {
       const p = point(x - side * (0.25 + rnd() * 0.54), WATER, -18 + rnd() * 22)
-      clump(reeds, p, 0.86 + 1.12 * rnd(), rnd, i % 2 ? '#748b31' : '#a39546', 5)
-      plumes.tuft(place(p, side * 0.54, 0.167), 1.25 + rnd() * 0.56, 3, '#acc974')
-      const tip = offset(p, 94, 0.12, 0, 0.81 + rnd() * 0.61)
-      reeds.beam(p, tip, 0.023, '#779342')
-      reeds.beam(tip, place(tip, 0.023, 0.28), 0.072, '#7c4226')
+      const h = 0.95 + 0.783 * rnd()
+      reeds.add(p, h, i % 2 ? '#c5ed97' : '#e9d088')
+      if (i % 3) reeds.add(place(p, side * 0.267, 0, 0.16), h * (0.76 + 0.18 * rnd()), '#e7eeab')
+      else plumes.tuft(place(p, side * 0.54, 0.167), 0.87 + rnd() * 0.56, 3, '#acc974')
     }
     for (let row = 0; row < 8; row++) {
       const q = point(x + side * (1.72 + row * 1.14), -0.27, minZ - 7)
@@ -108,7 +108,6 @@ export const kinderdijk: Designer = (course, detail) => {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      grass.rotation.z = -Math.sin(sec * 1.18) * t.wind.x * 0.0046
       wings.update(sec)
     },
   }
