@@ -242,7 +242,12 @@ export class Rig {
         // steeper default obscures the flag with the player card on tablets.
         const climb = c.hole.conditions.place === 'singapore' ? 0.123 : 0.162
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346)
-        start = boom(c, ball, yaw, d, d * (Math.max(0.08, 0.52 - compact * 0.123 + frame.pitch) + drop))
+        // At the oasis and in the sinkhole the landmarks rise almost
+        // vertically. Reveal the passage without sacrificing pull distance.
+        const place = c.hole.conditions.place
+        const horizon = place === 'giza' ? 0.298 : place === 'cenote' ? 0.391 : 0.52
+        const eye = Math.min(horizon, 0.52 - compact * 0.123)
+        start = boom(c, ball, yaw, d, d * (Math.max(0.08, eye + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))

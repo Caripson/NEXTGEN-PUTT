@@ -27,11 +27,12 @@ export function example(scene: Scene): Hole {
   const file: Hole = { id: scene, revision: 1, name: '', conditions, parts, par: 3 }
   if (scene === 'temple') {
     file.name = 'Temple of the Sun'
+    file.revision = 2
     conditions.daylight = 0.72
     conditions.border = 'brass'
     conditions.wind = 2.3
     conditions.turf = '#348474'
-    add('pyramidGate', 0, -4.36, { height: 1.04, width: 1.03, length: 2.08 })
+    add('pyramidGate', 0, -4.115, { height: 1.384, width: 1.07, length: 1.95 })
     add('cup', 0.16, -8.84)
     for (const s of [-1, 1]) {
       prop('obelisk', s * 1.813, -2.61, 2.1)
@@ -43,6 +44,7 @@ export function example(scene: Scene): Hole {
     }
     prop('acacia', -4.431, -1.734, 2.92)
     prop('dune', 4.153, -2.85, 1.33)
+    for (const s of [-1, 1]) prop('sphinx', s * 2.715, -9.967, 1.688, s * 21)
   } else if (scene === 'lagoon') {
     file.name = 'Crystal Lagoon'
     conditions.daylight = 0.48

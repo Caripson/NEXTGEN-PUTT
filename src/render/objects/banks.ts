@@ -12,6 +12,7 @@ import type { Detail } from '../types'
 export interface Root extends Point {
   soil: Soil
   radius: number
+  box?: { w: number; l: number; yaw: number }
 }
 
 interface Node extends Point {
@@ -21,13 +22,14 @@ interface Node extends Point {
 
 export function substrate(soil: Soil, region: Place) {
   if (soil === 'moss') return region === 'kyoto' ? '#789842' : '#7fa149'
-  if (soil === 'sand') return region === 'giza' ? '#e1ac6c' : '#f0cb8b'
+  if (soil === 'sand') return region === 'giza' ? '#f2c481' : '#f0cb8b'
   return region === 'vik' ? '#514c51' : region === 'wadi' ? '#bb643b' : '#9d8272'
 }
 
 const row = 65536
 function field(roots: Root[], detail: Detail, total: number) {
-  const largest = Math.max(...roots.map((q) => q.radius))
+  const size = (q: Root) => q.radius + (q.box ? Math.hypot(q.box.w, q.box.l) : 0)
+  const largest = Math.max(...roots.map(size))
   // Spend resolution on occupied cells. The cost is bounded even for
   // 240 scattered props spread over a large, otherwise empty hole.
   const budget = detail === 'high' ? 11000 : detail === 'medium' ? 5700 : 3200
@@ -35,7 +37,11 @@ function field(roots: Root[], detail: Detail, total: number) {
   const step = Math.max(0.026, largest / Math.max(3, Math.min(desired, Math.sqrt(budget / total))))
   const grid = new Map<number, Node>()
   for (const p of roots) {
-    const n = Math.ceil((p.radius * 1.24) / step) + 1
+    const n = Math.ceil((size(p) * 1.24) / step) + 1
+    const box = p.box
+    const co = box ? Math.cos(box.yaw) : 0,
+      si = box ? Math.sin(box.yaw) : 0
+
     const ix = Math.round(p.x / step),
       iz = Math.round(p.z / step)
     const phase = p.x * 3.47 - p.z * 2.52
@@ -52,7 +58,9 @@ function field(roots: Root[], detail: Detail, total: number) {
           0.088 * Math.sin(a * 3 + phase) +
           0.055 * Math.cos(a * 7 - phase) +
           0.021 * Math.sin(a * 13 - 2 * phase)
-        const d = Math.sqrt(dx * dx + dz * dz) / (reach * p.radius)
+        const u = box ? Math.max(0, Math.abs(dx * co + dz * si) - box.w) : dx
+        const vEdge = box ? Math.max(0, Math.abs(dx * si - dz * co) - box.l) : dz
+        const d = Math.sqrt(u * u + vEdge * vEdge) / (reach * p.radius)
         if (d > 1.06 + (1.6 * step) / p.radius) continue
         let q = grid.get(k)
         if (!q) {
@@ -76,7 +84,9 @@ export function banks(course: Course, roots: Root[], detail: Detail, land = isla
   const sorted = [...roots].sort((a, b) => b.radius - a.radius || a.x - b.x || a.z - b.z)
   const batches: Root[][] = []
   for (const p of sorted) {
-    const grid = batches.find(([q]) => q.soil === p.soil && q.y === p.y && q.radius <= p.radius * 2.2)
+    const grid = batches.find(
+      ([q]) => q.soil === p.soil && q.y === p.y && q.radius <= p.radius * 2.2 && !!q.box === !!p.box,
+    )
     if (grid) grid.push(p)
     else batches.push([p])
   }

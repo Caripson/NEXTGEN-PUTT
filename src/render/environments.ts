@@ -70,7 +70,7 @@ export const environments: Record<Place, Environment> = {
   giza: {
     load: async () => (await import('./giza')).giza,
     palette: [0x3f83a2, 0xffd294, 0x0d625a, 0x77c8a9, -0.35],
-    plants: ['marram', 'frond'],
+    plants: ['frond'],
   },
   cenote: {
     load: async () => (await import('./cenote')).cenote,

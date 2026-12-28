@@ -466,3 +466,12 @@ test('A harbour of 240 steamers or boathouses stays batched', () => {
     disposeTree(group)
   }
 })
+
+test('The oasis can display a full Studio collection of carved guardians or obelisks', () => {
+  for (const id of ['sphinx', 'obelisk', 'pyramid'] as const) {
+    const { group } = build(id, MAX_PARTS)
+    const { triangles, draws } = inspect(group)
+    assert.ok(triangles < 410000 && draws < 8, id + ' ' + triangles + ' ' + draws)
+    disposeTree(group)
+  }
+})

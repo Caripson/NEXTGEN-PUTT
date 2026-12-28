@@ -16,6 +16,26 @@ export function foundation(c: Course, art: Art, p: Part, roots: Root[]) {
     const soil = soilAt(c, p.x, p.z)
     if (soil !== undefined && p.y <= soil + 0.03) return
     if (def.floating || floorAt(c, p.x, p.z, p.y + 0.02) || kind === 'lantern') return
+    if (
+      kind === 'pyramid' ||
+      kind === 'sphinx' ||
+      (c.hole.conditions.place === 'giza' && ['obelisk', 'ruins'].includes(kind))
+    ) {
+      // Describe the footprint once. Sand follows all four corners even
+      // along the long flank of a rotated plinth.
+      const h = p.height ?? def.height
+      const w = kind === 'pyramid' ? 0.76 : kind === 'sphinx' ? 0.343 : kind === 'ruins' ? 0.624 : 0.173
+      const l = kind === 'sphinx' ? 0.882 : kind === 'ruins' ? 0.337 : w
+      roots.push({
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        radius: Math.max(0.31, Math.min(3.21, h * 0.49)),
+        soil: 'sand',
+        box: { w: h * w, l: h * l, yaw: p.yaw * DEG },
+      })
+      return
+    }
     base =
       def.group === 'details' || def.group === 'waterfront' || kind === 'redHouse'
         ? 'pier'

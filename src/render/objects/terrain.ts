@@ -76,22 +76,31 @@ export function terrain(m: Model) {
     }
     case 'dune': {
       const point = (v: number, a: number) => {
-        const r = v * 1.76 * (0.92 + 0.094 * Math.sin(a * 3 + v))
+        const r = v * 1.76 * (0.93 + 0.107 * Math.sin(a * 3 + v) + 0.038 * Math.cos(a * 5 + v))
+        const spine = Math.cos(a - 1.11)
+        const drift =
+          0.276 * v * spine + 0.098 * v * (Math.sin(4 * a + v) - 0.471 * Math.cos(3 * a - v))
         return at(
-          Math.cos(a) * r,
-          1 - v ** 1.78 * 1.23 + 0.065 * Math.sin(6 * a) * v,
+          Math.cos(a) * r - 0.255 * (1 - v * v),
+          1 - v ** 1.47 * (1.35 + drift) + 0.041 * Math.sin(6 * a) * v,
           Math.sin(a) * r * 0.714,
         )
       }
-      const layers = detail ? 13 : 5,
-        slices = detail ? 29 : 16
+      const layers = detail ? 24 : 6,
+        slices = detail ? 55 : 16
       for (let j = 0; j < layers; j++)
         for (let i = 0; i < slices; i++) {
           const u = j / layers,
             v = (j + 1) / layers,
             a = (i * Math.PI * 2) / slices,
             b = ((i + 1) * Math.PI * 2) / slices
-          sand.quad(point(u, a), point(u, b), point(v, b), point(v, a), '#edce96')
+          sand.quad(
+            point(u, a),
+            point(u, b),
+            point(v, b),
+            point(v, a),
+            tint('#f7cf8e', 1 - 0.105 * v - 0.053 * Math.sin(a * 4.52 + u * 7.12)),
+          )
         }
       for (let i = 0; i < (detail ? 8 : 4); i++)
         clump(

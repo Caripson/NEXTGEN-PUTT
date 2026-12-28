@@ -126,7 +126,12 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
   let landforms = 0
   for (const [index, p] of parts.entries()) {
     const larger =
-      p.decor === 'cliff' || p.decor === 'islet' || p.decor === 'mesa' || p.decor === 'stoneArch'
+      p.decor === 'cliff' ||
+      p.decor === 'islet' ||
+      p.decor === 'mesa' ||
+      p.decor === 'stoneArch' ||
+      p.decor === 'sphinx' ||
+      p.decor === 'dune'
     const model = local(kit, p, detail && index < 36 && (!larger || landforms++ < 8)),
       rnd = model.rnd
     const h = p.height ?? 2,

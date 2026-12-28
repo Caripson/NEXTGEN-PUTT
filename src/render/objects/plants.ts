@@ -1,6 +1,6 @@
 import { blend, offset } from '../../course/model'
 import { place, tint, type Art } from '../art'
-import { foliage } from '../relief'
+import { agave, fernFronds, shoots } from './understory'
 import type { Model } from './kit'
 
 export function deciduous(art: Art, m: Model) {
@@ -57,7 +57,16 @@ export function deciduous(art: Art, m: Model) {
       const c = offset(tip, yaw + k * 110, spread * h * rnd() * 0.397, 0, h * rnd() * 0.058)
       const w = spread * h * (0.39 + rnd() * 0.36)
       const color = tint(palette, 0.6 + u * 0.382 + rnd() * 0.36)
-      art.put('crown', c, w, h * (birch ? 0.19 : blossom ? 0.167 : 0.103), w * 0.88, color, k * 1.86)
+      art.put('crown', c, w * 0.933, h * (birch ? 0.16 : 0.094), w * 0.854, color, k * 1.86)
+      if (detail) {
+        const reach = birch ? 0.263 : 0.19
+        const hue = tint(color, 2.1).lerp(tint(birch ? '#cef6c4' : '#e5e8a4'), 0.48)
+        for (let l = 0; l < 3; l++) {
+          const angle = yaw + k * 110 + l * 125
+          const root = offset(c, angle, 0.373 * w, 0, (0.046 * rnd() - 0.025) * h)
+          m.broadleaf.crown(root, angle, reach * h * (0.53 + 0.258 * rnd()), 2, hue)
+        }
+      }
     }
   }
 }
@@ -108,30 +117,14 @@ export function plant(m: Model) {
       }
       break
     }
-    case 'fern': {
-      for (let i = 0; i < (detail ? 16 : 9); i++) {
-        const yaw = i * 137 + p.yaw
-        const r = h * (0.51 + rnd() * 0.56)
-        const frond = (t: number) => offset(p, yaw, t * r, 0, r * (2.18 * t - 1.83 * t * t))
-        const c = tint(p.color ?? '#388a3c', 0.68 + rnd() * 0.65)
-        for (let j = 0; j < 12; j++) {
-          const t = j / 12,
-            q = frond(t),
-            b = frond(t + 0.083)
-          green.tri(q, offset(q, yaw, 0, h * 0.014), b, c)
-          if (j < 2) continue
-          for (const side of [-1, 1]) {
-            const tip = offset(frond(t + 0.13), yaw, 0, r * side * (0.14 - 0.09 * t), -0.02 * r)
-            green.tri(q, b, tip, c, tint(c, 1.24), tint(c, 1.78))
-          }
-        }
-      }
+    case 'fern':
+      fernFronds(m.leaves, p, p.yaw, h, p.color ?? '#388a3c', rnd, detail, p.mirror)
       break
-    }
     case 'agave':
-      foliage(green, p, h * 1.09, rnd, p.color ?? '#659e78', detail ? 41 : 22)
+      agave(m)
       break
     case 'hedge':
+      shoots(m)
       for (let i = 0; i < 7; i++) {
         solid(
           green,

@@ -754,6 +754,7 @@ export const sv: Language = {
     stoneArch: 'Stenvalv',
     mesa: 'Sandsten',
     pyramid: 'Pyramid',
+    sphinx: 'Sfinx',
     obelisk: 'Obelisk',
     ruins: 'Tempelruin',
     torii: 'Torii',

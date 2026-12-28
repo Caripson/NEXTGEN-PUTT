@@ -762,6 +762,7 @@ export const en = {
     stoneArch: 'Rock arch',
     mesa: 'Sandstone',
     pyramid: 'Pyramid',
+    sphinx: 'Sphinx',
     obelisk: 'Obelisk',
     ruins: 'Temple ruins',
     torii: 'Torii',

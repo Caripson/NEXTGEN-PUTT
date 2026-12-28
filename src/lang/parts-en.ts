@@ -62,6 +62,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   mesa: 'Make a valley with two rows of sandstone formations of different heights.',
   pyramid:
     'Group pyramids of different sizes on the horizon. Choose Pyramid passage for a playable opening.',
+  sphinx: 'Face the paws towards the tee. Place two guardians at the approach and tint the stone.',
   obelisk: 'Place a pair beside a gate. Change the stone colour to mark a shortcut.',
   ruins: 'Turn the ruins so the columns stand behind a green. Try low sun for longer shadows.',
   torii: 'Frame a view of the green. Use a physical gate if the posts need to stop the ball.',

@@ -32,6 +32,7 @@ export type Finish =
   | 'pane'
   | 'siding'
   | 'masonry'
+  | 'limestone'
   | 'grass'
   | 'cloth'
   | 'alloy'
@@ -146,6 +147,25 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=max(vec3(.12),pow(surface,vec3(1.63))*3.61);
     relief=.038*lum;
     sheen=.019;
+  `,
+  limestone: `
+    // Carved, porous beds with darker mineral seams. Courses are real
+    // geometry here, so no extra brick pattern across obelisks or statuary.
+    vec3 surface=naturalRock(p*vec3(.71,1.057,.71),w);
+    vec3 wash=texture2D(ngWave,uv*.23).rgb;
+    float grain=grayOf(surface);
+    float flake=grayOf(naturalRock(p*vec3(3.92,6.53,3.92),w));
+    float layer=p.y*5.5+wash.g*1.6+grain*.22;
+    float seam=(1.-smoothstep(.0,.052+fwidth(layer),abs(fract(layer+.5)-.5)))
+      *(1.-smoothstep(.04,.44,fwidth(layer)))*(.3+.7*wash.b);
+    float patina=clamp(.24+1.3*(wash.g-.46)+1.4*(.54-grain),0.,1.);
+    float salt=smoothstep(.64,.86,flake+.4*(wash.r-.5));
+    float pits=1.-smoothstep(.25,.39,flake);
+    vec3 stone=diffuseColor.rgb*mix(vec3(1.13,1.08,1.02),vec3(.73,.65,.56),patina);
+    stone*=max(.25,1.06+.81*(grain-.52)+.58*(flake-.5)-.21*seam-.27*pits);
+    diffuseColor.rgb=stone+vec3(.094,.071,.047)*salt;
+    relief=.017*grain+.0031*flake-.0037*pits-.0041*seam;
+    sheen=.012+.024*salt;
   `,
   masonry: `
     vec2 grid=uv*vec2(1.95,4.38);

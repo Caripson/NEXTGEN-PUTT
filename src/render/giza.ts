@@ -3,7 +3,8 @@ import { DEG, clamp, offset, point, seeded } from '../course/model'
 import { WATER } from '../course/geometry'
 import { Art, tint } from './art'
 import { sceneryBounds } from './clearance'
-import { palm, clump } from './botany'
+import { palm } from './botany'
+import { Meadow } from './reeds'
 import { Foliage } from './foliage'
 import { landscapeGrid } from './coast'
 import { pyramid } from './objects/obstacles'
@@ -21,11 +22,11 @@ export const giza: Designer = (course, detail) => {
     cz = (minZ + maxZ) / 2
   const dx = (maxX - minX) / 2,
     dz = (maxZ - minZ) / 2
-  const stone = new Art('masonry'),
+  const stone = new Art('limestone'),
     gold = new Art('alloy'),
     rubble = new Art('rock')
   const grove = new Art({ rod: 'bark', taper: 'bark', mesh: 'leaves' }),
-    grass = new Foliage('marram', detail)
+    grass = new Meadow('rush', high ? 'medium' : 'low')
   const at = (theta: number, r: number) => {
     const a = Math.sin(theta),
       b = -Math.cos(theta)
@@ -100,8 +101,8 @@ export const giza: Designer = (course, detail) => {
       )
     }
     if (seed() < veg * 0.69) {
-      clump(grove, root, 0.31 + seed() * 0.59, seed, '#a6b252', 7)
-      if (i % 2 === 0) grass.tuft(root, seed() * 0.51 + 0.33, 4, 0xdcdc94)
+      grass.add(root, 0.31 + seed() * 0.59, 0xfffcab)
+      if (i % 2 === 0) grass.add(at(a + 0.009, r + 0.17), seed() * 0.37 + 0.24, 0xffdd9b)
     }
   }
   for (let i = 0; i < 8; i++) {

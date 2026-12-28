@@ -1,6 +1,8 @@
 import { DEG, offset } from '../../course/model'
 import { tint } from '../art'
 import { pyramid } from './obstacles'
+import { sphinx } from './sphinx'
+import { cartouche } from './egypt'
 import type { Model } from './kit'
 
 export function architecture(m: Model) {
@@ -9,9 +11,12 @@ export function architecture(m: Model) {
     gold = '#efb94f',
     red = '#d53e26'
   switch (p.decor) {
+    case 'sphinx':
+      sphinx(m.limestone, metal, at, p.color ?? '#deaf71', detail)
+      break
     case 'pyramid':
       pyramid(
-        stone,
+        m.limestone,
         metal,
         (x, y, z) => offset(p, p.yaw, z, x, y),
         a,
@@ -24,20 +29,30 @@ export function architecture(m: Model) {
       )
       break
     case 'obelisk': {
-      box(stone, 0, 0.044, 0, 0.34, 0.087, 0.34, '#a46143')
-      box(stone, 0, 0.112, 0, 0.276, 0.061, 0.276, '#d29665')
+      box(m.limestone, 0, 0.044, 0, 0.34, 0.087, 0.34, '#a46143')
+      box(m.limestone, 0, 0.112, 0, 0.276, 0.061, 0.276, '#d29665')
       for (let i = 0; i < 4; i++) {
         const angle = p.yaw + i * 90
         const face = (y: number, x: number) =>
           offset(p, angle, (0.104 - 0.037 * y) * h, x * (0.104 - 0.037 * y) * h, h * y)
-        stone.quad(face(0.14, -1), face(0.14, 1), face(0.91, 1), face(0.91, -1), p.color ?? '#dcac75')
+        m.limestone.quad(
+          face(0.14, -1),
+          face(0.14, 1),
+          face(0.91, 1),
+          face(0.91, -1),
+          p.color ?? '#dcac75',
+        )
         metal.tri(face(0.91, -1), face(0.91, 1), at(0, 1, 0), gold)
-        for (let j = 0; j < 12; j += detail ? 1 : 3) {
-          const y = 0.2 + j * 0.06
-          const slot = (x: number, b: number) =>
-            offset(p, angle, (0.105 - 0.037 * (y + b)) * h, x * h, (y + b) * h)
-          beam(metal, slot(-0.016, 0), slot(0.016, j % 2 ? 0.02 : 0), 0.005, '#7c4837')
-          beam(metal, slot(-0.012, 0.013), slot(0.002, -0.018), 0.005, '#8a442e')
+        if (detail || i % 2 === 0) {
+          cartouche(
+            metal,
+            (u, t, d) => {
+              const y = 0.162 + t * 0.729
+              const width = 0.104 - 0.037 * y
+              return offset(p, angle, (width + d * 0.00084) * h, u * width * 0.858 * h, y * h)
+            },
+            detail,
+          )
         }
       }
       break

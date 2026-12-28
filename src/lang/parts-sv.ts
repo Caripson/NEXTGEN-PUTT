@@ -67,6 +67,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   mesa: 'Lägg sandstensklippor i två led med olika höjd så att det blir en dalgång.',
   pyramid:
     'Bygg en silhuett av olika stora pyramider. Välj Pyramidport om bollen ska kunna spelas genom en pyramid.',
+  sphinx:
+    'Vänd framtassarna mot utslaget och låt två sfinxer vaka över infarten. Stenen går att färga.',
   obelisk: 'Placera ett par vid en port. Välj en annan stenfärg för att markera en genväg.',
   ruins: 'Vrid ruinen så att pelarna syns bakom en green. Prova lågt solljus för långa skuggor.',
   torii: 'Rama in utsikten mot greenen. Välj en fysisk port om stolparna ska kunna stoppa bollen.',

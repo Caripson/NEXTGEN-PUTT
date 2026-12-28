@@ -2,6 +2,7 @@ import * as T from 'three'
 import { DECK } from '../../course/geometry'
 import { curb, passage, sliderRadius, vertices } from '../../course/obstacles'
 import { DEG, offset, point, seeded, type Part, type Point } from '../../course/model'
+import { cartouche, wing } from './egypt'
 import { grotto } from './grotto'
 import { Art, place, tint, type Paint } from '../art'
 
@@ -58,6 +59,9 @@ export class ObstacleArt {
     crown: 'leaves',
     stone: 'rock',
   })
+  private limestone = new Art('limestone')
+  private vault = new Art('limestone')
+  private ornateCount = 0
   private trim = new Art('alloy')
   private gear = new Art('paint')
   private grottoWall = new Art('rock')
@@ -119,13 +123,14 @@ export class ObstacleArt {
     const cave = p.kind === 'cave',
       egypt = p.kind === 'pyramidGate'
     const color = p.color ?? (cave ? '#77695b' : egypt ? '#dfb56f' : '#a59587')
+    const ornate = egypt && detail && this.ornateCount++ < 10
     const span = 2 * (x + r)
     const pierH = h + DECK
     const rnd = seeded(Math.round(p.width! * 210))
     for (const [i, s] of [-1, 1].entries()) {
       const { a: left, b: right } = jambs[i]
       // Full contact face and rounded ends, following the two physics capsules.
-      const solid = cave ? this.grottoWall : this.piers
+      const solid = cave ? this.grottoWall : egypt ? this.limestone : this.piers
       solid.put(
         'box',
         at(x * s, pierH / 2, 0),
@@ -141,32 +146,39 @@ export class ObstacleArt {
         grotto(p, s, detail, color, rnd, this.grottoWall, this.rock, this.moss, this.crystal)
       } else if (egypt) {
         for (const dir of [-1, 1]) {
-          for (let b = 0; b < 2; b++) {
-            const q = (y: number) => at(s * (x + (b - 0.5) * r * 0.78), h * y, dir * (z - r * 0.57))
-            this.piers.put('round', q(0.49), r * 0.94, h, r * 0.94, color)
-            for (const y of [0.044, 0.125, 0.849, 0.95])
-              this.trim.put(
-                'round',
-                q(y),
-                r * 1.065,
-                h * 0.071,
-                r * 1.065,
-                y < 0.5 ? '#5c5260' : '#e6a739',
-              )
-          }
-          for (const y of [0.22, 0.37, 0.52, 0.65]) {
+          // A back-cut tablet follows the rounded jamb. Its gilding stops
+          // well inside the contact edge on either side of the opening.
+          const q = (y: number) => at(s * x, y * h, dir * (z - r))
+          for (const y of [0.049, 0.115, 0.867, 0.97]) {
+            const w = r * (y < 0.08 ? 2.013 : 2.009)
             this.trim.put(
-              'box',
-              at(s * x, y * h, dir * z),
-              r * 0.53,
-              h * 0.077,
-              r * 0.064,
-              y > 0.5 ? '#2a7671' : '#ba7633',
-              a,
-              0,
-              0.785,
+              'round',
+              q(y),
+              w,
+              h * (y === 0.97 ? 0.059 : 0.041),
+              w,
+              y > 0.94 || y < 0.09 ? '#fad380' : '#22545b',
             )
           }
+          this.limestone.put(
+            'box',
+            at(s * x, h * 0.494, dir * (z - r * 0.086)),
+            1.126 * r,
+            h * 0.686,
+            r * 0.189,
+            tint(color, 1.151),
+            a,
+          )
+          cartouche(
+            this.trim,
+            (u, t, d) =>
+              at(
+                s * x + r * u * 0.524 * dir,
+                h * (0.153 + 0.682 * t),
+                dir * (z + r * (0.009 + 0.0043 * d)),
+              ),
+            ornate,
+          )
         }
       } else {
         for (const end of [-1, 1]) {
@@ -212,32 +224,35 @@ export class ObstacleArt {
           )
         }
       }
-    } else this.cap.put('box', at(0, h + DECK / 2, 0), span - 2 * r, DECK, z * 2, tint(color, 0.8), a)
+    } else
+      (egypt ? this.vault : this.cap).put(
+        'box',
+        at(0, h + DECK / 2, 0),
+        span - 2 * r,
+        DECK,
+        z * 2,
+        tint(color, 0.8),
+        a,
+      )
     if (egypt) {
-      pyramid(this.cap, this.top, at, a, h + DECK, span, z * 2, span * 0.42, color, 9)
+      pyramid(this.vault, this.top, at, a, h + DECK, span, z * 2, span * 0.343, color, 12)
       for (const end of [-1, 1]) {
-        for (const k of [0.14, 0.58, 0.9])
-          this.top.put(
-            'box',
-            at(0, h + k * DECK, end * z),
-            2 * x,
-            0.032,
-            0.052,
-            k === 0.58 ? '#18606a' : '#e0af59',
-            a,
-          )
-        for (let i = -5; i <= 5; i++)
-          this.top.put(
-            'box',
-            at(i * x * 0.146, h + 0.076, end * (z + 0.028)),
-            0.065,
-            0.065,
-            0.037,
-            '#f5c558',
-            a,
-            0,
-            0.785,
-          )
+        this.vault.put(
+          'box',
+          at(0, h + 0.5 * DECK, end * z),
+          2 * x,
+          0.99 * DECK,
+          0.051,
+          tint(color, 1.03),
+          a,
+        )
+        wing(
+          this.top,
+          (u, v, d) => at(u * x, h + v * DECK, end * (z + 0.028 + 0.0016 * d)),
+          x,
+          DECK,
+          ornate,
+        )
       }
     } else if (!cave) {
       const n = Math.max(2, Math.min(16, Math.round(p.width! / 0.238)))
@@ -257,10 +272,17 @@ export class ObstacleArt {
   }
   build(root: T.Group) {
     const high = new T.Group()
-    high.add(this.cap.build(), this.top.build(), this.rock.build(), this.moss.build())
+    high.add(
+      this.vault.build(),
+      this.cap.build(),
+      this.top.build(),
+      this.rock.build(),
+      this.moss.build(),
+    )
     root.add(
       this.grottoWall.build(),
       this.piers.build(),
+      this.limestone.build(),
       this.gear.build(),
       this.trim.build(),
       high,

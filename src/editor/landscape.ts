@@ -23,7 +23,7 @@ export const mixes = {
   tropics: ['palm', 'fern', 'flowers', 'rock', 'reeds'],
   gardens: ['bamboo', 'sakura', 'rock', 'gardenLight', 'fern'],
   coast: ['reeds', 'flowers', 'parasol', 'lounger', 'rock'],
-  desert: ['dune', 'agave', 'ruins', 'cactus', 'pyramid', 'obelisk'],
+  desert: ['dune', 'agave', 'ruins', 'cactus', 'pyramid', 'obelisk', 'sphinx'],
   cliffs: ['basalt', 'rock', 'islet', 'cliff', 'waterfall'],
   forest: ['pine', 'birch', 'fern', 'flowers', 'rock'],
   harbor: ['boat', 'longtail', 'buoy', 'dock', 'lotus', 'steamer'],

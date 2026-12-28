@@ -5,7 +5,7 @@
   "holes": [
     {
       "id": "temple",
-      "revision": 1,
+      "revision": 2,
       "name": "Temple of the Sun",
       "conditions": {
         "place": "giza",
@@ -56,11 +56,11 @@
           "kind": "pyramidGate",
           "x": 0,
           "y": 0,
-          "z": -4.36,
+          "z": -4.115,
           "yaw": 0,
-          "width": 1.03,
-          "length": 2.08,
-          "height": 1.04,
+          "width": 1.07,
+          "length": 1.95,
+          "height": 1.384,
           "trim": "stone"
         },
         {
@@ -223,6 +223,28 @@
           "yaw": 0,
           "decor": "dune",
           "height": 1.33,
+          "mount": "auto"
+        },
+        {
+          "id": "piece20",
+          "kind": "decor",
+          "x": -2.715,
+          "y": 0,
+          "z": -9.967,
+          "yaw": -21,
+          "decor": "sphinx",
+          "height": 1.688,
+          "mount": "auto"
+        },
+        {
+          "id": "piece21",
+          "kind": "decor",
+          "x": 2.715,
+          "y": 0,
+          "z": -9.967,
+          "yaw": 21,
+          "decor": "sphinx",
+          "height": 1.688,
           "mount": "auto"
         }
       ],
