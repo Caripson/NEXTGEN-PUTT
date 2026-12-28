@@ -1,4 +1,5 @@
 import { clamp } from '../course/model'
+import { BallPull, powerAt, type Handle } from './pull'
 export type ControlStyle = 'pull' | 'set'
 export interface Listener {
   canHit: () => boolean
@@ -17,6 +18,7 @@ export class Charge {
   source: number | 'space' | null = null
   y0 = 0
   power = 0
+  pull?: BallPull
   private held = 0
   get active() {
     return this.source !== null
@@ -29,9 +31,9 @@ export class Charge {
     this.held = 0
     return true
   }
-  drag(id: number, y: number, length: number) {
+  drag(id: number, y: number, length: number, x = 0) {
     if (this.source !== id) return
-    this.power = clamp((y - this.y0 - 9) / Math.max(1, length - 9), 0, 1) ** 1.39
+    this.power = this.pull ? this.pull.move(x, y) : powerAt(y - this.y0, length)
   }
   tick(dt: number) {
     if (this.source === 'space') {
@@ -50,6 +52,7 @@ export class Charge {
     return p
   }
   cancel() {
+    this.pull = undefined
     this.source = null
     this.power = 0
     this.held = 0
@@ -58,6 +61,29 @@ export class Charge {
 type Finger = { x: number; y: number; surface: boolean }
 export class Controls {
   readonly charge = new Charge()
+  private handle?: Handle
+  grip: HTMLDivElement | null = null
+  placeBall(p: Handle | undefined) {
+    const el = this.grip
+    if (!el) return
+    const last = this.handle
+    this.handle = p
+    if (!p) {
+      el.hidden = true
+      return
+    }
+    if (
+      !el.hidden &&
+      last &&
+      Math.abs(last.x - p.x) + Math.abs(last.y - p.y) + Math.abs(last.radius - p.radius) < 0.02
+    )
+      return
+    el.hidden = false
+    const size = Math.max(66, p.radius * 2 + 20)
+    el.style.transform = 'translate3d(' + (p.x - size / 2) + 'px, ' + (p.y - size / 2) + 'px, 0)'
+    el.style.width = el.style.height = size + 'px'
+    el.style.setProperty('--ball-ring', Math.max(21, p.radius + 6) + 'px')
+  }
   private pointers = new Map<number, Finger>()
   private keys = new Set<string>()
   private stop = new AbortController()
@@ -84,9 +110,14 @@ export class Controls {
     window.addEventListener('resize', this.resize, { signal })
     document.addEventListener('visibilitychange', this.visibility, { signal })
     canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal })
-    canvas.addEventListener(
+    window.addEventListener(
       'wheel',
       (e) => {
+        if (
+          e.target !== this.canvas &&
+          !(e.target instanceof Element && e.target.closest('[data-ball-pull]'))
+        )
+          return
         if (!handler.canHit() || this.charge.active) return
         e.preventDefault()
         handler.adjust(0, 0, Math.exp(-e.deltaY * 0.0012), true)
@@ -98,14 +129,16 @@ export class Controls {
     if (!this.notify.canHit()) return
     const target = e.target instanceof Element ? e.target : null
     const power = target?.closest<HTMLElement>('[data-pull]')
+    const grip = target?.closest('[data-ball-pull]')
+    const onCourse = !!grip || e.target === this.canvas
     if (!this.pointers.size) this.blocked = false
-    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, surface: e.target === this.canvas })
+    this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, surface: onCourse })
     if (this.pointers.size > 1 || this.charge.active) {
       this.blocked = true
       this.charge.cancel()
       this.notify.changed()
     }
-    if (!power && target !== this.canvas) return
+    if (!power && !onCourse) return
     if (e.button !== 0 && e.button !== 2) return
     e.preventDefault()
     const control = power ?? this.canvas
@@ -115,11 +148,15 @@ export class Controls {
       this.cancel()
       return
     }
-    if (power && !this.blocked && this.notify.mode() === 'pull' && e.button === 0) {
+    if (this.blocked || this.notify.mode() !== 'pull' || e.button !== 0 || e.shiftKey) return
+    if (grip && this.handle) {
+      this.charge.begin(e.pointerId, e.clientY)
+      this.charge.pull = new BallPull(this.handle, { x: e.clientX, y: e.clientY })
+    } else if (power) {
       this.span = power.getBoundingClientRect().height - 48
       this.charge.begin(e.pointerId, e.clientY)
-      this.notify.changed()
-    }
+    } else return
+    this.notify.changed()
   }
   private move = (e: PointerEvent) => {
     const finger = this.pointers.get(e.pointerId)
@@ -129,7 +166,7 @@ export class Controls {
     const dx = x - finger.x,
       dy = y - finger.y
     if (this.charge.source === e.pointerId) {
-      this.charge.drag(e.pointerId, y, this.span)
+      this.charge.drag(e.pointerId, y, this.span, x)
       this.notify.changed()
     } else if (!this.charge.active && finger.surface) {
       const other = [...this.pointers.values()].find((v) => v !== finger)
@@ -145,14 +182,14 @@ export class Controls {
   }
   private up = (e: PointerEvent) => {
     const was = this.charge.source === e.pointerId
-    if (was) this.charge.drag(e.pointerId, e.clientY, this.span)
+    if (was) this.charge.drag(e.pointerId, e.clientY, this.span, e.clientX)
     this.pointers.delete(e.pointerId)
     const power = this.charge.release(e.pointerId)
     if (was) this.notify.changed()
     if (power && !this.blocked && this.notify.canHit()) this.notify.hit(power)
   }
   private lost = (e: PointerEvent) => {
-    if (this.charge.active || this.pointers.has(e.pointerId)) this.cancel()
+    if (this.charge.source === e.pointerId || this.pointers.has(e.pointerId)) this.cancel()
   }
   private keyDown = (e: KeyboardEvent) => {
     if (e.code === 'Escape') {

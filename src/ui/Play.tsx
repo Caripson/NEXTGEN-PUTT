@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
+import { NextHole } from './NextHole'
+import { BallGrip } from './BallGrip'
 import { playableArea } from '../render/framing'
 import { readHud } from './hudLayout'
 import { strokeCount } from '../lang/counts'
@@ -50,7 +52,17 @@ export function Play({ g }: { g: Game }) {
       : 0
   const strokes = Math.min(8, s.strokes + (r.stage === 'moving' ? 1 : 0))
   return (
-    <main ref={hud} className={'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode'}>
+    <main
+      ref={hud}
+      className={
+        'hud ' +
+        g.prefs.side +
+        ' ' +
+        g.prefs.controls +
+        '-mode' +
+        (g.input?.charge.pull ? ' drawing-ball' : '')
+      }
+    >
       <div className="hud-top">
         <div className="course-title glass">
           <strong>{String(g.number).padStart(2, '0')}</strong>
@@ -153,6 +165,7 @@ export function Play({ g }: { g: Game }) {
               </div>
             </div>
           )}
+          {g.prefs.controls === 'pull' && <BallGrip g={g} label={label} />}
           <div className="fine">
             <button
               aria-label={t.fineLeft}
@@ -274,58 +287,64 @@ export function Pause({ g }: { g: Game }) {
 export function End({ g }: { g: Game }) {
   const t = g.lang
   const seat = active(g.round!)
+  const quick = g.round?.mode === 'quick'
   return (
     <main className="shade">
-      <section className="panel compact">
-        <h1>{seat.max ? t.limit : seat.strokes === 1 ? t.ace : t.sunk}</h1>
-        <div>
-          {g.course?.hole.name} · {strokeCount(t, seat.strokes)}
-        </div>
-        {g.round?.mode === 'test' && (
-          <button className="primary" onClick={() => g.returnToEditor()}>
-            <Icon name="studio" />
-            {t.backEditor}
-          </button>
-        )}
-        {g.round?.mode === 'test' && (
-          <button className="secondary" onClick={() => void g.duel()}>
-            <Icon name="players" />
-            {t.duel}
-          </button>
-        )}
-        <button className="primary" onClick={() => g.rematch()}>
-          <Icon name="refresh" />
-          {t.again}
-        </button>
-        {g.round?.mode === 'quick' && g.round.stage === 'final' && (
-          <>
-            {g.best && (
-              <>
-                <button className="secondary" onClick={() => void g.watch(g.best!)}>
-                  <Icon name="replay" />
-                  {t.watch}
-                </button>
-                <button className="secondary" onClick={() => void g.beat(g.best!)}>
-                  <Icon name="target" />
-                  {t.beat}
-                </button>
-              </>
-            )}
-            <button
-              className="secondary"
-              onClick={() =>
-                void g.edit({ hole: copyOf(g.course!.hole, g.course!.hole.name + ' · ' + t.copy) })
-              }
-            >
+      <section className={'panel compact' + (quick ? ' finish' : '')}>
+        <header>
+          <h1>{seat.max ? t.limit : seat.strokes === 1 ? t.ace : t.sunk}</h1>
+          <div>
+            {g.course?.hole.name} · {strokeCount(t, seat.strokes)}
+          </div>
+        </header>
+        {quick && <NextHole g={g} />}
+        <div className={quick ? 'finish-tools' : 'test-tools'}>
+          {g.round?.mode === 'test' && (
+            <button className="primary" onClick={() => g.returnToEditor()}>
               <Icon name="studio" />
-              {t.editCopy}
+              {t.backEditor}
             </button>
-          </>
-        )}
-        <button className="secondary" onClick={() => void g.home()}>
-          <Icon name="home" />
-          {t.home}
-        </button>
+          )}
+          {g.round?.mode === 'test' && (
+            <button className="secondary" onClick={() => void g.duel()}>
+              <Icon name="players" />
+              {t.duel}
+            </button>
+          )}
+          <button className={quick ? 'secondary' : 'primary'} onClick={() => g.rematch()}>
+            <Icon name="refresh" />
+            {t.again}
+          </button>
+          {g.round?.mode === 'quick' && g.round.stage === 'final' && (
+            <>
+              {g.best && (
+                <>
+                  <button className="secondary" onClick={() => void g.watch(g.best!)}>
+                    <Icon name="replay" />
+                    {t.watch}
+                  </button>
+                  <button className="secondary" onClick={() => void g.beat(g.best!)}>
+                    <Icon name="target" />
+                    {t.beat}
+                  </button>
+                </>
+              )}
+              <button
+                className="secondary"
+                onClick={() =>
+                  void g.edit({ hole: copyOf(g.course!.hole, g.course!.hole.name + ' · ' + t.copy) })
+                }
+              >
+                <Icon name="studio" />
+                {t.editCopy}
+              </button>
+            </>
+          )}
+          <button className="secondary" onClick={() => void g.home()}>
+            <Icon name="home" />
+            {t.home}
+          </button>
+        </div>
       </section>
     </main>
   )

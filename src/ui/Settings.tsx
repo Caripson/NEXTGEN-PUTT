@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 import { Logo } from './Home'
 import { FrameIntervals } from '../render/intervals'
 import { downloadJSON } from '../storage/courses'
-type BoolSetting = 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'tips'
+type BoolSetting = 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'autoNext' | 'tips'
 type ScaleSetting = 'sensitivity' | 'ambient' | 'effects'
 export function Switch({
   name,
@@ -172,6 +172,7 @@ export function Settings({ g }: { g: Game }) {
               {toggle('ghosts', t.ghosts)}
               {toggle('comments', t.comments)}
               {toggle('autoReplay', t.autoReplay)}
+              {toggle('autoNext', t.autoNext)}
               <Measurements g={g} />
               {document.fullscreenEnabled && (
                 <button
@@ -231,7 +232,7 @@ export function Settings({ g }: { g: Game }) {
               <h2>Created by Johan Caripson</h2>
               <p>{t.tagline}</p>
               <small>{t.creditsBody}</small>
-              <small>NEXTGEN PUTT 1.0 · Three.js · React</small>
+              <small>NEXTGEN PUTT 1.2 · Three.js · React</small>
               <a
                 className="notice-link"
                 href={import.meta.env.BASE_URL + 'THIRD_PARTY_NOTICES.md'}

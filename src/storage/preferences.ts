@@ -16,6 +16,7 @@ export interface Preferences {
   tips: boolean
   comments: boolean
   autoReplay: boolean
+  autoNext: boolean
 }
 const key = 'ngputt.preferences.v1'
 export function preferences(): Preferences {
@@ -34,6 +35,7 @@ export function preferences(): Preferences {
     tips: true,
     comments: true,
     autoReplay: true,
+    autoNext: true,
   }
   try {
     const stored = JSON.parse(localStorage.getItem(key) ?? '{}')

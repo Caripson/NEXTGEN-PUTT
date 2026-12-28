@@ -1,0 +1,119 @@
+.ball-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  touch-action: none;
+  border-radius: 50%;
+  cursor: grab;
+  --ball-ring: 24px;
+}
+.ball-grip * {
+  pointer-events: none;
+}
+.grip-hint {
+  position: absolute;
+  top: calc(50% + var(--ball-ring) + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 20px;
+  color: var(--ink);
+  background: #032137bd;
+  border: 1px solid #fff9ed75;
+  box-shadow: 0 2px 6px #051c3536;
+  border-radius: 18px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.ball-grip.learn .grip-hint,
+.ball-grip:hover .grip-hint {
+  opacity: 1;
+}
+.ball-grip.drawn,
+body:has(.drawing-ball) #world {
+  cursor: grabbing;
+}
+.grip-gauge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(2.28 * var(--ball-ring));
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 1px 2px #09243875);
+}
+.grip-scale {
+  width: 14px;
+  position: absolute;
+  left: calc(50% - 7px);
+  top: 50%;
+  transform-origin: 50% 0;
+  --rim: var(--ball-ring);
+}
+.grip-scale::before,
+.grip-scale i {
+  content: '';
+  display: block;
+  position: absolute;
+  left: 4px;
+  width: 6px;
+  height: 100%;
+  clip-path: inset(max(calc(var(--rim) + 5px), calc(var(--travel) + var(--orb) + 5px)) 0 10px 0);
+  background: radial-gradient(circle, #fffbe9 1.5px, #092438a1 2.5px, transparent 3px) center top / 6px
+    13px;
+}
+.grip-scale i {
+  left: 4px;
+  width: 6px;
+  border-radius: 10px;
+  border: 1px solid #09243880;
+  background: var(--coral);
+  clip-path: inset(calc(var(--rim) + 3px) 0 calc(var(--orb) + 1px) 0);
+}
+.grip-scale em {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--travel) + 0.98 * var(--orb));
+  width: calc(2.4 * var(--orb));
+  height: calc(0.74 * var(--orb));
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse closest-side, #160b0264, transparent);
+}
+.grip-scale b {
+  position: absolute;
+  bottom: -2px;
+  left: -5px;
+  width: 24px;
+  height: 4px;
+  border-radius: 8px;
+  background: var(--ink);
+  box-shadow: 0 1px 3px #092438;
+}
+.grip-value {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  min-width: 72px;
+  line-height: 20px;
+  padding: 6px 9px;
+  border-radius: 22px;
+  background: #051e32f7;
+  border: 1px solid #fff9ed66;
+  box-shadow: 0 2px 7px #03162362;
+}
+.hud.drawing-ball .fine,
+.hud.drawing-ball .pull {
+  visibility: hidden;
+}
+.hud.drawing-ball .stats {
+  opacity: 0.92;
+}
+@media (max-width: 345px) and (orientation: portrait) {
+  .ball-grip.learn .grip-hint {
+    top: calc(50% + 17px);
+  }
+}

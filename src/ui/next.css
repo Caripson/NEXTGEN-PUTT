@@ -1,0 +1,226 @@
+.test-tools {
+  display: contents;
+}
+.panel.finish {
+  width: min(394px, 100%);
+  padding: 22px;
+  background: linear-gradient(145deg, #103548f7, #061e31fa);
+  gap: 16px;
+  animation: score-in 0.2s ease-out;
+}
+.finish header h1 {
+  margin: 0 0 2px;
+  font-size: clamp(25px, 4vw, 36px);
+  letter-spacing: -0.04em;
+}
+.finish header div {
+  color: var(--muted);
+  font-size: 15px;
+}
+.next-hole {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.next-photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  min-height: 110px;
+  display: flex;
+  align-items: end;
+  isolation: isolate;
+}
+.next-photo img,
+.next-photo::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.next-photo::after {
+  content: '';
+  background: linear-gradient(0deg, #021727fa 1%, #021727bc 41%, #02172700 98%);
+}
+.next-photo div {
+  display: grid;
+  gap: 2px;
+  padding: 27px 14px 12px;
+  min-width: 0;
+}
+.next-photo small {
+  font-size: 13px;
+  font-weight: 650;
+}
+.next-photo strong {
+  letter-spacing: -0.028em;
+  font-size: 21px;
+}
+.next-actions {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.next-actions button {
+  line-height: 1.12;
+  padding: 5px 12px;
+  min-width: 0;
+  min-height: 52px;
+  gap: 7px;
+}
+.next-actions .primary {
+  flex: 1;
+}
+.next-actions .primary span {
+  min-width: 0;
+}
+.next-actions .primary small {
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+  max-width: 185px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.next-actions .hold-next {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 6px 11px;
+}
+.hold-next b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--sea);
+  width: 25px;
+  height: 25px;
+  font-variant-numeric: tabular-nums;
+}
+.hold-next:disabled {
+  opacity: 1;
+  color: var(--sea);
+}
+.finish-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.finish-tools button {
+  padding: 6px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 610;
+  min-height: 46px;
+  line-height: 1.15;
+}
+.finish-tools .icon {
+  color: var(--sea);
+  width: 18px;
+}
+.finish-tools button:last-child:nth-child(odd) {
+  grid-column: span 2;
+}
+.finish-tools button:last-child {
+  color: var(--muted);
+  background: none;
+  border-color: transparent;
+}
+.score-actions .next-hole {
+  grid-column: 1 / -1;
+  flex: 1;
+  min-width: min(100%, 285px);
+}
+.score-actions .next-hole:only-child {
+  width: 100%;
+  max-width: 435px;
+  margin-inline: auto;
+}
+.score-actions .next-hole:not(:only-child) {
+  min-width: 125px;
+  max-width: 184px;
+}
+.score-actions .next-actions button {
+  min-width: 0;
+  white-space: nowrap;
+}
+@media (max-width: 780px) {
+  .score-actions .next-hole:not(:only-child) {
+    max-width: none;
+    grid-column: auto;
+  }
+}
+@media (max-width: 414px), (max-height: 490px) {
+  .panel.finish {
+    padding: 14px;
+    gap: 11px;
+  }
+  .finish header div {
+    font-size: 13px;
+  }
+  .finish-tools button {
+    font-size: 13px;
+  }
+  .finish-tools button .icon {
+    width: 16px;
+  }
+  .next-photo {
+    min-height: 96px;
+  }
+  .next-actions .primary {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+  .next-actions .hold-next {
+    font-size: 12px;
+    gap: 5px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 355px) {
+  .finish-tools button .icon,
+  .next-actions .primary .icon {
+    display: none;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .panel.finish {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    width: min(660px, 100%);
+    gap: 10px 16px;
+  }
+  .finish .next-hole {
+    grid-column: 1;
+    gap: 8px;
+  }
+  .finish-tools {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .finish-tools button {
+    min-height: 55px;
+  }
+  .finish header h1 {
+    font-size: 22px;
+  }
+  .finish .next-actions button {
+    min-height: 45px;
+  }
+  .scoreboard.complete .score-actions .next-hole {
+    flex: none;
+  }
+}
+@media (max-height: 490px) and (max-width: 660px) {
+  .panel.finish {
+    gap: 8px;
+  }
+  .finish-tools button .icon,
+  .next-actions .primary .icon {
+    display: none;
+  }
+}

@@ -24,14 +24,15 @@ export const sv = {
     ],
     [
       'Ladda och slå',
-      'Dra kraftreglaget nedåt och släpp. För reglaget tillbaka till noll för att avbryta. På tangentbordet håller du inne mellanslag och släpper för att slå.',
+      'Dra bollen bakåt och släpp. Ju längre du drar, desto hårdare slår du. För tillbaka bollen till startpunkten för att avbryta. Du kan också använda sidoreglaget eller hålla inne och släppa mellanslag.',
     ],
     [
       'Läs banan',
       'Lutning, vind och underlag påverkar slaget. Testa att valla mot sargen. Hamnar du i vattnet får du ett pliktslag och slår om från samma plats.',
     ],
   ],
-  controls: 'I Inställningar kan du välja kraft i förväg och slå med en knapp.',
+  controls:
+    'Efter hålet går du automatiskt vidare i Snabbspel. Välj Stanna kvar om du vill spela om. I Inställningar kan du stänga av automatiken och välja en separat slagknapp.',
   practice: 'Prova här',
   pitch: 'Övningsgreen',
   distance: '4,0 m',
@@ -41,7 +42,7 @@ export const sv = {
   aim: 'Sikte',
   power: 'Kraft',
   diagram: 'Övningsbana sedd uppifrån. Bollen ligger till vänster om koppen.',
-  practiceHint: 'Justera siktet och kraften. Dina försök sparas inte.',
+  practiceHint: 'Dra bollen nedåt och släpp, eller använd reglagen.',
   tooSoft: 'Lite kort. Prova mer kraft.',
   hard: 'Förbi koppen. Prova lite mindre kraft.',
   wide: 'Nästan! Finjustera siktet.',

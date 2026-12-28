@@ -4,6 +4,7 @@ import type { Game } from '../game'
 import { active, current, leaders, total, type Round } from '../rules/match'
 import { copyOf } from '../editor/draft'
 import { MiniBall } from './BallPicker'
+import { NextHole } from './NextHole'
 import { Icon } from './Icon'
 import './match.css'
 function relative(r: Round, id: number) {
@@ -252,6 +253,7 @@ export function Score({ g }: { g: Game }) {
                 </>
               ) : (
                 <>
+                  <NextHole g={g} />
                   <button className="primary" onClick={() => g.rematch()}>
                     <Icon name="refresh" />
                     {t.rematch}
@@ -274,10 +276,7 @@ export function Score({ g }: { g: Game }) {
               </button>
             </>
           ) : (
-            <button className="primary" onClick={() => void g.advanceHole()}>
-              {t.next}
-              <Icon name="arrow" />
-            </button>
+            <NextHole g={g} />
           )}
         </footer>
       </section>

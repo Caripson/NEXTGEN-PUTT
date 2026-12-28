@@ -4,6 +4,7 @@ import { sceneryBounds } from './clearance'
 import { tidalPalm } from './props'
 import { distance, isTrack, type Point } from '../course/model'
 import { guideline, type Assist } from '../input/guide'
+import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
 import { disposeTree, markLayer, v3 } from './art'
 import { finishTree } from './surfaces/finish'
@@ -58,6 +59,7 @@ export interface Frame {
   hidden?: boolean
   hidePole?: boolean
   grid?: boolean
+  pull?: BallPull
 }
 export class World {
   readonly renderer: T.WebGLRenderer
@@ -112,6 +114,9 @@ export class World {
   }
   get camera() {
     return this.rig.camera
+  }
+  handle(b: Ball, aim: number) {
+    return this.rig.ballHandle(b, aim, this.w, this.h)
   }
   get stats() {
     return { detail: this.detail, scale: this.dpr, ms: this.smoothTime, ...this.renderer.info.render }
@@ -359,6 +364,7 @@ export class World {
     if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
     if (!t.survey && (frame.view.mode === 'shot' || frame.view.mode === 'cup'))
       this.field.cut.follow(camera.position, frame.ball)
+    if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     if (!t.survey) {
       r.render(this.scene, camera)
       return

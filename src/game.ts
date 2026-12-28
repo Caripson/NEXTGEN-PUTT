@@ -3,6 +3,7 @@ import { Archive } from './replay/archive'
 import { Soundscape } from './audio/soundscape'
 import { RoundStore } from './storage/rounds'
 import { Opponent } from './ai/opponent'
+import { destination } from './rules/progression'
 import { participant, Setup } from './rules/setup'
 import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
 import { playable } from './course/validate'
@@ -114,6 +115,10 @@ export class Game {
   setup?: Setup
   previewing = false
   shareWinner = false
+  // Only a freshly completed hole can start a countdown. Never advance on
+  // returning to results from a pause, a replay, a challenge or a reload.
+  countDown = false
+  advanceFailed = false
   parentRound?: Round
   studio?: Studio
   private testShots: Shot[] = []
@@ -339,6 +344,7 @@ export class Game {
     this.changed()
   }
   async home() {
+    this.countDown = false
     const sequence = ++this.setupSequence
     this.resetReplay()
     this.input?.cancel()
@@ -391,7 +397,10 @@ export class Game {
   async watch(clip: Clip, instant = false) {
     if (!instant && this.screen !== 'replays' && this.round?.stage !== 'final') return
     this.input?.cancel()
-    if (!instant) this.resumeAfterReplay = this.round
+    if (!instant) {
+      this.countDown = false
+      this.resumeAfterReplay = this.round
+    }
     if (!instant) await this.setCourse(clip.hole, clip.flag)
     this.playback = new Playback(clip, instant)
     this.screen = 'watch'
@@ -425,6 +434,7 @@ export class Game {
   }
   async beat(clip: Clip) {
     if (this.playback?.instant || (this.round && this.round.stage !== 'final')) return
+    this.countDown = false
     if (!this.playback) this.resumeAfterReplay = this.round
     this.playback = undefined
     this.challenge = clip
@@ -632,6 +642,8 @@ export class Game {
   async continueRound() {
     const saved = this.store.saved
     if (!saved) return
+    this.countDown = false
+    this.advanceFailed = false
     const r = structuredClone(saved)
     this.parentRound = structuredClone(this.store.regulation)
     void this.archive.open().then(this.changed)
@@ -656,16 +668,44 @@ export class Game {
     this.changed()
   }
   async advanceHole() {
-    const r = this.round
-    if (!r || r.stage !== 'score') return
-    const hole = r.holes[r.index + 1]
-    await this.setCourse(hole, r.index + 2)
-    nextHole(r, this.course!)
-    this.store.remember(hole)
-    this.persist()
-    this.resetView()
-    this.intro()
+    const r = this.round,
+      previous = this.course
+    if (!r || !previous || this.loading || this.transition || this.screen !== 'game' || this.error)
+      return
+    const next = destination(r)
+    if (!next) return
+    this.countDown = false
+    this.advanceFailed = false
+    this.loading = true
+    this.progress = 0
+    this.input?.cancel()
     this.changed()
+    try {
+      if (next.kind === 'original') {
+        const hole = await fetchHole(next.place)
+        if (this.round !== r) return
+        const paused = this.screen !== 'game'
+        await this.start(r.mode, [hole], r.players)
+        if (paused || document.hidden) this.pause()
+      } else {
+        await this.setCourse(next.hole, r.index + 2)
+        if (this.round !== r) return
+        nextHole(r, this.course!)
+        this.store.remember(next.hole)
+        this.persist()
+        this.clock.reset()
+        this.resetView()
+        this.intro()
+        this.changed()
+      }
+    } catch {
+      // A missing connection must not discard the score or arm a new timer.
+      if (this.round !== r) return
+      this.course = previous
+      this.loading = false
+      this.advanceFailed = true
+      this.changed()
+    }
   }
   handoff() {
     if (!this.round) return
@@ -702,6 +742,8 @@ export class Game {
   }
   async start(mode: Mode, holes: Hole[], players: Player[]) {
     this.setupSequence++
+    this.countDown = false
+    this.advanceFailed = false
     this.resetReplay()
     this.opponent.cancel()
     this.previewing = false
@@ -742,6 +784,7 @@ export class Game {
     this.changed()
   }
   pause() {
+    this.countDown = false
     this.intervals?.interrupt()
     if (this.playback) {
       this.playback.paused = true
@@ -866,6 +909,7 @@ export class Game {
     const clip = this.recording?.finish(s)
     this.recording = undefined
     if (!settle(r, s, this.serial)) return
+    this.countDown = !!destination(r)?.automatic && this.prefs.autoNext
     this.persist()
     if (clip) {
       if (r.mode === 'playoff' && this.parentRound) clip.roundId = this.parentRound.id
@@ -1039,6 +1083,7 @@ export class Game {
       ball: interp,
       guide: this.canHit ? this.prefs.assist : 'off',
       aim: this.aim,
+      pull: this.input?.charge.pull,
       ghosts: [],
     }
     if (r) {
@@ -1068,6 +1113,7 @@ export class Game {
       this.view.yaw,
     )
     if (drawWorld) this.world.draw(frame, dt)
+    if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, this.aim))
     if (this.screen === 'studio') this.studio?.draw()
   }
   private frame = (now: number) => {

@@ -3,6 +3,7 @@ import { CUP, R } from '../course/geometry'
 import { offset } from '../course/model'
 import { HZ } from '../simulation/world'
 import { Icon } from '../ui/Icon'
+import { PracticeGrip } from './PracticeGrip'
 import { putt, position, lane } from './green'
 import type { WelcomeText } from './content/sv'
 
@@ -12,14 +13,16 @@ const tee = position(lane.tee),
 export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
   const [angle, aim] = useState(4)
   const [power, charge] = useState(34)
+  const [draw, preview] = useState<number>()
   const [animating, roll] = useState(false)
   const [outcome, set] = useState<ReturnType<typeof putt>>()
   const [index, show] = useState(0)
   const handle = useRef(0)
   useEffect(() => () => cancelAnimationFrame(handle.current), [])
-  function strike() {
+  function strike(strength = power) {
     if (animating) return
-    const result = putt(angle, power)
+    charge(strength)
+    const result = putt(angle, strength)
     set(result)
     const end = result.frames.length - 1
     if (reduced) {
@@ -46,7 +49,9 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
     set(undefined)
     show(0)
   }
-  const ball = outcome?.frames[index] ?? tee
+  const ball =
+    outcome?.frames[index] ??
+    position(offset(lane.tee, angle, -0.47 * (draw ? (draw / 100) ** 0.72 : 0)))
   const end = position(offset(lane.tee, angle, 1.56))
   const success = !!outcome && !animating && outcome.message === 'ace'
   return (
@@ -130,12 +135,40 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
               strokeLinecap="round"
             />
           )}
+          {draw !== undefined && (
+            <>
+              <circle
+                cx={tee.x}
+                cy={tee.y}
+                r="14"
+                fill="#072436b5"
+                stroke="#fff9ed"
+                strokeWidth="1.5"
+              />
+              <line stroke="#ff7059" strokeWidth="5" x1={tee.x} y1={tee.y} x2={ball.x} y2={ball.y} />
+            </>
+          )}
+          {!animating && outcome && (
+            <circle
+              cx={tee.x}
+              cy={tee.y}
+              r="17"
+              fill="#fff9ed40"
+              stroke="#fff9ed"
+              strokeWidth="2"
+              strokeDasharray="4 5"
+            />
+          )}
           <g transform={`translate(${ball.x} ${ball.y})`}>
             {!outcome && <circle r="20" stroke="#fff8e4" opacity=".59" strokeWidth="1.5" fill="none" />}
             <ellipse rx="9" ry="8" cx="4" cy="5" fill="#073b2c" opacity=".59" />
             <circle r={success ? R * 66 : R * 152} fill="url(#shine)" />
           </g>
         </svg>
+        {!animating && (
+          <PracticeGrip x={tee.x} y={tee.y} preview={preview} putt={strike} reset={adjust} />
+        )}
+        {draw !== undefined && <b className="lab-power">{draw}%</b>}
       </div>
       <div className="lab-sliders">
         <label>
@@ -158,13 +191,13 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
         </label>
         <label>
           {t.power}
-          <b>{power}%</b>
+          <b>{draw ?? power}%</b>
           <input
             type="range"
-            min={12}
-            max={52}
+            min={1}
+            max={100}
             aria-label={t.power}
-            value={power}
+            value={draw === undefined ? power : Math.max(1, draw)}
             onChange={(e) => {
               adjust()
               charge(e.currentTarget.valueAsNumber)
@@ -174,7 +207,7 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
       </div>
       <div className="lab-response">
         <p role="status">{animating ? t.rolling : outcome ? t[outcome.message] : t.practiceHint}</p>
-        <button className="action" disabled={animating} onClick={strike}>
+        <button className="action" disabled={animating || draw !== undefined} onClick={() => strike()}>
           <Icon name={outcome ? 'refresh' : 'play'} size={16} />
           {outcome ? t.retry : t.shot}
         </button>

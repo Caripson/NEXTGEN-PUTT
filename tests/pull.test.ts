@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { BallPull, powerAt, type Handle } from '../src/input/pull'
+import { Charge } from '../src/input/controls'
+import { Rig, midPoint } from '../src/render/camera'
+import { v3 } from '../src/render/art'
+import { compile } from '../src/course/geometry'
+import { tourPlaces, type Point } from '../src/course/model'
+import { startBall } from '../src/simulation/physics'
+import { original } from './helpers'
+
+const handle: Handle = { x: 195, y: 510, width: 390, height: 844, radius: 18, back: { x: 0, y: 1 } }
+test('Ball power uses touch displacement, ignores lateral drift and releases once', () => {
+  const press = { x: 201, y: 520 }
+  const a = new Charge()
+  a.begin(5, press.y)
+  const grip = (a.pull = new BallPull(handle, press))
+  assert.ok(grip.reach > 200 && grip.reach < 300)
+  a.drag(5, press.y + 9, 160, 91)
+  assert.equal(a.effective, 0)
+  a.drag(5, press.y + 70, 160, 225)
+  const p = a.effective
+  assert.ok(p > 0 && p < 0.2)
+  a.drag(5, press.y + 70, 160, 166)
+  assert.equal(a.effective, p)
+  assert.equal(grip.delta.x, 0)
+  assert.equal(grip.delta.y, 70)
+  a.drag(5, press.y + grip.reach + 60, 160, 200)
+  assert.equal(a.effective, 1)
+  a.drag(5, press.y + 2, 160, 201)
+  assert.equal(a.effective, 0)
+  assert.equal(grip.travel, 0)
+  a.drag(5, press.y + 65, 160, 220)
+  assert.equal(a.release(6), 0)
+  assert.equal(a.release(5), powerAt(65, grip.reach))
+  assert.equal(a.pull, undefined)
+  assert.equal(a.release(5), 0)
+})
+test('A top-view player can pull away from the target or down. The axis stays fixed', () => {
+  const left = { ...handle, back: { x: -1, y: 0 } }
+  const a = new BallPull(left, handle),
+    b = new BallPull(left, handle)
+  assert.ok(a.move(165, 512) > 0)
+  assert.equal(a.move(165, 599), powerAt(30, a.reach))
+  assert.equal(a.delta.x, -30)
+  assert.equal(a.move(204, 580), 0)
+  assert.equal(b.move(189, 570), powerAt(60, b.reach))
+  assert.equal(b.move(90, 570), powerAt(60, b.reach))
+})
+test('The handle follows the projected tee on nine holes in all three views, with room for a full pull', () => {
+  for (const id of tourPlaces) {
+    const c = compile(original(id)),
+      b = startBall(c)
+    for (const [w, h] of [
+      [320, 568],
+      [568, 320],
+      [390, 844],
+      [844, 390],
+      [1180, 820],
+      [820, 1180],
+      [1440, 810],
+    ]) {
+      const rig = new Rig()
+      for (const mode of ['shot', 'overview', 'top'] as const) {
+        const focus: Point = mode === 'shot' ? b : midPoint(c)
+        rig.update(
+          c,
+          {
+            focus,
+            mode,
+            yaw: mode === 'shot' ? c.tee.yaw : 19,
+            pitch: 0,
+            zoom: 1,
+            locked: false,
+            reduced: true,
+            seconds: 0,
+          },
+          1 / 60,
+          w,
+          h,
+        )
+        const target = rig.ballHandle(b, c.tee.yaw, w, h)!
+        const center = v3(b).project(rig.camera)
+        assert.ok(target && target.radius > 0)
+        assert.equal(target.x, ((center.x + 1) * w) / 2)
+        assert.equal(target.y, ((1 - center.y) * h) / 2)
+        const gesture = new BallPull(target, target)
+        if (mode === 'shot') {
+          assert.ok(gesture.reach > 95, id + ' ' + w)
+          assert.ok(target.y + gesture.reach < h - 18)
+          assert.ok(Math.abs(target.back.x) < 0.001)
+        }
+        assert.equal(gesture.move(target.x, target.y + gesture.reach + 1), 1)
+      }
+    }
+  }
+})

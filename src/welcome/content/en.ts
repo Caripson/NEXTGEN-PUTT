@@ -26,14 +26,15 @@ export const en: WelcomeText = {
     ],
     [
       'Set power and putt',
-      'Pull down on the power control and release. Return to zero to cancel. On a keyboard, hold the space bar and release to putt.',
+      'Pull the ball back and release. A longer pull adds power. Move back to the starting point to cancel. You can also use the side control or hold and release the space bar.',
     ],
     [
       'Read the course',
       'Slopes, wind and surfaces change your shot. Try banking off a rail. A water hazard costs a penalty stroke and returns you to your last lie.',
     ],
   ],
-  controls: 'In Settings you can choose your power first and use a separate Putt button.',
+  controls:
+    'Quick Play moves on automatically after each original hole. Choose Stay here to play it again. In Settings you can turn off auto-advance and choose a separate Putt button.',
   practice: 'Try it here',
   pitch: 'Practice green',
   distance: '4.0 m',
@@ -43,7 +44,7 @@ export const en: WelcomeText = {
   aim: 'Aim',
   power: 'Power',
   diagram: 'Practice green seen from above. The ball starts to the left of the cup.',
-  practiceHint: 'Adjust your aim and power. Practice shots stay off your scorecard.',
+  practiceHint: 'Pull the ball down and release, or use the sliders.',
   tooSoft: 'A little short. Try more power.',
   hard: 'Past the cup. Try less power.',
   wide: 'Close! Fine-tune your aim.',

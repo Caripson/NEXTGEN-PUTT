@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { R, floorAt, planeY, type Course } from '../course/geometry'
 import { clamp, point, type Point } from '../course/model'
+import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
 import { radialTexture, texture, v3 } from './art'
 
@@ -204,8 +205,32 @@ export function golfer() {
     ball,
     locator,
     target,
+    /** Draw a pull in front of the course on the same camera rays. The
+     * anchor, simulation, guide, replay and wind all keep the real lie. */
+    drawBack(camera: T.PerspectiveCamera, pull: BallPull) {
+      const { grip, travel, delta } = pull
+      const rx = grip.x + delta.x,
+        ry = grip.y + delta.y
+      const projected = ball.position.clone().project(camera)
+      projected.x = (rx * 2) / grip.width - 1
+      projected.y = 1 - (ry * 2) / grip.height
+      projected.unproject(camera)
+      // Moving the mesh along its ray keeps it clear of the deck, bank and
+      // foreground props. Compensate its size, even in a bird's-eye view.
+      const k = Math.min(0.35, 0.41 / Math.max(0.01, projected.distanceTo(camera.position)))
+      ball.position.lerpVectors(camera.position, projected, k)
+      const radius = Math.max(grip.radius, 10) * (1 + (0.11 * travel) / pull.reach)
+      ball.scale.setScalar((k * radius) / grip.radius)
+      const axis = new T.Vector3(delta.y, delta.x, 0).normalize().applyQuaternion(camera.quaternion)
+      ball.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis, travel / radius))
+      ball.castShadow = false
+      behind.visible = false
+      shadow.visible = false
+    },
     update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
       ball.visible = !hidden
+      ball.scale.setScalar(1)
+      ball.castShadow = !hidden
       ball.position.set(b.x, b.y, b.z)
       ball.quaternion.set(...b.q)
       if (lastStyle.color !== style.color || lastStyle.pattern !== style.pattern) {

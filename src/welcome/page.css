@@ -552,10 +552,39 @@ figcaption p {
   font-size: 15px;
   color: var(--sea);
 }
+.practice-field [data-lab-pull] {
+  position: absolute;
+  touch-action: none;
+  width: 56px;
+  height: 56px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: grab;
+}
+.practice-field [data-lab-pull]:active {
+  cursor: grabbing;
+}
+.lab-power {
+  pointer-events: none;
+  position: absolute;
+  left: 14%;
+  top: 12%;
+  transform: translateX(-50%);
+  color: var(--paper);
+  font-size: 14px;
+  min-width: 56px;
+  text-align: center;
+  padding: 5px 8px;
+  border-radius: 40px;
+  background: #08263a;
+  box-shadow: 0 2px 6px #0218263a;
+}
 .practice-field {
+  position: relative;
   margin: clamp(16px, 1.74vw, 28px) -4px 21px;
 }
 .practice-field svg {
+  display: block;
   width: 100%;
   height: auto;
 }

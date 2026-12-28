@@ -12,6 +12,7 @@ import {
   type Point,
 } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER } from './types'
+import type { Handle } from '../input/pull'
 import type { PlayableArea } from './framing'
 import { v3 } from './art'
 
@@ -149,6 +150,23 @@ export class Rig {
   reset() {
     this.snap = true
   }
+  ballHandle(ball: Point, aim: number, width: number, height: number): Handle | undefined {
+    const p = v3(ball).project(this.camera)
+    if (p.z < 0 || p.z >= 1 || Math.abs(p.x) >= 1 || Math.abs(p.y) >= 1) return
+    const back = v3(offset(ball, aim, -0.07)).project(this.camera)
+    const dx = (back.x - p.x) * width,
+      dy = (p.y - back.y) * height
+    const n = Math.hypot(dx, dy)
+    const z = -v3(ball).applyMatrix4(this.camera.matrixWorldInverse).z
+    return {
+      x: (1 + p.x) * width * 0.5,
+      y: (1 - p.y) * height * 0.5,
+      radius: (R * height * this.camera.projectionMatrix.elements[5]) / (2 * z),
+      back: n > 0.00001 ? { x: dx / n, y: dy / n } : { x: 0, y: 1 },
+      width,
+      height,
+    }
+  }
   cupSide(c: Course, ball: Point, yaw: number) {
     const p = v3(c.cup).project(this.camera)
     if (p.z >= 0 && p.z <= 1) {
@@ -209,13 +227,16 @@ export class Rig {
         break
       }
       case 'shot': {
-        const d = clamp(1.93 / zoom, 0.54, 4.7)
+        // Give a thumb real travel in a short landscape tab. Lower the eye
+        // at the same time so the distant cup stays below the header.
+        const compact = vertical || frame.offsetY ? 0 : clamp((640 - h) / 230, 0, 1)
+        const d = clamp((1.93 - compact * 0.35) / zoom, 0.54, 4.7)
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * 0.26, 0, 0.4)
-        start = boom(c, ball, yaw, d, d * (0.52 + drop + frame.pitch))
+        start = boom(c, ball, yaw, d, d * (Math.max(0.08, 0.52 - compact * 0.123 + frame.pitch) + drop))
         // Preserve the projected ball position when walls force a much shorter boom.
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
-        shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : h < 395 ? 0.038 : 0)
+        shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : compact * 0.115 + 0.029)
         if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
           // Fitting the furthest direction (looking straight at the cup) keeps
           // the field of view independent of horizontal aiming. Preserve ball Y.
