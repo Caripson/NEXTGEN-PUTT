@@ -3,6 +3,7 @@ import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
 import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from '../../course/geometry'
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
+import { lamps } from './practicals'
 import { polish } from './reflection'
 import { terraces } from '../clearance'
 import { tint, v3 } from '../art'
@@ -403,7 +404,9 @@ export function ground(
     boundary.needsUpdate = true
     mat.addEventListener('dispose', () => boundary.dispose())
   }
-  mat.customProgramCacheKey = () => 'ng-ground-' + detail + (boundary ? '-custom' : '')
+  const localLights = !!plan.ngBeamAtlas
+  mat.customProgramCacheKey = () =>
+    'ng-ground-' + detail + (boundary ? '-custom' : '') + (localLights ? '-lit' : '')
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, maps.uniforms, plan, {
       ngBoundary: { value: boundary },
@@ -423,6 +426,7 @@ export function ground(
       (detail === 'low' ? '' : '#define NG_PILE\n#define NG_POLISH\n') +
       varying +
       declarations +
+      (localLights ? lamps : '') +
       shader.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\n' + pigment)
         .replace(
@@ -448,6 +452,7 @@ export function ground(
         vec3 sky=mix(vec3(.22,.32,.49),vec3(.79,.84,.93),ngDay);
         outgoingLight+=sheen*(sky+vec3(1.,.51,.18)*halo*4.3);
         outgoingLight+=(diffuseColor.rgb+.052)*ngLantern*vec3(2.25,1.04,.27)*mask.g;
+        ${localLights ? 'outgoingLight+=ngPractical(ngPos,N,diffuseColor.rgb);' : ''}
         float led=min(ngStrip.x,ngStrip.y);
         float spill=ngLights*(.09+.91*(1.-ngDay))*max(0.,1.0-exp(-led*32.));
         float dropoff=.871*exp(-led*8.6)+.129*exp(-led*2.8);

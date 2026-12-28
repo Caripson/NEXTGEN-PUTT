@@ -25,6 +25,7 @@ export function batches(detail: boolean) {
     metal: new Art('alloy'),
     wood: new Art('teak'),
     stem: new Art('bark'),
+    filament: new Art('filament'),
     crystal: new Art('quartz'),
     glass: new Art('glass'),
     pane: new Art('pane'),

@@ -11,6 +11,7 @@ test('Domain, editor data, AI and practice green have no third-party, rendering,
   const core = new Set(fileNames.map((file) => resolve(file)))
   for (const name of [
     'course/model',
+    'course/beam',
     'rules/match',
     'rules/setup',
     'simulation/physics',

@@ -1240,6 +1240,7 @@ export class Game {
       frame.hidden = true
       frame.hidePole = !this.studio.d.view.inspect
       frame.time.hideScenery = !this.studio.showScenery
+      frame.time.targeting = this.studio.targeting
       frame.time.reduced = !this.studio.d.view.inspect || this.prefs.reduced
       const survey = this.studio.survey
       if (survey?.inView) {

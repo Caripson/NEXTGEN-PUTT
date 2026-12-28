@@ -27,9 +27,10 @@ import {
 import { inPatch, isShape } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
 import { plantingHeight, followSoil } from './planting'
-import { isScenery } from '../course/objects'
+import { isScenery, objectTints } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
-import { gauge, dimensionDrag } from './measure'
+import { train } from '../course/beam'
+import { gauge, beamGauge, dimensionDrag } from './measure'
 import { PlanLayers } from './layers'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
@@ -68,6 +69,7 @@ type Drag = {
     | 'measure'
     | 'look'
     | 'aim'
+    | 'lamp'
     | 'handle'
     | 'sculpt'
     | 'paint'
@@ -163,6 +165,23 @@ export class Studio {
     const parts = plan.change(key, value, this.link)
     this.blocked = !parts || !this.d.reshape(parts)
     this.invalidate()
+  }
+  get targeting() {
+    return this.drag?.kind === 'lamp' ? this.d.selected : undefined
+  }
+  private light() {
+    const p = this.d.selected
+    if (
+      !this.area ||
+      !this.showScenery ||
+      this.tool ||
+      this.d.multiple ||
+      p?.decor !== 'spotlight' ||
+      this.shapeKey ||
+      p.locked
+    )
+      return
+    return beamGauge(p, (q) => this.screen(q), this.area)
   }
   private gauge() {
     if (!this.shapeKey || !this.area) return
@@ -1225,6 +1244,19 @@ export class Studio {
       this.invalidate()
       return
     }
+    const beam = this.light()
+    if (beam && !this.pan && e.button === 0 && !e.shiftKey && dist(beam.drag, at) <= 24) {
+      this.d.begin()
+      this.drag = {
+        at,
+        kind: 'lamp',
+        origin: point(),
+        start: point(),
+        anchor: point(beam.end.x, beam.end.y),
+        motion: false,
+      }
+      return
+    }
     const handle = this.gauge()
     if (handle && e.button === 0 && !e.shiftKey && dist(handle.drag, at) <= 24) {
       const plan = this.plan
@@ -1349,6 +1381,9 @@ export class Studio {
       case 'paint':
         this.landscape?.extend(next)
         break
+      case 'lamp':
+        this.pointLight(drag, to)
+        break
       case 'handle':
         if (drag.gauge) this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
         break
@@ -1397,10 +1432,27 @@ export class Studio {
     }
     this.invalidate()
   }
+  private pointLight(drag: Drag, to: XY) {
+    const p = this.d.selected
+    if (p?.decor !== 'spotlight') return
+    const px = { x: drag.anchor.x + to.x - drag.at.x, y: drag.anchor.y + to.y - drag.at.y }
+    const base = this.ground(px, 0)
+    const c = this.visible
+    const target =
+      surfacePoint(c, base, this.ground(px, 1), this.world.camera.position.y) ?? this.ground(px, p.y)
+    this.d.edit(train(p, target))
+  }
   up(e: PointerEvent) {
     this.fingers.delete(e.pointerId)
     const drag = this.drag
     if (!drag) return
+    if (drag.kind === 'lamp') {
+      if (drag.motion) this.pointLight(drag, { x: e.clientX, y: e.clientY })
+      this.d.finish()
+      this.drag = undefined
+      this.invalidate()
+      return
+    }
     if (drag.kind === 'handle') {
       if (drag.motion && drag.gauge)
         this.adjust(
@@ -1652,6 +1704,8 @@ export class Studio {
       }
     }
     if (selected) guides.circle(selected, 15, 'none', accent, 2.2)
+    const beam = this.light()
+    if (beam && selected) guides.beam(beam, selected.color ?? objectTints.spotlight!)
     if (this.shapeKey && selected) {
       const h = this.gauge()
       const plan = this.plan!

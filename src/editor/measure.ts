@@ -1,3 +1,4 @@
+import { projector } from '../course/beam'
 import { normalize, trackSection } from '../course/geometry'
 import { clamp, isTrack, normalAngle, offset, DEG, type Point, type Part } from '../course/model'
 import { middle } from './selection'
@@ -102,6 +103,22 @@ export function gauge(source: Part, key: Dimension, project: (p: Point) => XY, a
   drag = { x: edge(drag.x, area.left, area.right), y: edge(drag.y, area.top, area.bottom) }
   return { base, end, drag, vector: dir, unitsPerPixel: scale, key, value }
 }
+export function beamGauge(p: Part, project: (p: Point) => XY, area: Area) {
+  const light = projector(p)
+  const end = project(light.target),
+    start = project(p)
+  const diff = delta(start, end)
+  const len = length(diff)
+  const intended =
+    len > 1
+      ? advance(start, { x: diff.x / len, y: diff.y / len }, Math.max(len, 51))
+      : { x: start.x + 51, y: start.y }
+  const pin = (x: number, l: number, r: number) =>
+    r - l > 52 ? clamp(x, l + 25, r - 25) : (l + r) * 0.5
+  const drag = { x: pin(intended.x, area.left, area.right), y: pin(intended.y, area.top, area.bottom) }
+  return { ...light, end, drag }
+}
+
 export function dimensionDrag(g: Gauge, start: XY, to: XY, fine = false) {
   const d = delta(start, to)
   if (length(d) < 2) return g.value

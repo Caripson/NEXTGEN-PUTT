@@ -297,6 +297,38 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+                "lamp": {
+                  "type": "object",
+                  "properties": {
+                    "distance": {
+                      "type": "number",
+                      "minimum": 0.05,
+                      "maximum": 24
+                    },
+                    "rise": {
+                      "type": "number",
+                      "minimum": -12,
+                      "maximum": 12
+                    },
+                    "radius": {
+                      "type": "number",
+                      "minimum": 0.12,
+                      "maximum": 12
+                    },
+                    "intensity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 3
+                    }
+                  },
+                  "required": [
+                    "distance",
+                    "rise",
+                    "radius",
+                    "intensity"
+                  ],
+                  "additionalProperties": false
+                },
                 "decor": {
                   "type": "string",
                   "enum": [
@@ -346,6 +378,7 @@
                     "dock",
                     "rope",
                     "lantern",
+                    "spotlight",
                     "gardenLight",
                     "bench",
                     "barrel",

@@ -18,6 +18,7 @@ import { MAX_PARTS } from '../course/format'
 import { isShape } from '../course/contour'
 import type { IslandSoil } from '../course/landform'
 import { LayerTools, Protected } from './LayerTools'
+import { BeamFields } from './BeamFields'
 import { IslandFields } from './IslandFields'
 import { BaseControls } from './BaseControls'
 import { ShapeToggle } from './ShapeBar'
@@ -167,12 +168,14 @@ function Properties({ g }: { g: Game }) {
               d.edit({
                 decor,
                 height: objects[decor].height,
+                lamp: undefined,
                 color: undefined,
                 speed: undefined,
                 phase: undefined,
               })
             }
           />
+          {p.decor === 'spotlight' && <BeamFields p={p} g={g} />}
           <BaseControls g={g} props={[p]} />
         </>
       )}

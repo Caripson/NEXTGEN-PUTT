@@ -1360,3 +1360,13 @@
     font-size: 16px;
   }
 }
+
+.beam-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.beam-presets .secondary {
+  flex: 1 1 7rem;
+  padding-inline: 0.375rem;
+}

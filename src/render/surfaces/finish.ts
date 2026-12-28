@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lamps } from './practicals'
 import { reedMaterial } from '../reeds'
 import { leafMaterial } from '../foliage'
 import type { Detail } from '../types'
@@ -40,6 +41,7 @@ export type Finish =
   | 'schist'
   | 'cascade'
   | 'quartz'
+  | 'filament'
   | 'flowstone'
   | 'firestone'
   | 'cinders'
@@ -405,6 +407,11 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb*=.95+.13*thread;
     sheen=.018;
   `,
+  filament: `
+    totalEmissiveRadiance+=diffuseColor.rgb*ngLights*(3.28-ngDay);
+    diffuseColor.rgb*=.41;
+    sheen=.204;
+  `,
   quartz: `
     // View-dependent internal reflection and fine inclusions. The shared
     // normal field doubles as a refraction lookup and stays fixed in stone.
@@ -622,14 +629,22 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
     if (!finish || done.has(mat)) return
     done.add(mat)
     const footprint = mat.userData.footprint
+    const bulbs = mat.userData.bulbs
     const numbered = !!mat.userData.numbered
     if (!numbered && detail === 'low' && (finish === 'cloth' || finish === 'paint')) return
     if (finish === 'city' && !kit.uniforms.ngFacade.value) void kit.glass().catch(() => {})
     mat.customProgramCacheKey = () =>
-      'ng-coat-' + finish + '-' + detail + (numbered ? '-flag' : '') + (footprint ? '-bank' : '')
+      'ng-coat-' +
+      finish +
+      '-' +
+      detail +
+      (numbered ? '-flag' : '') +
+      (footprint ? '-bank' : '') +
+      (bulbs ? '-lit' : '')
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, kit.uniforms)
       if (footprint) Object.assign(shader.uniforms, footprint)
+      if (bulbs) Object.assign(shader.uniforms, bulbs)
       // A printed number faces the viewer on both sides of the flag. Use its
       // ink as the backlight colour, avoiding a second texture read at sunset.
       if (numbered)
@@ -675,6 +690,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         facade +
         vary +
         declarations +
+        (bulbs ? lamps : '') +
         shader.fragmentShader
           .replace(
             '#include <color_fragment>',
@@ -684,7 +700,12 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
             '#include <normal_fragment_maps>',
             '#include <normal_fragment_maps>\n' + (detail === 'low' ? '' : bump),
           )
-          .replace('#include <opaque_fragment>', radiance + '\n#include <opaque_fragment>')
+          .replace(
+            '#include <opaque_fragment>',
+            radiance +
+              (bulbs ? 'outgoingLight+=ngPractical(p,wn,diffuseColor.rgb);' : '') +
+              '\n#include <opaque_fragment>',
+          )
     }
   })
 }

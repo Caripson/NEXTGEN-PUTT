@@ -1,3 +1,4 @@
+import type { Beam } from './beam'
 import type { Decoration } from './objects'
 export { scenery, type Decoration } from './objects'
 /** Coordinates in metres. A zero heading points north (-Z), clockwise degrees. */
@@ -125,6 +126,7 @@ export interface Part extends Point {
   speed?: number
   phase?: number
   shelter?: number
+  lamp?: Beam
   decor?: Decoration
   mount?: (typeof mounts)[number]
   mirror?: boolean

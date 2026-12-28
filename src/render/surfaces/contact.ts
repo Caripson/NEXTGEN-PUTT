@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lightPlan } from './practicals'
 import type { Course } from '../../course/geometry'
 import { isPassage, passage, vertices } from '../../course/obstacles'
 import { clamp, type Point } from '../../course/model'
@@ -116,7 +117,10 @@ export function contact(c: Course, detail: Detail) {
   }
   const map = new T.CanvasTexture(canvas)
   map.flipY = false
+  const bulbs = lightPlan(c.hole.parts)
+  if (bulbs) map.addEventListener('dispose', () => bulbs.ngBeamAtlas.value.dispose())
   return {
+    ...bulbs,
     ngContact: { value: map },
     ngPlan: { value: new T.Vector4(3 - minX, 3 - minZ, k / canvas.width, k / canvas.height) },
   }

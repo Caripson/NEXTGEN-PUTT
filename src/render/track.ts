@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lightPlan } from './surfaces/practicals'
 import { SceneryCut } from './clearance'
 import {
   CUP,
@@ -527,6 +528,7 @@ export function track(
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
+  let aiming: Part | undefined
   const shore = banks(surrounding ?? c, roots, detail, islands(c))
   shore.traverse((node) => {
     if (node instanceof T.Mesh && node.material.clippingPlanes) node.material.userData.footprint = plan
@@ -537,13 +539,26 @@ export function track(
   // Trees and buildings retain the inspection layer's foreground treatment.
   markLayer(shore, WORLD_LAYER)
   root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
-  root.traverse((node) => node.layers.enable(MIRROR_LAYER))
+  root.traverse((node) => {
+    node.layers.enable(MIRROR_LAYER)
+    if (plan.ngBeamAtlas && node instanceof T.Mesh && node.material.userData?.finish)
+      node.material.userData.bulbs = { ngBeamAtlas: plan.ngBeamAtlas, ngBeamGrid: plan.ngBeamGrid }
+  })
   return {
     group: root,
     pile: makePile(root, c, detail, maps, plan),
     cut: new SceneryCut(objects.group, c.hole.parts),
     plan,
     update(t: SceneTime, hidePole: boolean) {
+      // Re-target the existing atlas in-place while the user is dragging.
+      // No wall, bank, or collision mesh needs rebuilding for this feedback.
+      if (t.targeting !== aiming && plan.ngBeamAtlas && plan.ngBeamGrid) {
+        aiming = t.targeting
+        lightPlan(
+          c.hole.parts.map((p) => (aiming && p.id === aiming.id ? aiming : p)),
+          { ngBeamAtlas: plan.ngBeamAtlas, ngBeamGrid: plan.ngBeamGrid },
+        )
+      }
       move(t)
       objects.group.visible = !t.hideScenery
       if (objects.group.visible) objects.update(t, c.hole.conditions.lights)

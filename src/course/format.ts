@@ -11,6 +11,7 @@ import {
   trims,
   type CourseFile,
 } from './model'
+import { beamLimits } from './beam'
 import { validContour } from './contour'
 export const MAX_BYTES = 2 * 1024 * 1024
 export const MAX_PARTS = 240
@@ -96,6 +97,12 @@ const part = object(
     speed: number(-240, 240),
     phase: angle,
     shelter: number(0, 1),
+    lamp: object({
+      distance: number(...beamLimits.distance),
+      rise: number(...beamLimits.rise),
+      radius: number(...beamLimits.radius),
+      intensity: number(...beamLimits.intensity),
+    }),
     decor: options(scenery),
     mount: options(mounts),
     mirror: bool,

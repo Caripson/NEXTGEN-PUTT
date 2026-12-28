@@ -9,7 +9,7 @@ import { effectiveMound, outline } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
-import type { gauge } from './measure'
+import type { gauge, beamGauge } from './measure'
 import type { Lab } from './lab'
 import { category, colours } from './spread'
 import type { StudyPoint } from './study'
@@ -88,6 +88,25 @@ export class Guides {
   }
   circle(p: Point, r: number, fill: string, border = '#082637', width = 1.6) {
     this.disc(this.project(p), r, fill, border, width)
+  }
+  beam(g: ReturnType<typeof beamGauge>, pigment: string) {
+    this.layer()
+    this.line(g.head, g.target, '#04293f', 4)
+    this.line(g.head, g.target, '#fff5b4', 1.8)
+    const ring = Array.from({ length: 48 }, (_, i) =>
+      pos(this.project(offset(g.target, i * 7.5, g.settings.radius))),
+    )
+    this.path('M' + ring.join('L') + 'Z', pigment, 2.4, pigment + '1f', '7 4')
+    const { x, y } = g.drag
+    this.path('M' + pos(g.end) + 'L' + pos(g.drag), '#f8f2af', 1.5, 'none', '3 5')
+    this.layer()
+    this.disc(g.drag, 23, '#03223754', '#d4fff5', 1, '3 4')
+    this.handle = { path: this.layers[this.layers.length - 1], dimension: 'spotlight' }
+    this.disc(g.drag, 16, pigment, '#04293f', 2)
+    this.disc(g.drag, 7, 'none', '#04293f', 1.6)
+    const cross = 'M' + xy(x - 13, y) + 'h26M' + xy(x, y - 13) + 'v26'
+    this.path(cross, '#fefbf3', 3.3)
+    this.path(cross, '#04293f', 1.62)
   }
   timing(t: Timing, inspect: boolean) {
     const p = t.active

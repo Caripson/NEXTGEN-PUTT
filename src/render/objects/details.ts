@@ -1,4 +1,5 @@
 import { blend, DEG, offset } from '../../course/model'
+import { spotlight } from './spotlight'
 import { tint } from '../art'
 import type { Model } from './kit'
 
@@ -6,6 +7,9 @@ export function props(m: Model) {
   const { at, rnd, h, box, beam, solid, p, painted, wood, metal, cloth, stone } = m
   const plank = p.color ?? '#b1733e'
   switch (p.decor) {
+    case 'spotlight':
+      spotlight(m)
+      break
     case 'rope':
       for (const x of [-1.26, 0, 1.26]) {
         solid(wood, 'round', x, 0.491, 0, 0.128, 0.987, 0.128, '#854b31')

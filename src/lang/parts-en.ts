@@ -85,6 +85,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   dock: 'Moor a boat beside the dock. Extend the playable surface with a wooden straight.',
   rope: 'Line a boardwalk with rope. Add a rail to keep the ball on the course.',
   lantern: 'Put a lantern at each fork. Try sunset and adjust lighting under Environment.',
+  spotlight: 'Drag the crosshair to a surface. Adjust the colour, brightness and throw. Try twilight.',
   gardenLight: 'Place a lantern by a pond or on a stone base beside a bridge.',
   bench: 'Set a bench at a viewpoint and match the wood colour to the surrounding trim.',
   barrel: 'Group barrels by a boathouse. Use a bumper for a round rebound surface.',

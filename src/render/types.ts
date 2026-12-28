@@ -1,4 +1,5 @@
 import type * as T from 'three'
+import type { Part } from '../course/model'
 import type { Course } from '../course/geometry'
 import type { windAt } from '../simulation/world'
 export type Wind = ReturnType<typeof windAt>
@@ -15,6 +16,7 @@ export interface SceneTime {
   inspect?: boolean
   plan?: boolean
   hideScenery?: boolean
+  targeting?: Part
   phases?: number[]
 }
 export interface Landscape {

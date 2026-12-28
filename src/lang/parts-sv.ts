@@ -91,6 +91,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   dock: 'Lägg en båt vid bryggan. Använd en raksträcka i trä för att förlänga själva spelytan.',
   rope: 'Placera längs en strandpromenad. Använd även en sarg om bollen ska stanna på banan.',
   lantern: 'Sätt en lykta vid varje vägval. Prova solnedgång och justera belysningen i Miljö.',
+  spotlight: 'Dra krysset till en yta. Välj färg, styrka och räckvidd. Prova gärna i skymning.',
   gardenLight: 'Ställ lyktan vid en damm eller på en stensockel bredvid en bro.',
   bench: 'Placera bänken vid en utsiktsplats med färgen anpassad till träet runt banan.',
   barrel: 'Ställ tunnor vid en sjöbod. Välj Studspelare bland hindren för en rund vallyta.',
