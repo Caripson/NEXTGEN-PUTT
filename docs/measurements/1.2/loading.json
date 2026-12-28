@@ -1,0 +1,122 @@
+{
+  "info": {
+    "browser": "WebKit 26.0",
+    "os": "darwin 22.6.0",
+    "cpu": "Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz",
+    "viewport": {
+      "width": 1180,
+      "height": 820
+    },
+    "example": "pendelbron"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "name": "welcome",
+      "visible": 369,
+      "secondFrame": 476.00000000000006,
+      "withImage": 891,
+      "requests": 6,
+      "lastResource": 136
+    },
+    {
+      "run": 1,
+      "name": "menu",
+      "visible": 3090,
+      "secondFrame": 3123,
+      "withImage": 3123,
+      "requests": 18,
+      "lastResource": 717
+    },
+    {
+      "run": 1,
+      "name": "setup",
+      "visible": 3786,
+      "secondFrame": 3874,
+      "withImage": 3874,
+      "requests": 32,
+      "lastResource": 1329
+    },
+    {
+      "run": 1,
+      "name": "edit",
+      "visible": 3046.0000000000005,
+      "secondFrame": 3245,
+      "withImage": 3245,
+      "requests": 43,
+      "lastResource": 3061
+    },
+    {
+      "run": 2,
+      "name": "welcome",
+      "visible": 362,
+      "secondFrame": 441,
+      "withImage": 816.0000000000001,
+      "requests": 6,
+      "lastResource": 126
+    },
+    {
+      "run": 2,
+      "name": "menu",
+      "visible": 3016,
+      "secondFrame": 3042.0000000000005,
+      "withImage": 3042.0000000000005,
+      "requests": 18,
+      "lastResource": 749
+    },
+    {
+      "run": 2,
+      "name": "setup",
+      "visible": 3692,
+      "secondFrame": 3785,
+      "withImage": 3785,
+      "requests": 32,
+      "lastResource": 1373
+    },
+    {
+      "run": 2,
+      "name": "edit",
+      "visible": 3873,
+      "secondFrame": 4188,
+      "withImage": 4188,
+      "requests": 43,
+      "lastResource": 3909.0000000000005
+    },
+    {
+      "run": 3,
+      "name": "welcome",
+      "visible": 428,
+      "secondFrame": 499,
+      "withImage": 1076,
+      "requests": 6,
+      "lastResource": 97
+    },
+    {
+      "run": 3,
+      "name": "menu",
+      "visible": 2869,
+      "secondFrame": 2895,
+      "withImage": 2895,
+      "requests": 18,
+      "lastResource": 696.0000000000001
+    },
+    {
+      "run": 3,
+      "name": "setup",
+      "visible": 6151,
+      "secondFrame": 6296,
+      "withImage": 6296,
+      "requests": 32,
+      "lastResource": 1114
+    },
+    {
+      "run": 3,
+      "name": "edit",
+      "visible": 3072,
+      "secondFrame": 3201,
+      "withImage": 3202,
+      "requests": 43,
+      "lastResource": 3082
+    }
+  ]
+}

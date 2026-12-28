@@ -1,0 +1,473 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "repeat": 3,
+  "viewport": [
+    1152,
+    740
+  ],
+  "quality": "low",
+  "from": "1.1.0",
+  "to": "fdda198af26cc2fc42a11e86b832d6f75a558c4c",
+  "timings": [
+    {
+      "libraryMs": 364,
+      "editorMs": 638,
+      "timeline": [
+        [
+          0,
+          "Course Studio"
+        ],
+        [
+          364,
+          "tile Verified · v3 · Par 3"
+        ],
+        [
+          501,
+          "open"
+        ],
+        [
+          504,
+          "loading 0"
+        ],
+        [
+          542,
+          "loading 12"
+        ],
+        [
+          542,
+          "loading 33"
+        ],
+        [
+          556,
+          "loading 36"
+        ],
+        [
+          557,
+          "loading 38"
+        ],
+        [
+          566,
+          "loading 61"
+        ],
+        [
+          792,
+          "loading 90"
+        ],
+        [
+          792,
+          "loading 96"
+        ],
+        [
+          1139,
+          "ready Verified"
+        ]
+      ],
+      "resources": [
+        [
+          "studio-BG2rM5pp.js",
+          0,
+          16
+        ],
+        [
+          "sketch-hG-eYh2a.js",
+          1,
+          17
+        ],
+        [
+          "sculpt-Clmmocxd.js",
+          1,
+          21
+        ],
+        [
+          "composition-TEpIEdO3.js",
+          2,
+          21
+        ],
+        [
+          "tylosand-B7ajKCbM.js",
+          39,
+          45
+        ],
+        [
+          "gulls-pQ7P59Wl.js",
+          40,
+          46
+        ],
+        [
+          "spruce-BPrtZN6R.webp",
+          40,
+          55
+        ],
+        [
+          "Editor-DcHZ3OR2.js",
+          311,
+          321
+        ],
+        [
+          "PiecePreview-Dm1bR52y.js",
+          311,
+          321
+        ],
+        [
+          "Landscapes-9rdj-Wb5.js",
+          312,
+          322
+        ],
+        [
+          "Editor-CaRM2PbQ.css",
+          312,
+          323
+        ],
+        [
+          "tee-CcmjU4qT.webp",
+          645,
+          721
+        ],
+        [
+          "cup-DVLs0-xL.webp",
+          645,
+          722
+        ],
+        [
+          "straight-Bo-l0dqp.webp",
+          645,
+          725
+        ],
+        [
+          "palm-eDwOrY5B.webp",
+          645,
+          726
+        ],
+        [
+          "pyramid-D7l8dg28.webp",
+          646,
+          727
+        ],
+        [
+          "cave-Cpn7p8Eq.webp",
+          646,
+          728
+        ],
+        [
+          "curve-Bp0hop8g.webp",
+          646,
+          729
+        ],
+        [
+          "cross-DefNgBXz.webp",
+          646,
+          730
+        ]
+      ],
+      "elapsed": 1062,
+      "exportMatches": true
+    },
+    {
+      "libraryMs": 530,
+      "editorMs": 764,
+      "timeline": [
+        [
+          0,
+          "Course Studio"
+        ],
+        [
+          530,
+          "tile Verified · v3 · Par 3"
+        ],
+        [
+          1061,
+          "open"
+        ],
+        [
+          1066,
+          "loading 0"
+        ],
+        [
+          1092,
+          "loading 12"
+        ],
+        [
+          1093,
+          "loading 33"
+        ],
+        [
+          1117,
+          "loading 36"
+        ],
+        [
+          1118,
+          "loading 38"
+        ],
+        [
+          1125,
+          "loading 61"
+        ],
+        [
+          1486,
+          "loading 90"
+        ],
+        [
+          1489,
+          "loading 96"
+        ],
+        [
+          1825,
+          "ready Verified"
+        ]
+      ],
+      "resources": [
+        [
+          "studio-BG2rM5pp.js",
+          1,
+          8
+        ],
+        [
+          "sketch-hG-eYh2a.js",
+          1,
+          19
+        ],
+        [
+          "sculpt-Clmmocxd.js",
+          1,
+          19
+        ],
+        [
+          "composition-TEpIEdO3.js",
+          1,
+          20
+        ],
+        [
+          "tylosand-B7ajKCbM.js",
+          30,
+          40
+        ],
+        [
+          "gulls-pQ7P59Wl.js",
+          30,
+          43
+        ],
+        [
+          "spruce-BPrtZN6R.webp",
+          31,
+          54
+        ],
+        [
+          "Editor-DcHZ3OR2.js",
+          443,
+          457
+        ],
+        [
+          "PiecePreview-Dm1bR52y.js",
+          444,
+          458
+        ],
+        [
+          "Landscapes-9rdj-Wb5.js",
+          444,
+          458
+        ],
+        [
+          "Editor-CaRM2PbQ.css",
+          444,
+          459
+        ],
+        [
+          "tee-CcmjU4qT.webp",
+          768,
+          820
+        ],
+        [
+          "cup-DVLs0-xL.webp",
+          768,
+          820
+        ],
+        [
+          "straight-Bo-l0dqp.webp",
+          768,
+          821
+        ],
+        [
+          "palm-eDwOrY5B.webp",
+          768,
+          821
+        ],
+        [
+          "pyramid-D7l8dg28.webp",
+          768,
+          823
+        ],
+        [
+          "cave-Cpn7p8Eq.webp",
+          768,
+          823
+        ],
+        [
+          "curve-Bp0hop8g.webp",
+          768,
+          824
+        ],
+        [
+          "cross-DefNgBXz.webp",
+          768,
+          824
+        ]
+      ],
+      "elapsed": 1173,
+      "exportMatches": true
+    },
+    {
+      "libraryMs": 487,
+      "editorMs": 682,
+      "timeline": [
+        [
+          0,
+          "Course Studio"
+        ],
+        [
+          487,
+          "tile Verified · v3 · Par 3"
+        ],
+        [
+          1037,
+          "open"
+        ],
+        [
+          1039,
+          "loading 0"
+        ],
+        [
+          1098,
+          "loading 12"
+        ],
+        [
+          1098,
+          "loading 33"
+        ],
+        [
+          1141,
+          "loading 36"
+        ],
+        [
+          1141,
+          "loading 38"
+        ],
+        [
+          1148,
+          "loading 61"
+        ],
+        [
+          1376,
+          "loading 90"
+        ],
+        [
+          1376,
+          "loading 96"
+        ],
+        [
+          1719,
+          "ready Verified"
+        ]
+      ],
+      "resources": [
+        [
+          "studio-BG2rM5pp.js",
+          1,
+          13
+        ],
+        [
+          "sketch-hG-eYh2a.js",
+          1,
+          26
+        ],
+        [
+          "sculpt-Clmmocxd.js",
+          1,
+          33
+        ],
+        [
+          "composition-TEpIEdO3.js",
+          1,
+          45
+        ],
+        [
+          "tylosand-B7ajKCbM.js",
+          60,
+          91
+        ],
+        [
+          "gulls-pQ7P59Wl.js",
+          60,
+          93
+        ],
+        [
+          "spruce-BPrtZN6R.webp",
+          60,
+          103
+        ],
+        [
+          "Editor-DcHZ3OR2.js",
+          354,
+          365
+        ],
+        [
+          "PiecePreview-Dm1bR52y.js",
+          354,
+          366
+        ],
+        [
+          "Landscapes-9rdj-Wb5.js",
+          354,
+          366
+        ],
+        [
+          "Editor-CaRM2PbQ.css",
+          355,
+          367
+        ],
+        [
+          "tee-CcmjU4qT.webp",
+          687,
+          752
+        ],
+        [
+          "cup-DVLs0-xL.webp",
+          688,
+          753
+        ],
+        [
+          "straight-Bo-l0dqp.webp",
+          688,
+          753
+        ],
+        [
+          "palm-eDwOrY5B.webp",
+          688,
+          754
+        ],
+        [
+          "pyramid-D7l8dg28.webp",
+          688,
+          754
+        ],
+        [
+          "cave-Cpn7p8Eq.webp",
+          688,
+          755
+        ],
+        [
+          "curve-Bp0hop8g.webp",
+          688,
+          756
+        ],
+        [
+          "cross-DefNgBXz.webp",
+          689,
+          756
+        ]
+      ],
+      "elapsed": 1073,
+      "exportMatches": true
+    }
+  ]
+}

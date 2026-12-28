@@ -2,7 +2,7 @@
 
 Choose the globe on the welcome page or the main menu to switch between Swedish and English. On the main menu, tap the speaker to mute. The audio context starts on user interaction. Settings also has separate sliders for effects and ambience, graphics presets, aim aids, reduced motion and credits.
 
-The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. On the practice green, pull the ball to the left or down to charge, then release. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
+The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. On the practice green, pull the ball down to charge and move sideways while holding it to change the angle. A leftward pull also works on the horizontal green. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
 
 ## At the ball
 
@@ -10,6 +10,7 @@ The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt
 | --- | --- | --- |
 | Aim | Drag sideways on the scene | Drag or use ← and → |
 | Fine aim | Tap the two arrows for steps of 0.2° | Click the arrows |
+| Aim while charging | Hold the ball and slide sideways | Move sideways with the mouse button down |
 | Putt | Pull the ball back and release | Drag the ball or hold and release Space |
 | Cancel | Move back to the start of the drag | Return to zero or press Escape |
 | Inspect | Move two fingers, pinch to zoom | Shift-drag or right-drag, wheel to zoom |
@@ -17,7 +18,13 @@ The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt
 | Reset view | Target button | R |
 | Pause | Pause button | Escape |
 
-Set your aim first. Hold the ball with one finger. Pull down, or pull back along the aim line in an overhead view. The camera and direction stay fixed while you charge. Short pulls give finer control. The first 9 CSS pixels are neutral. A tap, returning to zero, a second touch, lost contact, rotation or switching away cancels the putt. The side handle also works.
+**Pull back for power. Move sideways for aim.** Hold the ball and pull down. Move your hand left to send the putt right, or right to send it left. Hold the same depth to keep your power. Move straight up or down to change power again without changing your new angle. Release to putt. The camera holds still and the white arrow shows where the ball will go. In an overhead view you can also pull back along the aim line and steer across it.
+
+The guide dots ahead of the ball fill and widen as you charge. The first 60% light up mint, then gold up to 83% and coral at the top. When you pull the ball, the ring around the arrow shows the same power in 20 segments. Each segment spans five percentage points and fills gradually. You can read it even when the entire hole fits on the screen. The ball's rolling distance depends on slope, material, banks and wind. Turning off the aim guide hides the dots and leaves the ring, angle and percentage. See [the same pull at two angles](WORKSHOP.md#sikta-och-ladda-i-samma-drag).
+
+For a small correction, keep half the ring lit and move sideways until the angle changes by one degree. The first three CSS pixels sideways with a mouse or seven by touch leave your aim unchanged. If you tend to overshoot, try **Settings → Controls → Aim sensitivity** at 50%. [Measured examples](QA-1.2.md#finjustera-med-musen).
+
+Short pulls give finer control. The first 9 CSS pixels backwards are neutral. A tap, returning to zero, a second touch, lost contact, rotation or switching away cancels the putt and restores the original angle. The side handle still charges on its own.
 
 Choose **Power + button** in settings to use a slider and separate strike button. The minus and plus buttons change power by 0.1 percentage point at a time. Keyboard arrows do the same when the slider has focus. Each player keeps their slider setting for the current hole in this session. It starts at 48% on a new hole, a fresh challenge attempt or after a reload. Swap sides if desired. Keyboard shortcuts yield to form fields and a focused button keeps its usual Space behaviour.
 

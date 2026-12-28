@@ -1,0 +1,57 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 1180,
+    "height": 820
+  },
+  "deviceScaleFactor": 1,
+  "locale": "sv-SE",
+  "input": "mouse",
+  "seed": 2539363052,
+  "report": [
+    {
+      "here": "highlands",
+      "shots": [
+        {
+          "power": 0.5847417841151026,
+          "yaw": -6.447999999999979,
+          "tick": 396,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.49099085953429494,
+          "yaw": 0.05467321184323737,
+          "tick": 143,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2
+    },
+    {
+      "here": "krabi",
+      "shots": [
+        {
+          "power": 0.5975583825340924,
+          "yaw": -1.0399999999999636,
+          "tick": 324,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1
+    },
+    {
+      "here": "cenote",
+      "shots": [
+        {
+          "power": 0.8769776263223303,
+          "yaw": -34.11200000000002,
+          "tick": 347,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1
+    }
+  ],
+  "errors": []
+}

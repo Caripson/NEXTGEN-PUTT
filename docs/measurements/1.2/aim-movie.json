@@ -1,0 +1,15 @@
+{
+  "info": {
+    "duration": 18.8,
+    "width": 1280,
+    "height": 720,
+    "canPlay": "maybe",
+    "size": 8694304
+  },
+  "watch": {
+    "ended": true,
+    "t": 18.8,
+    "quality": {}
+  },
+  "errors": []
+}

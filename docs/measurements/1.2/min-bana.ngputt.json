@@ -1,0 +1,276 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Över ån",
+  "holes": [
+    {
+      "id": "1ef89a30-1559-4047-9422-8cdd4fe9dd6d",
+      "revision": 10,
+      "name": "Över ån",
+      "conditions": {
+        "place": "kyoto",
+        "daylight": 0.59,
+        "cycle": false,
+        "wind": 1.25,
+        "bearing": 68,
+        "gust": 0.3,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#339469",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "piece1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "piece2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.3,
+          "yaw": 0,
+          "width": 2.72,
+          "length": 5.8,
+          "walls": 7,
+          "surface": "wood"
+        },
+        {
+          "id": "piece3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "width": 2.72,
+          "length": 5.8,
+          "walls": 11
+        },
+        {
+          "id": "piece4",
+          "kind": "cave",
+          "x": 0,
+          "y": 0,
+          "z": -4.22,
+          "yaw": 0,
+          "width": 1.48,
+          "length": 2.63,
+          "height": 1.19,
+          "trim": "stone"
+        },
+        {
+          "id": "piece5",
+          "kind": "bumper",
+          "x": 0.88,
+          "y": 0,
+          "z": -1.851,
+          "yaw": 0,
+          "width": 0.5,
+          "height": 0.39,
+          "trim": "rubber"
+        },
+        {
+          "id": "piece6",
+          "kind": "bumper",
+          "x": -0.88,
+          "y": 0,
+          "z": -6.8,
+          "yaw": 0,
+          "width": 0.5,
+          "height": 0.39,
+          "trim": "rubber"
+        },
+        {
+          "id": "piece7",
+          "kind": "cup",
+          "x": -0.19,
+          "y": 0,
+          "z": -8.86,
+          "yaw": 0
+        },
+        {
+          "id": "piece8",
+          "kind": "decor",
+          "x": -3.54,
+          "y": 0,
+          "z": -6.17,
+          "yaw": 12,
+          "decor": "waterfall",
+          "height": 3.43,
+          "mount": "auto"
+        },
+        {
+          "id": "piece9",
+          "kind": "decor",
+          "x": 4.83,
+          "y": 0,
+          "z": -7.1,
+          "yaw": 0,
+          "decor": "islet",
+          "height": 2.08,
+          "mount": "auto"
+        },
+        {
+          "id": "piece10",
+          "kind": "decor",
+          "x": -6.42,
+          "y": -0.96,
+          "z": -2.25,
+          "yaw": 30,
+          "decor": "longtail",
+          "height": 2.18,
+          "mount": "auto"
+        },
+        {
+          "id": "piece11",
+          "kind": "decor",
+          "x": -3.22,
+          "y": 0,
+          "z": -3.69,
+          "yaw": -62,
+          "decor": "palm",
+          "height": 3.64,
+          "mount": "auto"
+        },
+        {
+          "id": "piece12",
+          "kind": "decor",
+          "x": -1.961,
+          "y": 0,
+          "z": -2.521,
+          "yaw": 0,
+          "decor": "geode",
+          "height": 1.011,
+          "mount": "auto"
+        },
+        {
+          "id": "piece13",
+          "kind": "decor",
+          "x": -1.913,
+          "y": 0,
+          "z": -1.21,
+          "yaw": 0,
+          "decor": "fern",
+          "height": 0.667,
+          "mount": "auto"
+        },
+        {
+          "id": "piece14",
+          "kind": "decor",
+          "x": -1.454,
+          "y": 0,
+          "z": -0.844,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.677,
+          "mount": "auto"
+        },
+        {
+          "id": "piece15",
+          "kind": "decor",
+          "x": -1.457,
+          "y": 0,
+          "z": -8.351,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.748,
+          "mount": "auto"
+        },
+        {
+          "id": "piece16",
+          "kind": "decor",
+          "x": -2.174,
+          "y": 0,
+          "z": -9.32,
+          "yaw": -36,
+          "decor": "palm",
+          "height": 2.85,
+          "mount": "auto"
+        },
+        {
+          "id": "piece17",
+          "kind": "decor",
+          "x": 3.22,
+          "y": 0,
+          "z": -3.69,
+          "yaw": 62,
+          "decor": "palm",
+          "height": 4.18,
+          "mount": "auto"
+        },
+        {
+          "id": "piece18",
+          "kind": "decor",
+          "x": 1.961,
+          "y": 0,
+          "z": -2.521,
+          "yaw": 0,
+          "decor": "geode",
+          "height": 1.011,
+          "mount": "auto"
+        },
+        {
+          "id": "piece19",
+          "kind": "decor",
+          "x": 1.913,
+          "y": 0,
+          "z": -1.21,
+          "yaw": 0,
+          "decor": "fern",
+          "height": 0.667,
+          "mount": "auto"
+        },
+        {
+          "id": "piece20",
+          "kind": "decor",
+          "x": 1.454,
+          "y": 0,
+          "z": -0.844,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.677,
+          "mount": "auto"
+        },
+        {
+          "id": "piece21",
+          "kind": "decor",
+          "x": 1.457,
+          "y": 0,
+          "z": -8.351,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.748,
+          "mount": "auto"
+        },
+        {
+          "id": "piece22",
+          "kind": "decor",
+          "x": 2.174,
+          "y": 0,
+          "z": -9.32,
+          "yaw": 36,
+          "decor": "palm",
+          "height": 2.85,
+          "mount": "auto"
+        },
+        {
+          "id": "42a2ac7d-44ab-45ed-a73b-74f3fad68f6f",
+          "kind": "decor",
+          "x": 1.32,
+          "y": 0.13,
+          "z": -7.9,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.57,
+          "mount": "auto"
+        }
+      ],
+      "par": 3
+    }
+  ]
+}

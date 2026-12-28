@@ -1,0 +1,6968 @@
+[
+  {
+    "engine": "webkit",
+    "records": [
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 303
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 303
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 16,
+        "choices": 446
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 16,
+        "choices": 497
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 16,
+        "choices": 397
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 21,
+        "rows": 179,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 21,
+        "rows": 287,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 21,
+        "rows": 336,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 21,
+        "rows": 349,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 21,
+        "rows": 355,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 21,
+        "rows": 522,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 21,
+        "rows": 538,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 21,
+        "rows": 520,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 21,
+        "rows": 384,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 21,
+        "rows": 158,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 21,
+        "rows": 168,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 21,
+        "rows": 269,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 278,
+        "choices": 303
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 278,
+        "choices": 303
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 21,
+        "rows": 208,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 21,
+        "rows": 146,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 21,
+        "rows": 211,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 21,
+        "rows": 246,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 21,
+        "rows": 244,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 27,
+        "rows": 399,
+        "choices": 446
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 27,
+        "rows": 450,
+        "choices": 497
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 27,
+        "rows": 350,
+        "choices": 397
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 214
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 322
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 409
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 421
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 429
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 596
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 612
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 594
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 458
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 33,
+        "rows": 399,
+        "choices": 426
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 33,
+        "rows": 450,
+        "choices": 477
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 33,
+        "rows": 350,
+        "choices": 377
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 229
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 337
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 424
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 421
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 429
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 596
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 612
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 594
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 458
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 31,
+        "rows": 399,
+        "choices": 426
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 31,
+        "rows": 450,
+        "choices": 477
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 31,
+        "rows": 350,
+        "choices": 377
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 303
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 303
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 16,
+        "choices": 446
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 16,
+        "choices": 497
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 16,
+        "choices": 397
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 21,
+        "rows": 179,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 21,
+        "rows": 287,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 21,
+        "rows": 336,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 21,
+        "rows": 333,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 21,
+        "rows": 339,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 498,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 21,
+        "rows": 506,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 21,
+        "rows": 538,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 21,
+        "rows": 520,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 21,
+        "rows": 384,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 514,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 21,
+        "rows": 158,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 21,
+        "rows": 168,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 21,
+        "rows": 534,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 21,
+        "rows": 269,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 278,
+        "choices": 303
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 278,
+        "choices": 303
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 21,
+        "rows": 208,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 21,
+        "rows": 146,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 21,
+        "rows": 211,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 21,
+        "rows": 246,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 21,
+        "rows": 244,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 27,
+        "rows": 399,
+        "choices": 446
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 27,
+        "rows": 450,
+        "choices": 497
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 27,
+        "rows": 350,
+        "choices": 397
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 214
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 322
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 409
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 406
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 414
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 573
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 581
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 597
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 594
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 458
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 33,
+        "rows": 399,
+        "choices": 426
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 33,
+        "rows": 450,
+        "choices": 477
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 33,
+        "rows": 350,
+        "choices": 377
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 229
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 337
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 424
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 421
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 429
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 596
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 612
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 594
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 458
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 588
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 278,
+        "choices": 280
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 31,
+        "rows": 399,
+        "choices": 426
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 31,
+        "rows": 450,
+        "choices": 477
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 31,
+        "rows": 350,
+        "choices": 377
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "records": [
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "card",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 302
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 302
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 16,
+        "choices": 444
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 16,
+        "choices": 495
+      },
+      {
+        "language": "sv",
+        "mode": "empty",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 16,
+        "choices": 395
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 21,
+        "rows": 179,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 21,
+        "rows": 287,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 21,
+        "rows": 335,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 21,
+        "rows": 348,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 21,
+        "rows": 354,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 21,
+        "rows": 521,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 21,
+        "rows": 537,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 21,
+        "rows": 519,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 21,
+        "rows": 383,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 21,
+        "rows": 158,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 21,
+        "rows": 168,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 21,
+        "rows": 269,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 277,
+        "choices": 302
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 277,
+        "choices": 302
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 21,
+        "rows": 208,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 21,
+        "rows": 146,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 21,
+        "rows": 211,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 21,
+        "rows": 246,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 21,
+        "rows": 244,
+        "choices": 0
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 27,
+        "rows": 397,
+        "choices": 444
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 27,
+        "rows": 448,
+        "choices": 495
+      },
+      {
+        "language": "sv",
+        "mode": "order",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 27,
+        "rows": 348,
+        "choices": 395
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 213
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 321
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 408
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 420
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 428
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 595
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 611
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 593
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 457
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 33,
+        "rows": 397,
+        "choices": 425
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 33,
+        "rows": 448,
+        "choices": 475
+      },
+      {
+        "language": "sv",
+        "mode": "add",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 33,
+        "rows": 348,
+        "choices": 375
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 228
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 336
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 423
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 420
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 428
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 595
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 611
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 593
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 457
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 31,
+        "rows": 397,
+        "choices": 425
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 31,
+        "rows": 448,
+        "choices": 475
+      },
+      {
+        "language": "sv",
+        "mode": "replace",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 31,
+        "rows": 348,
+        "choices": 375
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "card",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 17
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 302
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 16,
+        "choices": 302
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 10,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 16,
+        "choices": 444
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 16,
+        "choices": 495
+      },
+      {
+        "language": "en",
+        "mode": "empty",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 16,
+        "choices": 395
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 21,
+        "rows": 179,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 21,
+        "rows": 287,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 21,
+        "rows": 335,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 21,
+        "rows": 332,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 21,
+        "rows": 338,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 497,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 21,
+        "rows": 505,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 21,
+        "rows": 537,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 21,
+        "rows": 519,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 21,
+        "rows": 383,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 21,
+        "rows": 513,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 21,
+        "rows": 138,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 21,
+        "rows": 158,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 21,
+        "rows": 168,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 21,
+        "rows": 533,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 21,
+        "rows": 269,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 277,
+        "choices": 302
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 27,
+        "rows": 277,
+        "choices": 302
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 21,
+        "rows": 208,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 21,
+        "rows": 146,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 21,
+        "rows": 193,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 21,
+        "rows": 211,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 21,
+        "rows": 246,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 21,
+        "rows": 244,
+        "choices": 0
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 27,
+        "rows": 397,
+        "choices": 444
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 27,
+        "rows": 448,
+        "choices": 495
+      },
+      {
+        "language": "en",
+        "mode": "order",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 27,
+        "rows": 348,
+        "choices": 395
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 213
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 321
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 408
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 405
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 413
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 572
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 580
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 596
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 593
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 457
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 33,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 14,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 33,
+        "rows": 397,
+        "choices": 425
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 33,
+        "rows": 448,
+        "choices": 475
+      },
+      {
+        "language": "en",
+        "mode": "add",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 33,
+        "rows": 348,
+        "choices": 375
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 320,
+        "h": 460,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 228
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 320,
+        "h": 568,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 336
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 353,
+        "h": 670,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 423
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 375,
+        "h": 667,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 420
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 390,
+        "h": 685,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 428
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 390,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 393,
+        "h": 852,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 595
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 412,
+        "h": 888,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 611
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 445,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 446,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 480,
+        "h": 850,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 593
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 500,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 501,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 520,
+        "h": 714,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 457
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 540,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 560,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 561,
+        "h": 844,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 587
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 568,
+        "h": 320,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 168
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 580,
+        "h": 340,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 188
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 600,
+        "h": 350,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 198
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 667,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 720,
+        "h": 912,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 721,
+        "h": 900,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 768,
+        "h": 1024,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 820,
+        "h": 1180,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 601
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 839,
+        "h": 550,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 312
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 840,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 841,
+        "h": 550,
+        "issues": [],
+        "buttons": 31,
+        "rows": 277,
+        "choices": 279
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 844,
+        "h": 390,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 238
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 844,
+        "h": 328,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 176
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 812,
+        "h": 375,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 223
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 852,
+        "h": 393,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 241
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 760,
+        "h": 527,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 289
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 761,
+        "h": 525,
+        "issues": [],
+        "buttons": 12,
+        "rows": 0,
+        "choices": 287
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1024,
+        "h": 768,
+        "issues": [],
+        "buttons": 31,
+        "rows": 397,
+        "choices": 425
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1180,
+        "h": 820,
+        "issues": [],
+        "buttons": 31,
+        "rows": 448,
+        "choices": 475
+      },
+      {
+        "language": "en",
+        "mode": "replace",
+        "w": 1280,
+        "h": 720,
+        "issues": [],
+        "buttons": 31,
+        "rows": 348,
+        "choices": 375
+      }
+    ]
+  }
+]

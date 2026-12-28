@@ -1,0 +1,77 @@
+{
+  "series": [
+    {
+      "code": "palm-original",
+      "yaw": 0,
+      "text": "Till kopp 3.92 m",
+      "verified": true
+    },
+    {
+      "code": "palm-original",
+      "yaw": 16,
+      "text": "Till kopp 6.30 m",
+      "verified": true
+    },
+    {
+      "code": "palm-changed",
+      "yaw": 0,
+      "text": "Till kopp 3.92 m",
+      "verified": true
+    },
+    {
+      "code": "palm-changed",
+      "yaw": 16,
+      "text": "Till kopp 6.30 m",
+      "verified": true
+    },
+    {
+      "code": "pyramidGate-original",
+      "yaw": 0,
+      "text": "Till kopp 5.01 m",
+      "verified": true
+    },
+    {
+      "code": "pyramidGate-original",
+      "yaw": 16,
+      "text": "Till kopp 6.19 m",
+      "verified": true
+    },
+    {
+      "code": "pyramidGate-changed",
+      "yaw": 0,
+      "text": "Till kopp 5.01 m",
+      "verified": true
+    },
+    {
+      "code": "pyramidGate-changed",
+      "yaw": 16,
+      "text": "Till kopp 5.22 m",
+      "verified": true
+    },
+    {
+      "code": "cave-original",
+      "yaw": 0,
+      "text": "Till kopp 5.20 m",
+      "verified": true
+    },
+    {
+      "code": "cave-original",
+      "yaw": 16,
+      "text": "Till kopp 5.43 m",
+      "verified": true
+    },
+    {
+      "code": "cave-changed",
+      "yaw": 0,
+      "text": "Till kopp 5.20 m",
+      "verified": true
+    },
+    {
+      "code": "cave-changed",
+      "yaw": 16,
+      "text": "Till kopp 5.39 m",
+      "verified": true
+    }
+  ],
+  "issues": []
+}

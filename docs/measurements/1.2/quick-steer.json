@@ -1,0 +1,228 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 2,
+  "locale": "sv-SE",
+  "input": "mouse-steer",
+  "sunk": 9,
+  "report": [
+    {
+      "here": "krabi",
+      "revision": 1,
+      "seed": 4093989502,
+      "shots": [
+        {
+          "power": 0.8137848666416652,
+          "yaw": -1.1504519498751051,
+          "tick": 218,
+          "outcome": "sunk",
+          "grip": {
+            "from": 1.7,
+            "angle": -1.2,
+            "displayed": 81.4
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "tylosand"
+    },
+    {
+      "here": "tylosand",
+      "revision": 2,
+      "seed": 1137435328,
+      "shots": [
+        {
+          "power": 0.5611003249795666,
+          "yaw": -0.5135480501248821,
+          "tick": 210,
+          "outcome": "sunk",
+          "grip": {
+            "from": -3.3,
+            "angle": -0.5,
+            "displayed": 56.1
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "stockholm"
+    },
+    {
+      "here": "stockholm",
+      "revision": 1,
+      "seed": 4048017139,
+      "shots": [
+        {
+          "power": 0.6191011886416624,
+          "yaw": -0.5264519498750815,
+          "tick": 241,
+          "outcome": "sunk",
+          "grip": {
+            "from": 2.3,
+            "angle": -0.5,
+            "displayed": 61.9
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "vik"
+    },
+    {
+      "here": "vik",
+      "revision": 1,
+      "seed": 193567650,
+      "shots": [
+        {
+          "power": 0.7117991636182965,
+          "yaw": -0.7215480501249658,
+          "tick": 162,
+          "outcome": "sunk",
+          "grip": {
+            "from": -3.5,
+            "angle": -0.7,
+            "displayed": 71.2
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "kinderdijk"
+    },
+    {
+      "here": "kinderdijk",
+      "revision": 1,
+      "seed": 3027124303,
+      "shots": [
+        {
+          "power": 0.592538893102965,
+          "yaw": 1.3455480501249895,
+          "tick": 222,
+          "outcome": "sunk",
+          "grip": {
+            "from": 4.2,
+            "angle": 1.3,
+            "displayed": 59.3
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "madeira"
+    },
+    {
+      "here": "madeira",
+      "revision": 2,
+      "seed": 4214168825,
+      "shots": [
+        {
+          "power": 0.7510042118005564,
+          "yaw": 22.158451949875143,
+          "tick": 284,
+          "outcome": "stopped",
+          "grip": {
+            "from": 19.3,
+            "angle": 22.2,
+            "displayed": 75.1
+          }
+        },
+        {
+          "power": 0.21807433832321552,
+          "yaw": -2.518489735002163,
+          "tick": 105,
+          "outcome": "sunk",
+          "grip": {
+            "from": -5.3,
+            "angle": -2.5,
+            "displayed": 21.8
+          }
+        }
+      ],
+      "strokes": 2,
+      "next": "wadi"
+    },
+    {
+      "here": "wadi",
+      "revision": 3,
+      "seed": 1882382501,
+      "shots": [
+        {
+          "power": 0.9135268551607801,
+          "yaw": -7.598451949875084,
+          "tick": 287,
+          "outcome": "stopped",
+          "grip": {
+            "from": -4.8,
+            "angle": -7.6,
+            "displayed": 91.4
+          }
+        },
+        {
+          "power": 0.27584858356535075,
+          "yaw": -54.20890533744034,
+          "tick": 111,
+          "outcome": "sunk",
+          "grip": {
+            "from": -51.4,
+            "angle": -54.2,
+            "displayed": 27.6
+          }
+        }
+      ],
+      "strokes": 2,
+      "next": "kyoto"
+    },
+    {
+      "here": "kyoto",
+      "revision": 1,
+      "seed": 1749115908,
+      "shots": [
+        {
+          "power": 0.8956915763054161,
+          "yaw": -17.265548050124835,
+          "tick": 318,
+          "outcome": "sunk",
+          "grip": {
+            "from": -20.1,
+            "angle": -17.3,
+            "displayed": 89.6
+          }
+        }
+      ],
+      "strokes": 1,
+      "next": "singapore"
+    },
+    {
+      "here": "singapore",
+      "revision": 1,
+      "seed": 492896744,
+      "shots": [
+        {
+          "power": 0.8720655017411156,
+          "yaw": -166.61445194987505,
+          "tick": 366,
+          "outcome": "stopped",
+          "grip": {
+            "from": -163.8,
+            "angle": -166.6,
+            "displayed": 87.2
+          }
+        },
+        {
+          "power": 0.24236780236446856,
+          "yaw": -14.833834325566386,
+          "tick": 180,
+          "outcome": "sunk",
+          "grip": {
+            "from": -12.2,
+            "angle": -14.8,
+            "displayed": 24.2
+          }
+        }
+      ],
+      "strokes": 2,
+      "next": "krabi"
+    }
+  ],
+  "errors": []
+}

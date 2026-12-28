@@ -1,0 +1,370 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "locale": "sv",
+  "width": 1250,
+  "height": 780,
+  "units": {
+    "yaw": "deg",
+    "power": "%",
+    "delay": "s",
+    "m": "path length in metres",
+    "end": "[x,z] of next ball in metres, including reset after a penalty",
+    "peak": "m above tee",
+    "air": "s",
+    "remaining": "distance to cup in metres at end of simulation, before reset"
+  },
+  "trials": [
+    {
+      "id": "tylosand",
+      "kind": "hill",
+      "key": "height",
+      "label": "Höjd",
+      "old": 0.28,
+      "value": 0.75,
+      "yaw": 0,
+      "power": 50,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 9.243559,
+        "peak": 0.279986,
+        "air": 0,
+        "banks": 0,
+        "remaining": 1.689001,
+        "end": [
+          0.067116,
+          -9.202333
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 9.284646,
+        "peak": 0.680162,
+        "air": 0,
+        "banks": 0,
+        "remaining": 10.829329,
+        "end": [
+          0.064488,
+          -0.060863
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "stockholm",
+      "kind": "rail",
+      "key": "yaw",
+      "label": "Riktning",
+      "old": 45.0,
+      "value": 49,
+      "yaw": 0,
+      "power": 71,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 11.691414,
+        "peak": 0.02515,
+        "air": 0.075,
+        "banks": 1,
+        "remaining": 0.274871,
+        "end": [
+          6.404188,
+          -5.188975
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 14.501911,
+        "peak": 0,
+        "air": 0,
+        "banks": 2,
+        "remaining": 1.175265,
+        "end": [
+          5.36474,
+          -4.94652
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "vik",
+      "kind": "bridge",
+      "key": "shelter",
+      "label": "Lä",
+      "old": 0,
+      "value": 1,
+      "yaw": -1.4,
+      "power": 74,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 17.454296,
+        "peak": 0.219834,
+        "air": 0.5,
+        "banks": 1,
+        "remaining": 0.780482,
+        "end": [
+          0.049119,
+          -15.066314
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 20.757398,
+        "peak": 0.021609,
+        "air": 0.133333,
+        "banks": 1,
+        "remaining": 3.008672,
+        "end": [
+          1.554193,
+          -11.813554
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "kinderdijk",
+      "kind": "gate",
+      "key": "speed",
+      "label": "Hastighet",
+      "old": 57,
+      "value": 80,
+      "yaw": 0,
+      "power": 76,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 16.320639,
+        "peak": 0.125551,
+        "air": 0.316667,
+        "banks": 1,
+        "remaining": 2.133584,
+        "end": [
+          0.882819,
+          -10.182299
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 10.695381,
+        "peak": 0,
+        "air": 0,
+        "banks": 2,
+        "remaining": 8.331929,
+        "end": [
+          0.082567,
+          -3.793152
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "madeira",
+      "kind": "bank",
+      "key": "edgeWidth",
+      "label": "Trög ytterkant",
+      "old": 0.64,
+      "value": 1.2,
+      "yaw": 0,
+      "power": 99,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 22.230159,
+        "peak": 0.289713,
+        "air": 0.441667,
+        "banks": 3,
+        "remaining": 1.327476,
+        "end": [
+          10.453854,
+          -2.402976
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 22.561542,
+        "peak": 0.286168,
+        "air": 0,
+        "banks": 3,
+        "remaining": 0.630016,
+        "end": [
+          10.77128,
+          -3.102132
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "wadi",
+      "kind": "sand",
+      "key": "x",
+      "label": "X",
+      "old": 2.55,
+      "value": 0.8,
+      "yaw": 0,
+      "power": 88,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "stopped",
+        "m": 20.376531,
+        "peak": 0,
+        "air": 0,
+        "banks": 3,
+        "remaining": 2.008795,
+        "end": [
+          5.085157,
+          -9.991046
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 18.532698,
+        "peak": 0,
+        "air": 0,
+        "banks": 3,
+        "remaining": 0.214869,
+        "end": [
+          4.554871,
+          -12.06486
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "kyoto",
+      "kind": "bridge",
+      "key": "surface",
+      "label": "Underlag",
+      "old": "wood",
+      "value": "felt",
+      "yaw": -24,
+      "power": 82,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "sunk",
+        "m": 21.574373,
+        "peak": 1.32,
+        "air": 0,
+        "banks": 4,
+        "remaining": 0.089503,
+        "end": [
+          1.575434,
+          -16.437231
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 21.709521,
+        "peak": 1.32,
+        "air": 0,
+        "banks": 4,
+        "remaining": 0.689195,
+        "end": [
+          2.116983,
+          -16.094601
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "singapore",
+      "kind": "landing",
+      "key": "width",
+      "label": "Bredd",
+      "old": 1.21,
+      "value": 2.2,
+      "yaw": -13,
+      "power": 70,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "sunk",
+        "m": 16.176656,
+        "peak": 0,
+        "air": 0.875,
+        "banks": 1,
+        "remaining": 0.105629,
+        "end": [
+          -3.657115,
+          -14.93487
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "stopped",
+        "m": 14.912721,
+        "peak": 0,
+        "air": 0.875,
+        "banks": 2,
+        "remaining": 6.834207,
+        "end": [
+          -1.345443,
+          -8.441578
+        ],
+        "strokes": 1
+      },
+      "restored": true
+    },
+    {
+      "id": "krabi",
+      "kind": "ramp",
+      "key": "rise",
+      "label": "Höjdskillnad",
+      "old": 0.51,
+      "value": 0.38,
+      "yaw": -1,
+      "power": 78.4,
+      "delay": 1,
+      "seed": 2026,
+      "before": {
+        "outcome": "sunk",
+        "m": 14.436583,
+        "peak": 0.917015,
+        "air": 0.9,
+        "banks": 0,
+        "remaining": 0.06224,
+        "end": [
+          -0.007768,
+          -13.821753
+        ],
+        "strokes": 1
+      },
+      "after": {
+        "outcome": "water",
+        "m": 10.637449,
+        "peak": 0.651246,
+        "air": 0.816667,
+        "banks": 0,
+        "remaining": 3.773256,
+        "end": [
+          0,
+          0
+        ],
+        "strokes": 2
+      },
+      "restored": true
+    }
+  ]
+}

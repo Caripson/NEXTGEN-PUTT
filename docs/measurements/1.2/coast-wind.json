@@ -1,0 +1,92 @@
+{
+  "file": "kust-till-kust.ngputt.json",
+  "holes": [
+    2,
+    4
+  ],
+  "seed": 2026,
+  "plane": "direction",
+  "scale": "regular",
+  "samples": 81,
+  "report": [
+    {
+      "title": "Last Light",
+      "wind": 1.7,
+      "bearing": 77,
+      "shot": {
+        "yaw": -1,
+        "power": 0.784,
+        "tick": 120
+      },
+      "outcome": "sunk",
+      "peak": 0.9170153288865033,
+      "banks": 0,
+      "airborne": 0.8999999999999992,
+      "remaining": 0.062240026352361824,
+      "launch": {
+        "x": -0.10081681843210127,
+        "y": 0.5830305707415881,
+        "z": -6.129357172512913,
+        "frame": 117,
+        "speed": 5.337712062632157,
+        "flying": true
+      },
+      "landing": {
+        "x": -0.0899776699414893,
+        "y": 0.055,
+        "z": -9.934871304571026,
+        "frame": 225,
+        "speed": 3.53640303745587,
+        "flying": false
+      },
+      "cells": {
+        "hit": 4,
+        "near": 2,
+        "safe": 39,
+        "water": 36,
+        "fault": 0
+      }
+    },
+    {
+      "title": "Stjärnfall i Krabi",
+      "wind": 5,
+      "bearing": 90,
+      "shot": {
+        "yaw": -1,
+        "power": 0.784,
+        "tick": 120
+      },
+      "outcome": "stopped",
+      "peak": 0.9145554359910559,
+      "banks": 0,
+      "airborne": 0.8999999999999992,
+      "remaining": 2.2044941486502916,
+      "launch": {
+        "x": -0.08669454903937662,
+        "y": 0.5814759274312978,
+        "z": -6.12684753011987,
+        "frame": 117,
+        "speed": 5.331061718860337,
+        "flying": true
+      },
+      "landing": {
+        "x": 0.08983684277744647,
+        "y": 0.055,
+        "z": -9.898769117449334,
+        "frame": 225,
+        "speed": 3.496156475416048,
+        "flying": false
+      },
+      "cells": {
+        "hit": 3,
+        "near": 2,
+        "safe": 40,
+        "water": 36,
+        "fault": 0
+      }
+    }
+  ],
+  "onlySkyChanged": {
+    "identical": 81
+  }
+}

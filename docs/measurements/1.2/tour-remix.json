@@ -1,0 +1,93 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "locale": "sv",
+  "width": 1180,
+  "height": 820,
+  "tour": [
+    {
+      "id": "tylosand",
+      "title": "West Coast Welcome · Kopia",
+      "parts": 14,
+      "par": 2,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "stockholm",
+      "title": "The Bank Shot · Kopia",
+      "parts": 10,
+      "par": 2,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "vik",
+      "title": "Black Sand · Kopia",
+      "parts": 11,
+      "par": 3,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "kinderdijk",
+      "title": "Mill Timing · Kopia",
+      "parts": 11,
+      "par": 3,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "madeira",
+      "title": "Atlantic Curve · Kopia",
+      "parts": 10,
+      "par": 3,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "wadi",
+      "title": "Echo Canyon · Kopia",
+      "parts": 12,
+      "par": 3,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "kyoto",
+      "title": "Bamboo Split · Kopia",
+      "parts": 22,
+      "par": 3,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "singapore",
+      "title": "Skyline Drop · Kopia",
+      "parts": 9,
+      "par": 4,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    },
+    {
+      "id": "krabi",
+      "title": "Last Light · Kopia",
+      "parts": 26,
+      "par": 4,
+      "revision": 1,
+      "matchingCopy": true,
+      "filesLoaded": 1
+    }
+  ],
+  "afterReload": 9,
+  "gatePlacedAndUndone": true,
+  "issues": []
+}

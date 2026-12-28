@@ -1,0 +1,92 @@
+[
+  {
+    "name": "webkit 26.0",
+    "counts": [
+      {
+        "type": "kyoto",
+        "free": 40,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "rain",
+        "free": 148,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "snow",
+        "free": 32,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "fireflies",
+        "free": 2804,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "petals",
+        "free": 40,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      }
+    ]
+  },
+  {
+    "name": "chromium 141.0.7390.37",
+    "counts": [
+      {
+        "type": "kyoto",
+        "free": 42,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "rain",
+        "free": 148,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "snow",
+        "free": 32,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "fireflies",
+        "free": 2804,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      },
+      {
+        "type": "petals",
+        "free": 42,
+        "ball": 0,
+        "cup": 0,
+        "near": 0,
+        "reduced": 0
+      }
+    ]
+  }
+]

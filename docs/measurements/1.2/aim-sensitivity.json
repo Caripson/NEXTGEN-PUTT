@@ -1,0 +1,432 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "deviceScaleFactor": 1,
+  "language": "sv",
+  "device": "mouse",
+  "units": {
+    "gain": "%",
+    "shift": "CSS px",
+    "power": "% (samples), 0..1 (registered)",
+    "heading": "degrees"
+  },
+  "series": [
+    {
+      "gain": 100,
+      "press": {
+        "x": 640,
+        "y": 511
+      },
+      "z": 616,
+      "reach": 166.82815551757812,
+      "samples": [
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 1,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 2,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 4,
+          "heading": -0.1,
+          "power": 50.1
+        },
+        {
+          "shift": 8,
+          "heading": -0.5,
+          "power": 50.1
+        },
+        {
+          "shift": 12,
+          "heading": -1,
+          "power": 50.1
+        },
+        {
+          "shift": 24,
+          "heading": -2.5,
+          "power": 50.1
+        },
+        {
+          "shift": 48,
+          "heading": -6.4,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -4,
+          "heading": 0.1,
+          "power": 50.1
+        },
+        {
+          "shift": -12,
+          "heading": 1,
+          "power": 50.1
+        },
+        {
+          "shift": -24,
+          "heading": 2.5,
+          "power": 50.1
+        },
+        {
+          "shift": -48,
+          "heading": 6.4,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        }
+      ],
+      "afterCancel": 0,
+      "manual": 0.4,
+      "secondPull": -24,
+      "readout": {
+        "heading": 2.9,
+        "power": 50.1
+      },
+      "registered": {
+        "yaw": 2.901729865160519,
+        "power": 0.501019330890633
+      },
+      "afterRelease": 1
+    },
+    {
+      "gain": 50,
+      "press": {
+        "x": 640,
+        "y": 511
+      },
+      "z": 616,
+      "reach": 166.82815551757812,
+      "samples": [
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 1,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 2,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 4,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 8,
+          "heading": -0.3,
+          "power": 50.1
+        },
+        {
+          "shift": 12,
+          "heading": -0.5,
+          "power": 50.1
+        },
+        {
+          "shift": 24,
+          "heading": -1.1,
+          "power": 50.1
+        },
+        {
+          "shift": 48,
+          "heading": -2.7,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -4,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -12,
+          "heading": 0.5,
+          "power": 50.1
+        },
+        {
+          "shift": -24,
+          "heading": 1.1,
+          "power": 50.1
+        },
+        {
+          "shift": -48,
+          "heading": 2.7,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        }
+      ],
+      "afterCancel": 0,
+      "manual": 0.2,
+      "secondPull": -24,
+      "readout": {
+        "heading": 1.3,
+        "power": 50.1
+      },
+      "registered": {
+        "yaw": 1.3440466060395693,
+        "power": 0.5010193308906333
+      },
+      "afterRelease": 1
+    },
+    {
+      "gain": 25,
+      "press": {
+        "x": 640,
+        "y": 511
+      },
+      "z": 616,
+      "reach": 166.82815551757812,
+      "samples": [
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 1,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 2,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 4,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 8,
+          "heading": -0.1,
+          "power": 50.1
+        },
+        {
+          "shift": 12,
+          "heading": -0.2,
+          "power": 50.1
+        },
+        {
+          "shift": 24,
+          "heading": -0.5,
+          "power": 50.1
+        },
+        {
+          "shift": 48,
+          "heading": -1.2,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -4,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -12,
+          "heading": 0.2,
+          "power": 50.1
+        },
+        {
+          "shift": -24,
+          "heading": 0.5,
+          "power": 50.1
+        },
+        {
+          "shift": -48,
+          "heading": 1.2,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        }
+      ],
+      "afterCancel": 0,
+      "manual": 0.1,
+      "secondPull": -24,
+      "readout": {
+        "heading": 0.6,
+        "power": 50.1
+      },
+      "registered": {
+        "yaw": 0.6452192085397428,
+        "power": 0.5010193308906323
+      },
+      "afterRelease": 1
+    },
+    {
+      "gain": 200,
+      "press": {
+        "x": 640,
+        "y": 511
+      },
+      "z": 616,
+      "reach": 166.82815551757812,
+      "samples": [
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 1,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 2,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": 4,
+          "heading": -0.2,
+          "power": 50.1
+        },
+        {
+          "shift": 8,
+          "heading": -1.1,
+          "power": 50.1
+        },
+        {
+          "shift": 12,
+          "heading": -2.1,
+          "power": 50.1
+        },
+        {
+          "shift": 24,
+          "heading": -5.8,
+          "power": 50.1
+        },
+        {
+          "shift": 48,
+          "heading": -16.3,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -3,
+          "heading": 0,
+          "power": 50.1
+        },
+        {
+          "shift": -4,
+          "heading": 0.2,
+          "power": 50.1
+        },
+        {
+          "shift": -12,
+          "heading": 2.1,
+          "power": 50.1
+        },
+        {
+          "shift": -24,
+          "heading": 5.8,
+          "power": 50.1
+        },
+        {
+          "shift": -48,
+          "heading": 16.3,
+          "power": 50.1
+        },
+        {
+          "shift": 0,
+          "heading": 0,
+          "power": 50.1
+        }
+      ],
+      "afterCancel": 0,
+      "manual": 0.8,
+      "secondPull": -24,
+      "readout": {
+        "heading": 6.6,
+        "power": 50.1
+      },
+      "registered": {
+        "yaw": 6.646140116786455,
+        "power": 0.501019330890633
+      },
+      "afterRelease": 1
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,722 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "locale": "sv",
+  "entries": [
+    {
+      "tool": "tee",
+      "label": "Startplatta",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cup",
+      "label": "Kopp",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "straight",
+      "label": "Raksträcka",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "palm",
+      "label": "Palm",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pyramid",
+      "label": "Pyramid",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cave",
+      "label": "Grotta",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "curve",
+      "label": "Kurva",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cross",
+      "label": "Korsning",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fork",
+      "label": "Förgrening",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hill",
+      "label": "Backe",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bank",
+      "label": "Dosering",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "ramp",
+      "label": "Hoppramp",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bridge",
+      "label": "Bro",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "tunnel",
+      "label": "Tunnel",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "green",
+      "label": "Rund green",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "landing",
+      "label": "Landning",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "contour",
+      "label": "Fri green",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rail",
+      "label": "Sarg",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gate",
+      "label": "Port",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rotor",
+      "label": "Rotor",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sand",
+      "label": "Sand",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "water",
+      "label": "Vatten",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "inlay",
+      "label": "Inlägg",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pyramidGate",
+      "label": "Pyramidport",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "castleGate",
+      "label": "Borgport",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bumper",
+      "label": "Studspelare",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "wedge",
+      "label": "Kil",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "slider",
+      "label": "Glidblock",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "turnstile",
+      "label": "Kryssrotor",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "shutters",
+      "label": "Dubbelport",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "orbit",
+      "label": "Kretsande stötfångare",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pendulum",
+      "label": "Pendel",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pine",
+      "label": "Tall",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bamboo",
+      "label": "Bambu",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "reeds",
+      "label": "Vass",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "wildflowers",
+      "label": "Ängsblommor",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "flowers",
+      "label": "Blommor",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sakura",
+      "label": "Körsbärsträd",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "birch",
+      "label": "Björk",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "camel",
+      "label": "Dromedar",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "acacia",
+      "label": "Akacia",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cactus",
+      "label": "Kaktus",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "agave",
+      "label": "Agave",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fern",
+      "label": "Ormbunke",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hedge",
+      "label": "Häck",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "butterfly",
+      "label": "Fjäril",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "island",
+      "label": "Ö",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rock",
+      "label": "Sten",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "basalt",
+      "label": "Basalt",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "cliff",
+      "label": "Havsklippa",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "islet",
+      "label": "Skär",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "dune",
+      "label": "Sanddyn",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "waterfall",
+      "label": "Vattenfall",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "geode",
+      "label": "Kristaller",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "stoneArch",
+      "label": "Stenvalv",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "mesa",
+      "label": "Sandsten",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sphinx",
+      "label": "Sfinx",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "obelisk",
+      "label": "Obelisk",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "ruins",
+      "label": "Tempelruin",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "torii",
+      "label": "Torii",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "pagoda",
+      "label": "Pagod",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "castle",
+      "label": "Borg",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "hut",
+      "label": "Strandhydda",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "redHouse",
+      "label": "Sjöbod",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "tower",
+      "label": "Fyr",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "windmill",
+      "label": "Kvarn",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "wheel",
+      "label": "Pariserhjul",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lightTree",
+      "label": "Ljusträd",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "skyscraper",
+      "label": "Skyskrapa",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "koi",
+      "label": "Koikarp",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lotus",
+      "label": "Näckrosor",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "parasol",
+      "label": "Parasoll",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lounger",
+      "label": "Solstol",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "longtail",
+      "label": "Långsvansbåt",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "steamer",
+      "label": "Skärgårdsbåt",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "boat",
+      "label": "Segelbåt",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "buoy",
+      "label": "Boj",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "dock",
+      "label": "Flytbrygga",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "rope",
+      "label": "Repstaket",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "lantern",
+      "label": "Lykta",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "spotlight",
+      "label": "Strålkastare",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gardenLight",
+      "label": "Stenlykta",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "bench",
+      "label": "Bänk",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "barrel",
+      "label": "Tunna",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "crate",
+      "label": "Trälåda",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "windsock",
+      "label": "Vindstrut",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "sign",
+      "label": "Vägvisare",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "fire",
+      "label": "Lägereld",
+      "image": [
+        240,
+        160
+      ]
+    },
+    {
+      "tool": "gong",
+      "label": "Gonggong",
+      "image": [
+        240,
+        160
+      ]
+    }
+  ],
+  "totalParts": 90,
+  "matchingCopies": 2,
+  "errors": []
+}

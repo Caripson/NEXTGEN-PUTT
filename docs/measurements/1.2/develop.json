@@ -1,0 +1,90 @@
+[
+  {
+    "locale": "sv-SE",
+    "title": "Ett nytt hål",
+    "files": [
+      "docs/COURSE_FORMAT.md",
+      "docs/examples/faraos-vik.ngputt.json",
+      "tools/showcase.ts",
+      "src/course/format.ts",
+      "tests/tour.test.ts"
+    ]
+  },
+  {
+    "locale": "sv-SE",
+    "title": "Ett miljöföremål",
+    "files": [
+      "src/course/objects.ts",
+      "src/render/objects/plants.ts",
+      "src/render/props.ts",
+      "src/lang/sv.ts",
+      "src/lang/en.ts"
+    ]
+  },
+  {
+    "locale": "sv-SE",
+    "title": "Ett spelbart hinder",
+    "files": [
+      "src/course/obstacles.ts",
+      "src/course/geometry.ts",
+      "src/render/objects/obstacles.ts",
+      "src/simulation/physics.ts",
+      "tests/objects.test.ts"
+    ]
+  },
+  {
+    "locale": "sv-SE",
+    "title": "En ny miljö",
+    "files": [
+      "src/course/model.ts",
+      "src/render/environments.ts",
+      "src/render/krabi.ts",
+      "src/render/atmosphere.ts",
+      "src/audio/soundscape.ts"
+    ]
+  },
+  {
+    "locale": "en-GB",
+    "title": "A new hole",
+    "files": [
+      "docs/COURSE_FORMAT.md",
+      "docs/examples/faraos-vik.ngputt.json",
+      "tools/showcase.ts",
+      "src/course/format.ts",
+      "tests/tour.test.ts"
+    ]
+  },
+  {
+    "locale": "en-GB",
+    "title": "A scenery object",
+    "files": [
+      "src/course/objects.ts",
+      "src/render/objects/plants.ts",
+      "src/render/props.ts",
+      "src/lang/sv.ts",
+      "src/lang/en.ts"
+    ]
+  },
+  {
+    "locale": "en-GB",
+    "title": "A playable obstacle",
+    "files": [
+      "src/course/obstacles.ts",
+      "src/course/geometry.ts",
+      "src/render/objects/obstacles.ts",
+      "src/simulation/physics.ts",
+      "tests/objects.test.ts"
+    ]
+  },
+  {
+    "locale": "en-GB",
+    "title": "A new landscape",
+    "files": [
+      "src/course/model.ts",
+      "src/render/environments.ts",
+      "src/render/krabi.ts",
+      "src/render/atmosphere.ts",
+      "src/audio/soundscape.ts"
+    ]
+  }
+]

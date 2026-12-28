@@ -1,0 +1,714 @@
+[
+  {
+    "id": "tee",
+    "label": "Startplatta",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=tee"
+  },
+  {
+    "id": "cup",
+    "label": "Kopp",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=cup"
+  },
+  {
+    "id": "straight",
+    "label": "Raksträcka",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=straight"
+  },
+  {
+    "id": "palm",
+    "label": "Palm",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=palm"
+  },
+  {
+    "id": "pyramid",
+    "label": "Pyramid",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=pyramid"
+  },
+  {
+    "id": "cave",
+    "label": "Grotta",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=cave"
+  },
+  {
+    "id": "curve",
+    "label": "Kurva",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=curve"
+  },
+  {
+    "id": "cross",
+    "label": "Korsning",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=cross"
+  },
+  {
+    "id": "fork",
+    "label": "Förgrening",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=fork"
+  },
+  {
+    "id": "hill",
+    "label": "Backe",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=hill"
+  },
+  {
+    "id": "bank",
+    "label": "Dosering",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=bank"
+  },
+  {
+    "id": "ramp",
+    "label": "Hoppramp",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=ramp"
+  },
+  {
+    "id": "bridge",
+    "label": "Bro",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=bridge"
+  },
+  {
+    "id": "tunnel",
+    "label": "Tunnel",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=tunnel"
+  },
+  {
+    "id": "green",
+    "label": "Rund green",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=green"
+  },
+  {
+    "id": "landing",
+    "label": "Landning",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=landing"
+  },
+  {
+    "id": "contour",
+    "label": "Fri green",
+    "src": "src/course/geometry.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=contour"
+  },
+  {
+    "id": "rail",
+    "label": "Sarg",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=rail"
+  },
+  {
+    "id": "gate",
+    "label": "Port",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=gate"
+  },
+  {
+    "id": "rotor",
+    "label": "Rotor",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=rotor"
+  },
+  {
+    "id": "sand",
+    "label": "Sand",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=sand"
+  },
+  {
+    "id": "water",
+    "label": "Vatten",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=water"
+  },
+  {
+    "id": "inlay",
+    "label": "Inlägg",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=inlay"
+  },
+  {
+    "id": "pyramidGate",
+    "label": "Pyramidport",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=pyramidGate"
+  },
+  {
+    "id": "castleGate",
+    "label": "Borgport",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=castleGate"
+  },
+  {
+    "id": "bumper",
+    "label": "Studspelare",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=bumper"
+  },
+  {
+    "id": "wedge",
+    "label": "Kil",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=wedge"
+  },
+  {
+    "id": "slider",
+    "label": "Glidblock",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=slider"
+  },
+  {
+    "id": "turnstile",
+    "label": "Kryssrotor",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=turnstile"
+  },
+  {
+    "id": "shutters",
+    "label": "Dubbelport",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=shutters"
+  },
+  {
+    "id": "orbit",
+    "label": "Kretsande stötfångare",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=orbit"
+  },
+  {
+    "id": "pendulum",
+    "label": "Pendel",
+    "src": "src/course/obstacles.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=pendulum"
+  },
+  {
+    "id": "pine",
+    "label": "Tall",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=pine"
+  },
+  {
+    "id": "bamboo",
+    "label": "Bambu",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=bamboo"
+  },
+  {
+    "id": "reeds",
+    "label": "Vass",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=reeds"
+  },
+  {
+    "id": "wildflowers",
+    "label": "Ängsblommor",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=wildflowers"
+  },
+  {
+    "id": "flowers",
+    "label": "Blommor",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=flowers"
+  },
+  {
+    "id": "sakura",
+    "label": "Körsbärsträd",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=sakura"
+  },
+  {
+    "id": "birch",
+    "label": "Björk",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=birch"
+  },
+  {
+    "id": "camel",
+    "label": "Dromedar",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=camel"
+  },
+  {
+    "id": "acacia",
+    "label": "Akacia",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=acacia"
+  },
+  {
+    "id": "cactus",
+    "label": "Kaktus",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=cactus"
+  },
+  {
+    "id": "agave",
+    "label": "Agave",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=agave"
+  },
+  {
+    "id": "fern",
+    "label": "Ormbunke",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=fern"
+  },
+  {
+    "id": "hedge",
+    "label": "Häck",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=hedge"
+  },
+  {
+    "id": "butterfly",
+    "label": "Fjäril",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=butterfly"
+  },
+  {
+    "id": "island",
+    "label": "Ö",
+    "src": "src/course/landform.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=island"
+  },
+  {
+    "id": "rock",
+    "label": "Sten",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=rock"
+  },
+  {
+    "id": "basalt",
+    "label": "Basalt",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=basalt"
+  },
+  {
+    "id": "cliff",
+    "label": "Havsklippa",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=cliff"
+  },
+  {
+    "id": "islet",
+    "label": "Skär",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=islet"
+  },
+  {
+    "id": "dune",
+    "label": "Sanddyn",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=dune"
+  },
+  {
+    "id": "waterfall",
+    "label": "Vattenfall",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=waterfall"
+  },
+  {
+    "id": "geode",
+    "label": "Kristaller",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=geode"
+  },
+  {
+    "id": "stoneArch",
+    "label": "Stenvalv",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=stoneArch"
+  },
+  {
+    "id": "mesa",
+    "label": "Sandsten",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=mesa"
+  },
+  {
+    "id": "sphinx",
+    "label": "Sfinx",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=sphinx"
+  },
+  {
+    "id": "obelisk",
+    "label": "Obelisk",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=obelisk"
+  },
+  {
+    "id": "ruins",
+    "label": "Tempelruin",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=ruins"
+  },
+  {
+    "id": "torii",
+    "label": "Torii",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=torii"
+  },
+  {
+    "id": "pagoda",
+    "label": "Pagod",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=pagoda"
+  },
+  {
+    "id": "castle",
+    "label": "Borg",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=castle"
+  },
+  {
+    "id": "hut",
+    "label": "Strandhydda",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=hut"
+  },
+  {
+    "id": "redHouse",
+    "label": "Sjöbod",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=redHouse"
+  },
+  {
+    "id": "tower",
+    "label": "Fyr",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=tower"
+  },
+  {
+    "id": "windmill",
+    "label": "Kvarn",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=windmill"
+  },
+  {
+    "id": "wheel",
+    "label": "Pariserhjul",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=wheel"
+  },
+  {
+    "id": "lightTree",
+    "label": "Ljusträd",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=lightTree"
+  },
+  {
+    "id": "skyscraper",
+    "label": "Skyskrapa",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=skyscraper"
+  },
+  {
+    "id": "koi",
+    "label": "Koikarp",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=koi"
+  },
+  {
+    "id": "lotus",
+    "label": "Näckrosor",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=lotus"
+  },
+  {
+    "id": "parasol",
+    "label": "Parasoll",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=parasol"
+  },
+  {
+    "id": "lounger",
+    "label": "Solstol",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=lounger"
+  },
+  {
+    "id": "longtail",
+    "label": "Långsvansbåt",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=longtail"
+  },
+  {
+    "id": "steamer",
+    "label": "Skärgårdsbåt",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=steamer"
+  },
+  {
+    "id": "boat",
+    "label": "Segelbåt",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=boat"
+  },
+  {
+    "id": "buoy",
+    "label": "Boj",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=buoy"
+  },
+  {
+    "id": "dock",
+    "label": "Flytbrygga",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=dock"
+  },
+  {
+    "id": "rope",
+    "label": "Repstaket",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=rope"
+  },
+  {
+    "id": "lantern",
+    "label": "Lykta",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=lantern"
+  },
+  {
+    "id": "spotlight",
+    "label": "Strålkastare",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=spotlight"
+  },
+  {
+    "id": "gardenLight",
+    "label": "Stenlykta",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=gardenLight"
+  },
+  {
+    "id": "bench",
+    "label": "Bänk",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=bench"
+  },
+  {
+    "id": "barrel",
+    "label": "Tunna",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=barrel"
+  },
+  {
+    "id": "crate",
+    "label": "Trälåda",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=crate"
+  },
+  {
+    "id": "windsock",
+    "label": "Vindstrut",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=windsock"
+  },
+  {
+    "id": "sign",
+    "label": "Vägvisare",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=sign"
+  },
+  {
+    "id": "fire",
+    "label": "Lägereld",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=fire"
+  },
+  {
+    "id": "gong",
+    "label": "Gonggong",
+    "src": "src/course/objects.ts",
+    "width": 240,
+    "height": 160,
+    "route": "?studio=lagoon&tool=gong"
+  }
+]

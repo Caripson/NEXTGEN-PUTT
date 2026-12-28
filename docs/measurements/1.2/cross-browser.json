@@ -1,0 +1,26 @@
+{
+  "source": "/",
+  "webkit": "26.0",
+  "partCount": 53,
+  "addressSize": 2841,
+  "playlistSize": 5689,
+  "playlist": [
+    "Norrskensbukten",
+    "Pendelbron",
+    "Lyktorna i Krabi"
+  ],
+  "chromium": "141.0.7390.37",
+  "result": "In the cup!\nNorrskensbukten · 2 strokes\nBack to Studio\nChallenge a friend\nPlay again\nMain menu",
+  "windMetersPerSecond": [
+    3.4,
+    1
+  ],
+  "setupMs": 9885,
+  "elapsedMs": 2545,
+  "localMatch": [
+    "Norrskensbukten",
+    "Pendelbron",
+    "Lyktorna i Krabi"
+  ],
+  "errors": []
+}

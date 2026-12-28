@@ -1,0 +1,180 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "deviceScaleFactor": 2,
+  "locale": "sv-SE",
+  "input": "mouse",
+  "sunk": 9,
+  "report": [
+    {
+      "here": "krabi",
+      "revision": 1,
+      "seed": 698590160,
+      "shots": [
+        {
+          "power": 0.8137848666416652,
+          "yaw": -1.0399999999999636,
+          "tick": 263,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1,
+      "next": "tylosand"
+    },
+    {
+      "here": "tylosand",
+      "revision": 2,
+      "seed": 169335825,
+      "shots": [
+        {
+          "power": 0.5611003249795666,
+          "yaw": -0.41599999999994,
+          "tick": 236,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1,
+      "next": "stockholm"
+    },
+    {
+      "here": "stockholm",
+      "revision": 1,
+      "seed": 2091224380,
+      "shots": [
+        {
+          "power": 0.7397426944982376,
+          "yaw": 35.360000000000014,
+          "tick": 298,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1,
+      "next": "vik"
+    },
+    {
+      "here": "vik",
+      "revision": 1,
+      "seed": 385855235,
+      "shots": [
+        {
+          "power": 0.5559075638774037,
+          "yaw": -3.951999999999998,
+          "tick": 202,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.18302804712928056,
+          "yaw": -174.44896273583578,
+          "tick": 135,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2,
+      "next": "kinderdijk"
+    },
+    {
+      "here": "kinderdijk",
+      "revision": 1,
+      "seed": 2943205061,
+      "shots": [
+        {
+          "power": 0.592538893102965,
+          "yaw": 1.6639999999999873,
+          "tick": 238,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1,
+      "next": "madeira"
+    },
+    {
+      "here": "madeira",
+      "revision": 2,
+      "seed": 1850334989,
+      "shots": [
+        {
+          "power": 0.9676188153705811,
+          "yaw": 0.41599999999994,
+          "tick": 336,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.1906662856815738,
+          "yaw": 24.46580531782172,
+          "tick": 96,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2,
+      "next": "wadi"
+    },
+    {
+      "here": "wadi",
+      "revision": 3,
+      "seed": 1887663107,
+      "shots": [
+        {
+          "power": 0.8603191754077899,
+          "yaw": -31.61599999999993,
+          "tick": 330,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.3972391262635012,
+          "yaw": -6.645093058836437,
+          "tick": 79,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2,
+      "next": "kyoto"
+    },
+    {
+      "here": "kyoto",
+      "revision": 1,
+      "seed": 3203986714,
+      "shots": [
+        {
+          "power": 0.9555231127690821,
+          "yaw": -13.008000000000038,
+          "tick": 285,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.8544628056706955,
+          "yaw": -15.261433720230457,
+          "tick": 192,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2,
+      "next": "singapore"
+    },
+    {
+      "here": "singapore",
+      "revision": 1,
+      "seed": 1112566290,
+      "shots": [
+        {
+          "power": 0.8022654228060145,
+          "yaw": -169.832,
+          "tick": 442,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.17924198323789267,
+          "yaw": 80.55687254795038,
+          "tick": 170,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2,
+      "next": "krabi"
+    }
+  ],
+  "errors": []
+}

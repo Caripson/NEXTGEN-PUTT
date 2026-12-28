@@ -43,21 +43,77 @@ Du får en rad per försök i `.artifacts/studio-results.json`. `source.file` an
 npm run holecheck -- docs/examples/faraos-vik.ngputt.json --sv --hole 1 --seed 1729 --shot -4.343739493344742 0.9643390327301854 139 --shot 160.35427948909796 0.6490198719194944 139
 ```
 
-Spara en kopia av resultatfilen om du vill jämföra. Nästa lyckade körning med egna banor ersätter filen. Originalen och tourens resultat lämnas orörda. Utan filnamn kör `npm run benchmark` hela världstouren och uppdaterar dess [resultat](AI_RESULTS.md). [Exempel med sju exporter och alla provslag](QA-1.1.md#alla-sex-nivåer-på-egna-hål).
+Spara en kopia av resultatfilen om du vill jämföra. Nästa lyckade körning med egna banor ersätter filen. Originalen och tourens resultat lämnas orörda. Utan filnamn kör `npm run benchmark` hela världstouren och uppdaterar dess [resultat](AI_RESULTS.md). [Exempel med tio exporter och alla provslag](QA-1.2.md#samma-prov-på-tio-banfiler-från-byggaren).
 
 ### Lägg till ett spelbart hål på välkomstsidan
 
 Ett enda filbidrag räcker. I [exempelgalleriet](https://caripson.github.io/NEXTGEN-PUTT/#bonus) är varje bild ett lokalt matchval och **Redigera** öppnar en egen kopia. Testa [Faraos vik](https://caripson.github.io/NEXTGEN-PUTT/play/?match=faraos-vik) eller [bygg om hålet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=faraos-vik). Båda använder [samma fil](examples/faraos-vik.ngputt.json).
 
 1. Provspela ett eget hål till koppen och välj **Exportera**. Välj ett hål åt gången. Spara filen i [docs/examples/](examples/) som exempelvis `min-bana.ngputt.json`. Välj ett ledigt namn med små bokstäver a–z, siffror och ett bindestreck mellan ord. Delen före `.ngputt.json` får vara högst 64 tecken. Inuti filen kan banan heta exempelvis *Över ån*.
-2. Starta om `npm run dev` eller bygg med `npm run build`. [Filkontrollen](../tools/showcase.ts) använder projektets importör och validerar geometrin. Den stoppar ogiltiga filer, spellistor och namn som krockar med platser eller inbyggda mallar. Världstouren påverkas inte.
-3. Öppna `/#bonus` på din lokala server. Matchen finns nu på `/play/?match=min-bana` och editorn på `/play/?studio=min-bana`. Vid publicering under en projektmapp lägger du till prefixet framför dessa sökvägar. En direktlänk kan bara välja bland filer som ingick i bygget.
+2. Starta om `npm run dev` eller bygg med `npm run build`. [Filkontrollen](../tools/showcase.ts) använder projektets importör och validerar geometrin. Den stoppar ogiltiga filer, spellistor och namn som krockar med platser eller inbyggda mallar. Även `world-tour`, `kust-till-kust`, `round`, `build`, `learn` och `examples` är reserverade. Världstouren påverkas inte.
+3. Öppna `/#bonus` på din lokala server. Samma hål visas i [Bygg bana → Exempel](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=examples) via `/play/?studio=examples`. Välj det tillsammans med ett annat för att prova en lokal match. Matchen finns nu på `/play/?match=min-bana` och editorn på `/play/?studio=min-bana`. Vid publicering under en projektmapp lägger du till prefixet framför dessa sökvägar. En direktlänk kan bara välja bland filer som ingick i bygget.
 4. Till en början visas en flagga. För en egen bild installerar du [verktygen för förhandsbilder](PUBLISHING.md#from-a-clean-checkout), kör `ONLY=bonus-min-bana npm run postcards` i ett skal som stöder den syntaxen och bygger om. Verktyget läser din export och renderar den i 3D. Lägg med `src/welcome/pictures/bonus-min-bana.webp` i bidraget och ta en ny bild om banan ändras.
 5. Kör `npm run check`. Bifoga gärna de provade slagkommandona i ändringsförslaget. Geometrikontrollen kan hitta en felplacerad kopp. Den kan inte avgöra om en spelare klarar ett svårt hopp.
 
-Så här såg det ut i en testklon när jag lade till ett femte hål med namnet *Över ån*. Jämför [filen ensam](screens/1.1/example-flag.jpg), [filen med den genererade bilden](screens/1.1/example-card.jpg) och [hålet från spelarens perspektiv](screens/1.1/example-play.jpg).
+#### Prova med Över ån
+
+[Öppna provhålet i spelet][over-an] för att spela det eller spara en egen kopia. Länken använder samma format som **Dela länk** i editorn. Du kan också [hämta själva banfilen](measurements/1.2/min-bana.ngputt.json) och importera den.
+
+Över ån byggdes i 1.1 genom att flytta Kristallagunen till Kyoto, justera ljuset och ställa ut en lykta. Kör följande i en ren klon efter `npm ci`. Det första kommandot är ett inspelat provslag som ska gå i kopp. Det andra kopierar hålet till galleriet om filnamnet är ledigt.
+
+```sh
+npm run holecheck -- docs/measurements/1.2/min-bana.ngputt.json --sv --seed 2582115889 --shot -1.5948163982740198 0.47148617261633613 139
+cp -n docs/measurements/1.2/min-bana.ngputt.json docs/examples/
+npm run build
+npm run preview
+```
+
+Välj **Över ån** under bonushålen på välkomstsidan. Du kan välja mellan att spela, öppna en kopia i editorn eller hämta filen. Vill du byta flaggan mot en bild, stoppa förhandsvisningen med Ctrl+C och följ steg 4 ovan. Bygg sedan om och starta förhandsvisningen igen.
+
+[Flagga](screens/1.2/example-flag.jpg) · [Med förhandsbild](screens/1.2/example-card.jpg) · [Spelarens vy](screens/1.2/example-play.jpg) · [Redigera samma hål](screens/1.2/example-copy.jpg)
 
 Detta flöde gäller bidrag i en klon av koden. När du spelar på GitHub Pages förblir dina egna hål lokala tills du själv väljer att dela exporten. En export blir aldrig publicerad genom att du trycker på **Spara** eller **Provspela**.
+
+### Samma hål i flera miljöer med TypeScript
+
+[Spela Norrskensbukten](https://caripson.github.io/NEXTGEN-PUTT/play/?match=norrskensbukten) · [Öppna i byggaren](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=norrskensbukten) · [Källkod för hålet](../tools/aurora.ts) · [Färdig banfil](examples/norrskensbukten.ngputt.json)
+
+[![Norrskensbukten, översikt med två alternativa vägar](screens/1.2/norrsken-overview.jpg)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=norrskensbukten)
+
+Kör följande från projektmappen. Det första kommandot återskapar hålet i **Höglandskusten** i filen `.artifacts/aurora.ngputt.json`. Det andra kontrollerar att det går att nå koppen via bron med en vanlig putt.
+
+```sh
+npx tsx tools/aurora.ts
+npm run holecheck -- .artifacts/aurora.ngputt.json --sv --seed 2026 --shot -0.8 0.59 120
+```
+
+Välj sedan tre platser i spelordning. Varje körning ersätter bara filen i `.artifacts`. Det andra kommandot spelar via grottan i Krabi. De tre talen efter `--shot` anger riktning i grader, andel av full kraft och väntetid i 120-delar av en sekund.
+
+```sh
+npx tsx tools/aurora.ts highlands krabi cenote
+npm run holecheck -- .artifacts/aurora.ngputt.json --sv --hole 2 --seed 2026 --shot -36.5 0.82 120 --shot 6 0.07 120
+```
+
+Välj **Bygg bana → Importera** och öppna filen. På Mac visar **⌘ ⇧ .** dolda mappar i filväljaren. De tre hålen hamnar i **Mina banor** och hela rundan i **Spellistor**. Alla delar går att redigera separat.
+
+Du kan även [hämta den färdiga rundan](measurements/1.2/three-places.ngputt.json) med **Download raw file**. Nedan syns samma 53 delar i en och samma lokala match. [Öppna scorekortet](screens/1.2/aurora-result.jpg).
+
+| 1 · Höglandskusten | 2 · Krabi | 3 · Den gömda grottsjön |
+| --- | --- | --- |
+| [![Start i månsken](screens/1.2/aurora-highlands.jpg)](screens/1.2/aurora-highlands.jpg) | [![Start i Krabi](screens/1.2/aurora-krabi.jpg)](screens/1.2/aurora-krabi.jpg) | [![Start vid grottsjön](screens/1.2/aurora-cenote.jpg)](screens/1.2/aurora-cenote.jpg) |
+
+I [generatorn](../tools/aurora.ts) omvandlar `deck` hörn i meter till en redigerbar yta. Ett tredje värde `true` lämnar kanten till nästa hörn öppen. `bend` hämtar slutpunkt och vinkel från samma `trackSection` som spelet använder. Där börjar nästa bit. `prop` lägger ut dekorationer på det aktuella lagret. Prova att ändra färgen på strålkastaren ovanför bron eller ett stopp i hindrets `route.pins`. Kör generatorn igen och importera en ny kopia för att jämföra. [Provet för exempelhålen](../tests/bonus.test.ts) visar hur du kan kontrollera en hel serie.
+
+### Rundbyggaren och de färdiga rundorna
+
+[Bygg en runda utan kod](ROUND.md) eller följ ett byte av hål genom modulerna.
+
+1. [RoundWorkshop](../src/ui/RoundWorkshop.tsx) läser in en bana från biblioteket, touren eller exemplen. En knapp och ett drag i listan använder samma modell för ordningen.
+2. [Arranger](../src/editor/arranger.ts) äger listan, markeringen och historiken. Varje plats har sitt eget innehåll. Börjar du redigera en av två kopior registreras ett helt besök i editorn som ett ångringssteg. [Testerna](../tests/arranger.test.ts) provar bland annat just det.
+3. [Biblioteket](../src/storage/courses.ts) sparar utkast och färdiga rundor i IndexedDB. Den vanliga banfilen innehåller namn och en ordnad följd av hål. Det går att öppna den i en annan webbläsare utan att flytta databasen.
+4. Till en [lokal match](../src/rules/setup.ts) skickar byggaren den aktuella ordningen. Därifrån gäller samma slagregler och samma övergång till nästa hål som för andra spellistor.
+
+Vill du lägga till en permanent knapp för en egen runda i din version? Exportera rundan från byggaren. Lägg filen som `public/examples/min-runda.ngputt.json` och registrera `min-runda` med exakt namn, hålantal och par i [listan över rundor](../src/course/rounds.ts). Ange motiv och beskrivning för det nya kortet i [RoundShelf](../src/ui/RoundShelf.tsx) och båda språkfilerna. [Byggprovet](../tools/static.ts) öppnar varje registrerad fil och jämför metadata och spelbarhet. Prova sedan `play/?match=min-runda` och `play/?studio=min-runda`. [Webbläsarprovet](../tests/browser/arranger.spec.ts) visar hur du kan jämföra spelordning och original efter en ändring.
 
 ### Utöka byggaren
 
@@ -70,7 +126,9 @@ En ny ritfunktion kan bygga på befintliga delar. [Frihand](../src/editor/freeha
 
 ## 2. Följ en del från fil till spel
 
-På [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#develop) kan du välja **Ett nytt hål**, **Ett miljöföremål**, **Ett spelbart hinder** eller **En ny miljö**. Varje val länkar till fem av projektets filer med ett kort råd om var du kan börja. Om du vill börja med en viss del kan du också öppna [delbiblioteket](https://caripson.github.io/NEXTGEN-PUTT/#studio), välja den och trycka på **Visa koden**. [Se en bild av guiden för spelbara hinder](screens/1.1/develop.jpg).
+Vill du kontrollera hela delbiblioteket efter en ändring? Starta det lokala produktionsbygget och kör [delprovet](../tools/catalogue.ts) med `npx tsx tools/catalogue.ts`. Det trycker på varje kort i **Delar**, placerar föremålet och öppnar byggtipset. Det kontrollerar sedan att delarna finns kvar efter export, import och omladdning. [Kommandon för båda språken](PUBLISHING.md).
+
+På [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#develop) kan du välja **Ett nytt hål**, **Ett miljöföremål**, **Ett spelbart hinder** eller **En ny miljö**. Varje val länkar till fem av projektets filer med ett kort råd om var du kan börja. Om du vill börja med en viss del kan du också öppna [delbiblioteket](https://caripson.github.io/NEXTGEN-PUTT/#studio), välja den och trycka på **Visa koden**. Se guiden för spelbara hinder på [dator](screens/1.2/develop.jpg) eller [telefon](screens/1.2/develop-phone.jpg).
 
 [Soltemplet](../public/examples/temple.ngputt.json) har både dekorativa pyramider och en spelbar pyramidport. De visar två sätt att bygga på samma bana.
 
@@ -124,7 +182,32 @@ Ett slag är ett litet gränssnitt mellan modulerna. Både [människans styrning
 
 ### Lägg till en dekoration
 
-Här är ett exempel på en pollare i trä med mässingskrage. Välj ett permanent id som är unikt bland både bandelar och dekor.
+Prova att ge byggaren en pollare i trä med mässingskrage. Den går att hitta via sökfältet och färgsätta. Den påverkar inte putten. Du kan köra exemplet i en ren klon av 1.2 eller följa ändringarna för hand.
+
+#### Prova den färdiga ändringen
+
+[Öppna ändringarna i de sex källfilerna](mods/pollare.patch). Kör följande från projektets rot i en egen klon med Node.js och Git. Har du redan installerat paket och Chromium kan du hoppa över de två första raderna.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+git apply --check docs/mods/pollare.patch
+git apply docs/mods/pollare.patch
+npm run courses
+npm run previews -- bollard
+npm run check
+npm run preview
+```
+
+Öppna **Bygg bana**, välj en bana och sök efter **Pollare**. På engelska heter den **Bollard**. Placera den vid kanten på en brygga, växla till **3D** och prova en annan färg. Du kan använda **Ångra** och **Gör om** innan du exporterar. Lägg till en sarg om bollen ska studsa.
+
+![Pollaren vid bryggan i Över ån med färgval och förhandsbild](screens/1.2/pollare.jpg)
+
+I den här kopian finns 90 delar. Vanliga 1.2 har 89 och avvisar en fil som innehåller en okänd del. Dela en bana med pollaren med någon som också har installerat delen, eller ta bort den före export. [Ett nytt hål som använder befintliga delar](#prova-med-över-ån) fungerar direkt i vanliga spelet.
+
+#### Skapa en egen del steg för steg
+
+Välj ett permanent id som är unikt bland både bandelar och dekor. Om du redan provat patchen kan du följa ändringarna med `git diff -- src`.
 
 1. Registrera `bollard: item('details', 0.78, 0.21),` i `objects` i [objects.ts](../src/course/objects.ts). Måtten är standardhöjd i meter och horisontell radie som andel av höjden. Ett fjärde argument `true` placerar flytande föremål vid vattenytan. Lägg till `bollard: '#855138'` i `objectTints` om färgen ska kunna ändras.
 2. Lägg till `bollard: 'Pollare'` och `bollard: 'Bollard'` i `decors` i [svenska](../src/lang/sv.ts) och [engelska](../src/lang/en.ts).
@@ -143,7 +226,7 @@ case 'bollard': {
 
 [Modellverktygen](../src/render/objects/kit.ts) räknar om lokala koordinater till spelets meter och sköter rotation och spegling. `solid` tar materialgrupp, form, mittpunkt, storlek längs X/Y/Z och färg. Det ger en gemensam instansgrupp för alla likadana delar på banan. Använd `rnd()` från modellen för repeterbara variationer. En detalj blir då lika efter omladdning. Om den ska påverka bollen behöver den även fysisk geometri.
 
-4. Kör `npm run courses` för det utökade schemat och `npm run previews` för bibliotekets bilder. Välj **Detaljer** och prova placering, pensel, spegling, ångra och filrundtur. [Katalogtestet](../tests/objects.test.ts) granskar båda språkfilerna, miniatyrerna, sökningen och importen.
+4. Kör `npm run courses` för det utökade schemat och `npm run previews -- bollard` för den nya miniatyren. Utelämna `-- bollard` om du vill skapa om alla delbilder. Välj **Detaljer** och prova placering, pensel, spegling, ångra och filrundtur. [Katalogtestet](../tests/objects.test.ts) granskar båda språkfilerna, miniatyrerna, sökningen och importen.
 
 ### Bygg ett hinder
 
@@ -175,3 +258,5 @@ För att skapa produktbilder behövs Playwright Chromium för `npm run previews`
 Typkontrollen bygger också [kärnan separat](../tsconfig.core.json) med ES och Worker-typer. [Modultestet](../tests/modules.test.ts) följer importerna. Fysik, regler, banmodell, redigeringsdata, datorns planering och övningsgreen ska kunna köras utan dokument, WebGL, React och sparlager. Nya beroenden där behöver kunna köras både i en worker och under Node. [Testkommandona för touren](../tests/fixtures/) hör hemma i testerna. Datorn planerar sina egna slag utifrån geometrin.
 
 Skicka med ändrade källor, banfiler, schema, eventuella bilder, testresultat och ett exempel på hur ändringen används. Läs [bidragsguiden](../CONTRIBUTING.md) om licens och publicering.
+
+[over-an]: https://caripson.github.io/NEXTGEN-PUTT/play/#course=1g.H4sIAAAAAAAAE7XWXY6bMBAA4KtU01dj4R8M-CrVPjjYJGgJjoxJmq5yjd6gJ9mLVZCkwMYh21Z5iYiE_c2Mx5O8QWndVnmQ0Kx3nfeAYG9cW9kGJEHQqK0BCe8_98Z9ef_VAIKNrU0L8tsbVBokEFNmuWJxRJIkj3jM0yjnlEZZoTUvTa610IDAmX112TUOblvYRle-sk0L8g12tSr6N16P1ltAoNWxrtYbDzLGSY6gOBa1AVmqujUIDlWjQRJMEwQro1zVrEGKDMG6a4clrM9qbbzy18SG3drh0XeuBAlfGcu5yAHByjptHEg4WKvhhGCnnJ-kvKtMYQggeB1c8MYAgu8gYwTH4fPH-VkdQMYnNF1Gx2Wtd2rI6WYt6QM-r-6T034DkuKUIqhNs-6_JThDcFB13YJMEbSdK88Fu4Q8JdlnyIjj5C9MQuYGH41C7QPliDim9AYgmGcjQLFgCDbmfNAEkxyBd9V2CNw25kNeyWiuuu3OuIuKs2wKE5wl5EaO-3SvVIzZSLlutTLugyXCVvQRE32N_o9KJ6Xsdn-cvhijk-FMhBssG5drU9hroAwnfB4oSS8bEIour0o4KG9cqeoaxpAZ5gzB1nZNPyZU5-2HiPMgyXHGpmKKJ6dw9aq2Nn5iURxnixaJw_kJzOmgRTHOxVmkw0AYSDYxa9usvarqGUsesOReWSmdJsmwyC9kJCZ13al6Oyup4MseDXsE54JMQYoTGqjr2lhtYHqZYkKWRXZXJGx-n0JgaVwD0zYXIl32-D2Pzzs1xhnnt2CtGn9jpg_M5L6Zzq8XSwJJhsyUP-gcETYpJukszxyz64CMmLjbOhRnyTKYBsGFTl1oVP7wYoTnzRP7NDxtntWmNDxvntmlNDxrntmkNDxulnr0H1uUU0VVkeqIc7WKeGJ0pFK2ilJeslJpkZWivJM-u_Qv7g_6_IuSfy795KbgL8OfOpDs9HL6Da4pmrsECwAA

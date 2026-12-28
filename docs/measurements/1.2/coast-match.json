@@ -1,0 +1,75 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 1180,
+    "height": 820
+  },
+  "deviceScaleFactor": 1,
+  "locale": "sv-SE",
+  "input": "mouse",
+  "seed": 4128457680,
+  "report": [
+    {
+      "here": "1-tylosand",
+      "shots": [
+        {
+          "power": 0.5592764322027534,
+          "yaw": -0.20799999999997,
+          "tick": 240,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1
+    },
+    {
+      "here": "2-krabi",
+      "shots": [
+        {
+          "power": 0.7921983291094523,
+          "yaw": -1.2480000000000473,
+          "tick": 198,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.23048680415174294,
+          "yaw": -107.00784202184349,
+          "tick": 120,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 2
+    },
+    {
+      "here": "3-highlands",
+      "shots": [
+        {
+          "power": 0.7437729928450584,
+          "yaw": -2.703999999999951,
+          "tick": 442,
+          "outcome": "water"
+        },
+        {
+          "power": 0.5975550834891553,
+          "yaw": -0.7074898128694258,
+          "tick": 133,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 3
+    },
+    {
+      "here": "4-krabi",
+      "shots": [
+        {
+          "power": 0.8066858049437879,
+          "yaw": -3.951999999999998,
+          "tick": 144,
+          "outcome": "sunk"
+        }
+      ],
+      "strokes": 1
+    }
+  ],
+  "errors": []
+}

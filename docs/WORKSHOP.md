@@ -2,6 +2,39 @@
 
 [Bygg med guiden](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=learn) · [Snabbbygge](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=build) · [Öppna hela byggaren](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) · [Alla exempelfiler](STUDIO.md#exempelfiler)
 
+[Hämta genomgången på svenska](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sv.mp4). Den tysta filmen visar sex steg i spelet. Den vita ringen följer pekaren och blir korallröd när du trycker. Du kan pausa vid ett moment och göra samma sak i byggaren.
+
+| Tid | Prova själv |
+| --- | --- |
+| 0:00 | Öppna **Snabbspel**. Dra bollen bakåt, ändra vinkeln i samma drag och släpp. I filmen går första slaget över vattnet i Krabi och rakt i koppen. En annan vind kan ge ett annat resultat. |
+| 0:19 | Välj **Bygg med guiden** för att bygga en egen ö, kanta den med palmer och prova en grotta eller pendel. |
+| 0:38 | Välj **Mallar → Tom bana → Rita bana**. Dra en S-kurva, visa det ursprungliga strecket och bygg om det till vanliga delar. |
+| 0:49 | Öppna [Soltemplet](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=temple). Flytta ljuset med kompassen och välj en natthimmel. |
+| 1:02 | Öppna [Pendelbron](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=pendelbron) och välj **Hindertider**. Undersök ett slag i **Slaganalys → Slagkarta**. |
+| 1:15 | Öppna [Lotusdammen](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lotusdammen). Välj **Kontroll → Utmana en vän** och skriv era namn. |
+
+## Sikta och ladda i samma drag
+
+[Se putten i Krabi på 19 sekunder](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sikta-sv.mp4) · MP4, 8,7 MB. I slutet av klippet går spelet vidare till Tylösand.
+
+Håll musknappen eller fingret på bollen. Dra nedåt för att öka kraften. De små prickarna framför bollen blir bredare och fylls med färg från bollen och framåt. Titta på ringen när du zoomar ut. Varje streck motsvarar fem procentenheter. Du kan fylla ett streck bara till hälften om du vill. Korta drag ger mer precision. På sand och trä rullar bollen olika långt med samma kraft.
+
+| 12,2 % | 72,3 % | 100 % |
+| --- | --- | --- |
+| [![En kort putt](screens/1.2/charge-12.jpg)](screens/1.2/charge-12.jpg) | [![Första guldgula markeringen](screens/1.2/charge-72.jpg)](screens/1.2/charge-72.jpg) | [![Fylld mätare med korallröda markeringar](screens/1.2/charge-100.jpg)](screens/1.2/charge-100.jpg) |
+
+**Håll kvar på samma höjd och för handen åt sidan.** Drar du bollen åt vänster siktar du åt höger och tvärtom. Pilen i ringen visar riktningen. På bilderna flyttar sig siktet från vänster till höger medan kraften ligger kvar på 71,7 %.
+
+| Dra åt höger för att sikta åt vänster | Dra åt vänster för att sikta åt höger |
+| --- | --- |
+| [![Vänster om flaggan, minus 6,4 grader](screens/1.2/aim-left.jpg)](screens/1.2/aim-left.jpg) | [![Höger om flaggan, plus 6,4 grader](screens/1.2/aim-right.jpg)](screens/1.2/aim-right.jpg) |
+
+**Prova en grads finjustering i Krabi.** Dra bollen bakåt tills ungefär halva ringen lyser. Flytta musen sakta åt höger tills det står −1,0° och tillbaka tills det står 0,0°. Försök hålla samma antal streck tända. De första tre pixlarna åt sidan med musen och sju med fingret lämnar vinkeln orörd. Om det går för fort kan du minska **Inställningar → Styrning → Siktkänslighet** till 50 %. [Se skillnaden vid fyra inställningar](QA-1.2.md#finjustera-med-musen).
+
+Släpp för att slå. För bollen till startpunkten eller tryck **Escape** om du vill avbryta. Då får du tillbaka din tidigare vinkel. För en större riktningsändring kan du först dra i sidled någonstans bredvid bollen.
+
+[Prova på övningsgreenen](https://caripson.github.io/NEXTGEN-PUTT/#play) eller [öppna Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?match=krabi). I [översiktsvyn](screens/1.2/pull-overview.jpg) kan du även dra bakåt längs siktlinjen och justera vinkeln tvärs över den.
+
 ## Första hålet med fingret
 
 1. Välj **Bygg med guiden**. Tryck på 1, 2 och 3. Flytta den mittersta punkten lite åt sidan. När du är nöjd väljer du **Bygg**.
@@ -35,6 +68,18 @@ Vill du ändra hela sträckan efteråt kan du markera koppen eller en bandel och
 
 En ö är landskap. För en spelbar green med egen form väljer du **Green** i **Rita yta**. Enskilda kanter kan ha sarg eller lämnas öppna. En boll som missar en öppen kant kan falla i vattnet även om det står ett träd intill.
 
+## Ta en egen bild av banan
+
+[Öppna Krabi i byggaren](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=krabi) och välj **Ljus och vind**. Dra uppåt på bryggan för att sänka kameran och få med mer himmel. Prova **Dag**, **Kvällssol** eller **Norrsken**. Under **Tid** kan du flytta dig mot koppen, pausa och dölja bollen.
+
+| Dag | Kvällssol | Norrsken |
+| --- | --- | --- |
+| [![Krabi mitt på dagen](screens/1.2/krabi-day.png)](screens/1.2/krabi-day.png) | [![Solen mellan klipporna](screens/1.2/krabi-gold.png)](screens/1.2/krabi-gold.png) | [![Grönt norrsken över lyktorna](screens/1.2/krabi-polar.png)](screens/1.2/krabi-polar.png) |
+
+Tryck på **Dölj reglage** för att se utsnittet. Bildknappen i överkanten hämtar en PNG utan menyer. Välj **Avbryt** för att lämna ljuset på banan som det var. Välj **Tillämpa ljus och vind** om du vill spela med inställningarna.
+
+Bilderna kommer direkt från byggaren. Norrskenet är ett fritt val för din kopia. I originalet går solen ner över havet. Prova även **Stjärnfall** med klockan igång. [I den här bilden](screens/1.2/krabi-meteor.png) syns ett ljusspår till höger om palmen efter ungefär en halv sekund.
+
 ## En trädgård med liv
 
 [Spela Lotusdammen](https://caripson.github.io/NEXTGEN-PUTT/play/?match=lotusdammen) · [Bygg om den](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lotusdammen)
@@ -44,6 +89,10 @@ En ö är landskap. För en spelbar green med egen form väljer du **Green** i *
 Öppna **Lager**, sök efter koi och välj en fisk. Öppna **Rita rörelse** och välj **Slinga**. Flytta punkterna inom dammen. Starta uppspelningen och se hur fisken svänger. Prova samma verktyg med en fjäril. [Se fiskarna på nära håll](screens/1.2/lotus-koi.jpg). Djur är dekor. Landar bollen i vattnet får du ett pliktslag.
 
 Under **Byggsatser** finns 17 färdiga grupper, bland annat **Koidamm**, **Fjärilsäng**, **Kungarnas dal** och **Urverket**. Placera en grupp och justera varje del för sig. För att återanvända en egen grupp, välj **Markera flera** och **Spara som byggsats**. Den sparas lokalt. Vill du skydda området medan du ändrar annat kan du namnge lagret och låsa det. Dölj ett lager i ovanvyn för att nå en del under det. Hela scenen visas i 3D och spel.
+
+## Vad händer om jag flyttar sargen?
+
+[Prova samma slag före och efter en ändring](REMIX.md). I Stockholm kan du vrida sargen fyra grader och i Kyoto kan du byta träet på bron mot filt. Du får en egen kopia varje gång. Med **Fäst spår** ser du båda bollbanorna samtidigt.
 
 ## När ska jag slå?
 
@@ -82,10 +131,25 @@ Välj **Slagkarta → Väntetid × kraft** med steget **Normalt**. I den här vy
 | I, W | Mät banan och inspektera från bollhöjd, prova ljus och vind |
 | T, J | Hinder eller djurrörelse, slaganalys |
 
+## Två vägar genom Norrskensbukten
+
+[Spela hålet](https://caripson.github.io/NEXTGEN-PUTT/play/?match=norrskensbukten) · [Bygg om det](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=norrskensbukten) · [Hämta banfilen](examples/norrskensbukten.ngputt.json)
+
+[![Norrskensbukten i månsken](screens/1.2/norrsken.jpg)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=norrskensbukten)
+
+Kan du skapa en intressant omväg utan att den blir det enda vettiga valet? Prova först bron i mitten och därefter vägen till vänster genom kristallgrottan. Den senare är längre men ligger i lä. [Översikt](screens/1.2/norrsken-overview.jpg) · [Rakt uppifrån](screens/1.2/norrsken-top.jpg)
+
+1. Öppna en kopia. I **Lager** kan du låsa bryggorna medan du arbetar med hindret.
+2. Välj hindret på bron. Öppna **Hindertider** och flytta tiden långsamt framåt. Titta på var det vänder och hur länge mitten är fri. Ändra farten och vänta in en öppning i **Provspela**.
+3. Öppna **Ljus och vind**. Jämför samma utslag i dagsljus och under norrskenet. Se till att det fortfarande går att läsa hindret och båda vägvalen.
+4. Kör **AI-test** och följ bollspåret i editorn. Testa också själv. Byt ett villkor i taget när du jämför olika lösningar.
+
+Vill du ha en kort tävling? Välj **Norrskensbukten**, **Pendelbron** och **Lyktorna i Krabi** i [Exempel](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=examples). Numren på bilderna visar i vilken ordning ni spelar. Tre hål ger par 10. Tryck på **Lokal match** eller dela just den rundan med länkknappen.
+
 ## Dela en spelbar kopia
 
 Välj **Dela länk** i **Kontroll** eller på kortet för ditt hål. Skicka länken till en vän. Mottagaren kan spela, göra en kopia eller ändra banan. En delningslänk innehåller även banans och lagrens namn. Den som har länken kan skicka den vidare. Senare ändringar finns bara på din enhet.
 
-Skicka en **.ngputt.json**-fil om länken blir för lång eller om du kör spelet på localhost. För en hel runda väljer du **Lokal match → Egen spellista** och lägger till hålen i rätt ordning. Behåll en exporterad fil som säkerhetskopia.
+Skicka en **.ngputt.json**-fil om länken blir för lång eller om du kör spelet på localhost. Vill du samla flera hål kan du [bygga en runda](ROUND.md) eller välja **Lokal match → Egen spellista**. Behåll en exporterad fil som säkerhetskopia.
 
 [Styrning och spelregler](CONTROLS.md) · [Från tomt rutnät till spelbart hål](STUDIO.md#två-meter-i-krabi-från-tom-bana) · [Bygg vidare i koden](EXTENDING.md)

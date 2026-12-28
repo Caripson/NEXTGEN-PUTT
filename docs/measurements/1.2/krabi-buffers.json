@@ -1,0 +1,60 @@
+{
+  "game": "65d7a77e42b9e3487d9c17d3e44b0b16d4217ec6",
+  "test": "tests/browser/remix.spec.ts",
+  "browser": "macOS WebKit 26.0",
+  "width": 1024,
+  "height": 768,
+  "detail": "low",
+  "units": {
+    "frame": "animation frames from the start of this page",
+    "calls": "WebGL2 draws (arrays and elements, including instanced)",
+    "attrs": "enabled attributes checked against allocated buffer length",
+    "nchecks": "attributes requiring more data than allocated",
+    "indexReads": "draws with a tracked element buffer",
+    "instanced": "draws of more than one instance",
+    "badRange": "out of range element buffer read",
+    "unknown": "indexed draw without known element buffer"
+  },
+  "trials": [
+    {
+      "frame": 841,
+      "calls": 34384,
+      "attrs": 170773,
+      "nchecks": 0,
+      "indexReads": 25895,
+      "instanced": 14948,
+      "badRange": 0,
+      "unknown": 0
+    },
+    {
+      "frame": 816,
+      "calls": 37461,
+      "attrs": 185905,
+      "nchecks": 0,
+      "indexReads": 28199,
+      "instanced": 16254,
+      "badRange": 0,
+      "unknown": 0
+    },
+    {
+      "frame": 888,
+      "calls": 38290,
+      "attrs": 190056,
+      "nchecks": 0,
+      "indexReads": 28812,
+      "instanced": 16588,
+      "badRange": 0,
+      "unknown": 0
+    }
+  ],
+  "total": {
+    "frame": 2545,
+    "calls": 110135,
+    "attrs": 546734,
+    "nchecks": 0,
+    "indexReads": 82906,
+    "instanced": 47790,
+    "badRange": 0,
+    "unknown": 0
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "description": "From pointerup on the second row to pointerdown on Undo at (309, 31) in CSS pixels. Each run first cancels a drag, then releases a new one and taps Undo once. Only the handle listener changed between series.",
+  "browser": "Chromium 141 / SwiftShader, Ubuntu 24.04, 390x685 CSS px",
+  "runs": {
+    "before": 52379113250,
+    "after": 52379714744
+  },
+  "results": [
+    {
+      "series": "before",
+      "test": 1,
+      "ms": 80.6,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "before",
+      "test": 2,
+      "ms": 60.9,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "before",
+      "test": 3,
+      "ms": 61,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "before",
+      "test": 4,
+      "ms": 83.6,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "before",
+      "test": 5,
+      "ms": 62.4,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "before",
+      "test": 6,
+      "ms": 72.6,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend"
+      ],
+      "clicks": 0,
+      "orderAfterTap": [
+        "Last Light",
+        "West Coast Welcome",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 1,
+      "ms": 77.2,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 2,
+      "ms": 64.8,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 3,
+      "ms": 63.7,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 4,
+      "ms": 59,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 5,
+      "ms": 55.7,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    },
+    {
+      "series": "after",
+      "test": 6,
+      "ms": 65.9,
+      "eventsOnUndo": [
+        "pointerdown",
+        "touchstart",
+        "pointerup",
+        "lostpointercapture",
+        "touchend",
+        "mousedown",
+        "mouseup",
+        "click"
+      ],
+      "clicks": 1,
+      "orderAfterTap": [
+        "West Coast Welcome",
+        "Last Light",
+        "The Bank Shot"
+      ],
+      "extraBackgroundDraws": 0
+    }
+  ]
+}
