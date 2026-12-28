@@ -18,6 +18,7 @@ import {
 } from './selection'
 import type { Join, Plan } from './route'
 import { designBounds } from '../course/objects'
+import type { Sculpt } from './sculpt'
 import { MAX_PARTS } from '../course/format'
 import {
   defaults,
@@ -317,6 +318,13 @@ export class Draft {
     parts = parts.concat(p)
     this.transact({ ...this.hole, parts }, p.id)
     return p
+  }
+  sculpt(pad: Sculpt) {
+    if (pad.course.hole !== this.hole || pad.dragging) return false
+    const { parts, part, problem } = pad.plan
+    if (!parts || !part || problem) return false
+    this.transact({ ...this.hole, parts }, part.id)
+    return true
   }
   /** Commit the preview as normal parts. Joining opens only the exact
    * end chosen for this extension, in the same undo item as the new track. */

@@ -71,6 +71,10 @@ export function Palette({ g }: { g: Game }) {
               : t.draw.title}
             <Icon name="chevron" size={16} />
           </button>
+          <button type="button" className="area-trigger" onClick={() => studio.startSculpt()}>
+            <Icon name="contour" size={19} />
+            {t.sculpt.title}
+          </button>
           <button
             type="button"
             className="sets-trigger"

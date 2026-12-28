@@ -34,6 +34,7 @@ const paths = {
   sliders: 'M3 5h4m5 0h9M3 12h10m5 0h3M3 19h2m5 0h11M7 3h5v4H7zm6 7h5v4h-5zm-8 7h5v4H5z',
   scene: 'M2 20 10 6l8 14zM14 13l3-5 5 12h-4M7 11l3 2 3-2M6 5a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
   cube: 'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',
+  contour: 'M8 3Q1 3 2 10t9 11c5 1 11-2 11-7s-4-4-7-7S12 3 8 3Zm1 5c-5 0-3 6 1 8s9-1 6-4-4-4-7-4Z',
   route: 'M5 20q11-3 6-8C5 6 16 6 18 6m-2-3 3 3-3 3M6 19a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
   list: 'M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1',
   warning: 'M12 2 1 21h22zM12 9v5m0 3h.01',

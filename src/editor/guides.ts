@@ -1,4 +1,5 @@
-import { outline } from '../course/contour'
+import type { Sculpt } from './sculpt'
+import { effectiveMound, outline } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
@@ -6,7 +7,7 @@ import type { gauge } from './measure'
 import type { Lab } from './lab'
 import type { StudyPoint } from './study'
 import type { Sketch } from './sketch'
-import { distance, isTrack, offset, type Part, type Point } from '../course/model'
+import { blend, distance, isTrack, offset, type Part, type Point } from '../course/model'
 import { isPassage, passage, vertices } from '../course/obstacles'
 import { reach } from './palette'
 
@@ -212,6 +213,107 @@ export class Guides {
   }
   cursor({ x, y }: Pixel) {
     this.path(`M${xy(x - 9, y)}h18M${xy(x, y - 9)}v18`, '#ffffffec', 1.7)
+  }
+  /** Cut the actual faces into horizontal contours. On screen, close
+   * lines mean a steeper climb and gaps mean an area is flat. */
+  slopes(c: Course, id?: string, base = 0) {
+    for (const f of c.faces) {
+      if (f.roof || (id && f.owner.id !== id)) continue
+      const tri = [f.a, f.b, f.c]
+      const min = Math.min(f.a.y, f.b.y, f.c.y)
+      const max = Math.max(f.a.y, f.b.y, f.c.y)
+      if (max - min < 0.00001) continue
+      const step = Math.max(1, Math.ceil((max - min) / 0.6))
+      for (let j = Math.floor((min - base) * 20) + 1; j <= (max - base) * 20; j += step) {
+        if (!j) continue
+        const height = base + j * 0.05
+        const hit: Point[] = []
+        for (let i = 0; i < 3; i++) {
+          const a = tri[i],
+            b = tri[(i + 1) % 3]
+          if (a.y < height === b.y < height) continue
+          hit.push(blend(a, b, (height - a.y) / (b.y - a.y)))
+        }
+        if (hit.length === 2)
+          this.line(hit[0], hit[1], j > 0 ? '#ffe590ad' : '#86f4ffcd', j % 2 ? 1 : 1.75)
+      }
+    }
+  }
+  sculpt(pad: Sculpt, c: Course, hover?: Point) {
+    const s = pad.data
+    const warn = pad.plan.problem && s.nodes.length >= 3
+    const mint = warn ? '#ff8c76' : '#8cfae7'
+    const ink = '#0b263e'
+    const gold = '#ffd673'
+    const pins = (pad.trace ?? s.nodes).map((q) => pad.at(q))
+    const path = (p: Point[]) => 'M' + p.map((v) => pos(this.project(v))).join('L')
+    if (pad.trace && pins.length) {
+      this.path(path(pins), mint, 3)
+      if (pins.length >= 3) this.path(path([pins.at(-1)!, pins[0]]), mint, 1.34, 'none', '4 3')
+      return
+    }
+    const model = pad.plan.part
+    if (model && s.kind === 'contour' && !pad.dragging) this.slopes(c, model.id, pad.y)
+    if (pins.length >= 3)
+      this.path(path(pins) + 'Z', mint, 1.2, warn ? '#ff76563c' : pad.dragging ? '#83fce42c' : 'none')
+    if (s.kind === 'contour' && pins.length > 1) {
+      for (const [i, p] of pins.entries()) {
+        const next = pins[(i + 1) % pins.length]
+        const d = path([p, next])
+        const selected = s.active === i && pad.mode === 'rail'
+        if (s.nodes[i].rail) {
+          this.path(d, ink, selected ? 8 : 4)
+          this.path(d, selected ? gold : mint, selected ? 4 : 2)
+        } else this.path(d, selected ? gold : '#fdfaf2', selected ? 4 : 2, 'none', '5 6')
+        if (selected) {
+          const a = this.project(p),
+            b = this.project(next)
+          this.text(
+            { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 12 },
+            distance(next, p).toFixed(2) + ' m',
+            gold,
+            12,
+          )
+        }
+      }
+    }
+    this.layer()
+    if (pad.mode === 'rim' && hover && pins.length && s.active >= 0) {
+      const a = pins[s.active],
+        b = pins[(s.active + 1) % pins.length]
+      this.path(path([a, hover, b]), gold, 1.4, 'none', '5 6')
+      this.circle(hover, 5, gold)
+    }
+    if (pad.mode !== 'earth') {
+      for (const [i, p] of pins.entries()) {
+        const active = i === s.active
+        const label = active || pins.length <= 13
+        this.circle(p, label ? 11 : 4, ink, active ? gold : mint, 2)
+        if (label) this.text(this.project(p), String(i + 1), active ? gold : mint, 12)
+      }
+    } else {
+      const ring = (p: Point, r: number, col: string, active: boolean) => {
+        const poly = Array.from({ length: 48 }, (_, k) => offset(p, k * 7.5, r))
+        this.path(path(poly) + 'Z', col, active ? 2 : 1, active ? col + '1d' : 'none', '4 4')
+        this.circle(p, active ? 13 : 7, ink, col, 2)
+      }
+      for (const [i, m] of s.peaks.entries()) {
+        const actual = model?.mounds?.[i]
+        const w = model && actual ? effectiveMound(model, actual) : m
+        const p = pad.at(m)
+        const col = i === s.peak ? gold : mint
+        ring(p, w.radius, col, i === s.peak)
+        const at = this.project(p)
+        this.text(at, w.height > 0 ? '+' : '−', col, 14)
+        this.text(
+          { ...at, y: at.y + 25 },
+          (w.height > 0 ? '+' : '') + w.height.toFixed(2) + ' m',
+          col,
+          12,
+        )
+      }
+      if (hover) ring(hover, pad.radius, '#e1fff5', false)
+    }
   }
   route(sketch: Sketch, hover?: Point, snap = true) {
     const { pins, active, options, join } = sketch.data,

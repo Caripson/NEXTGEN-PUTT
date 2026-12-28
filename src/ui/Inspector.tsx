@@ -16,6 +16,7 @@ import {
 } from '../course/model'
 import { normalize } from '../course/geometry'
 import { MAX_PARTS } from '../course/format'
+import { isShape } from '../course/contour'
 import { ShapeToggle } from './ShapeBar'
 import { GroupInspector, SetActions } from './GroupInspector'
 import { Landscapes } from './Landscapes'
@@ -119,6 +120,12 @@ function Properties({ g }: { g: Game }) {
           <Icon name="trash" />
         </button>
       </div>
+      {isShape(p) && (
+        <button type="button" className="area-trigger" onClick={() => g.studio!.startSculpt(selected)}>
+          <Icon name="contour" size={18} />
+          {t.sculpt.edit}
+        </button>
+      )}
       <ShapeToggle g={g} />
       {k === 'decor' && (
         <>

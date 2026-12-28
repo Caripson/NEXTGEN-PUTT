@@ -7,6 +7,8 @@ import { exportFile } from '../storage/courses'
 import { BuildSets } from './BuildSets'
 import { Layers } from './Layers'
 import { customOrigin } from '../editor/sets'
+import { SurfacePad } from './SurfacePad'
+import { isShape } from '../course/contour'
 import { LandscapePainter } from './LandscapePainter'
 import { ShapeBar } from './ShapeBar'
 import { ShotLab } from './ShotLab'
@@ -52,12 +54,25 @@ export function Editor({ g }: { g: Game }) {
       if (element) observer.observe(element)
     measure()
     return () => observer.disconnect()
-  }, [s, small, s.drawer, s.sketch, s.lab, s.landscape, !!s.shapeKey])
+  }, [s, small, s.drawer, s.sketch, s.sculpt, s.lab, s.landscape, !!s.shapeKey])
   useEffect(() => {
     s.surface = ref.current ?? undefined
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.sculpt) {
+        const cmd = e.metaKey || e.ctrlKey
+        if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.refreshSculpt('undo')
+        else if (cmd && (e.code === 'KeyY' || e.code === 'KeyZ')) s.refreshSculpt('redo')
+        else if (e.code === 'KeyF') s.fit()
+        else if (e.code === 'KeyV') s.inspect()
+        else if (e.key === 'Delete' || e.key === 'Backspace') s.refreshSculpt('remove')
+        else if (e.key === 'Enter' && !(e.target as HTMLElement).closest('button,summary'))
+          s.finishSculpt(true)
+        else return
+        e.preventDefault()
+        return
+      }
       if (s.landscape) {
         const cmd = e.metaKey || e.ctrlKey
         if (cmd && e.code === 'KeyZ' && !e.shiftKey) s.refreshPlanting('undo')
@@ -143,6 +158,8 @@ export function Editor({ g }: { g: Game }) {
       } else if (e.code === 'KeyM') s.multi()
       else if (e.code === 'KeyL') s.activate('layers')
       else if (e.code === 'KeyB') s.startPath()
+      else if (e.code === 'KeyU')
+        s.startSculpt(d.selected && isShape(d.selected) && !d.multiple ? d.selected : undefined)
       else if (e.code === 'KeyJ') s.startLab()
       else if (e.code === 'KeyP') s.startLandscape()
       else if (e.code === 'KeyG') s.toggleShape()
@@ -236,7 +253,15 @@ export function Editor({ g }: { g: Game }) {
     <main
       className={
         'editor ' +
-        (s.landscape ? 'drawing planting ' : s.lab ? 'drawing studying ' : s.sketch ? 'drawing ' : '') +
+        (s.sculpt
+          ? 'drawing sculpting '
+          : s.landscape
+            ? 'drawing planting '
+            : s.lab
+              ? 'drawing studying '
+              : s.sketch
+                ? 'drawing '
+                : '') +
         (small ? 'mini ' : '') +
         (s.drawer ? 'expanded' : '')
       }
@@ -246,7 +271,7 @@ export function Editor({ g }: { g: Game }) {
           'edit-surface ' +
           (s.pan
             ? 'panning'
-            : s.tool || s.lab || s.landscape || s.sketch || s.assembly || s.marquee
+            : s.tool || s.lab || s.sculpt || s.landscape || s.sketch || s.assembly || s.marquee
               ? 'placing'
               : '')
         }
@@ -266,7 +291,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.landscape ? (
+      {s.sculpt ? (
+        <SurfacePad g={g} />
+      ) : s.landscape ? (
         <LandscapePainter g={g} />
       ) : s.lab ? (
         <ShotLab g={g} />

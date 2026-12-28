@@ -16,6 +16,7 @@
     "src/editor/templates.ts",
     "src/editor/route.ts",
     "src/editor/sketch.ts",
+    "src/editor/sculpt.ts",
     "src/editor/selection.ts",
     "src/editor/reshape.ts",
     "src/editor/measure.ts",
