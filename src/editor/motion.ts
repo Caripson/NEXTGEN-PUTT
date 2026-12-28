@@ -6,6 +6,7 @@ import {
   clamp,
   normalAngle,
 } from '../course/model'
+import { canRoute } from '../course/fauna'
 import { drivePoint, drivePlan, localPin, MAX_PINS, routeIssue } from '../course/motion'
 export const templates = ['line', 'bend', 'ring', 'eight'] as const
 export type DriveShape = (typeof templates)[number]
@@ -57,7 +58,7 @@ export class Motion {
     return this.current().route
   }
   get editable() {
-    return this.current().kind === 'orbit' && !this.current().locked
+    return canRoute(this.current()) && !this.current().locked
   }
   get selected() {
     return this.route?.pins[this.index]

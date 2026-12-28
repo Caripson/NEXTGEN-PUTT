@@ -63,3 +63,11 @@
 .timing .lab-tabs:has(button:nth-child(3)) svg {
   display: none;
 }
+
+.drive-scrub .wildlife-ruler {
+  background: repeating-linear-gradient(90deg, #7aead33f 0 1px, transparent 1px 10%), #184342;
+}
+.motion-tools > .drive-period {
+  gap: 7px;
+  min-height: 44px;
+}

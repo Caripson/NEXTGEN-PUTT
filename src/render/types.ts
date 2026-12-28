@@ -19,6 +19,7 @@ export interface SceneTime {
   plan?: boolean
   hideScenery?: boolean
   targeting?: Part
+  animalTime?: number
   drives?: ReadonlyMap<string, Part>
   phases?: number[]
 }

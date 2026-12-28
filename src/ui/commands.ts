@@ -1,3 +1,4 @@
+import { isAnimal } from '../course/fauna'
 import { MAX_PARTS } from '../course/format'
 import { isMovingTool } from '../course/obstacles'
 import { dimensions } from '../editor/reshape'
@@ -25,7 +26,8 @@ export function commands(g: Game, all = false) {
   const track = !!d.course.faces.length
   const tee = d.hole.parts.some((p) => p.kind === 'tee')
   const strip = tee || d.hole.parts.some((p) => p.kind === 'cup')
-  const moving = d.hole.parts.some((p) => isMovingTool(p.kind))
+  const scenic = !d.multiple && d.selected && isAnimal(d.selected)
+  const moving = !!scenic || d.hole.parts.some((p) => isMovingTool(p.kind))
   const list: Command[] = []
   const add = (
     id: CompactAction,
@@ -68,8 +70,8 @@ export function commands(g: Game, all = false) {
   add(
     'timing',
     'clock',
-    t.timing.title,
-    moving ? k.timing : k.missing,
+    scenic ? t.motion.title : t.timing.title,
+    scenic ? t.motion.animal : moving ? k.timing : k.missing,
     () => s.startTiming(),
     'T',
     moving,

@@ -1,3 +1,5 @@
+import { drivePlan } from './motion'
+import { hover, isAnimal } from './fauna'
 import { outline } from './contour'
 import type { Course } from './geometry'
 import type { Part, Point } from './model'
@@ -22,6 +24,8 @@ export const objects = {
   agave: item('nature', 0.83, 0.93),
   fern: item('nature', 0.7, 1),
   hedge: item('nature', 1.05, 1),
+  butterfly: item('nature', 0.32, 0.56),
+  koi: item('waterfront', 0.68, 0.56, true),
   lotus: item('waterfront', 0.46, 1.43, true),
   rock: item('terrain', 1.3, 0.59),
   basalt: item('terrain', 2, 0.59),
@@ -68,6 +72,8 @@ export const objects = {
 export type Decoration = keyof typeof objects
 // A swatch appears only on a model with a genuine tintable region.
 export const objectTints: Partial<Record<Decoration, string>> = {
+  koi: '#fa4b21',
+  butterfly: '#19bcff',
   flowers: '#ffffff',
   sakura: '#ffdbe5',
   birch: '#89a544',
@@ -136,11 +142,18 @@ export function visitDecoration(p: Part, visit: (q: Point) => void) {
   if (!p.decor) return
   const spec = objects[p.decor],
     h = p.height ?? spec.height
-  const r = Math.max(h * spec.radius, customBase(p) ? baseWidth(p) * 0.58 : 0)
+  const travel = isAnimal(p)
+    ? p.route
+      ? drivePlan(p.route).reach
+      : p.decor === 'koi'
+        ? 1.04
+        : 0.62
+    : 0
+  const r = Math.max(travel + h * spec.radius, customBase(p) ? baseWidth(p) * 0.58 : 0)
   for (const x of [p.x - r, p.x + r])
     for (const z of [p.z - r, p.z + r]) {
       visit({ x, y: p.y, z })
-      visit({ x, y: p.y + h, z })
+      visit({ x, y: p.y + h + hover(p), z })
     }
 }
 export function designBounds(c: Course, mountedOnly = false) {
@@ -152,7 +165,7 @@ export function designBounds(c: Course, mountedOnly = false) {
     b.maxZ = Math.max(b.maxZ, p.z)
   }
   for (const p of c.hole.parts)
-    if (p.kind === 'island' || (p.kind === 'decor' && (!mountedOnly || p.mount)))
+    if (p.kind === 'island' || (p.kind === 'decor' && (!mountedOnly || p.mount || isAnimal(p))))
       visitDecoration(p, include)
   return b
 }

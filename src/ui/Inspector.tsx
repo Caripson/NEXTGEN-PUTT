@@ -13,7 +13,8 @@ import {
   surfaces,
   trims,
 } from '../course/model'
-import { normalize } from '../course/geometry'
+import { normalize, WATER } from '../course/geometry'
+import { isAnimal, canRoute, cruise } from '../course/fauna'
 import { MAX_PARTS } from '../course/format'
 import { pigments } from '../course/finishes'
 import { isShape } from '../course/contour'
@@ -201,6 +202,11 @@ function Properties({ g }: { g: Game }) {
                 decor,
                 height: objects[decor].height,
                 lamp: undefined,
+                route: undefined,
+                ...(objects[decor].floating && !objects[p.decor!].floating ? { y: WATER } : {}),
+                ...(!objects[decor].floating && objects[p.decor!].floating && p.y === WATER
+                  ? { y: 0 }
+                  : {}),
                 color: undefined,
                 speed: undefined,
                 phase: undefined,
@@ -208,7 +214,7 @@ function Properties({ g }: { g: Game }) {
             }
           />
           {p.decor === 'spotlight' && <BeamFields p={p} g={g} />}
-          <BaseControls g={g} props={[p]} />
+          {!isAnimal(p) && <BaseControls g={g} props={[p]} />}
         </>
       )}
       {(hasCustomBody(k) || isMovingTool(k)) && (
@@ -217,7 +223,7 @@ function Properties({ g }: { g: Game }) {
           {isPassage(k) && <span>{t.archNote}</span>}
         </small>
       )}
-      {k === 'orbit' && (
+      {canRoute(p) && (
         <button type="button" className="timing-trigger" onClick={() => g.studio!.startTiming(true)}>
           <Icon name="trajectory" size={18} />
           {t.motion.title}
@@ -254,7 +260,15 @@ function Properties({ g }: { g: Game }) {
       {p.height !== undefined &&
         field(
           'height',
-          k === 'cave' ? t.vaultHeight : isPassage(k) ? t.openingHeight : t.height,
+          p.decor === 'koi'
+            ? t.length
+            : p.decor === 'butterfly'
+              ? t.motion.span
+              : k === 'cave'
+                ? t.vaultHeight
+                : isPassage(k)
+                  ? t.openingHeight
+                  : t.height,
           0.04,
           12,
           0.05,
@@ -276,6 +290,12 @@ function Properties({ g }: { g: Game }) {
           </button>
           {field('speed', t.speed, -240, 240, 5, '°/s')}
           {field('phase', t.phase, -360, 360, 10, '°')}
+        </>
+      )}
+      {isAnimal(p) && (
+        <>
+          {field('speed', t.speed, -240, 240, 2, '°/s', cruise(p))}
+          {field('phase', t.phase, -360, 360, 5, '°', 0)}
         </>
       )}
       {p.decor === 'wheel' && (

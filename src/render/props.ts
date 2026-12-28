@@ -13,6 +13,7 @@ import { house } from './objects/boathouse'
 export { house } from './objects/boathouse'
 import { restingCamel } from './objects/camel'
 import { lightTree } from './objects/lightTree'
+import { wildlife } from './objects/wildlife'
 import { Windsocks } from './objects/windsock'
 import { ObservationWheels } from './objects/wheel'
 import { Mills } from './objects/mill'
@@ -143,6 +144,9 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     const h = p.height ?? 2,
       a = p.yaw * DEG
     switch (p.decor) {
+      case 'koi':
+      case 'butterfly':
+        break
       case 'palm':
         palm(solid, fronds, p, h, p.yaw, rnd, detail && palms++ < 12, kit.stem)
         break
@@ -271,6 +275,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
     }
   })
   group.add(needles.build(), blades.build(), flowers.build(), sprays.build())
+  const animals = wildlife(group, parts, detail && parts.length <= 60)
   const kindle = hearths(
     group,
     parts.filter((p) => p.decor === 'fire'),
@@ -296,6 +301,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture) {
       kit.fall.update(t)
       kit.pennants.update(t)
       kindle?.(t)
+      animals(t)
       lit.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.material.color.setScalar(0.38 + amount * 1.48)
       })

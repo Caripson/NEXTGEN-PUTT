@@ -508,7 +508,10 @@ export function track(
   markLayer(shore, WORLD_LAYER)
   root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
   root.traverse((node) => {
-    node.layers.enable(MIRROR_LAYER)
+    // Submerged decoration belongs to the water surface. It must remain
+    // occluded by the shore even in the foreground editing pass.
+    if (node.userData.underwater) node.layers.set(WORLD_LAYER)
+    else node.layers.enable(MIRROR_LAYER)
     if (plan.ngBeamAtlas && node instanceof T.Mesh && node.material.userData?.finish)
       node.material.userData.bulbs = { ngBeamAtlas: plan.ngBeamAtlas, ngBeamGrid: plan.ngBeamGrid }
   })

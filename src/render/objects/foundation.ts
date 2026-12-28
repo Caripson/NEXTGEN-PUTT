@@ -15,7 +15,8 @@ export function foundation(c: Course, art: Art, p: Part, roots: Root[]) {
   if (base === 'auto') {
     const soil = soilAt(c, p.x, p.z)
     if (soil !== undefined && p.y <= soil + 0.03) return
-    if (def.floating || floorAt(c, p.x, p.z, p.y + 0.02) || kind === 'lantern') return
+    if (def.floating || floorAt(c, p.x, p.z, p.y + 0.02) || kind === 'lantern' || kind === 'butterfly')
+      return
     if (
       kind === 'pyramid' ||
       kind === 'sphinx' ||

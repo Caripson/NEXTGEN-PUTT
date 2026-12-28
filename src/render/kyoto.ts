@@ -7,27 +7,11 @@ import { lotus } from './botany'
 import { Foliage } from './foliage'
 import { sceneryBounds } from './clearance'
 import { batches, local, buildKit } from './objects/kit'
+import { wildlife } from './objects/wildlife'
 import { plant } from './objects/plants'
 import { bamboo, boulder, clump } from './props'
 import type { Designer } from './types'
 
-function koi(i: number) {
-  const fish = new Art()
-  fish.put('orb', point(), 0.21, 0.12, 0.58, i % 3 ? '#fff5b4' : '#ffb32a')
-  fish.put('orb', point(0, 0.032, -0.122), 0.192, 0.097, 0.21, '#ff4328')
-  fish.put('orb', point(-0.04, 0.033, 0.098), 0.124, 0.074, 0.135, i % 3 ? '#f5722e' : '#42394a')
-  for (const s of [-1, 1]) {
-    fish.tri(point(0, 0, 0.21), point(0, 0, 0.35), point(0.124 * s, 0.035, 0.43), '#ffaa56')
-    fish.tri(
-      point(0.077 * s, 0, -0.091),
-      point(0.087 * s, 0, 0.064),
-      point(0.173 * s, 0.012, 0.097),
-      '#ffdf95',
-    )
-    fish.put('orb', point(0.063 * s, 0.036, -0.207), 0.028, 0.031, 0.023, '#151616')
-  }
-  return fish.build(false, false)
-}
 export const kyoto: Designer = (course, detail) => {
   const group = new T.Group(),
     garden = new Art({
@@ -181,7 +165,7 @@ export const kyoto: Designer = (course, detail) => {
     const s = i % 2 ? 1 : -1
     const p = point(
       s > 0 ? maxX + rnd() * 1.41 : minX - rnd() * 1.43,
-      WATER + 0.048,
+      WATER + 0.064,
       minZ + (maxZ - minZ) * rnd(),
     )
     lotus(garden, p, 0.143 + 0.1 * rnd(), i * 137.508, i % 3 === 0, hi)
@@ -235,7 +219,32 @@ export const kyoto: Designer = (course, detail) => {
       }
     }
   }
-  const school = Array.from({ length: high ? 9 : 5 }, (_, i) => koi(i))
+  const shoal = high ? 9 : 5
+  const swim = wildlife(
+    group,
+    Array.from({ length: shoal }, (_, i) => {
+      const x = i % 2 ? maxX + 0.9 : minX - 0.9
+      const z = maxZ - ((i + 0.5) * (maxZ - minZ)) / shoal
+      const rz = Math.max(0.4, Math.min(1.91, (maxZ - minZ) / 4))
+      return {
+        ...part('decor', 'pond-' + i, x, z, WATER),
+        decor: 'koi',
+        height: 0.596 + 0.126 * Math.sin(i * 3.73 + 0.39),
+        color: ['#f24b11', '#ff9e1d', '#a12b15', '#ee4f1b'][i % 4],
+        phase: 180 - i * 5.55,
+        speed: -20.86,
+        route: {
+          loop: true,
+          pins: Array.from({ length: 12 }, (_, k) => {
+            const a = (k * Math.PI) / 6
+            return { x: 0.54 * Math.sin(a), z: -rz * Math.cos(a) }
+          }),
+        },
+      }
+    }),
+    high,
+    true,
+  )
   const leaves = new T.InstancedMesh(
     new T.IcosahedronGeometry(0.065, 0),
     new T.MeshLambertMaterial(),
@@ -256,7 +265,6 @@ export const kyoto: Designer = (course, detail) => {
     cedar.build(),
     branches.build(),
     grove,
-    ...school,
     leaves,
   )
   return {
@@ -266,19 +274,7 @@ export const kyoto: Designer = (course, detail) => {
         light.material.opacity = 0.58 * (t.ambience ?? course.hole.conditions).lights
       const sec = t.reduced ? 0 : t.seconds
       grove.rotation.z = Math.sin(sec * 1.28) * t.wind.x * 0.008
-      school.forEach((g, i) => {
-        const a = i * 6.38 + 0.364 * sec
-        const sign = i % 2 ? 1 : -1
-        g.position.set(
-          (sign > 0 ? maxX + 0.9 : minX - 0.9) + 0.54 * Math.sin(a),
-          WATER + 0.012 + 0.016 * Math.sin(2.5 * a),
-          maxZ -
-            ((i + 0.5) * (maxZ - minZ)) / school.length +
-            Math.min(1.91, (maxZ - minZ) / 4) * Math.cos(a),
-        )
-        g.rotation.y =
-          Math.atan2(-0.54 * Math.cos(a), 2.11 * Math.sin(a)) + 0.065 * Math.sin(sec * 5 + i)
-      })
+      swim(t)
       for (let i = 0; i < leaves.count; i++) {
         const v = (i * 1.31 + sec * 0.64) % 8.2
         obj.position.set(

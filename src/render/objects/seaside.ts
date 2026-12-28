@@ -81,7 +81,7 @@ export function seaside(m: Model) {
     case 'lotus':
       for (let i = 0; i < 9; i++) {
         const yaw = p.yaw + i * (p.mirror ? -137 : 137)
-        const q = offset(p, yaw, h * (i + 1) * 0.145, 0, h * (0.03 + 0.029 * rnd()))
+        const q = offset(p, yaw, h * (i + 1) * 0.145, 0, 0.059 + h * (0.004 + 0.016 * rnd()))
         lotus(green, q, h * (0.348 + 0.122 * rnd()), yaw, i % 3 === 0, m.detail)
       }
       break

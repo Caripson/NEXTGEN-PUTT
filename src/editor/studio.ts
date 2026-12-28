@@ -35,6 +35,7 @@ import { PlanLayers } from './layers'
 import { Guides } from './guides'
 import { middle, pivot } from './selection'
 import { placeSet, type Assembly } from './sets'
+import { animalPath, animalPose, animalRadius, canRoute, hover, isAnimal } from '../course/fauna'
 import { Timing } from './timing'
 import { Lab, type LabSettings } from './lab'
 import { Sculpt, SculptGesture } from './sculpt'
@@ -490,7 +491,7 @@ export class Studio {
   }
   get showScenery() {
     if (this.survey) return this.survey.inView || this.d.view.inspect
-    return !!this.landscape || this.planScenery || this.d.view.inspect
+    return !!this.timing?.scenic || !!this.landscape || this.planScenery || this.d.view.inspect
   }
   toggleScenery() {
     this.planScenery = !this.planScenery
@@ -899,12 +900,12 @@ export class Studio {
     this.drawer = true
     this.pan = false
     this.world.setTrace([])
-    if (route && tool.active.kind === 'orbit') this.timingTab('path')
+    if ((route || tool.scenic) && canRoute(tool.active)) this.timingTab('path')
     else this.focusTiming(tool.index)
   }
   timingTab(tab: Timing['tab']) {
     const m = this.timing
-    if (!m || (tab === 'path' && m.active.kind !== 'orbit')) return
+    if (!m || (tab === 'path' && !canRoute(m.active))) return
     this.cancel()
     m.finish()
     m.tab = tab
@@ -953,11 +954,15 @@ export class Studio {
       safe(a.bottom - a.top, h),
       this.small ? 2 : 3.85,
     )
-    const points = t.motion.points
+    const points = t.scenic && !p.route ? animalPath(p) : t.motion.points
     if (points.length) {
       for (const pin of points) {
         frame.visit(pin)
-        if (v.inspect) frame.visit(point(pin.x, pin.y + p.height!, pin.z))
+        if (t.scenic)
+          for (let i = 0; i < 8; i++) {
+            frame.visit(offset(pin, i * 45, animalRadius(p), 0, hover(p)))
+          }
+        if (v.inspect) frame.visit(point(pin.x, pin.y + p.height! + hover(p), pin.z))
       }
     } else for (let i = 0; i < 16; ++i) frame.visit(offset(p, i * 22.5, reach(p)))
     v.distance = clamp(frame.distance() * 1.14, 2, MAX_CAMERA_RANGE)
@@ -1174,6 +1179,7 @@ export class Studio {
     }
     return target
   }
+  animalTime = 0
   private pick(p: XY) {
     const c = this.visible
     const hit = new Set<string>()
@@ -1184,6 +1190,13 @@ export class Studio {
       const d = dist(this.screen(q), p)
       if (!isTrack(q) && d < 20) hit.add(q.id)
       if (q.kind === 'decor') {
+        if (isAnimal(q)) {
+          const at = animalPose(q, this.animalTime).at
+          at.y += hover(q)
+          if (dist(this.screen(at), p) < 22 || distance(this.ground(p, at.y), at) < animalRadius(q))
+            hit.add(q.id)
+          continue
+        }
         // Three slices keep tall trees and towers selectable in oblique view.
         const h = q.height ?? 2
         for (const y of [0, 0.45, 0.82])
@@ -1374,7 +1387,7 @@ export class Studio {
     if (this.timing) {
       const t = this.timing,
         v = this.d.view
-      if (t.tab === 'path' && t.motion.editable && !this.pan && e.button === 0) {
+      if (t.tab === 'path' && !t.playing && t.motion.editable && !this.pan && e.button === 0) {
         const points = t.motion.points
         const hits = points
           .map((q, i) => ({ i, dist: dist(this.screen(q), at) }))
@@ -1706,6 +1719,8 @@ export class Studio {
       const t = this.timing
       if (drag.kind === 'route') {
         t.finish(!!t.motion.issue)
+      } else if (t.tab === 'path' && t.playing) {
+        if (!drag.motion && e.button === 0 && !this.pan) t.pause()
       } else if (t.tab === 'path' && t.motion.route && t.motion.editable) {
         if (!drag.motion && e.button === 0 && !this.pan) t.motion.extend(this.ground(p, t.active.y))
       } else if (!drag.motion && e.button === 0 && !this.pan) {

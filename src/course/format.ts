@@ -13,6 +13,7 @@ import {
   type CourseFile,
 } from './model'
 import { MAX_HOLD, MAX_PINS, PIN_LIMIT, routeIssue } from './motion'
+import { canRoute } from './fauna'
 import { beamLimits } from './beam'
 import { validContour } from './contour'
 export const MAX_BYTES = 2 * 1024 * 1024
@@ -240,8 +241,7 @@ export function readCourse(text: string): CourseFile {
   for (const h of data.holes) {
     for (const p of h.parts) {
       if (!validContour(p)) throw new ImportError('value', 'outline')
-      if (p.route && (p.kind !== 'orbit' || routeIssue(p.route)))
-        throw new ImportError('value', 'route')
+      if (p.route && (!canRoute(p) || routeIssue(p.route))) throw new ImportError('value', 'route')
     }
     if (new Set(h.parts.map((p) => p.id)).size !== h.parts.length) throw new ImportError('duplicate')
   }

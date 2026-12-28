@@ -233,6 +233,10 @@ export const en = {
   },
   motion: {
     title: 'Draw motion',
+    animal:
+      'Draw a path and press play to check the turns. Speed sets the length of a cycle. Negative speed reverses it.',
+    span: 'Wingspan',
+    life: 'Wildlife',
     tab: 'Motion',
     start: 'Choose a starting shape. Then drag its points in the view.',
     instructions: 'Drag the points. Tap an empty spot to extend the path. Press ▶ to preview.',
@@ -549,6 +553,8 @@ export const en = {
       gauntlet: 'Pinball',
       slalom: 'Slalom',
       mill: 'The old mill',
+      lilyPond: 'Koi pond',
+      meadow: 'Butterfly meadow',
       garden: 'Temple garden',
       lagoon: 'Palm island',
       pier: 'Longtail pier',
@@ -892,6 +898,8 @@ export const en = {
     agave: 'Agave',
     fern: 'Fern',
     hedge: 'Hedge',
+    koi: 'Koi carp',
+    butterfly: 'Butterfly',
     lotus: 'Water lilies',
     rock: 'Boulder',
     basalt: 'Basalt',

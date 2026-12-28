@@ -16,6 +16,7 @@ import {
   snapGroup,
   withinBounds as validCoordinates,
 } from './selection'
+import { isAnimal } from '../course/fauna'
 import { openEnds, type Join, type Plan } from './route'
 import { plantingHeight, followSoil } from './planting'
 import { layerName, lockedChange, editableCopy } from './layers'
@@ -527,8 +528,8 @@ export class Draft {
     const change: Partial<Part> = { mirror: !p.mirror }
     if (w) change.walls = (w & 12) | ((w & 1) << 1) | ((w & 2) >> 1)
     if (isArc(p)) change.turn = -(p.turn ?? 90)
-    else if (p.speed && !p.route) change.speed = -p.speed
-    else if (!p.route && !isTrack(p)) change.yaw = normalAngle(-p.yaw)
+    else if (p.speed && !p.route && !isAnimal(p)) change.speed = -p.speed
+    else if (!p.route && !isTrack(p) && !isAnimal(p)) change.yaw = normalAngle(-p.yaw)
     this.edit(change)
   }
   duplicate() {

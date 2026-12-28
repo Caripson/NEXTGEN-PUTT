@@ -4,6 +4,7 @@ import { isolines } from './planting'
 import { clearance, type Timing } from './timing'
 import { driveLine } from '../course/motion'
 import { phaseAt } from '../course/geometry'
+import { animalPath, animalPose, animalRadius, canRoute } from '../course/fauna'
 import { orbit } from '../course/kinematics'
 import type { Survey } from './survey'
 import type { Sculpt } from './sculpt'
@@ -115,18 +116,31 @@ export class Guides {
   timing(t: Timing, inspect: boolean) {
     const p = t.active
     const x = t.probe(),
-      space = clearance(p, t.time, x)
+      space = t.scenic ? 1 : clearance(p, t.time, x)
     const extent = Math.max(0.65, reach(p) * 1.03)
     const line = space > 0 ? '#64ffe1' : '#ff9679'
     const route = t.tab === 'path'
-    if (p.kind === 'orbit' && (!inspect || route)) {
-      const points = p.route ? driveLine(p) : Array.from({ length: 61 }, (_, i) => orbit(p, i * 6).a)
+    // During playback hide the draggable handles. In the 3D inspector
+    // show the model unobstructed. A tap pauses and restores all handles.
+    if (route && t.playing && inspect) return
+    if (canRoute(p) && (!inspect || route)) {
+      const points = p.route
+        ? driveLine(p)
+        : t.scenic
+          ? animalPath(p)
+          : Array.from({ length: 61 }, (_, i) => orbit(p, i * 6).a)
       const curve = 'M' + points.map((q) => pos(this.project(q))).join('L')
+      if (route && t.playing) {
+        this.path(curve, '#86ffebac', 1.5, 'none', '4 6')
+        return
+      }
       this.path(curve, '#05243499', 4.6)
       this.path(curve, route ? '#86ffeb' : '#fffadd', 1.8, 'none', '5 4')
       if (route) {
         const m = t.motion
-        const current = orbit(p, phaseAt(p, t.time))
+        const current = t.scenic
+          ? { a: animalPose(p, t.time).at, radius: animalRadius(p) }
+          : orbit(p, phaseAt(p, t.time))
         const rim = Array.from({ length: 36 }, (_, i) =>
           pos(this.project(offset(current.a, i * 10, current.radius))),
         )

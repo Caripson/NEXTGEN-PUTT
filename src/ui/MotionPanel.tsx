@@ -28,7 +28,18 @@ export function MotionPanel({ t, m, focus }: { t: Language; m: Timing; focus: ()
   const others = (r?.pins ?? []).reduce((sum, q) => sum + (q.hold ?? 0), 0) - hold
   return (
     <section className="motion-tools">
-      <p>{r ? b.instructions : b.start}</p>
+      <p>{r ? b.instructions : m.scenic ? b.animal : b.start}</p>
+      {m.scenic && period > 0 && (
+        <button
+          className="secondary drive-period"
+          type="button"
+          disabled={period > 30}
+          onClick={() => m.window(period)}
+        >
+          <Icon name="clock" size={17} />
+          {b.cycle} · {period.toFixed(2)} s
+        </button>
+      )}
       <div className="motion-presets">
         {traces.map(({ id, d }) => (
           <button
@@ -146,7 +157,9 @@ export function MotionPanel({ t, m, focus }: { t: Language; m: Timing; focus: ()
                 ' ' +
                 period.toFixed(2) +
                 ' s'
-              : b.paused}
+              : m.scenic
+                ? b.animal
+                : b.paused}
           </p>
           <button
             type="button"

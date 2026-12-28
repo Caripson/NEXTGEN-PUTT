@@ -1341,8 +1341,12 @@ export class Game {
         if (survey.sky) Object.assign(frame.time, survey.sky.sample)
         frame.time.reduced = this.prefs.reduced
       }
+      this.studio.animalTime = frame.time.reduced ? 0 : frame.time.seconds
       const timing = this.studio.timing
-      if (timing) {
+      if (timing?.scenic) {
+        frame.time.animalTime = timing.time
+        frame.time.drives = timing.drives
+      } else if (timing) {
         frame.time.tick = timing.time / DT
         frame.time.phases = timing.phases
         frame.time.drives = timing.drives

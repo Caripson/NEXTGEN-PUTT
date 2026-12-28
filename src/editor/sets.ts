@@ -168,6 +168,61 @@ export const examples = {
     ['skyscraper', 1.49, -2.62, -23, { height: 6.17 }],
     ['skyscraper', -1.03, -3.04, 13, { height: 4.15 }],
   ),
+  lilyPond: pieces(
+    ['lotus', -0.75, -0.4, -25, { height: 0.39 }],
+    ['lotus', 0.71, 0.55, 74, { height: 0.32 }],
+    ['lotus', 1.21, 0.05, 165, { height: 0.24 }],
+    [
+      'koi',
+      0,
+      0,
+      -23,
+      {
+        height: 0.66,
+        phase: -15,
+        route: {
+          loop: true,
+          pins: [
+            { x: 0, z: -1.19 },
+            { x: 0.73, z: -0.39 },
+            { x: 0.12, z: 0.27 },
+            { x: -0.21, z: 1.04, hold: 6 },
+            { x: -0.85, z: 0.39 },
+            { x: -0.23, z: -0.48 },
+          ],
+        },
+      },
+    ],
+    ['koi', 0.26, 0.03, -48, { height: 0.52, speed: -32, phase: 95, color: '#ffb815' }],
+    ['koi', -0.63, -0.12, -36, { height: 0.45, speed: 28, phase: 200, color: '#414561' }],
+  ),
+  meadow: pieces(
+    ['flowers', -0.49, -0.1, 21, { height: 0.8, color: '#ffce49' }],
+    ['flowers', -0.11, 0.23, -38, { height: 0.56, color: '#ef6b52' }],
+    ['flowers', 0.44, -0.34, 144, { height: 0.94, color: '#fd789b' }],
+    ['fern', 0.61, 0.13, 61, { height: 0.51 }],
+    [
+      'butterfly',
+      0,
+      0,
+      0,
+      {
+        height: 0.36,
+        phase: 70,
+        route: {
+          loop: true,
+          pins: [
+            { x: -0.48, z: -0.17, hold: 15 },
+            { x: 0.02, z: 0.47 },
+            { x: 0.62, z: 0.16 },
+            { x: 0.54, z: -0.47, hold: 9 },
+            { x: -0.04, z: -0.31 },
+          ],
+        },
+      },
+    ],
+    ['butterfly', 0, 0, 51, { height: 0.29, phase: 215, speed: -46, color: '#ffac35', y: 0.26 }],
+  ),
   jump: pieces(
     ['ramp', 0, 1.55, 0, { width: 2.1, length: 1.55, rise: 0.45 }],
     ['landing', 0, -2.28, 0, { width: 3.1, length: 3.25 }],

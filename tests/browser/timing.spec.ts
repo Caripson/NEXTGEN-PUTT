@@ -201,3 +201,73 @@ test('Draw a path for a bumper. Drag a pin, add a stop, scrub, preview, export a
   expect((await save(page)).parts).toEqual(hole.parts)
   expect(issues).toEqual([])
 })
+
+test('Draw a custom swim path on a phone, reverse it, save it and return to the physical drive clock', async ({
+  page,
+}, info) => {
+  test.setTimeout(300000)
+  const errors = await begin(page)
+  const h = template('Garden pond', 'line')
+  h.conditions.place = 'kyoto'
+  h.parts.push(part('orbit', 'mechanism', 0, -2.14), {
+    ...part('decor', 'fish', 2.94, -4, -0.96),
+    decor: 'koi',
+    height: 0.72,
+  })
+  const tap = (name: string) => button(page, name).tap()
+  await page.setViewportSize({ width: 1180, height: 742 })
+  await tap('Course Studio')
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'pond.ngputt.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(writeCourse(envelope([h]))),
+  })
+  await expect(page.getByRole('status')).toContainText('Imported')
+  await tap(h.name)
+  await tap('Layers')
+  await tap('Locate Koi carp ' + h.parts.length)
+  await tap('Properties')
+  await page.locator('.properties').getByRole('button', { name: 'Draw motion', exact: true }).tap()
+  const pane = page.getByRole('complementary', { name: 'Draw motion' })
+  await expect(pane).toBeVisible()
+  await expect(pane.locator('.drive-list, .lab-trigger')).toHaveCount(0)
+  await tap('Ring')
+  await expect(page.locator('.edit-surface text')).toHaveCount(6)
+  const speed = page.getByRole('textbox', { name: 'Speed', exact: true })
+  await speed.fill('-45')
+  await speed.press('Enter')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await tap('Cycle · 8.00 s')
+  await expect(page.getByRole('slider', { name: 'Timeline', exact: true })).toHaveAttribute(
+    'max',
+    '960',
+  )
+  await tap('Play')
+  const stamp = pane.locator('.draw-status span')
+  await expect(stamp).not.toHaveText(await stamp.innerText())
+  await expect(page.locator('.edit-surface text')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('pond390.jpg'), quality: 92 })
+  await page.touchscreen.tap(188, 214)
+  await expect(page.locator('.edit-surface text')).toHaveCount(6)
+  await tap('3D')
+  await tap('Play')
+  await expect(page.locator('.edit-surface text')).toHaveCount(0)
+  await page.screenshot({ path: info.outputPath('pond3d.jpg'), quality: 92 })
+  await tap('Pause')
+  await tap('Done')
+  await page.setViewportSize({ width: 1180, height: 742 })
+  const saved = await save(page)
+  const fish = saved.parts.at(-1)!
+  expect(fish.route?.pins).toHaveLength(6)
+  expect(fish.speed).toBe(-45)
+  expect(saved.parts.at(-2)).toEqual(h.parts.at(-2))
+  await tap('Undo')
+  expect((await save(page)).parts.at(-1)?.route).toBeUndefined()
+  await tap('Redo')
+  await tap('Layers')
+  await tap('Locate Orbit bumper ' + (h.parts.length - 1))
+  await page.keyboard.press('t')
+  await expect(page.locator('.drive-list')).toBeVisible()
+  await expect(page.locator('.drive-list')).not.toContainText('Koi')
+  expect(errors).toEqual([])
+})

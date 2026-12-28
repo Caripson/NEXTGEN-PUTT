@@ -52,6 +52,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   agave: 'Mix low rosettes with taller cacti. Mirror a plant to change its silhouette.',
   fern: 'Frame a cave mouth with ferns. Keep the entrance visible from the tee.',
   hedge: 'Brush out a neat row. Add a rail if the ball should rebound along the hedge.',
+  koi: 'Place in open water. Use Draw motion to lead the fish past water lilies or under a bridge.',
+  butterfly: 'Set above flowers. Draw a loop and add a pause to let it rest near a bloom.',
   lotus: 'Place on water beside a low dock. Rotate and duplicate for a larger patch.',
   rock: 'Vary rocks along the shore. Use a bumper when you need a physical rebound.',
   basalt: 'Step the columns along a bridge. Lower the front row to reveal the landing.',

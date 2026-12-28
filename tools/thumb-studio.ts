@@ -101,10 +101,15 @@ export async function thumbnails(sets = false) {
       axis
         .set(
           0.42,
-          key === 'gauntlet' || key === 'slalom' || key === 'pier' ? 1.31 : near ? 0.72 : 0.4,
+          key === 'lilyPond' || key === 'gauntlet' || key === 'slalom' || key === 'pier'
+            ? 1.31
+            : near
+              ? 0.72
+              : 0.4,
           1,
         )
         .normalize()
+    if (tool === 'koi' || tool === 'butterfly') axis.set(-0.2, 1.52, 0.65).normalize()
     if (tool === 'hill') axis.set(1, 0.42, 0.33).normalize()
     camera.position.copy(target).addScaledVector(axis, 40)
     camera.up.set(0, 1, 0)

@@ -137,7 +137,7 @@ function Speed({ t, m }: { t: Language; m: Timing }) {
       />
     </div>
   )
-  const range = travel(p)
+  const range = m.scenic ? 0 : travel(p)
   return (
     <>
       {p.locked ? (
@@ -151,28 +151,32 @@ function Speed({ t, m }: { t: Language; m: Timing }) {
           {dial('phase', t.phase, 360, 5, '°')}
         </>
       )}
-      <h3>{b.line}</h3>
-      <div className="drive-dial">
-        <NumberField
-          name={b.offset}
-          value={m.probe()}
-          min={-range}
-          max={range}
-          step={0.05}
-          unit="m"
-          change={(x) => m.line(x)}
-        />
-        <input
-          type="range"
-          min={-range}
-          max={range}
-          step={0.005}
-          value={m.probe()}
-          aria-label={b.line}
-          onChange={(e) => m.line(Number(e.target.value))}
-        />
-      </div>
-      <p>{b.lane}</p>
+      {!m.scenic && (
+        <>
+          <h3>{b.line}</h3>
+          <div className="drive-dial">
+            <NumberField
+              name={b.offset}
+              value={m.probe()}
+              min={-range}
+              max={range}
+              step={0.05}
+              unit="m"
+              change={(x) => m.line(x)}
+            />
+            <input
+              type="range"
+              min={-range}
+              max={range}
+              step={0.005}
+              value={m.probe()}
+              aria-label={b.line}
+              onChange={(e) => m.line(Number(e.target.value))}
+            />
+          </div>
+          <p>{b.lane}</p>
+        </>
+      )}
       <button type="button" className="secondary" onClick={() => m.reset()} disabled={!m.edits.length}>
         <Icon name="undo" size={16} />
         {b.reset}
@@ -189,7 +193,8 @@ export function TimingPanel({ g }: { g: Game }) {
     p = m.active
   const adjust = m.tab === 'adjust',
     path = m.tab === 'path'
-  const open = clearance(p, m.time, m.probe()) > 0
+  const open = m.scenic || clearance(p, m.time, m.probe()) > 0
+  const heading = m.scenic ? t.motion.title : b.title
   const followers = m.parts.filter((q) => q !== p && m.checked.has(q.id)).length
   const stamp = m.time.toFixed(3) + ' s'
   const tabs = (selected: Timing['tab'], label: string, symbol: SymbolName) => (
@@ -207,7 +212,7 @@ export function TimingPanel({ g }: { g: Game }) {
         {button('back', t.cancel, () => s.endTiming(false))}
         <div className="studio-name">
           <small>COURSE STUDIO</small>
-          <strong>{s.small && innerWidth < 470 ? b.short : b.title}</strong>
+          <strong>{!m.scenic && s.small && innerWidth < 470 ? b.short : heading}</strong>
         </div>
         <span className="studio-save">{s.d.hole.name}</span>
         <div className="history-tools">
@@ -219,21 +224,21 @@ export function TimingPanel({ g }: { g: Game }) {
           {t.done}
         </button>
       </header>
-      <aside className="tools-panel panel-right drawing-controls" aria-label={b.title}>
+      <aside className="tools-panel panel-right drawing-controls" aria-label={heading}>
         <div className="draw-status" data-issue={path ? !!m.motion.issue : !open}>
           <Icon name="clock" size={18} />
           <span>
-            <b>
-              {m.index + 1} · {t.partNames[p.kind]}
-            </b>{' '}
+            <b>{m.scenic ? t.decors[p.decor!] : [m.index + 1, t.partNames[p.kind]].join(' · ')}</b>{' '}
             {path && m.motion.issue
               ? t.motion[m.motion.issue]
-              : (open ? b.clear : b.blocked) + ' · ' + stamp}
+              : m.scenic
+                ? ' · ' + stamp
+                : (open ? b.clear : b.blocked) + ' · ' + stamp}
           </span>
           {s.small &&
             button(
               s.drawer ? 'down' : 'sliders',
-              b.title,
+              heading,
               () => {
                 s.drawer = !s.drawer
                 s.invalidate()
@@ -244,17 +249,23 @@ export function TimingPanel({ g }: { g: Game }) {
         </div>
         {(!s.small || s.drawer) && (
           <>
-            <div className="lab-tabs">
-              {tabs('tracks', b.tracks, 'clock')}
-              {tabs('adjust', b.adjust, 'sliders')}
-              {p.kind === 'orbit' && tabs('path', t.motion.tab, 'trajectory')}
-            </div>
+            {!m.scenic && (
+              <div className="lab-tabs">
+                {tabs('tracks', b.tracks, 'clock')}
+                {tabs('adjust', b.adjust, 'sliders')}
+                {p.kind === 'orbit' && tabs('path', t.motion.tab, 'trajectory')}
+              </div>
+            )}
             <div className="studio-body" key={m.tab}>
               <div className="properties drive-controls">
                 <div className="drive-seek">
                   {button('left', b.frameBack, () => m.step(-1), !m.tick)}
                   <div className="drive-scrub">
-                    <Strip m={m} p={p} />
+                    {m.scenic ? (
+                      <div className="drive-ruler wildlife-ruler" aria-hidden="true" />
+                    ) : (
+                      <Strip m={m} p={p} />
+                    )}
                     <input
                       type="range"
                       aria-label={b.tracks}
@@ -353,20 +364,24 @@ export function TimingPanel({ g }: { g: Game }) {
                     )}
                   </>
                 )}
-                <button
-                  type="button"
-                  className="lab-trigger"
-                  onClick={() => s.endTiming(true, true)}
-                  disabled={s.issues.some((i) => i.fatal)}
-                >
-                  <Icon name="trajectory" size={20} />
-                  <span>
-                    {b.try}
-                    <small>
-                      {b.here} {stamp}
-                    </small>
-                  </span>
-                </button>
+                {m.scenic ? (
+                  <Speed t={t} m={m} />
+                ) : (
+                  <button
+                    type="button"
+                    className="lab-trigger"
+                    onClick={() => s.endTiming(true, true)}
+                    disabled={s.issues.some((i) => i.fatal)}
+                  >
+                    <Icon name="trajectory" size={20} />
+                    <span>
+                      {b.try}
+                      <small>
+                        {b.here} {stamp}
+                      </small>
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           </>

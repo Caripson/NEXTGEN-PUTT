@@ -56,6 +56,8 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   agave: 'Kombinera låga rosetter med högre kaktusar. Spegla en planta för att variera silhuetten.',
   fern: 'Lägg ormbunkar runt en grottmynning. Lämna öppningen synlig från startplattan.',
   hedge: 'Dra en jämn rad med Pensel. Lägg till en sarg om bollen ska studsa längs häcken.',
+  koi: 'Lägg på öppet vatten. Välj Rita rörelse för att leda fisken mellan näckrosor eller under en bro.',
+  butterfly: 'Placera över blommor. Rita en slinga och låt fjärilen stanna vid en punkt för att vila.',
   lotus: 'Placera på vattnet intill en låg brygga. Vrid och duplicera för en tätare grupp.',
   rock: 'Variera stenarnas höjd längs stranden. Använd en studspelare om du vill ha en fysisk träffyta.',
   basalt: 'Ställ pelarna i en trappa längs en bro. Sänk de främsta så att spelaren ser landningen.',

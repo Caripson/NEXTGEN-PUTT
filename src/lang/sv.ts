@@ -237,6 +237,10 @@ export const sv: Language = {
   },
   motion: {
     title: 'Rita rörelse',
+    animal:
+      'Rita en väg och tryck på spela för att se svängarna. Hastigheten styr varvtiden. Ett minustecken vänder riktningen.',
+    span: 'Vingbredd',
+    life: 'Djurliv',
     tab: 'Rörelse',
     start: 'Välj en form att utgå från. Dra sedan punkterna i vyn.',
     instructions: 'Dra punkterna. Tryck på en tom plats för att förlänga vägen. Spela upp med ▶.',
@@ -553,6 +557,8 @@ export const sv: Language = {
       gauntlet: 'Flipperspel',
       slalom: 'Slalom',
       mill: 'Gamla kvarnen',
+      lilyPond: 'Koidamm',
+      meadow: 'Fjärilsäng',
       garden: 'Tempelträdgård',
       lagoon: 'Palmön',
       pier: 'Båtbryggan',
@@ -884,6 +890,8 @@ export const sv: Language = {
     agave: 'Agave',
     fern: 'Ormbunke',
     hedge: 'Häck',
+    koi: 'Koikarp',
+    butterfly: 'Fjäril',
     lotus: 'Näckrosor',
     rock: 'Sten',
     basalt: 'Basalt',

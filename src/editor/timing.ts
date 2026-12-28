@@ -1,3 +1,4 @@
+import { animalHeight, canRoute, cruise, isAnimal } from '../course/fauna'
 import { Motion } from './motion'
 import { movingWalls, normalize, phaseAt, R, type Course } from '../course/geometry'
 import { DEG, clamp, normalAngle, offset, type Part } from '../course/model'
@@ -55,6 +56,10 @@ const gateCode = (parts: Part[]) =>
     .join('/')
 const sameRoute = (a: Part, b: Part) =>
   a.route === b.route || JSON.stringify(a.route) === JSON.stringify(b.route)
+const drive = (p: Part) =>
+  isAnimal(p)
+    ? { ...p, speed: p.speed ?? cruise(p), phase: p.phase ?? 0, height: p.height ?? animalHeight(p) }
+    : normalize(p)
 const limit = 64
 type Page = { parts: Part[]; time: number }
 export class Timing {
@@ -64,6 +69,7 @@ export class Timing {
   private before?: Page
   private last = 0
   private shifts = new Map<string, number>()
+  readonly scenic: boolean
   parts: Part[]
   tab: 'tracks' | 'adjust' | 'path' = 'tracks'
   private driveMap?: ReadonlyMap<string, Part>
@@ -90,8 +96,14 @@ export class Timing {
     chosen: readonly string[] = [],
     private redraw: (gates: boolean) => void = () => {},
   ) {
-    const source = c.hole.parts.filter((p) => isMovingTool(p.kind))
-    this.parts = source.map(normalize)
+    const focus = chosen.length === 1 ? c.hole.parts.find((p) => p.id === chosen[0]) : undefined
+    const source = focus && isAnimal(focus) ? [focus] : c.hole.parts.filter((p) => isMovingTool(p.kind))
+    this.scenic = !!focus && isAnimal(focus)
+    this.parts = source.map(drive)
+    if (this.scenic) {
+      this.tab = 'path'
+      this.span = clamp(360 / Math.abs(this.parts[0].speed || cruise(this.parts[0])), 1, 30)
+    }
     this.original = new Map(source.map((p) => [p.id, p]))
     const selected = chosen.filter((k) => this.original.has(k))
     const primary = selected.at(-1)
@@ -121,7 +133,7 @@ export class Timing {
     const out: Part[] = []
     for (const p of this.parts) {
       const initial = this.original.get(p.id)!
-      const a = normalize(initial)
+      const a = drive(initial)
       if ((a.phase ?? 0) === (p.phase ?? 0) && (a.speed ?? 0) === (p.speed ?? 0) && sameRoute(a, p))
         continue
       const next = { ...initial, speed: p.speed ?? 0, phase: p.phase ?? 0 }
@@ -137,6 +149,7 @@ export class Timing {
   }
   /** Identical ordering to compile(). A gate with speed zero is a plain arch. */
   get phases() {
+    if (this.scenic) return []
     return this.parts.filter((p) => p.kind !== 'gate' || p.speed).map((p) => phaseAt(p, this.time))
   }
   probe(p = this.active) {
@@ -151,7 +164,7 @@ export class Timing {
     this.finish()
     if (this.index !== i) this.motion.index = 0
     this.index = clamp(i, 0, this.parts.length - 1)
-    if (this.tab === 'path' && this.active.kind !== 'orbit') this.tab = 'tracks'
+    if (this.tab === 'path' && !canRoute(this.active)) this.tab = 'tracks'
     this.motion.reset()
     this.redraw(false)
   }
@@ -275,6 +288,6 @@ export class Timing {
     )
   }
   reset() {
-    this.alter(Array.from(this.original.values(), normalize), 0)
+    this.alter(Array.from(this.original.values(), drive), 0)
   }
 }
