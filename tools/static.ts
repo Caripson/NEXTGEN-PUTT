@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { readCourse } from '../src/course/format'
+import { readRound, starterRounds } from '../src/course/rounds'
 import { places, tourPlaces } from '../src/course/model'
 import { scenes } from '../src/editor/scenes'
 import { validate } from '../src/course/validate'
@@ -55,6 +56,12 @@ for (const id of scenes) {
 }
 for (const { file, source } of showcase())
   assert.equal(dist('examples/' + file), source, 'Studio export ' + file)
+for (const entry of starterRounds) {
+  const name = 'examples/' + entry.slug + '.ngputt.json'
+  const source = dist(name)
+  assert.equal(source, readFileSync('public/' + name, 'utf8'))
+  readRound(entry, source)
+}
 const tour = readCourse(dist('examples/world-tour.ngputt.json'))
 assert.deepEqual(
   tour.holes.map((h) => h.id),

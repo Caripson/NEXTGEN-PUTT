@@ -834,6 +834,9 @@ export const en = {
     added: 'Added',
     source: 'Choose holes from',
     complete: 'Open in round builder',
+    coast:
+      'Start on the beach at Tylösand. Play the jetty in Krabi twice, first at sunset and then under shooting stars.',
+    tour: 'Play from Tylösand to Krabi. Remix any of the nine holes or make a new playing order.',
   },
   listEmpty: 'Choose holes to build your playlist.',
   slow: 'Slow motion',

@@ -10,6 +10,7 @@ import { copyOf, emptyHole } from '../editor/draft'
 import { example, scenes } from '../editor/scenes'
 import { starterShapes, template } from '../editor/templates'
 import { Arranger } from '../editor/arranger'
+import { RoundShelf } from './RoundShelf'
 import { RoundWorkshop } from './RoundWorkshop'
 import { Plan } from './Plan'
 import type { Game } from '../game'
@@ -341,6 +342,7 @@ export function Gallery({ g }: { g: Game }) {
                     </div>
                   </article>
                 ))}
+              {tab === 'playlists' && <RoundShelf g={g} />}
               {tab === 'myHoles' && !g.library.holes.length && (
                 <p className="empty-note">{t.noSaved}</p>
               )}

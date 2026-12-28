@@ -1,3 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { readRound, starterRounds } from '../src/course/rounds'
+import { compile } from '../src/course/geometry'
+import { commit, createRound, nextHole, settle } from '../src/rules/match'
+import { step } from '../src/simulation/physics'
+import coast from './fixtures/kust-till-kust.json'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Arranger } from '../src/editor/arranger'
@@ -153,4 +159,56 @@ test('Undoing the first addition withdraws only the empty working list', async (
   await library.open()
   assert.equal(library.playlists.length, 1)
   assert.equal(library.playlists[0].holes[0].name, 'Black Sand')
+})
+
+test('The featured rounds have explicit names, geometry and par. A stale response is never substituted', () => {
+  const text = (slug: string) => readFileSync('public/examples/' + slug + '.ngputt.json', 'utf8')
+  const [short, tour] = starterRounds
+  const files = starterRounds.map((entry) => readRound(entry, text(entry.slug)))
+  assert.deepEqual(
+    files.map((f) => f.holes.length),
+    [4, 9],
+  )
+  assert.throws(() => readRound(tour, text(short.slug)))
+  assert.throws(() => readRound(short, text(tour.slug)))
+  const data = files[0]
+  assert.deepEqual(data.holes[1].parts, data.holes[3].parts)
+  assert.notEqual(data.holes[1].id, data.holes[3].id)
+  assert.notEqual(data.holes[1].conditions.wind, data.holes[3].conditions.wind)
+  assert.equal(data.holes[3].conditions.sky?.mode, 'meteor')
+  assert.equal(data.holes[3].conditions.wind, 5)
+  assert.equal(data.holes[3].conditions.bearing, 90)
+  data.holes[2].parts = []
+  assert.throws(() => readRound(short, writeCourse(data)))
+})
+
+test('Six commands recorded by dragging the ball through the imported Kust till kust playlist reach all four cups', () => {
+  const entry = starterRounds[0]
+  const { holes } = readRound(
+    entry,
+    readFileSync('public/examples/' + entry.slug + '.ngputt.json', 'utf8'),
+  )
+  const courses = holes.map(compile)
+  const round = createRound(
+    'local',
+    holes,
+    [{ name: 'Ada', color: '#ffffff', pattern: 'classic' }],
+    courses[0],
+    coast.seed,
+  )
+  for (const [i, c] of courses.entries()) {
+    if (i) nextHole(round, c)
+    const result = coast.report[i]
+    for (const { power, yaw, tick, outcome } of result.shots) {
+      round.tick = tick
+      const sim = commit(round, c, { power, yaw, tick })
+      assert.ok(sim)
+      while (sim.outcome === 'moving') step(c, sim)
+      assert.equal(sim.outcome, outcome)
+      assert.equal(settle(round, sim, round.serial), true)
+    }
+    assert.deepEqual(round.scores[0][i], { strokes: result.strokes, max: false })
+  }
+  assert.equal(round.stage, 'final')
+  assert.equal(round.serial, 6)
 })

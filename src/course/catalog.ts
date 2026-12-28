@@ -1,3 +1,4 @@
+import { readRound, type StarterRound } from './rounds'
 import {
   tourPlaces,
   isTourPlace,
@@ -46,4 +47,11 @@ export async function fetchHole(id: TourPlace): Promise<Hole> {
     throw new Error('Unexpected hole')
   library.set(id, course)
   return structuredClone(course)
+}
+export async function fetchRound(entry: StarterRound, signal?: AbortSignal) {
+  const response = await fetch(import.meta.env.BASE_URL + 'examples/' + entry.slug + '.ngputt.json', {
+    signal,
+  })
+  if (!response.ok) throw Error('Round is unavailable')
+  return readRound(entry, await response.text())
 }

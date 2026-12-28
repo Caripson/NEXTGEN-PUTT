@@ -37,6 +37,7 @@ test('A Studio export adds a playable example without code or a render', () => {
       ['krabi', text],
       ['temple', text],
       ['world-tour', text],
+      ['kust-till-kust', text],
       ['build', text],
       ['learn', text],
       ['examples', text],

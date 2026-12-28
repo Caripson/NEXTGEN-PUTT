@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { readCourse } from '../src/course/format'
+import { starterRounds } from '../src/course/rounds'
 import { places } from '../src/course/model'
 import { playable } from '../src/course/validate'
 import { scenes } from '../src/editor/scenes'
@@ -12,7 +13,7 @@ export function showcase(dir = 'docs/examples') {
   const reserved = new Set<string>([
     ...places,
     ...scenes,
-    'world-tour',
+    ...starterRounds.map((item) => item.slug),
     'build',
     'learn',
     'examples',

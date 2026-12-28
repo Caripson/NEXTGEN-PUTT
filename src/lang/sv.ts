@@ -826,6 +826,9 @@ export const sv: Language = {
     added: 'Tillagt',
     source: 'Hämta hål från',
     complete: 'Öppna i rundbyggaren',
+    coast:
+      'Börja på stranden i Tylösand. Prova bryggan i Krabi två gånger, i kvällssol och under stjärnfall.',
+    tour: 'Spela från Tylösand till Krabi. Bygg om ett av de nio hålen eller skapa en ny spelordning.',
   },
   listEmpty: 'Välj hål till spellistan.',
   slow: 'Slowmotion',

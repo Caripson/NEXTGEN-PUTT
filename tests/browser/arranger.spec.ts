@@ -264,3 +264,54 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   await expect(page.locator('.round-workshop')).toBeVisible()
   expect(issues).toEqual([])
 })
+
+test('The two starter rounds open as independent projects or named local matches without importing automatically', async ({
+  page,
+}, info) => {
+  test.setTimeout(330000)
+  const files: string[] = []
+  page.on('request', (req) => {
+    if (req.url().includes('/examples/') && req.url().endsWith('.ngputt.json'))
+      files.push(req.url().split('/').pop()!)
+  })
+  const issues = await open(page, 'sv')
+  const tap = (name: string) => button(page, name).tap()
+  await expect(page.locator('.round-sample')).toHaveCount(2)
+  await expect(page.locator('.list-card')).toHaveCount(0)
+  for (const [width, height] of [
+    [320, 460],
+    [568, 320],
+    [390, 685],
+    [1180, 820],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await check(page)
+    if (width === 1180 || width === 390)
+      await page.screenshot({ path: info.outputPath('rounds-' + width + '.jpg') })
+  }
+  expect(files).toEqual([])
+  await tap('Bygg om Mini Golf World Tour')
+  await expect(page.locator('.order-rows li')).toHaveCount(9)
+  await expect(page.locator('.round-name strong')).toHaveText('9 hål · Par 27')
+  await tap('Tillbaka')
+  await expect(page.locator('.list-card')).toHaveCount(0)
+  await tap('Spela Kust till kust')
+  const coa = ['West Coast Welcome', 'Last Light', 'Norrskensbukten', 'Stjärnfall i Krabi']
+  await expect(page.locator('.preview-entry')).toHaveText(coa.map((name, i) => i + 1 + '. ' + name))
+  await expect(page.locator('.queue-name input')).toHaveValue('Kust till kust')
+  expect(files).toEqual(['world-tour.ngputt.json', 'kust-till-kust.ngputt.json'])
+  await page.goto('./play/?studio=kust-till-kust')
+  await expect(page.locator('.order-select strong')).toHaveText(coa)
+  await tap('Flytta ner')
+  await tap('Spara runda')
+  await expect(page.locator('.list-card')).toHaveCount(1)
+  await tap('Bygg om Kust till kust')
+  await expect(page.locator('.order-select strong')).toHaveText(coa)
+  await tap('Tillbaka')
+  await tap('Öppna i rundbyggaren Kust till kust')
+  await expect(page.locator('.order-select strong')).toHaveText([coa[1], coa[0], ...coa.slice(2)])
+  await page.goto('./play/?match=kust-till-kust')
+  await expect(page.locator('.preview-entry')).toHaveText(coa.map((name, i) => i + 1 + '. ' + name))
+  await expect(page.locator('.queue-name input')).toHaveValue('Kust till kust')
+  expect(issues).toEqual([])
+})

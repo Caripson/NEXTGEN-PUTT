@@ -1,0 +1,1992 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Kust till kust",
+  "holes": [
+    {
+      "id": "tylosand",
+      "revision": 2,
+      "name": "West Coast Welcome",
+      "par": 2,
+      "conditions": {
+        "place": "tylosand",
+        "daylight": 0.74,
+        "cycle": false,
+        "wind": 1.18,
+        "bearing": 106,
+        "gust": 0.17,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#42a962",
+        "border": "stone"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.22,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 3.87,
+          "walls": 7
+        },
+        {
+          "id": "p3",
+          "kind": "hill",
+          "x": 0,
+          "y": 0,
+          "z": -2.6500000000000004,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 4.7,
+          "height": 0.28,
+          "walls": 3
+        },
+        {
+          "id": "p4",
+          "kind": "straight",
+          "x": 0,
+          "y": 4.199327391453202e-33,
+          "z": -7.3500000000000005,
+          "yaw": 0,
+          "width": 3.1,
+          "length": 2.9,
+          "walls": 3
+        },
+        {
+          "id": "p5",
+          "kind": "green",
+          "x": 0,
+          "y": 0,
+          "z": -10.65,
+          "yaw": 0,
+          "width": 4.04,
+          "turn": 254,
+          "walls": 3
+        },
+        {
+          "id": "p6",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -10.89,
+          "yaw": 0
+        },
+        {
+          "id": "p7",
+          "kind": "sand",
+          "x": -1.18,
+          "y": 0,
+          "z": -8.22,
+          "yaw": 0,
+          "width": 0.73,
+          "length": 1.52,
+          "outline": [
+            {
+              "x": -0.5,
+              "z": -0.18864
+            },
+            {
+              "x": -0.46995,
+              "z": -0.34956
+            },
+            {
+              "x": -0.41266,
+              "z": -0.45167
+            },
+            {
+              "x": -0.32532,
+              "z": -0.5
+            },
+            {
+              "x": -0.21612,
+              "z": -0.49002
+            },
+            {
+              "x": -0.10013,
+              "z": -0.46899
+            },
+            {
+              "x": 0.01178,
+              "z": -0.43888
+            },
+            {
+              "x": 0.12511,
+              "z": -0.39821
+            },
+            {
+              "x": 0.22924,
+              "z": -0.35079
+            },
+            {
+              "x": 0.29993,
+              "z": -0.29639
+            },
+            {
+              "x": 0.33057,
+              "z": -0.2401
+            },
+            {
+              "x": 0.32267,
+              "z": -0.17915
+            },
+            {
+              "x": 0.27696,
+              "z": -0.11926
+            },
+            {
+              "x": 0.26416,
+              "z": -0.05693
+            },
+            {
+              "x": 0.28547,
+              "z": 0.00198
+            },
+            {
+              "x": 0.34195,
+              "z": 0.06037
+            },
+            {
+              "x": 0.4283,
+              "z": 0.11278
+            },
+            {
+              "x": 0.48268,
+              "z": 0.17667
+            },
+            {
+              "x": 0.5,
+              "z": 0.24605
+            },
+            {
+              "x": 0.48111,
+              "z": 0.32434
+            },
+            {
+              "x": 0.42778,
+              "z": 0.4042
+            },
+            {
+              "x": 0.34249,
+              "z": 0.46257
+            },
+            {
+              "x": 0.23325,
+              "z": 0.49399
+            },
+            {
+              "x": 0.09467,
+              "z": 0.5
+            },
+            {
+              "x": -0.06025,
+              "z": 0.48004
+            },
+            {
+              "x": -0.19673,
+              "z": 0.4572
+            },
+            {
+              "x": -0.30197,
+              "z": 0.43364
+            },
+            {
+              "x": -0.38117,
+              "z": 0.40818
+            },
+            {
+              "x": -0.42688,
+              "z": 0.38323
+            },
+            {
+              "x": -0.46344,
+              "z": 0.30696
+            },
+            {
+              "x": -0.48742,
+              "z": 0.18652
+            },
+            {
+              "x": -0.5,
+              "z": 0.01599
+            }
+          ]
+        },
+        {
+          "id": "p8",
+          "kind": "sand",
+          "x": 1.17,
+          "y": 0,
+          "z": -2.14,
+          "yaw": 0,
+          "width": 0.72,
+          "length": 0.94,
+          "outline": [
+            {
+              "x": 0.5,
+              "z": -0.1455
+            },
+            {
+              "x": 0.46413,
+              "z": -0.32401
+            },
+            {
+              "x": 0.39576,
+              "z": -0.44027
+            },
+            {
+              "x": 0.29152,
+              "z": -0.5
+            },
+            {
+              "x": 0.16118,
+              "z": -0.49759
+            },
+            {
+              "x": 0.02871,
+              "z": -0.48771
+            },
+            {
+              "x": -0.09347,
+              "z": -0.47128
+            },
+            {
+              "x": -0.21138,
+              "z": -0.4475
+            },
+            {
+              "x": -0.31396,
+              "z": -0.41859
+            },
+            {
+              "x": -0.39832,
+              "z": -0.37591
+            },
+            {
+              "x": -0.45657,
+              "z": -0.32347
+            },
+            {
+              "x": -0.49155,
+              "z": -0.25868
+            },
+            {
+              "x": -0.5,
+              "z": -0.18761
+            },
+            {
+              "x": -0.48769,
+              "z": -0.1152
+            },
+            {
+              "x": -0.45579,
+              "z": -0.04822
+            },
+            {
+              "x": -0.40271,
+              "z": 0.01661
+            },
+            {
+              "x": -0.33344,
+              "z": 0.07322
+            },
+            {
+              "x": -0.27472,
+              "z": 0.13971
+            },
+            {
+              "x": -0.23205,
+              "z": 0.20985
+            },
+            {
+              "x": -0.20333,
+              "z": 0.28708
+            },
+            {
+              "x": -0.19126,
+              "z": 0.36417
+            },
+            {
+              "x": -0.14953,
+              "z": 0.42715
+            },
+            {
+              "x": -0.08204,
+              "z": 0.47011
+            },
+            {
+              "x": 0.01452,
+              "z": 0.49518
+            },
+            {
+              "x": 0.13109,
+              "z": 0.5
+            },
+            {
+              "x": 0.23629,
+              "z": 0.49921
+            },
+            {
+              "x": 0.32023,
+              "z": 0.49289
+            },
+            {
+              "x": 0.38706,
+              "z": 0.48073
+            },
+            {
+              "x": 0.43051,
+              "z": 0.46387
+            },
+            {
+              "x": 0.46525,
+              "z": 0.38873
+            },
+            {
+              "x": 0.48804,
+              "z": 0.26236
+            },
+            {
+              "x": 0.5,
+              "z": 0.07854
+            }
+          ]
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": -2.83,
+          "y": -0.28,
+          "z": -4.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.08
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": -3.06,
+          "y": -0.28,
+          "z": -5.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.32
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": -2.61,
+          "y": -0.18,
+          "z": -11.3,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.94
+        },
+        {
+          "id": "p12",
+          "kind": "decor",
+          "x": 2.83,
+          "y": -0.28,
+          "z": -4.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.08
+        },
+        {
+          "id": "p13",
+          "kind": "decor",
+          "x": 3.06,
+          "y": -0.28,
+          "z": -5.7,
+          "yaw": 0,
+          "decor": "reeds",
+          "height": 1.32
+        },
+        {
+          "id": "p14",
+          "kind": "decor",
+          "x": 2.61,
+          "y": -0.18,
+          "z": -11.3,
+          "yaw": 0,
+          "decor": "flowers",
+          "height": 0.94
+        }
+      ]
+    },
+    {
+      "id": "krabi",
+      "revision": 1,
+      "name": "Last Light",
+      "par": 4,
+      "conditions": {
+        "place": "krabi",
+        "daylight": 0.53,
+        "cycle": true,
+        "wind": 1.7,
+        "bearing": 77,
+        "gust": 0.32,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#329963",
+        "border": "wood"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 2,
+          "yaw": 0,
+          "width": 2.44,
+          "length": 4.28,
+          "walls": 7,
+          "surface": "wood"
+        },
+        {
+          "id": "p3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -2.28,
+          "yaw": 0,
+          "width": 4.2,
+          "length": 2.22,
+          "walls": 3
+        },
+        {
+          "id": "p4",
+          "kind": "rail",
+          "x": -1.6600000000000001,
+          "y": 0,
+          "z": -2.28,
+          "yaw": -90,
+          "length": 0.8800000000000001,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p5",
+          "kind": "rail",
+          "x": 1.6600000000000001,
+          "y": 0,
+          "z": -2.28,
+          "yaw": 90,
+          "length": 0.8800000000000001,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p6",
+          "kind": "ramp",
+          "x": 0,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "width": 1.75,
+          "length": 1.6,
+          "rise": 0.51,
+          "walls": 1
+        },
+        {
+          "id": "p7",
+          "kind": "rail",
+          "x": -1.4875,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 90,
+          "length": 1.225,
+          "height": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p8",
+          "kind": "curve",
+          "x": 1.45,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "width": 1.3,
+          "length": 2.0943951023931953,
+          "turn": 60,
+          "bank": 0,
+          "walls": 3
+        },
+        {
+          "id": "p9",
+          "kind": "bridge",
+          "x": 2.4499999999999997,
+          "y": 0,
+          "z": -6.232050807568877,
+          "yaw": 60,
+          "width": 1.65,
+          "length": 3,
+          "surface": "felt",
+          "walls": 3
+        },
+        {
+          "id": "p10",
+          "kind": "curve",
+          "x": 5.048076211353315,
+          "y": 0,
+          "z": -7.732050807568877,
+          "yaw": 60,
+          "width": 1.85,
+          "length": 8.639379797371932,
+          "turn": -150,
+          "bank": 0,
+          "walls": 3
+        },
+        {
+          "id": "p11",
+          "kind": "straight",
+          "x": 3.3980762113533136,
+          "y": 0,
+          "z": -13.889934640057525,
+          "yaw": -90,
+          "width": 1.85,
+          "length": 0.5980762113533138,
+          "walls": 3
+        },
+        {
+          "id": "p12",
+          "kind": "landing",
+          "x": 0,
+          "y": 0,
+          "z": -9.13,
+          "yaw": 0,
+          "width": 5.6,
+          "length": 5.684934640057525,
+          "walls": 1
+        },
+        {
+          "id": "p13",
+          "kind": "rail",
+          "x": 2.8,
+          "y": 0,
+          "z": -11.047467320028762,
+          "yaw": 0,
+          "length": 3.834934640057524,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p14",
+          "kind": "green",
+          "x": 0,
+          "y": 0,
+          "z": -14.814934640057526,
+          "yaw": 0,
+          "width": 5.6,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p15",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -13.76,
+          "yaw": 0
+        },
+        {
+          "id": "p16",
+          "kind": "decor",
+          "x": -1.42,
+          "y": 0,
+          "z": -2.26,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.52
+        },
+        {
+          "id": "p17",
+          "kind": "decor",
+          "x": 1.42,
+          "y": 0,
+          "z": -2.26,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.52
+        },
+        {
+          "id": "p18",
+          "kind": "decor",
+          "x": -2.98,
+          "y": 0,
+          "z": -9.35,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.75
+        },
+        {
+          "id": "p19",
+          "kind": "decor",
+          "x": 2.98,
+          "y": 0,
+          "z": -9.35,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.75
+        },
+        {
+          "id": "p20",
+          "kind": "decor",
+          "x": 4.97,
+          "y": 0,
+          "z": -6.48,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.7
+        },
+        {
+          "id": "p21",
+          "kind": "decor",
+          "x": 7.84,
+          "y": 0,
+          "z": -10.75,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.82
+        },
+        {
+          "id": "p22",
+          "kind": "decor",
+          "x": -2.94,
+          "y": 0,
+          "z": -14.76,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.82
+        },
+        {
+          "id": "p23",
+          "kind": "decor",
+          "x": -3.85,
+          "y": -0.52,
+          "z": -11.9,
+          "yaw": 27,
+          "decor": "palm",
+          "height": 5.8
+        },
+        {
+          "id": "p24",
+          "kind": "decor",
+          "x": 3.65,
+          "y": -0.49,
+          "z": -16,
+          "yaw": -75,
+          "decor": "palm",
+          "height": 4.5
+        },
+        {
+          "id": "p25",
+          "kind": "decor",
+          "x": -5.17,
+          "y": -0.74,
+          "z": -3.51,
+          "yaw": 110,
+          "decor": "palm",
+          "height": 6.7
+        },
+        {
+          "id": "p26",
+          "kind": "decor",
+          "x": 3.84,
+          "y": -0.84,
+          "z": -3.21,
+          "yaw": -54,
+          "decor": "palm",
+          "height": 4.42
+        }
+      ]
+    },
+    {
+      "name": "Norrskensbukten",
+      "id": "norrskensbukten",
+      "par": 3,
+      "revision": 1,
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "layer": "Bryggorna"
+        },
+        {
+          "id": "p2",
+          "kind": "contour",
+          "x": -0.83,
+          "y": 0,
+          "z": -0.76,
+          "yaw": 0,
+          "layer": "Bryggorna",
+          "width": 4.54,
+          "length": 4.68,
+          "outline": [
+            {
+              "x": -0.30176,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": 0.31938,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": 0.31624,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": -0.1688,
+              "rail": true
+            },
+            {
+              "x": 0.36784,
+              "z": -0.5
+            },
+            {
+              "x": -0.0022,
+              "z": -0.5,
+              "rail": true
+            },
+            {
+              "x": -0.10352,
+              "z": -0.5
+            },
+            {
+              "x": -0.5,
+              "z": -0.5,
+              "rail": true
+            },
+            {
+              "x": -0.5,
+              "z": 0.24786,
+              "rail": true
+            }
+          ],
+          "surface": "felt"
+        },
+        {
+          "id": "p3",
+          "kind": "contour",
+          "x": -0.63,
+          "y": 0,
+          "z": -14.815,
+          "yaw": 0,
+          "layer": "Bryggorna",
+          "width": 5.62,
+          "length": 4.23,
+          "outline": [
+            {
+              "x": -0.4395,
+              "z": 0.5
+            },
+            {
+              "x": -0.11922,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": -0.03737,
+              "z": 0.5
+            },
+            {
+              "x": 0.26157,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": 0.45907,
+              "z": 0.26359,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": 0.06738,
+              "rail": true
+            },
+            {
+              "x": 0.48932,
+              "z": -0.11702,
+              "rail": true
+            },
+            {
+              "x": 0.41637,
+              "z": -0.31324,
+              "rail": true
+            },
+            {
+              "x": 0.2758,
+              "z": -0.45035,
+              "rail": true
+            },
+            {
+              "x": 0.1121,
+              "z": -0.5,
+              "rail": true
+            },
+            {
+              "x": -0.05694,
+              "z": -0.45745,
+              "rail": true
+            },
+            {
+              "x": -0.41281,
+              "z": -0.19267,
+              "rail": true
+            },
+            {
+              "x": -0.5,
+              "z": 0.10993,
+              "rail": true
+            }
+          ]
+        },
+        {
+          "id": "p4",
+          "kind": "cup",
+          "x": 0.14,
+          "y": 0,
+          "z": -14.84,
+          "yaw": 0,
+          "layer": "Bryggorna"
+        },
+        {
+          "id": "p5",
+          "kind": "bank",
+          "x": -2.2,
+          "y": 0,
+          "z": -3.1,
+          "yaw": 0,
+          "layer": "Kristallgången",
+          "turn": -60,
+          "bank": 0.125,
+          "width": 1.8,
+          "length": 2.0944,
+          "walls": 3,
+          "trim": "stone",
+          "shelter": 0.95
+        },
+        {
+          "id": "p6",
+          "kind": "bank",
+          "x": -3.2,
+          "y": 0,
+          "z": -4.83205,
+          "yaw": -60,
+          "layer": "Kristallgången",
+          "turn": 60,
+          "bank": 0.125,
+          "width": 1.8,
+          "length": 2.0944,
+          "walls": 3,
+          "trim": "stone",
+          "shelter": 0.95
+        },
+        {
+          "id": "p7",
+          "kind": "straight",
+          "x": -4.2,
+          "y": 0,
+          "z": -6.5641,
+          "yaw": 0,
+          "layer": "Kristallgången",
+          "width": 1.8,
+          "length": 2.6718,
+          "walls": 3,
+          "trim": "stone",
+          "shelter": 1
+        },
+        {
+          "id": "p8",
+          "kind": "cave",
+          "x": -4.2,
+          "y": 0,
+          "z": -7.9,
+          "yaw": 0,
+          "layer": "Kristallgången",
+          "width": 1.62,
+          "height": 1.4,
+          "length": 2.55,
+          "trim": "stone"
+        },
+        {
+          "id": "p9",
+          "kind": "bank",
+          "x": -4.2,
+          "y": 0,
+          "z": -9.2359,
+          "yaw": 0,
+          "layer": "Kristallgången",
+          "turn": 60,
+          "bank": 0.125,
+          "width": 1.8,
+          "length": 2.0944,
+          "walls": 3,
+          "trim": "stone",
+          "shelter": 0.95
+        },
+        {
+          "id": "p10",
+          "kind": "bank",
+          "x": -3.2,
+          "y": 0,
+          "z": -10.96795,
+          "yaw": 60,
+          "layer": "Kristallgången",
+          "turn": -60,
+          "bank": 0.125,
+          "width": 1.8,
+          "length": 2.0944,
+          "walls": 3,
+          "trim": "stone",
+          "shelter": 0.95
+        },
+        {
+          "id": "p11",
+          "kind": "bridge",
+          "x": 0,
+          "y": 0,
+          "z": -3.1,
+          "yaw": 0,
+          "layer": "Tidvattnet",
+          "width": 1.68,
+          "length": 9.6,
+          "walls": 1,
+          "trim": "brass",
+          "surface": "wood"
+        },
+        {
+          "id": "p12",
+          "kind": "orbit",
+          "x": 0,
+          "y": 0,
+          "z": -7.9,
+          "yaw": 0,
+          "layer": "Tidvattnet",
+          "width": 1.04,
+          "length": 0.72,
+          "height": 0.34,
+          "speed": 82,
+          "phase": 13,
+          "trim": "brass",
+          "route": {
+            "loop": false,
+            "pins": [
+              {
+                "x": -0.515,
+                "z": -0.36,
+                "hold": 15
+              },
+              {
+                "x": 0.05,
+                "z": 0.17
+              },
+              {
+                "x": 0.507,
+                "z": 0.32,
+                "hold": 19
+              }
+            ]
+          }
+        },
+        {
+          "id": "p13",
+          "kind": "decor",
+          "x": -3.28,
+          "y": 0,
+          "z": -2.87,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p14",
+          "kind": "decor",
+          "x": -1.07,
+          "y": 0,
+          "z": -3.1,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p15",
+          "kind": "decor",
+          "x": 1.075,
+          "y": 0,
+          "z": -3.1,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p16",
+          "kind": "decor",
+          "x": -1.06,
+          "y": 0,
+          "z": -12.7,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p17",
+          "kind": "decor",
+          "x": 1.085,
+          "y": 0,
+          "z": -12.67,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p18",
+          "kind": "decor",
+          "x": -3.42,
+          "y": 0,
+          "z": -12.7,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p19",
+          "kind": "decor",
+          "x": -1.5,
+          "y": 0,
+          "z": -16.68,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p20",
+          "kind": "decor",
+          "x": 1.6,
+          "y": 0,
+          "z": -16.72,
+          "yaw": 0,
+          "layer": "Ljus",
+          "height": 0.59,
+          "decor": "lantern",
+          "mount": "pier",
+          "width": 0.42
+        },
+        {
+          "id": "p21",
+          "kind": "decor",
+          "x": 1.75,
+          "y": 0,
+          "z": -1.35,
+          "yaw": -69,
+          "layer": "Ljus",
+          "height": 0.67,
+          "decor": "spotlight",
+          "mount": "pier",
+          "width": 0.42,
+          "color": "#ffb66a",
+          "lamp": {
+            "distance": 1.86,
+            "rise": 0,
+            "radius": 1.85,
+            "intensity": 0.83
+          }
+        },
+        {
+          "id": "p22",
+          "kind": "decor",
+          "x": 1.2,
+          "y": 0,
+          "z": -7.35,
+          "yaw": -70,
+          "layer": "Ljus",
+          "height": 1.22,
+          "decor": "spotlight",
+          "mount": "pier",
+          "width": 0.45,
+          "color": "#65ebff",
+          "lamp": {
+            "distance": 1.28,
+            "rise": 0,
+            "radius": 1.78,
+            "intensity": 1.4
+          }
+        },
+        {
+          "id": "p23",
+          "kind": "decor",
+          "x": 2.45,
+          "y": 0,
+          "z": -14.7,
+          "yaw": -92,
+          "layer": "Ljus",
+          "height": 1.78,
+          "decor": "spotlight",
+          "mount": "rock",
+          "width": 1.35,
+          "color": "#ffd66b",
+          "lamp": {
+            "distance": 2.16,
+            "rise": 0,
+            "radius": 1.85,
+            "intensity": 1.24
+          }
+        },
+        {
+          "id": "p24",
+          "kind": "decor",
+          "x": -5.86,
+          "y": 0,
+          "z": -6.15,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 1.28,
+          "decor": "geode",
+          "mount": "rock",
+          "width": 1.7280000000000002,
+          "color": "#a878ff"
+        },
+        {
+          "id": "p25",
+          "kind": "decor",
+          "x": -2.81,
+          "y": 0,
+          "z": -6.36,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 0.74,
+          "decor": "geode",
+          "mount": "rock",
+          "width": 0.999,
+          "color": "#54dfff"
+        },
+        {
+          "id": "p26",
+          "kind": "decor",
+          "x": -2.64,
+          "y": 0,
+          "z": -9.27,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 0.89,
+          "decor": "geode",
+          "mount": "rock",
+          "width": 1.2015,
+          "color": "#54dfff"
+        },
+        {
+          "id": "p27",
+          "kind": "decor",
+          "x": -5.87,
+          "y": 0,
+          "z": -9.63,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 1.17,
+          "decor": "geode",
+          "mount": "rock",
+          "width": 1.5795,
+          "color": "#a878ff"
+        },
+        {
+          "id": "p28",
+          "kind": "decor",
+          "x": -6.49,
+          "y": -0.12,
+          "z": -8.07,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 3.8,
+          "decor": "basalt",
+          "mount": "rock",
+          "width": 3.4
+        },
+        {
+          "id": "p29",
+          "kind": "decor",
+          "x": -6.52,
+          "y": -0.1,
+          "z": -10.65,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 2.1,
+          "decor": "basalt",
+          "mount": "rock",
+          "width": 2.68
+        },
+        {
+          "id": "p30",
+          "kind": "decor",
+          "x": -6.9,
+          "y": -0.12,
+          "z": -6.07,
+          "yaw": 0,
+          "layer": "Skäret",
+          "height": 2.62,
+          "decor": "basalt",
+          "mount": "rock",
+          "width": 2.57
+        },
+        {
+          "id": "p31",
+          "kind": "decor",
+          "x": -6.6,
+          "y": -0.82,
+          "z": -7.95,
+          "yaw": 94,
+          "layer": "Skäret",
+          "height": 2.83,
+          "decor": "waterfall",
+          "mount": "none"
+        },
+        {
+          "id": "p32",
+          "kind": "decor",
+          "x": 4.94,
+          "y": 0,
+          "z": -15.58,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 4.7,
+          "decor": "tower",
+          "mount": "rock",
+          "width": 5.22,
+          "color": "#b32f2f"
+        },
+        {
+          "id": "p33",
+          "kind": "decor",
+          "x": 6.98,
+          "y": 0,
+          "z": -12.62,
+          "yaw": 24,
+          "layer": "Fyrplatsen",
+          "height": 1.8,
+          "decor": "redHouse",
+          "mount": "pier",
+          "width": 2.83,
+          "color": "#c33f2a"
+        },
+        {
+          "id": "p34",
+          "kind": "decor",
+          "x": 3.42,
+          "y": 0,
+          "z": -16.95,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 2.6,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 1.54
+        },
+        {
+          "id": "p35",
+          "kind": "decor",
+          "x": 3.98,
+          "y": 0,
+          "z": -17.88,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 3.18,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 2.65
+        },
+        {
+          "id": "p36",
+          "kind": "decor",
+          "x": 7.29,
+          "y": 0,
+          "z": -16.06,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 2.14,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 1.57
+        },
+        {
+          "id": "p37",
+          "kind": "decor",
+          "x": 4.24,
+          "y": 0,
+          "z": -7.8,
+          "yaw": -32,
+          "layer": "Fyrplatsen",
+          "height": 1.24,
+          "decor": "boat",
+          "color": "#e2b964"
+        },
+        {
+          "id": "p38",
+          "kind": "decor",
+          "x": 2.65,
+          "y": 0,
+          "z": -4.75,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 0.65,
+          "decor": "buoy"
+        },
+        {
+          "id": "p39",
+          "kind": "decor",
+          "x": 2.35,
+          "y": 0,
+          "z": -10.3,
+          "yaw": 0,
+          "layer": "Fyrplatsen",
+          "height": 0.64,
+          "decor": "buoy"
+        },
+        {
+          "id": "p40",
+          "kind": "island",
+          "x": -0.83,
+          "y": -0.063,
+          "z": -0.69,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "mount": "rock",
+          "width": 8.84,
+          "length": 8.8,
+          "edgeWidth": 1.09,
+          "outline": [
+            {
+              "x": -0.29,
+              "z": 0.48
+            },
+            {
+              "x": 0.2,
+              "z": 0.46
+            },
+            {
+              "x": 0.44,
+              "z": 0.27
+            },
+            {
+              "x": 0.49,
+              "z": 0.08
+            },
+            {
+              "x": 0.38,
+              "z": -0.16
+            },
+            {
+              "x": 0.27,
+              "z": -0.46
+            },
+            {
+              "x": -0.076,
+              "z": -0.401
+            },
+            {
+              "x": -0.36,
+              "z": -0.464
+            },
+            {
+              "x": -0.49,
+              "z": -0.13
+            },
+            {
+              "x": -0.47,
+              "z": 0.15
+            }
+          ],
+          "mounds": [
+            {
+              "x": -0.366,
+              "z": -0.203,
+              "height": 0.74,
+              "radius": 1.14
+            }
+          ]
+        },
+        {
+          "id": "p41",
+          "kind": "island",
+          "x": -0.26,
+          "y": -0.05,
+          "z": -15.93,
+          "yaw": -20,
+          "layer": "Klipphällar",
+          "mount": "rock",
+          "width": 11.2,
+          "length": 8.77,
+          "edgeWidth": 1.15,
+          "outline": [
+            {
+              "x": -0.29,
+              "z": 0.48
+            },
+            {
+              "x": 0.2,
+              "z": 0.46
+            },
+            {
+              "x": 0.44,
+              "z": 0.27
+            },
+            {
+              "x": 0.49,
+              "z": 0.08
+            },
+            {
+              "x": 0.38,
+              "z": -0.16
+            },
+            {
+              "x": 0.27,
+              "z": -0.46
+            },
+            {
+              "x": -0.076,
+              "z": -0.401
+            },
+            {
+              "x": -0.36,
+              "z": -0.464
+            },
+            {
+              "x": -0.49,
+              "z": -0.13
+            },
+            {
+              "x": -0.47,
+              "z": 0.15
+            }
+          ],
+          "mounds": [
+            {
+              "x": -0.24,
+              "z": -0.25,
+              "height": 1,
+              "radius": 1.1
+            }
+          ]
+        },
+        {
+          "id": "p42",
+          "kind": "decor",
+          "x": -3.9,
+          "y": 0,
+          "z": -2.14,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.66,
+          "decor": "rock",
+          "mount": "rock",
+          "width": 1.04
+        },
+        {
+          "id": "p43",
+          "kind": "decor",
+          "x": -3.94,
+          "y": 0,
+          "z": -3.01,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.57,
+          "decor": "rock",
+          "mount": "rock",
+          "width": 0.83
+        },
+        {
+          "id": "p44",
+          "kind": "decor",
+          "x": 1.67,
+          "y": 0,
+          "z": -2.26,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.42,
+          "decor": "reeds",
+          "mount": "none"
+        },
+        {
+          "id": "p45",
+          "kind": "decor",
+          "x": 1.98,
+          "y": 0,
+          "z": -1.85,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.57,
+          "decor": "reeds",
+          "mount": "none"
+        },
+        {
+          "id": "p46",
+          "kind": "decor",
+          "x": 1.93,
+          "y": 0,
+          "z": -1.06,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.53,
+          "decor": "reeds",
+          "mount": "none"
+        },
+        {
+          "id": "p47",
+          "kind": "decor",
+          "x": 1.8,
+          "y": 0,
+          "z": -0.52,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.49,
+          "decor": "wildflowers",
+          "mount": "none",
+          "color": "#b8aaff"
+        },
+        {
+          "id": "p48",
+          "kind": "decor",
+          "x": 1.91,
+          "y": 0,
+          "z": -2.23,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.54,
+          "decor": "wildflowers",
+          "mount": "none",
+          "color": "#e4a4ff"
+        },
+        {
+          "id": "p49",
+          "kind": "decor",
+          "x": -2.95,
+          "y": 0,
+          "z": -15.96,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.79,
+          "decor": "wildflowers",
+          "mount": "none",
+          "color": "#d9b8ff"
+        },
+        {
+          "id": "p50",
+          "kind": "decor",
+          "x": -2.65,
+          "y": 0,
+          "z": -16.37,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 0.68,
+          "decor": "wildflowers",
+          "mount": "none",
+          "color": "#aaaaff"
+        },
+        {
+          "id": "p51",
+          "kind": "decor",
+          "x": -3.11,
+          "y": 0,
+          "z": -17.02,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 3.8,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 2.3
+        },
+        {
+          "id": "p52",
+          "kind": "decor",
+          "x": -2.04,
+          "y": 0,
+          "z": -17.36,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 2.4,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 1.92
+        },
+        {
+          "id": "p53",
+          "kind": "decor",
+          "x": -4.1,
+          "y": 0,
+          "z": -16.24,
+          "yaw": 0,
+          "layer": "Klipphällar",
+          "height": 2.2,
+          "decor": "pine",
+          "mount": "rock",
+          "width": 1.57
+        }
+      ],
+      "conditions": {
+        "place": "highlands",
+        "daylight": 0.092,
+        "cycle": false,
+        "wind": 3.4,
+        "bearing": 76,
+        "gust": 0.4,
+        "vegetation": 1,
+        "lights": 1.32,
+        "turf": "#239487",
+        "border": "brass",
+        "sky": {
+          "mode": "polar",
+          "azimuth": 4,
+          "phase": 0.458
+        },
+        "weather": "clear"
+      }
+    },
+    {
+      "id": "266790a1-3884-49e3-aac4-addb0d119520",
+      "revision": 3,
+      "name": "Stjärnfall i Krabi",
+      "par": 4,
+      "conditions": {
+        "place": "krabi",
+        "daylight": 0.081,
+        "cycle": false,
+        "wind": 5,
+        "bearing": 90,
+        "gust": 0.32,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#329963",
+        "border": "wood",
+        "sky": {
+          "mode": "meteor",
+          "azimuth": -10,
+          "phase": 0.167
+        }
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0
+        },
+        {
+          "id": "p2",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 2,
+          "yaw": 0,
+          "width": 2.44,
+          "length": 4.28,
+          "walls": 7,
+          "surface": "wood"
+        },
+        {
+          "id": "p3",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": -2.28,
+          "yaw": 0,
+          "width": 4.2,
+          "length": 2.22,
+          "walls": 3
+        },
+        {
+          "id": "p4",
+          "kind": "rail",
+          "x": -1.6600000000000001,
+          "y": 0,
+          "z": -2.28,
+          "yaw": -90,
+          "length": 0.8800000000000001,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p5",
+          "kind": "rail",
+          "x": 1.6600000000000001,
+          "y": 0,
+          "z": -2.28,
+          "yaw": 90,
+          "length": 0.8800000000000001,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p6",
+          "kind": "ramp",
+          "x": 0,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "width": 1.75,
+          "length": 1.6,
+          "rise": 0.51,
+          "walls": 1
+        },
+        {
+          "id": "p7",
+          "kind": "rail",
+          "x": -1.4875,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 90,
+          "length": 1.225,
+          "height": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p8",
+          "kind": "curve",
+          "x": 1.45,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "width": 1.3,
+          "length": 2.0943951023931953,
+          "turn": 60,
+          "bank": 0,
+          "walls": 3
+        },
+        {
+          "id": "p9",
+          "kind": "bridge",
+          "x": 2.4499999999999997,
+          "y": 0,
+          "z": -6.232050807568877,
+          "yaw": 60,
+          "width": 1.65,
+          "length": 3,
+          "surface": "felt",
+          "walls": 3
+        },
+        {
+          "id": "p10",
+          "kind": "curve",
+          "x": 5.048076211353315,
+          "y": 0,
+          "z": -7.732050807568877,
+          "yaw": 60,
+          "width": 1.85,
+          "length": 8.639379797371932,
+          "turn": -150,
+          "bank": 0,
+          "walls": 3
+        },
+        {
+          "id": "p11",
+          "kind": "straight",
+          "x": 3.3980762113533136,
+          "y": 0,
+          "z": -13.889934640057525,
+          "yaw": -90,
+          "width": 1.85,
+          "length": 0.5980762113533138,
+          "walls": 3
+        },
+        {
+          "id": "p12",
+          "kind": "landing",
+          "x": 0,
+          "y": 0,
+          "z": -9.13,
+          "yaw": 0,
+          "width": 5.6,
+          "length": 5.684934640057525,
+          "walls": 1
+        },
+        {
+          "id": "p13",
+          "kind": "rail",
+          "x": 2.8,
+          "y": 0,
+          "z": -11.047467320028762,
+          "yaw": 0,
+          "length": 3.834934640057524,
+          "height": 0.18,
+          "trim": "wood"
+        },
+        {
+          "id": "p14",
+          "kind": "green",
+          "x": 0,
+          "y": 0,
+          "z": -14.814934640057526,
+          "yaw": 0,
+          "width": 5.6,
+          "turn": 180,
+          "walls": 3
+        },
+        {
+          "id": "p15",
+          "kind": "cup",
+          "x": 0,
+          "y": 0,
+          "z": -13.76,
+          "yaw": 0
+        },
+        {
+          "id": "p16",
+          "kind": "decor",
+          "x": -1.42,
+          "y": 0,
+          "z": -2.26,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.52
+        },
+        {
+          "id": "p17",
+          "kind": "decor",
+          "x": 1.42,
+          "y": 0,
+          "z": -2.26,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.52
+        },
+        {
+          "id": "p18",
+          "kind": "decor",
+          "x": -2.98,
+          "y": 0,
+          "z": -9.35,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.75
+        },
+        {
+          "id": "p19",
+          "kind": "decor",
+          "x": 2.98,
+          "y": 0,
+          "z": -9.35,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.75
+        },
+        {
+          "id": "p20",
+          "kind": "decor",
+          "x": 4.97,
+          "y": 0,
+          "z": -6.48,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.7
+        },
+        {
+          "id": "p21",
+          "kind": "decor",
+          "x": 7.84,
+          "y": 0,
+          "z": -10.75,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.82
+        },
+        {
+          "id": "p22",
+          "kind": "decor",
+          "x": -2.94,
+          "y": 0,
+          "z": -14.76,
+          "yaw": 0,
+          "decor": "lantern",
+          "height": 0.82
+        },
+        {
+          "id": "p23",
+          "kind": "decor",
+          "x": -3.85,
+          "y": -0.52,
+          "z": -11.9,
+          "yaw": 27,
+          "decor": "palm",
+          "height": 5.8
+        },
+        {
+          "id": "p24",
+          "kind": "decor",
+          "x": 3.65,
+          "y": -0.49,
+          "z": -16,
+          "yaw": -75,
+          "decor": "palm",
+          "height": 4.5
+        },
+        {
+          "id": "p25",
+          "kind": "decor",
+          "x": -5.17,
+          "y": -0.74,
+          "z": -3.51,
+          "yaw": 110,
+          "decor": "palm",
+          "height": 6.7
+        },
+        {
+          "id": "p26",
+          "kind": "decor",
+          "x": 3.84,
+          "y": -0.84,
+          "z": -3.21,
+          "yaw": -54,
+          "decor": "palm",
+          "height": 4.42
+        }
+      ]
+    }
+  ]
+}

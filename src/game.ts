@@ -7,7 +7,8 @@ import { destination } from './rules/progression'
 import { participant, Setup } from './rules/setup'
 import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
 import { playable } from './course/validate'
-import { available, fetchHole } from './course/catalog'
+import { starterRounds } from './course/rounds'
+import { available, fetchHole, fetchRound } from './course/catalog'
 import { bonusHole } from './bonus'
 import { compile, type Course } from './course/geometry'
 import {
@@ -25,7 +26,7 @@ import {
 } from './course/model'
 import { Database } from './storage/database'
 import { Library, downloadFile } from './storage/courses'
-import type { Arranger } from './editor/arranger'
+import { Arranger } from './editor/arranger'
 import type { BuildSession } from './editor/buildSession'
 import type { Recipe } from './editor/quickBuild'
 import type { Studio, ToolShelf } from './editor/studio'
@@ -335,6 +336,18 @@ export class Game {
     for (const key of [...keys, 'tool']) url.searchParams.delete(key)
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     try {
+      const collection =
+        (action === 'match' || action === 'studio') && starterRounds.find((r) => r.slug === value)
+      if (collection) {
+        const file = await fetchRound(collection)
+        if (this.closed) return
+        if (action === 'match') return await this.configure(false, file.holes, undefined, file.name)
+        await this.home()
+        if (this.closed || this.error || this.screen !== 'home') return
+        await this.openLibrary(false, true)
+        if (!this.closed) this.arrange(new Arranger(file.name, { ...file, id: collection.slug }))
+        return
+      }
       const extra =
         value && (action === 'match' || action === 'studio') ? await bonusHole(value) : undefined
       if (this.closed) return
