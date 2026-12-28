@@ -2,7 +2,7 @@ import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
 import { daylightRig } from '../course/sky'
-import { clamp, type Conditions, type Place, type Weather } from '../course/model'
+import { clamp, type Conditions, type Place, type Point, type Weather } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER, type SceneTime } from './types'
 import { disposeTree, markLayer } from './art'
 
@@ -152,6 +152,8 @@ export class Atmosphere {
     if (
       previous &&
       previous.weather === env.weather &&
+      previous.place === env.place &&
+      previous.vegetation === env.vegetation &&
       previous.wind === env.wind &&
       previous.bearing === env.bearing
     )
@@ -172,7 +174,7 @@ export class Atmosphere {
     )
     this.field.set(env)
   }
-  update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3) {
+  update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3, ball: Point) {
     // Keep sea-level haze on the horizon. A camera lifted to inspect a small
     // green should still be able to distinguish rail, turf and sand from above.
     const altitude = Math.max(1, cam.position.y - focus.y)
@@ -268,7 +270,7 @@ export class Atmosphere {
     anchorShadow(this.key, focus)
     this.key.shadow.normalBias = time.detail === 'high' ? 0.0105 : 0.017
     this.uniforms.hazeColor.value.copy(this.fog.color).convertLinearToSRGB()
-    this.field.update(time, focus)
+    this.field.update(time, focus, ball, this.site.cup, sun)
   }
   reflect(
     renderer: T.WebGLRenderer,

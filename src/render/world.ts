@@ -312,7 +312,7 @@ export class World {
       survey: ['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly,
     }
     const focus = this.rig.update(c, frame.view, delta, this.w, this.h)
-    this.air.update(t, this.camera, focus)
+    this.air.update(t, this.camera, focus, frame.ball)
     const u = this.materials.uniforms
     u.ngDay.value = t.daylight
     u.ngClock.value = t.reduced ? 0 : t.seconds

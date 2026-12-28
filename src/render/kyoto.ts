@@ -264,16 +264,7 @@ export const kyoto: Designer = (course, detail) => {
     high,
     true,
   )
-  const leaves = new T.InstancedMesh(
-    new T.IcosahedronGeometry(0.065, 0),
-    new T.MeshLambertMaterial(),
-    Math.floor((high ? 78 : 35) * veg),
-  )
-  for (let i = 0; i < leaves.count; i++)
-    leaves.setColorAt(i, tint(i % 4 === 0 ? '#fd8f9b' : '#ffe4d5', 0.65 + rnd() * 0.75))
-  leaves.frustumCulled = false
-  const obj = new T.Object3D(),
-    grove = stalks.build()
+  const grove = stalks.build()
   const bulbs = halos(toros)
   group.add(bulbs.mesh, canopy.build(false))
   buildKit(group, kit)
@@ -285,28 +276,13 @@ export const kyoto: Designer = (course, detail) => {
     cedar.build(),
     branches.build(),
     grove,
-    leaves,
   )
   return {
     group,
     update(t) {
       const glow = (t.ambience ?? course.hole.conditions).lights
       bulbs.update(glow * (0.139 + Math.max(0, 0.74 - t.daylight) * 1.32), t.seconds, t.reduced)
-      const sec = t.reduced ? 0 : t.seconds
       swim(t)
-      for (let i = 0; i < leaves.count; i++) {
-        const v = (i * 1.31 + sec * 0.64) % 8.2
-        obj.position.set(
-          ((i * 3.153) % 10) - 5 + 0.82 * Math.sin(i + sec) + 0.24 * t.wind.x * v,
-          7.36 - v,
-          2 - ((i * 3.618) % 22) + 0.54 * Math.cos(i + sec * 1.342),
-        )
-        obj.rotation.set(i + 0.68 * sec, i + 0.83 * sec, i + sec * 1.67)
-        obj.scale.set(0.73, 0.097, 1.48)
-        obj.updateMatrix()
-        leaves.setMatrixAt(i, obj.matrix)
-      }
-      leaves.instanceMatrix.needsUpdate = true
     },
   }
 }
