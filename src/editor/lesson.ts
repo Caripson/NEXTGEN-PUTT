@@ -19,7 +19,7 @@ export function surround(course: Course) {
   if (course.hole.parts.length >= MAX_PARTS) return
   const pad = new Sculpt(course)
   pad.change({ kind: 'island' })
-  pad.wrap()
+  if (!pad.coast()) pad.wrap()
   const island = pad.plan.part
   if (island && withinBounds(island)) return island
 }

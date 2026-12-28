@@ -8,7 +8,8 @@ import {
   validContour,
 } from '../course/contour'
 import { shoreWidth, type IslandSoil } from '../course/landform'
-import { area, lineDistance2, perimeterDistance, simple, type XZ } from '../course/triangulate'
+import { coastline } from './coastline'
+import { area, inside, lineDistance2, perimeterDistance, simple, type XZ } from '../course/triangulate'
 import {
   isBackdrop,
   MAX_KNOTS,
@@ -77,20 +78,23 @@ function preset(id: Pattern) {
 
 /** Retain the corners of a single drawn loop. Treat its last-to-first segment
  * just like any other so a closed freehand stroke has no duplicate seam. */
-function simplify(nodes: OutlinePoint[], gap: number) {
+function simplify(nodes: OutlinePoint[], gap: number, limit = MAX_KNOTS) {
   const reduced = nodes.slice()
   while (reduced.length > 3) {
     let best = Infinity,
       skip = -1
     for (let i = 0; i < reduced.length; i++) {
       const n = reduced.length
-      const error = lineDistance2(reduced[i], reduced[(i + n - 1) % n], reduced[(i + 1) % n])
+      const before = reduced[(i + n - 1) % n]
+      // Rails start at a vertex. Neither end of an opening can be simplified.
+      if (!!before.rail !== !!reduced[i].rail) continue
+      const error = lineDistance2(reduced[i], before, reduced[(i + 1) % n])
       if (error < best) {
         best = error
         skip = i
       }
     }
-    if (reduced.length <= MAX_KNOTS && best > gap * gap) break
+    if (skip < 0 || (reduced.length <= limit && best > gap * gap)) break
     reduced.splice(skip, 1)
   }
   return reduced
@@ -157,6 +161,9 @@ export class Sculpt {
   height = 0.21
   radius = 1.24
   missed = false
+  noCoast = false
+  noRound = false
+  private coastlineSeed = 0
   constructor(
     readonly course: Course,
     readonly source?: Part,
@@ -301,6 +308,8 @@ export class Sculpt {
     this.state = state
     this.cache = undefined
     this.missed = false
+    this.noCoast = false
+    this.noRound = false
     if (state.kind !== 'contour' && (state.kind !== 'island' || this.mode === 'rail')) this.mode = 'rim'
   }
   private record(s: Version) {
@@ -341,6 +350,37 @@ export class Sculpt {
     )
       patch.level = 0
     this.commit(patch)
+  }
+  /** Unlike the enclosing outline, this follows the inside of a bend.
+   * Keep disconnected courses and existing hills intact on a failed fit. */
+  coast(seed = this.coastlineSeed++) {
+    if (this.data.kind !== 'island') return false
+    const nodes = simplify(coastline(this.course, seed), 0.123, 38)
+    const peaks = this.data.peaks
+    const covers = (p: XZ) => inside(nodes, p.x, p.z)
+    if (
+      nodes.length < 3 ||
+      !simple(nodes) ||
+      !peaks.every(covers) ||
+      !this.course.faces.every((f) => f.roof || (covers(f.a) && covers(f.b) && covers(f.c)))
+    ) {
+      this.noCoast = true
+      return false
+    }
+    const before = this.state
+    const mode = this.mode
+    this.mode = 'rim'
+    const patch = { nodes, active: nodes.length - 1, peaks, peak: peaks.length - 1 }
+    this.restore({ ...before, ...patch })
+    const part = this.plan.part
+    this.restore(before)
+    if (!part || !withinBounds(part)) {
+      this.mode = mode
+      this.noCoast = true
+      return false
+    }
+    this.commit(patch)
+    return true
   }
   /** Walk the outer support points of the actual decks. The result is a
    * normal editable shoreline, with larger offsets on exposed headlands. */
@@ -427,11 +467,27 @@ export class Sculpt {
     const rail = !this.allClosed
     this.commit({ nodes: this.data.nodes.map((q) => ({ ...q, rail })) })
   }
+  get canRound() {
+    const { nodes } = this.data
+    return nodes.length >= 3 && nodes.some((q, i) => !!q.rail === !!nodes[(i + 1) % nodes.length].rail)
+  }
   round() {
-    const next = soften(this.data.nodes)
-    if (next.length <= MAX_KNOTS && next.length > this.data.nodes.length)
-      this.commit({ nodes: next, active: next.length - 1 })
-    else this.missed = true
+    if (!this.canRound) return
+    const { nodes, active, peaks } = this.data
+    const chosen = nodes[active] ?? nodes[0]
+    for (const cut of [0.256, 0.128, 0.064]) {
+      const curve = soften(nodes, cut)
+      // Thin only over-budget curves. Leave room to insert more vertices by hand.
+      const next =
+        curve.length <= MAX_KNOTS ? curve : simplify(curve, 0, Math.max(MAX_KNOTS - 8, nodes.length))
+      if (next.length > MAX_KNOTS || !simple(next) || !peaks.every((p) => inside(next, p.x, p.z)))
+        continue
+      const distance2 = (p: XZ) => (chosen.x - p.x) ** 2 + (chosen.z - p.z) ** 2
+      const index = next.reduce((best, p, i) => (distance2(p) < distance2(next[best]) ? i : best), 0)
+      this.commit({ nodes: next, active: index })
+      return
+    }
+    this.noRound = true
   }
   split() {
     const { active, nodes } = this.data

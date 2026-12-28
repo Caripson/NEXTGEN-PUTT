@@ -112,3 +112,31 @@ test('a rotated and mirrored area preserves untouched world vertices and rejects
   assert.deepEqual(h.parts.at(-1), patch)
   assert.deepEqual(readCourse(writeCourse(envelope([d.hole]))).holes[0], d.hole)
 })
+
+test('Round a detailed green repeatedly while the active gate and all rail endpoints stay fixed', () => {
+  const d = new Draft(emptyHole('Gate'))
+  const pad = new Sculpt(d.course)
+  for (let i = 0; i < 48; i++) {
+    const t = (i * Math.PI) / 24
+    pad.add({ x: 3 * Math.sin(t), z: 4 * Math.cos(t) })
+  }
+  for (const i of [1, 2, 3, 7, 8, 14, 24, 46, 47, 0]) pad.rail(i)
+  pad.seek(1)
+  const ends = () =>
+    pad.data.nodes.filter((q, i, all) => !!q.rail !== !!all[(i + all.length - 1) % all.length].rail)
+  const gates = ends()
+  assert.equal(gates.length, 8)
+  const before = pad.data
+  pad.seek(4)
+  for (let i = 0; i < 5; i++) {
+    pad.round()
+    assert(!pad.noRound)
+    assert.equal(pad.data.nodes.length, 48)
+    assert.notDeepEqual(pad.data.nodes, before.nodes)
+    assert.deepEqual(ends(), gates)
+    assert.deepEqual(pad.selected, before.nodes[4])
+    assert.equal(pad.plan.problem, undefined)
+  }
+  for (let i = 0; i < 5; i++) pad.undo()
+  assert.deepEqual(pad.data.nodes, before.nodes)
+})

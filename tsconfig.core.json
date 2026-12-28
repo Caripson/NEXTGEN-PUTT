@@ -30,6 +30,7 @@
     "src/editor/lab.ts",
     "src/editor/sketch.ts",
     "src/editor/sculpt.ts",
+    "src/editor/coastline.ts",
     "src/editor/selection.ts",
     "src/editor/layers.ts",
     "src/editor/reshape.ts",

@@ -343,11 +343,15 @@ export const sv: Language = {
   sculpt: {
     islandHint:
       'Tryck på ön för att forma marken. Gult visar höjder, blått visar sänkor. Banan och hoppet hålls fria.',
+    coast: 'Följ banans form',
+    noRound: 'Flytta hörnen eller en höjdpunkt längre från kanten och försök igen.',
+    noCoast:
+      'Stranden rymmer inte alla delar och kullar. Försök igen för en annan form eller skapa en ö runt hela banan.',
     wrap: 'Skapa ö runt banan',
     ground: 'Mark',
     shore: 'Strandbredd',
     scenery:
-      'Endast miljö. Rita en strandlinje eller skapa en ö runt banan. Bygg sedan kullar och plantera träd.',
+      'Rita en strandlinje eller följ banans form. Tryck igen för en ny kust. Bygg sedan kullar och plantera träd.',
     soil: ['Lokal mark', 'Sand', 'Äng', 'Klippa'],
     title: 'Rita yta',
     edit: 'Redigera kontur',

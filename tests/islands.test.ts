@@ -155,3 +155,111 @@ test('The inspection map uses the sampled hills, channel and both cell diagonals
     assert.ok(Math.abs(f.at(b.x, b.z)! - b.y) < 1e-7)
   }
 })
+
+import { inside } from '../src/course/triangulate'
+import { MAX_KNOTS } from '../src/course/model'
+import { drawSurvey } from '../src/render/surfaces/survey'
+import * as T from 'three'
+import { DECOR_LAYER, WORLD_LAYER, WATER_LAYER } from '../src/render/types'
+
+test('Follow the course leaves an inlet inside a return, holds back editable points and keeps undoable hills', () => {
+  for (const h of [...tourPlaces.map(original), ...starterShapes.map((s) => template('Coast', s))]) {
+    const d = new Draft(h)
+    const s = new Sculpt(d.course)
+    s.change({ kind: 'island', soil: 'sand' })
+    assert(s.coast(0), h.name)
+    const coast = s.plan.part!
+    const nodes = s.data.nodes
+    assert(nodes.length <= MAX_KNOTS - 10)
+    assert.equal(s.plan.problem, undefined)
+    assert(s.coast(0))
+    assert.deepEqual(s.plan.part, coast)
+    s.round()
+    assert(!s.noRound)
+    assert.equal(s.plan.problem, undefined)
+    assert(s.data.nodes.length <= MAX_KNOTS)
+    assert.notDeepEqual(s.data.nodes, nodes)
+    s.undo()
+    assert.deepEqual(s.plan.part, coast)
+    if (h.name === 'Coast' && h.parts.some((p) => p.turn === 180)) {
+      assert(!inside(nodes, 2.8, -1))
+      assert(!inside(nodes, 2.8, -3))
+      assert(inside(nodes, 0, -1))
+      s.switchMode('earth')
+      s.add({ x: -1.375, z: -1 })
+      const before = s.plan.part!
+      assert(s.coast(1))
+      assert.notDeepEqual(s.data.nodes, nodes)
+      assert.equal(s.data.peaks.length, 1)
+      assert(Math.abs(s.data.peaks[0].x + 1.375) < 1e-5)
+      const now = s.plan.part
+      s.undo()
+      assert.deepEqual(s.plan.part, before)
+      s.redo()
+      assert.deepEqual(s.plan.part, now)
+    }
+    assert(d.sculpt(s))
+    const copy = readCourse(writeCourse(envelope([d.hole]))).holes[0]
+    assert.equal(signature(copy), signature(h))
+    assert.deepEqual(copy.parts.at(-1), d.hole.parts.at(-1))
+  }
+})
+
+test('Disconnected shores leave the current island, its mounds and history untouched', () => {
+  const h = template('Channel', 'line')
+  h.parts.push({ ...part('straight', 'separate', 12, -3), width: 2, length: 5 })
+  const pad = new Sculpt(compile(h))
+  pad.change({ kind: 'island' })
+  pad.wrap()
+  pad.switchMode('earth')
+  pad.add({ x: 4, z: -3 })
+  const original = pad.plan.part
+  assert(original && original.mounds?.length === 1)
+  assert(!pad.coast())
+  assert(pad.noCoast)
+  assert.equal(pad.mode, 'earth')
+  assert.deepEqual(pad.plan.part, original)
+  pad.undo()
+  assert(!pad.noCoast)
+  assert.equal(pad.data.peaks.length, 0)
+})
+
+test('A 3D survey shares one complete shadow view and restores both colour masks on a failed draw', () => {
+  const camera = new T.PerspectiveCamera()
+  camera.layers.enable(WORLD_LAYER)
+  camera.layers.enable(WATER_LAYER)
+  camera.layers.enable(DECOR_LAYER)
+  const scene = new T.Scene()
+  const original = camera.layers.mask
+  const masks: number[] = [],
+    shadows: number[] = []
+  const render = () => {
+    if (api.shadowMap.autoUpdate) shadows.push(camera.layers.mask)
+  }
+  let fail = false
+  const api = {
+    shadowMap: { render, autoUpdate: true, enabled: true },
+    autoClear: true,
+    render: () => {
+      masks.push(camera.layers.mask)
+      if (fail && !api.autoClear) throw Error('draw')
+      Reflect.apply(api.shadowMap.render, api.shadowMap, [[], scene, camera])
+    },
+    clearDepth: () => assert(!api.autoClear),
+  }
+  const renderer = api as unknown as T.WebGLRenderer
+  for (const inspect of [true, false]) {
+    masks.length = shadows.length = 0
+    drawSurvey(renderer, scene, camera, inspect)
+    assert.deepEqual(shadows, [original])
+    assert.equal(masks[0] & masks[1], 0)
+    assert.equal(masks[0] | masks[1], original)
+    assert.equal(!!(masks[1] & (1 << DECOR_LAYER)), inspect)
+    assert.equal(camera.layers.mask, original)
+  }
+  fail = true
+  assert.throws(() => drawSurvey(renderer, scene, camera, true))
+  assert.equal(api.shadowMap.render, render)
+  assert(api.shadowMap.autoUpdate && api.autoClear)
+  assert.equal(camera.layers.mask, original)
+})

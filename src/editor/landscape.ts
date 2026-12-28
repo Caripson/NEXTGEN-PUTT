@@ -1,4 +1,4 @@
-import { soilAt } from '../course/landform'
+import { islands, soilAt } from '../course/landform'
 import { isPatch, outline } from '../course/contour'
 import { paintDecks, eraseDecks, type Nib } from './materialBrush'
 import { MAX_PARTS } from '../course/format'
@@ -21,7 +21,7 @@ import { withinBounds } from './selection'
 /** These are editable mixes, not new file types. A painted scene contains
  * only the same ordinary decorations the author can place individually. */
 export const mixes = {
-  tropics: ['palm', 'fern', 'flowers', 'rock', 'reeds'],
+  tropics: ['palm', 'fern', 'wildflowers', 'rock', 'reeds'],
   gardens: ['bamboo', 'sakura', 'rock', 'gardenLight', 'fern'],
   coast: ['reeds', 'flowers', 'parasol', 'lounger', 'rock'],
   desert: ['dune', 'agave', 'ruins', 'cactus', 'pyramid', 'obelisk', 'sphinx'],
@@ -330,9 +330,9 @@ export class Landscape {
     const random = seeded(style.seed)
     const maximum = Math.min(MAX_PARTS - existing.length, gesture.fill ? 64 : 48)
     const tightness = 1.36 - 0.69 * style.density
-    const scatter = (site: Point, centre: boolean) => {
+    const scatter = (site: Point, centre: boolean, selected?: Decoration) => {
       if (added.length >= maximum) return
-      const kind = style.palette[Math.floor(random() * style.palette.length)]
+      const kind = selected ?? style.palette[Math.floor(random() * style.palette.length)]
       const spec = objects[kind]
       const raw = spec.height * style.size * (1 + style.variation * (2 * random() - 1))
       const h = clamp(Math.round(raw * 100) / 100, 0.16, 12)
@@ -356,6 +356,8 @@ export class Landscape {
       } else if (soil !== undefined) p.y = soil
       else if (style.dry) return
       if (!withinBounds(p) || !this.clear.clear(p, r + style.margin)) return
+      if (selected && !this.border.some((q) => distance(q, p) <= r + style.margin + style.radius))
+        return
       if (parts.some((q) => distance(q, p) < (reach(q) + r) * tightness)) return
       p.id = this.prefix + ++this.count
       parts.push(p)
@@ -378,6 +380,28 @@ export class Landscape {
         if (strokes) added.push(...strokes)
       }
     } else if (gesture.fill) {
+      // Reserve a few wide positions on dry land before filling with
+      // smaller plants. Test the actual crown width and the user's margin.
+      // No plant can jump to a remote island outside the selected band.
+      const tall = style.palette.filter((k) => !objects[k].floating && objects[k].height >= 1.8)
+      if (style.dry && tall.length) {
+        const beds = islands(this.course).flatMap((f) =>
+          f.points.filter((q) => !q.cut && q.shelf > 0.53),
+        )
+        const capacity = Math.max(
+          1,
+          Math.min(8, Math.round(this.border.length * style.density * 0.083)),
+        )
+        const tries = Math.min(480, capacity * 66)
+        for (
+          let i = 0;
+          beds.length && i < tries && added.length < capacity && added.length < maximum;
+          i++
+        ) {
+          const site = beds[Math.floor(random() * beds.length)]
+          scatter(site, true, tall[i % tall.length])
+        }
+      }
       // A shuffled perimeter pass gives short and long straights equal
       // coverage per metre without favouring the first part in the file.
       const attempts = Math.min(1200, Math.ceil(this.border.length * (0.7 + style.density * 3)))

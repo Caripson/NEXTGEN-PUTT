@@ -1,3 +1,4 @@
+import { drawSurvey } from './surfaces/survey'
 import * as T from 'three'
 import { type Course } from '../course/geometry'
 import { sceneryBounds } from './clearance'
@@ -20,8 +21,6 @@ import { Rig, type CameraState } from './camera'
 import { track } from './track'
 import {
   WORLD_LAYER,
-  WATER_LAYER,
-  DECOR_LAYER,
   type Detail,
   type Designer,
   type Landscape,
@@ -368,25 +367,7 @@ export class World {
       if (lens) this.lens.end(r, camera, c, this.air.key, true, t.ambience)
       return
     }
-    // A tall palm or a dense grove between the eye and the deck must not hide
-    // a route. Each group is drawn once. Preserve depth *within* the course
-    // for bridges, portals and the ball, and use normal depth for every putt.
-    const mask = camera.layers.mask,
-      clear = r.autoClear
-    try {
-      camera.layers.set(WORLD_LAYER)
-      camera.layers.enable(WATER_LAYER)
-      if (!t.inspect) camera.layers.enable(DECOR_LAYER)
-      r.render(this.scene, camera)
-      r.autoClear = false
-      r.clearDepth()
-      camera.layers.set(0)
-      if (t.inspect) camera.layers.enable(DECOR_LAYER)
-      r.render(this.scene, camera)
-    } finally {
-      camera.layers.mask = mask
-      r.autoClear = clear
-    }
+    drawSurvey(r, this.scene, camera, t.inspect)
     if (lens) this.lens.end(r, camera, c, this.air.key, false, t.ambience)
   }
   private clearStage() {

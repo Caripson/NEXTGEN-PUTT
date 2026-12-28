@@ -191,7 +191,7 @@ export function generate(r: Recipe, name: string, id: string) {
   if (r.island) {
     const pad = new Sculpt(compile(hole))
     pad.change({ kind: 'island' })
-    pad.wrap()
+    if (!pad.coast(r.seed)) pad.wrap()
     const island = pad.plan.part
     if (!island) throw new RangeError(pad.plan.problem)
     parts.push({ ...island, id: 'shore' })

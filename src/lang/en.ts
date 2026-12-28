@@ -339,11 +339,15 @@ export const en = {
   sculpt: {
     islandHint:
       'Tap the island to shape the ground. Gold outlines high ground, blue shows dips. The deck and jumps stay clear.',
+    coast: 'Follow the course',
+    noRound: 'Move the corners apart or shift a peak away from the edge and try again.',
+    noCoast:
+      'The shoreline cannot cover every part and hill. Try again for a new shape, or surround the whole course.',
     wrap: 'Surround the course',
     ground: 'Terrain',
     shore: 'Shore width',
     scenery:
-      'Scenery only. Draw a shoreline or wrap it around the course, then add hills and plant trees.',
+      'Draw your own shoreline or follow the course for a closer fit. Tap again for a new shape. Then raise hills and plant trees.',
     soil: ['Local soil', 'Sand', 'Meadow', 'Rock'],
     title: 'Draw area',
     edit: 'Edit outline',

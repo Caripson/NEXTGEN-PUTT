@@ -113,15 +113,15 @@ export function contourMesh(p: Part) {
 
 /** One pass of corner cutting. A rail never closes part of an opening.
  * Retain a vertex at a change between an open and a closed edge. */
-export function soften(points: readonly OutlinePoint[]) {
+export function soften(points: readonly OutlinePoint[], cut = 0.256) {
   return points.flatMap((p, i) => {
     const prev = points[(i + points.length - 1) % points.length],
       next = points[(i + 1) % points.length]
     if (!!prev.rail !== !!p.rail) return [p]
     return [prev, next].map((q) => ({
       ...p,
-      x: 0.744 * p.x + 0.256 * q.x,
-      z: 0.744 * p.z + 0.256 * q.z,
+      x: (1 - cut) * p.x + cut * q.x,
+      z: (1 - cut) * p.z + cut * q.z,
     }))
   })
 }

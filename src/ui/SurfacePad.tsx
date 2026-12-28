@@ -63,19 +63,21 @@ export function SurfacePad({ g }: { g: Game }) {
   )
   const actual = state.part?.mounds?.[a.peak]
   const effective = state.part && actual ? effectiveMound(state.part, actual) : undefined
-  const info = pad.missed
-    ? b.limit
-    : problem
-      ? b.error[problem]
-      : view.inspect
-        ? b.plan
-        : a.nodes.length +
-          ' / ' +
-          MAX_KNOTS +
-          ' · ' +
-          pad.size.toFixed(1) +
-          ' m²' +
-          (a.peaks.length && (field || island) ? ' · ' + a.peaks.length + ' / ' + MAX_MOUNDS : '')
+  const info = pad.noRound
+    ? b.noRound
+    : pad.missed
+      ? b.limit
+      : problem
+        ? b.error[problem]
+        : view.inspect
+          ? b.plan
+          : a.nodes.length +
+            ' / ' +
+            MAX_KNOTS +
+            ' · ' +
+            pad.size.toFixed(1) +
+            ' m²' +
+            (a.peaks.length && (field || island) ? ' · ' + a.peaks.length + ' / ' + MAX_MOUNDS : '')
   const title = pad.source && !s.small ? b.edit : b.title
   const level = (key: 'radius' | 'height', label: string, min: number, max: number, step: number) => (
     <NumberField
@@ -136,7 +138,7 @@ export function SurfacePad({ g }: { g: Game }) {
         <div
           className="draw-status"
           role="status"
-          data-issue={pad.missed || (!!problem && problem !== 'points')}
+          data-issue={pad.noRound || pad.missed || (!!problem && problem !== 'points')}
         >
           <Icon name="contour" size={18} />
           <span>{info}</span>
@@ -195,17 +197,31 @@ export function SurfacePad({ g }: { g: Game }) {
               {island && (
                 <>
                   {!earth && pad.course.faces.length > 0 && (
-                    <button
-                      className="area-trigger"
-                      type="button"
-                      onClick={() => {
-                        change(() => pad.wrap())
-                        s.fit()
-                      }}
-                    >
-                      <Icon name="contour" size={18} />
-                      {b.wrap}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="area-trigger"
+                        onClick={() => {
+                          change(() => pad.coast())
+                          if (!pad.noCoast) s.fit()
+                        }}
+                      >
+                        <Icon name="island" size={18} />
+                        {b.coast}
+                      </button>
+                      {pad.noCoast && <p role="status">{b.noCoast}</p>}
+                      <button
+                        className="area-trigger"
+                        type="button"
+                        onClick={() => {
+                          change(() => pad.wrap())
+                          s.fit()
+                        }}
+                      >
+                        <Icon name="contour" size={18} />
+                        {b.wrap}
+                      </button>
+                    </>
                   )}
                   {!a.nodes.length && <p>{b.scenery}</p>}
                   {!earth && (
@@ -314,7 +330,7 @@ export function SurfacePad({ g }: { g: Game }) {
                       </button>
                       <button
                         type="button"
-                        disabled={a.nodes.length < 3 || a.nodes.length * 2 > MAX_KNOTS}
+                        disabled={!pad.canRound}
                         onClick={() => change(() => pad.round())}
                       >
                         {b.round}
