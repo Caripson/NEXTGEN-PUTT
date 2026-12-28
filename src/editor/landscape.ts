@@ -1,3 +1,4 @@
+import { outline } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
 import { contains, trackSection, type Course, type Face } from '../course/geometry'
 import {
@@ -188,7 +189,15 @@ export class Landscape {
     while (parts.some((p) => p.id.startsWith(this.prefix))) this.prefix += '_'
     for (const p of parts) {
       if (!isTrack(p)) continue
-      if (p.kind === 'green') {
+      if (p.kind === 'contour') {
+        const rim = outline(p)
+        for (let i = 0; i < rim.length; i++) {
+          const a = rim[i],
+            b = rim[(i + 1) % rim.length]
+          const n = Math.ceil(distance(a, b) * 1.25)
+          for (let j = 0; j < n; j++) this.border.push(blend(a, b, j / n))
+        }
+      } else if (p.kind === 'green') {
         for (let i = 0; i < 24; i++) this.border.push(offset(p, i * 15, (p.width ?? 4) / 2))
       } else {
         const n = Math.max(2, Math.ceil((p.length ?? 4) * 1.25))

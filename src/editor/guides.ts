@@ -1,3 +1,4 @@
+import { outline } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
@@ -304,7 +305,7 @@ export class Guides {
     this.layer()
     const ids = new Set(parts.map((p) => p.id))
     for (const f of c.faces)
-      if (ids.has(f.owner.id) && !f.roof) {
+      if (ids.has(f.owner.id) && !f.roof && f.owner.kind !== 'contour') {
         this.path(
           'M' + [f.a, f.b, f.c].map((q) => pos(this.project(q))).join('L') + 'Z',
           'none',
@@ -314,7 +315,7 @@ export class Guides {
       }
     for (const w of c.walls) if (ids.has(w.owner.id)) this.line(w.a, w.b, color, 2.4)
     for (const p of parts) {
-      if (!isTrack(p)) this.outline(c, p, color, true)
+      if (!isTrack(p) || p.kind === 'contour') this.outline(c, p, color, true)
       this.circle(middle(p), 5.5, color, '#0c2942', 1.6)
     }
   }
@@ -323,11 +324,13 @@ export class Guides {
     const fill = (points: Point[]) => {
       this.path('M' + points.map((q) => pos(this.project(q))).join('L') + 'Z', 'none', 0, accent + '4d')
     }
-    if (!batch) for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
+    if (p.kind === 'contour' && p.id !== 'cursor') fill(outline(p))
+    else if (!batch) for (const f of c.faces) if (f.owner.id === p.id && !f.roof) fill([f.a, f.b, f.c])
     if (p.kind === 'water' || p.kind === 'sand') fill(patchCorners(p))
     if (!batch) for (const w of c.walls) if (w.owner.id === p.id) this.line(w.a, w.b, accent, 3)
     if (p.id === 'cursor' && isTrack(p)) {
-      if (p.kind === 'green')
+      if (p.kind === 'contour') fill(outline(p))
+      else if (p.kind === 'green')
         fill(Array.from({ length: 36 }, (_, i) => offset(p, i * 10, p.width! / 2)))
       else {
         const sample = Array.from({ length: 17 }, (_, i) => trackSection(p, i / 16))

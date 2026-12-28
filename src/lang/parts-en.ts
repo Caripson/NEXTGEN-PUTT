@@ -14,6 +14,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   bridge: 'Raise the bridge over a lower lane. Putt on both levels to check the clearance.',
   tunnel: 'Connect both ends. Try a bank shot against an inner wall as well.',
   green: 'A curved back rail can save a long putt. Join the approach and move the cup onto the green.',
+  contour: 'Move vertices, open rails and shape smooth hills and hollows on a playable surface.',
   landing: 'Leave space for a bounce after the jump. Use the last shot trace to position the landing.',
   rail: 'Angle the rail towards the next lane. Check how much speed a bank shot loses.',
   gate: 'Blades sweep through the gate. Leave room for a lay-up to read the timing.',

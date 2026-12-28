@@ -14,6 +14,7 @@ import {
   type Kind,
   type Point,
 } from '../src/course/model'
+import { soften, unitOutline } from '../src/course/contour'
 import { example, scenes } from '../src/editor/scenes'
 import { trackSection } from '../src/course/geometry'
 import { schema, writeCourse } from '../src/course/format'
@@ -93,6 +94,10 @@ function krabi() {
   add('decor', 3.84, -3.21, -54, { decor: 'palm', height: 4.42 }, -0.84)
   save('krabi', 'Last Light', 4, { wind: 1.7, bearing: 77, gust: 0.32, turf: '#329963' })
 }
+function bunker(nodes: number[][]) {
+  const softened = soften(soften(nodes.map(([x, z]) => ({ x, z }))))
+  return unitOutline(softened).map((p) => ({ x: +p.x.toFixed(5), z: +p.z.toFixed(5) }))
+}
 function tylosand() {
   add('tee', 0, 0)
   const start = add('straight', 0, 1.22, 0, { width: 3.1, length: 3.87, walls: 7 })
@@ -100,21 +105,53 @@ function tylosand() {
   after(crest, 'straight', { width: 3.1, length: 2.9, walls: 3 })
   add('green', 0, -10.65, 0, { width: 4.04, turn: 254 })
   add('cup', 0, -10.89)
-  add('sand', -1.18, -8.22, 0, { length: 1.52, width: 0.73 })
-  add('sand', 1.17, -2.14, 0, { length: 0.94, width: 0.72 })
+  add('sand', -1.18, -8.22, 0, {
+    length: 1.52,
+    width: 0.73,
+    outline: bunker([
+      [0, 0],
+      [0.43, 0.04],
+      [0.84, 0.23],
+      [0.66, 0.47],
+      [1, 0.68],
+      [0.79, 1],
+      [0.18, 0.92],
+      [0, 0.82],
+    ]),
+  })
+  add('sand', 1.17, -2.14, 0, {
+    length: 0.94,
+    width: 0.72,
+    outline: bunker([
+      [1, 0],
+      [0.46, 0.01],
+      [0.035, 0.13],
+      [0, 0.425],
+      [0.287, 0.66],
+      [0.337, 0.98],
+      [0.82, 1],
+      [1, 0.93],
+    ]),
+  })
   for (const s of [-1, 1]) {
     add('decor', s * 2.83, -4.7, 0, { decor: 'reeds', height: 1.08 }, -0.28)
     add('decor', s * 3.06, -5.7, 0, { decor: 'reeds', height: 1.32 }, -0.28)
     add('decor', s * 2.61, -11.3, 0, { decor: 'flowers', height: 0.94 }, -0.18)
   }
-  save('tylosand', 'West Coast Welcome', 2, {
-    wind: 1.18,
-    bearing: 106,
-    gust: 0.17,
-    turf: '#42a962',
-    border: 'stone',
-    daylight: 0.74,
-  })
+  save(
+    'tylosand',
+    'West Coast Welcome',
+    2,
+    {
+      wind: 1.18,
+      bearing: 106,
+      gust: 0.17,
+      turf: '#42a962',
+      border: 'stone',
+      daylight: 0.74,
+    },
+    2,
+  )
 }
 function stockholm() {
   add('tee', 0, 0)
@@ -226,7 +263,22 @@ function wadi() {
   // Stop short of the cliff wall. This keeps 1.35 m open for the route around the sand.
   rail(point(3.2, 0, -3.4), point(4.95, 0, -5.15), { trim: 'brass', height: 0.28 })
   rail(point(1.25, 0, -3.36), point(2.84, 0, -3.36), { trim: 'stone', height: 0.27 })
-  add('sand', 2.55, -1.51, 0, { length: 2.42, width: 2.28 })
+  add('sand', 2.55, -1.51, 0, {
+    length: 2.42,
+    width: 2.28,
+    outline: bunker([
+      [0, 0.16],
+      [0.27, 0],
+      [0.74, 0.07],
+      [1, 0.307],
+      [0.69, 0.591],
+      [0.97, 0.78],
+      [0.82, 1],
+      [0.37, 0.91],
+      [0.24, 0.66],
+      [0, 0.521],
+    ]),
+  })
   add('straight', 4.75, -6.55, 0, { width: 3.1, length: 5.05, shelter: 0.32 })
   add('green', 4.75, -11.6, 0, { width: 3.1, turn: 180 })
   add('cup', 4.43, -11.89)
@@ -244,7 +296,7 @@ function wadi() {
       border: 'stone',
       daylight: 0.64,
     },
-    2,
+    3,
   )
 }
 function kyoto() {

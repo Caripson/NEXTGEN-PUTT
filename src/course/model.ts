@@ -56,6 +56,7 @@ export const trackTools = [
   'tunnel',
   'green',
   'landing',
+  'contour',
 ] as const
 export const passageTools = ['cave', 'pyramidGate', 'castleGate'] as const
 export const obstacles = [
@@ -80,7 +81,24 @@ export const LEFT = 1,
   START = 4,
   END = 8
 export const mounts = ['auto', 'sand', 'plinth', 'pier', 'none'] as const
+/** Signed fractions of full width/length, relative to the centre. The
+ * optional rail runs from this vertex to its successor, including closure. */
+export interface OutlinePoint {
+  x: number
+  z: number
+  rail?: boolean
+}
+export interface Mound {
+  x: number
+  z: number
+  radius: number
+  height: number
+}
+export const MAX_KNOTS = 48
+export const MAX_MOUNDS = 6
 export interface Part extends Point {
+  outline?: OutlinePoint[]
+  mounds?: Mound[]
   id: string
   kind: Kind
   yaw: number
@@ -178,6 +196,22 @@ export function part(kind: Kind, id: string, x = 0, z = 0, y = 0, yaw = 0): Part
     case 'sand':
     case 'water':
       return { ...base, width: 2, length: 2 }
+    case 'contour':
+      return {
+        ...base,
+        width: 5,
+        length: 6,
+        outline: [
+          { x: -0.24, z: 0.5 },
+          { x: 0.24, z: 0.5, rail: true },
+          { x: 0.5, z: 0.22, rail: true },
+          { x: 0.47, z: -0.28, rail: true },
+          { x: 0.26, z: -0.5, rail: true },
+          { x: -0.27, z: -0.5, rail: true },
+          { x: -0.5, z: -0.18, rail: true },
+          { x: -0.41, z: 0.31, rail: true },
+        ],
+      }
     case 'green':
       return { ...base, width: 4, turn: 280, walls: 3 }
     case 'landing':

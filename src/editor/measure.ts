@@ -33,7 +33,7 @@ export function gauge(source: Part, key: Dimension, project: (p: Point) => XY, a
   const p = normalize(source)
   const value = dimensionValue(p, key)
   const m = middle(p),
-    track = isTrack(p) && p.kind !== 'green'
+    track = isTrack(p) && p.kind !== 'green' && p.kind !== 'contour'
   const mid = track ? trackSection(p, 0.5) : undefined
   const pixels = Math.max(
     2,

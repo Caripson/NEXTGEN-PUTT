@@ -4,7 +4,7 @@ import { compile, R } from '../src/course/geometry'
 import { defaults, part } from '../src/course/model'
 import { exampleNames, examples, type Example } from '../src/editor/sets'
 import { catalogue, defaultsFor, groupOf, toolOf, type Tool } from '../src/editor/palette'
-import { WORLD_LAYER } from '../src/render/types'
+import { DECOR_LAYER, WORLD_LAYER } from '../src/render/types'
 import { track } from '../src/render/track'
 import { Materials } from '../src/render/surfaces/library'
 import { finishTree } from '../src/render/surfaces/finish'
@@ -42,6 +42,7 @@ export async function thumbnails(sets = false) {
   const output: Record<string, string> = {}
   const camera = new T.OrthographicCamera(-1.5, 1.5, 1, -1, 0.01, 200)
   camera.layers.enable(WORLD_LAYER)
+  camera.layers.enable(DECOR_LAYER)
   for (const key of sets ? exampleNames : catalogue) {
     const group = sets ? examples[key as Example] : undefined
     const tool = group ? toolOf(group[0]) : (key as Tool)

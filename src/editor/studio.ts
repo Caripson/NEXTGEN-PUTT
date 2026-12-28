@@ -20,6 +20,7 @@ import {
   type Part,
   type Point,
 } from '../course/model'
+import { inPatch } from '../course/contour'
 import { MAX_PARTS } from '../course/format'
 import { isScenery } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
@@ -66,6 +67,7 @@ type Drag = {
 const project = new Vector3()
 const dist = (a: XY, b: XY) => Math.hypot(a.x - b.x, a.y - b.y)
 function inside(p: Point, q: Part) {
+  if (q.outline) return inPatch(q, p.x, p.z)
   const c = Math.cos((q.yaw * Math.PI) / 180),
     s = Math.sin((q.yaw * Math.PI) / 180)
   return (
@@ -380,7 +382,8 @@ export class Studio {
       this.d.select(issue.id)
       const p = this.d.selected
       if (p) {
-        const center = isTrack(p) && p.kind !== 'green' ? trackSection(p, 0.5).center : p
+        const center =
+          isTrack(p) && p.kind !== 'green' && p.kind !== 'contour' ? trackSection(p, 0.5).center : p
         this.d.view.focus = point(center.x, center.y, center.z)
         this.d.view.distance = Math.min(this.d.view.distance, Math.max(8, ((p.length ?? 4) + 2) * 1.8))
       }

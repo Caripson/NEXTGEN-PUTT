@@ -334,7 +334,7 @@ export class Draft {
       return false
     const prior = join
       ? this.hole.parts.map((p) =>
-          p.id === join.id ? { ...p, walls: (normalize(p).walls ?? 0) & ~join.wall } : p,
+          p.id === join.id && join.wall ? { ...p, walls: (normalize(p).walls ?? 0) & ~join.wall } : p,
         )
       : this.hole.parts
     const next = { ...this.hole, parts: [...prior, ...pieces] }

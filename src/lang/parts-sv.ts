@@ -15,6 +15,7 @@ export const tips: Record<Exclude<Kind, 'decor'>, string> & Partial<Record<Decor
   bridge: 'Höj bron över den undre banan. Prova att putta på båda nivåerna och kontrollera fri höjd.',
   tunnel: 'Anslut tunneln i båda ändar. Provspela även in mot väggen för att kontrollera returen.',
   green: 'En rund bakkant kan rädda en lång putt. Fäst infarten och flytta koppen till den nya ytan.',
+  contour: 'Flytta hörn, öppna valfria sarger och forma mjuka kullar eller sänkor i spelytan.',
   landing: 'Ge bollen plats att studsa efter hoppet. Använd Senaste slaget för att justera läget.',
   rail: 'Vrid sargen mot nästa del av banan. Testa hur mycket fart bollen tappar vid en vallning.',
   gate: 'Vingarna sveper genom porten. Ge spelaren plats att stanna före öppningen och läsa rytmen.',

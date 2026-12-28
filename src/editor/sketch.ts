@@ -18,6 +18,11 @@ export function joins(course: Course) {
     course.sockets.some((q) => q.id !== p.id && distance(p, q) < 0.05 && Math.abs(p.y - q.y) < 0.04)
   for (const p of course.hole.parts) {
     if (!isTrack(p) || p.kind === 'green') continue
+    if (p.kind === 'contour') {
+      for (const pin of socketsFor(p))
+        if (pin.width >= 0.8 && pin.width <= 5 && !occupied(pin)) available.push({ ...pin, wall: 0 })
+      continue
+    }
     const width = normalize(p).width!
     if (width < 0.8 || width > 5) continue
     socketsFor(p)

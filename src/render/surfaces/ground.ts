@@ -1,7 +1,8 @@
 import { isPassage } from '../../course/obstacles'
 import * as T from 'three'
-import { CUP, floorAt, patchCorners, type Course } from '../../course/geometry'
-import { DEG, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
+import { triangulate } from '../../course/triangulate'
+import { CUP, floorAt, normalize, patchCorners, type Course } from '../../course/geometry'
+import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
 import { terraces } from '../clearance'
 import { tint, v3 } from '../art'
 import type { Detail } from '../types'
@@ -23,6 +24,30 @@ uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
 uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
 uniform vec4 ngPlan;
 uniform float ngDay,ngLantern,ngClock,ngWet,ngLights;
+#ifdef NG_BOUNDARY
+  uniform highp sampler2D ngBoundary;
+#endif
+// Exact distance to the outline, not the diagonals inside a concave patch.
+float edgeDistance(vec2 p){
+  #ifdef NG_BOUNDARY
+    if(ngEdge.w<0.){
+      float nearest=100.;
+      int row=int(ngEdge.x+.5);
+      int count=int(-ngEdge.w+.5);
+      for(int k=0;k<${MAX_KNOTS};k++){
+        if(k>=count) break;
+        vec4 ab=texelFetch(ngBoundary,ivec2(k,row),0);
+        vec2 d=ab.zw-ab.xy;
+        vec2 v=p-ab.xy;
+        vec2 r=v-d*clamp(dot(v,d)/max(1e-12,dot(d,d)),0.,1.);
+        nearest=min(nearest,dot(r,r));
+      }
+      return sqrt(nearest);
+    }
+  #endif
+  if(ngEdge.w<.001)return 1.;
+  return min(ngEdge.y-abs(ngEdge.x),ngEdge.w-abs(ngEdge.z));
+}
 float noise1(float n){return fract(sin(n*51.19)*2784.62);}
 float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 float intensity(vec3 rgb){return dot(rgb,vec3(.27,.58,.15));}
@@ -140,7 +165,7 @@ const pigment = `
     vec4 ripple=texture2D(ngWave,p*.68+ngClock*vec2(.056,-.045));
     vec4 current=texture2D(ngWave,p*.36+ngClock*vec2(-.031,.022));
     float v=ripple.g+ripple.a-1.;
-    float shore=min(ngEdge.y-abs(ngEdge.x),ngEdge.w-abs(ngEdge.z));
+    float shore=edgeDistance(p);
     float depth=smoothstep(.0,.31,shore);
     float edge=1.-smoothstep(.006,.086,shore+.036*(current.x-.5));
     float caustic=pow(abs(current.y*current.z+ripple.b*ripple.r),3.);
@@ -158,8 +183,7 @@ const pigment = `
     float value=grit.x+grit.a-1.;
     float closeUp=1.-smoothstep(.0012,.006,length(fwidth(p)));
     float fine=(grain(floor(p*320.))-.5)*closeUp;
-    float edge=min(ngEdge.y-abs(ngEdge.x),ngEdge.w-abs(ngEdge.z));
-    float outline=ngEdge.w>0.?edge:1.;
+    float outline=edgeDistance(p);
     float shore=outline+(.011*mineral+.019*value+.012*fine);
     vec2 local=mat2(ngTerrain.y,-ngTerrain.z,ngTerrain.z,ngTerrain.y)*p;
     float rake=(local.y+.036*sin(local.x*3.14)+.008*value)*133.;
@@ -216,11 +240,32 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
     edges: number[] = []
   const neon = terraces(c)
   const strips: number[] = []
+  const boundaries: number[] = []
+  const indices: number[] = []
+  const vertices = new Map<Part, Map<Point, number>>()
   const push = (p: Point, color: T.Color, mat: Surface | 'water', owner: Part, lift = 0) => {
+    let shared = vertices.get(owner)
+    if (!shared) {
+      shared = new Map()
+      vertices.set(owner, shared)
+    }
+    const existing = shared.get(p)
+    if (existing !== undefined) {
+      indices.push(existing)
+      return
+    }
+    const index = pos.length / 3
+    indices.push(index)
+    shared.set(p, index)
     const yaw = owner.yaw
-    const width = mat === 'wood' && !isArc(owner) && owner.kind !== 'green' ? (owner.width ?? 0) : 0
+    const width =
+      mat === 'wood' && !isArc(owner) && owner.kind !== 'green' && owner.kind !== 'contour'
+        ? (owner.width ?? 0)
+        : 0
     const lateral = (p.x - owner.x) * Math.cos(yaw * DEG) + (p.z - owner.z) * Math.sin(yaw * DEG)
-    if (lift) {
+    if (lift && owner.outline)
+      edges.push(boundaries.length / (MAX_KNOTS * 4) - 1, 0, 0, -owner.outline.length)
+    else if (lift) {
       const along = (p.x - owner.x) * Math.sin(yaw * DEG) - (p.z - owner.z) * Math.cos(yaw * DEG)
       edges.push(lateral, owner.width! * 0.5, along, owner.length! * 0.5)
     } else edges.push(lateral, width * 0.5, 0, 0)
@@ -243,11 +288,19 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
     )
     for (const p of [f.a, f.b, f.c]) push(p, color, mat, f.owner)
   }
-  for (const patch of c.hole.parts)
-    if (patch.kind === 'water' || patch.kind === 'sand') {
+  for (const raw of c.hole.parts)
+    if (raw.kind === 'water' || raw.kind === 'sand') {
+      const patch = normalize(raw)
       const corners = patchCorners(patch)
-      for (const i of [0, 1, 2, 2, 3, 0])
-        push(corners[i], tint(patch.kind === 'water' ? '#208aa0' : '#ecc374'), patch.kind, patch, 0.003)
+      if (patch.outline) {
+        for (let i = 0; i < MAX_KNOTS; i++) {
+          const a = corners[i % corners.length],
+            b = corners[(i + 1) % corners.length]
+          boundaries.push(a.x, a.z, b.x, b.z)
+        }
+      }
+      for (const i of patch.outline ? triangulate(corners).flat() : [0, 1, 2, 2, 3, 0])
+        push(corners[i], tint(patch.kind === 'water' ? '#208aa0' : '#ecc374'), raw.kind, patch, 0.003)
     }
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
@@ -255,6 +308,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
   geo.setAttribute('edge', new T.Float32BufferAttribute(edges, 4))
   geo.setAttribute('strip', new T.Float32BufferAttribute(strips, 2))
   geo.setAttribute('terrain', new T.Float32BufferAttribute(types, 3))
+  geo.setIndex(indices)
   geo.computeVertexNormals()
   const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide })
   const cup = c.hole.parts.find((p) => p.kind === 'cup')
@@ -269,9 +323,23 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
       })
     )
       span -= 0.05
-  mat.customProgramCacheKey = () => 'ng-ground-' + detail
+  const boundary = boundaries.length
+    ? new T.DataTexture(
+        new Float32Array(boundaries),
+        MAX_KNOTS,
+        boundaries.length / (MAX_KNOTS * 4),
+        T.RGBAFormat,
+        T.FloatType,
+      )
+    : null
+  if (boundary) {
+    boundary.needsUpdate = true
+    mat.addEventListener('dispose', () => boundary.dispose())
+  }
+  mat.customProgramCacheKey = () => 'ng-ground-' + detail + (boundary ? '-custom' : '')
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, maps.uniforms, plan, {
+      ngBoundary: { value: boundary },
       ngTee: { value: tee ? v3(tee) : new T.Vector3(300, 0, 0) },
       ngTeeBasis: { value: new T.Vector3(Math.cos(c.tee.yaw * DEG), Math.sin(c.tee.yaw * DEG), span) },
       ngCup: { value: cup ? v3(cup) : new T.Vector3(300, 0, 0) },
@@ -284,6 +352,7 @@ export function ground(c: Course, detail: Detail, maps: Materials, plan: ReturnT
         '#include <begin_vertex>\n ngPos=position;ngTerrain=terrain;ngEdge=edge;ngStrip=strip;\n',
       )
     shader.fragmentShader =
+      (boundary ? '#define NG_BOUNDARY\n' : '') +
       (detail === 'low' ? '' : '#define NG_PILE\n') +
       varying +
       declarations +

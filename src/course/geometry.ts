@@ -1,5 +1,7 @@
 import {
   DEG,
+  direction,
+  distance,
   END,
   LEFT,
   RIGHT,
@@ -18,6 +20,8 @@ import {
   type Trim,
 } from './model'
 
+import { contourMesh, outline, knots, inPatch } from './contour'
+import { area } from './triangulate'
 import {
   curb,
   isRotating,
@@ -36,6 +40,7 @@ export const DECK = 0.16
 export const CUP_DEPTH = DECK - 0.002
 export const WATER = -0.96
 export interface Socket extends Point {
+  edge?: number
   yaw: number
   id: string
   width: number
@@ -137,6 +142,20 @@ export function socketsFor(original: Part): Socket[] {
     return { ...point(at.x, at.y, at.z), id: p.id, yaw, width }
   }
   if (!isTrack(p)) return []
+  if (p.kind === 'contour') {
+    const boundary = outline(p)
+    const edges = knots(p)
+    const sign = area(boundary) < 0 ? 1 : -1
+    const openings: Socket[] = []
+    for (let i = 0; i < edges.length; i++) {
+      const a = boundary[i],
+        b = boundary[(i + 1) % edges.length]
+      const span = distance(a, b)
+      if (!edges[i].rail && span >= 0.35)
+        openings.push({ ...socket(blend(a, b, 0.5), direction(a, b) + sign * 90, span), edge: i })
+    }
+    return openings
+  }
   if (p.kind === 'green') {
     // Snap the full open chord to the previous edge, not a single tangent point.
     const half = (clamp(360 - Math.abs(p.turn ?? 280), 0, 180) * DEG) / 2
@@ -314,6 +333,7 @@ function roundGreen(course: Course, p: Part) {
   }
 }
 export function patchCorners(p: Part) {
+  if (p.outline) return outline(p)
   const w = (p.width ?? 2) / 2,
     l = (p.length ?? 2) / 2
   return [
@@ -412,6 +432,14 @@ export function compile(hole: Hole): Course {
         s.movers.push(p)
         include(s, [p], moverRadius(p), () => {})
         break
+      case 'contour': {
+        const { points, triangles, boundary } = contourMesh(p)
+        for (const [a, b, c] of triangles) addFace(s, p, points[a], points[b], points[c])
+        const edges = knots(p)
+        for (let i = 0; i < boundary; i++)
+          if (edges[i].rail) addWall(s, p, points[i], points[(i + 1) % boundary])
+        break
+      }
       case 'green':
         roundGreen(s, p)
         break
@@ -474,12 +502,7 @@ export function patchAt(s: Course, x: number, y: number, z: number): Part | unde
   if (cell)
     for (const p of cell.patches) {
       if (y > p.y + 0.06 || y < p.y - 0.14) continue
-      const dx = x - p.x,
-        dz = z - p.z,
-        c = Math.cos(p.yaw * DEG),
-        d = Math.sin(p.yaw * DEG)
-      if (Math.abs(dx * c + dz * d) <= p.width! / 2 && Math.abs(dx * d - dz * c) <= p.length! / 2)
-        return p
+      if (inPatch(p, x, z)) return p
     }
 }
 export const phaseAt = (p: Part, seconds: number) => (p.phase ?? 0) + (p.speed ?? 0) * seconds

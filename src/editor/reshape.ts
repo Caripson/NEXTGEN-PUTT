@@ -31,7 +31,7 @@ export function dimensions(source: Part) {
   if (p.length != null) d.push('length')
   if (p.width != null) d.push('width')
   if (p.height != null) d.push('height')
-  if (isTrack(p) && !['cross', 'fork', 'green'].includes(p.kind)) d.push('rise')
+  if (isTrack(p) && !['cross', 'fork', 'green', 'contour'].includes(p.kind)) d.push('rise')
   if (p.turn != null) d.push('turn')
   if (isArc(p)) d.push('bank')
   if (p.kind !== 'cup') d.push('yaw')
@@ -107,7 +107,12 @@ function station(p: Part, q: Point) {
 }
 function anchored(original: Part, changed: Part, q: Part, deck: Course, above: number) {
   let x: number, z: number, yaw: number
-  if (original.kind === 'green' || original.kind === 'cross' || original.kind === 'fork') {
+  if (
+    original.kind === 'contour' ||
+    original.kind === 'green' ||
+    original.kind === 'cross' ||
+    original.kind === 'fork'
+  ) {
     const a = original.yaw * DEG
     const l = original.kind === 'green' ? 'width' : 'length'
     const forward =
@@ -152,7 +157,7 @@ export class Reshape {
     readonly source: Part,
   ) {
     this.sockets = socketsFor(source)
-    if (!this.sockets.length) return
+    if (!this.sockets.length && source.kind !== 'contour') return
     const adjacent = new Map<string, Set<string>>()
     const touch = new Map<string, Set<number>>()
     const others = course.sockets.filter((q) => q.id !== source.id)
@@ -222,7 +227,8 @@ export class Reshape {
     const sockets = socketsFor(root)
     for (const b of this.branches) {
       const a = this.sockets[b.socket],
-        z = sockets[b.socket]
+        z = a.edge === undefined ? sockets[b.socket] : sockets.find((q) => q.edge === a.edge)
+      if (!z) return
       const dx = z.x - a.x,
         dz = z.z - a.z,
         dy = z.y - a.y

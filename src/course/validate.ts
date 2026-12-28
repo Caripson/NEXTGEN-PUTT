@@ -141,6 +141,7 @@ export function validate(hole: Hole, c = compile(hole)): Issue[] {
       !attached &&
       full.kind !== 'ramp' &&
       full.kind !== 'green' &&
+      full.kind !== 'contour' &&
       full.kind !== 'landing' &&
       (full.walls ?? 0) === 3 &&
       trackIds.size > 1 &&

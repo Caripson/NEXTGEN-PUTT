@@ -1,4 +1,6 @@
 import {
+  MAX_KNOTS,
+  MAX_MOUNDS,
   mounts,
   kinds,
   weatherEffects,
@@ -8,6 +10,7 @@ import {
   trims,
   type CourseFile,
 } from './model'
+import { validContour } from './contour'
 export const MAX_BYTES = 2 * 1024 * 1024
 export const MAX_PARTS = 240
 export const MAX_HOLES = 27
@@ -93,6 +96,21 @@ const part = object(
     decor: options(scenery),
     mount: options(mounts),
     mirror: bool,
+    outline: array(
+      object({ x: number(-0.5, 0.5), z: number(-0.5, 0.5), rail: bool }, ['x', 'z']),
+      MAX_KNOTS,
+      3,
+    ),
+    mounds: array(
+      object({
+        x: number(-0.5, 0.5),
+        z: number(-0.5, 0.5),
+        radius: number(0.1, 10),
+        height: number(-3, 3),
+      }),
+      MAX_MOUNDS,
+      0,
+    ),
   },
   ['id', 'kind', 'x', 'y', 'z', 'yaw'],
 )
@@ -188,6 +206,7 @@ export function readCourse(text: string): CourseFile {
   }
   check(data, schema, 'ngputt')
   for (const h of data.holes) {
+    for (const p of h.parts) if (!validContour(p)) throw new ImportError('value', 'outline')
     if (new Set(h.parts.map((p) => p.id)).size !== h.parts.length) throw new ImportError('duplicate')
   }
   return data

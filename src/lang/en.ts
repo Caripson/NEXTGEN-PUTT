@@ -425,6 +425,7 @@ export const en = {
     sand: 'Sand',
     water: 'Water',
     landing: 'Landing',
+    contour: 'Freeform green',
     decor: 'Scenery',
     cave: 'Cave',
     pyramidGate: 'Pyramid passage',

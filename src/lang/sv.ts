@@ -422,6 +422,7 @@ export const sv: Language = {
     sand: 'Sand',
     water: 'Vatten',
     landing: 'Landning',
+    contour: 'Fri green',
     decor: 'Dekor',
     cave: 'Grotta',
     pyramidGate: 'Pyramidport',

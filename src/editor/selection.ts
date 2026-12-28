@@ -16,7 +16,9 @@ import { isMovingTool } from '../course/obstacles'
 /** Track origins are sockets. Treat their midpoint as the handle when
  * selecting by area, aligning objects or finding a stable rotation centre. */
 export const middle = (p: Part): Point =>
-  isTrack(p) && p.kind !== 'green' ? trackSection(p, 0.5).center : point(p.x, p.y, p.z)
+  isTrack(p) && p.kind !== 'green' && p.kind !== 'contour'
+    ? trackSection(p, 0.5).center
+    : point(p.x, p.y, p.z)
 
 export function pivot(parts: readonly Part[]) {
   const at = point()
@@ -57,7 +59,7 @@ export function reflect(parts: readonly Part[]) {
   return parts.map((p): Part => {
     const next = { ...p, x: 2 * x - p.x, yaw: normalAngle(-p.yaw), mirror: !p.mirror }
     const full = normalize(p)
-    if (isTrack(p)) {
+    if (isTrack(p) && p.kind !== 'contour') {
       const w = full.walls!
       next.walls = (w & 12) | ((w & LEFT) << 1) | ((w & RIGHT) >> 1)
       if (isArc(p)) next.turn = -full.turn!

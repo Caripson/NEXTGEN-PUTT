@@ -168,7 +168,12 @@ function Properties({ g }: { g: Game }) {
           12,
           0.05,
         )}
-      {track && k !== 'green' && k !== 'fork' && k !== 'cross' && field('rise', t.rise, -12, 12, 0.05)}
+      {track &&
+        k !== 'contour' &&
+        k !== 'green' &&
+        k !== 'fork' &&
+        k !== 'cross' &&
+        field('rise', t.rise, -12, 12, 0.05)}
       {p.turn !== undefined && field('turn', t.turn, -360, 360, 5, '°')}
       {isArc(p) && field('bank', t.tilt, -0.9, 0.9, 0.025, 'm/m')}
       {isArc(p) && field('edgeWidth', t.edgeWidth, 0, p.width! * 0.85, 0.05)}
@@ -218,27 +223,31 @@ function Properties({ g }: { g: Game }) {
               {t.inherit}
             </button>
           )}
-          <h3>{t.rails}</h3>
-          <div className="wall-buttons">
-            {(
-              [
-                [LEFT, t.left],
-                [RIGHT, t.right],
-                [START, t.rear],
-                [END, t.front],
-              ] as const
-            ).map(([mask, label]) =>
-              k === 'green' && mask === END ? null : (
-                <button
-                  key={mask}
-                  onClick={() => d.edit({ walls: (p.walls ?? 0) ^ mask })}
-                  aria-pressed={!!((p.walls ?? 0) & mask)}
-                >
-                  {label}
-                </button>
-              ),
-            )}
-          </div>
+          {k !== 'contour' && (
+            <>
+              <h3>{t.rails}</h3>
+              <div className="wall-buttons">
+                {(
+                  [
+                    [LEFT, t.left],
+                    [RIGHT, t.right],
+                    [START, t.rear],
+                    [END, t.front],
+                  ] as const
+                ).map(([mask, label]) =>
+                  k === 'green' && mask === END ? null : (
+                    <button
+                      key={mask}
+                      onClick={() => d.edit({ walls: (p.walls ?? 0) ^ mask })}
+                      aria-pressed={!!((p.walls ?? 0) & mask)}
+                    >
+                      {label}
+                    </button>
+                  ),
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
       {(track || k === 'rail' || isMovingTool(k) || hasCustomBody(k)) && (

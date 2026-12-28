@@ -168,6 +168,7 @@
                     "tunnel",
                     "green",
                     "landing",
+                    "contour",
                     "rail",
                     "gate",
                     "rotor",
@@ -347,6 +348,71 @@
                 },
                 "mirror": {
                   "type": "boolean"
+                },
+                "outline": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      },
+                      "rail": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 48,
+                  "minItems": 3
+                },
+                "mounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      },
+                      "z": {
+                        "type": "number",
+                        "minimum": -0.5,
+                        "maximum": 0.5
+                      },
+                      "radius": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10
+                      },
+                      "height": {
+                        "type": "number",
+                        "minimum": -3,
+                        "maximum": 3
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "z",
+                      "radius",
+                      "height"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 6,
+                  "minItems": 0
                 }
               },
               "required": [
