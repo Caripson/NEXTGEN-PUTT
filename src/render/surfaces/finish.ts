@@ -828,6 +828,21 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         #endif
       `,
         )
+      const strand =
+        footprint && finish === 'sand'
+          ? `
+        // Darker, compacted intertidal sand with a pale salt deposit.
+        float level=p.y+.049*(streaks.r-.5)+.182*(ripple.r-.521)+.048*(grit-.5);
+        float salt=1.-smoothstep(.006,.039,abs(level+.674));
+        float washed=1.-smoothstep(-.722,-.654,level);
+        float lines=sin(81.*level+grit*4.31+streaks.z*3.4);
+        float terrace=smoothstep(-.97,-.82,level)*(1.-smoothstep(-.732,-.472,level));
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.676,.587,.53),washed);
+        diffuseColor.rgb*=1.+.084*terrace*lines+salt*(.097+.45*streaks.g);
+        relief+=.00124*terrace*lines+.0016*salt;
+        sheen+=.16*washed;
+      `
+          : ''
       const shade = footprint
         ? `
         vec2 contactUv=(p.xz+ngPlan.xy)*ngPlan.zw;
@@ -846,7 +861,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         shader.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\n' + shading + finishes[finish] + shade,
+            '#include <color_fragment>\n' + shading + finishes[finish] + strand + shade,
           )
           .replace(
             '#include <normal_fragment_maps>',

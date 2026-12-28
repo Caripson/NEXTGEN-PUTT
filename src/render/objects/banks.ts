@@ -3,6 +3,7 @@ import { clamp, point, seeded, type Place, type Point } from '../../course/model
 import { islands, bankLimit, type Soil } from '../../course/landform'
 export { nativeSoil, bankLimit, type Soil } from '../../course/landform'
 import { WATER, type Course } from '../../course/geometry'
+import { strand } from './strand'
 import { Art, tint } from '../art'
 import { clump } from '../botany'
 import type { Detail } from '../types'
@@ -79,6 +80,7 @@ export function banks(course: Course, roots: Root[], detail: Detail, land = isla
   const group = new T.Group()
   if (!roots.length && !land.length) return group
   const place = course.hole.conditions.place
+  const beach = land.length ? strand(course, land, detail) : undefined
   // Sort in world coordinates, not layer order. Similar roots can share
   // a grid. Tiny plants keep their own scale beside a much larger island.
   const sorted = [...roots].sort((a, b) => b.radius - a.radius || a.x - b.x || a.z - b.z)
@@ -144,38 +146,19 @@ export function banks(course: Course, roots: Root[], detail: Detail, land = isla
     }
     for (const f of land) {
       if (f.soil !== soil) continue
-      const { p, points, cols, rows, spacing } = f
+      const { p, points, cols, rows } = f
       const index = positions.length / 3
       const pigment = p.color ? tint(p.color) : base
       const rnd = seeded(436 + Math.round((p.length ?? 6) * 311))
-      const stride = Math.max(
-        1,
-        Math.ceil((points.length * land.length) / (detail === 'high' ? 9000 : 4000)),
-      )
+      const shade = beach!.light.get(f)!
       for (const [i, q] of points.entries()) {
         const { x, y, z, shelf } = q
         const damp = clamp((y - WATER) * 3.81, 0, 1)
         const variance = 0.093 * Math.sin(5.62 * x + 3.1 * z) + 0.061 * Math.cos(8.7 * z + 4.1 * x)
-        const light = (0.63 + 0.37 * damp) * (0.7 + 0.258 * shelf + variance + (rnd() - 0.5) * 0.11)
+        const light =
+          shade[i] * (0.63 + 0.37 * damp) * (0.7 + 0.258 * shelf + variance + (rnd() - 0.5) * 0.11)
         positions.push(x, y, z)
         colors.push(pigment.r * light, pigment.g * light, pigment.b * light)
-        if (detail === 'low' || q.cut || i % stride || y < WATER + 0.027 || rnd() > 0.107) continue
-        const size = clamp(spacing * (0.83 + 1.9 * rnd()), 0.04, 0.36)
-        if (bankLimit(course, x, z, size, y + size) < y + size) continue
-        if (soil === 'moss' && shelf > 0.325 && rnd() < 0.63)
-          clump(scatter, q, size * 0.9, rnd, rnd() > 0.54 ? '#719143' : '#96a942', 3)
-        else if (shelf < 0.88 && rnd() < (soil === 'rock' ? 0.71 : 0.239)) {
-          const hue = soil === 'rock' ? pigment : soil === 'moss' ? '#777166' : '#b89e81'
-          scatter.put(
-            'clod',
-            q,
-            size,
-            size * 0.78,
-            size * 1.41,
-            tint(hue, 0.56 + 0.52 * rnd()),
-            rnd() * 6.28,
-          )
-        }
       }
       for (let i = 0; i < rows - 1; i++)
         for (let j = 0; j < cols - 1; j++) {
@@ -208,5 +191,6 @@ export function banks(course: Course, roots: Root[], detail: Detail, land = isla
     group.add(mesh)
   }
   group.add(scatter.build(false))
+  if (beach) group.add(beach.group)
   return group
 }

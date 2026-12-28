@@ -75,7 +75,7 @@ interface Flight {
   end: Point
   half: number
 }
-function flightLimit(flights: Flight[], q: Point, size: number, cap: number) {
+export function flightLimit(flights: Flight[], q: Point, size: number, cap: number) {
   for (const { launch: a, end: b, half } of flights) {
     const t = clamp(((q.x - a.x) * (b.x - a.x) + (q.z - a.z) * (b.z - a.z)) / 81, 0, 1)
     if ((a.x + (b.x - a.x) * t - q.x) ** 2 + (a.z + (b.z - a.z) * t - q.z) ** 2 < (half + size) ** 2)
@@ -161,7 +161,7 @@ export function landform(c: Course, p: Part, count = 1, flights: Flight[] = laun
   }
   return { p, soil, cols, rows, points, spacing, at }
 }
-function launches(c: Course): Flight[] {
+export function launches(c: Course): Flight[] {
   return c.hole.parts
     .filter((p) => p.kind === 'ramp')
     .map((p) => {

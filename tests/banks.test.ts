@@ -79,3 +79,58 @@ test('Two hundred and forty separated bases share one surface buffer and keep a 
     disposeTree(model)
   }
 })
+
+import { islands, launches, flightLimit } from '../src/course/landform'
+import { strand } from '../src/render/objects/strand'
+
+test('Waterline detail respects both the landing corridor and the author’s planting density', () => {
+  const h = emptyHole('Tides')
+  h.parts = [
+    {
+      ...part('island', 'strand', 0, -2, -0.18, 13),
+      mount: 'sand',
+      width: 10,
+      length: 16,
+      edgeWidth: 1.55,
+      mirror: true,
+    },
+    { ...part('ramp', 'jump'), width: 1.86, length: 1.55, rise: 0.417 },
+  ]
+  const run = (vegetation: number) => {
+    const c = compile({ ...h, conditions: { ...h.conditions, vegetation } })
+    const land = islands(c)
+    const flights = launches(c)
+    assert.equal(flights.length, 1)
+    const { light, group } = strand(c, land, 'high')
+    let stones = 0,
+      tufts = 0,
+      count = 0
+    const m = new T.Matrix4()
+    const out = Array.from(light.get(land[0])!)
+    assert.equal(out.length, land[0].points.length)
+    assert.ok(out.every((v) => v >= 0.289 && v <= 1))
+    assert.ok(out.some((v) => v < 0.6))
+    group.traverse((mesh) => {
+      if (!(mesh instanceof T.InstancedMesh)) return
+      count++
+      const grass = mesh.material.userData.meadow
+      if (grass) tufts += mesh.count
+      else stones += mesh.count
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, m)
+        const q = new T.Vector3().setFromMatrixPosition(m)
+        assert.equal(flightLimit(flights, q, 0, 0), 0)
+      }
+    })
+    assert.ok(count <= 3 && stones > 35 && stones <= 1146)
+    disposeTree(group)
+    return { out, stones, tufts }
+  }
+  const grown = run(1)
+  assert.ok(grown.tufts >= 10 && grown.tufts <= 119)
+  assert.deepEqual(run(1), grown)
+  const bare = run(0)
+  assert.equal(bare.tufts, 0)
+  assert.equal(bare.stones, grown.stones)
+  assert.ok(bare.out.some((v, i) => v > grown.out[i] + 0.13))
+})

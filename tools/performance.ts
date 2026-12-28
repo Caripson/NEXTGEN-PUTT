@@ -13,6 +13,7 @@ import { readFile } from 'node:fs/promises'
 const {
   TOUR,
   CAPACITY,
+  COURSE,
   PAN,
   ENGINE = 'webkit',
   DETAIL = 'auto',
@@ -152,9 +153,12 @@ try {
   }
   console.log(info)
   const scenarios: Awaited<ReturnType<typeof steady>>[] = []
-  if (CAPACITY) {
-    const bytes = atCapacity()
-    const src = readCourse(bytes).holes[0]
+  if (CAPACITY || COURSE) {
+    const bytes = COURSE ? await readFile(COURSE, 'utf8') : atCapacity()
+    const files = readCourse(bytes)
+    if (files.holes.length !== 1) throw Error('Use one hole for the Studio performance run')
+    const src = files.holes[0]
+    const prefix = COURSE ? src.name : 'Full'
     await button(en.studio).click()
     await page.locator('input[type=file]').setInputFiles({
       name: 'capacity.ngputt.json',
@@ -166,7 +170,7 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download'), button(en.saveFile).click()])
     const file = readCourse(await readFile(await download.path(), 'utf8')).holes[0]
     if (
-      file.parts.length !== MAX_PARTS ||
+      (!COURSE && file.parts.length !== MAX_PARTS) ||
       file.id === src.id ||
       JSON.stringify(file.parts) !== JSON.stringify(src.parts)
     )
@@ -179,7 +183,7 @@ try {
       const start = await size()
       const { times, rendered } = await dragProbe(page, frames, orbit)
       const sample = {
-        ...report(orbit ? 'Full orbit' : 'Full pan', times),
+        ...report(prefix + (orbit ? ' orbit' : ' pan'), times),
         start,
         end: await size(),
         rendered,
@@ -187,18 +191,18 @@ try {
       scenarios.push(sample)
       console.log('Color clear during', rendered, 'frame intervals')
     }
-    scenarios.push(await steady('Full plan'))
+    scenarios.push(await steady(prefix + ' plan'))
     await pic('plan')
     if (PAN) await drag(false)
     await button('3D').click()
-    scenarios.push(await steady('Full inspection'))
+    scenarios.push(await steady(prefix + ' inspection'))
     await pic('inspection')
     if (PAN) await drag(true)
     await button(en.test).click()
     await power.fill('320')
-    scenarios.push(await steady('Full aim'))
+    scenarios.push(await steady(prefix + ' aim'))
     await pic('aim')
-    scenarios.push(await stroke('Full rolling'))
+    scenarios.push(await stroke(prefix + ' rolling'))
   } else if (TOUR) {
     for (const [i, place] of tourPlaces.entries()) {
       await button(en.studio).click()
@@ -226,7 +230,7 @@ try {
   mkdirSync('.artifacts', { recursive: true })
   const file =
     OUTPUT ??
-    `.artifacts/perf-${CAPACITY ? 'full-' : TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
+    `.artifacts/perf-${COURSE ? 'course-' : CAPACITY ? 'full-' : TOUR ? 'tour-' : ''}${ENGINE}-${width}-${height}-${DETAIL}.json`
   writeFileSync(file, JSON.stringify({ info, scenarios }, null, 2))
   console.log('Saved', file)
 } finally {
