@@ -15,6 +15,7 @@
     "src/editor/palette.ts",
     "src/editor/templates.ts",
     "src/editor/quickBuild.ts",
+    "src/editor/lesson.ts",
     "src/editor/route.ts",
     "src/editor/connector.ts",
     "src/editor/profile.ts",

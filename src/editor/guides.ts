@@ -499,6 +499,31 @@ export class Guides {
       if (hover) ring(hover, pad.radius, '#e1fff5', false)
     }
   }
+  suggestions(targets: readonly Point[], from: number) {
+    if (from >= targets.length) return
+    this.layer()
+    for (let i = from; i < targets.length; i++) {
+      const at = this.project(targets[i])
+      const next = i === from
+      if (i + 1 < targets.length)
+        this.path(
+          'M' + pos(at) + 'L' + pos(this.project(targets[i + 1])),
+          '#f9fff9be',
+          2,
+          'none',
+          '4 7',
+        )
+      this.disc(
+        at,
+        next ? 22 : 15,
+        next ? '#113944f7' : '#072334a0',
+        next ? '#fee48d' : '#cffae6',
+        next ? 3 : 1.75,
+        next ? 'none' : '3 4',
+      )
+      this.text(at, String(i + 1), next ? '#ffe09b' : '#cffae6', next ? 18 : 14)
+    }
+  }
   route(sketch: Sketch, hover?: Point, snap = true) {
     const { pins, active, options, join, target } = sketch.data,
       plan = sketch.plan

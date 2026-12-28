@@ -1,6 +1,25 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  lesson: {
+    title: 'Bygg med guiden',
+    name: 'Mitt första hål',
+    intro: 'Rita en väg, måla palmer och prova ett hinder i ditt första hål.',
+    all: 'Alla verktyg',
+    steps: ['Rita banan', 'Måla miljön', 'Prova ett hinder'],
+    pins: ['Sätt start', 'Sätt punkt 2', 'Sätt kopp'],
+    draw: [
+      'Tryck på 1 för att sätta ut bollen. Du kan också välja en egen startpunkt.',
+      'Tryck på 2 för att dra ut en raksträcka.',
+      'Tryck på 3 för en kurva med rund green. Välj Bygg om du vill spela rakt fram.',
+      'Sista punkten blir kopp. Dra i punkterna för att ändra formen eller välj Bygg.',
+    ],
+    plants: 'Måla vidare eller välj Nästa för att se banan i 3D.',
+    miss: 'Måla lite längre från sargen eller välj Kanta banan.',
+    review: 'Välj ett hinder och dra för att vrida banan. Välj Alla verktyg för att fortsätta bygga.',
+    check: 'Öppna Kontroll för att se vad som behöver rättas.',
+    clear: 'Dra för att vrida banan. Välj Alla verktyg för att placera egna hinder.',
+  },
   map: {
     title: 'Slagkarta',
     axes: 'Jämför',

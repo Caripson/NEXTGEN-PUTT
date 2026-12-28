@@ -61,19 +61,19 @@ export const en: WelcomeText = {
   studio: 'Course Studio',
   studioTitle: 'Build your first hole',
   studioIntro:
-    'Start with a blank canvas, pick a template or redesign a tour hole. Your changes go into a copy.',
+    'Follow the guide from the first curve to the first putt. In Quick build you can also start with a layout, from a straight to a two-level crossing.',
   build: [
     [
-      'Lay out the course',
-      'Choose the First putt template. Drag the cup to move it or add a curve at a turquoise connection point.',
+      'Draw a path',
+      'Tap the three numbered points or choose a route of your own. Drag a point to adjust the bend. Choose Apply.',
     ],
     [
       'Set the scene',
-      'Set the landscape, light and wind. Use Brush to plant a row of palms or add a cave over the lane. Switch to 3D to inspect the heights.',
+      'Plant palms with your finger or choose Line the course. Place a cave or a pyramid passage over the straight and explore your hole in 3D.',
     ],
     [
       'Playtest and share',
-      'Play it yourself or let the computer take a shot. Challenge a friend on this device or export a .ngputt.json file they can import in Course Studio.',
+      'Play it yourself or run an AI test. Open All tools to change the wind, paint sand or analyse a jump. Share the hole as a .ngputt.json file.',
     ],
   ],
   bonus: 'More holes made with Course Studio',

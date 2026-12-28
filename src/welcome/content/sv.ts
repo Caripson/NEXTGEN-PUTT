@@ -59,19 +59,19 @@ export const sv = {
   studio: 'Course Studio',
   studioTitle: 'Bygg ditt första hål',
   studioIntro:
-    'Börja på en tom yta, välj en mall eller bygg om ett hål från touren. Originalet ligger kvar.',
+    'Följ guiden från första kurvan till första putten. I Snabbbygge kan du börja med en färdig form, från en enkel raksträcka till en bro i två plan.',
   build: [
     [
-      'Lägg ut banan',
-      'Välj mallen Första putten. Flytta koppen med ett drag eller anslut en kurva vid en turkos fästpunkt.',
+      'Rita vägen',
+      'Tryck på de tre numrerade punkterna eller välj din egen väg. Dra i en punkt för att justera kurvan. Tryck på Bygg.',
     ],
     [
       'Forma miljön',
-      'Välj miljö, ljus och vind. Dra ut en rad palmer med Pensel eller lägg en grotta över banan. Växla till 3D för att se höjderna.',
+      'Måla palmer med fingret eller välj Kanta banan. Lägg en grotta eller pyramidport över raksträckan och titta på banan i 3D.',
     ],
     [
       'Provspela och dela',
-      'Prova själv eller låt datorn slå. Bjud sedan in en vän på samma skärm eller exportera en .ngputt.json-fil som går att importera i Bygg bana.',
+      'Spela själv eller välj AI-test. Öppna Alla verktyg för att ändra vind, måla sand eller analysera ett hopp. Dela hålet som en .ngputt.json-fil.',
     ],
   ],
   bonus: 'Fler hål byggda i Course Studio',

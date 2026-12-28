@@ -1,5 +1,24 @@
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  lesson: {
+    title: 'Guided build',
+    name: 'My first hole',
+    intro: 'Draw a route, paint palms and try an obstacle on your first hole.',
+    all: 'All tools',
+    steps: ['Draw a path', 'Paint scenery', 'Try an obstacle'],
+    pins: ['Place start', 'Place point 2', 'Place cup'],
+    draw: [
+      'Tap 1 to place the ball or pick your own starting point.',
+      'Tap 2 to lay out a straight.',
+      'Tap 3 for a curve and a round green. Choose Apply to keep the route straight.',
+      'The last point becomes the cup. Drag points to adjust the path or choose Apply.',
+    ],
+    plants: 'Keep painting or choose Next to see your hole in 3D.',
+    miss: 'Paint a little further from the rail or choose Line the course.',
+    review: 'Pick an obstacle and drag to turn the course. Choose All tools to keep building.',
+    check: 'Open Checks to see what needs fixing.',
+    clear: 'Drag to turn the course. Choose All tools to place your own obstacles.',
+  },
   map: {
     title: 'Shot map',
     axes: 'Compare',

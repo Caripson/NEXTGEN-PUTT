@@ -18,6 +18,7 @@ import {
   normalAngle,
   tourPlaces,
   flagFor,
+  singleFlag,
   type Hole,
 } from './course/model'
 import { Database } from './storage/database'
@@ -25,7 +26,7 @@ import { Library, downloadFile } from './storage/courses'
 import type { BuildSession } from './editor/buildSession'
 import type { Recipe } from './editor/quickBuild'
 import type { Studio, ToolShelf } from './editor/studio'
-import { copyOf, Draft, type Snapshot } from './editor/draft'
+import { copyOf, Draft, emptyHole, type Snapshot } from './editor/draft'
 import type { Point } from './course/model'
 import type { Shot } from './simulation/physics'
 import { Controls } from './input/controls'
@@ -158,7 +159,7 @@ export class Game {
     if (this.challenge) return this.challenge.flag
     if (this.round && this.round.mode !== 'quick' && this.round.mode !== 'test')
       return this.round.index + 1
-    return this.placeNumber
+    return this.course ? singleFlag(this.course.hole) : 9
   }
   get placeNumber() {
     return this.course ? flagFor(this.course.hole.conditions.place) : 9
@@ -302,6 +303,11 @@ export class Game {
         )
       }
       if (action === 'studio' && value === 'build') return await this.quickBuild()
+      if (action === 'studio' && value === 'learn') {
+        await this.library.open()
+        if (!this.closed) await this.learn()
+        return
+      }
       if (action === 'studio' && value) {
         const { scenes, example } = await import('./editor/scenes')
         const id = scenes.find((scene) => scene === value)
@@ -519,7 +525,7 @@ export class Game {
     try {
       session.update(patch)
       const next = compile(session.layout.hole)
-      const flag = flagFor(next.hole.conditions.place)
+      const flag = singleFlag(next.hole)
       if (prev.place === session.choice.place) this.world!.rebuild(next, flag)
       else {
         session.progress = 0
@@ -560,7 +566,10 @@ export class Game {
     this.screen = 'library'
     this.changed()
   }
-  async edit(snapshot: Snapshot) {
+  async learn() {
+    await this.edit({ hole: emptyHole(this.lang.lesson.name) }, true)
+  }
+  async edit(snapshot: Snapshot, lesson = false) {
     this.busy = 0
     this.toast = ''
     this.round = undefined
@@ -594,7 +603,8 @@ export class Game {
         }
       }
     }
-    if (!this.library.find(d.hole.id)) void this.saveDraft()
+    if (lesson) studio.startLesson()
+    else if (!this.library.find(d.hole.id)) void this.saveDraft()
     await this.setCourse(d.hole)
     this.world?.setTrace([])
     studio.invalidate()
@@ -689,7 +699,7 @@ export class Game {
     this.previewing = true
     const next = compile(setup.hole)
     this.changed()
-    await this.world?.load(next, flagFor(next.hole.conditions.place))
+    await this.world?.load(next, singleFlag(next.hole))
     if (id === this.setupSequence) {
       this.course = next
       this.previewing = false
@@ -842,7 +852,7 @@ export class Game {
     if (this.course?.hole !== holes[0] || ['local', 'tour', 'playoff'].includes(mode))
       await this.setCourse(
         holes[0],
-        ['local', 'tour', 'playoff'].includes(mode) ? 1 : flagFor(holes[0].conditions.place),
+        ['local', 'tour', 'playoff'].includes(mode) ? 1 : singleFlag(holes[0]),
       )
     this.setup = undefined
     this.round = createRound(mode, holes, players, this.course!, seed)
@@ -915,7 +925,8 @@ export class Game {
     if (this.screen === 'pause') this.resume()
     else if (this.screen === 'library' || this.screen === 'setup') void this.home()
     else if (this.screen === 'studio' && this.studio) {
-      if (this.studio.timing) this.studio.endTiming(false)
+      if (this.studio.lesson) this.studio.leaveLesson()
+      else if (this.studio.timing) this.studio.endTiming(false)
       else if (this.studio.survey?.inView) this.studio.previewShot(false)
       else if (this.studio.survey) this.studio.closeSurvey()
       else if (this.studio.sculpt) this.studio.finishSculpt(false)
@@ -1237,7 +1248,7 @@ export class Game {
       frame.preview = this.studio.forecast
       frame.omit = this.studio.cutaway?.ids
       frame.grid = this.studio.d.grid
-      frame.hidden = true
+      frame.hidden = this.studio.lesson !== 'review'
       frame.hidePole = !this.studio.d.view.inspect
       frame.time.hideScenery = !this.studio.showScenery
       frame.time.targeting = this.studio.targeting

@@ -45,9 +45,10 @@ export class Sketch {
   constructor(
     private course: Course,
     private notify: () => void,
+    options?: Partial<Omit<PathOptions, 'complete'>>,
   ) {
     const complete = !course.hole.parts.some((p) => p.kind === 'tee' || p.kind === 'cup')
-    this.state = { pins: [], active: -1, options: pathDefaults(complete) }
+    this.state = { pins: [], active: -1, options: { ...pathDefaults(complete), ...options, complete } }
     this.sockets = joins(course)
     this.capacity = MAX_PARTS - course.hole.parts.length
   }

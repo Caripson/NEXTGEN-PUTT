@@ -40,6 +40,9 @@ export const places = [...tourPlaces, ...studioPlaces] as const
 export type StudioPlace = (typeof studioPlaces)[number]
 export type TourPlace = (typeof tourPlaces)[number]
 export const isTourPlace = (id: Place): id is TourPlace => tourPlaces.some((key) => key === id)
+// A newly built hole has no tour number, even if it uses Krabi's scenery.
+export const singleFlag = ({ id }: Pick<Hole, 'id'>) =>
+  Math.max(1, 1 + tourPlaces.findIndex((place) => place === id))
 export const flagFor = (id: Place) => (isTourPlace(id) ? tourPlaces.indexOf(id) + 1 : 1)
 export const surfaces = ['felt', 'wood', 'stone', 'sand', 'rough'] as const
 export const trims = ['wood', 'brass', 'stone', 'rubber'] as const

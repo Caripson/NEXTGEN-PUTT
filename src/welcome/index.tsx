@@ -69,10 +69,22 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
           <h2>{t.studioTitle}</h2>
           <p>{t.studioIntro}</p>
           <Steps items={t.build} />
-          <a className="action" href={play + '?studio'}>
-            {t.openStudio}
-            <Icon name="arrow" />
-          </a>
+          <div className="build-actions">
+            <a className="action" href={play + '?studio=learn'}>
+              {game.lesson.title}
+              <Icon name="arrow" />
+            </a>
+            <div>
+              <a href={play + '?studio=build'}>
+                <Icon name="route" size={19} />
+                {game.forge.title}
+              </a>
+              <a href={play + '?studio'}>
+                <Icon name="layers" size={19} />
+                {t.openStudio}
+              </a>
+            </div>
+          </div>
         </div>
         <figure>
           <div className="studio-preview">

@@ -14,6 +14,7 @@ import { ShapeBar } from './ShapeBar'
 import { SurveyPanel } from './SurveyPanel'
 import { TimingPanel } from './TimingPanel'
 import { ShotLab } from './ShotLab'
+import { Lesson } from './Lesson'
 import { DrawPath } from './DrawPath'
 import { Inspector } from './Inspector'
 import { Palette } from './Palette'
@@ -32,7 +33,7 @@ export function Editor({ g }: { g: Game }) {
   const small = s.small
   useLayoutEffect(() => {
     const root = ref.current?.parentElement
-    if (!root) return
+    if (!root || s.lesson) return
     if (s.survey?.inView) return
     const header = root.querySelector('.studio-header')!
     const history = root.querySelector('.history-tools')!
@@ -76,6 +77,7 @@ export function Editor({ g }: { g: Game }) {
     s,
     small,
     s.drawer,
+    s.lesson,
     s.sketch,
     s.sculpt,
     s.survey,
@@ -97,6 +99,20 @@ export function Editor({ g }: { g: Game }) {
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
+      if (s.lesson) {
+        if (e.code === 'KeyF') s.fit()
+        else if ((e.metaKey || e.ctrlKey) && (e.code === 'KeyZ' || e.code === 'KeyY')) {
+          const redo = e.shiftKey || e.code === 'KeyY'
+          if (s.sketch) {
+            if (redo) s.sketch.redo()
+            else s.sketch.undo()
+          }
+          if (s.landscape) s.refreshPlanting(redo ? 'redo' : 'undo')
+        } else if (e.code === 'Enter' && !(e.target as HTMLElement).closest('button')) s.nextLesson()
+        else return
+        e.preventDefault()
+        return
+      }
       if (s.timing) {
         const m = s.timing
         const cmd = e.metaKey || e.ctrlKey
@@ -402,7 +418,9 @@ export function Editor({ g }: { g: Game }) {
           if (isTool(kind)) s.drop(kind, e.clientX, e.clientY)
         }}
       />
-      {s.timing ? (
+      {s.lesson ? (
+        <Lesson g={g} />
+      ) : s.timing ? (
         <TimingPanel g={g} />
       ) : s.survey ? (
         <SurveyPanel g={g} />

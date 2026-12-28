@@ -1,5 +1,5 @@
 import { type Course } from '../course/geometry'
-import { flagFor, type Hole, type Point } from '../course/model'
+import { singleFlag, type Hole, type Point } from '../course/model'
 import { Recorder, type Clip } from '../replay/timeline'
 import { classic } from '../rules/styles'
 import { active, commit, createRound, settle } from '../rules/match'
@@ -63,7 +63,7 @@ export function studyShot(c: Course, { lie, shot, seed }: StudyQuery): StudyResu
   r.tick = shot.tick
   const s = commit(r, c, shot)
   if (!s || lie.strokes >= 8 || shot.tick < 0) throw Error('Invalid trial')
-  const record = new Recorder(c, r, s, flagFor(c.hole.conditions.place))
+  const record = new Recorder(c, r, s, singleFlag(c.hole))
   let metres = 0,
     peak = 0,
     airborne = 0

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compile } from '../src/course/geometry'
-import { tourPlaces } from '../src/course/model'
+import { tourPlaces, singleFlag } from '../src/course/model'
 import { destination } from '../src/rules/progression'
 import { createRound, type Round } from '../src/rules/match'
 import { participant } from '../src/rules/setup'
@@ -10,6 +10,8 @@ import { original } from './helpers'
 test('Quick Play advances around the entire tour in order, including Krabi → Tylösand', () => {
   for (const [i, id] of tourPlaces.entries()) {
     const h = original(id)
+    assert.equal(singleFlag(h), i + 1)
+    assert.equal(singleFlag({ ...h, id: 'my-copy' }), 1)
     const r = createRound('quick', [h], [participant(0, 'Test')], compile(h), 1)
     const at = (i + 1) % tourPlaces.length
     for (const stage of ['ready', 'handoff', 'moving'] as const)

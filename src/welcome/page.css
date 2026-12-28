@@ -704,6 +704,26 @@ figcaption p {
   color: #93e5d6;
   background: #8be6d91c;
 }
+.build-actions {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.build-actions > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 22px;
+}
+.build-actions > div a {
+  color: var(--sea);
+  gap: 8px;
+  font-size: 15px;
+  min-height: 44px;
+}
+.build-actions > div a:hover {
+  color: var(--paper);
+}
 .build figure {
   min-width: 0;
 }

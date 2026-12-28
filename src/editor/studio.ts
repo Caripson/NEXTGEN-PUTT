@@ -40,6 +40,8 @@ import { Lab, type LabSettings } from './lab'
 import { Sculpt, SculptGesture } from './sculpt'
 import { Landscape } from './landscape'
 import { Survey, surfacePoint, type Marker } from './survey'
+import { lessonPath, prompts, stations, surround, tryObstacle, type Fixture } from './lesson'
+import { compose, type Composition } from '../render/composition'
 import { Sketch } from './sketch'
 import { swatches } from '../course/finishes'
 import { isPatch } from '../course/contour'
@@ -247,6 +249,9 @@ export class Studio {
   landscape?: Landscape
   sculpt?: Sculpt
   private previewCourse?: Course
+  lesson?: 'draw' | 'paint' | 'review'
+  private composition?: Composition
+  fixture?: Part
   sketch?: Sketch
   survey?: Survey
   timing?: Timing
@@ -390,8 +395,8 @@ export class Studio {
       locked: false,
       reduced: true,
       range: v.distance,
-      offsetX: a ? (a.width - a.left - a.right) / (2 * a.width) : 0,
-      offsetY: a ? (a.height - a.top - a.bottom) / (2 * a.height) : 0,
+      offsetX: a ? (a.width - a.left - a.right) / (2 * a.width) + (this.composition?.x ?? 0) : 0,
+      offsetY: a ? (a.height - a.top - a.bottom) / (2 * a.height) + (this.composition?.y ?? 0) : 0,
     }
   }
   fit() {
@@ -399,11 +404,32 @@ export class Studio {
     const { width, height, left, right, top, bottom } = this.area
     const w = Math.max(50, right - left),
       h = Math.max(50, bottom - top)
-    const extra = this.sketch?.plan.pieces
+    const extra =
+      this.lesson === 'draw' && (this.sketch?.data.pins.length ?? 0) < 3
+        ? prompts
+        : this.sketch?.plan.pieces
     const c = extra?.length
       ? compile({ ...this.d.hole, parts: [...this.d.hole.parts, ...extra] })
       : (this.previewCourse ?? this.visible)
     this.d.fit(w / h, this.showScenery, c)
+    if (this.lesson === 'review') {
+      const v = this.d.view
+      v.pitch = -0.22
+      this.composition = compose(
+        c,
+        v.focus,
+        studioAngle(true, v.pitch),
+        baseFov(width, height),
+        { width, height },
+        { width: w, height: h },
+        w / h > 1.3 ? 46 : -23,
+        true,
+      )
+      v.yaw = this.composition.angle
+      v.distance = this.composition.distance
+      this.invalidate()
+      return
+    }
     const range = fitCourse(
       c,
       this.d.view.focus,
@@ -905,6 +931,58 @@ export class Studio {
     this.previousView = undefined
     this.invalidate()
   }
+  startLesson() {
+    if (this.d.hole.parts.length) return
+    this.lesson = 'draw'
+    this.startPath()
+    this.refit = true
+    this.invalidate()
+  }
+  nextLesson() {
+    this.cancel()
+    if (this.lesson === 'draw' && this.sketch && !this.sketch.plan.problem) {
+      this.finishPath(true)
+      if (this.sketch) return
+      const island = surround(this.d.course)
+      if (island) this.d.stamp([island])
+      this.lesson = 'paint'
+      this.startLandscape()
+      return
+    }
+    if (this.lesson === 'paint' && this.landscape) {
+      this.finishLandscape(this.landscape.changed)
+      if (this.landscape) return
+      this.d.select()
+      this.lesson = 'review'
+      this.planScenery = true
+      if (!this.d.view.inspect) this.inspect()
+      this.refit = true
+      this.invalidate()
+    }
+  }
+  tryFixture(kind?: Fixture) {
+    if (this.lesson !== 'review') return
+    this.cancel()
+    const proposed = kind && tryObstacle(this.d.course, kind)
+    this.previewCourse = proposed?.preview
+    this.fixture = proposed?.part
+    this.world.rebuild(this.previewCourse ?? this.d.course)
+    this.invalidate()
+  }
+  leaveLesson() {
+    this.cancel()
+    if (this.lesson === 'review') {
+      this.previewCourse = undefined
+      if (this.fixture && !this.d.stamp([this.fixture])) this.world.rebuild(this.d.course)
+      this.tab = this.fixture ? 'properties' : 'parts'
+      this.fixture = undefined
+    }
+    this.composition = undefined
+    this.lesson = undefined
+    this.drawer = !this.small
+    this.refit = true
+    this.invalidate()
+  }
   startPath() {
     this.cancel()
     this.previousView = { drawer: this.drawer, view: structuredClone(this.d.view), pan: this.pan }
@@ -915,7 +993,11 @@ export class Studio {
     this.d.view.inspect = false
     this.d.view.yaw = this.d.view.pitch = 0
     this.drawer = !this.small
-    this.sketch = new Sketch(this.d.course, () => this.refreshPath())
+    this.sketch = new Sketch(
+      this.d.course,
+      () => this.refreshPath(),
+      this.lesson ? lessonPath : undefined,
+    )
     if (this.small && this.sketch.sockets.length) this.refit = true
     this.invalidate()
   }
@@ -951,6 +1033,13 @@ export class Studio {
   private drawPoint(at: XY, index: number) {
     const sketch = this.sketch!
     const pins = sketch.data.pins
+    if (
+      this.lesson &&
+      index === pins.length &&
+      stations[index] &&
+      dist(this.screen(stations[index]), at) < 27
+    )
+      return { ...stations[index] }
     const section =
       sketch.data.target && index === pins.length
         ? Math.min(pins.length - 1, sketch.data.active + 1)
@@ -1225,7 +1314,7 @@ export class Studio {
       }
       return
     }
-    if (this.sketch && this.d.view.inspect) {
+    if (this.lesson === 'review' || (this.sketch && this.d.view.inspect)) {
       const v = this.d.view
       this.drag = {
         kind: this.pan || e.button === 1 ? 'pan' : 'orbit',
@@ -1710,6 +1799,11 @@ export class Studio {
           ? this.drawPoint(this.cursor, this.sketch.data.pins.length)
           : undefined
       guides.route(this.sketch, hover, this.d.snap)
+      if (this.lesson) guides.suggestions(stations, this.sketch.data.pins.length)
+      guides.write(root)
+      return
+    }
+    if (this.lesson === 'review') {
       guides.write(root)
       return
     }
