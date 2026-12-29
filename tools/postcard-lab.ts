@@ -11,7 +11,9 @@ import {
   flagFor,
   type Hole,
   type Place,
-  type TourPlace,
+  type OriginalId,
+  isExpedition,
+  singleFlag,
 } from '../src/course/model'
 import { classic } from '../src/rules/styles'
 import { windAt } from '../src/simulation/world'
@@ -56,11 +58,11 @@ export function shoot() {
           ? template(id, id as Starter)
           : isExample
             ? example(id as Scene)
-            : await fetchHole(id as TourPlace))
+            : await fetchHole(id as OriginalId))
     const course = compile(source)
     const ball = startBall(course)
     const env = course.hole.conditions
-    await world.load(course, flagFor(env.place))
+    await world.load(course, isExpedition(id) ? singleFlag(source) : flagFor(env.place))
     const seconds = id === 'krabi' ? 4.4 : 2.9
     const survey =
       (card && (isStarter || !isExample)) ||
@@ -90,7 +92,7 @@ export function shoot() {
       guide: 'off' as const,
       aim: 0,
     }
-    const compact = narrow || isExample
+    const compact = narrow || isExample || isExpedition(id)
     world.camera.clearViewOffset()
     world.rig.reset()
     world.rig.update = (c, v, delta, w, h) => {
@@ -130,7 +132,17 @@ export function shoot() {
             : compact
               ? 1.78
               : 1.55
-      const height = landscape ? 1.51 : hero ? (compact ? 0.416 : 0.281) : isExample ? 0.831 : 0.594
+      const height = landscape
+        ? 1.51
+        : isExpedition(id)
+          ? 0.661
+          : hero
+            ? compact
+              ? 0.416
+              : 0.281
+            : isExample
+              ? 0.831
+              : 0.594
       const eye = offset(ball, yaw, -d, 0, height)
       const pitch = landscape
         ? id === 'cenote'
@@ -138,13 +150,17 @@ export function shoot() {
           : id === 'giza'
             ? -6
             : 0.83
-        : hero
-          ? compact
-            ? 7.1
-            : 5.7
-          : compact
-            ? 8.3
-            : 9.1
+        : isExpedition(id)
+          ? id === 'aurora-pass'
+            ? 1
+            : 5.1
+          : hero
+            ? compact
+              ? 7.1
+              : 5.7
+            : compact
+              ? 8.3
+              : 9.1
       const aim = offset(eye, yaw, 5, 0, -5 * Math.tan(pitch * DEG))
       cam.position.set(eye.x, eye.y, eye.z)
       cam.lookAt(aim.x, aim.y, aim.z)

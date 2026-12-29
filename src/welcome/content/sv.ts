@@ -1,12 +1,13 @@
 export const sv = {
   title: 'NEXTGEN PUTT · Minigolf i 3D',
   skip: 'Hoppa till guiden',
-  nav: ['Så spelar du', 'Bygg bana', 'Utveckla'],
+  nav: ['Så spelar du', 'Expedition', 'Bygg bana', 'Utveckla'],
   menu: 'Meny',
   editScene: 'Redigera',
   playHere: 'Starta en match här',
   guide: 'Modulguide',
-  intro: 'Spela minigolf från Tylösand till Krabi. Bygg egna hål och utmana vännerna på samma skärm.',
+  intro:
+    'Spela 14 hål från Tylösand till Singapore. Bygg egna banor och utmana vännerna på samma skärm.',
   play: 'Starta spelet',
   how: 'Så spelar du',
   hole: 'Hål',
@@ -47,12 +48,17 @@ export const sv = {
   hard: 'Förbi koppen. Prova lite mindre kraft.',
   wide: 'Nästan! Finjustera siktet.',
   ace: 'I på ett! Prova en vallning också.',
+  downloadRound: 'Hämta rundan',
+  challenge: 'Fem svåra hål · Par 27',
+  journey:
+    'Korsa en vallgrav, hoppa över ett vattenfall och spela på två våningar i norrsken. Varje hål har en spelväg på ungefär 49 till 76 meter.',
+  tryOne: 'Spela hålet',
   world: 'Världstour',
   worldInfo:
     'Spela nio hål i ordning, från svenska västkusten till den sista solstrimman i Thailand. Par 27.',
   match: 'Lokal match',
   matchInfo:
-    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj ett, tre eller nio hål eller gör en egen spellista.',
+    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj 1, 3, 5, 9 eller alla 14 hål, eller gör en egen spellista.',
   beat: 'Slå det där!',
   beatInfo:
     'Öppna Repriser efter rundan. Välj ett slag och turas om att slå från samma läge i samma vind.',

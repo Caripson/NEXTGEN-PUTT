@@ -10,6 +10,7 @@ import { sv, type WelcomeText } from './content/sv'
 import { en } from './content/en'
 import { BonusHoles } from './BonusHoles'
 import { Develop } from './Develop'
+import { Expedition } from './Expedition'
 import { Invitation, Mark } from './Invitation'
 import { Practice } from './Practice'
 import { photo, play, repo } from './shared'
@@ -199,6 +200,7 @@ function Welcome() {
           </div>
           <Modes t={t} />
         </section>
+        <Expedition t={t} game={game} />
         <Workshop lang={lang} t={t} game={game} />
         <Develop t={t} />
       </main>

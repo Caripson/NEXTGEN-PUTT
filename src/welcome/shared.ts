@@ -6,5 +6,5 @@ export const pictures = import.meta.glob<string>('./pictures/*.webp', {
   import: 'default',
 })
 export const photo = (id: string) => pictures['./pictures/' + id + '.webp']
-export const anchors = ['play', 'studio', 'develop']
+export const anchors = ['play', 'expedition', 'studio', 'develop']
 export const digits = (n: number) => String(n).padStart(2, '0')

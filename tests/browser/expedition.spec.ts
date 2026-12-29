@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { readCourse } from '../../src/course/format'
 import { expeditions } from '../../src/course/catalog'
 import { expeditionIds, originalIds } from '../../src/course/model'
 import { button, begin, strokes } from './flows'
@@ -105,5 +107,71 @@ test('All fourteen or just the hard five fit a phone and lead to the selected co
   expect(r.holes.map((h) => h.id)).toEqual([originalIds[13], ...expeditionIds.slice(0, 4)])
   await page.evaluate(paintedFrames)
   await page.screenshot({ path: info.outputPath('neon-phone.jpg'), quality: 91 })
+  expect(issues).toEqual([])
+})
+
+test('The welcome gallery links to the five correct matches and editable copies', async ({
+  page,
+}, info) => {
+  test.setTimeout(780000)
+  const issues: string[] = []
+  page.on('pageerror', (err) => issues.push(err.message))
+  page.on('response', (resp) => {
+    if (resp.status() >= 400) issues.push(resp.url())
+  })
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'ngputt.preferences.v1',
+      JSON.stringify({
+        quality: 'low',
+        language: 'en',
+        reduced: true,
+        muted: true,
+      }),
+    ),
+  )
+  const selection = page.locator('#expedition')
+  await page.setViewportSize({ width: 1320, height: 840 })
+  await page.goto('./#expedition')
+  await expect(selection.locator('a.action')).toHaveAttribute('href', /play\/?\?expedition$/)
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    selection.locator('a[download]').click(),
+  ])
+  const group = readCourse(await readFile(await file.path(), 'utf8'))
+  expect(group.holes.map((h) => h.id)).toEqual([...expeditionIds])
+  for (const [i, id] of expeditionIds.entries()) {
+    const entry = expeditions[id]
+    const pick = selection.getByRole('button', { name: entry.name })
+    await pick.focus()
+    await pick.press('Enter')
+    await expect(pick).toHaveAttribute('aria-pressed', 'true')
+    await expect(selection.locator('h3')).toHaveText(entry.name)
+    await selection.locator('img').evaluate((img) => (img as HTMLImageElement).decode())
+    await selection.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    if (i === 0 || i === 3)
+      await page.screenshot({ path: info.outputPath(id + '-cover.jpg'), quality: 91 })
+    const link = selection.locator('a[href*="?match="]')
+    await expect(link).toHaveAttribute('href', new RegExp('play/\\?match=' + id + '$'))
+    await link.click()
+    await expect(button(page, 'Start match')).toBeEnabled({ timeout: 95000 })
+    await expect(page.locator('canvas#world')).toHaveAttribute('aria-label', entry.name)
+    await page.goto('./#expedition')
+    await pick.tap()
+    const edit = selection.locator('a[href*="?studio="]')
+    await expect(edit).toHaveAttribute('href', new RegExp('play/\\?studio=' + id + '$'))
+    await edit.tap()
+    const exporter = button(page, 'Export')
+    await expect(exporter).toBeVisible({ timeout: 95000 })
+    const [download] = await Promise.all([page.waitForEvent('download'), exporter.tap()])
+    const copy = readCourse(await readFile(await download.path(), 'utf8')).holes[0]
+    expect(copy.id).not.toBe(id)
+    expect(copy.parts).toEqual(group.holes[i].parts)
+    expect(copy.conditions).toEqual(group.holes[i].conditions)
+    await page.setViewportSize(i === 2 ? { width: 390, height: 844 } : { width: 1320, height: 840 })
+    await page.goto('./#expedition')
+  }
+  await selection.locator('a.action').click()
+  await expect(button(page, 'Start Expedition')).toBeEnabled({ timeout: 95000 })
   expect(issues).toEqual([])
 })
