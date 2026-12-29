@@ -127,7 +127,7 @@ test('Every original keeps decorative prop centres outside the playable lanes', 
 })
 
 test('3,360 tee shots finish once with a finite pose and a playable lie after every stop', () => {
-  const endEvents = new Set(['fault', 'stop', 'cup', 'splash'])
+  const endEvents = new Set(['fault', 'stop', 'cup', 'splash', 'out'])
   for (const hole of originalIds.map(original)) {
     const c = compile(hole)
     const start = startBall(c)

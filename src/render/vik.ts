@@ -1,3 +1,4 @@
+import { ashBeach } from '../course/shore'
 import { column } from './objects/basalt'
 import { gulls } from './gulls'
 import * as T from 'three'
@@ -184,27 +185,7 @@ export const vik: Designer = (course, detail) => {
 /** A Black Sand cove. Tidal runnels cut into two fans of wet ash, with
  * rounded volcanic shingle highest along the former high-water line. */
 function volcanicBeach(z: number, end: number, shift: number, sparse: boolean, rocks: Art) {
-  const sample = (u: number, v: number) => {
-    const x = (u - 0.5) * 24,
-      d = (v - 0.5) * 13
-    const a = Math.atan2(x, d),
-      phase = end * 1.897
-    const riffle = Math.sin(3.21 * x + 0.67 * d) + Math.cos(2.84 * d - 1.42 * x)
-    const reach =
-      1 -
-      0.12 * Math.sin(5 * a + phase) -
-      0.065 * Math.cos(9 * a - phase) +
-      0.033 * Math.sin(14 * a + 0.57 * phase)
-    const r =
-      Math.hypot(x / 9.81, (d - 0.52 * Math.sin(x * 0.71 + phase)) / 4.3) / reach + riffle * 0.013
-    const berm =
-      0.066 * Math.cos(x * 1.163 - d * 0.56 + phase) +
-      0.031 * Math.cos(2.42 * x + 1.23 * d) +
-      0.014 * riffle
-    const channel = 0.14 * Math.exp(-((x - 2.67 * Math.sin(0.63 * d + phase)) ** 2) * 0.49)
-    const h = -0.38 + berm - channel - 0.74 * r ** 2.91
-    return point(x, Math.max(-1.37, h) + shift, z + d)
-  }
+  const sample = ashBeach(z, end, shift)
   const random = seeded(end + 712)
   for (let i = 0; i < (sparse ? 189 : 1300); i++) {
     const p = sample(random(), random())

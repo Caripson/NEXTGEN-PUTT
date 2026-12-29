@@ -3,6 +3,7 @@ import type { Lab } from '../editor/lab'
 import type { StudyPoint } from '../editor/study'
 import type { Game } from '../game'
 import type { Language } from '../lang/en'
+import { lossKey } from '../replay/immersion'
 import { speedOf } from '../simulation/physics'
 import { HZ } from '../simulation/world'
 import { Icon, type SymbolName } from './Icon'
@@ -220,7 +221,7 @@ export function ShotLab({ g }: { g: Game }) {
       : p.outcome === 'sunk'
         ? t.sunk
         : p.outcome === 'water'
-          ? t.water
+          ? t[lossKey(p)]
           : p.outcome === 'fault'
             ? t.fault
             : a?.done
@@ -345,7 +346,7 @@ export function ShotLab({ g }: { g: Game }) {
                       {ref.outcome === 'sunk'
                         ? t.sunk
                         : ref.outcome === 'water'
-                          ? t.water
+                          ? t[lossKey(ref)]
                           : ref.outcome === 'fault'
                             ? t.fault
                             : b.left + ' ' + ref.remaining.toFixed(2) + ' m'}

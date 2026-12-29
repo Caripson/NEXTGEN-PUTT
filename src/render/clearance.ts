@@ -3,13 +3,7 @@ import { DECK, R, type Course } from '../course/geometry'
 import { designBounds, objects } from '../course/objects'
 import { DEG, LEFT, RIGHT, type Part, type Point } from '../course/model'
 
-/** Generated beaches must stay below even the lowest playable surface.
- * Ignore decorative anchors such as palms rooted at the waterline. */
-export function groundShift(c: Course, top: number) {
-  let lowest = Infinity
-  for (const f of c.faces) if (!f.roof) lowest = Math.min(lowest, f.a.y, f.b.y, f.c.y)
-  return Math.min(0, lowest - DECK - 0.02 - top)
-}
+export { groundShift } from '../course/shore'
 
 /** The skyline generates towers under axis-aligned rooftop straights. Err
  * towards an unsupported bridge if a lower playable triangle spans the site. */

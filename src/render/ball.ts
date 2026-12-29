@@ -305,7 +305,15 @@ export function golfer(light?: Light) {
       shadow.visible = shadow.visible && lie.visible
       shadow.material.opacity *= size
     },
-    update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean, immersing = false) {
+    update(
+      c: Course,
+      b: Ball,
+      style: Style,
+      others: Ghost[],
+      hidden: boolean,
+      immersing = false,
+      bank?: number,
+    ) {
       lie.visible = false
       ball.visible = !hidden
       ball.scale.setScalar(1)
@@ -322,9 +330,14 @@ export function golfer(light?: Light) {
         !immersing &&
         b.y > -0.6 &&
         (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
-      shadow.visible = !immersing && !hidden && !!floor
+      shadow.visible = !hidden && (bank !== undefined || (!immersing && !!floor))
       bounce.w = 0
-      if (floor) {
+      if (bank !== undefined) {
+        shadow.position.set(b.x, bank + 0.009, b.z)
+        shadow.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2)
+        shadow.scale.set(0.225, 0.227, 1)
+        shadow.material.opacity = 0.86
+      } else if (floor) {
         const h = planeY(floor, b.x, b.z)
         const air = clamp(b.y - h - R, 0, 1.8)
         ink.set(groundColour(c, floor, patchAt(c, b.x, h, b.z)))

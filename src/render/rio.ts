@@ -1,3 +1,4 @@
+import { copacabana } from '../course/shore'
 import * as T from 'three'
 import { offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
@@ -125,13 +126,7 @@ export const rio: Designer = (course, detail) => {
         near ? 104 : 54,
         near ? 13 : 7,
         (u, v) => {
-          const depth = 12.92 * v - 7.52 + 1.482 * Math.cos(8.35 * u) + 0.629 * Math.sin(13 * u + v)
-          const elev =
-            0.353 - 2.329 * (1 - v) ** 6 - 2.379 * (2 * u - 1) ** 10 + 0.079 * Math.sin(23 * u + 4 * v)
-          return [
-            point(x + s * depth, elev, cz + (u - 0.5) * (h + 18)),
-            tint('#fddb9c', 0.548 + 0.51 * Math.min(1, 2.38 * v)),
-          ]
+          return [copacabana(x, cz, s, h, u, v), tint('#fddb9c', 0.548 + 0.51 * Math.min(1, 2.38 * v))]
         },
         'sand',
       ),

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Game } from '../game'
 import type { Clip } from '../replay/timeline'
+import { lossKey } from '../replay/immersion'
 import { highlight } from '../replay/timeline'
 import { HZ } from '../simulation/world'
 import { Choices } from './Settings'
@@ -17,7 +18,7 @@ function description(g: Game, clip: Clip) {
       : sunk
         ? t.sunk
         : clip.outcome === 'water'
-          ? t.water
+          ? t[lossKey(clip)]
           : clip.outcome === 'fault'
             ? t.fault
             : '',
@@ -36,7 +37,7 @@ function comment(g: Game, clip: Clip) {
     ? captions[0]
     : banks > 4
       ? captions[1]
-      : clip.outcome === 'water'
+      : clip.outcome === 'water' && lossKey(clip) === 'water'
         ? captions[2]
         : rim && !sunk
           ? captions[3]
@@ -232,9 +233,9 @@ export function ChallengeResult({ g }: { g: Game }) {
     !missed &&
     ((sunk && clip.outcome !== 'sunk') ||
       (clip.outcome !== 'sunk' && (clip.outcome !== 'stopped' || last.remaining < clip.remaining)))
-  const result = (v: { outcome: string; remaining: number }) =>
+  const result = (v: Clip | (typeof g.attempts)[number]) =>
     v.outcome === 'water'
-      ? t.water
+      ? t[lossKey(v)]
       : v.outcome === 'sunk'
         ? t.sunk
         : v.outcome === 'fault'

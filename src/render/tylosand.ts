@@ -1,3 +1,4 @@
+import { duneField } from '../course/shore'
 import { lifebuoy } from './objects/lifebuoy'
 import * as T from 'three'
 import { gulls } from './gulls'
@@ -89,42 +90,7 @@ export const tylosand: Designer = (course, detail) => {
   const fixed = seeded(281)
   const edge = minZ - 4.85
   const broad = Math.max(maxX - minX, maxZ - minZ) > 32
-  const shoulder = (x: number, z: number) => {
-    const d = Math.max(0, minX - x - 0.26, x - maxX - 0.26)
-    const rolling =
-      1.96 +
-      0.83 * Math.sin(z * 0.39 + x * 0.342) +
-      0.71 * Math.sin(x * 0.33 - z * 0.64) +
-      0.25 * Math.cos(x * 1.14 + z)
-    const high = clamp((z - edge - 4.2) / 5.5, 0, 1) * clamp((d - 1.6) / 8.3, 0, 1)
-    const hill =
-      clamp(d / 5, 0, 1) *
-      (0.381 + 0.21 * Math.cos(z * 0.44 + x * 0.87) + 0.09 * Math.sin(z * 1.38 + x * 0.68))
-    const seaWind = clamp(d / 1.94, 0, 1) * clamp((z - edge - 2.8) * 0.417, 0, 1)
-    const scoops =
-      0.119 * Math.sin(2.21 * x + 0.624 * z) * Math.cos(1.37 * z - 0.824 * x) +
-      0.033 * Math.sin(4.16 * x + 0.92 * z) +
-      0.011 * Math.cos(z * 4.653 - x * 5.25)
-    const y =
-      -0.416 +
-      hill +
-      high * rolling +
-      0.029 * Math.cos(x * 1.32 + z * 0.858) +
-      seaWind * (scoops + 0.085)
-    const shore = clamp((z - edge + 2 + Math.cos(x * 0.26) * 0.46) / 4.3, 0, 1)
-    const sand = mix(-1.32, y, shore)
-    // Taper the outer headland into the sea. Keep the inner beach and the
-    // building pads level even for a long, narrow hole drawn in Studio.
-    const side = Math.max(0, d - 17)
-    const end = Math.max(0, z - maxZ - 20)
-    const tip = Math.max(0, minZ + 18 - z)
-    const cove =
-      Math.hypot(side, end, tip) +
-      3.74 * Math.sin(z * 0.133 + x * 0.093) +
-      2.76 * Math.cos(x * 0.211 - z * 0.065)
-    const rim = T.MathUtils.smoothstep(cove, 22.8, 36)
-    return point(x, mix(sand, WATER - 0.86, rim), z)
-  }
+  const shoulder = duneField({ minX, maxX, minZ, maxZ })
   const low = detail === 'low',
     veg = course.hole.conditions.vegetation
   const beach = landscapeGrid(

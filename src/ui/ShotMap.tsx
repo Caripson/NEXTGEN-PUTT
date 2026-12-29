@@ -142,7 +142,7 @@ function Grid({ l, t }: { l: Lab; t: Language }) {
                     <path d="M9 12l4 4 8-8" stroke="#094954" strokeWidth="2.6" fill="none" />
                   )}
                   {q === 'water' && (
-                    <path d="M7 12q4-5 8 0t8 0" stroke="#722836" strokeWidth="2.1" fill="none" />
+                    <path d="M8 12h14M15 5v14" stroke="#722836" strokeWidth="2.1" fill="none" />
                   )}
                   {q === 'near' && <path d="M10 12h10" stroke="#72421f" strokeWidth="2.4" />}
                   {q === 'fault' && (

@@ -272,7 +272,14 @@ export class Soundscape {
         )
         if (e.material === 'brass') this.resonator(bus, 3247, 3182, 0.022 * amount, 0.36, pan)
         break
+      case 'out':
       case 'land':
+        if (e.material === 'sand') {
+          this.resonator(bus, 181, 73, 0.19 * amount, 0.127, pan)
+          this.burst(bus, 476, amount * 0.37, 0.103, pan)
+          this.burst(bus, 4500, amount * 0.22, 0.16, pan, 0.012)
+          break
+        }
         tap(e.material === 'stone' ? 652 : 237, amount * 0.79)
         this.burst(bus, 900, amount * 0.36, 0.13, pan)
         break

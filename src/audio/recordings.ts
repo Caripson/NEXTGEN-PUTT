@@ -178,7 +178,7 @@ export class Recordings {
       this.play('green', 0.73, pan, 0.84 + 0.11 * amount, 0.48 + impact * 0.56, 0.56)
     } else if (e.kind === 'splash') {
       this.play('plunge', 0.6 + 0.3 * amount, pan, 0.9 + 0.14 * amount)
-    } else if (e.kind === 'land' && e.material === 'sand') this.sand(amount, pan)
+    } else if ((e.kind === 'land' || e.kind === 'out') && e.material === 'sand') this.sand(amount, pan)
   }
   private sand(amount: number, pan: number) {
     const now = this.ac.currentTime

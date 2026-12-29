@@ -1,7 +1,8 @@
-import { type Course, WATER } from '../course/geometry'
+import { canyonBed } from '../course/shore'
+import { type Course } from '../course/geometry'
 import { clamp, point, offset, seeded, type Point } from '../course/model'
 import { landscapeGrid } from './coast'
-import { sceneryBounds, groundShift } from './clearance'
+import { sceneryBounds } from './clearance'
 import { tint, place, Art } from './art'
 import { Meadow } from './reeds'
 import type { Detail } from './types'
@@ -9,37 +10,7 @@ import type { Detail } from './types'
 /** Outside the sheltered lane, the bed rises towards the eroded valley.
  * Preserve the open sand below hand-built islands and across flight gaps. */
 export function redDesert(c: Course, detail: Detail) {
-  const b = sceneryBounds(c)
-  const cx = (b.minX + b.maxX) * 0.5,
-    cz = (b.minZ + b.maxZ) * 0.5
-  const w = (b.maxX - b.minX) * 0.5,
-    h = (b.maxZ - b.minZ) * 0.5
-  const clear = c.hole.parts.some(
-    (p) => p.kind === 'island' || p.mount || p.kind === 'ramp' || p.kind === 'water',
-  )
-  const datum = clear ? WATER - 0.18 : groundShift(c, -0.23) - 0.398
-  const extent = (x: number, z: number) =>
-    Math.hypot(Math.max(0, Math.abs(x - cx) - w), Math.max(0, Math.abs(z - cz) - h))
-  const y = (x: number, z: number) => {
-    const q = extent(x, z)
-    const spill = clamp((q - 0.91) / 6, 0, 1)
-    const scuff = 0.052 * Math.cos(1.39 * x - 1.812 * z) + 0.029 * Math.cos(1.71 * x + 0.814 * z)
-    const wave =
-      0.58 * Math.sin(x * 0.49 - z * 0.364) +
-      0.284 * Math.sin(x * 0.091 + z * 0.653 + 0.35) +
-      0.14 * Math.sin(x * 1.41 + z * 0.79)
-    const ridge = 1 - Math.pow(Math.abs(Math.cos(x * 0.183 + z * 0.306 + 0.564 * wave)), 1.44)
-    const dune = 0.987 + 0.66 * wave + 0.827 * ridge
-    const relief =
-      datum +
-      scuff +
-      0.028 * Math.sin(2.061 * z) +
-      spill * (0.73 + 0.311 * wave) +
-      clamp((q - 5) / 46, 0, 1) * dune
-    // Keep only broad dunes where the grid no longer resolves the ridges.
-    const basin = datum + 1.93 + 0.49 * Math.sin(x * 0.042 + z * 0.051)
-    return relief + (basin - relief) * clamp((q - 24) / 36, 0, 1)
-  }
+  const { cx, cz, w, h, extent, y } = canyonBed(c)
   const samples = detail === 'high' ? 138 : detail === 'medium' ? 94 : 66
   const pos = (u: number, width: number) => {
     const a = 2 * u - 1

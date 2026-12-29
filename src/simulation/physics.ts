@@ -1,4 +1,5 @@
 /** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · MIT */
+import { dryGround } from '../course/shore'
 import { inSweep } from '../course/sweep'
 import { underfoot } from '../course/contour'
 import {
@@ -31,7 +32,7 @@ export interface Shot {
   tick: number
 }
 export type Outcome = 'moving' | 'stopped' | 'sunk' | 'water' | 'fault'
-export type EventKind = 'hit' | 'bank' | 'land' | 'lip' | 'cup' | 'splash' | 'stop' | 'fault'
+export type EventKind = 'hit' | 'bank' | 'land' | 'lip' | 'cup' | 'out' | 'splash' | 'stop' | 'fault'
 export interface PhysicsEvent extends Point {
   kind: EventKind
   tick: number
@@ -148,7 +149,9 @@ export function launch(c: Course, from: Ball, shot: Shot, seed: number): Simulat
 function emit(s: Simulation, kind: EventKind, energy: number, material?: Surface | Trim) {
   s.events.push({ kind, ...position(s.ball), tick: s.tick, energy, material })
 }
-function finish(s: Simulation, outcome: Exclude<Outcome, 'moving'>) {
+// Keep the journal's existing penalty code. The event records which surface
+// actually took the ball, for both live cues and saved replays.
+function finish(s: Simulation, outcome: Exclude<Outcome, 'moving'>, ground?: Surface) {
   s.outcome = outcome
   const b = s.ball
   emit(
@@ -156,12 +159,14 @@ function finish(s: Simulation, outcome: Exclude<Outcome, 'moving'>) {
     outcome === 'sunk'
       ? 'cup'
       : outcome === 'water'
-        ? 'splash'
+        ? ground
+          ? 'out'
+          : 'splash'
         : outcome === 'stopped'
           ? 'stop'
           : 'fault',
     speedOf(b),
-    b.surface,
+    ground ?? b.surface,
   )
   b.vx = b.vy = b.vz = b.omegaX = b.omegaY = b.omegaZ = 0
 }
@@ -417,7 +422,7 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
     return
   }
   if (Math.abs(b.x) > 160 || Math.abs(b.z) > 160) {
-    finish(s, 'water')
+    finish(s, 'water', 'rough')
     return
   }
   if (!wasGround && b.vy <= 0) {
@@ -434,6 +439,16 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
   }
   // The sealed cup can extend below the surrounding water on a low green.
   if (cupContact(c, s, dt)) return
+  // Gravity has taken the ball below every playable triangle. An exposed
+  // beach or island here is a dry loss, never a new solid playing surface.
+  if (!wasGround && b.vy <= 0 && b.y - R < c.bounds.minY - 0.037) {
+    const shore = dryGround(c, b.x, b.z)
+    if (shore && b.y - R <= shore.y) {
+      b.y = shore.y + R
+      finish(s, 'water', shore.soil === 'sand' ? 'sand' : shore.soil === 'rock' ? 'stone' : 'rough')
+      return
+    }
+  }
   if (b.y < WATER + R) {
     finish(s, 'water')
     return

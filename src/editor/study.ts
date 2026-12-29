@@ -1,5 +1,6 @@
 import { type Course } from '../course/geometry'
 import { singleFlag, type Hole, type Point } from '../course/model'
+import { lossKey } from '../replay/immersion'
 import { Recorder, type Clip } from '../replay/timeline'
 import { classic } from '../rules/styles'
 import { active, commit, createRound, settle } from '../rules/match'
@@ -25,6 +26,7 @@ export interface StudyTrack {
   stroke: number
   seed: number
   outcome: Clip['outcome']
+  loss?: ReturnType<typeof lossKey>
   revision: number
   shot: Shot
   line: StudyPoint[]
@@ -105,6 +107,7 @@ export function studyShot(c: Course, { lie, shot, seed }: StudyQuery): StudyResu
     revision: c.hole.revision,
     seed,
     outcome: clip.outcome,
+    loss: lossKey(clip),
     stroke: clip.stroke,
     shot: clip.shot,
     line,

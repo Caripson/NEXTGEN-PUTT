@@ -1,6 +1,6 @@
+import { oasis } from '../course/shore'
 import * as T from 'three'
 import { DEG, clamp, offset, point, seeded } from '../course/model'
-import { WATER } from '../course/geometry'
 import { Art, tint } from './art'
 import { sceneryBounds } from './clearance'
 import { palm } from './botany'
@@ -27,27 +27,7 @@ export const giza: Designer = (course, detail) => {
     rubble = new Art('rock')
   const grove = new Art({ rod: 'bark', taper: 'bark', mesh: 'leaves' }),
     grass = new Meadow('rush', high ? 'medium' : 'low')
-  const at = (theta: number, r: number) => {
-    const a = Math.sin(theta),
-      b = -Math.cos(theta)
-    const edge = Math.min(
-      (dx + 2.6) / Math.max(0.0001, Math.abs(a)),
-      (dz + 3.1) / Math.max(0.0001, Math.abs(b)),
-    )
-    const meander =
-      0.83 * Math.cos(5 * theta) + 0.38 * Math.cos(13 * theta) + 0.21 * Math.sin(19 * theta)
-    const x = cx + a * (edge + meander + r),
-      z = cz + b * (edge + meander + r)
-    const dune =
-      0.74 * Math.sin(0.163 * x + 0.119 * z) +
-      0.61 * Math.cos(0.32 * z - 0.14 * x) +
-      0.33 * Math.sin(0.297 * x + 0.408 * z)
-    const grit = 0.061 * Math.cos(0.87 * x + z) + 0.033 * Math.sin(1.6 * x - 1.11 * z)
-    const y =
-      WATER + 0.321 * Math.min(r, 3.54) + clamp((r - 4) / 31, 0, 1) * (2.38 + 2.12 * dune) + grit
-    const plain = WATER + 3.46 + 0.33 * Math.sin(x * 0.046 + z * 0.025)
-    return point(x, y + (plain - y) * clamp((r - 35) / 35, 0, 1), z)
-  }
+  const { at } = oasis(cx, cz, dx, dz)
   const desert = landscapeGrid(
     high ? 237 : detail === 'medium' ? 164 : 98,
     high ? 79 : 48,

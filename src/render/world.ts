@@ -515,6 +515,7 @@ export class World {
       frame.ghosts,
       !!frame.hidden || (!!entry && !entry.visible),
       !!entry,
+      entry?.dry ? entry.origin.y : undefined,
     )
     const { locator, target } = this.player
     target.visible = false

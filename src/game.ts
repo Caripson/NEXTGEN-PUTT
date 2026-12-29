@@ -1,7 +1,7 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Flight, afterglow } from './replay/flight'
-import { immerse, rippleTime } from './replay/immersion'
+import { immerse, rippleTime, lossKey, replayImpact } from './replay/immersion'
 import { Archive } from './replay/archive'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
@@ -150,7 +150,12 @@ export class Game {
   private shotSeat = 0
   private releaseYaw?: number
   challenge?: Clip
-  attempts: { name: string; remaining: number; outcome: Simulation['outcome'] }[] = []
+  attempts: {
+    name: string
+    remaining: number
+    outcome: Simulation['outcome']
+    loss: ReturnType<typeof lossKey>
+  }[] = []
   library = new Library(this.db)
   showExamples = false
   showLists = false
@@ -1346,6 +1351,7 @@ export class Game {
       this.attempts.push({
         name: r.players[index].name,
         remaining: distance(nextLie(s), this.course!.cup),
+        loss: lossKey(s),
         outcome: s.outcome,
       })
       this.world?.setTrace(trace(this.challenge))
@@ -1356,7 +1362,7 @@ export class Game {
     const t = this.lang
     this.toast =
       s.outcome === 'water'
-        ? t.water
+        ? t[lossKey(s)]
         : s.outcome === 'fault'
           ? t.fault
           : r.seats[index].max
@@ -1793,7 +1799,7 @@ export class Game {
     if (this.playback) {
       const from = this.playback.coast
       const finish = this.playback.advance(Math.min(dt, 0.25), (e) =>
-        this.audio.effect(e, this.playback!.clip.hole.conditions.place),
+        this.audio.effect(replayImpact(this.course!, e), this.playback!.clip.hole.conditions.place),
       )
       if (this.showEffects && !this.playback.instant && this.playback.clip.outcome === 'sunk')
         this.audio.salute(from, this.playback.coast)
