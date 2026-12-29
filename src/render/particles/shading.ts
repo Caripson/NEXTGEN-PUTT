@@ -12,7 +12,7 @@ export const weatherVertex = (petals: boolean) => `
     #endif
     uniform vec3 centre,ball,cup,sun;
     uniform vec2 gust,mean;
-    uniform float seconds,effect,bright,exposure;
+    uniform float seconds,effect,bright,exposure,floorLevel;
     varying vec2 coord;
     varying vec4 pigment;
     varying float impact;
@@ -27,6 +27,7 @@ export const weatherVertex = (petals: boolean) => `
       bool rain=effect<1.5, snow=effect>1.5&&effect<2.5;
       bool petal=effect>2.5&&effect<3.5, glow=effect>3.5&&effect<4.5;
       bool dust=effect>4.5&&effect<5.5, salt=effect>5.5;
+      bool cloudlet=dust&&seed.w>.884;
       float clock=seconds;
       float phase=seed.w*6.283185;
       float size=.62+seed.w*.76;
@@ -78,7 +79,9 @@ export const weatherVertex = (petals: boolean) => `
         // The pier shelters its own footprint, also on the lower lane.
         intensity*=(1.-step(-32.,top))*smoothstep(.0,.45,height);
       }else if(dust||glow){
-        p.y=centre.y+height;
+        // Keep the field in world space. A camera following a jumping
+        // ball must never pull the suspended dust up with it.
+        p.y=(dust?floorLevel:centre.y)+height*(cloudlet?.38:1.);
         intensity*=smoothstep(ground,ground+.23,p.y);
       }else{
         p.y=mod(height-centre.y+2.,9.)-2.+centre.y;
@@ -130,17 +133,25 @@ export const weatherVertex = (petals: boolean) => `
         view.xy+=(mat3(viewMatrix)*vel).xy*coord.y*.006;
         pigment=vec4(mix(vec3(.64,.77,1.),vec3(.95,.98,1.),bright),.87*opacity);
       }else if(dust){
-        float fleck=mix(.005,.022,seed.y*seed.y);
-        view.xy+=coord*size*fleck*scale;
-        float gleam=.18+.69*backlit+.19*seed.z;
-        pigment=vec4(daylight*vec3(1.09,.857,.545),gleam*opacity*light);
+        vec2 drift=(mat3(viewMatrix)*vel).xy;
+        float fleck=.0095+.0115*seed.y+.005*backlit;
+        vec2 radius=cloudlet?vec2(.435,.15):vec2(fleck*scale);
+        view.xy+=coord*size*radius+drift*coord.x*(cloudlet?.114:.006);
+        float glint=.5+.5*cos(phase*6.+1.47*clock);
+        float gleam=.318+.479*backlit+.196*glint*glint;
+        vec3 amber=mix(vec3(.943,.636,.307),vec3(1.29,1.126,.767),backlit);
+        // Faint airborne veils drift between sharper individual grains.
+        pigment=vec4(daylight*amber,(cloudlet?.136:gleam)*opacity*light);
       }else if(salt){
         // A soft veil of atomised water between the sharper beads.
         float mist=step(.84,seed.w);
-        float radius=mix(.007+.011*seed.y,.216,mist);
+        float radius=mix(.008+.013*seed.y,.27,mist);
         view.xy+=coord*size*radius*scale;
         view.xy+=(mat3(viewMatrix)*vel).xy*coord.y*.005;
-        pigment=vec4(mix(vec3(.68,.877,1.),daylight,.58),opacity*mix(.68,.136,mist)*light);
+        float wavelet=sin(dot(p.xz,vec2(.89,.51))+clock*1.52);
+        float crest=.57+.43*wavelet;
+        vec3 sunTip=mix(vec3(.667,.859,1.),daylight*1.24,.39+.54*backlit);
+        pigment=vec4(sunTip,opacity*mix(.78,.203,mist)*light*crest);
       }else{
         view.xy+=coord*size*.177;
         float pulse=max(0.,sin(clock*2.15+phase*4.))*max(.36,cos(clock*.59+phase));

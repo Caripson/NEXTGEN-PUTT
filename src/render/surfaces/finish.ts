@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { WATER } from '../../course/geometry'
+import { caps, precipitation } from './settling'
 import { panorama } from './panorama'
 import { lamps } from './practicals'
 import { reedMaterial } from '../reeds'
@@ -875,6 +876,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
       `
         : ''
       shader.fragmentShader =
+        (detail !== 'low' && finish === 'rail' ? precipitation : '') +
         (footprint ? 'uniform sampler2D ngContact;uniform vec4 ngPlan;\n' : '') +
         falling +
         facade +
@@ -884,7 +886,12 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         shader.fragmentShader
           .replace(
             '#include <color_fragment>',
-            '#include <color_fragment>\n' + shading + finishes[finish] + strand + shade,
+            '#include <color_fragment>\n' +
+              shading +
+              finishes[finish] +
+              strand +
+              shade +
+              (detail !== 'low' && finish === 'rail' ? caps : ''),
           )
           .replace(
             '#include <normal_fragment_maps>',

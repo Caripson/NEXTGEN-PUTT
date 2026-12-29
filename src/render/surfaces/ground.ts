@@ -5,6 +5,7 @@ import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
 import { patchWindow } from './clipping'
 import { lamps } from './practicals'
+import { edges, precipitation } from './settling'
 import { polish } from './reflection'
 import { terraces } from '../clearance'
 import { tint, v3 } from '../art'
@@ -19,6 +20,7 @@ const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
 const varying =
   'varying vec3 ngPos; varying vec3 ngTerrain; varying vec4 ngEdge; varying vec2 ngStrip;\n'
 const declarations = `
+${precipitation}
 #ifdef NG_POLISH
 uniform sampler2D ngDeckMap;
 uniform mat4 ngDeckProjection;
@@ -281,9 +283,11 @@ const pigment = `
     gloss=mix(gloss,.32+.14*bull+.21*groove,bezel);
     shimmer=mix(shimmer,.22-.179*bull,bezel);
   }
-  if(ngWet>.0 && mat<4.5){
+  ${edges}
+  float rainFilm=ngWet>.0?ngWet*receivesWeather(ngPos):0.;
+  if(rainFilm>.0 && mat<4.5){
     float absorbent=mat<.5||mat>2.5?.18:1.;
-    float wet=ngWet*absorbent;
+    float wet=rainFilm*absorbent;
     float glint=texture2D(ngWave,p*.341).y;
     base*=1.-.236*wet;
     shimmer+=wet*(.266+glint*.184);
@@ -303,7 +307,7 @@ const pigment = `
         float scale=1.-smoothstep(.42,.91,age);
         float band=(reach-.345*age)*22.;
         float ring=cos(band*2.7)*exp(-abs(band)*.74)*scale;
-        float weight=1.-smoothstep(.004,.012,length(fwidth(p)));
+        float weight=rainFilm*(1.-smoothstep(.004,.012,length(fwidth(p))));
         heightMM+=ring*weight*1.35;
         shimmer+=abs(ring)*weight*.21;
       }
@@ -488,7 +492,7 @@ export function ground(
         vec3 N=inverseTransformDirection(normal,viewMatrix);
         vec3 ray=reflect(-inverseTransformDirection(viewDir,viewMatrix),N);
         float glancing=pow(1.-clamp(dot(viewDir,normal),0.,1.),4.);
-        float halo=pow(max(0.,dot(ngSun,ray)),14.);
+        float halo=pow(max(0.,dot(ngSun,ray)),14.)*(1.-.84*ngWet);
         float sheen=shimmer*(.08+glancing)*(1.-mask.r*.71);
         vec3 sky=mix(vec3(.22,.32,.49),vec3(.79,.84,.93),ngDay);
         outgoingLight+=sheen*(sky+vec3(1.,.51,.18)*halo*4.3);

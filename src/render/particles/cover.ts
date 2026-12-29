@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { contains, planeY, WATER, type Course } from '../../course/geometry'
 import { clamp } from '../../course/model'
 
@@ -34,13 +35,22 @@ export function rainCover({ bounds, faces }: Pick<Course, 'bounds' | 'faces'>) {
   return { data, width, height, x, z, u: scale / width, v: scale / height }
 }
 
+/** One height texture shared by airborne particles, the playable deck
+ * and rail tops. WeatherField owns its lifetime for the current course. */
+export function weatherUniforms() {
+  return {
+    ngRoof: { value: null as T.DataTexture | null },
+    ngRoofUV: { value: new T.Vector4(0, 0, 0, 0) },
+    ngDeposit: { value: 0 },
+  }
+}
 export const coverGLSL = `
-    uniform sampler2D cover;
-    uniform vec4 region;
+    uniform sampler2D ngRoof;
+    uniform vec4 ngRoofUV;
     const float seaHeight=${WATER.toFixed(5)};
     float topAt(vec2 xz){
-      vec2 uv=(xz-region.xy)*region.zw;
-      if(region.z<=.0||any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))) return -64.;
-      return texture2D(cover,uv).r;
+      vec2 uv=(xz-ngRoofUV.xy)*ngRoofUV.zw;
+      if(ngRoofUV.z<=.0||any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.)))) return -64.;
+      return texture2D(ngRoof,uv).r;
     }
 `

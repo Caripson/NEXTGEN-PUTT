@@ -123,7 +123,7 @@ export const polish = `
     float timber=step(.5,mat)*(1.-step(1.5,mat));
     float layer=1.-smoothstep(.012,.173,abs(ngDeck.x-ngPos.y));
     float hard=step(.5,mat)*(1.-step(2.5,mat));
-    float coat=max(liquid,max(timber*.66,ngWet*hard*clamp(shimmer*2.9,0.,1.)));
+    float coat=max(liquid,max(timber*.66,rainFilm*hard*clamp(shimmer*2.9,0.,1.)));
     if (ngDeck.y>0. && layer*coat>.003){
       vec4 clip=ngDeckProjection*vec4(ngPos.x,ngDeck.x,ngPos.z,1.);
       vec2 uv=clip.xy/max(.016,clip.w)*.5+.5;
@@ -139,7 +139,7 @@ export const polish = `
       float varnish=mix(.418,.752,liquid);
       float film=mix(clamp(shimmer*12.,0.,1.),1.,liquid);
       float opacity=(.172+glancing*.904)*min(1.,coat*1.35)*film*layer*valid;
-      opacity*=mix(varnish,.67,ngWet*(1.-liquid));
+      opacity*=mix(varnish,.67,rainFilm*(1.-liquid));
       vec3 coating=mirror*mix(vec3(1.,.876,.726),vec3(.867,.965,1.),liquid);
       outgoingLight=mix(outgoingLight,coating,clamp(opacity,.0,.76));
     }

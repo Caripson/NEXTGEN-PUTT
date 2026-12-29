@@ -12,7 +12,7 @@ import {
   type AirFrame,
   type Stream,
 } from '../src/render/particles/runtime'
-import { rainCover, openSea } from '../src/render/particles/cover'
+import { rainCover, openSea, weatherUniforms } from '../src/render/particles/cover'
 import { localWeather, WeatherField } from '../src/render/weather'
 import { windAt } from '../src/simulation/world'
 
@@ -79,7 +79,7 @@ test('Local effects respect an explicit clear sky, custom weather, reduced motio
   }
   const events: string[] = []
   const material = (parent.children[0] as T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>).material
-  material.uniforms.cover.value.addEventListener('dispose', () => events.push('map'))
+  material.uniforms.ngRoof.value.addEventListener('dispose', () => events.push('map'))
   material.addEventListener('dispose', () => events.push('weather'))
   field.dispose()
   assert.deepEqual(events, ['map', 'weather'])
@@ -190,4 +190,61 @@ test('A denied, lost, slow or unneeded adapter never blocks WebGL or keeps a sta
   for (let i = 0; i < 60; i++) step()
   assert.equal(String(engine.state), 'slow')
   assert.equal(released, 3)
+})
+
+test('The roof and wind-blown powder remain in place with motion disabled and reset on changing courses', () => {
+  const parent = new T.Group()
+  const roof = weatherUniforms()
+  const field = new WeatherField(parent, undefined, roof)
+  const env = defaults('lofoten')
+  const h = template('drift', 'line')
+  h.parts.push({ ...part('tunnel', 'tube', 0, -2), length: 1.75, height: 1.95 })
+  const room = new T.Vector3()
+  const update = (plan = false, low = false) =>
+    field.update(
+      {
+        seconds: 0,
+        daylight: 0.4,
+        tick: 0,
+        wind: windAt(env, 2026, 0),
+        detail: low ? 'low' : 'medium',
+        reduced: true,
+        plan,
+      },
+      room,
+      point(),
+      point(0, 0, -12),
+      room,
+    )
+  field.bind(compile(h))
+  field.set({ ...env, weather: 'snow' })
+  update()
+  const shared = roof.ngRoof.value
+  assert(shared)
+  assert(!parent.children[0].visible)
+  assert.equal(roof.ngDeposit.value, 1)
+  let count = 0
+  shared.addEventListener('dispose', () => count++)
+  update(true)
+  assert.equal(roof.ngDeposit.value, 0)
+  field.set({ ...env, weather: 'dust' })
+  update()
+  assert(roof.ngDeposit.value < 0)
+  update(false, true)
+  assert.equal(roof.ngDeposit.value, 0)
+  field.set({ ...env, weather: 'rain' })
+  update()
+  assert.equal(roof.ngRoof.value, shared)
+  assert.equal(roof.ngDeposit.value, 0)
+  field.bind(compile(template('flat', 'line')))
+  assert.equal(count, 1)
+  assert(!roof.ngRoof.value)
+  update()
+  assert(roof.ngRoof.value !== null && roof.ngRoof.value !== shared)
+  field.set({ ...env, weather: 'clear' })
+  assert.deepEqual(roof.ngRoofUV.value.toArray(), [0, 0, 0, 0])
+  assert.equal(roof.ngDeposit.value, 0)
+  assert.equal(roof.ngRoof.value, null)
+  field.dispose()
+  assert.equal(count, 1)
 })

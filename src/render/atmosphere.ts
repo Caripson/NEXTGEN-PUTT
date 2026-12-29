@@ -44,7 +44,7 @@ export class Atmosphere {
     plan: ReturnType<typeof contact>,
     particles?: ParticleRuntime,
   ) {
-    this.field = new WeatherField(this.group, particles)
+    this.field = new WeatherField(this.group, particles, maps.uniforms)
     this.place = c.hole.conditions.place
     const [zenith, horizon, deep, shallow, angle] = environments[this.place].palette
     this.angle = angle
@@ -321,6 +321,10 @@ export class Atmosphere {
         this.fog.color.set(0x3f416a).lerp(new T.Color(0xcbe4f3), day)
         this.fog.density = Math.min(0.0117, 0.24 / altitude)
         break
+    }
+    if (effect === 'dust') {
+      this.fog.color.lerp(new T.Color(0xf4af68), 0.2 + 0.22 * day)
+      this.fog.density = Math.max(this.fog.density, Math.min(0.0225, 0.297 / altitude))
     }
     anchorShadow(this.key, focus)
     this.key.shadow.normalBias = time.detail === 'high' ? 0.0105 : 0.017

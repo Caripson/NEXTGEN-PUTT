@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { weatherUniforms } from '../particles/cover'
 import { SeaLight } from './caustics'
 import { Skybox } from './skybox'
 import { type Part, type Panorama, type Place } from '../../course/model'
@@ -60,6 +61,7 @@ export class Materials {
     ngFacade: { value: null as T.Texture | null },
     ngLights: { value: 1 },
     ngWet: { value: 0 },
+    ...weatherUniforms(),
     ngPondEntry: { value: new T.Vector4(0, 0, -1, 0) },
     ngPondHeight: { value: new T.Vector3() },
     ngSalute: { value: new T.Vector4(-1, 1, 0, 1) },

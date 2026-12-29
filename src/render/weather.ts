@@ -4,7 +4,7 @@ import type { Course } from '../course/geometry'
 import { WATER_LAYER, type SceneTime } from './types'
 import { petalShape } from './objects/petal'
 import { disposeTree } from './art'
-import { rainCover } from './particles/cover'
+import { rainCover, weatherUniforms } from './particles/cover'
 import { capacity, particleSeeds, stride, type ParticleRuntime } from './particles/runtime'
 import { weatherVertex, weatherFragment } from './particles/shading'
 
@@ -13,13 +13,13 @@ const styles = {
   snow: [2, 1880],
   petals: [3, 526],
   fireflies: [4, 224],
-  dust: [5, 1650],
+  dust: [5, 2280],
   spray: [6, 2390],
 } as const
 
 /** One depth-tested draw for every drop in the field. The interleaved
  * stream is only updated when a fresh WebGPU dispatch has completed. */
-function particles(petals: boolean) {
+function particles(petals: boolean, { ngRoof, ngRoofUV }: ReturnType<typeof weatherUniforms>) {
   const max = petals ? styles.petals[1] : capacity
   const g = new T.InstancedBufferGeometry()
   let motion: T.InstancedInterleavedBuffer | undefined
@@ -39,9 +39,10 @@ function particles(petals: boolean) {
   const uniforms = {
     seconds: { value: 0 },
     lag: { value: -1 },
-    cover: { value: null as T.DataTexture | null },
-    region: { value: new T.Vector4(0, 0, 0, 0) },
+    ngRoof,
+    ngRoofUV,
     exposure: { value: 1 },
+    floorLevel: { value: 0 },
     gust: { value: new T.Vector2() },
     mean: { value: new T.Vector2() },
     centre: { value: new T.Vector3() },
@@ -94,6 +95,7 @@ export class WeatherField {
   constructor(
     private parent: T.Group,
     private runtime?: ParticleRuntime,
+    private outside = weatherUniforms(),
   ) {}
   bind(c: Course) {
     if (c === this.site) return
@@ -101,11 +103,11 @@ export class WeatherField {
     this.releaseCover()
   }
   private releaseCover() {
-    const u = this.field?.uniforms
-    if (!u) return
-    u.cover.value?.dispose()
-    u.cover.value = null
-    u.region.value.set(0, 0, 0, 0)
+    const u = this.outside
+    u.ngRoof.value?.dispose()
+    u.ngRoof.value = null
+    u.ngRoofUV.value.set(0, 0, 0, 0)
+    u.ngDeposit.value = 0
   }
   dispose() {
     this.releaseCover()
@@ -123,7 +125,7 @@ export class WeatherField {
     if (this.field && (empty || petals !== (this.style === 'petals'))) this.dispose()
     if (empty) return
     if (!this.field) {
-      this.field = particles(petals)
+      this.field = particles(petals, this.outside)
       this.parent.add(this.field.obj)
     }
     if (this.style !== name) this.runtime?.reset()
@@ -145,14 +147,21 @@ export class WeatherField {
       !t.reduced &&
       this.runtime?.state !== 'off' &&
       !(t.detail === 'low' && this.exposure < 1)
-    if (!obj.visible) return
-    if (!uniforms.cover.value && this.site) {
+    // Pausing particles does not take the roof off a tunnel or remove
+    // the snow already resting on a rail. Plan mode keeps materials clear.
+    const deposit = this.style === 'snow' ? 1 : this.style === 'dust' ? -this.exposure : 0
+    this.outside.ngDeposit.value = t.plan || t.detail === 'low' ? 0 : deposit
+    const shelter = this.style === 'rain' || this.outside.ngDeposit.value !== 0
+    if (!obj.visible && !shelter) return
+    if (!uniforms.ngRoof.value && this.site) {
       const { x, z, u, v, width, height, data } = rainCover(this.site)
       const map = new T.DataTexture(data, width, height, T.RedFormat, T.FloatType)
       map.needsUpdate = true
-      uniforms.cover.value = map
-      uniforms.region.value.set(x, z, u, v)
+      uniforms.ngRoof.value = map
+      uniforms.ngRoofUV.value.set(x, z, u, v)
     }
+    if (!obj.visible) return
+    uniforms.floorLevel.value = Math.min(this.site?.tee.y ?? cup.y, cup.y)
     uniforms.seconds.value = t.seconds
     uniforms.centre.value.copy(focus)
     uniforms.ball.value.copy(ball)
