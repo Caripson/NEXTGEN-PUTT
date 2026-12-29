@@ -134,3 +134,41 @@ export function dimensionDrag(g: Gauge, start: XY, to: XY, fine = false) {
   const step = (k === 'turn' || k === 'yaw' ? 1 : k === 'bank' ? 0.01 : 0.05) * (fine ? 0.1 : 1)
   return +(Math.round((g.value + diff * (fine ? 0.25 : 1)) / step) * step).toFixed(4)
 }
+
+/** A plan has a constant metric scale on the grid plane even after a
+ * pan or lens offset. Choose graduations from a surveyor's 1/2/5 series. */
+function roundDown(value: number) {
+  const unit = 10 ** Math.floor(Math.log10(value))
+  return unit * (value >= 5 * unit ? 5 : value >= 2 * unit ? 2 : 1)
+}
+export function planScale(area: Area, metre: number, avoid: readonly XY[] = []) {
+  const { left, right, top, bottom } = area
+  const w = right - left
+  if (w < 280 || bottom - top < 192 || !(metre > 0) || !Number.isFinite(metre)) return
+  const limit = Math.min(w * 0.307, 116)
+  const metres = roundDown(limit / metre)
+  const pixels = metres * metre
+  const y = Math.floor(bottom) - 13.5
+  const label = metres < 0.999 ? Math.round(metres * 100) + ' cm' : Math.round(metres) + ' m'
+  for (const x of [Math.ceil(left) + 18.5, Math.floor(right) - 18.5 - pixels]) {
+    if (avoid.some((p) => p.x >= x - 25 && p.x <= x + pixels + 25 && p.y > y - 45 && p.y < y + 29))
+      continue
+    return { x, y, pixels, label, metres }
+  }
+}
+
+/** Measure across the part, not along its visual grip extension. Keep
+ * marks from bunching up on distant or foreshortened surfaces. */
+export function graduations(value: number, span: number) {
+  if (!(span > 72) || !Number.isFinite(span) || !(value > 0) || !Number.isFinite(value)) return []
+  const step = Math.max(0.05, 1 / roundDown(Math.min(96 / value, span / (value * 7.5))))
+  const result = []
+  for (let n = 1; n * step < value - 1e-6 && n <= 96; n++) {
+    const metres = n * step
+    const t = metres / value
+    if (t * span < 11 || (1 - t) * span < 15) continue
+    const major = step <= 0.5 ? Math.abs(metres - Math.round(metres)) < 0.00001 : n % 5 === 0
+    result.push({ metres, t, major })
+  }
+  return result
+}

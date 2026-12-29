@@ -2175,6 +2175,22 @@ export class Studio {
     const selected =
       !this.showScenery && this.d.selected && isBackdrop(this.d.selected) ? undefined : this.d.selected
     const handles = this.handles()
+    if (
+      this.area &&
+      this.d.grid &&
+      !v.inspect &&
+      !this.lesson &&
+      !this.shapeKey &&
+      !this.drag &&
+      !this.transfer &&
+      !this.tool &&
+      !this.assembly
+    ) {
+      const avoid = handles.map((h) => h.knob)
+      for (const p of c.hole.parts) if (p.kind === 'tee' || p.kind === 'cup') avoid.push(this.screen(p))
+      if (selected) avoid.push(this.screen(selected))
+      guides.scale(this.area, avoid)
+    }
     const accent =
       this.warning || (this.drag?.edge && this.blocked)
         ? '#ff785f'
@@ -2209,7 +2225,15 @@ export class Studio {
         for (const p of c.hole.parts)
           if (this.drag.plan.attached.has(p.id)) guides.circle(middle(p), 4.4, '#84ffe4')
       }
-      guides.edges(handles, this.area!, active, this.edgeHover, this.drag?.joined, this.blocked)
+      guides.edges(
+        handles,
+        this.area!,
+        active,
+        this.edgeHover,
+        this.drag?.joined,
+        this.blocked,
+        selected,
+      )
     }
     const beam = this.light()
     if (beam && selected) guides.beam(beam, selected.color ?? objectTints.spotlight!)

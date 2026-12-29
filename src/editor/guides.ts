@@ -13,7 +13,7 @@ import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
 import type { EdgeHandle } from './edges'
-import type { gauge, beamGauge } from './measure'
+import { graduations, planScale, type gauge, type beamGauge } from './measure'
 import type { Lab } from './lab'
 import { category, colours } from './spread'
 import type { StudyPoint } from './study'
@@ -182,6 +182,37 @@ export class Guides {
     this.circle(a, 3.8, line)
     this.circle(b, 5.5, line)
   }
+  scale(area: { left: number; top: number; right: number; bottom: number }, avoid: Pixel[]) {
+    const a = this.project({ x: 0, y: 0, z: 0 })
+    const b = this.project({ x: 1, y: 0, z: 0 })
+    const scale = planScale(area, Math.hypot(a.x - b.x, a.y - b.y), avoid)
+    if (!scale) return
+    const { x, y, pixels, label } = scale
+    let stroke = 'M' + xy(x, y) + 'h' + pixels.toFixed(2)
+    for (let i = 0; i <= 4; i++)
+      stroke += 'M' + xy(x + (pixels * i) / 4, y) + 'v-' + (i % 2 === 0 ? 6 : 3)
+    this.layer()
+    this.path(stroke, '#072336d9', 3.65)
+    this.path(stroke, '#acdedf', 1.45)
+    this.text({ x: x + pixels / 2, y: y - 15 }, label, '#ddfafa', 12)
+    this.layer()
+  }
+  private divisions(g: EdgeHandle, part: Part, fixed: Pixel, ink: string, color: string) {
+    const dx = g.base.x - fixed.x,
+      dy = g.base.y - fixed.y
+    const span = Math.hypot(dx, dy)
+    const lane = g.key === 'length' && isTrack(part) ? part : undefined
+    let stroke = ''
+    for (const { t, major } of graduations(g.value, span)) {
+      const world = lane ? trackSection(lane, g.side === 1 ? t : 1 - t).center : blend(g.fixed, g.at, t)
+      const pixel = this.project(world)
+      const r = (g.side * (major ? 9.5 : 4.5)) / span
+      stroke += 'M' + pos(pixel) + 'L' + xy(pixel.x + dy * r, pixel.y - dx * r)
+    }
+    if (!stroke) return
+    this.path(stroke, ink, 3)
+    this.path(stroke, color, 1.25)
+  }
   edges(
     handles: EdgeHandle[],
     area: { left: number; top: number; right: number; bottom: number },
@@ -189,6 +220,7 @@ export class Guides {
     hover?: string,
     joined = false,
     blocked = false,
+    part?: Part,
   ) {
     const ink = '#062537'
     const hot = blocked ? '#ff8b76' : joined ? '#ffdd8d' : '#83ffe6'
@@ -212,8 +244,9 @@ export class Guides {
       if (chosen) {
         const fixed = this.project(g.fixed)
         const link = 'M' + pos(fixed) + 'L' + pos(g.base)
-        this.path(link, ink, 3.8, 'none', '4 5')
-        this.path(link, col, 1.6, 'none', '4 5')
+        this.path(link, ink, 3)
+        this.path(link, col, 1.25)
+        if (part) this.divisions(g, part, fixed, ink, col)
         this.disc(fixed, 5.2, ink, col, 2)
       }
       this.layer()
@@ -237,8 +270,17 @@ export class Guides {
     this.layer()
     const { knob, value } = chosen
     const width = 86
-    const x = Math.max(area.left + width / 2 + 3, Math.min(area.right - width / 2 - 3, knob.x))
-    const y = knob.y > area.top + 74 ? knob.y - 52 : knob.y + 52
+    // Keep the label above the finger and clear of the measured span.
+    const fixed = this.project(chosen.fixed)
+    const gap = knob.y > area.top + 74 ? -52 : 52
+    const through = (fixed.y - knob.y) * Math.sign(gap) > 25
+    const room = area.right - knob.x
+    const side = room > 112 && (fixed.x <= knob.x || knob.x - area.left < 112) ? 1 : -1
+    const x = Math.max(
+      area.left + width / 2 + 3,
+      Math.min(area.right - width / 2 - 3, knob.x + (through ? side * 67 : 0)),
+    )
+    const y = Math.max(area.top + 18, Math.min(area.bottom - 18, knob.y + gap))
     const number = Number(value.toFixed(3))
     const digits = Number(number.toFixed(2)) === number ? 2 : 3
     const label =

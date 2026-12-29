@@ -5,6 +5,7 @@ import { compile, trackSection } from '../src/course/geometry'
 import { validate } from '../src/course/validate'
 import { readCourse } from '../src/course/format'
 import { envelope } from '../src/course/model'
+import { graduations, planScale } from '../src/editor/measure'
 import { Draft } from '../src/editor/draft'
 import { template } from '../src/editor/templates'
 import { Reshape } from '../src/editor/reshape'
@@ -109,4 +110,43 @@ test('Hit the whole side, leave the middle free and dock to aligned sockets at t
   assert(!reach(0, 15).joined)
   const fine = dragEdge(p, g, point(), point(0, 0, -1), true, true)
   assert(Math.abs(fine.value - g.value - 0.28) < 1e-7)
+})
+
+test('The metric plan scale matches the actual projection, clears controls and switches to centimetres', () => {
+  for (const projected of [0.34, 0.88, 2, 7, 9.1, 17, 28.5, 50, 91, 112, 117, 344, 796]) {
+    const bar = planScale(viewport, projected)!
+    assert(Math.abs(bar.pixels / projected - bar.metres) < 1e-10)
+    assert(bar.pixels <= 116 && bar.pixels > 44)
+    assert(bar.x >= viewport.left && bar.x + bar.pixels <= viewport.right && bar.y < viewport.bottom)
+    const right = planScale(viewport, projected, [bar])!
+    assert(right.x > bar.x + bar.pixels)
+    assert(!planScale(viewport, projected, [bar, right]))
+  }
+  assert.equal(planScale(viewport, 105)?.label, '1 m')
+  assert.equal(planScale(viewport, 120)?.label, '50 cm')
+  assert(!planScale({ ...viewport, bottom: 180 }, 56))
+  assert(!planScale(viewport, Infinity))
+  assert(!planScale(viewport, 0))
+})
+
+test('Metric edge ticks stay on the measured lane and clear both grips', () => {
+  assert.deepEqual(graduations(4, 69), [])
+  const marks = graduations(5.1, 375)
+  assert.deepEqual(
+    marks.filter((t) => t.major).map((t) => t.metres),
+    [1, 2, 3, 4],
+  )
+  for (const size of [0.1, 0.45, 1.1, 2.4, 6, 9, 24, 46, 99]) {
+    for (const span of [89, 117, 233, 721, 1880]) {
+      const ticks = graduations(size, span)
+      assert(ticks.length <= 96)
+      let end = 0
+      for (const tick of ticks) {
+        assert(Math.abs(tick.t * size - tick.metres) < 1e-7)
+        assert(tick.t * span >= 10 && (1 - tick.t) * span >= 14)
+        assert((tick.t - end) * span >= 7.4999)
+        end = tick.t
+      }
+    }
+  }
 })
