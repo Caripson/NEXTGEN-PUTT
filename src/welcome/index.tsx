@@ -9,6 +9,7 @@ import { Icon, type SymbolName } from '../ui/Icon'
 import { kinds, scenery } from '../course/model'
 import { sv, type WelcomeText } from './content/sv'
 import { en } from './content/en'
+import { Donate } from '../ui/Donate'
 import { Privacy } from '../ui/Privacy'
 import { BonusHoles } from './BonusHoles'
 import { Develop } from './Develop'
@@ -219,6 +220,7 @@ function Welcome() {
             </div>
           </div>
           <a href={play}>{t.direct}</a>
+          <Donate t={game} />
           <Privacy t={game} place="footer" />
           <a href={repo}>GitHub</a>
           <a href={repo + '/blob/main/LICENSE'}>MIT</a>

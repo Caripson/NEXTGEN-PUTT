@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { songs, scoreFor, soundtracks, type Playlist } from '../audio/suite'
+import { Donate } from './Donate'
 import { Privacy } from './Privacy'
 import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
@@ -280,6 +281,7 @@ export function Settings({ g }: { g: Game }) {
               <small>{t.creditsBody}</small>
               <small>{t.artAttribution}</small>
               <small>NEXTGEN PUTT 1.3 · Three.js · React</small>
+              <Donate t={t} />
               <a
                 className="notice-link"
                 href={import.meta.env.BASE_URL + 'THIRD_PARTY_NOTICES.md'}
