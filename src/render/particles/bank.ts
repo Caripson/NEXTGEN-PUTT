@@ -78,7 +78,7 @@ export function shed(course: Course, motion: Motion, weather: Weather, emit: Vis
       // Most snow falls back, with a few clusters tumbling onto the felt.
       // Dust hangs longer, expands in the air and moves with the gust.
       const cloud = dust && j % 3 === 0
-      const up = impact * (cloud ? 0.32 + into * 0.38 : 0.42 + into * 1.12)
+      const up = impact * (cloud ? 0.44 + into * 0.58 : 0.42 + into * 1.12)
       const g = cloud ? 1.56 : G
       const lift = t * (up - 0.5 * g * t)
       if (lift < -0.128) continue
@@ -86,8 +86,8 @@ export function shed(course: Course, motion: Motion, weather: Weather, emit: Vis
       const out = (0.19 + 0.92 * seedling) * impact * t
       const drift = t * t * (cloud ? 0.57 : ice ? 0.167 : 0.061)
       const fade = clamp(t * 85, 0, 1) * clamp((1 - age / lifetime) * 1.48, 0, 1)
-      const radius = cloud ? 0.028 + t * (0.17 + size * 0.18) : (ice ? 0.009 : 0.0058) * (0.43 + size)
-      const alpha = (cloud ? 0.216 : 0.86) * fade * strength
+      const radius = cloud ? 0.048 + t * (0.27 + size * 0.18) : (ice ? 0.0114 : 0.0066) * (0.43 + size)
+      const alpha = (cloud ? 0.31 : 0.86) * fade * strength
       emit(
         cloud ? 'cloud' : dust ? 'sand' : ice ? 'snow' : 'bead',
         x + nx * out - nz * across + gust.x * drift,
