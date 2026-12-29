@@ -176,6 +176,7 @@ export function Invitation({ g }: { g: Game }) {
       entry.area = {
         width: w,
         height: h,
+        sideTop: h,
         safeX: (0.84 * width) / w,
         safeY: (0.834 * height) / h,
         shiftX: ((w - width) / w) * 0.5,

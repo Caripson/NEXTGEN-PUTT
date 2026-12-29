@@ -60,6 +60,13 @@
     linear-gradient(20deg, #031522f5, transparent 69%), linear-gradient(transparent 48%, #061d2aa3);
   text-shadow: 0 1px 5px #061826;
 }
+@media (max-width: 410px) {
+  .voyage-pin {
+    background:
+      linear-gradient(20deg, #031522eb, transparent 70%),
+      linear-gradient(transparent 25%, #031826ef 95%);
+  }
+}
 .voyage-pin h3 {
   color: inherit;
   font-size: clamp(25px, 2.86vw, 46px);

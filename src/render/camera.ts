@@ -351,7 +351,8 @@ export class Rig {
         // descent. Raise the eye smoothly over the next six metres.
         const place = c.hole.conditions.place
         const highDeck = place === 'rio' || place === 'tokyo' || place === 'cenote'
-        const run = highDeck ? clamp((distance(ball, c.tee) - 1.8) / 6, 0, 1) : 1
+        const abovePanel = vertical || !area ? 0 : clamp((0.63 - area.sideTop / h) * 10, 0, 1)
+        const run = highDeck ? clamp((distance(ball, c.tee) - 1.8) / 6, abovePanel, 1) : 1
         const climb = place === 'singapore' || place === 'tokyo' ? 0.123 : 0.162
         const drop =
           clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346) *

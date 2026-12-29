@@ -39,7 +39,14 @@ export function playableArea({ width: w, height: h, boxes }: HudGeometry) {
   right = Math.min(right, w * 0.39)
   top = Math.min(top, h * 0.33)
   bottom = Math.min(bottom, h * 0.525)
+  // A large fixed-strength panel can reach halfway up a landscape
+  // phone. Use its top edge independently of the handedness of the player.
+  const sideTop = Math.min(
+    h,
+    ...boxes.filter((b) => b.group === 'side' && b.bottom - b.top > 100).map((b) => b.top),
+  )
   return {
+    sideTop,
     width: w,
     height: h,
     header,
