@@ -104,13 +104,13 @@ export const scenes: Record<Place, Stem[]> = {
     { file: 'songbird', gain: 0.082, rate: 1.014, cutoff: 8400, gap: 16 },
   ],
   stockholm: [{ file: 'coast', gain: 0.258, rate: 0.9, cutoff: 3800 }],
-  vik: [{ file: 'snow', gain: 0.25, rate: 0.88, cutoff: 2700 }],
+  vik: [{ file: 'snow', gain: 0.163, rate: 0.88, cutoff: 2700 }],
   kinderdijk: [
     { file: 'spring', gain: 0.114, rate: 0.65, cutoff: 2140 },
     { file: 'songbird', gain: 0.061, rate: 0.86, cutoff: 6000, gap: 22 },
   ],
   madeira: [{ file: 'torrent', gain: 0.142, rate: 0.89, cutoff: 1510 }],
-  wadi: [{ file: 'snow', gain: 0.14, rate: 0.55, cutoff: 930, gap: 12 }],
+  wadi: [{ file: 'snow', gain: 0.091, rate: 0.55, cutoff: 930, gap: 12 }],
   kyoto: [{ file: 'stream', gain: 0.205, rate: 0.95, cutoff: 4700 }],
   singapore: [{ file: 'city', gain: 0.16, rate: 0.54, cutoff: 840, gap: 12 }],
   krabi: [
@@ -127,4 +127,4 @@ export const scenes: Record<Place, Stem[]> = {
     { file: 'songbird', gain: 0.047, rate: 0.87, cutoff: 4900, gap: 27 },
   ],
 }
-export const showers: Stem = { file: 'rain', gain: 0.187, rate: 1, cutoff: 6500 }
+export const showers: Stem = { file: 'rain', gain: 0.132, rate: 1, cutoff: 6500 }

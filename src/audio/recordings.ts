@@ -4,7 +4,8 @@ import type { Preferences } from '../storage/preferences'
 import type { PhysicsEvent } from '../simulation/physics'
 import { scenes, scoreFor, theme, showers, type Song, type Stem, type Nature } from './suite'
 
-type Sound = Song | Nature | 'green' | 'sand' | 'plunge'
+type Salute = 'firework' | 'shower' | 'gallery'
+type Sound = Song | Nature | 'green' | 'sand' | 'plunge' | Salute
 const effectFiles = ['green', 'sand', 'plunge'] as const
 interface Clip {
   controller: AbortController
@@ -60,6 +61,11 @@ export class Recordings {
   private latestSand = -2
   private closed = false
   private previousTag = ''
+  private cheer = false
+  private reaction = 1
+  get musicPlaying() {
+    return !!this.cue && !this.paused
+  }
   private wanted = new Set<Sound>()
   constructor(
     private ac: AudioContext,
@@ -166,6 +172,26 @@ export class Recordings {
     const clip = this.clips.get(key)
     if (!this.paused && clip?.buffer) this.start(key, clip, this.fx, level, pan, rate, offset, length)
   }
+  /** The amplitude envelope and stereo field are in the stereo master.
+   * Pitch separates three shells while keeping the attack on the flash. */
+  salute(key: Salute, bus: AudioNode, pan: number) {
+    if (this.closed || this.paused || (key === 'gallery' && !this.cheer)) return false
+    const clip = this.clips.get(key)
+    if (!clip?.buffer) return false
+    const rate =
+      key === 'gallery'
+        ? this.reaction
+        : key === 'shower'
+          ? 1
+          : pan < 0
+            ? 1.235
+            : pan > 0
+              ? 1.072
+              : 0.845
+    const level = key === 'gallery' ? 0.244 : key === 'shower' ? 0.59 : pan === 0 ? 0.81 : 0.59
+    this.start(key, clip, bus, level, pan, rate, 0)
+    return true
+  }
   effect(e: PhysicsEvent, amount: number, pan: number) {
     const now = this.ac.currentTime
     if (e.kind === 'hit') {
@@ -174,6 +200,7 @@ export class Recordings {
       this.play('green', 0.58 + 0.74 * amount, pan, 0.83 + 0.27 * amount, attack * 0.16, 0.16)
     } else if (e.kind === 'cup') {
       this.duckUntil = now + 0.9
+      this.reaction = 0.966 + 0.013 * (Math.abs(e.tick) % 6)
       const impact = Math.abs(e.tick) % 3
       this.play('green', 0.73, pan, 0.84 + 0.11 * amount, 0.48 + impact * 0.56, 0.56)
     } else if (e.kind === 'splash') {
@@ -233,12 +260,28 @@ export class Recordings {
     const now = this.ac.currentTime
     const song = p.soundtrack === 'auto' ? scoreFor(c, menu) : p.soundtrack
     const weather = weatherFor(c)
-    const tag = [c.place, weather, p.ambient > 0, p.effects > 0, p.music > 0, song].join('/')
+    const salute = !!p.effects && !menu && p.shotEffects && !p.reduced
+    this.cheer = salute && p.cheer
+    const tag = [
+      c.place,
+      weather,
+      p.ambient > 0,
+      p.effects > 0,
+      p.music > 0,
+      song,
+      salute,
+      this.cheer,
+    ].join('/')
     // Keep silent channels warm during hand-off, replay and short pauses.
     if (!this.paused && tag !== this.previousTag) {
       this.previousTag = tag
       this.wanted.clear()
       if (p.effects) for (const key of effectFiles) this.wanted.add(key)
+      if (salute) {
+        this.wanted.add('firework')
+        this.wanted.add('shower')
+      }
+      if (this.cheer) this.wanted.add('gallery')
       const voices = p.ambient ? scenes[c.place] : []
       if (p.ambient && weather === 'rain') this.wanted.add(showers.file)
       for (const voice of voices) this.wanted.add(voice.file)
@@ -264,12 +307,17 @@ export class Recordings {
     }
     const focus = aiming || speed > 0.001 || now < this.duckUntil
     this.music.gain.setTargetAtTime(
-      this.paused ? 0 : p.music * (focus ? 0.46 : 1),
+      this.paused ? 0 : p.music * (focus ? 0.85 : 1),
       now,
       this.paused || !p.music ? 0.036 : focus ? 0.068 : 0.53,
     )
     if (this.paused) return
     if (p.effects) for (const key of effectFiles) this.load(key)
+    if (salute) {
+      this.load('firework')
+      this.load('shower')
+    }
+    if (this.cheer) this.load('gallery')
     if (onSand && !this.drySand && speed > 0.055) this.sand(speed, 0)
     this.drySand = onSand
     if (p.ambient) {

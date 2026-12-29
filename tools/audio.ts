@@ -55,6 +55,7 @@ for (const engine of engines) {
     assert.ok(s.fast.rms > s.slow.rms, 'Rolling level should increase with speed')
     assert.ok(s.drive.rms > s.putt.rms, 'Putter impulse should increase with power')
     assert.ok(s.bank.rms > s.soft.rms, 'Rebounds should respond to speed')
+    assert.ok(s.dryHit.tail < s.water.tail, 'Sand has no trailing water bubbles')
     assert.notEqual(s.brass.crossings, s.bank.crossings, 'Brass and wood should differ')
     assert.ok(s.echo.tail > s.drive.tail + 1e-5, 'Canyon should have a longer tail')
     console.log(

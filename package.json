@@ -35,6 +35,8 @@
     "verify:deployment": "tsx tools/deployment.ts",
     "resources": "tsx tools/resources.ts",
     "test:audio": "tsx tools/audio.ts",
+    "test:mix": "tsx tools/balance.ts",
+    "sound:celebration": "tsx tools/salute-audio.ts",
     "test:insets": "tsx tools/insets.ts",
     "test:contrast": "tsx tools/contrast.ts",
     "test:upgrade": "tsx tools/upgrade.ts",

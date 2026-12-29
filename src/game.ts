@@ -664,6 +664,7 @@ export class Game {
     this.changed()
   }
   async closeWatch() {
+    this.audio.endSalute()
     const instant = this.playback?.instant
     this.playback = undefined
     if (instant) {
@@ -1164,6 +1165,7 @@ export class Game {
   skipFinish() {
     if (this.screen !== 'game' || this.sim?.outcome !== 'sunk' || !this.transition) return
     this.afterCup = undefined
+    this.audio.endSalute()
     this.busy = DT
     this.toastTime = DT
   }
@@ -1425,12 +1427,14 @@ export class Game {
       this.busy -= DT
       if (
         this.showEffects &&
+        this.busy > 0 &&
         this.sim?.outcome === 'sunk' &&
         !(r.players[this.shotSeat].cpu && this.opponent.fast)
       )
         this.audio.salute(this.flight.coast, this.flight.coast + DT)
       this.flight.coast += DT
       if (this.busy <= 0) {
+        this.audio.endSalute()
         if (this.afterCup && this.sim?.outcome === 'sunk') {
           const clip = this.afterCup
           this.afterCup = undefined

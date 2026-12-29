@@ -26,6 +26,7 @@ type BoolSetting =
   | 'shafts'
   | 'shotEffects'
   | 'muted'
+  | 'cheer'
   | 'reduced'
   | 'ghosts'
   | 'comments'
@@ -352,6 +353,7 @@ export function Settings({ g }: { g: Game }) {
             <>
               {toggle('muted', t.sound, true)}
               {scale('effects', t.effects)}
+              {toggle('cheer', t.cheer)}
               {scale('ambient', t.ambient)}
               {scale('music', t.music)}
               <label className="setting audio-score">

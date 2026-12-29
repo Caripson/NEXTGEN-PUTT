@@ -1206,12 +1206,13 @@ export const en = {
   line: 'Short line',
   bank: 'First bank',
   effects: 'Effects',
+  cheer: 'Crowd cheers',
   ambient: 'Ambience',
   music: 'Music',
   soundtrack: 'Soundtrack',
   byLocation: 'By location',
   musicTip:
-    '“By location” gives each landscape its own score. First Flight is the menu theme. Music gets quieter as you pull back and while the ball rolls.',
+    '“By location” gives each landscape its own score. First Flight is the menu theme. Wind eases back under the music. Crowd cheers accompany the fireworks.',
   artAttribution:
     'Original music · OpenAI Sound. HDRI skies · Poly Haven. Environmental effects · SFXMint.',
   reduced: 'Reduce motion',

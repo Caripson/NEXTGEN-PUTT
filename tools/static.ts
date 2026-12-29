@@ -108,17 +108,21 @@ for (const [file, source] of Object.entries(samples.files as Record<string, { sh
 }
 const music = Object.keys(songs).map((name) => name + '.mp3')
 const cues = ['burner', 'cavern', 'lakebell', 'floe', 'viaduct'].map((id) => id + '.mp3')
+const celebration = ['firework.mp3', 'gallery.mp3', 'shower.mp3']
 const delivered = readdirSync('dist/sound').filter((name) => !name.startsWith('.'))
 assert.deepEqual(
   delivered.sort(),
-  [...Object.keys(samples.files), 'green.wav', ...music, ...cues].sort(),
+  [...Object.keys(samples.files), 'green.wav', ...music, ...cues, ...celebration].sort(),
 )
 for (const place of places)
   for (const { file } of ambience[place])
     assert.ok(delivered.includes(file + '.mp3'), place + ' ' + file)
-for (const name of [...music, ...cues, 'green.wav']) {
+for (const name of [...music, ...cues, 'green.wav', ...celebration]) {
   const bytes = readFileSync('dist/sound/' + name)
-  assert.ok(bytes.length >= 100000 && bytes.length < 2000000, name)
+  assert.ok(
+    bytes.length >= (celebration.includes(name) ? 20000 : 100000) && bytes.length < 2000000,
+    name,
+  )
   assert.ok(bytes.equals(readFileSync('public/sound/' + name)), name)
 }
 const assets = readdirSync('dist/assets')

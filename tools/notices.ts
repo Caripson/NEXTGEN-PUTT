@@ -18,7 +18,7 @@ const lines = [
   '',
   'All game content, course designs, graphics, sound generators, tooling and documentation created for NEXTGEN PUTT are covered by the project MIT license. The distributions below retain their own licenses. Models, geometry, animation and lighting were created for the game. Original material maps were generated with OpenAI ImageGen and encoded as local WebP files. The welcome page and Studio use captures from the game renderer. All resources are packaged locally.',
   '',
-  'Music, club and cup samples and five location effects were created for this game with OpenAI Sound. The First Flight opening theme, the eighteen location tracks, the original stroke samples and the Expedition effects are part of the project MIT release. Their production notes and prompts are in [art/audio](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/audio).',
+  'Music, club and cup samples, fireworks, crowd cheers and five location effects were created for this game with OpenAI Sound. The First Flight opening theme, the eighteen location tracks, the original stroke and celebration samples and the Expedition effects are part of the project MIT release. Their production notes and prompts are in [art/audio](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/audio).',
   '',
   'First Flight is an original animated short. The [renderer, lettering and audio master](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/premiere) and the four local encodes share the project MIT license. The reflected sunset uses Qwantani Sunset from the CC0 collection below.',
   '',

@@ -136,6 +136,7 @@ export async function inspectAudio() {
     rim: { hit: { kind: 'lip', energy: 0.6 } },
     cup: { hit: { kind: 'cup', energy: 1 } },
     water: { hit: { kind: 'splash', energy: 4 } },
+    dryHit: { hit: { kind: 'out', material: 'sand', energy: 4 } },
     muted: { speed: 5, bearing: 90, hit: strike, muted: true },
     paused: { speed: 5, bearing: 90, hit: strike, paused: true },
   } satisfies Record<string, Probe>)

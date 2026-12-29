@@ -53,6 +53,10 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   }
   await page.getByRole('switch', { name: 'Reduce motion' }).tap()
   await button(page, 'Audio').tap()
+  const crowd = page.getByRole('switch', { name: 'Crowd cheers' })
+  await expect(crowd).toHaveAttribute('aria-checked', 'true')
+  await crowd.tap()
+  await expect(crowd).toHaveAttribute('aria-checked', 'false')
   await page.getByRole('slider', { name: /Ambience/ }).fill('0')
   await page.getByRole('slider', { name: /Effects/ }).fill('0')
   const track = page.getByRole('combobox', { name: 'Soundtrack' })
@@ -100,6 +104,7 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
     music: 0,
     soundtrack: 'stone-and-sky',
     effects: 0.86,
+    cheer: false,
     muted: false,
     reduced: true,
   })

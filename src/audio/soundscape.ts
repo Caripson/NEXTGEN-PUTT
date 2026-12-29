@@ -2,6 +2,7 @@ import { weatherFor } from '../course/weather'
 import { DEG, clamp, seeded, type Conditions, type Place, type Surface } from '../course/model'
 import { speedOf, type Ball, type PhysicsEvent } from '../simulation/physics'
 import type { Preferences } from '../storage/preferences'
+import { ambienceGain, windLevel } from './mix'
 import { Recordings } from './recordings'
 import type { Wind } from '../render/types'
 import { shells } from '../replay/flight'
@@ -52,6 +53,7 @@ export class Soundscape {
   private noise?: AudioBuffer
   private effects?: GainNode
   private ambient?: GainNode
+  private celebration?: GainNode
   private roll?: Channel
   private wind?: Channel
   private bed?: Channel
@@ -126,6 +128,7 @@ export class Soundscape {
     const t = this.ac.currentTime
     fade(this.ambient!.gain, 0, t, 0.054)
     fade(this.effects!.gain, 0, t, 0.024)
+    this.endSalute()
     this.recordings?.quiet()
   }
   private suspend() {
@@ -202,11 +205,21 @@ export class Soundscape {
     src.start(t, this.random() * 2.9)
     src.stop(t + duration + 0.014)
   }
+  endSalute() {
+    if (!this.ac || !this.celebration) return
+    this.celebration.gain.setTargetAtTime(0, this.ac.currentTime, 0.017)
+    this.celebration = undefined
+  }
   /** Cross cue times on the presentation clock, not a delayed callback.
    * Pausing a round or skipping its finish cannot trigger the next shell. */
   salute(from: number, until: number) {
-    const bus = this.effects
-    if (!this.ac || !bus || this.ac.state !== 'running' || until <= from) return
+    if (!this.ac || !this.effects || this.ac.state !== 'running' || until <= from) return
+    if (!this.celebration) {
+      this.celebration = this.ac.createGain()
+      this.celebration.connect(this.effects)
+    }
+    const bus = this.celebration
+    if (from < 0.255 && until >= 0.255) this.recordings?.salute('gallery', bus, 0)
     for (const s of shells) {
       if (from < s.launch && s.launch <= until) {
         this.burst(bus, 2310, 0.068, 0.36, s.pan * 0.6, 0, 0.074)
@@ -214,9 +227,12 @@ export class Soundscape {
       }
       if (from < s.burst && s.burst <= until) {
         const big = !s.pan
-        this.resonator(bus, big ? 137 : 186, big ? 48 : 71, big ? 0.16 : 0.108, 0.43, s.pan)
-        this.burst(bus, big ? 276 : 451, 0.28, 0.53, s.pan)
-        this.burst(bus, 2060, 0.131, 0.21, s.pan)
+        const recorded = this.recordings?.salute('firework', bus, s.pan)
+        if (big) this.recordings?.salute('shower', bus, 0)
+        const layer = recorded ? 0.52 : 1
+        this.resonator(bus, big ? 137 : 186, big ? 48 : 71, layer * (big ? 0.172 : 0.108), 0.43, s.pan)
+        this.burst(bus, big ? 276 : 451, layer * 0.28, 0.53, s.pan)
+        this.burst(bus, 2060, layer * 0.131, 0.21, s.pan)
         // Short, independently panned crackles in the falling tails.
         for (let i = 0; i < (big ? 11 : 6); i++) {
           const u = (i * 0.618034 + 0.2) % 1
@@ -458,7 +474,13 @@ export class Soundscape {
     this.held = false
     const { seconds, wind } = climate
     const active = paused || prefs.muted ? 0 : 1
-    fade(this.ambient!.gain, active * prefs.ambient, now)
+    if (!active || !prefs.effects || !prefs.shotEffects || prefs.reduced) this.endSalute()
+    const mix = ambienceGain(
+      prefs.ambient,
+      this.recordings?.musicPlaying ? prefs.music : 0,
+      aiming || speedOf(ball) > 0.01,
+    )
+    fade(this.ambient!.gain, active * mix, now)
     fade(this.effects!.gain, active * prefs.effects, now, 0.022)
     const { place } = env
     if (place !== this.place) {
@@ -482,16 +504,16 @@ export class Soundscape {
     )
     fade(
       bed.level.gain,
-      rain ? 0.128 + wave * 0.034 : amount * (0.47 + wave) * (muffled ? 0.77 : 1),
+      rain ? 0.051 + wave * 0.018 : amount * (0.42 + wave * 0.83) * (muffled ? 0.73 : 1),
       now,
     )
     fade(bed.pan.pan, 0.24 * Math.cos(seconds * 0.43), now)
     fade(breeze.pan.pan, Math.sin((wind.bearing - yaw) * DEG) * 0.88, now)
     // A brighter hiss in spindrift, a lower gust with windblown grit.
     const texture = sand ? 1.39 + 0.32 * wave : spray ? 2.36 + 0.93 * wave : 1
-    const lift = spray ? 0.029 + 0.045 * wave : sand ? 0.014 * wave : 0
-    fade(breeze.filter.frequency, (177 + 42 * wind.speed) * texture, now)
-    fade(breeze.level.gain, Math.min(0.216, lift + 0.021 * wind.speed), now)
+    const frequency = (177 + 42 * wind.speed) * texture
+    fade(breeze.filter.frequency, frequency, now)
+    fade(breeze.level.gain, windLevel(wind.speed, frequency, weather, wave), now)
     const speed = ball.ground ? clamp(speedOf(ball) / 8.8, 0, 1) : 0
     this.recordings?.update(
       env,

@@ -21,6 +21,7 @@ export interface Preferences {
   ambient: number
   music: number
   soundtrack: Playlist
+  cheer: boolean
   muted: boolean
   reduced: boolean
   shotEffects: boolean
@@ -50,6 +51,7 @@ export function preferences(): Preferences {
     ambient: 0.44,
     music: 0.26,
     soundtrack: 'auto',
+    cheer: true,
     muted: false,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     ghosts: true,
