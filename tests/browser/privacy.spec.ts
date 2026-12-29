@@ -99,6 +99,7 @@ test('Fresh visit offers equal actions, starts disabled and never overlaps the l
   await page.locator('.launch .action').click()
   const quick = button(page, 'Quick Play')
   await expect(quick).toBeVisible({ timeout: 90000 })
+  expect(await page.evaluate(() => document.cookie)).toBe('')
   for (const [width, height] of [
     [1180, 710],
     [390, 844],

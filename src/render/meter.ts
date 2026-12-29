@@ -18,7 +18,7 @@ export interface Segment {
   after: boolean
 }
 
-/** Space the lit dots in screen pixels, with the original 3D surface and
+/** Space the directional marks in screen pixels, with the original 3D surface and
  * the ordinary depth test. Near and distant segments should be equally
  * easy to count. The bar is a gauge, not a prediction of stopping range. */
 export function meterSegments(
@@ -52,8 +52,8 @@ export function meterSegments(
   if (span < 4) return []
   // An entire hole can fit in a very small overview. Preserve several
   // steps there, keeping the meter inside the physical guide.
-  const step = Math.min(clamp(height / 88, 6.6, 10.5), Math.max(4.6, span / 9))
-  const count = clamp(Math.round(span / step), 1, 64)
+  const step = Math.min(clamp(height / 48, 10, 18), Math.max(5.6, span / 7))
+  const count = clamp(Math.round(span / step), 1, 28)
   const pitch = span / count
   const bank = bounce >= 0 ? points[bounce + 1] : undefined
   const ring = bank && bank.d > inset ? clamp(Math.floor((bank.d - inset) / pitch), 0, count - 1) : -1
@@ -80,7 +80,7 @@ export function meterSegments(
             },
       x: (b.x - a.x) / len,
       y: (b.y - a.y) / len,
-      radius: clamp(pitch * 0.56, 2.85, 6),
+      radius: clamp(pitch * 0.49, 2.85, 6),
       bounce: i === ring,
       after: !!bank && i > ring && d > bank.d,
     })

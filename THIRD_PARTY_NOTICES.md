@@ -4,6 +4,8 @@ All game content, course designs, graphics, sound generators, tooling and docume
 
 Music, club and cup samples and five location effects were created for this game with OpenAI Sound. The First Flight opening theme, the eighteen location tracks, the original stroke samples and the Expedition effects are part of the project MIT release. Their production notes and prompts are in [art/audio](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/audio).
 
+First Flight is an original animated short. The [renderer, lettering and audio master](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/premiere) and the four local encodes share the project MIT license. The reflected sunset uses Qwantani Sunset from the CC0 collection below.
+
 ## CC0 assets
 
 HDR panoramas by Greg Zaal, with sky edits by Jarod Guest, from [Poly Haven](https://polyhaven.com/license) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The upper hemispheres are stored as logarithmic radiance in the local sky textures.

@@ -1,5 +1,6 @@
-/** Turn the numbered WebKit captures into one chaptered, silent H.264 file.
- * FFmpeg with libx264 is only needed by this optional documentation tool. */
+/** Optional local documentation tool. Assemble the whole workshop, or use
+ * ONLY=01 or ONLY=07 for one short lesson with its original location music.
+ * Include the same readable instructions in a standalone WebVTT transcript. */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -15,12 +16,24 @@ const chapters = [
   'Flytta ljuset över Soltemplet',
   'Hindertider och slagkarta',
   'Spela tillsammans',
+  'Tajma slaget med pendeln',
 ]
+const only = process.env.ONLY
+const lesson =
+  only === '01'
+    ? { title: 'Sikta och ladda', file: 'sikta', song: 'tidelines' }
+    : only === '07'
+      ? { title: 'Tajma slaget med pendeln', file: 'pendel', song: 'morning-rye' }
+      : undefined
+assert(!only || lesson, 'Choose ONLY=01, ONLY=07 or omit ONLY for the six-chapter workshop')
+const name = 'NEXTGEN-PUTT-' + (lesson ? lesson.file + '-' : '') + 'sv'
+const clock = (tick: number) => new Date((tick * 1000) / 30).toISOString().slice(11, 23)
+let transcript = 'WEBVTT\n'
 const frames: string[] = []
-let metadata =
-  ';FFMETADATA1\ntitle=NEXTGEN PUTT · Spela och bygg\nartist=Johan Caripson\ncopyright=2026 Johan Caripson · MIT\n'
+let metadata = `;FFMETADATA1\ntitle=NEXTGEN PUTT · ${lesson?.title ?? 'Spela och bygg'}\nartist=Johan Caripson\ncopyright=2026 Johan Caripson · MIT\n`
 for (const [i, title] of chapters.entries()) {
   const part = String(i + 1).padStart(2, '0')
+  if (lesson ? part !== only : part === '07') continue
   const take = JSON.parse(await readFile(join(out, part + '.json'), 'utf8'))
   assert.ok(
     take.stride === 1 && Number.isInteger(take.frames) && take.frames > 0 && take.frames <= 3600,
@@ -32,11 +45,35 @@ for (const [i, title] of chapters.entries()) {
     await access(file)
     frames.push(file)
   }
+  const cues: { frame: number; name: string; text: string }[] = take.captions
+  for (const [j, cue] of cues.entries()) {
+    const start = first + cue.frame
+    const end = first + (cues[j + 1]?.frame ?? take.frames)
+    assert(start >= first && end <= frames.length && end > start)
+    transcript += `\n${clock(start)} --> ${clock(end)}\n${cue.name}\n${cue.text}\n`
+  }
   console.log(first / 30, title, take.frames)
   metadata += `[CHAPTER]\nTIMEBASE=1/30\nSTART=${first}\nEND=${frames.length}\ntitle=${title}\n`
 }
-const meta = join(out, 'chapters.txt')
-const result = join(out, 'NEXTGEN-PUTT-sv.mp4')
+const meta = join(out, name + '.txt')
+const format = process.env.FORMAT ?? 'mp4'
+assert(format === 'mp4' || format === 'webm')
+const webm = format === 'webm'
+const result = join(out, name + '.' + format)
+const duration = frames.length / 30
+const soundtrack = lesson ? ['-i', 'public/sound/' + lesson.song + '.mp3'] : []
+const mix = lesson
+  ? [
+      '-map',
+      '2:a:0',
+      '-c:a',
+      webm ? 'libopus' : 'aac',
+      '-b:a',
+      webm ? '128k' : '160k',
+      '-af',
+      `atrim=end=${duration},afade=t=in:d=0.4,afade=t=out:st=${duration - 1.6}:d=1.6,volume=0.8`,
+    ]
+  : ['-an']
 await writeFile(meta, metadata)
 const encoder = spawn(
   'ffmpeg',
@@ -57,13 +94,14 @@ const encoder = spawn(
     'ffmetadata',
     '-i',
     meta,
+    ...soundtrack,
     '-map',
     '0:v:0',
     '-map_metadata',
     '1',
     '-map_chapters',
     '1',
-    '-an',
+    ...mix,
     '-filter_threads',
     '1',
     '-vf',
@@ -75,17 +113,14 @@ const encoder = spawn(
     '-color_primaries',
     'bt709',
     '-c:v',
-    'libx264',
+    webm ? 'libvpx-vp9' : 'libx264',
     '-threads',
     '2',
-    '-preset',
-    'fast',
-    '-crf',
-    '17',
     '-g',
     '60',
-    '-movflags',
-    '+faststart',
+    ...(webm
+      ? ['-deadline', 'good', '-cpu-used', '4', '-row-mt', '1', '-b:v', '0', '-crf', '26']
+      : ['-preset', 'medium', '-crf', '15', '-movflags', '+faststart']),
     result,
   ],
   { stdio: ['pipe', 'ignore', 'inherit'] },
@@ -133,4 +168,5 @@ for (const [i, stats] of decoded.entries()) {
   if (!(high - low > 6)) issues.push(frames[i])
 }
 assert.ok(!issues.length, 'Check the scene in ' + issues.length + ' frames, starting at ' + issues[0])
+await writeFile(join(out, name + '.vtt'), transcript)
 console.log(result, frames.length, 'frames checked')

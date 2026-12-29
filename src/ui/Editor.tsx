@@ -21,6 +21,7 @@ import { Palette } from './Palette'
 import { ToolGuide } from './ToolGuide'
 import { Icon, type SymbolName } from './Icon'
 import { TextField } from './Fields'
+import { ScreenMode } from './ScreenMode'
 import { fileMessage } from './Library'
 
 export function Editor({ g }: { g: Game }) {
@@ -98,6 +99,7 @@ export function Editor({ g }: { g: Game }) {
     }
     const resize = () => s.cancel()
     const keyboard = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || (e.altKey && e.key === 'Enter')) return
       if ((e.target as HTMLElement).closest('input,select,textarea,dialog')) return
       if (s.lesson) {
         if (e.code === 'KeyF') s.fit()
@@ -497,6 +499,7 @@ export function Editor({ g }: { g: Game }) {
                 <span>{t.tools.title}</span>
               </button>
             </div>
+            {!small && <ScreenMode t={t} surface="studio" />}
             {tool('download', t.saveFile, exportNow)}
             <button
               className="secondary ai-test"

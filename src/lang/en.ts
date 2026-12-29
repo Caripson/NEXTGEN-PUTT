@@ -10,12 +10,13 @@ export const en = {
     details: 'Choose what to save',
     later: 'Decide later',
     intro:
-      'The game uses local storage and IndexedDB in this browser. It never sets cookies or sends play history for tracking.',
+      'This game uses local storage and IndexedDB. One optional cookie remembers the intro. There is no tracking.',
     required: 'Always available',
     essentials:
       'Your choice here, a language you select, ongoing rounds, your own courses and playlists, pinned tools and favourite replays stay on this device.',
     preferences: 'My settings',
-    preferenceInfo: 'Remember graphics, audio, controls, help and recently used Studio tools.',
+    preferenceInfo:
+      'Save graphics, audio, controls, help and recent Studio tools. A cookie remembers for one year if you watched or skipped the intro.',
     history: 'Play history',
     historyInfo:
       'Remember the last hole and keep recent shots for Replays and Beat That Shot. Automatic replays share a 12 MiB limit with favourites.',
@@ -792,7 +793,6 @@ export const en = {
   expedition: {
     name: 'Expedition',
     short: 'Hard nine',
-    badge: '9 hard',
     start: 'Start Expedition',
     all: 'All 18',
     length: 'Estimated playing distance',
@@ -1186,6 +1186,11 @@ export const en = {
   high: 'High',
   controls: 'Controls',
   pullMode: 'Pull and release',
+  swingMode: 'Pendulum',
+  swingHelp: 'Pull back. Release in the centre.',
+  swingExplain:
+    'Aim and pull back for power. Release in the centre zone to hit straight. Outside the zone the ball veers towards the marker. With a keyboard, set power using ↑ ↓ and press Enter to putt.',
+  shotEffects: 'Ball trail and cup lights',
   setMode: 'Power + button',
   side: 'Playing hand',
   left: 'Left',
@@ -1212,17 +1217,43 @@ export const en = {
   stay: 'Stay here',
   nextFailed: 'Could not load the next hole. Check your connection and try again.',
   fullscreen: 'Full screen',
+  leaveFullscreen: 'Exit full screen',
+  screenFailure: 'This browser could not switch to full screen. Try the View menu.',
+  homeScreen: 'Add to Home Screen',
+  appleInstall:
+    'In Safari, open Share, then Add to Home Screen. Check More if needed. Enable Open as Web App when available, then tap Add. Launch NEXTGEN PUTT from the new icon.',
+  androidInstall:
+    'In the browser menu, choose Add to Home screen or Install app. Open NEXTGEN PUTT from the new icon.',
   help: 'How to play',
   credits: 'Credits',
+  film: {
+    label: 'NEXTGEN PUTT · First Flight · Created by Johan Caripson',
+    ready: 'Ready to play',
+    skip: 'Skip intro',
+    watch: 'Watch intro',
+    quality: 'Intro resolution',
+    captions: 'Film captions',
+    chimes: '♪ Soft chimes and horns ♪',
+    fanfare: '♪ The orchestra swells into a fanfare ♪',
+    description:
+      'A white ball turns above a lagoon at sunset. Moving beams reveal the gold NEXTGEN PUTT title, a coral flag and the credit Created by Johan Caripson. Instrumental music, no dialogue.',
+    sound: 'Film sound',
+    pause: 'Pause film',
+    resume: 'Resume film',
+    on: 'Sound on',
+    off: 'Sound off',
+  },
   support: {
     open: 'Donate via PayPal',
     heading: 'Support NEXTGEN PUTT',
-    message: 'An optional gift to Johan Caripson helps fund development. All courses and tools are free.',
+    message:
+      'An optional gift to Johan Caripson helps fund development. All courses and tools are free.',
     other: 'Other amount',
     unit: 'SEK',
     amount: 'Donation in Swedish kronor',
     proceed: 'Go to PayPal',
-    confirm: 'PayPal opens in a new tab. You can review the amount and recipient there before confirming your donation.',
+    confirm:
+      'PayPal opens in a new tab. You can review the amount and recipient there before confirming your donation.',
   },
   tips: 'First-shot help',
   general: 'Game',
@@ -1230,10 +1261,10 @@ export const en = {
   on: 'On',
   storage: 'Local storage unavailable. Keep this tab open and export your work.',
   helpSections: [
-    'Drag sideways on the course to aim. The arrows adjust your aim by 0.2°. Pull the ball back for power. Watch the dots fill up. While holding, move the ball left to aim right, or right to aim left. Release to putt. Return it to the starting point to cancel. Your shot starts along the same line as the pull. You can draw in any direction in the overview and top views.',
+    'Drag sideways on the course to aim. The arrows adjust your aim by 0.2°. Pull the ball back for power. More arrows light up as you pull. While holding, move the ball left to aim right, or right to aim left. Release to putt. Return it to the starting point to cancel. In Pull and release the shot follows your pull. In Pendulum, release in the centre zone to hit straight. You can draw in any direction in the overview and top views.',
     'Use two fingers to turn and zoom the camera. On a computer, use Shift + drag and the mouse wheel. C switches views. R resets the view.',
     'Use left and right to aim. Choose power with up and down and putt with Enter, or hold Space and release. Escape cancels a stroke or pauses. Choose Power + button to putt without timing your release.',
-    'Water or a fall costs the stroke plus one penalty. Play again from the last safe lie. A technical reset adds no penalty. Eight strokes is the limit per hole.',
+    'Water or a fall costs the stroke plus one penalty. Play again from the last safe lie. If the ball stops in the path of a moving obstacle, take a free drop where it last ran clear. A technical reset adds no penalty. Eight strokes is the limit per hole.',
     'In local play, take one stroke each. The lowest score on a hole plays first on the next. Computer players use the same surfaces, wind and moving obstacles as you.',
     'Open Course Studio, pick a template, place a part on a connection point and playtest. Finish the hole to verify your design. Export a copy before clearing browser storage.',
   ],
@@ -1307,6 +1338,7 @@ export const en = {
   close: 'Close',
   water: 'In the water · +1 penalty',
   fault: 'Ball returned · no penalty',
+  freeDrop: 'Free drop clear of the obstacle · no penalty',
   sunk: 'In the cup!',
   ace: 'Hole in one!',
   limit: 'Stroke limit',

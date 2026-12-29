@@ -183,45 +183,31 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
                 {Array.from({ length: 14 }, (_, i) => {
                   const fill = clamp(amount * 14 - i, 0, 1)
                   const hue = strengthColour((i + 0.5) / 14)
-                  const w = 5 + fill * 2.7
-                  const h = 5 + fill * (5 + i * 0.35)
-                  return (
-                    <rect
+                  const tip = 25 + i * gap
+                  const edge = Math.min(7.5, gap * 0.83)
+                  return fill ? (
+                    <path
                       key={i}
-                      x={25 + i * gap - Math.min(w, gap * 0.8) / 2}
-                      y={-h / 2}
-                      rx="3"
-                      width={Math.min(w, gap * 0.8)}
-                      height={h}
-                      fill={fill ? hue : '#fffbea'}
-                      stroke="#07263c"
-                      strokeWidth="1.25"
-                      opacity={0.55 + 0.45 * fill}
+                      d={`M${tip - edge * 0.45} -7 L${tip + edge * 0.32} 0 L${tip - edge * 0.45} 7`}
+                      stroke={hue}
+                      fill="none"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={Math.min(3.7, gap * 0.46)}
+                      opacity={0.32 + 0.58 * fill}
                     />
-                  )
+                  ) : i % 2 === 0 ? (
+                    <circle key={i} cx={tip} cy="0" r="1.7" fill="#eafff3" opacity=".39" />
+                  ) : null
                 })}
               </g>
             )}
             {draw !== undefined && (
-              <>
-                <circle
-                  cx={tee.x}
-                  cy={tee.y}
-                  r="14"
-                  fill="#072436b5"
-                  stroke="#fff9ed"
-                  strokeWidth="1.5"
-                />
-                <line
-                  className="draw-line"
-                  stroke="#ff7059"
-                  strokeWidth="5"
-                  x1={tee.x}
-                  y1={tee.y}
-                  x2={ball.x}
-                  y2={ball.y}
-                />
-              </>
+              <g className="practice-lie" transform={`translate(${tee.x} ${tee.y})`}>
+                <circle r={R * 152} fill="url(#shine)" />
+                <circle r={R * 144} fill="url(#dimples)" />
+                <circle r="16" stroke="#90ffee" strokeOpacity=".73" strokeWidth="1.5" fill="none" />
+              </g>
             )}
             {!animating && outcome && (
               <circle
@@ -234,7 +220,7 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
                 strokeDasharray="4 5"
               />
             )}
-            <g transform={`translate(${ball.x} ${ball.y})`}>
+            <g className="practice-draw" transform={`translate(${ball.x} ${ball.y})`}>
               <g className="practice-ball">
                 {!outcome && (
                   <circle r="20" stroke="#fff8e4" opacity=".59" strokeWidth="1.5" fill="none" />

@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { navigation } from '../input/navigation'
 import { observeChoice } from '../storage/consent'
@@ -9,6 +9,7 @@ import { Icon, type SymbolName } from '../ui/Icon'
 import { kinds, scenery } from '../course/model'
 import { sv, type WelcomeText } from './content/sv'
 import { en } from './content/en'
+import { HomeScreenHelp } from '../ui/ScreenMode'
 import { Donate } from '../ui/Donate'
 import { Privacy } from '../ui/Privacy'
 import { BonusHoles } from './BonusHoles'
@@ -17,7 +18,8 @@ import { Expedition } from './Expedition'
 import { Invitation, Mark } from './Invitation'
 import { Practice } from './Practice'
 import { photo, play, repo } from './shared'
-import './page.css'
+import { enter } from './enter'
+import guideStyles from './page.css?inline'
 
 const Parts = lazy(() => import('./Parts'))
 function Steps({ items }: { items: string[][] }) {
@@ -155,7 +157,9 @@ function Welcome() {
   const [prefs, setPrefs] = useState(preferences)
   const lang = prefs.language
   const game = lang === 'sv' ? gameSv : gameEn
-  useEffect(() => navigation(), [])
+  // Install Enter before the launch button is first painted. WebKit can
+  // deliver a keydown while passive effects are still waiting for a turn.
+  useLayoutEffect(() => navigation(), [])
   useEffect(() => observeChoice(() => setPrefs(preferences())), [])
   const t = lang === 'sv' ? sv : en
   function change() {
@@ -183,10 +187,11 @@ function Welcome() {
   }, [])
   return (
     <>
+      <style>{guideStyles}</style>
       <a className="skip" href="#play">
         {t.skip}
       </a>
-      <Invitation t={t} game={game} lang={lang} change={change} />
+      <Invitation enter={(e) => enter(e, game, guide)} t={t} game={game} lang={lang} change={change} />
       <Privacy t={game} place="small" />
       <main>
         <section id="play" className="play-guide wrap">
@@ -228,8 +233,12 @@ function Welcome() {
             <Icon name="up" />
           </a>
         </div>
+        <div className="wrap">
+          <HomeScreenHelp t={game} />
+        </div>
       </footer>
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<Welcome />)
+const guide = createRoot(document.getElementById('root')!)
+guide.render(<Welcome />)

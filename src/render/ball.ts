@@ -176,7 +176,7 @@ export interface Ghost {
  * large holes. The plane is perpendicular to the camera, so the distance
  * along an oblique ray alone is not a sufficient visibility test. */
 export function projectPull(position: T.Vector3, camera: T.PerspectiveCamera, pull: BallPull) {
-  const { grip, travel, delta } = pull
+  const { grip, delta, radius } = pull
   const depth = -position.clone().applyMatrix4(camera.matrixWorldInverse).z
   const projected = position.clone().project(camera)
   projected.x = ((grip.x + delta.x) * 2) / grip.width - 1
@@ -185,7 +185,6 @@ export function projectPull(position: T.Vector3, camera: T.PerspectiveCamera, pu
   const ray = projected.distanceTo(camera.position)
   const k = Math.min(0.35, Math.max(0.41 / Math.max(0.01, ray), (2 * camera.near) / depth))
   position.lerpVectors(camera.position, projected, k)
-  const radius = Math.max(grip.radius, 10) * (1 + (0.11 * travel) / pull.reach)
   return { radius, scale: (k * radius) / grip.radius }
 }
 
@@ -194,6 +193,11 @@ export function golfer(light?: Light) {
   const bounce = new T.Vector4(0, 0, 0, 0),
     ink = new T.Color()
   const ball = ballMesh(classic, undefined, light, bounce)
+  // A second view of the same dimpled ball stays at the true lie while
+  // pulling. It shares the live paint and geometry, and never enters physics.
+  const lie = new T.Mesh(ball.geometry, ball.material)
+  lie.visible = false
+  lie.castShadow = true
   // Draw only the fragments occluded by scenery or rails. A copied geometry
   // with the same depth as the visible ball never paints over its dimples.
   const behind = new T.Mesh(
@@ -257,7 +261,7 @@ export function golfer(light?: Light) {
     return mesh
   })
   let lastStyle = classic
-  group.add(ball, shadow, locator, target, ...ghosts)
+  group.add(lie, ball, shadow, locator, target, ...ghosts)
   return {
     group,
     ball,
@@ -266,7 +270,13 @@ export function golfer(light?: Light) {
     /** Draw a pull in front of the course on the same camera rays. The
      * anchor, simulation, guide, replay and wind all keep the real lie. */
     drawBack(camera: T.PerspectiveCamera, pull: BallPull) {
-      const { delta } = pull
+      const { delta, grip } = pull
+      const span = Math.hypot(delta.x, delta.y)
+      const size = T.MathUtils.smoothstep(span / Math.max(grip.radius, 10), 0.5, 1.96)
+      lie.visible = size > 0 && ball.visible
+      lie.position.copy(ball.position)
+      lie.quaternion.copy(ball.quaternion)
+      lie.scale.setScalar(size)
       const { radius, scale } = projectPull(ball.position, camera, pull)
       ball.scale.setScalar(scale)
       const axis = new T.Vector3(delta.y, delta.x, 0).normalize().applyQuaternion(camera.quaternion)
@@ -275,10 +285,11 @@ export function golfer(light?: Light) {
       )
       ball.castShadow = false
       behind.visible = false
-      shadow.visible = false
-      bounce.w = 0
+      shadow.visible = shadow.visible && lie.visible
+      shadow.material.opacity *= size
     },
     update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
+      lie.visible = false
       ball.visible = !hidden
       ball.scale.setScalar(1)
       ball.castShadow = !hidden

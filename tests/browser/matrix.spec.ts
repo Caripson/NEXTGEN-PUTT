@@ -2,6 +2,7 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test'
 import { compile } from '../../src/course/geometry'
 import { simulate } from '../../src/simulation/physics'
 import type { Round } from '../../src/rules/match'
+import { menuLines } from '../menu'
 import { tourSightlines } from '../framing'
 import { begin, button, pull, strokes } from './flows'
 
@@ -62,6 +63,9 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
     })
     return problems
   })
+  if (section.startsWith('menu-') || section.startsWith('resume-')) {
+    issues.push(...(await page.evaluate(menuLines)))
+  }
   if (section.startsWith('play-') || section.startsWith('dial-')) {
     issues.push(...(await tourSightlines(page)))
   }

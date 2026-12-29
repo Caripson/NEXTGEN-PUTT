@@ -4,6 +4,18 @@ Choose the globe on the welcome page or the main menu to switch between Swedish 
 
 The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. On the practice green, pull the ball down to charge and move sideways while holding it to change the angle. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
 
+## Screen and Home Screen
+
+On a computer, the four corners button in the header, menu, game or Course Studio switches the whole page to full screen. Click again to exit. You can also use **Alt + Enter** with the button on screen or the option in Settings. Supported browsers keep the opening film and game on the same display. Browser and system shortcuts may take priority.
+
+On [iPhone](https://support.apple.com/sv-se/guide/iphone/iphea86e5236/ios) or [iPad](https://support.apple.com/sv-se/guide/ipad/ipad8f1f7a29/ipados), open the game in Safari. Use Share and choose **Add to Home Screen**. You may need **More**. Enable **Open as Web App** when available, then tap **Add**. On Android look in the browser menu for **Add to Home screen** or **Install app**. The project includes an app icon and [standalone manifest](../public/site.webmanifest) pointing at the game. Keep an internet connection for loading the static files. An installed app may have its own saves. Export a course before changing browsers or installations.
+
+## First Flight
+
+Select **Enter the game** or press Enter near the top of the welcome page. The 9.6 second opening film plays while the game prepares Krabi. Tap **Skip intro** or use Escape, Enter or Space to go on. P pauses or resumes the film. The game keeps loading while paused. M changes the sound of the film only. C toggles captions for the music. On the main menu, **Settings → Credits → Watch intro** replays it on demand. Pick Auto or a resolution there. Landscape has HD, Full HD, 1440p and 4K. Portrait has HD and Full HD. Both cuts have MP4 and WebM versions.
+
+With **Cookie settings → My settings**, playing or skipping the movie stores a [one-year preference](STORAGE.md) on this browser. You can also enable that preference from the menu just after watching. Direct game links, reduced motion and a browser data-saving request bypass automatic playback. For a quiet first visit, set the device volume before entering. The menu plays *First Flight*. The automatic music setting selects a different piece in each of the 18 landscapes.
+
 ## At the ball
 
 **Draw back from the ball.** Your press, the pulled ball and the initial shot direction form a single line on screen. Pull left to putt right. In the low view hold your hand at the same height to keep your power while changing aim. Move farther along the same diagonal to increase power without changing direction. The camera holds still until release. In overview and top view you can pull in any direction. Distance from the starting point sets the power there.
@@ -25,7 +37,11 @@ The meter shows a bearing on the course. Perspective makes it look different fro
 | Pause and see player name | Pause button | P, or Escape when idle |
 | Other controls | Speaker, speed and help buttons | M to mute, F for CPU speed, ? for help |
 
-The guide dots ahead of the ball fill and widen as you charge. The first 60% light up mint, then gold up to 83% and coral at the top. When you pull the ball, the ring around the arrow shows the same power in 20 segments. Each segment spans five percentage points and fills gradually. You can read it even when the entire hole fits on the screen. The ball's rolling distance depends on slope, material, banks and wind. Turning off the aim guide hides the dots and leaves the ring, angle and percentage. See [the same pull at two angles](WORKSHOP.md#sikta-och-ladda-i-samma-drag).
+In **Pull and release** a few pale marks indicate direction. Holding the ball lights up arrowheads towards the hole or the first bank. The first 60% light up mint, then gold up to 83% and coral at the top. A thin ring around the original ball shows the same power. The pulled ball follows the hand. Position, material, slope, banks and wind affect the distance travelled. Turning off the guide leaves the ring, bearing and percentage. See [the same pull at two angles](WORKSHOP.md#sikta-och-ladda-i-samma-drag).
+
+**Settings → Controls → Pendulum** adds a timing challenge. Aim and draw back normally. Hold at the same strength for as many passes as you like. Release the ball when the moving marker crosses the green centre to hit along your aim. Early and late releases go to the side shown by the marker. The arrowheads show the actual direction. Use ↑ or ↓ and time Enter for a keyboard shot. Holding then releasing Space also works. A centred release has exactly zero added angle. At full strength the outer ends add up to eight degrees. The same normal shot command records the final direction, power and tick.
+
+A brief coloured trail follows the true positions of the ball. A light fountain appears only once a ball has dropped into the cup. To switch these off, use **Settings → Game → Ball trail and cup lights**. Reduced motion also suppresses both effects and the pulse on the aiming marks. The pendulum still moves if you explicitly select it. For play without a moving target choose Pull and release or Power + button.
 
 **Settings → Controls** adjusts the sensitivity of a swipe on the ground. A pull directly on the ball always follows your hand. The first 9 CSS pixels backwards are neutral. A tap, returning to zero, a second touch, lost contact, rotation or switching away cancels the putt and restores the original angle.
 
@@ -41,13 +57,17 @@ In **Settings → Game**, turn on **Measure frame times**. Play a few shots, pau
 
 ## On one device
 
-Quick Play starts on Last Light in Krabi. Turn on **Play history** in **Cookie settings** to remember the last hole between visits. On the original holes you have five seconds on the results screen before the next tee. Krabi leads to Tylösand. Choose **Next hole** to leave immediately or **Stay here** to look at the result and play again. Interacting with the scorecard or hiding the tab also stops the countdown. You can disable **Settings → Game → Auto-advance to next hole**.
+Quick Play starts on Last Light in Krabi. Turn on **Play history** in **Cookie settings** to remember the last hole between visits. On the original holes you have five seconds on the results screen before the next tee. Krabi leads to Tylösand within World Tour. Rio leads to Bagan within Expedition. Choose **Next hole** to leave immediately or **Stay here** to look at the result and play again. Interacting with the scorecard or hiding the tab also stops the countdown. You can disable **Settings → Game → Auto-advance to next hole**.
 
-**World Tour** runs from Tylösand to Krabi over nine holes, par 27. **[Expedition](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition)** runs from Giza to Singapore over five long holes, also par 27. Inspect each preview for the approximate playing distance. During play the HUD shows the direct distance to the cup, which can be much shorter around a bend or at an overpass.
+**World Tour** runs from Tylösand to Krabi over nine holes, par 27. **[Expedition](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition)** runs from Bagan to Rio over nine long holes, par 45. **[All 18](https://caripson.github.io/NEXTGEN-PUTT/play/?tour=grand-tour)** combines the two in order, par 72. Inspect each preview for the approximate playing distance. During play the HUD shows the direct distance to the cup, which can be much shorter around a bend or at an overpass.
 
-For a group, choose Local Match. Pick one hole, three, nine, Hard five, All 14 or your own playlist and choose participants on the same screen. The group moves on together after seven seconds on the scorecard between holes. The last result stays open. Playoffs, practice challenges and editor tests stay under manual control.
+For a group, choose Local Match. Pick one hole, three, nine, Hard nine, All 18 or your own playlist and choose participants on the same screen. The group moves on together after seven seconds on the scorecard between holes. The last result stays open. Playoffs, practice challenges and editor tests stay under manual control.
 
 Rotate the ball preview by dragging. Colour and pattern have no physical effect. At least one person plays. Each computer has an independent difficulty from Rookie through Master. The speed control shortens the computer presentation.
+
+After a stroke the low camera faces along the current lane and around the next bend. It follows connected parts on the ball's own deck. The pin is a natural target on an open green. Press **R** to restore this view.
+
+If the ball comes to rest where an obstacle can pass through it, you get a **free drop** on the last clear part of the roll. A moving blade can still hit a rolling ball. Waiting for the next turn never adds a kick or a penalty.
 
 Everyone takes one stroke in turn and retains their own lie. Pass the device at the ready screen. The wind and moving obstacles restart from equal conditions for the same stroke number. Handoffs, pauses and replays stop the match clock. Water or a fall adds one penalty to the stroke and restores the last legal position. A technical recovery adds no penalty. Eight is the maximum including penalties. The lowest score begins the next hole with stable order for ties. Lowest total wins. Tied leaders can share the win or play off.
 
@@ -71,7 +91,7 @@ To place a part with the keyboard, press Ctrl + K, type a name and hit Enter. Mo
 
 Search **Parts** by name or filter by category. Choose **Palm** and tap the plan for one tree. Toggle **Brush** and drag to plant several in a row. One undo removes the whole stroke. Each tree can still be moved separately. **Environment → Show scenery on plan** or D toggles decoration visibility while laying out the track. 3D inspection and play always show the finished scene. Use **Cave**, **Pyramid passage** or **Castle gate** over an existing lane to make a physical passage. A decorative pyramid or castle has no collision.
 
-**Environment** has 12 landscapes and 6 atmosphere options. In **Light and wind**, compare the three HDR skies. The weather effects are visual and audible. Wind remains a separate physical setting. The three workshop templates are editable in full. Download them from the welcome page or open them directly. The [module guide](EXTENDING.md) describes the code and the `npm run holecheck` command for repeating a recorded verification.
+**Environment** has 18 landscapes and 6 atmosphere options. The landscape brush offers 14 mixes you can customise. Balloons and cable cars start above the active surface. In **Light and wind**, compare the three HDR skies. The weather effects are visual and audible. Wind remains a separate physical setting. The three workshop templates are editable in full. Download them from the welcome page or open them directly. The [module guide](EXTENDING.md) describes the code and the `npm run holecheck` command for repeating a recorded verification.
 
 ## Keep a shot
 

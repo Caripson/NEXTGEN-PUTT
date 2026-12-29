@@ -102,9 +102,11 @@ jobs:
       - run: npm run build
       - run: |
           npx playwright install --with-deps webkit
-          sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xauth xvfb
-          mkdir -p "$RUNNER_TEMP/web/NEXTGEN-PUTT"
+          sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xauth xvfb ffmpeg
+          mkdir -p "$RUNNER_TEMP/web/NEXTGEN-PUTT" review
           cp -R dist/. "$RUNNER_TEMP/web/NEXTGEN-PUTT/"
+      - name: Decode all twelve intro files and verify their video and sound
+        run: OUTPUT=review/film.json npm run test:film
       - name: Review the static product in WebKit
         run: |
           python3 -m http.server 4187 --directory "$RUNNER_TEMP/web" --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &

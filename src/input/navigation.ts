@@ -36,8 +36,22 @@ function activate(e: KeyboardEvent, selector: string) {
  * while a text editor, the file picker or a native dialog owns the focus. */
 export function navigation(g?: Game) {
   const onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.isComposing) return
     const dialog = document.querySelector('dialog[open]')
+    if (e.altKey) {
+      if (
+        !dialog &&
+        e.key === 'Enter' &&
+        !g?.loading &&
+        !g?.input?.charge.active &&
+        !(
+          e.target instanceof Element &&
+          e.target.closest('input,textarea,select,[contenteditable=true]')
+        )
+      )
+        activate(e, 'button.screen-mode:not([inert] *)')
+      return
+    }
     if (e.code === 'Tab') {
       if (g?.input?.charge.active) g.input.cancel()
       visit(e, dialog ?? document.body)

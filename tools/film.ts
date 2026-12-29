@@ -50,7 +50,8 @@ strong{font-size:27px;font-weight:610;letter-spacing:-.4px}
 aside{margin-left:auto;font-style:italic;display:flex;gap:5px;font-weight:920;font-size:22px;letter-spacing:-.6px}
 aside span{color:#ff735d}
 #finger{pointer-events:none;position:absolute;z-index:10;left:-80px;top:-80px;width:34px;height:34px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:100%;background:#c9fff636;box-shadow:0 1px 5px #031618a0,0 0 0 1px #07374570 inset}
-#finger.press{box-shadow:0 1px 4px #031618a0,0 0 0 8px #ff69584f;background:#ff6958bf}
+#finger.press{box-shadow:0 1px 4px #031618a0,0 0 0 6px #65f8d340;background:#cefff321}
+#finger.ball{visibility:hidden}
 </style>
 <iframe title="Spel"></iframe><div id=finger></div>
 <footer><label></label><i></i><strong></strong><aside>NEXTGEN <span>PUTT</span></aside></footer>`
@@ -217,6 +218,7 @@ async function pull(strength: number, steer = false) {
   const travel = deadZone + (distance - deadZone) * strength ** (1 / exponent)
   await move(pos, 13)
   await press()
+  await p.locator('#finger').evaluate((el) => el.classList.add('ball'))
   await hold(6)
   const destination = { x: pos.x, y: pos.y + travel }
   await move(destination, steer ? 38 : 29)
@@ -230,15 +232,23 @@ async function pull(strength: number, steer = false) {
     assert.ok(parseFloat((await game.locator('.grip-heading').innerText()).replace(',', '.')) > 5)
     assert.equal(Number(await slider.getAttribute('aria-valuenow')), percent)
     await hold(10)
-    await move({ ...destination, x: pos.x + 12 }, 34)
-    assert.equal(await game.locator('.grip-heading').innerText(), '-1,0°')
+    // Account for perspective using the public bearing readout. A horizontal
+    // pixel in a low camera does not mean one degree on the course.
+    const shown = parseFloat((await game.locator('.grip-heading').innerText()).replace(',', '.'))
+    const nudge = (46 * Math.tan(Math.PI / 180)) / Math.tan((shown * Math.PI) / 180)
+    await move({ ...destination, x: Math.round(pos.x + nudge) }, 34)
+    const release = parseFloat((await game.locator('.grip-heading').innerText()).replace(',', '.'))
+    console.log('Final bearing', release, 'power', percent, 'X', x, 'Y', y)
+    assert.ok(Math.abs(release + 1) < 0.25)
     assert.equal(Number(await slider.getAttribute('aria-valuenow')), percent)
     await caption('Slå', 'Släpp för att slå. För bollen till start för att avbryta.')
     await hold(22)
   } else await hold(14)
+  const bearing = (await game.locator('.grip-heading').innerText()).replace('-', '−')
   await up()
   await pointer()
-  return String(percent).replace('.', ',')
+  await p.locator('#finger').evaluate((el) => el.classList.remove('ball'))
+  return bearing + ' och ' + String(percent).replace('.', ',')
 }
 async function shot() {
   await open('')
@@ -246,11 +256,18 @@ async function shot() {
   await hold(39)
   await tap(btn('Snabbspel'))
   await hold(22)
-  await caption('Kraft', 'Dra bollen bakåt. Prickarna fylls när kraften ökar.')
+  await caption('Kraft', 'Dra bakåt. Ju fler pilar som tänds, desto hårdare blir slaget.')
   const power = await pull(0.8, true)
   await hold(24)
-  await caption('Hoppet', 'I den här vinden provar vi −1° och ' + power + ' % kraft.')
-  for (let i = 0; i < 168 && !(await btn('Nästa hål').isVisible()); i++) await frame()
+  await caption('Hoppet', 'I den här vinden provar vi ' + power + ' % kraft.')
+  let light = false
+  for (let i = 0; i < 220 && !(await btn('Nästa hål').isVisible()); i++) {
+    if (!light && (await game.locator('.toast.holed').isVisible())) {
+      light = true
+      await caption('I koppen', 'Ljuset tänds först när bollen har fallit i.')
+    }
+    await frame()
+  }
   if (!(await btn('Nästa hål').isVisible())) throw Error('Missed cup in this wind. Try again.')
   await caption('Nästa hål', 'Snabbspel går vidare efter fem sekunder. Tryck för att stanna.')
   for (
@@ -264,6 +281,53 @@ async function shot() {
   await waitReady(game.locator('[data-ball-pull]'))
   await caption('Tylösand', 'Nu är det dags för nästa utslag.')
   await hold(52)
+}
+async function pendulum() {
+  await open('')
+  await caption('Pendel', 'Välj Inställningar och öppna Styrning.')
+  await hold(24)
+  await tap(btn('Inställningar'))
+  await tap(btn('Styrning'))
+  await tap(btn('Pendel'))
+  await caption('Tajming', 'Välj Pendel för att också styra slaget med tajming.')
+  await hold(59)
+  await tap(btn('Stäng'))
+  await caption('Tylösand', 'Vi börjar vid havet på Världstourens första hål.')
+  await tap(btn('Världstour'))
+  await tap(btn('Starta tour'))
+  await hold(62)
+  await caption('Sikta', 'Ställ in riktningen. Dra sedan bollen bakåt för kraft.')
+  const grip = game.locator('[data-ball-pull]')
+  await waitReady(grip)
+  await hold(22)
+  const pos = await middle(grip)
+  await move(pos, 16)
+  await press()
+  await p.locator('#finger').evaluate((el) => el.classList.add('ball'))
+  await hold(6)
+  const reach = await game.locator('.grip-scale').evaluate((el) => (el as HTMLElement).offsetHeight)
+  const travel = deadZone + (reach - deadZone) * 0.56 ** (1 / exponent)
+  await move({ x: pos.x, y: pos.y + travel }, 39)
+  const level = await grip.getAttribute('aria-valuenow')
+  const mark = grip.locator('.timing-window')
+  await caption('Håll kvar', 'Följ markören. Den gröna mitten ger ett rakt slag.')
+  await hold(83)
+  await caption('Släpp', 'Vänta på nästa passage och släpp i mittfältet.')
+  await hold(42)
+  for (let i = 0; i < 42 && Math.abs(Number(await mark.getAttribute('data-phase'))) > 0.065; i++)
+    await frame()
+  assert.equal(await mark.getAttribute('data-centred'), 'true')
+  assert.equal(await grip.getAttribute('aria-valuenow'), level)
+  console.log('Timed release', level, await game.locator('.grip-heading').innerText())
+  await up()
+  await pointer()
+  await p.locator('#finger').evaluate((el) => el.classList.remove('ball'))
+  await hold(21)
+  await caption('Bollspår', 'Det korta färgspåret följer bollen över krönet.')
+  for (let i = 0; i < 198 && !(await game.locator('.toast.holed').isVisible()); i++) await frame()
+  assert.ok(await game.locator('.toast.holed').isVisible(), 'Retake the timed putt in a new wind')
+  await caption('Spela igen', 'Välj Dra och släpp för att spela utan pendel.')
+  await hold(76)
 }
 async function learn() {
   await open('?studio=learn')
@@ -462,6 +526,7 @@ try {
   await run('04', light)
   await run('05', timing)
   await run('06', playTogether)
+  if (ONLY) await run('07', pendulum)
 } catch (e) {
   console.error(errors)
   await p.screenshot({ path: OUTPUT + '/last.jpg', quality: 88 }).catch(() => {})

@@ -1,7 +1,7 @@
 import { clamp, seeded, type Conditions } from '../course/model'
 import type { Preferences } from '../storage/preferences'
 import type { PhysicsEvent } from '../simulation/physics'
-import { scenes, scoreFor, showers, type Song, type Stem, type Nature } from './suite'
+import { scenes, scoreFor, theme, showers, type Song, type Stem, type Nature } from './suite'
 
 type Sound = Song | Nature | 'green' | 'sand' | 'plunge'
 const effectFiles = ['green', 'sand', 'plunge'] as const
@@ -95,6 +95,11 @@ export class Recordings {
         clip.retry = this.ac.currentTime + 30
       })
     return clip
+  }
+  /** Warm only the chosen menu track, with no scheduled sound under the film. */
+  prime(p: Preferences) {
+    if (!this.closed && p.music > 0 && !p.muted)
+      this.load(p.soundtrack === 'auto' ? theme : p.soundtrack)
   }
   private start(
     key: Sound,

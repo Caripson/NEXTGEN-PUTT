@@ -1,5 +1,5 @@
-/* The welcome page is a separate document. Its controls and scroll behaviour
-   are deliberately independent of the full-screen playing surface. */
+/* Scoped to the lifetime of the welcome root. The full-screen playing
+   surface takes over this tab on the primary entry action. */
 :root {
   --navy: #082738;
   --deep: #061e30;

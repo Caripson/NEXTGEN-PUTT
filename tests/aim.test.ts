@@ -104,7 +104,14 @@ test('Charging changes one uniform. Steering, cameras and the first rail update 
   }
   guide.update(c, b, 38, 'line')
   assert.equal(units.value, -1)
-  assert.equal(mesh.count, guideline(c, b, 38, 'line').marks.length)
+  const full = guideline(c, b, 38, 'line').marks
+  assert.equal(mesh.count, full.filter((_, i) => i % 3 === 1).length)
+  assert.ok(mesh.count < full.length / 2)
+  for (const time of [0, 0.5, 1.5, 2.4, 6.1]) {
+    guide.update(c, b, 38, 'line', undefined, time)
+    const opacity = mesh.material.uniforms.breath.value
+    assert.ok(opacity >= 0.365 && opacity <= 0.515)
+  }
   guide.update(c, b, 38, 'off', { ...top, power: 0.75 })
   assert.equal(mesh.visible, false)
 })

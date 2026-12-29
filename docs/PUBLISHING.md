@@ -6,8 +6,8 @@ The [release downloads](https://github.com/Caripson/NEXTGEN-PUTT/releases) inclu
 
 | Archive | Where to serve it |
 | --- | --- |
-| `NEXTGEN-PUTT-v1.2.0-static.zip` | Extract at the web root. Open `/`. |
-| `NEXTGEN-PUTT-v1.2.0-pages.zip` | Extract at the web root. It contains a `NEXTGEN-PUTT` directory. Open `/NEXTGEN-PUTT/`. |
+| `NEXTGEN-PUTT-v1.3.0-static.zip` | Extract at the web root. Open `/`. |
+| `NEXTGEN-PUTT-v1.3.0-pages.zip` | Extract at the web root. It contains a `NEXTGEN-PUTT` directory. Open `/NEXTGEN-PUTT/`. |
 
 For a local test with Python 3, open a terminal in the folder containing the unpacked files. Run `python3 -m http.server 4187 --bind 127.0.0.1` and open `http://127.0.0.1:4187/` or `http://127.0.0.1:4187/NEXTGEN-PUTT/` as appropriate. Stop the server with Ctrl+C. Browsers require HTTP or HTTPS for the modules and worker. Saves belong to the browser and site origin. Use Course Studio's export before moving between hosts.
 
@@ -15,7 +15,7 @@ Use the [bonus gallery](https://caripson.github.io/NEXTGEN-PUTT/#bonus) for dire
 
 Open [the round builder](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=round) from the playlists tab. The four-hole [Kust till kust](https://caripson.github.io/NEXTGEN-PUTT/play/?match=kust-till-kust) and nine-hole [World Tour](https://caripson.github.io/NEXTGEN-PUTT/play/?match=world-tour) links open local match setup. Use `?studio=kust-till-kust` or `?studio=world-tour` to edit a copy. Both starter files live in `public/examples/` and are fetched only on demand. See the [walkthrough](ROUND.md).
 
-The optional `NEXTGEN-PUTT-sv.mp4` walkthrough has six chapters and Swedish captions. [The shorter clip](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sikta-sv.mp4) covers aiming and charging during a single drag, then moving to the next hole. The game never requests either file.
+The [First Flight opening film](../art/premiere/) comes with both builds. A normal first entry requests one rendition. The [Swedish workshop](WORKSHOP.md) has a chaptered walkthrough and two short lessons. They are separate downloads in the [release](https://github.com/Caripson/NEXTGEN-PUTT/releases/tag/v1.3.0). The game does not request these lessons.
 
 The ten single-hole examples and both playlists use the same import command in Course Studio. Download both archives, all twelve course files, both videos and `SHA256SUMS` to an empty folder to check them together with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux.
 
@@ -75,45 +75,60 @@ npx tsx tools/film.ts
 npx tsx tools/encode-film.ts
 ```
 
-The first command captures a few frames per second to check the composition. The second runs six chapters using the production UI. The tool supplies the cursor, the instructions below the viewport and an isolated browser profile. It steps time at 30 Hz, retains the last WebGL frame for snapshots during pauses and skips loading screens between examples. No recording code is bundled with the game. On the Krabi tee a single pull changes power first, then direction. The final display reads −1°. The shot and wind are real. If a gust changes the result, the tool stops at the miss. Use `ONLY=01` to retake the opening and `ONLY=02,03,04,05,06` for the other chapters. The closing match uses two local players. The encoder reads the exact frame counts from the six completed takes and creates `.artifacts/film/NEXTGEN-PUTT-sv.mp4` without overwriting an existing movie. A second FFmpeg pass decodes the finished video, checks the frame count and looks for a blank scene in a strip of the image that should contain the course or the grid. Review the full sequence before publishing.
+A quick pass captures two frames per second to check the composition. The next command records all six chapters at 30 Hz through the production UI. Only the captions and cursor live outside the game. WebKit skips the loading screens between chapters and retains its last WebGL frame for snapshots during pauses. Timing comes from a virtual clock. Use the live performance tool for frame-time measurements.
 
-To publish the opening putt on its own, encode the first chapter's frames after capture.
+In Krabi the recording adjusts aim in the same drag that sets power. The real wind can change the result. If the ball misses, repeat `ONLY=01 npx tsx tools/film.ts`. Use `ONLY=02,03,04,05,06` to capture just the other five chapters. The optional seventh take shows the timed putt in Tylösand. To capture and encode the two short lessons independently, run
 
 ```sh
-ffmpeg -n -framerate 30 -start_number 0 -i '.artifacts/film/01-%05d.jpg' -an \
-  -vf 'scale=in_color_matrix=bt601:out_color_matrix=bt709:in_range=full:out_range=tv,format=yuv420p' \
-  -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -threads 1 \
-  -preset veryfast -crf 20 -g 60 -movflags +faststart -metadata artist="Johan Caripson" \
-  -metadata title="NEXTGEN PUTT · Sikta och ladda i samma drag" NEXTGEN-PUTT-sikta-sv.mp4
+ONLY=01,07 npx tsx tools/film.ts
+for take in 01 07
+do
+  ONLY=$take npx tsx tools/encode-film.ts
+  FORMAT=webm ONLY=$take npx tsx tools/encode-film.ts
+done
 ```
 
-The recording clock steps at 30 Hz and skips navigation between examples. Use the live performance tool for measurements. Set `OUTPUT` consistently to use another directory. Change `GAME_URL` to use a loopback server and a different base path.
+The optional encoder uses FFmpeg with libx264 and AAC or libvpx-vp9 and Opus. The short lessons use the local music for each place. The complete workshop is silent. Every version includes Swedish instructions in the image and a separate WebVTT transcript. The encoder reads the exact frame counts, refuses to overwrite a movie and checks every decoded frame for a blank scene. Review the sequence before publishing. Pass the same `OUTPUT` to both tools to change the default `.artifacts/film` directory. Set `GAME_URL` to capture a different local base path.
+
+### Check the first launch
+
+Run `npm run test:film` with FFprobe available to verify dimensions, audio and video encodings, frame counts and duration in all twelve local movies. Test actual playback against a production preview with
+
+```sh
+WIDTH=2560 HEIGHT=1440 DPR=2 EXPECT_MOVIE=wide-2160.mp4 npm run test:premiere
+WIDTH=390 HEIGHT=844 DPR=3 EXPECT_MOVIE=tall-1080.mp4 npm run test:premiere
+WIDTH=2560 HEIGHT=1440 DPR=2 MOVIE_ONLY=wide-2160.mp4 npm run test:premiere
+```
+
+The first two runs launch the game, load Krabi, check the selected media and enter a second time with the same profile. The last runs only the local native video as a comparison. The defaults are WebKit, `http://127.0.0.1:4187/` and `.artifacts/screening.json`. Set `OUTPUT` to keep each report, `ENGINE=chromium` for Chromium and `CAPTURE=.artifacts/cinema-review` for a separate visual pass. Taking a screenshot affects timings. JavaScript frame callbacks indicate opportunities to update overlays. Playback quality counters are supplied by the browser and may not correspond to physical display refreshes.
 
 ### Compare and measure
 
 For two versions intended to render the same scenes, serve them on separate ports with the correct base paths. Run `BASELINE_URL=http://127.0.0.1:4197/ GAME_URL=http://127.0.0.1:4187/ npm run compare`. This WebKit check fixes animation time, collects the menu and nine hole previews at 1140 × 670 on High and compares the composited pixels. Inspect both sets in `.artifacts/comparison` when making intentional art changes.
 
-Run `GAME_URL=http://127.0.0.1:4187/ npm run test:insets` against the root production preview to test simulated safe areas. A dedicated WebKit page temporarily substitutes CSS environment values for eight combinations of screen size and reserved edges. The test checks the fixed controls in the guide, menus, both power modes and Studio, then stores 80 screenshots in `.artifacts/insets`. It also projects the ball and cup against the measured controls on all nine holes. Scrollable panel contents are excluded. This test cannot establish which insets Safari supplies on a particular device.
+Run `GAME_URL=http://127.0.0.1:4187/ npm run test:insets` against the root production preview to test simulated safe areas. A WebKit page temporarily substitutes CSS environment values for eight combinations of screen size and reserved edges. The test checks fixed controls in the guide, menus, all three control modes and Studio, then stores screenshots in `.artifacts/insets`. It checks the pulled ball and the timing gauge at full power and projects the ball and cup against the measured controls on all eighteen holes. Scrollable panel contents are excluded. This does not establish which insets Safari supplies on a particular device.
 
-Use `GAME_URL=http://127.0.0.1:4187/ npx tsx tools/phone.ts` for a wider check of controls around layout breakpoints. The tool opens Quick Play in both languages and power modes, copies the first-shot controls with their styles into an isolated page and checks both hands across 253 combinations of viewport and simulated insets. It compares button sizes and panel positions with projections of the ball and cup at the nine tees in all three cameras. It leaves out the moving pull arrow. The live matrix and inset checks above cover the arrow and use the real renderer. Set `ENGINE=chromium` to repeat the WebKit check in Chromium. The reports go to `.artifacts/phone-webkit.json` and `.artifacts/phone-chromium.json`.
+Use `GAME_URL=http://127.0.0.1:4187/ npx tsx tools/phone.ts` for the layout breakpoints. The tool opens Quick Play in both languages and each control mode. It copies the controls with their styles into an isolated page and checks both hands across 253 combinations of viewport and simulated insets. It compares button sizes and panel positions with projections of the ball and cup at the eighteen tees in all three cameras. It leaves out the moving pull. The live matrix and inset checks use the real renderer. Set `ENGINE=chromium` to repeat the WebKit check in Chromium. The reports go to `.artifacts/phone-webkit.json` and `.artifacts/phone-chromium.json`.
 
 Run `npx tsx tools/sightlines.ts` to check the weather effects against a black WebGL background. Both engines render a control frame, then place the same particle in front of the ball, in front of the cup, close to the camera and in reduced motion. The four protected views must remain black. Use `ENGINE=webkit` or `ENGINE=chromium` for one browser. The tool builds an isolated test scene with the game's shader and uses SwiftShader on Chromium.
 
-Run `GAME_URL=http://127.0.0.1:4187/ npm run test:contrast` to sample the nine covers and game menu in WebKit. It checks both languages at 15 sizes, including 320 × 520 and 1920 × 670. The tool hides the text and its shadows, measures the pixels behind each visible line and compares them with the computed text colour. The report in `.artifacts/contrast.json` flags samples below a 4.5 ratio, or 3 for large type. Inspect flagged views visually. Text rectangles include gaps between letters, and the test cannot evaluate every moving background or assistive technology.
+Run `GAME_URL=http://127.0.0.1:4187/ npm run test:contrast` to sample all eighteen covers and the game menu in WebKit. It checks both languages at 15 sizes, including 320 × 520 and 1920 × 670. The tool hides the text and its shadows, measures the pixels behind each visible line and compares them with the computed text colour. The report in `.artifacts/contrast.json` flags samples below a 4.5 ratio, or 3 for large type. Inspect flagged views visually. Text rectangles include gaps between letters, and the test cannot evaluate every moving background or assistive technology.
 
 For an upgrade check, unpack the static archive from the [1.0 release](https://github.com/Caripson/NEXTGEN-PUTT/releases/tag/v1.0.0) or [1.1 release](https://github.com/Caripson/NEXTGEN-PUTT/releases/tag/v1.1.0) into a separate directory. Run `npm run build` without `BASE_PATH`, then `PREVIOUS_ROOT=/absolute/path/to/unpacked-root npm run test:upgrade`. The two builds must both use the root path. Playwright serves each folder in turn on the same intercepted origin in an isolated browser context. The check creates a verified hole, saves a favourite, interrupts a putt, reloads the previous entry path, compares the score and exported hole and repeats the old shot. It checks the stored verification on the library card before opening the editor, then waits for the 3D surface and checks the name and proof again. See the [loading measurements](QA-1.2.md#tiden-för-att-öppna-en-verifierad-bana). Use `ENGINE=webkit` or `ENGINE=chromium` to limit the run.
 
 Run `npx tsx tools/quick-tour.ts` to play all nine holes in **Snabbspel**. The driver opens a fresh Swedish profile, taps Quick Play, aims by dragging the course, pulls the on-screen ball with the mouse and leaves each replay and countdown alone. It uses the Master planner to select inputs. Play remains in real time, so obstacle phases, wind seeds and results can vary. The driver checks the committed shots, the scores and the return to a fresh Krabi tee. The default viewport is 390 × 844 in WebKit. Set `WIDTH`, `HEIGHT`, `DPR` or `ENGINE=chromium SOFTWARE_GL=1` for another configuration. The command saves 19 pictures and a shot log to `.artifacts/quick-tour-<engine>/` or `OUTPUT`. The two-finger and interrupted touch tests are in the separate browser suite.
 
+Run `TOUR=grand ENGINE=webkit npx tsx tools/expedition-tour.ts` for a keyboard-only 18-hole scorecard. Without `TOUR=grand` the driver plays Expedition alone. It uses the real browser clock and ordinary keys. A separate [test caddie](../tools/keyboard-caddie.ts) samples several potential release times to pick a robust stroke. The driver reads the actual command committed on Enter, repeats it with the physics library and compares scores and positions after every turn. It never writes a solution into the game.
+
 Run `STEER=1 npx tsx tools/quick-tour.ts` to leave a few degrees for a sideways correction on each pull. This checks that fine steering leaves the displayed power unchanged and that release agrees with both readouts. The log records the original heading, corrected heading and displayed percentage under `grip`. Use `OUTPUT=.artifacts/steering` to keep both runs.
 
 Run `npx tsx tools/catalogue.ts` against a local preview to place one of each part via the actual Studio controls. The default uses Swedish and WebKit. Repeat with `LANGUAGE=en ENGINE=chromium npx tsx tools/catalogue.ts` for English and Chromium with SwiftShader. The browser starts a blank draft, checks each part's label, preview and tip, then exports, imports and reloads. It checks the identities, parts and settings of both copies after reload. Under `.artifacts/catalogue-<engine>-<language>/` it saves screenshots, observations and the exported test draft. The deliberately disconnected layout tests the full palette. Use a separate connected hole to test playability. The software renderer on a busy machine can take several minutes.
 
-Run `npm run test:audio` for offline stereo checks of twelve environments and weather effects, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
+Run `npm run test:audio` for offline stereo checks of eighteen environments and weather effects, five surfaces, wind direction, echoes, levels and silence. The test compiles the original sound generator with Vite and renders to a buffer in each installed browser engine. It does not record your device or require a web server. The numerical summaries land under `.artifacts` by default. Set `OUTPUT` to choose another folder and `ENGINE=webkit` or `ENGINE=chromium` to run a single engine.
 
 Use `GAME_URL=http://127.0.0.1:4187/ npm run perf` for a frame-time trace. Adjust `WIDTH`, `HEIGHT`, `DPR`, `DETAIL`, `SAMPLES` and `ENGINE` to compare scenarios. Set `TOUR=1` to measure both aiming and a rolling shot through the playtest interface at each of the nine locations. A resized browser on a desktop tests layout at a chosen pixel density. The results only measure the host GPU and CPU.
 
-Use `GAME_URL=http://127.0.0.1:4187/ DETAIL=high npm run resources` to preview all nine courses four times in the same WebKit window. The tool records explicitly allocated and deleted WebGL handles, separating still-live objects created during previous previews from the current view. Repeat with `DETAIL=medium` and `DETAIL=low`. The output is stored at `.artifacts/webgl.json` unless `OUTPUT` is set. This test counts handles. It does not measure video memory in bytes.
+Use `GAME_URL=http://127.0.0.1:4187/ DETAIL=high npm run resources` to preview all eighteen courses four times in the same WebKit window. The tool records explicitly allocated and deleted WebGL handles, separating still-live objects created during previous previews from the current view. Repeat with `DETAIL=medium` and `DETAIL=low`. The output is stored at `.artifacts/webgl.json` unless `OUTPUT` is set. This test counts handles. It does not measure video memory in bytes.
 
 ## Authoring assets and checking a hole
 
@@ -137,7 +152,7 @@ To compare all six opponents on your own export, use `npm run benchmark -- docs/
 
 On GitHub, choose **Actions → Browser checks → Run workflow** and select the revision. The manual [workflow](../.github/workflows/browser-checks.yml) creates independent Ubuntu 24.04 jobs for Chromium with SwiftShader and WebKit with Mesa and Xvfb. Chromium splits the full suite into two Playwright shards. Each shard and the WebKit suite use a static server mounted at `/NEXTGEN-PUTT/`. The jobs compare all response bodies with the build before they start Playwright. Three failing cases stop a job early. Each job also renders the offline sound probes. The landscape tablet test launches in mobile mode on both engines. For in-place rotation on Linux WebKit, Playwright resizes a touch viewport with the same pixel ratio because the GTK mobile layout otherwise retains its initial dimensions. The phone test asserts both CSS dimensions after each rotation. The test screenshots are available in the workflow artefacts for seven days. The checks use synthetic players and run without production credentials. They do not deploy anything.
 
-Enable **Capture all nine holes, check safe areas and count GPU resource releases** to add a separate WebKit review job. The visual review artifact contains Swedish guide images, the nine playable views with cameras and status displays, synthetic safe-area screenshots and resource counts from four circuits at each of Low, Medium and High. Use `WELCOME_ONLY=1 npm run test:insets` to check the welcome controls on their own.
+Enable **Capture all eighteen holes, check safe areas and count GPU resource releases** to add a separate WebKit review job. The visual review artifact contains Swedish guide images, the eighteen playable views with cameras and status displays, synthetic safe-area screenshots and resource counts from four circuits at each of Low, Medium and High. Use `WELCOME_ONLY=1 npm run test:insets` to check the welcome controls on their own.
 
 The automatic CI and Pages workflows still run on source pushes. Their shorter checks are separate from this full browser pass. Performance numbers need a real target device and a visible tab.
 

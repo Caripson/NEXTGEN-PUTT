@@ -1,11 +1,14 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
+import { Flight, afterglow } from './replay/flight'
 import { Archive } from './replay/archive'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
+import { isShowing } from './premiere/film'
 import { RoundStore } from './storage/rounds'
 import { Opponent } from './ai/opponent'
 import { stance } from './input/stance'
+import { recoverWaitingBalls } from './rules/relief'
 import { destination } from './rules/progression'
 import { participant, Setup } from './rules/setup'
 import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
@@ -58,7 +61,7 @@ import {
   type Round,
   type Seat,
 } from './rules/match'
-import { StepClock, startBall, step, type Ball, type Simulation } from './simulation/physics'
+import { StepClock, nextLie, startBall, step, type Ball, type Simulation } from './simulation/physics'
 import { DT, daylightAt, windAt } from './simulation/world'
 import { preferences, savePreferences, type Preferences } from './storage/preferences'
 
@@ -90,6 +93,11 @@ export class Game {
   private closeup = false
   private flagNumber = 9
   private busy = 0
+  private flight = new Flight()
+  private afterCup?: Clip
+  private get showEffects() {
+    return this.prefs.shotEffects && !this.prefs.reduced
+  }
   private toastTime = 0
   private serial = 0
   private setupSequence = 0
@@ -164,7 +172,7 @@ export class Game {
   private testShots: Shot[] = []
   private testTrail: Point[] = []
   private savingRevision = 0
-  private libraryBackdrop?: Course
+  private stillBackdrop?: Course
   private stageAction = 0
   private lastStageRender = 0
   subscribe = (cb: () => void) => {
@@ -249,15 +257,16 @@ export class Game {
     return (centidegrees / 100).toFixed(centidegrees % 10 ? 2 : 1)
   }
   get power() {
-    return this.prefs.controls === 'pull' ? (this.input?.charge.effective ?? 0) : this.dial
+    return this.prefs.controls === 'set' ? this.dial : (this.input?.charge.effective ?? 0)
   }
-  init(canvas: HTMLCanvasElement) {
+  init(canvas: HTMLCanvasElement, context?: AudioContext) {
     this.closed = false
     document.documentElement.lang = this.prefs.language
     try {
       this.world = new World(canvas, this.prefs.quality)
       this.world.configure(this.prefs.quality)
     } catch (error) {
+      if (context) void context.close().catch(() => {})
       console.error(error)
       this.error = this.lang.webgl
       this.changed()
@@ -293,12 +302,13 @@ export class Game {
     )
     canvas.addEventListener('webglcontextrestored', () => {
       this.lost = false
-      this.libraryBackdrop = undefined
+      this.stillBackdrop = undefined
       this.error = ''
       this.changed()
     })
     this.input = new Controls(canvas, {
       canHit: () => this.canHit,
+      stance: () => this.aim,
       hit: (p, angle) => this.putt(p, angle),
       adjust: (...d) => this.adjust(...d),
       outside: () => this.escape(),
@@ -306,7 +316,7 @@ export class Game {
       cycle: () => this.cycle(),
       suspend: () => this.pause(),
       resize: () => {
-        this.libraryBackdrop = undefined
+        this.stillBackdrop = undefined
         this.world?.resize()
       },
       changed: this.changed,
@@ -315,11 +325,15 @@ export class Game {
       setPreset: (v) => this.setDial(v),
       nudge: (v) => this.nudge(v),
     })
-    this.audio.listen()
+    this.audio.listen(context)
+    if (context && isShowing()) this.audio.prepareMenu(this.prefs)
     this.releaseChoice = observeChoice(() => {
       if (preferencesAllowed()) {
         const next = preferences()
-        if (next.quality !== this.prefs.quality) this.world?.configure(next.quality)
+        if (next.quality !== this.prefs.quality) {
+          this.stillBackdrop = undefined
+          this.world?.configure(next.quality)
+        }
         this.prefs = next
         document.documentElement.lang = next.language
         if (!savePreferences(next)) this.storageError = true
@@ -454,7 +468,10 @@ export class Game {
     this.prefs = { ...this.prefs, [key]: value }
     if (!savePreferences(this.prefs, key)) this.storageError = true
     if (key === 'language') document.documentElement.lang = this.prefs.language
-    if (key === 'quality') this.world?.configure(this.prefs.quality)
+    if (key === 'quality') {
+      this.stillBackdrop = undefined
+      this.world?.configure(this.prefs.quality)
+    }
     this.changed()
   }
   get menuMusic() {
@@ -495,10 +512,15 @@ export class Game {
     this.course = course
     this.loading = true
     this.flagNumber = flag ?? this.number
-    await this.world!.load(course, this.flagNumber, (n) => {
-      this.progress = progress + (1 - progress) * n
-      this.changed()
-    })
+    await this.world!.load(
+      course,
+      this.flagNumber,
+      (n) => {
+        this.progress = progress + (1 - progress) * n
+        this.changed()
+      },
+      isShowing,
+    )
     if (this.closed || course !== this.course) return
     enter?.()
     this.render(0, true)
@@ -651,8 +673,7 @@ export class Game {
     this.screen = 'game'
     this.clock.reset()
     this.resetView()
-    if (this.challenge.stroke > 1)
-      this.aim = this.view.yaw = direction(this.challenge.from, this.course.cup)
+    if (this.challenge.stroke > 1) this.aim = this.view.yaw = stance(this.course, this.challenge.from)
     this.world?.rig.reset()
     this.changed()
   }
@@ -956,6 +977,11 @@ export class Game {
       preview: this.screen === 'home' ? this.course : undefined,
       enter: () => {
         this.releaseYaw = undefined
+        if (recoverWaitingBalls(r, this.course!)) {
+          this.persist()
+          this.toast = this.lang.freeDrop
+          this.toastTime = 1.96
+        }
         this.sim = resumeStroke(r, this.course!)
         if (this.sim) this.record(r, this.sim)
         this.serial = r.serial
@@ -1246,6 +1272,8 @@ export class Game {
     this.changed()
   }
   private record(r: Round, s: Simulation) {
+    this.afterCup = undefined
+    this.flight.write(0, s.ball)
     this.recording =
       r.mode === 'test' || r.mode === 'challenge'
         ? undefined
@@ -1264,6 +1292,8 @@ export class Game {
     const clip = this.recording?.finish(s)
     this.recording = undefined
     if (!settle(r, s, this.serial)) return
+    // A resumed legacy stroke may still carry an unsafe pre-shot lie.
+    if (s.outcome === 'water' || s.outcome === 'fault' || s.relief) recoverWaitingBalls(r, this.course!)
     this.countDown = !!destination(r)?.automatic && this.prefs.autoNext
     this.persist()
     if (clip) {
@@ -1273,7 +1303,7 @@ export class Game {
     if (r.mode === 'challenge' && this.challenge) {
       this.attempts.push({
         name: r.players[index].name,
-        remaining: distance(s.ball, this.course!.cup),
+        remaining: distance(nextLie(s), this.course!.cup),
         outcome: s.outcome,
       })
       this.world?.setTrace(trace(this.challenge))
@@ -1293,8 +1323,19 @@ export class Game {
               ? r.seats[index].strokes === 1
                 ? t.ace
                 : t.sunk
-              : ''
-    this.busy = s.outcome === 'sunk' ? 0.69 : s.outcome === 'water' ? 0.61 : 0.24
+              : s.relief
+                ? t.freeDrop
+                : ''
+    this.busy =
+      s.outcome === 'sunk'
+        ? this.showEffects
+          ? afterglow
+          : 0.69
+        : s.outcome === 'water'
+          ? 0.61
+          : s.relief
+            ? 0.52
+            : 0.24
     const sameTurn = r.stage === 'ready' && r.turn === index
     if (!sameTurn && this.toast && s.outcome !== 'sunk') this.busy = 1.45
     this.toastTime = sameTurn ? 1.96 : this.busy
@@ -1304,8 +1345,12 @@ export class Game {
       this.prefs.autoReplay &&
       !this.prefs.reduced &&
       !(clip.player.cpu && this.opponent.fast)
-    )
-      void this.watch(clip, true)
+    ) {
+      // The cup event has already been scored. Let the live view finish
+      // before cutting to the rim for the instant replay.
+      if (this.showEffects) this.afterCup = clip
+      else void this.watch(clip, true)
+    }
     this.changed()
   }
   get transition() {
@@ -1328,11 +1373,21 @@ export class Game {
     }
     if (this.busy > 0) {
       this.busy -= DT
+      this.flight.coast += DT
       if (this.busy <= 0) {
+        if (this.afterCup && this.sim?.outcome === 'sunk') {
+          const clip = this.afterCup
+          this.afterCup = undefined
+          void this.watch(clip, true)
+          return false
+        }
         // A recovery or a seat change teleports to another legal lie. Do
         // not expose a draggable ball travelling back through the water.
         const teleport =
-          this.sim?.outcome === 'water' || this.sim?.outcome === 'fault' || this.shotSeat !== r.turn
+          this.sim?.outcome === 'water' ||
+          this.sim?.outcome === 'fault' ||
+          !!this.sim?.relief ||
+          this.shotSeat !== r.turn
         this.sim = undefined
         this.previous = undefined
         if (!this.challenge) this.resetView()
@@ -1366,6 +1421,7 @@ export class Game {
     if (!s) return
     this.previous = { ...s.ball, q: [...s.ball.q] }
     step(this.course, s)
+    this.flight.write(s.age, s.ball)
     this.recording?.append(s)
     this.sounds(s)
     if (r.mode === 'test' && s.age % 3 === 0)
@@ -1398,12 +1454,20 @@ export class Game {
       fail()
     }
   }
+  private get stillMenu() {
+    return (
+      this.screen === 'library' ||
+      this.screen === 'settings' ||
+      this.screen === 'pause' ||
+      this.screen === 'replays'
+    )
+  }
   private render(dt: number, drawWorld: boolean, photo = false) {
     const c = this.course,
       r = this.round,
       b = this.ball
     if (!c || !b || !this.world) return
-    if (this.screen !== 'library') this.libraryBackdrop = undefined
+    if (!this.stillMenu) this.stillBackdrop = undefined
     const env = c.hole.conditions
     if (this.playback) {
       const { ball, time } = this.playback.state
@@ -1426,6 +1490,17 @@ export class Game {
             offsetY: camera === 'shot' ? 0.148 : 0.044,
           },
           style: clip.player,
+          motion: this.showEffects
+            ? {
+                track: clip,
+                cursor: this.playback.cursor + this.playback.coast / DT,
+                cup:
+                  !this.playback.instant && this.playback.done && clip.outcome === 'sunk'
+                    ? this.playback.coast
+                    : undefined,
+              }
+            : undefined,
+          hidden: this.playback.done && clip.outcome === 'sunk',
           guide: 'off',
           aim: yaw,
           ghosts: [],
@@ -1448,9 +1523,12 @@ export class Game {
         : 'menu'
     const incoming =
       this.sim?.outcome === 'moving' && this.sim.age > 32 && mode === 'shot' && !this.prefs.reduced
-    this.closeup = !!incoming && cupView(this.closeup, this.remaining, Math.hypot(b.vx, b.vz))
+    const scored = this.sim?.outcome === 'sunk'
+    this.closeup = scored
+      ? this.closeup && mode === 'shot'
+      : !!incoming && cupView(this.closeup, this.remaining, Math.hypot(b.vx, b.vz))
     if (this.closeup) mode = 'cup'
-    const focus = mode === 'top' || mode === 'overview' ? midPoint(c) : interp
+    const focus = mode === 'top' || mode === 'overview' ? midPoint(c) : scored ? c.cup : interp
     // Keep the first metre aligned with the drawn line. A sudden swivel
     // at pointer-up makes a perfectly straight putt appear to veer away.
     const launch = this.sim?.outcome === 'moving' && mode === 'shot' ? this.releaseYaw : undefined
@@ -1486,6 +1564,11 @@ export class Game {
       },
       style: r ? r.players[this.displayTurn] : classic,
       ball: interp,
+      motion:
+        this.sim && this.showEffects
+          ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction)
+          : undefined,
+      hidden: scored,
       guide: this.canHit ? this.prefs.assist : 'off',
       aim: this.heading,
       meter:
@@ -1562,14 +1645,17 @@ export class Game {
       frame.time,
       this.screen === 'settings' && this.sim ? { ...frame.ball, vx: 0, vy: 0, vz: 0 } : frame.ball,
       this.prefs,
-      this.screen === 'pause' || !!this.studio?.lab || (r?.stage === 'handoff' && !this.transition),
+      isShowing() ||
+        this.screen === 'pause' ||
+        !!this.studio?.lab ||
+        (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
       this.canHit && !!this.input?.charge.active,
       this.menuMusic,
     )
     if (drawWorld) {
       this.world.draw(frame, dt)
-      if (this.screen === 'library') this.libraryBackdrop = c
+      if (this.stillMenu) this.stillBackdrop = c
     }
     if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, frame.aim))
     if (this.screen === 'studio') this.studio?.draw()
@@ -1582,6 +1668,13 @@ export class Game {
     if (this.error || this.lost || document.hidden || this.loading) {
       this.intervals?.interrupt()
       if (this.error || this.lost) this.audio.quiet()
+      return
+    }
+    // setCourse has already submitted the opening frame and awaited its GPU fence.
+    // Leave the decoder the available frame budget while the native movie covers it.
+    if (isShowing()) {
+      this.audio.quiet()
+      this.intervals?.interrupt()
       return
     }
     if (this.screen === 'studio') {
@@ -1629,10 +1722,7 @@ export class Game {
       this.fraction = this.clock.advance(dt * (fast ? 4 : 1), this.advance)
     }
     const staticPage =
-      this.screen === 'library' ||
-      this.screen === 'replays' ||
-      this.screen === 'pause' ||
-      this.screen === 'settings' ||
+      this.stillMenu ||
       (this.screen === 'game' &&
         !this.transition &&
         !!this.round &&
@@ -1643,9 +1733,10 @@ export class Game {
     if (!staticPage || changed || now - this.lastStageRender > 270) {
       this.stageAction = this.revision
       this.lastStageRender = now
-      // An entry, resize, context restore or new course needs fresh pixels.
-      // Sorting, undo and autosaves only change the library's HTML controls.
-      this.render(Math.min(0.2, dt), this.screen !== 'library' || this.libraryBackdrop !== this.course)
+      // Keep audio and HTML responsive, even if a single draw exceeds the
+      // refresh interval on a software renderer. Refresh the covered scene
+      // only at entry and on resize, quality change, restore or course change.
+      this.render(Math.min(0.2, dt), !this.stillMenu || this.stillBackdrop !== this.course)
     }
     if (!staticPage && (this.screen === 'game' || this.playback) && now - this.refresh > 80) {
       this.refresh = now

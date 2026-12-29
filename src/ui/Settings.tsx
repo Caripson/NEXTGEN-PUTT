@@ -1,7 +1,17 @@
-import { useState, type ReactNode } from 'react'
+import { useState, useEffect, type ReactNode } from 'react'
 import { songs, scoreFor, concert, theme, type Playlist } from '../audio/suite'
 import { placeName, originals } from '../course/catalog'
+import { ScreenMode, HomeScreenHelp } from './ScreenMode'
 import { Donate } from './Donate'
+import { acceptsMovies, screenTitle } from '../premiere/film'
+import {
+  display,
+  resolution,
+  qualityName,
+  cutFor,
+  sizesFor,
+  type FilmQuality,
+} from '../premiere/renditions'
 import { Privacy } from './Privacy'
 import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
@@ -10,7 +20,8 @@ import { Icon } from './Icon'
 import { Logo } from './Home'
 import { FrameIntervals } from '../render/intervals'
 import { downloadJSON } from '../storage/courses'
-type BoolSetting = 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'autoNext' | 'tips'
+type BoolSetting =
+  'shotEffects' | 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'autoNext' | 'tips'
 type ScaleSetting = 'sensitivity' | 'ambient' | 'effects' | 'music'
 export function Switch({
   name,
@@ -68,6 +79,41 @@ export function Choices<T extends string>({
           )}
         </button>
       ))}
+    </div>
+  )
+}
+function Premiere({ g }: { g: Game }) {
+  const [screen, setScreen] = useState(display)
+  const [choice, choose] = useState<FilmQuality>('auto')
+  const t = g.lang
+  useEffect(() => {
+    const update = () => setScreen(display())
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [])
+  const sizes = sizesFor(cutFor(screen))
+  const value = choice === 'auto' || sizes.includes(choice) ? choice : 'auto'
+  if (!acceptsMovies()) return null
+  return (
+    <div className="film-options">
+      <select
+        aria-label={t.film.quality}
+        value={value}
+        onChange={(e) => choose(sizes.find((n) => String(n) === e.currentTarget.value) ?? 'auto')}
+      >
+        <option value="auto">
+          {t.auto} · {qualityName(resolution(screen))}
+        </option>
+        {sizes.map((n) => (
+          <option value={n} key={n}>
+            {n === 2160 ? '4K · 2160p' : qualityName(n)}
+          </option>
+        ))}
+      </select>
+      <button className="secondary" onClick={() => screenTitle(t, g.prefs, false, value)}>
+        <Icon name="play" size={18} />
+        {t.film.watch}
+      </button>
     </div>
   )
 }
@@ -151,7 +197,7 @@ export function Settings({ g }: { g: Game }) {
     values: [Preferences[K], string][],
   ) {
     return (
-      <div className="setting">
+      <div className="setting" data-choice={key}>
         <span>{label}</span>
         <Choices name={label} values={values} value={p[key]} change={(v) => g.option(key, v)} />
       </div>
@@ -193,34 +239,25 @@ export function Settings({ g }: { g: Game }) {
               ])}
               <small>{t.qualityChange}</small>
               {toggle('reduced', t.reduced)}
+              {toggle('shotEffects', t.shotEffects)}
               {toggle('ghosts', t.ghosts)}
               {toggle('comments', t.comments)}
               {toggle('autoReplay', t.autoReplay)}
               {toggle('autoNext', t.autoNext)}
               <Privacy t={t} place="settings" />
               <Measurements g={g} />
-              {document.fullscreenEnabled && (
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    void (
-                      document.fullscreenElement
-                        ? document.exitFullscreen()
-                        : document.documentElement.requestFullscreen()
-                    ).catch(() => {})
-                  }
-                >
-                  {t.fullscreen}
-                </button>
-              )}
+              <ScreenMode t={t} surface="settings" />
+              <HomeScreenHelp t={t} />
             </>
           )}
           {tab === 'controls' && (
             <>
               {options('controls', t.controls, [
                 ['pull', t.pullMode],
+                ['swing', t.swingMode],
                 ['set', t.setMode],
               ])}
+              {p.controls === 'swing' && <small>{t.swingExplain}</small>}
               {options('side', t.side, [
                 ['left', t.left],
                 ['right', t.right],
@@ -284,6 +321,7 @@ export function Settings({ g }: { g: Game }) {
               <small>{t.creditsBody}</small>
               <small>{t.artAttribution}</small>
               <small>NEXTGEN PUTT 1.3 · Three.js · React</small>
+              <Premiere g={g} />
               <Donate t={t} />
               <a
                 className="notice-link"

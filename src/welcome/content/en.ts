@@ -26,7 +26,7 @@ export const en: WelcomeText = {
     ],
     [
       'Set power and putt',
-      'Pull back on the ball. The dots show power. Drag left to aim right, or right to aim left. Release to putt or return to the start to cancel. Use ← → to aim and ↑ ↓ to set power. Press Enter to putt or hold and release Space.',
+      'Pull back on the ball. The arrows show power. Drag left to aim right, or right to aim left. Release to putt or return to the start to cancel. Use ← → to aim and ↑ ↓ to set power. Press Enter to putt or hold and release Space.',
     ],
     [
       'Read the course',

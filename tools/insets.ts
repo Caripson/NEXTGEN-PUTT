@@ -1,6 +1,7 @@
 import { returningProfile } from './test-profile'
 import { webkit, expect, type Page } from '@playwright/test'
 import { paintedFrames, whiteAtGrip } from '../tests/ball-frame'
+import { menuLines } from '../tests/menu'
 import { tourSightlines } from '../tests/framing'
 import { gripEdges } from '../src/input/edges'
 import { button, strokes } from '../tests/browser/flows'
@@ -76,10 +77,11 @@ async function inspect(page: Page, phase: string) {
     if (probe.area[0] !== width || probe.area[1] !== height) throw Error('wrong viewport')
     checks += probe.checks
     if (!probe.checks) throw Error(key + ' has no controls')
-    if (phase === 'dial' || phase === 'pull') {
+    if (phase === 'home' || phase === 'resume') probe.fail.push(...(await page.evaluate(menuLines)))
+    if (phase === 'dial' || phase === 'pull' || phase === 'swing') {
       probe.fail.push(...(await tourSightlines(page)))
     }
-    if (phase === 'pull') {
+    if (phase === 'pull' || phase === 'swing') {
       const ball = page.locator('[data-ball-pull]')
       const b = await ball.boundingBox()
       if (!b) throw Error(key + ' missing ball grip')
@@ -103,8 +105,30 @@ async function inspect(page: Page, phase: string) {
       await page.mouse.move(x, y + reach + 1)
       await expect(page.locator('.grip-value')).toHaveText('100%')
       await page.evaluate(paintedFrames)
+      const window = page.locator('.timing-window')
+      if (phase === 'swing') {
+        await expect(window).toBeVisible()
+        const badge = await page.locator('.grip-label').boundingBox()
+        if (
+          !badge ||
+          badge.x < side ||
+          badge.x + badge.width > width - side ||
+          badge.y < top ||
+          badge.y + badge.height > height - bottom
+        )
+          probe.fail.push('unsafe timing label ' + JSON.stringify(badge))
+        if (
+          badge &&
+          Math.hypot(
+            x - Math.max(badge.x, Math.min(x, badge.x + badge.width)),
+            y - Math.max(badge.y, Math.min(y, badge.y + badge.height)),
+          ) < 20
+        )
+          probe.fail.push('timing label covers the ball')
+        checks += 2
+      } else await expect(window).toHaveCount(0)
       const photo = await page.screenshot({
-        path: out + '/full-' + width + '.jpg',
+        path: out + '/full-' + key + '.jpg',
         quality: 90,
         scale: 'css',
       })
@@ -140,6 +164,8 @@ try {
     locale: 'sv-SE',
     hasTouch: true,
     isMobile: process.platform !== 'linux',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
     deviceScaleFactor: 1,
   })
   page.setDefaultTimeout(60000)
@@ -157,6 +183,9 @@ try {
     await route.fulfill({ response, body: css })
   })
   await page.addInitScript(returningProfile)
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+  })
   await page.addInitScript(() =>
     localStorage.setItem(
       'ngputt.preferences.v1',
@@ -166,6 +195,20 @@ try {
   const url = process.env.GAME_URL || 'http://127.0.0.1:4187/'
   await page.goto(url)
   await page.locator('.launch').waitFor()
+  // The guide owns a transient style element so that starting the game in
+  // this document also releases its layout. Exercise its safe areas too.
+  substitutions += await page.evaluate(() => {
+    let count = 0
+    for (const style of document.querySelectorAll('style')) {
+      const css = style.textContent ?? ''
+      if (!css.includes('safe-area-inset-')) continue
+      style.textContent = css.replace(/env\(safe-area-inset-(top|left|bottom|right)\)/g, (_, edge) => {
+        count++
+        return 'var(--test-' + edge + ',0px)'
+      })
+    }
+    return count
+  })
   await inspect(page, 'welcome')
   if (process.env.WELCOME_ONLY) {
     console.log({ checks, substitutions, errors: issues.length })
@@ -174,10 +217,18 @@ try {
   } else {
     await page.goto(new URL('play/', url).href)
     await button(page, 'Snabbspel').waitFor()
+    await expect(page.locator('.screen-mode')).toHaveCount(0)
     await inspect(page, 'home')
     await button(page, 'Snabbspel').tap()
     await expect(strokes(page)).toHaveText('0')
     await inspect(page, 'pull')
+    await button(page, 'Paus').tap()
+    await button(page, 'Inställningar').tap()
+    await button(page, 'Styrning').tap()
+    await button(page, 'Pendel').tap()
+    await button(page, 'Stäng').tap()
+    await button(page, 'Fortsätt').tap()
+    await inspect(page, 'swing')
     await button(page, 'Paus').tap()
     await button(page, 'Inställningar').tap()
     await button(page, 'Styrning').tap()

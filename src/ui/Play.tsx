@@ -10,6 +10,7 @@ import { MiniBall } from './BallPicker'
 import { Icon } from './Icon'
 import { Practice } from './Replay'
 import { copyOf } from '../editor/draft'
+import { ScreenMode } from './ScreenMode'
 import { Location } from './Home'
 export function Play({ g }: { g: Game }) {
   const t = g.lang,
@@ -42,6 +43,7 @@ export function Play({ g }: { g: Game }) {
     return () => observer.disconnect()
   }, [g, ready, g.prefs.controls, g.prefs.side, c, p])
   const charging = g.input?.charge.active
+  const holed = g.toast === t.ace || g.toast === t.sunk
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
   const units = Math.round(g.power * 1000)
   const pct = units / 10
@@ -55,7 +57,11 @@ export function Play({ g }: { g: Game }) {
     <main
       ref={hud}
       className={
-        'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode' + (charging ? ' drawing-ball' : '')
+        'hud ' +
+        g.prefs.side +
+        ' ' +
+        (g.prefs.controls === 'set' ? 'set-mode' : 'pull-mode') +
+        (charging ? ' drawing-ball' : '')
       }
     >
       <div className="hud-top">
@@ -83,6 +89,7 @@ export function Play({ g }: { g: Game }) {
           </span>
           {w.speed.toFixed(1)} m/s
         </div>
+        <ScreenMode t={t} surface="hud" disabled={charging || g.flying} />
         <button
           className="glass round"
           aria-label={t.camera}
@@ -150,12 +157,18 @@ export function Play({ g }: { g: Game }) {
             <div className="help glass">
               <Icon name="drag" />
               <div>
-                <b>{t.aim}</b>
-                <span>{g.prefs.controls === 'pull' ? t.helpPull : t.setHelp}</span>
+                <b>{g.prefs.controls === 'swing' ? t.swingMode : t.aim}</b>
+                <span>
+                  {g.prefs.controls === 'swing'
+                    ? t.swingHelp
+                    : g.prefs.controls === 'pull'
+                      ? t.helpPull
+                      : t.setHelp}
+                </span>
               </div>
             </div>
           )}
-          {g.prefs.controls === 'pull' && <BallGrip g={g} label={label} />}
+          {g.prefs.controls !== 'set' && <BallGrip g={g} label={label} />}
           <div className="fine">
             <button
               aria-label={t.fineLeft}
@@ -214,7 +227,8 @@ export function Play({ g }: { g: Game }) {
         </>
       )}
       {g.toast && (
-        <div role="status" className="toast glass">
+        <div role="status" className={holed ? 'toast glass holed' : 'toast glass'}>
+          {holed && <Icon name={g.toast === t.ace ? 'trophy' : 'tick'} size={23} />}
           {g.toast}
         </div>
       )}

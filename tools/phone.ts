@@ -120,15 +120,21 @@ for (const [w, h, t = 0, s = 0, b = 0] of [
 // Copy only the first-shot controls and their styles from the actual game.
 // The grip position is set by the running renderer, so test its arrow in
 // matrix.spec.ts and insets.ts. This isolated copy has no game or WebGL.
-async function firstShot(browser: Browser, language: 'sv' | 'en', controls: 'pull' | 'set') {
+async function firstShot(browser: Browser, language: 'sv' | 'en', controls: 'pull' | 'swing' | 'set') {
   const page = await browser.newPage({
     locale: language === 'sv' ? 'sv-SE' : 'en-GB',
     viewport: { width: 390, height: 685 },
     hasTouch: true,
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
   })
   page.setDefaultTimeout(75000)
   try {
     await page.addInitScript(returningProfile)
+    // A Mac WebKit page with hasTouch can still advertise just one contact.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+    })
     await page.addInitScript(
       ({ language, controls }) =>
         localStorage.setItem(
@@ -148,6 +154,11 @@ async function firstShot(browser: Browser, language: 'sv' | 'en', controls: 'pul
     await page.getByRole('button', { name: language === 'sv' ? sv.quick : en.quick, exact: true }).tap()
     await page.locator('.hud .help').waitFor()
     if (controls === 'set') await page.locator('.dial input').fill('998')
+    assert.equal(
+      await page.locator('.hud button.screen-mode').count(),
+      0,
+      'fullscreen offered on a phone',
+    )
     return await page.locator('.hud').evaluate((el) => {
       const copy = el.cloneNode(true) as HTMLElement
       copy.querySelector('.ball-grip')?.remove()
@@ -172,7 +183,7 @@ const browser =
       })
 try {
   for (const language of ['sv', 'en'] as const)
-    for (const controls of ['pull', 'set'] as const) {
+    for (const controls of ['pull', 'swing', 'set'] as const) {
       const { hud, css } = await firstShot(browser, language, controls)
       // The copy contains only markup and CSS. Leave requestAnimationFrame
       // enabled in Chromium so both engines can confirm every viewport.

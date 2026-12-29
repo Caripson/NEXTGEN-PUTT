@@ -5,6 +5,8 @@ import { sceneryBounds } from './clearance'
 import { tidalPalm } from './props'
 import { distance, isTrack, type Point } from '../course/model'
 import { aimMarks } from './aim'
+import { shotEffects } from './shot-effects'
+import type { Motion } from '../replay/flight'
 import type { Assist } from '../input/guide'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
@@ -67,6 +69,7 @@ export interface Frame {
   omit?: ReadonlySet<string>
   pull?: BallPull
   meter?: number
+  motion?: Motion
   preview?: () => Preview | undefined
 }
 export class World {
@@ -83,6 +86,7 @@ export class World {
   private player = golfer(this.materials.uniforms)
   private course?: Course
   private guides = aimMarks()
+  private effects = shotEffects()
   private placement = new Placement()
   private grid?: ReturnType<typeof planGrid>
   private serial = 0
@@ -115,7 +119,7 @@ export class World {
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.renderer.info.autoReset = false
     this.renderer.localClippingEnabled = true
-    this.scene.add(this.player.group, this.guides.mesh)
+    this.scene.add(this.player.group, this.guides.mesh, this.effects.group)
     this.resize()
   }
   get camera() {
@@ -176,7 +180,7 @@ export class World {
     this.widthChanged = true
     this.resize()
   }
-  async load(course: Course, number: number, report?: (n: number) => void) {
+  async load(course: Course, number: number, report?: (n: number) => void, duringFilm?: () => boolean) {
     const serial = ++this.serial
     if (course === this.course && number === this.number) {
       // The exact compiled preview is still on the GPU. Keep it and draw
@@ -206,6 +210,19 @@ export class World {
       if (serial !== this.serial) return
     }
     bind()
+    // A native film may cover the canvas on the first visit. Use its frames
+    // to upload individual maps instead of blocking the first draw on all of
+    // them at once. Skipping the film resumes the normal direct path.
+    if (duringFilm?.()) {
+      const maps = this.materials.boundMaps
+      for (const [i, map] of maps.entries()) {
+        this.renderer.initTexture(map)
+        report?.(0.38 + 0.16 * ((i + 1) / maps.length))
+        await new Promise(requestAnimationFrame)
+        if (serial !== this.serial) return
+        if (!duringFilm()) break
+      }
+    }
     const field = track(course, this.detail, number, this.materials)
     if (report) {
       report(0.61)
@@ -230,7 +247,17 @@ export class World {
     this.scene.fog = this.air.fog
     this.scene.add(this.air.group, this.env.group, this.field.group)
     this.rig.reset()
+    if (duringFilm?.()) {
+      report?.(0.78)
+      await new Promise(requestAnimationFrame)
+      if (serial !== this.serial) return
+      if (duringFilm()) {
+        await this.lens.prepare(this.renderer, this.scene, this.camera, this.detail)
+        if (serial !== this.serial) return
+      }
+    }
     report?.(0.9)
+    if (duringFilm?.()) await new Promise(requestAnimationFrame)
   }
   /** A finished scene graph can still be several frames ahead of the GPU.
    * Give the browser a paint opportunity and observe the fence without
@@ -393,6 +420,7 @@ export class World {
       frame.meter === undefined
         ? undefined
         : { power: frame.meter, camera: this.camera, height: this.h, grip: !!frame.pull },
+      t.reduced ? 0 : t.seconds,
     )
     const plan = frame.view.mode === 'edit'
     if (plan && frame.grid) {
@@ -414,9 +442,12 @@ export class World {
       camera = this.camera
     r.info.reset()
     this.field.cut.off()
+    // Reflect the sky and course only. The strip faces the playing camera.
+    this.effects.group.visible = false
     if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
     if (!t.survey && (frame.view.mode === 'shot' || frame.view.mode === 'cup'))
       this.field.cut.follow(camera.position, frame.ball)
+    this.effects.update(frame.motion, frame.ball, c.cup, camera, frame.style.color, this.h)
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
     if (!t.survey && !t.inspect) {

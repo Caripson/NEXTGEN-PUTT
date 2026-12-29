@@ -24,7 +24,7 @@ export const sv = {
     ],
     [
       'Ladda och slå',
-      'Dra bollen bakåt. Prickarna visar kraften. Dra åt vänster för att sikta åt höger eller tvärtom. Släpp för att slå, för tillbaka för att avbryta. Med tangentbordet styr du med ← → och väljer kraft med ↑ ↓. Slå med Enter eller håll och släpp mellanslag.',
+      'Dra bollen bakåt. Pilarna visar kraften. Dra åt vänster för att sikta åt höger eller tvärtom. Släpp för att slå, för tillbaka för att avbryta. Med tangentbordet styr du med ← → och väljer kraft med ↑ ↓. Slå med Enter eller håll och släpp mellanslag.',
     ],
     [
       'Läs banan',

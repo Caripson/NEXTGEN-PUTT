@@ -1,3 +1,4 @@
+import { menuLines } from '../tests/menu'
 import { returningProfile } from './test-profile'
 /** Sample the backgrounds behind visible text on each real course cover.
  * This is a conservative visual check, not an accessibility conformance test.
@@ -202,6 +203,7 @@ try {
       await page.goto(new URL('play/', GAME_URL).href)
       await page.locator('button.quick:enabled').waitFor()
       await hideText()
+      assert.deepEqual(await page.evaluate(menuLines), [], language + ' ' + width + '×' + height)
       await check('menu', menu)
       await page.close()
       console.log(language, width, height, 'measured', log.length)

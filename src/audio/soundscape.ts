@@ -59,11 +59,12 @@ export class Soundscape {
   private next = 0
   private last = -1
   private random = seeded(18147)
-  private unlock = () => {
+  private unlock = () => this.open()
+  private open(initial?: AudioContext) {
     try {
       if (!this.ac) {
         if (!window.AudioContext) return
-        const ac = (this.ac = new AudioContext({ latencyHint: 'interactive' }))
+        const ac = (this.ac = initial ?? new AudioContext({ latencyHint: 'interactive' }))
         const limiter = ac.createDynamicsCompressor()
         limiter.threshold.value = -13
         limiter.ratio.value = 4
@@ -88,7 +89,11 @@ export class Soundscape {
       this.dispose()
     }
   }
-  listen() {
+  prepareMenu(prefs: Preferences) {
+    this.recordings?.prime(prefs)
+  }
+  listen(context?: AudioContext) {
+    if (context) this.open(context)
     const signal = this.stop.signal
     for (const action of ['pointerdown', 'keydown', 'touchend', 'click'])
       window.addEventListener(action, this.unlock, { signal, capture: true, passive: true })

@@ -12,6 +12,9 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "icons": "tsx tools/app-icons.ts",
+    "test:film": "tsx tools/audit-film.ts",
+    "test:premiere": "tsx tools/screening.ts",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
     "lint": "eslint src tests tools",
     "test": "tsx --test tests/*.test.ts",

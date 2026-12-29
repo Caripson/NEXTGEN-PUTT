@@ -57,10 +57,21 @@ export const originals = originalIds.map((id, i) => ({
   id,
   ...(isExpedition(id) ? expeditions[id] : { name: titles[i], par: pars[i], place: id }),
 }))
-const library = new Map<OriginalId, Hole>()
+// The guide and the renderer can ask for Krabi during the same navigation.
+// Share the in-flight validation, but never a mutable hole or a rejected request.
+const library = new Map<OriginalId, Promise<Hole>>()
 export async function fetchHole(id: OriginalId): Promise<Hole> {
-  const loaded = library.get(id)
-  if (loaded) return structuredClone(loaded)
+  let load = library.get(id)
+  if (!load) {
+    load = downloadHole(id).catch((error) => {
+      library.delete(id)
+      throw error
+    })
+    library.set(id, load)
+  }
+  return structuredClone(await load)
+}
+async function downloadHole(id: OriginalId): Promise<Hole> {
   const response = await fetch(import.meta.env.BASE_URL + 'holes/' + id + '.ngputt.json')
   if (!response.ok) throw new Error('Unable to load ' + id)
   const course = readCourse(await response.text()).holes[0]
@@ -73,8 +84,7 @@ export async function fetchHole(id: OriginalId): Promise<Hole> {
     course.conditions.place !== entry.place
   )
     throw new Error('Unexpected hole')
-  library.set(id, course)
-  return structuredClone(course)
+  return course
 }
 export async function fetchRound(entry: StarterRound, signal?: AbortSignal) {
   const response = await fetch(import.meta.env.BASE_URL + 'examples/' + entry.slug + '.ngputt.json', {

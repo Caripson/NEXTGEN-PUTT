@@ -185,16 +185,12 @@ test('The welcome green teaches the same pull without writing a match', async ({
   await page.mouse.move(x + 62, y + 45)
   const angle = (Math.atan2(-62, 45) * 180) / Math.PI
   expect(Number(await heading.inputValue())).toBeCloseTo(angle, 1)
-  const projected = await page.locator('.practice-field .draw-line').evaluate((el) => {
-    const bar = el as SVGLineElement
-    return (
-      (Math.atan2(
-        bar.x1.baseVal.value - bar.x2.baseVal.value,
-        bar.y2.baseVal.value - bar.y1.baseVal.value,
-      ) *
-        180) /
-      Math.PI
-    )
+  const projected = await page.locator('.practice-field').evaluate((el) => {
+    const centre = (selector: string) =>
+      el.querySelector<SVGGElement>(selector)!.transform.baseVal.getItem(0).matrix
+    const a = centre('.practice-lie')
+    const b = centre('.practice-draw')
+    return (Math.atan2(a.e - b.e, b.f - a.f) * 180) / Math.PI
   })
   expect(projected).toBeCloseTo(angle, 1)
   await page.keyboard.press('Escape')

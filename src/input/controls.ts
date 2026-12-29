@@ -1,9 +1,11 @@
 import { clamp } from '../course/model'
 import { gripEdges } from './edges'
 import { BallPull, powerAt, type Handle } from './pull'
-export type ControlStyle = 'pull' | 'set'
+import { swingAt } from './pendulum'
+export type ControlStyle = 'pull' | 'swing' | 'set'
 export interface Listener {
   canHit: () => boolean
+  stance: () => number
   hit: (power: number, angle?: number) => void
   adjust: (dx: number, dy: number, pinch: number, view: boolean) => void
   outside: () => void
@@ -24,8 +26,13 @@ export class Charge {
   pull?: BallPull
   private held = 0
   private trim = 0
+  private elapsed = 0
+  private timed = false
+  get swing() {
+    return this.timed && this.effective ? swingAt(this.elapsed, this.effective) : undefined
+  }
   get turn() {
-    return this.pull?.angle ?? this.trim
+    return (this.pull?.angle ?? this.trim) + (this.swing?.degrees ?? 0)
   }
   get keyboard() {
     return this.source === 'keys' || this.source === 'space'
@@ -33,16 +40,21 @@ export class Charge {
   steer(degrees: number) {
     if (this.keyboard) this.trim += degrees
   }
-  select(units: number) {
-    if (this.source === null) this.begin('keys')
-    if (this.source === 'keys') this.power = clamp(Math.round(units), 0, 1000) / 1000
+  select(units: number, timed = false) {
+    if (this.source === null) this.begin('keys', 0, timed)
+    if (this.source === 'keys') {
+      this.power = clamp(Math.round(units), 0, 1000) / 1000
+      if (!this.power) this.elapsed = 0
+    }
   }
   get active() {
     return this.source !== null
   }
-  begin(source: number | 'space' | 'keys', y = 0) {
+  begin(source: number | 'space' | 'keys', y = 0, timed = false) {
     if (this.active) return false
     this.source = source
+    this.elapsed = 0
+    this.timed = timed
     this.trim = 0
     this.y0 = y
     this.power = 0
@@ -52,8 +64,12 @@ export class Charge {
   drag(id: number, y: number, length: number, x = 0) {
     if (this.source !== id) return
     this.power = this.pull ? this.pull.move(x, y) : powerAt(y - this.y0, length)
+    if (!this.effective) this.elapsed = 0
   }
   tick(dt: number) {
+    // Advance only on painted frames. Do not skip a complete target after
+    // a slow frame, and never resample time in the pointer-up handler.
+    if (this.timed && this.effective) this.elapsed += clamp(dt, 0, 0.065)
     if (this.source === 'space') {
       this.held += dt
       this.power = clamp(this.held / 1.82, 0, 1) ** 1.37
@@ -70,6 +86,8 @@ export class Charge {
     return p
   }
   cancel() {
+    this.timed = false
+    this.elapsed = 0
     this.trim = 0
     this.pull = undefined
     this.source = null
@@ -178,11 +196,19 @@ export class Controls {
       this.cancel()
       return
     }
-    if (this.blocked || this.notify.mode() !== 'pull' || e.button !== 0 || e.shiftKey) return
+    if (this.blocked || this.notify.mode() === 'set' || e.button !== 0 || e.shiftKey) return
     if (grip && this.handle) {
-      this.charge.begin(e.pointerId, e.clientY)
+      this.charge.begin(e.pointerId, e.clientY, this.notify.mode() === 'swing')
+      // Geometry belongs to the last displayed camera, but its arrow may
+      // still show a just-cancelled preview. Always measure the new gesture
+      // against the committed stance, including two starts in a single frame.
+      const basis = this.handle.basis
       this.charge.pull = new BallPull(
-        { ...this.handle, insets: gripEdges(grip) },
+        {
+          ...this.handle,
+          basis: basis && { ...basis, yaw: this.notify.stance() },
+          insets: gripEdges(grip),
+        },
         { x: e.clientX, y: e.clientY },
       )
     } else return
@@ -214,7 +240,7 @@ export class Controls {
     const was = this.charge.source === e.pointerId
     if (was) this.charge.drag(e.pointerId, e.clientY, this.charge.pull?.reach ?? 1, e.clientX)
     this.pointers.delete(e.pointerId)
-    const angle = this.charge.pull?.angle ?? 0
+    const angle = this.charge.turn
     const power = this.charge.release(e.pointerId)
     if (was) this.notify.changed()
     if (power && !this.blocked && this.notify.canHit()) this.notify.hit(power, angle)
@@ -285,7 +311,7 @@ export class Controls {
             ? 1000
             : current + (code.endsWith('Up') ? delta : -delta)
       if (preset) this.notify.setPreset(value)
-      else this.charge.select(value)
+      else this.charge.select(value, this.notify.mode() === 'swing')
       this.notify.changed()
       return
     }
@@ -295,7 +321,7 @@ export class Controls {
       if (preset) this.notify.hit(this.notify.preset())
       else if (this.charge.source === 'keys') this.releaseKey('keys')
       else if (space && !this.charge.active) {
-        this.charge.begin('space')
+        this.charge.begin('space', 0, this.notify.mode() === 'swing')
         this.notify.changed()
       }
       return
@@ -336,7 +362,7 @@ export class Controls {
   tick(dt: number) {
     if (!this.notify.canHit()) return
     this.charge.tick(dt)
-    if (this.charge.source === 'space') this.notify.changed()
+    if (this.charge.source === 'space' || this.charge.swing) this.notify.changed()
     if ((!this.charge.active || this.charge.keyboard) && this.keys.size) {
       this.heldTime += dt
       const d = Number(this.keys.has('ArrowRight')) - Number(this.keys.has('ArrowLeft'))

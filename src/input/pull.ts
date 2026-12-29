@@ -21,6 +21,12 @@ export const exponent = 1.39
 export const powerAt = (pixels: number, reach: number) =>
   clamp((pixels - deadZone) / Math.max(1, reach - deadZone), 0, 1) ** exponent
 
+// In portrait a thumb can obscure the whole lifted ball. Let the displayed
+// copy grow towards the player without changing the course radius or lie.
+function liftedRadius(grip: Handle, fraction: number) {
+  const portrait = clamp((0.9 - grip.width / grip.height) / 0.43, 0, 1)
+  return Math.max(grip.radius, 10) * (1 + (0.11 + 0.42 * portrait) * fraction)
+}
 const down = { x: 0, y: 1 }
 const dot = (a: Pixel, b: Pixel) => a.x * b.x + a.y * b.y
 /** Leave space for the thumb and the phone's home gesture. Start from the
@@ -29,7 +35,7 @@ function room(origin: Pixel, handle: Handle, axis: Pixel) {
   const safe = handle.insets
   const side = axis.x > 0 ? safe?.right : safe?.left
   const end = axis.y > 0 ? safe?.bottom : safe?.top
-  const radius = Math.max(10, handle.radius) * 1.12 + 3
+  const radius = liftedRadius(handle, 1) + 3.2
   function edge(pos: number, n: number, size: number, inset = 0, rim = 12) {
     if (Math.abs(n) < 0.001) return Infinity
     const pad = Math.max(26, Math.min(42, size * 0.063), inset + rim)
@@ -70,6 +76,9 @@ export class BallPull {
   }
   get direction() {
     return this.axis ?? down
+  }
+  get radius() {
+    return liftedRadius(this.grip, this.travel / this.reach)
   }
   get angle() {
     return this.correction
@@ -118,6 +127,36 @@ export class BallPull {
     this.displacement = { x: d.x * k, y: d.y * k }
     return power
   }
+}
+
+/** Park the readout opposite the playing hand. A small horizontal correction
+ * must not make the power or timing window jump from side to side. Raise or
+ * lower it only when a steep diagonal approaches the readout itself. */
+export function readout(p: Handle, hand: 'left' | 'right', timed: boolean, delta?: Pixel) {
+  const pad = timed ? 68 : 43,
+    edge = timed ? 61 : 39
+  const gap = Math.max(25, p.radius) + pad + 9
+  const left = p.insets?.left ?? 0,
+    right = p.insets?.right ?? 0
+  const spaceLeft = p.x - left,
+    spaceRight = p.width - p.x - right
+  const side =
+    Math.min(spaceLeft, spaceRight) < gap + pad && Math.abs(spaceLeft - spaceRight) > 1
+      ? spaceRight > spaceLeft
+        ? 1
+        : -1
+      : hand === 'right'
+        ? -1
+        : 1
+  const x = clamp(p.x + side * gap, left + pad, p.width - right - pad) - p.x
+  const dx = delta?.x ?? 0,
+    dy = delta?.y ?? 0
+  const tilt = Math.abs(dx) / Math.max(32, Math.hypot(dx, dy))
+  const cross = clamp((tilt - 0.39) / 0.49, 0, 1)
+  const lift = (Math.sign(dx) * side * (dy < 0 ? -1 : 1) * (timed ? 70 : 54) - 10) * cross + 10
+  const y =
+    clamp(p.y - lift, (p.insets?.top ?? 0) + edge, p.height - (p.insets?.bottom ?? 0) - edge) - p.y
+  return { x, y }
 }
 
 /** The last two bands warn about harder putts. Size and fill convey

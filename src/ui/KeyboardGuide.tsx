@@ -1,3 +1,4 @@
+import { supportsFullscreen } from '../input/display'
 import type { Game } from '../game'
 
 export function KeyboardGuide({ g }: { g: Game }) {
@@ -13,6 +14,7 @@ export function KeyboardGuide({ g }: { g: Game }) {
     ['C · R', t.camera],
     ['Q E · W S · + −', t.view],
     ['F · M · ?', t.extra],
+    ...(supportsFullscreen() ? [['Alt + Enter', g.lang.fullscreen]] : []),
     ['⌘ / Ctrl K', t.studio],
     ['N · R · Enter', t.place],
   ]

@@ -16,6 +16,7 @@ export interface Preferences {
   soundtrack: Playlist
   muted: boolean
   reduced: boolean
+  shotEffects: boolean
   ghosts: boolean
   tips: boolean
   comments: boolean
@@ -40,6 +41,7 @@ export function preferences(): Preferences {
     muted: false,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     ghosts: true,
+    shotEffects: true,
     tips: true,
     comments: true,
     autoReplay: true,
@@ -54,7 +56,7 @@ export function preferences(): Preferences {
       assist: ['off', 'line', 'bank'],
       soundtrack: [...soundtracks] as string[],
       quality: ['auto', 'low', 'medium', 'high'],
-      controls: ['set', 'pull'],
+      controls: ['set', 'pull', 'swing'],
       side: ['left', 'right'],
     }
     const result = { ...fallback }

@@ -171,6 +171,21 @@ export class Materials {
       })
     }
   }
+  /** Only the bindings of the visible place. Cached maps from another
+   * place should stay off the GPU until needed again. */
+  get boundMaps() {
+    const u = this.uniforms
+    return [
+      u.ngSky.value,
+      u.ngGrass.value,
+      u.ngTeak.value,
+      u.ngCliff.value,
+      u.ngLeaves.value,
+      u.ngSchist.value,
+      u.ngFacade.value,
+      ...this.leaves.values(),
+    ].filter((map): map is T.Texture => !!map)
+  }
   dispose() {
     this.closed = true
     for (const pending of this.maps.values())

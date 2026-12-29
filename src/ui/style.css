@@ -242,6 +242,7 @@ select:focus-visible,
   padding: 0 23px;
 }
 .menu-row {
+  white-space: nowrap;
   font-size: clamp(17px, 1.32vw, 21px);
   min-height: clamp(46px, 6.27vh, 60px);
   padding: 0 22px;
@@ -620,6 +621,22 @@ input[type='range'] {
 .help > .icon {
   color: var(--sea);
 }
+.toast.holed {
+  top: auto;
+  bottom: max(calc(var(--bottom) + 32px), 10%);
+  transform: translateX(-50%);
+  color: #fffaf0;
+  background: #051e32ea;
+  border: 1px solid #ffda8b80;
+  border-radius: 30px;
+  padding: 11px 22px;
+  box-shadow: 0 6px 24px #051e3245;
+  gap: 10px;
+  white-space: nowrap;
+}
+.toast.holed .icon {
+  color: #ffda87;
+}
 .toast {
   top: 29%;
   font-weight: 730;
@@ -681,7 +698,7 @@ input[type='range'] {
 }
 @media (max-height: 455px) and (orientation: landscape) {
   .menu {
-    width: min(43%, 355px);
+    width: clamp(266px, 43%, 355px);
     transform: translateY(-54%);
   }
   .brand {
@@ -1244,6 +1261,29 @@ input[type='range'] {
   flex: 1;
   white-space: nowrap;
 }
+@media (max-width: 510px) {
+  .setting[data-choice='controls'] .choices {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .setting[data-choice='controls'] .choices button {
+    white-space: normal;
+    line-height: 1.13;
+    min-height: 50px;
+    min-width: 0;
+    padding: 4px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 355px) {
+  .setting[data-choice='controls'] .choices {
+    grid-template-columns: 1fr;
+  }
+  .setting[data-choice='controls'] .choices button {
+    min-height: 44px;
+  }
+}
 .choices button[aria-pressed='true'] {
   color: #fff;
   background: #285266;
@@ -1601,28 +1641,7 @@ input[type='range'] {
   padding: 3px 8px;
 }
 
-/* Keep both series together on the narrow two-column start screen. */
-.menu-row.peaks > .icon:first-child {
-  color: #ffd191;
-}
-:is(.menu-row.peaks, .menu-row.players) small {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 7px;
-  border-radius: 6px;
-  min-height: 21px;
-  color: #ffe2ae;
-  background: #533726a8;
-  border: 1px solid #ffc48052;
-  font-size: 11px;
-  font-weight: 780;
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-}
 @media (orientation: portrait), (orientation: landscape) and (max-height: 455px) {
-  :is(.menu-row.peaks, .menu-row.players) small {
-    display: none;
-  }
   .home .menu-row.settings {
     position: static;
     inset: auto;
@@ -1670,10 +1689,14 @@ input[type='range'] {
   }
 }
 @media (max-width: 380px) and (orientation: portrait) {
+  .home .menu-row,
   .home .menu-row.settings {
     font-size: 14px;
     gap: 6px;
     padding: 0 4px;
+  }
+  .home .menu-row .icon {
+    width: 20px;
   }
 }
 

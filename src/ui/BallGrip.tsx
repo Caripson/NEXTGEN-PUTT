@@ -1,13 +1,58 @@
 import { useLayoutEffect, useRef, type CSSProperties } from 'react'
 import { clamp } from '../course/model'
 import type { Game } from '../game'
-import { powerBands } from '../input/pull'
+import { powerBands, readout } from '../input/pull'
+import { centre, type swingAt } from '../input/pendulum'
 import { Icon } from './Icon'
 import './gesture.css'
 import './grip.css'
 
-// Give each of the 20 marks one colour, sampled at its midpoint like
-// the guide on the green. Keep the leading mark continuously variable.
+/** The needle and the actual shot read the same phase. The centre
+ * zone holds a straight putt for several consecutive animation frames. */
+function Timing({ swing }: { swing: ReturnType<typeof swingAt> }) {
+  const x = 47 * swing.phase
+  const y = 10 + 13 * swing.phase * swing.phase
+  return (
+    <svg
+      className="timing-window"
+      aria-hidden="true"
+      viewBox="-55 0 110 34"
+      data-phase={swing.phase}
+      data-degrees={swing.degrees}
+      data-centred={swing.centred}
+    >
+      <path
+        d="M-47 23 Q0 -3 47 23"
+        stroke="#90b4c8"
+        opacity=".8"
+        strokeWidth="4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d={`M-${centre * 47} 10.47 Q0 9.53 ${centre * 47} 10.47`}
+        stroke="#61f7c9"
+        strokeWidth="9"
+        strokeLinecap="butt"
+        fill="none"
+      />
+      <path d="M-3 23L0 19L3 23Z" fill="#68fbd4" />
+      <g transform={`translate(${x},${y}) rotate(${26 * swing.phase})`}>
+        <rect
+          x="-3.2"
+          y="-8"
+          width="6.4"
+          height="16"
+          stroke="#051e32"
+          strokeWidth="1.5"
+          rx="3"
+          fill={swing.centred ? '#fff' : '#ffe1a0'}
+        />
+      </g>
+    </svg>
+  )
+}
+// Use the same thresholds as the power marks out on the green.
 const levels = powerBands.map(({ to, colour }, i) => ({
   colour,
   start: i ? 5 * Math.round(20 * powerBands[i - 1].to) : 0,
@@ -35,29 +80,9 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
   const length = delta ? Math.hypot(delta.x, delta.y) : 0
   const direction = length ? delta : draw?.direction
   const heading = g.headingText
-  const angled = !!draw?.angle
+  const swing = input?.charge.swing
   const active = p && (keyboard || (draw && direction))
-  let x = 0,
-    y = 0
-  if (active && p) {
-    // Keep the number next to the original lie and out from under a thumb.
-    const side =
-      p.x < 114
-        ? 1
-        : p.width - p.x < 114
-          ? -1
-          : Math.abs(direction?.x ?? 0) > 0.3
-            ? -Math.sign(direction?.x ?? 0)
-            : g.prefs.side === 'right'
-              ? -1
-              : 1
-    x = clamp(p.x + side * (Math.max(25, p.radius) + 52), 43, p.width - 43) - p.x
-    // Slide between the tether and the meter when a diagonal pull sweeps
-    // either one through the text. Do not swap sides under the pointer.
-    const sweep = (delta?.x ?? 0) * side
-    const lift = clamp(14 + sweep * 0.94, -36, 48)
-    y = clamp(p.y - ((direction?.y ?? 0) < -0.5 ? -lift : lift), 35, p.height - 35) - p.y
-  }
+  const { x, y } = active && p ? readout(p, g.prefs.side, !!swing, delta) : { x: 0, y: 0 }
   return (
     <div
       ref={grip}
@@ -84,31 +109,23 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
         <>
           {draw && direction && (
             <div
-              className={'grip-scale' + (angled ? ' steering' : '')}
+              className="grip-scale"
               style={
                 {
                   '--travel': length + 'px',
-                  '--orb': Math.max(10, p.radius) * (1 + (0.11 * draw.travel) / draw.reach) + 'px',
+                  '--orb': draw.radius + 'px',
+                  '--upright': Math.atan2(direction.x, direction.y) + 'rad',
                   height: draw.reach,
                   transform: 'rotate(' + Math.atan2(-direction.x, direction.y) + 'rad)',
                 } as CSSProperties
               }
             >
-              <i style={{ height: length }} />
-              {!angled && draw.travel + Math.max(10, p.radius) + 8 < draw.reach && <b />}
               {draw.travel > 0 && <em />}
             </div>
           )}
           <svg className="grip-gauge" viewBox="0 0 64 64" fill="none">
-            <circle
-              cx="32"
-              cy="32"
-              r="28"
-              fill={keyboard || (draw?.travel ?? 0) > Math.max(18, p.radius) ? '#05263dcc' : 'none'}
-              stroke="#092438ad"
-              strokeWidth="7"
-            />
-            <g className="grip-levels" strokeWidth="6.2">
+            <circle cx="32" cy="32" r="28" stroke="#09243894" strokeWidth="4.3" />
+            <g className="grip-levels" strokeWidth="2.9">
               <circle {...rim} stroke="#fff9ec78" />
               {levels.map(({ colour, start, end }) => (
                 <circle
@@ -122,27 +139,25 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
               <circle
                 {...rim}
                 stroke="#082638"
-                strokeWidth="7"
-                strokeDasharray="1.1 3.9"
+                strokeWidth="4.5"
+                strokeDasharray="0.7 24.3"
                 transform="rotate(-91.98 32 32)"
               />
             </g>
-            {keyboard ||
-              ((draw?.travel ?? 0) > Math.max(18, p.radius) && (
-                <path
-                  className="grip-arrow"
-                  d="M32 17L43 43L32 38L21 43Z"
-                  fill="#fff9ed"
-                  stroke="#fff9ed"
-                  strokeLinejoin="round"
-                  strokeWidth="1.5"
-                />
-              ))}
+            <path
+              className="grip-arrow"
+              d="M24 1L32 -6L40 1L32 -1Z"
+              fill="#f1fff8"
+              stroke="#08283f"
+              strokeLinejoin="round"
+              strokeWidth="1.15"
+            />
           </svg>
           <div
             className="grip-label"
             style={{ left: 'calc(50% + ' + x + 'px)', top: 'calc(50% + ' + y + 'px)' }}
           >
+            {swing && <Timing swing={swing} />}
             <b className="grip-value">{pct ? label : g.lang.cancel}</b>
             {pct > 0 && (
               <span className="grip-heading">

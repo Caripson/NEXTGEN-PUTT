@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BallPull, powerAt, type Handle } from '../src/input/pull'
+import { BallPull, powerAt, readout, type Handle } from '../src/input/pull'
 import { Charge } from '../src/input/controls'
 import { Rig, midPoint } from '../src/render/camera'
 import { v3 } from '../src/render/art'
@@ -323,4 +323,26 @@ test('The home camera fits the ball and contact shadow above the menu on short p
       assert.ok(ball.y >= h * 0.42)
     }
   }
+})
+
+test('The timing window and strength stay on one side through the full Krabi correction', () => {
+  for (const timed of [false, true])
+    for (const hand of ['left', 'right'] as const) {
+      const first = readout(handle, hand, timed)
+      assert.equal(Math.sign(first.x), hand === 'left' ? 1 : -1)
+      for (const x of [-46, -1, -0.2, 0, 1, 6, 46]) {
+        assert.deepEqual(readout(handle, hand, timed, { x, y: 126 }), first)
+      }
+      const narrow = {
+        ...handle,
+        x: 70,
+        y: 94,
+        width: 420,
+        height: 340,
+        insets: { left: 44, right: 44, top: 51, bottom: 29 },
+      }
+      const q = readout(narrow, hand, timed, { x: -122, y: 42 })
+      assert.ok(q.x > 0)
+      assert.ok(narrow.y + q.y - (timed ? 61 : 39) >= 51)
+    }
 })

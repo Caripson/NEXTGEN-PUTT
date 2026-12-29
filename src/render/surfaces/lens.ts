@@ -228,6 +228,20 @@ export class Lens {
     )
     this.triangle.frustumCulled = false
   }
+  /** Compile for the same linear render target as begin(). Restore the
+   * target synchronously, before waiting for a parallel compilation. */
+  prepare(r: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, detail: Detail) {
+    const previous = r.getRenderTarget()
+    try {
+      if (this.active(r, detail)) r.setRenderTarget(this.frame)
+      return r.compileAsync(scene, camera)
+    } finally {
+      r.setRenderTarget(previous)
+    }
+  }
+  private active(r: T.WebGLRenderer, detail: Detail) {
+    return this.enabled && !(detail === 'low' && r.getPixelRatio() < 0.8)
+  }
   begin(
     r: T.WebGLRenderer,
     camera: T.PerspectiveCamera,
@@ -237,7 +251,7 @@ export class Lens {
   ) {
     // On Low, one pass handles edge coverage and the colour curve. At
     // Auto's emergency resolution leave the whole buffer free for play.
-    if (!this.enabled || (detail === 'low' && r.getPixelRatio() < 0.8)) return false
+    if (!this.active(r, detail)) return false
     const { x: width, y: height } = r.getDrawingBufferSize(this.dimensions)
     if (width < 2 || height < 2) return false
     // Resolve sub-pixel foliage and flag edges on 1x screens. Bound this

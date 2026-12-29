@@ -5,7 +5,7 @@ import type { Course } from '../course/geometry'
 import type { Point } from '../course/model'
 import { meterSegments, type MeterView } from './meter'
 
-/** One instanced draw for the dotted guide and its charge display.
+/** One instanced draw for the resting guide and its directional power marks.
  * Moving only the power input changes one uniform, never the geometry. */
 export function aimMarks() {
   const data = new T.InstancedBufferAttribute(new Float32Array(72 * 3), 3)
@@ -15,6 +15,7 @@ export function aimMarks() {
   geo.setAttribute('segment', segments)
   const uniforms = {
     units: { value: -1 },
+    breath: { value: 0.44 },
     pixel: { value: 0 },
     soft: { value: new T.Color(powerBands[0].colour) },
     medium: { value: new T.Color(powerBands[1].colour) },
@@ -38,7 +39,7 @@ export function aimMarks() {
         vec4 mv=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
         lit=vec2(-1.,0.);
         if(units<0.){
-          float radius=max(mark.x,-mv.z*.00294);
+          float radius=max(mark.x,-mv.z*.0026);
           float tilt=abs(viewMatrix[1].z);
           mv.xy+=vec2(1.,mix(.68,1.,tilt))*local*radius;
         }else{
@@ -46,8 +47,8 @@ export function aimMarks() {
           float head=smoothstep(.0,.32,fill)*(1.-smoothstep(.85,1.35,units-segment.z));
           lit=vec2(fill,head);
           vec2 crossway=vec2(segment.y,-segment.x);
-          vec2 size=mix(vec2(.52),vec2(1.13+.5*mark.y,.84),sqrt(fill));
-          size+=head*vec2(.17,.14);
+          vec2 size=mix(vec2(.41),vec2(1.95-.64*mark.y,1.05),sqrt(fill));
+          size+=head*vec2(.13,.10);
           if(mark.z>1.5)size=vec2(1.29);
           mv.xy+=(crossway*local.x*size.x+segment.xy*local.y*size.y)*mark.x*(-mv.z*pixel);
           // Keep the bottom of the small billboards out of the turf.
@@ -60,6 +61,7 @@ export function aimMarks() {
       varying vec2 local;
       varying vec3 info;
       varying vec2 lit;
+      uniform float breath;
       uniform vec3 soft;
       uniform vec3 medium;
       uniform vec3 hard;
@@ -69,17 +71,22 @@ export function aimMarks() {
         vec2 p=abs(local);
         float d=length(local);
         if(meter>.5 && info.z<1.5){
-          float box=length(max(p*vec2(1.6,1.)-vec2(.77,.26),vec2(0.)))+.26;
-          d=mix(d,box,smoothstep(.1,.76,fill));
+          // Signed distance to two joined arms, with softly rounded ends.
+          // Positive local Y always points along the actual projected path.
+          vec2 arm=vec2(.72,-.78);
+          vec2 a=vec2(p.x,local.y-.37);
+          float vee=length(a-arm*clamp(dot(a,arm)/dot(arm,arm),0.,1.));
+          d=mix(d,vee*2.7,smoothstep(.04,.55,fill));
         }
         float edge=min(.39,fwidth(d)*.74);
-        float fade=meter>.5 ? mix(.57,1.,min(1.,fill*2.)) : info.y;
+        float fade=meter>.5 ? mix(.18,.93,min(1.,fill*1.6)) : info.y*breath;
+        if(info.z>1.5) fade=max(fade,.8);
         float opacity=(1.-smoothstep(.85-edge,.85+edge,d))*fade;
-        vec3 hue=mix(vec3(1.,.959,.836),vec3(1.,.61,.14),step(.5,info.z));
+        vec3 hue=mix(vec3(.78,1.,.89),vec3(1.,.61,.14),step(.5,info.z));
         if(meter>.5){
           vec3 tone=info.y<=${powerBands[0].to}?soft:(info.y<=${powerBands[1].to}?medium:hard);
           hue=mix(hue,tone,smoothstep(.0,.5,fill));
-          hue=mix(hue,vec3(1.),lit.y*.68);
+          hue=mix(hue,vec3(1.),lit.y*.16);
         }
         float body=1.-smoothstep(.62-edge,.62+edge,d);
         vec3 c=mix(vec3(.008,.025,.048),hue,body);
@@ -104,7 +111,9 @@ export function aimMarks() {
     yaw: number,
     assist: Assist,
     meter?: MeterView & { power: number },
+    seconds = 0,
   ) {
+    uniforms.breath.value = 0.44 + 0.075 * Math.sin(seconds * 2.1)
     mesh.visible = assist !== 'off'
     if (!mesh.visible) return
     const next = [b.x, b.y, b.z, assist, yaw, meter?.height, meter?.grip].join('/')
@@ -130,18 +139,20 @@ export function aimMarks() {
         segments.needsUpdate = true
       } else {
         const { marks, bounce } = path
-        mesh.count = marks.length
+        mesh.count = 0
         marks.forEach((p, i) => {
           const bank = i === bounce
+          if (!bank && i % 3 !== 1) return
           const end = marks.length - i
-          const radius = bank ? 0.066 : i % 4 === 0 ? 0.025 : 0.0188
+          const radius = bank ? 0.061 : 0.021
+          const slot = mesh.count++
           data.setXYZ(
-            i,
+            slot,
             radius,
-            bank ? 1 : Math.min(0.96, 0.27 + end * 0.126),
+            bank ? 1 : Math.min(1, 0.32 + end * 0.095),
             bank ? 2 : bounce >= 0 && i > bounce ? 1 : 0,
           )
-          mesh.setMatrixAt(i, transform.makeTranslation(p.x, p.y, p.z))
+          mesh.setMatrixAt(slot, transform.makeTranslation(p.x, p.y, p.z))
         })
       }
       mesh.instanceMatrix.needsUpdate = data.needsUpdate = true

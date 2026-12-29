@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEventHandler } from 'react'
 import { cities, pars, titles } from '../course/catalog'
 import { tourPlaces } from '../course/model'
 import type { Language } from '../lang/en'
 import { Icon } from '../ui/Icon'
 import { Privacy } from '../ui/Privacy'
+import { ScreenMode } from '../ui/ScreenMode'
 import { LanguageButton } from '../ui/LanguageButton'
 import { anchors, digits, photo, play } from './shared'
 import type { WelcomeText } from './content/sv'
@@ -78,6 +79,7 @@ function Header({
       </nav>
       <Privacy t={game} place="welcome" />
       <LanguageButton code={lang} change={change} />
+      <ScreenMode t={game} surface="welcome" />
       <button
         ref={trigger}
         className="toggle"
@@ -110,12 +112,14 @@ function watchPortrait(change: () => void) {
   return () => portrait.removeEventListener('change', change)
 }
 export function Invitation({
+  enter,
   t,
   game,
   lang,
   change,
 }: {
   t: WelcomeText
+  enter: MouseEventHandler<HTMLAnchorElement>
   game: Language
   lang: string
   change: () => void
@@ -148,7 +152,7 @@ export function Invitation({
           </h1>
           <p>{t.intro}</p>
           <div className="launch">
-            <a className="action" href={play}>
+            <a className="action" href={play} onClick={enter}>
               <Icon name="play" size={19} />
               {t.play}
             </a>

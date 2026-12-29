@@ -4,6 +4,7 @@ import { isTourPlace } from '../course/model'
 import { cities, iso } from '../course/catalog'
 import { Icon, type SymbolName } from './Icon'
 import { Privacy } from './Privacy'
+import { ScreenMode } from './ScreenMode'
 import { LanguageButton } from './LanguageButton'
 export function Logo() {
   return (
@@ -84,6 +85,7 @@ export function Home({
         >
           <Icon name="info" />
         </a>
+        <ScreenMode t={t} surface="home" />
         <button
           className="round glass"
           aria-label={t.sound}
@@ -118,8 +120,6 @@ export function Home({
             <button key={icon} className={'menu-row ' + icon} onClick={go}>
               <Icon name={icon} size={23} />
               {label}
-              {icon === 'peaks' && <small aria-hidden="true">{t.expedition.badge}</small>}
-              {icon === 'players' && <small aria-hidden="true">1–18</small>}
               <Icon name="chevron" size={16} className="trailing" />
             </button>
           ))}

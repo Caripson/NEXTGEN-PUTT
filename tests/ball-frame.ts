@@ -1,6 +1,6 @@
 /** Sample the white practice ball on a CSS-sized screenshot.
  * The DOM power label can reach 100% a few frames before the GPU draws
- * the ball at the end of the drag. Do not count the coral line or timber.
+ * the ball at the end of the drag. Exclude timber around the dragged ball.
  * These functions run in the target browser without application hooks. */
 export async function paintedFrames() {
   for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame)

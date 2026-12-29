@@ -36,7 +36,16 @@
 body:has(.drawing-ball) #world {
   cursor: grabbing;
 }
+.timing-window {
+  display: block;
+  width: 103px;
+  margin: 0 auto -2px;
+}
+.timing-window[data-centred='true'] ~ .grip-value {
+  color: #8bf9d6;
+}
 .grip-gauge {
+  overflow: visible;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -54,49 +63,15 @@ body:has(.drawing-ball) #world {
   left: calc(50% - 7px);
   top: 50%;
   transform-origin: 50% 0;
-  --rim: var(--ball-ring);
-}
-.grip-scale::before,
-.grip-scale i {
-  content: '';
-  display: block;
-  position: absolute;
-  left: 4px;
-  width: 6px;
-  height: 100%;
-  clip-path: inset(max(calc(var(--rim) + 5px), calc(var(--travel) + var(--orb) + 5px)) 0 10px 0);
-  background: radial-gradient(circle, #fffbe9 1.5px, #092438a1 2.5px, transparent 3px) center top / 6px
-    13px;
-}
-.grip-scale i {
-  left: 4px;
-  width: 6px;
-  border-radius: 10px;
-  border: 1px solid #09243880;
-  background: var(--coral);
-  clip-path: inset(calc(var(--rim) + 3px) 0 calc(var(--orb) + 1px) 0);
 }
 .grip-scale em {
   position: absolute;
   left: 50%;
-  top: calc(var(--travel) + 0.98 * var(--orb));
+  top: var(--travel);
   width: calc(2.4 * var(--orb));
   height: calc(0.74 * var(--orb));
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotate(var(--upright)) translateY(calc(0.93 * var(--orb)));
   background: radial-gradient(ellipse closest-side, #160b0264, transparent);
-}
-.grip-scale b {
-  position: absolute;
-  bottom: -2px;
-  left: -5px;
-  width: 24px;
-  height: 4px;
-  border-radius: 8px;
-  background: var(--ink);
-  box-shadow: 0 1px 3px #092438;
-}
-.grip-scale.steering::before {
-  display: none;
 }
 .grip-label {
   position: absolute;
