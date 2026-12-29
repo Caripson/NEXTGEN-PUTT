@@ -2,7 +2,7 @@
 
 [Bygg med guiden](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=learn) · [Snabbbygge](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=build) · [Öppna hela byggaren](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) · [Alla exempelfiler](STUDIO.md#exempelfiler)
 
-[Hämta genomgången på svenska](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sv.mp4). Den tysta filmen visar sex steg i spelet. Den vita ringen följer pekaren och blir korallröd när du trycker. Du kan pausa vid ett moment och göra samma sak i byggaren.
+[Hämta genomgången på svenska för version 1.2](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sv.mp4). Den tysta filmen visar sex steg i spelet. De två nya filmerna nedan visar styrningen i 1.3. Den vita ringen följer pekaren och blir korallröd när du trycker. Du kan pausa vid ett moment och göra samma sak i byggaren.
 
 | Tid | Prova själv |
 | --- | --- |
@@ -15,25 +15,50 @@
 
 ## Sikta och ladda i samma drag
 
-[Se putten i Krabi på 19 sekunder](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sikta-sv.mp4) · MP4, 8,7 MB. I slutet av klippet går spelet vidare till Tylösand.
+**Krabi på 19 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.vtt)
 
-Håll musknappen eller fingret på bollen. Dra nedåt för att öka kraften. De små prickarna framför bollen blir bredare och fylls med färg från bollen och framåt. Titta på ringen när du zoomar ut. Varje streck motsvarar fem procentenheter. Du kan fylla ett streck bara till hälften om du vill. Korta drag ger mer precision. På sand och trä rullar bollen olika långt med samma kraft.
+1. Välj **Snabbspel**. Dra i sidled på banan tills du ser målet.
+2. Sätt ett finger på bollen eller håll musknappen nere. Dra bakåt. Den främre bollen visar startplatsen. Den andra följer handen. De svaga märkena framför bollen blir pilar som tänds i takt med att kraften ökar. I en utzoomad vy kan du läsa av ringen runt bollen.
+3. **Håll kvar på samma höjd och styr i sidled.** Dra åt vänster för att sikta åt höger och tvärtom. I bilderna nedan ligger kraften kvar på 78,4 % medan handen ändrar riktning.
+4. Släpp för att slå. Vill du avbryta, för tillbaka bollen till startplatsen eller tryck **Escape**. Då får du tillbaka din tidigare vinkel.
 
-| 12,2 % | 72,3 % | 100 % |
-| --- | --- | --- |
-| [![En kort putt](screens/1.2/charge-12.jpg)](screens/1.2/charge-12.jpg) | [![Första guldgula markeringen](screens/1.2/charge-72.jpg)](screens/1.2/charge-72.jpg) | [![Fylld mätare med korallröda markeringar](screens/1.2/charge-100.jpg)](screens/1.2/charge-100.jpg) |
-
-**Håll kvar på samma höjd och för handen åt sidan.** Drar du bollen åt vänster siktar du åt höger och tvärtom. Pilen i ringen visar riktningen. På bilderna flyttar sig siktet från vänster till höger medan kraften ligger kvar på 71,7 %.
-
-| Dra åt höger för att sikta åt vänster | Dra åt vänster för att sikta åt höger |
+| Sex sekunder in i filmen | Precis före slaget |
 | --- | --- |
-| [![Vänster om flaggan, minus 6,4 grader](screens/1.2/aim-left.jpg)](screens/1.2/aim-left.jpg) | [![Höger om flaggan, plus 6,4 grader](screens/1.2/aim-right.jpg)](screens/1.2/aim-right.jpg) |
+| [![Drag åt vänster och 9,9 grader åt höger](screens/1.3/steer.jpg)](screens/1.3/steer.jpg) | [![Släpp vid minus 1,09 grader med oförändrad kraft](screens/1.3/release.jpg)](screens/1.3/release.jpg) |
 
-**Prova en diagonal i Krabi.** Dra bollen nedåt åt höger och håll kvar. Följ linjen från handen genom bollens startpunkt till prickarna. Om du vill öka kraften med samma riktning fortsätter du längs den linjen. Vinkeln i siffror mäts på banan. Tryck två gånger på **C** för att se den rakt uppifrån. Med **Skift + ←** eller **Skift + →** kan du justera siktet i steg om 0,05°. **Siktkänslighet på banan** gäller när du drar bredvid bollen.
+**Prova en diagonal.** Följ linjen från handen genom bollens startpunkt till pilarna. Dra vidare längs den linjen om du vill slå hårdare åt samma håll. Siffran i grader visar vinkeln på banan. Tryck två gånger på **C** för att se den rakt uppifrån. I översiktsvyn kan du dra åt alla håll. Dragets längd styr kraften.
 
-Släpp för att slå. För bollen till startpunkten eller tryck **Escape** om du vill avbryta. Då får du tillbaka din tidigare vinkel. För en större riktningsändring kan du först dra i sidled någonstans bredvid bollen.
+Med **Skift + ←** eller **Skift + →** kan du finjustera siktet i steg om 0,05°. Välj kraft med **↑** och **↓** och slå med **Enter**, eller håll och släpp **mellanslag**.
 
-[Prova på övningsgreenen](https://caripson.github.io/NEXTGEN-PUTT/#play) eller [öppna Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?match=krabi). I [översiktsvyn](screens/1.2/pull-overview.jpg) kan du dra bollen åt alla håll. Dragets längd styr kraften.
+[Prova på övningsgreenen](https://caripson.github.io/NEXTGEN-PUTT/#play) · [Öppna Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?match=krabi)
+
+## Tajma slaget med pendeln
+
+**Tylösand på 24 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-pendel-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-pendel-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-pendel-sv.vtt)
+
+Välj **Inställningar → Styrning → Pendel**. Sikta, dra bakåt och håll kvar. Markören går fram och tillbaka. Du kan vänta på nästa passage utan att kraften ändras. Släpp i det gröna mittfältet för ett rakt slag. Om du släpper utanför fältet går slaget en bit åt den sidan. Pilarna visar vart du siktar just nu.
+
+| Håll kvar | Släpp i mitten |
+| --- | --- |
+| [![Markören är på väg mot mitten](screens/1.3/swing.jpg)](screens/1.3/swing.jpg) | [![Markören är i mittfältet](screens/1.3/centre.jpg)](screens/1.3/centre.jpg) |
+
+Välj **Dra och släpp** för att själv styra vinkeln hela tiden eller **Kraft + knapp** för att ange en bestämd kraft.
+
+## Andra slaget
+
+När bollen har stannat följer kameran banans fortsättning, även om en hårnål för dig bort från flaggan. På en öppen green vänder du dig mot koppen. Tryck **R** om du vill återställa vyn.
+
+En rotor kan slå till bollen medan den rullar. Om bollen stannar där en rörlig arm kan nå den får du **fri dropp** där bollen senast gick fri. Slaget räknas en gång. Du får ingen plikt. Läget sparas före turbytet.
+
+## Följ bollen
+
+Spåret visar var bollen just har varit, även när den vallar eller flyger över vattnet. När bollen faller i tänds ljuset i koppen. Vill du spela utan effekter, stäng av **Inställningar → Spel → Bollspår och ljus vid koppen**. Du kan också välja minskad rörelse.
+
+| Över vattnet | I koppen |
+| --- | --- |
+| [![Ett kort turkost spår över hoppet i Krabi](screens/1.3/flight.jpg)](screens/1.3/flight.jpg) | [![Guldfärgade gnistor runt hålet](screens/1.3/sink.jpg)](screens/1.3/sink.jpg) |
+
+I Snabbspel går spelet automatiskt vidare efter fem sekunder. Tryck **Stanna kvar** om du vill se reprisen, spela samma hål igen eller göra en egen kopia.
 
 ## Första hålet med fingret
 

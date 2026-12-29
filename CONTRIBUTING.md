@@ -6,7 +6,7 @@ Use Node.js 22 (22.13+) or 24+ with npm. Run `npm ci`, then `npm run dev`. Keep 
 
 To add a playable example without editing code, drop a single verified hole export into `docs/examples/`, for instance `my-course.ngputt.json`. Restart Vite. At `/#bonus`, check its match and edit links and compare the download with your file. Optionally add the card by running `ONLY=bonus-my-course npm run postcards`. See [the module guide](docs/EXTENDING.md) for filenames, installation and the separate steps to contribute a World Tour hole.
 
-For a walkthrough with screenshots and nine example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
+For a walkthrough with screenshots and ten example holes, see the [Swedish Studio guide](docs/STUDIO.md). The [module guide](docs/EXTENDING.md) shows how to add a model, obstacle or landscape. Check an export with `npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0`.
 
 1. Open [Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio), choose **First putt** under templates and give it a name. For a remix, choose **World Tour**, then **Remix** on an original. Copies get their own local identity.
 2. Select the cup and drag it onto a different flat spot. Pick a rail or obstacle from the visual parts tray. Move it away from both markers. Select an existing part to edit dimensions, surface or rails. Drag an open end near a socket to align direction and height. Inspect the result in 3D.
@@ -25,8 +25,12 @@ See [the workshop guide](docs/WORKSHOP.md) for freehand paths, custom outlines, 
 
 ## Propose a hole or change the game
 
+`main` is the only long-lived branch. Start from it, keep working branches short-lived and remove them after merging. Releases use version tags. The standalone Studio example and the original touch diagnostics are preserved under `archive/studio-1.1` and `archive/round-touch`.
+
+For moving obstacles, use the same physical dimensions in the renderer, collision detection and [sweep check](src/course/sweep.ts). Keep the recorded endpoint for replays. Use `nextLie(simulation)` to plan the next stroke after a stop. A hazard or technical reset returns the player to the previous legal position.
+
 - Small contributions can include an exported `.ngputt.json` and a description of its intended route, par, weather and shortcut. Refer to the [format guide](docs/COURSE_FORMAT.md) and [example playlist](public/examples/world-tour.ngputt.json). Confirm it is playable from a fresh import. Keep an unmodified nine-hole, par-27 tour.
-- Official holes are authored in `tools/courses.ts`. Run `npm run courses` to reproduce the JSON files, ordered tour and schema. Add or adjust legal commands under `tests/fixtures` and verify them through `tests/tour.test.ts`. The computer player must discover routes from geometry, independently of those fixtures.
+- Official holes are authored in `tools/courses.ts` and `tools/expedition.ts`. Run `npm run courses` to reproduce the JSON files, ordered tour and schema. Add or adjust legal commands under `tests/fixtures` and verify them through `tests/tour.test.ts`. The computer player must discover routes from geometry, independently of those fixtures.
 - Geometry lives in `src/course`. Rendering, simulation, editor sockets, guides and AI share it. Keep `src/simulation` and `src/rules` independent of React, WebGL and the DOM. Maintain English and Swedish strings together in `src/lang`.
 - Keep location modules lazy, release resources on changes and check both phone orientations. The [physics notes](docs/PHYSICS.md) document solver assumptions. Record any new tolerances and reproduce reported shots with a seed and release tick.
 - Run `npm run check`, inspect `git diff --check` and exercise changed UI flows in Chromium and WebKit using the [test guide](docs/PUBLISHING.md). Include the test results and a capture for visual changes in the pull request.

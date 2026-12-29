@@ -188,7 +188,9 @@ Välj ett av de sju hålen i [exempelgalleriet](https://caripson.github.io/NEXTG
 | [Pendelbron](examples/pendelbron.ngputt.json) | Synka pendel, skjutport och rörligt hinder |
 | [Norrskensbukten](examples/norrskensbukten.ngputt.json) | Tajma passagen över bron eller valla genom kristallgrottan i lä |
 | [Kust till kust](../public/examples/kust-till-kust.ngputt.json) | Fyra hål, par 13. Samma hopp i kvällssol och under stjärnfall |
-| [Hela världstouren](../public/examples/world-tour.ngputt.json) | En ordnad runda med nio hål |
+| [Världstour](../public/examples/world-tour.ngputt.json) | De första nio hålen, par 27 |
+| [Expedition](../public/examples/expedition.ngputt.json) | Nio längre hål från Bagan till Rio, par 45 |
+| [Grand Tour](../public/examples/grand-tour.ngputt.json) | Alla 18 hålen i följd, par 72 |
 
 Varje import skapar en ny lokal kopia. Kontrollera den med ett nytt provspel. Filen innehåller själva hålet och dess villkor. Sparade matcher, namnen på spelarna och verifieringar stannar i webbläsaren.
 
