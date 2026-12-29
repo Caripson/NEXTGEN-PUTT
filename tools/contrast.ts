@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Sample the backgrounds behind visible text on each real course cover.
  * This is a conservative visual check, not an accessibility conformance test.
  * It measures the text's rectangular footprint, including space between glyphs.
@@ -145,6 +146,7 @@ try {
         reducedMotion: 'reduce',
       })
       page.setDefaultTimeout(75000)
+      await page.addInitScript(returningProfile)
       await page.addInitScript((language) => {
         const request = window.requestAnimationFrame.bind(window)
         window.requestAnimationFrame = (cb) => request(() => cb(1))

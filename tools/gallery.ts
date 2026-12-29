@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Capture live cameras in the built game. No test hooks in the game runtime. */
 import { mkdirSync, readFileSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
@@ -61,6 +62,7 @@ page.on('console', (m) => {
 page.on('response', (r) => {
   if (r.status() >= 400) errors.push(r.status() + ' ' + r.url())
 })
+await page.addInitScript(returningProfile)
 await page.addInitScript(
   (settings) => localStorage.setItem('ngputt.preferences.v1', JSON.stringify(settings)),
   {

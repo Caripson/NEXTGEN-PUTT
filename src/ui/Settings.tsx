@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { songs, scoreFor, soundtracks, type Playlist } from '../audio/suite'
+import { Privacy } from './Privacy'
 import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
@@ -194,6 +195,7 @@ export function Settings({ g }: { g: Game }) {
               {toggle('comments', t.comments)}
               {toggle('autoReplay', t.autoReplay)}
               {toggle('autoNext', t.autoNext)}
+              <Privacy t={t} place="settings" />
               <Measurements g={g} />
               {document.fullscreenEnabled && (
                 <button

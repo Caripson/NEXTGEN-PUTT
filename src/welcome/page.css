@@ -1616,7 +1616,8 @@ footer a:hover {
     font-size: 78px;
   }
   .launch .action {
-    padding-inline: 14px;
+    padding-inline: 12px;
+    gap: 7px;
     font-size: 15px;
   }
   .tour-brand {

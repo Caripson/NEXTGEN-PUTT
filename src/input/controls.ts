@@ -237,6 +237,7 @@ export class Controls {
   }
   private keyDown = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
+    if (e.target instanceof Element && e.target.closest('dialog[open]')) return
     if (e.code === 'Escape') {
       e.preventDefault()
       if (this.charge.active) this.cancel()

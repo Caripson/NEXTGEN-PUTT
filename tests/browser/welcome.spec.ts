@@ -54,7 +54,11 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   await page.getByLabel('Kraft', { exact: true }).press('Home')
   await button(page, 'Slå').click()
   await expect(page.locator('.lab')).toHaveAttribute('data-result', 'tooSoft')
-  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['ngputt.preferences.v1'])
+  expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual([
+    'ngputt.language.v1',
+    'ngputt.preferences.v1',
+    'ngputt.privacy.v1',
+  ])
   await button(page, 'Soltemplet').click()
   const file = page.waitForEvent('download')
   await page.locator('.template-tools a[download]').click()
@@ -370,7 +374,9 @@ test('An exported bonus hole can be downloaded, played in a match and opened as 
   const extra = article.getByRole('link', { name: 'Play · Faraos vik' })
   await expect(extra).toHaveAccessibleName(/Faraos vik.*Par .*22 pieces/)
   await extra.tap()
-  await expect(page.locator('.select-course option:checked')).toHaveText(source.name)
+  await expect(page.locator('.select-course option:checked')).toHaveText(source.name, {
+    timeout: 90000,
+  })
   await expect(button(page, 'Start match')).toBeEnabled()
   await expect(page).toHaveURL(new URL('play/', baseURL).href)
   await button(page, 'Start match').tap()

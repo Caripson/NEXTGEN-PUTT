@@ -147,6 +147,7 @@ export class RoundStore {
   constructor(
     private db: Database,
     private onFailure: () => void,
+    private history: () => boolean = () => true,
   ) {}
   private get latest() {
     return [...this.slots.values()].filter((e) => e.round).sort((a, b) => b.when - a.when)[0]
@@ -186,12 +187,16 @@ export class RoundStore {
         break
       }
     }
+    await this.restoreLast()
+  }
+  async restoreLast() {
+    if (!this.history()) return
     const last = await this.db.get<Last>('matches', 'last')
-    if (last && !this.last && validHole(last.hole)) this.last = last.hole
+    if (this.history() && last && !this.last && validHole(last.hole)) this.last = last.hole
   }
   remember(hole: Hole) {
     this.last = structuredClone(hole)
-    void this.db.put<Last>('matches', { id: 'last', hole })
+    if (this.history()) void this.db.put<Last>('matches', { id: 'last', hole })
   }
   save(r: Round, regulation?: Round) {
     if (r.mode === 'test' || r.mode === 'challenge') return

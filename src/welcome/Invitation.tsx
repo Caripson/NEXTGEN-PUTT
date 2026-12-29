@@ -3,6 +3,7 @@ import { cities, pars, titles } from '../course/catalog'
 import { tourPlaces } from '../course/model'
 import type { Language } from '../lang/en'
 import { Icon } from '../ui/Icon'
+import { Privacy } from '../ui/Privacy'
 import { LanguageButton } from '../ui/LanguageButton'
 import { anchors, digits, photo, play } from './shared'
 import type { WelcomeText } from './content/sv'
@@ -22,7 +23,17 @@ export function Mark() {
     </svg>
   )
 }
-function Header({ t, lang, change }: { t: WelcomeText; lang: string; change: () => void }) {
+function Header({
+  t,
+  lang,
+  change,
+  game,
+}: {
+  game: Language
+  t: WelcomeText
+  lang: string
+  change: () => void
+}) {
   const [open, toggle] = useState(false)
   const menu = useRef<HTMLElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
@@ -65,6 +76,7 @@ function Header({ t, lang, change }: { t: WelcomeText; lang: string; change: () 
           </a>
         ))}
       </nav>
+      <Privacy t={game} place="welcome" />
       <LanguageButton code={lang} change={change} />
       <button
         ref={trigger}
@@ -123,7 +135,7 @@ export function Invitation({
           src={photo(narrow ? id + '-small' : id)}
         />
       </div>
-      <Header t={t} change={change} lang={lang} />
+      <Header game={game} t={t} change={change} lang={lang} />
       <div className="cover wrap">
         <div className="intro">
           <h1 className="wordmark" aria-label="NEXTGEN PUTT">

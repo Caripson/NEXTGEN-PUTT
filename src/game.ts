@@ -1,5 +1,6 @@
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Archive } from './replay/archive'
+import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
 import { RoundStore } from './storage/rounds'
 import { Opponent } from './ai/opponent'
@@ -110,6 +111,7 @@ export class Game {
   view = neutral()
   aim = 0
   area?: PlayableArea
+  menuTop?: number
   // Uncommitted slider settings belong to a player on one hole. A new tee,
   // practice attempt or match creates fresh seats and starts at neutral power.
   private dials = new WeakMap<Seat, number>()
@@ -121,7 +123,7 @@ export class Game {
     this.changed()
   })
   audio = new Soundscape()
-  archive = new Archive(this.db)
+  archive = new Archive(this.db, historyAllowed)
   playback?: Playback
   private recording?: Recorder
   private resumeAfterReplay?: Round
@@ -136,10 +138,15 @@ export class Game {
   arrangement?: Arranger
   writingList = false
   pickingHole?: 'add' | 'replace'
-  store = new RoundStore(this.db, () => {
-    this.storageError = true
-    this.changed()
-  })
+  store = new RoundStore(
+    this.db,
+    () => {
+      this.storageError = true
+      this.changed()
+    },
+    historyAllowed,
+  )
+  private releaseChoice?: () => void
   opponent = new Opponent()
   setup?: Setup
   previewing = false
@@ -303,6 +310,20 @@ export class Game {
       nudge: (v) => this.nudge(v),
     })
     this.audio.listen()
+    this.releaseChoice = observeChoice(() => {
+      if (preferencesAllowed()) {
+        const next = preferences()
+        if (next.quality !== this.prefs.quality) this.world?.configure(next.quality)
+        this.prefs = next
+        document.documentElement.lang = next.language
+        if (!savePreferences(next)) this.storageError = true
+      }
+      if (historyAllowed()) {
+        void this.store.restoreLast().then(this.changed)
+        void this.archive.restore().then(this.changed)
+      }
+      this.changed()
+    })
     this.raf = requestAnimationFrame(this.frame)
     void this.store.open().then(this.changed)
     window.addEventListener('hashchange', this.receiveLink)
@@ -414,6 +435,7 @@ export class Game {
   dispose() {
     window.removeEventListener('hashchange', this.receiveLink)
     this.opponent.dispose()
+    this.releaseChoice?.()
     this.audio.dispose()
     this.closed = true
     cancelAnimationFrame(this.raf)
@@ -423,7 +445,7 @@ export class Game {
   }
   option<K extends keyof Preferences>(key: K, value: Preferences[K]) {
     this.prefs = { ...this.prefs, [key]: value }
-    if (!savePreferences(this.prefs)) this.storageError = true
+    if (!savePreferences(this.prefs, key)) this.storageError = true
     if (key === 'language') document.documentElement.lang = this.prefs.language
     if (key === 'quality') this.world?.configure(this.prefs.quality)
     this.changed()
@@ -1432,6 +1454,7 @@ export class Game {
         focus,
         fly: this.fly / 1.95,
         area: r ? this.area : undefined,
+        menuTop: this.menuTop,
         locked:
           !!this.input?.charge.active ||
           (launch !== undefined &&

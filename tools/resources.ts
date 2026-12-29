@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Count explicit GL allocations and releases as a player previews each course in sequence. */
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -24,6 +25,7 @@ try {
   page.on('console', (m) => {
     if (m.type() === 'error') errors.push(m.text())
   })
+  await page.addInitScript(returningProfile)
   await page.addInitScript((quality) => {
     localStorage.setItem(
       'ngputt.preferences.v1',

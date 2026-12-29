@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { navigation } from '../input/navigation'
+import { observeChoice } from '../storage/consent'
 import { preferences, savePreferences } from '../storage/preferences'
 import { sv as gameSv } from '../lang/sv'
 import { en as gameEn } from '../lang/en'
@@ -8,6 +9,7 @@ import { Icon, type SymbolName } from '../ui/Icon'
 import { kinds, scenery } from '../course/model'
 import { sv, type WelcomeText } from './content/sv'
 import { en } from './content/en'
+import { Privacy } from '../ui/Privacy'
 import { BonusHoles } from './BonusHoles'
 import { Develop } from './Develop'
 import { Expedition } from './Expedition'
@@ -153,10 +155,11 @@ function Welcome() {
   const lang = prefs.language
   const game = lang === 'sv' ? gameSv : gameEn
   useEffect(() => navigation(), [])
+  useEffect(() => observeChoice(() => setPrefs(preferences())), [])
   const t = lang === 'sv' ? sv : en
   function change() {
     const next = { ...preferences(), language: lang === 'sv' ? ('en' as const) : ('sv' as const) }
-    savePreferences(next)
+    savePreferences(next, 'language')
     setPrefs(next)
   }
   useEffect(() => {
@@ -183,6 +186,7 @@ function Welcome() {
         {t.skip}
       </a>
       <Invitation t={t} game={game} lang={lang} change={change} />
+      <Privacy t={game} place="small" />
       <main>
         <section id="play" className="play-guide wrap">
           <div className="guide-grid">
@@ -215,6 +219,7 @@ function Welcome() {
             </div>
           </div>
           <a href={play}>{t.direct}</a>
+          <Privacy t={game} place="footer" />
           <a href={repo}>GitHub</a>
           <a href={repo + '/blob/main/LICENSE'}>MIT</a>
           <a href="#start" aria-label={t.top} title={t.top} className="to-top">

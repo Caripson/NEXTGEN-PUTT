@@ -88,6 +88,36 @@ export class Database {
     const result = await this.request(name, 'readwrite', (s) => s.put(snapshot))
     return result !== null
   }
+  async forgetAutomatic() {
+    const db = await this.db()
+    if (!db) return
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(['matches', 'replays'], 'readwrite')
+        tx.objectStore('matches').delete('last')
+        const read = tx.objectStore('replays').openCursor()
+        read.onsuccess = () => {
+          const cursor = read.result
+          if (!cursor) return
+          if (cursor.value?.favorite !== true) cursor.delete()
+          cursor.continue()
+        }
+        tx.oncomplete = () => resolve()
+        tx.onerror = tx.onabort = () => {
+          this.unavailable()
+          resolve()
+        }
+      } catch {
+        this.unavailable()
+        resolve()
+      }
+    })
+  }
+  async close() {
+    const connection = this.connection
+    this.connection = undefined
+    ;(await connection)?.close()
+  }
   async delete(name: Collection, id: string) {
     this.deleted.add(name + id)
     this.cache.get(name)!.delete(id)

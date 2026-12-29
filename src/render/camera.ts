@@ -49,6 +49,7 @@ export interface CameraState {
   range?: number
   fly?: number
   area?: PlayableArea
+  menuTop?: number
 }
 export function cupView(active: boolean, remaining: number, speed: number) {
   return active ? remaining < 2.1 : remaining < 1.38 && speed < 3.05
@@ -246,17 +247,20 @@ export class Rig {
         const short = h < 510 && !vertical
         fov = vertical ? 55 : short ? 51 : 47.5
         const d = vertical ? 1.31 : short ? 1.19 : 1.09
-        start = offset(
-          ball,
-          yaw,
-          -d,
-          0,
-          (vertical ? (h < 660 ? 0.319 : 0.392) : short ? 0.48 : 0.456) + 0.004 * Math.sin(t * 0.42),
-        )
         const angle = vertical ? 0.175 : short ? 0.164 : 0.151
-        look = offset(start, yaw, 4, 0, -4 * Math.tan(angle))
         shiftX = vertical ? 0 : -0.134
         shiftY = vertical ? 0.006 : 0
+        let up = (vertical ? 0.392 : short ? 0.48 : 0.456) + 0.004 * Math.sin(t * 0.42)
+        if (vertical && frame.menuTop) {
+          // Frame the entire ball and contact shadow above the actual top of
+          // Quick Play, including a wrapped translation or a bottom safe area.
+          const scale = 0.5 / Math.tan(0.5 * fov * DEG)
+          const limit = (frame.menuTop - 16) / h - (R * scale) / d
+          up = clamp(d * Math.tan(angle + Math.atan((limit - 0.5 + shiftY) / scale)), 0.198, up)
+          shiftY = Math.max(shiftY, 0.5 + Math.tan(Math.atan(up / d) - angle) * scale - limit)
+        }
+        start = offset(ball, yaw, -d, 0, up)
+        look = offset(start, yaw, 4, 0, -4 * Math.tan(angle))
         break
       }
       case 'preview': {

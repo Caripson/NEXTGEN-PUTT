@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Recreate the Swedish walkthrough using only ordinary Studio commands.
  * Run against a static build. Images go to .artifacts until reviewed. */
 import { chromium, webkit, expect as browserExpect } from '@playwright/test'
@@ -60,6 +61,7 @@ const field = async (name: string, n: number) => {
   await el.press('Enter')
 }
 try {
+  await p.addInitScript(returningProfile)
   await p.addInitScript(() =>
     localStorage.setItem(
       'ngputt.preferences.v1',

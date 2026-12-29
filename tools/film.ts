@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Capture a guided playthrough of the shipping build. Only the captions and
  * pointer live in the surrounding document. Every action is performed in the UI.
  * Set STRIDE=15 to preview two frames per second, ONLY=02 to retake a chapter.
@@ -75,6 +76,7 @@ async function setup() {
   // A virtual frame may not draw anything when the editor or results
   // are idle. Retain the last drawing for WebKit's snapshot API. This
   // affects the recording profile only and never the shipping renderer.
+  await p.addInitScript(returningProfile)
   await p.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
       apply(target, canvas, args) {

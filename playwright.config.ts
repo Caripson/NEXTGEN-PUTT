@@ -1,3 +1,4 @@
+import { consentKey, allStorage } from './src/storage/consent'
 import { defineConfig } from '@playwright/test'
 const port = 4187
 const root = process.env.BASE_PATH ?? '/'
@@ -11,6 +12,17 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL,
+    // Returning-player fixtures cover persistent matches, settings and replays.
+    // privacy.spec starts with a genuinely empty profile and exercises the choices.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: new URL(baseURL).origin,
+          localStorage: [{ name: consentKey, value: JSON.stringify(allStorage) }],
+        },
+      ],
+    },
     actionTimeout: 42000,
     locale: 'en-GB',
     hasTouch: true,

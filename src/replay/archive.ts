@@ -12,11 +12,19 @@ export class Archive {
   private loading?: Promise<void>
   private records = new Map<string, Clip>()
   private sizes = new Map<string, number>()
-  constructor(private db: Database) {}
+  constructor(
+    private db: Database,
+    private history: () => boolean = () => true,
+  ) {}
+  restore() {
+    this.loading = undefined
+    return this.open()
+  }
   open() {
     return (this.loading ??= this.db.all<Clip>('replays').then((items) => {
       for (const clip of items)
         if (
+          (clip.favorite === true || this.history()) &&
           !this.records.has(clip.id) &&
           clip.data instanceof Float32Array &&
           clip.data.length === (clip.length + 1) * clip.stride
@@ -47,13 +55,14 @@ export class Archive {
     void this.open()
     this.records.set(clip.id, clip)
     this.sizes.set(clip.id, clipSize(clip))
-    void this.db.put('replays', clip)
+    if (this.history() || clip.favorite) void this.db.put('replays', clip)
     this.trim()
   }
   favorite(clip: Clip) {
     const bytes = this.favorites.reduce((n, c) => n + (this.sizes.get(c.id) ?? 0), 0)
     if (!clip.favorite && bytes + clipSize(clip) > FAVORITE_BYTES) return false
     clip.favorite = !clip.favorite
+    if (!this.history() && !clip.favorite) void this.db.delete('replays', clip.id)
     this.add(clip)
     return true
   }

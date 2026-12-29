@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Exercise saves across the 1.0 entry point and the later /play/ layout.
  * Serve both unmodified static folders to a single isolated browser origin.
  * Do not provide fixtures for the saves. Create them in the previous UI. */
@@ -62,6 +63,7 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
     const click = async (name: string) => button(page, name).click()
     const snap = async (n: string) => page.screenshot({ path: dest + '/' + n + '.jpg', quality: 90 })
     console.log(browser, engine.version(), 'Upgrade from', entry, 'to', next)
+    await page.addInitScript(returningProfile)
     await page.addInitScript(() => {
       if (!localStorage.getItem('ngputt.preferences.v1'))
         localStorage.setItem(

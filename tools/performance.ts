@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Sample real animation frame intervals on the built game. No changes to the game clock. */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release, totalmem } from 'node:os'
@@ -57,6 +58,7 @@ page.on('console', (m) => {
   if (m.type() === 'error') errors.push(m.text())
 })
 page.setDefaultTimeout(75000)
+await page.addInitScript(returningProfile)
 await page.addInitScript(
   ({ quality, controls }) =>
     localStorage.setItem(

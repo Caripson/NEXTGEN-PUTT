@@ -1,6 +1,31 @@
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  privacy: {
+    short: 'Kakor',
+    manage: 'Inställningar för kakor',
+    title: 'Kakor och lokal lagring',
+    ask: 'Får vi komma ihåg inställningar, senast använda verktyg, hål och repriser på enheten? Spelet använder inga spårningskakor.',
+    accept: 'Tillåt alla',
+    decline: 'Bara nödvändiga',
+    details: 'Välj vad som sparas',
+    later: 'Bestäm senare',
+    intro:
+      'Spelet använder lokal lagring och IndexedDB i webbläsaren. Spelet sätter inga egna kakor och skickar ingen spelhistorik för spårning.',
+    required: 'Alltid tillgängligt',
+    essentials:
+      'Ditt val här, språket du väljer, pågående rundor, egna banor och spellistor, fästa verktyg och favoritrepriser sparas på enheten.',
+    preferences: 'Mina inställningar',
+    preferenceInfo:
+      'Kom ihåg grafik, ljud, styrning, hjälp och senast använda verktyg i Course Studio.',
+    history: 'Spelhistorik',
+    historyInfo:
+      'Kom ihåg senaste hålet och spara slag till Repriser och Slå det där! Automatiska repriser och favoriter delar på 12 MiB.',
+    duration:
+      'Du kan ändra dig här när som helst. Väljer du bort något raderas de sparade uppgifterna för det valet. Du kan fortsätta använda dem i fliken. Övriga uppgifter finns kvar tills du ersätter eller tar bort dem.',
+    save: 'Spara mina val',
+    failure: 'Alla ändringar kunde inte sparas på enheten. Ditt val gäller i den här fliken.',
+  },
   link: {
     title: 'Dela länk',
     tip: 'Skicka en spelbar kopia av hålet. En vän kan öppna det i webbläsaren och bygga vidare.',

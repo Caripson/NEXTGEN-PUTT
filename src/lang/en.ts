@@ -1,5 +1,29 @@
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  privacy: {
+    short: 'Cookies',
+    manage: 'Cookie settings',
+    title: 'Cookies and local storage',
+    ask: 'May we remember settings, recent tools, holes and replays on this device? The game uses no tracking cookies.',
+    accept: 'Allow all',
+    decline: 'Essential only',
+    details: 'Choose what to save',
+    later: 'Decide later',
+    intro:
+      'The game uses local storage and IndexedDB in this browser. It never sets cookies or sends play history for tracking.',
+    required: 'Always available',
+    essentials:
+      'Your choice here, a language you select, ongoing rounds, your own courses and playlists, pinned tools and favourite replays stay on this device.',
+    preferences: 'My settings',
+    preferenceInfo: 'Remember graphics, audio, controls, help and recently used Studio tools.',
+    history: 'Play history',
+    historyInfo:
+      'Remember the last hole and keep recent shots for Replays and Beat That Shot. Automatic replays share a 12 MiB limit with favourites.',
+    duration:
+      'You can change this here at any time. Turning an option off clears its saved data. You can still use it in this tab. The browser keeps essential data until you replace or remove it.',
+    save: 'Save choices',
+    failure: 'Could not save all changes on this device. Your choice applies in this tab.',
+  },
   link: {
     title: 'Share a link',
     tip: 'Send a playable copy of this hole. A friend can open it in a browser and remix it.',

@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Compare two static builds on one WebKit renderer. Freeze animation timestamps
  * only for pixel checks. Performance and interaction suites use live time. */
 import assert from 'node:assert/strict'
@@ -34,6 +35,7 @@ try {
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())
     })
+    await page.addInitScript(returningProfile)
     await page.addInitScript(() => {
       const request = window.requestAnimationFrame.bind(window)
       window.requestAnimationFrame = (cb) => request(() => cb(1))

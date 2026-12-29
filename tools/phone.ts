@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Check narrow windows around layout breakpoints without resizing a GPU
  * surface hundreds of times. The live input and pixel tests are separate. */
 import { strict as assert } from 'node:assert'
@@ -127,6 +128,7 @@ async function firstShot(browser: Browser, language: 'sv' | 'en', controls: 'pul
   })
   page.setDefaultTimeout(75000)
   try {
+    await page.addInitScript(returningProfile)
     await page.addInitScript(
       ({ language, controls }) =>
         localStorage.setItem(

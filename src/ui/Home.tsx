@@ -1,7 +1,9 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { Game } from '../game'
 import { isTourPlace } from '../course/model'
 import { cities, iso } from '../course/catalog'
 import { Icon, type SymbolName } from './Icon'
+import { Privacy } from './Privacy'
 import { LanguageButton } from './LanguageButton'
 export function Logo() {
   return (
@@ -47,6 +49,22 @@ export function Home({
   onQuick?: () => void
 }) {
   const t = g.lang
+  const menu = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const node = menu.current
+    if (!node || !onQuick) return
+    const measure = () => {
+      g.menuTop = node.getBoundingClientRect().top
+    }
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    observer.observe(node.parentElement!)
+    measure()
+    return () => {
+      observer.disconnect()
+      g.menuTop = undefined
+    }
+  }, [g, !!onQuick])
   const actions: [string, SymbolName, () => void][] = [
     [t.tour, 'trophy', () => void g.configure(true)],
     [t.expedition.name, 'peaks', () => void g.configure('expedition')],
@@ -79,10 +97,11 @@ export function Home({
           code={g.prefs.language}
           change={() => g.option('language', g.prefs.language === 'en' ? 'sv' : 'en')}
         />
+        {onQuick && <Privacy t={t} place="home" />}
       </div>
       <div className="menu">
         <Logo />
-        <nav className="actions" aria-label="NEXTGEN PUTT">
+        <nav ref={menu} className="actions" aria-label="NEXTGEN PUTT">
           <button className="primary quick" onClick={onQuick}>
             <Icon name="play" size={23} />
             {t.quick}

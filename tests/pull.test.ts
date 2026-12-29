@@ -286,3 +286,39 @@ test('Dragging −54° shoots along the same line at all powers, bearings, zooms
         }
   assert.ok(shots > 1950)
 })
+
+test('The home camera fits the ball and contact shadow above the menu on short phones and tablets', () => {
+  const c = compile(original('krabi')),
+    focus = startBall(c)
+  for (const [w, h, menuTop] of [
+    [320, 514, 264],
+    [320, 568, 318],
+    [375, 667, 400],
+    [390, 844, 536],
+    [820, 1180, 832],
+  ]) {
+    for (const seconds of [0, 3.8, 11]) {
+      const rig = new Rig()
+      rig.update(
+        c,
+        {
+          focus,
+          mode: 'menu',
+          menuTop,
+          yaw: 0,
+          pitch: 0,
+          zoom: 1,
+          locked: false,
+          reduced: false,
+          seconds,
+        },
+        1 / 60,
+        w,
+        h,
+      )
+      const ball = rig.ballHandle(focus, 0, w, h)!
+      assert.ok(ball.y + ball.radius + 14 < menuTop, w + '×' + h)
+      assert.ok(ball.y >= h * 0.42)
+    }
+  }
+})

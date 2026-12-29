@@ -1,3 +1,4 @@
+import { preferencesAllowed, languageKey, settingsKey } from './consent'
 import type { ControlStyle } from '../input/controls'
 import { soundtracks, type Playlist } from '../audio/suite'
 import type { Assist } from '../input/guide'
@@ -21,7 +22,9 @@ export interface Preferences {
   autoReplay: boolean
   autoNext: boolean
 }
-const key = 'ngputt.preferences.v1'
+// Keep unsaved changes for this document. A later opt-in can save them
+// without replacing previously stored choices with the initial defaults.
+let local: Partial<Preferences> = {}
 export function preferences(): Preferences {
   const fallback: Preferences = {
     language: navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en',
@@ -43,7 +46,9 @@ export function preferences(): Preferences {
     autoNext: true,
   }
   try {
-    const stored = JSON.parse(localStorage.getItem(key) ?? '{}')
+    const manualLanguage = localStorage.getItem(languageKey)
+    const stored = preferencesAllowed() ? JSON.parse(localStorage.getItem(settingsKey) ?? '{}') : {}
+    if (manualLanguage === 'en' || manualLanguage === 'sv') fallback.language = manualLanguage
     const options = {
       language: ['sv', 'en'],
       assist: ['off', 'line', 'bank'],
@@ -66,14 +71,18 @@ export function preferences(): Preferences {
         continue
       Object.assign(result, { [k]: value })
     }
-    return result
+    // A user-selected language takes precedence over any older settings.
+    if (manualLanguage === 'en' || manualLanguage === 'sv') result.language = manualLanguage
+    return { ...result, ...local }
   } catch {
-    return fallback
+    return { ...fallback, ...local }
   }
 }
-export function savePreferences(p: Preferences) {
+export function savePreferences(p: Preferences, key?: keyof Preferences) {
+  if (key) local = { ...local, [key]: p[key] }
   try {
-    localStorage.setItem(key, JSON.stringify(p))
+    if (key === 'language') localStorage.setItem(languageKey, p.language)
+    if (preferencesAllowed()) localStorage.setItem(settingsKey, JSON.stringify(p))
     return true
   } catch {
     return false

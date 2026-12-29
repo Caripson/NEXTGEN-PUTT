@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 import { webkit, expect, type Page } from '@playwright/test'
 import { paintedFrames, whiteAtGrip } from '../tests/ball-frame'
 import { tourSightlines } from '../tests/framing'
@@ -155,6 +156,7 @@ try {
     )
     await route.fulfill({ response, body: css })
   })
+  await page.addInitScript(returningProfile)
   await page.addInitScript(() =>
     localStorage.setItem(
       'ngputt.preferences.v1',

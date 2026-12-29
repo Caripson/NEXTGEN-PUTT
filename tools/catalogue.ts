@@ -1,3 +1,4 @@
+import { returningProfile } from './test-profile'
 /** Exercise the real Studio palette in a clean browser profile. The result
  * is a contact sheet of parts in an intentionally disconnected draft. */
 import assert from 'node:assert/strict'
@@ -60,6 +61,7 @@ try {
     if (response.status() >= 400 || new URL(response.url()).origin !== base.origin)
       errors.push(response.status() + ' ' + response.url())
   })
+  await page.addInitScript(returningProfile)
   await page.addInitScript(
     (language) =>
       localStorage.setItem(

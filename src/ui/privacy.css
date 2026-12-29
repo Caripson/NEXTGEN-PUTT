@@ -1,0 +1,290 @@
+.privacy-entry {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 14px;
+  line-height: 1.28;
+  font-weight: 650;
+  position: relative;
+}
+.privacy-entry.at-home,
+.privacy-entry.at-welcome {
+  background: #092941ca;
+  color: #fff9ed;
+  padding: 0 12px;
+  border: 1px solid #fff8df55;
+  border-radius: 40px;
+  white-space: nowrap;
+}
+.privacy-entry:is(.at-home, .at-welcome)[data-pending]:after {
+  content: '';
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #0a2b3b;
+  background: #ff8b76;
+}
+.privacy-entry.at-settings {
+  width: 100%;
+  margin-top: 14px;
+  color: #aff4ed;
+  background: #1b4456;
+}
+.privacy-entry.at-footer {
+  color: inherit;
+}
+.privacy-prompt,
+.storage-dialog,
+.privacy-error {
+  text-align: left;
+  font:
+    500 14px/1.48 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+  color: #fffaf0;
+  background: #0b283bf7;
+  border: 1px solid #d5faff38;
+  border-radius: 21px;
+  padding: 14px 19px 8px;
+  box-shadow: 0 13px 44px #00162738;
+}
+.privacy-prompt {
+  width: 380px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 13px);
+  z-index: 4;
+  pointer-events: auto;
+}
+.privacy-prompt.at-small {
+  display: none;
+}
+.privacy-prompt button,
+.storage-dialog button,
+.privacy-error button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 8px;
+  font: inherit;
+  font-weight: 690;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  border-radius: 12px;
+}
+.privacy-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.privacy-heading b {
+  font-size: 17px;
+}
+.privacy-heading button {
+  margin-right: -8px;
+}
+.privacy-prompt p,
+.storage-dialog p,
+.storage-dialog label {
+  margin: 2px 0 13px;
+  color: #d5e7ee;
+  font-size: 14px;
+  line-height: 1.48;
+}
+.privacy-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.privacy-actions button,
+.utilities .privacy-actions button {
+  background: #c7f5eb;
+  color: #0a2c39;
+  text-align: center;
+}
+.privacy-actions button:hover,
+.utilities .privacy-actions button:hover {
+  background: #e8fff9;
+  filter: none;
+}
+.privacy-prompt .privacy-more,
+.utilities .privacy-prompt .privacy-more {
+  display: flex;
+  margin: 0 auto;
+  width: 100%;
+  color: #fff;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13px;
+}
+.privacy-error {
+  position: fixed;
+  z-index: 100;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(440px, 90vw);
+  padding: 12px 17px;
+}
+.storage-dialog {
+  --safe-y: max(12px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  --safe-x: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+  width: min(476px, calc(100vw - 2 * var(--safe-x)));
+  max-width: none;
+  max-height: calc(100% - var(--safe-y) * 2);
+  margin: auto;
+  padding: 16px 23px 24px;
+  background: #0b283b;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+.storage-dialog::backdrop {
+  background: #021724b8;
+}
+.storage-dialog .privacy-heading h2 {
+  color: #fffaf0;
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+  margin: 0;
+}
+.storage-dialog section,
+.storage-dialog label {
+  display: block;
+  position: static;
+  margin: 16px 0 11px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff27;
+}
+.storage-dialog h3 {
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b8f5e8;
+  font-size: 15px;
+}
+.storage-dialog label {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+  cursor: pointer;
+  min-height: 44px;
+}
+.storage-dialog label b {
+  display: block;
+  margin-bottom: 3px;
+  color: #fffaf0;
+  font-size: 15px;
+}
+.storage-dialog input[type='checkbox'] {
+  appearance: auto;
+  accent-color: #80e7d4;
+  margin: 3px 0 0;
+  min-width: 22px;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+}
+.storage-dialog .privacy-save {
+  width: 100%;
+  background: #20495c;
+  color: #fffaf0;
+  border: 1px solid #def7ff57;
+}
+.storage-dialog .privacy-save:hover {
+  background: #356073;
+}
+.privacy-entry:focus-visible,
+.privacy-prompt button:focus-visible,
+.storage-dialog :focus-visible {
+  outline: 3px solid #ffe085;
+  outline-offset: 2px;
+}
+@media (max-width: 1040px) {
+  .privacy-entry.at-welcome {
+    width: 44px;
+  }
+  .privacy-entry.at-welcome span {
+    display: none;
+  }
+}
+@media (max-width: 920px), (max-height: 650px), (orientation: portrait) {
+  .privacy-prompt:not(.at-small) {
+    display: none;
+  }
+  .privacy-prompt.at-small {
+    display: block;
+    position: relative;
+    width: min(470px, calc(100% - 2 * var(--edge, 18px)));
+    margin: 34px auto -16px;
+    inset: auto;
+    z-index: auto;
+  }
+}
+@media (max-width: 580px) and (orientation: portrait) {
+  .utilities .privacy-entry.at-home {
+    grid-area: 2/2;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 12px;
+    gap: 3px;
+  }
+  .utilities .privacy-entry.at-home svg {
+    width: 16px;
+  }
+}
+@media (max-width: 675px) and (orientation: landscape) {
+  .privacy-entry.at-home span {
+    display: none;
+  }
+  .privacy-entry.at-home {
+    width: 44px;
+  }
+}
+@media (max-width: 407px) {
+  .mast .tour-brand {
+    gap: 5px;
+  }
+  .mast .tour-brand span {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .mast .lang {
+    padding-inline: 7px;
+  }
+  .privacy-prompt,
+  .storage-dialog {
+    padding-inline: 14px;
+  }
+  .privacy-actions {
+    gap: 7px;
+  }
+  .privacy-actions button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 355px) {
+  .mast .tour-brand span {
+    display: none;
+  }
+}
