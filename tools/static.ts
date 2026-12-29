@@ -18,6 +18,14 @@ for (const page of ['index.html', 'play/index.html']) {
   assert.ok(html.includes('name="author" content="Johan Caripson"'), page)
   assert(html.includes('href="' + base + 'icons/putt-180.png"'), page)
   assert(html.includes('href="' + base + 'site.webmanifest"'), page)
+  const covers = [
+    ...html.matchAll(/<link\b(?=[^>]*\brel="preload")(?=[^>]*\bas="image")[^>]*\bhref="([^"]+)"/g),
+  ]
+  if (page === 'index.html') {
+    assert.equal(covers.length, 2)
+    assert.ok(covers[0][1].startsWith(base + 'assets/krabi-small-'))
+    assert.ok(covers[1][1].startsWith(base + 'assets/krabi-') && !covers[1][1].includes('krabi-small'))
+  } else assert.equal(covers.length, 0)
   const entry = html.match(/<script\b[^>]*\bsrc="([^"]+)"/)?.[1]
   assert(entry && entry.startsWith(base) && entry.endsWith('.js'), page)
   assert.ok(

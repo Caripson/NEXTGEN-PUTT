@@ -94,6 +94,13 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
   const cover = page.locator('.poster img')
   await cover.evaluate((img) => (img as HTMLImageElement).decode())
   expect(photos).toEqual([expect.stringMatching(/^krabi-small/)])
+  const activeCovers = () =>
+    page.locator('link[rel=preload][as=image]').evaluateAll((links) => {
+      return links
+        .filter((link) => matchMedia((link as HTMLLinkElement).media).matches)
+        .map((link) => (link as HTMLLinkElement).href)
+    })
+  expect(await activeCovers()).toEqual([await cover.evaluate((img) => (img as HTMLImageElement).src)])
   const controls = page.locator('.tour-remix, .gallery-controls button')
   const positions = () =>
     controls.evaluateAll((nodes) =>
@@ -140,6 +147,7 @@ test('All first-view buttons fit at phone, tablet and desktop sizes and the mobi
     await page.setViewportSize({ width, height })
     const portrait = width <= 720 && height >= width
     await expect(cover).toHaveAttribute('src', portrait ? /\/krabi-small/ : /\/krabi(?!-small)/)
+    expect(await activeCovers()).toEqual([await cover.evaluate((img) => (img as HTMLImageElement).src)])
     const cta = page.locator('.launch .action')
     await expect(cta).toBeVisible()
     const box = (await cta.boundingBox())!
