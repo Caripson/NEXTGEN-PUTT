@@ -29,11 +29,11 @@ Håll musknappen eller fingret på bollen. Dra nedåt för att öka kraften. De 
 | --- | --- |
 | [![Vänster om flaggan, minus 6,4 grader](screens/1.2/aim-left.jpg)](screens/1.2/aim-left.jpg) | [![Höger om flaggan, plus 6,4 grader](screens/1.2/aim-right.jpg)](screens/1.2/aim-right.jpg) |
 
-**Prova en grads finjustering i Krabi.** Dra bollen bakåt tills ungefär halva ringen lyser. Flytta musen sakta åt höger tills det står −1,0° och tillbaka tills det står 0,0°. Försök hålla samma antal streck tända. De första tre pixlarna åt sidan med musen och sju med fingret lämnar vinkeln orörd. Om det går för fort kan du minska **Inställningar → Styrning → Siktkänslighet** till 50 %. [Se skillnaden vid fyra inställningar](QA-1.2.md#finjustera-med-musen).
+**Prova en diagonal i Krabi.** Dra bollen nedåt åt höger och håll kvar. Följ linjen från handen genom bollens startpunkt till prickarna. Om du vill öka kraften med samma riktning fortsätter du längs den linjen. Vinkeln i siffror mäts på banan. Tryck två gånger på **C** för att se den rakt uppifrån. Med **Skift + ←** eller **Skift + →** kan du justera siktet i steg om 0,05°. **Siktkänslighet på banan** gäller när du drar bredvid bollen.
 
 Släpp för att slå. För bollen till startpunkten eller tryck **Escape** om du vill avbryta. Då får du tillbaka din tidigare vinkel. För en större riktningsändring kan du först dra i sidled någonstans bredvid bollen.
 
-[Prova på övningsgreenen](https://caripson.github.io/NEXTGEN-PUTT/#play) eller [öppna Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?match=krabi). I [översiktsvyn](screens/1.2/pull-overview.jpg) kan du även dra bakåt längs siktlinjen och justera vinkeln tvärs över den.
+[Prova på övningsgreenen](https://caripson.github.io/NEXTGEN-PUTT/#play) eller [öppna Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?match=krabi). I [översiktsvyn](screens/1.2/pull-overview.jpg) kan du dra bollen åt alla håll. Dragets längd styr kraften.
 
 ## Första hålet med fingret
 
@@ -64,7 +64,7 @@ Vill du ändra hela sträckan efteråt kan du markera koppen eller en bandel och
 2. Dra i strandens hörn. Prova **Runda hörn**. Du kan forma en kant med upp till 48 punkter och sätta ut sex höjdpunkter. Träd med automatiskt fundament som står på marken följer höjdförändringar om de är olåsta.
 3. Välj **Måla miljö** för att plantera grupper av växter. Placera en pyramid bredvid banan för att skapa ett landmärke. Välj **Pyramidport** om du vill slå genom den.
 4. Välj **Måla underlag** och dra ett band av sand längs utsidan av svängen. Välj **Ändra senaste draget** för att byta till trögt gräs. Vid en bro kan du markera rätt bandel först. Suddar du på bron bevaras färgen och materialet under den.
-5. Prova **Ljus och vind**. Välj norrsken, vrid ljuset och justera vinden. Spola fram tiden och jämför med utgångsläget. Tillämpa när du är nöjd. Vind påverkar slaget. Du kan sikta en strålkastare mot en detalj med dess handtag i vyn.
+5. Prova **Ljus och vind**. Välj en HDRI-himmel, prova norrsken, vrid ljuset och justera vinden. Spola fram tiden och jämför med utgångsläget. Tillämpa när du är nöjd. Vind påverkar slaget. Du kan sikta en strålkastare mot en detalj med dess handtag i vyn.
 
 En ö är landskap. För en spelbar green med egen form väljer du **Green** i **Rita yta**. Enskilda kanter kan ha sarg eller lämnas öppna. En boll som missar en öppen kant kan falla i vattnet även om det står ett träd intill.
 
@@ -126,6 +126,10 @@ Välj **Slagkarta → Väntetid × kraft** med steget **Normalt**. I den här vy
 | Ctrl G, Ctrl Skift G | Ge lagret ett namn, lås eller lås upp markeringen |
 | Ctrl C, Ctrl V, Ctrl D | Kopiera, placera kopia även på ett annat hål, duplicera |
 | Ctrl Z, Ctrl Skift Z | Ångra, gör om |
+| Ctrl K, sökord, Enter | Välj en del och förhandsvisa den |
+| N, Skift N, Home | Nästa fäste, förra fästet eller mitten av vyn |
+| Pil, Skift pil i förhandsvisning | Flytta 12 pixlar eller en pixel |
+| Enter, Escape | Placera eller avbryt |
 | R, Skift R | Vrid 15° åt vardera hållet |
 | Pil, Skift pil | Flytta 5 cm eller 50 cm |
 | I, W | Mät banan och inspektera från bollhöjd, prova ljus och vind |
