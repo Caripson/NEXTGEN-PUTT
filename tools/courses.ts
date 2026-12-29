@@ -16,6 +16,7 @@ import {
 } from '../src/course/model'
 import { soften, unitOutline } from '../src/course/contour'
 import { example, scenes } from '../src/editor/scenes'
+import { expedition } from './expedition'
 import { trackSection } from '../src/course/geometry'
 import { schema, writeCourse } from '../src/course/format'
 
@@ -368,6 +369,13 @@ kyoto()
 singapore()
 krabi()
 mkdirSync('public/examples', { recursive: true })
+const challenges = expedition()
+for (const hole of challenges)
+  writeFileSync('public/holes/' + hole.id + '.ngputt.json', writeCourse(envelope([hole])) + '\n')
+writeFileSync(
+  'public/examples/expedition.ngputt.json',
+  writeCourse(envelope(challenges, 'Expedition')) + '\n',
+)
 for (const id of scenes)
   writeFileSync('public/examples/' + id + '.ngputt.json', writeCourse(envelope([example(id)])) + '\n')
 writeFileSync(

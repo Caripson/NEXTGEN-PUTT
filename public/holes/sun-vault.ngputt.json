@@ -1,0 +1,705 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Sun Vault",
+  "holes": [
+    {
+      "id": "sun-vault",
+      "name": "Sun Vault",
+      "par": 5,
+      "revision": 1,
+      "conditions": {
+        "place": "giza",
+        "daylight": 0.68,
+        "cycle": false,
+        "wind": 3.9,
+        "bearing": 106,
+        "gust": 0.32,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#217f69",
+        "border": "brass"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "yaw": 0,
+          "layer": "Procession"
+        },
+        {
+          "id": "p2",
+          "kind": "decor",
+          "x": -2.36,
+          "y": 0,
+          "z": -2.8,
+          "yaw": 0,
+          "decor": "obelisk",
+          "height": 3.55,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p3",
+          "kind": "decor",
+          "x": 2.36,
+          "y": 0,
+          "z": -2.8,
+          "yaw": 0,
+          "decor": "obelisk",
+          "height": 3.55,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p4",
+          "kind": "decor",
+          "x": -2.24,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.84,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p5",
+          "kind": "decor",
+          "x": 2.24,
+          "y": 0,
+          "z": -4.5,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.84,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p6",
+          "kind": "decor",
+          "x": -2.06,
+          "y": 0,
+          "z": -1.4999999999999998,
+          "yaw": 0,
+          "decor": "agave",
+          "height": 0.64,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p7",
+          "kind": "decor",
+          "x": 2.06,
+          "y": 0,
+          "z": -1.4999999999999998,
+          "yaw": 0,
+          "decor": "agave",
+          "height": 0.64,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p8",
+          "kind": "decor",
+          "x": -4.9,
+          "y": 0,
+          "z": -5,
+          "yaw": -28,
+          "decor": "ruins",
+          "height": 3.4,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": 4.9,
+          "y": 0,
+          "z": -5,
+          "yaw": 28,
+          "decor": "ruins",
+          "height": 3.4,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": -9.6,
+          "y": 0,
+          "z": -12.899999999999999,
+          "yaw": 14,
+          "decor": "pyramid",
+          "height": 8.7,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": -4.75,
+          "y": 0,
+          "z": -8.2,
+          "yaw": 0,
+          "decor": "acacia",
+          "height": 3.5,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p12",
+          "kind": "decor",
+          "x": 6.1,
+          "y": 0,
+          "z": -6.7,
+          "yaw": -130,
+          "decor": "camel",
+          "height": 2.18,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p13",
+          "kind": "decor",
+          "x": 5.6,
+          "y": 0,
+          "z": -7.6000000000000005,
+          "yaw": -13,
+          "decor": "dune",
+          "height": 1.57,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p14",
+          "kind": "pyramidGate",
+          "x": 0,
+          "y": 0,
+          "z": -6.1000000000000005,
+          "yaw": 0,
+          "width": 1.24,
+          "length": 2.55,
+          "height": 1.72,
+          "trim": "stone",
+          "layer": "Procession"
+        },
+        {
+          "id": "p15",
+          "kind": "sand",
+          "x": -1.13,
+          "y": 0,
+          "z": -8.68,
+          "yaw": 0,
+          "width": 0.87,
+          "length": 2.46,
+          "layer": "Procession"
+        },
+        {
+          "id": "p16",
+          "kind": "sand",
+          "x": 1.13,
+          "y": 0,
+          "z": -8.68,
+          "yaw": 0,
+          "width": 0.87,
+          "length": 2.46,
+          "layer": "Procession"
+        },
+        {
+          "id": "p17",
+          "kind": "straight",
+          "x": 0,
+          "y": 0,
+          "z": 1.8,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 12,
+          "walls": 7,
+          "layer": "Procession"
+        },
+        {
+          "id": "p18",
+          "kind": "decor",
+          "x": -1.7,
+          "y": 0,
+          "z": -14.2,
+          "yaw": -24,
+          "decor": "sphinx",
+          "height": 2.4,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p19",
+          "kind": "contour",
+          "x": 0,
+          "y": 0,
+          "z": -12.649999999999999,
+          "yaw": 0,
+          "width": 4.9,
+          "length": 4.9,
+          "outline": [
+            {
+              "x": -0.32653061224489793,
+              "z": 0.5,
+              "rail": false
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": 0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": 0.32653061224489793,
+              "rail": false
+            },
+            {
+              "x": 0.5,
+              "z": -0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": -0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": -0.32653061224489793,
+              "z": 0.32653061224489793,
+              "rail": true
+            }
+          ],
+          "layer": "Procession",
+          "mirror": false,
+          "trim": "brass"
+        },
+        {
+          "id": "p20",
+          "kind": "decor",
+          "x": 4.050000000000001,
+          "y": 0,
+          "z": -14.7,
+          "yaw": 90,
+          "decor": "obelisk",
+          "height": 2.45,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p21",
+          "kind": "decor",
+          "x": 4.050000000000001,
+          "y": 0,
+          "z": -10.599999999999998,
+          "yaw": 90,
+          "decor": "obelisk",
+          "height": 2.45,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p22",
+          "kind": "rail",
+          "x": 2.45,
+          "y": 0,
+          "z": -14.054999999999998,
+          "yaw": -180,
+          "length": 0.3900000000000001,
+          "height": 0.185,
+          "trim": "brass",
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p23",
+          "kind": "rail",
+          "x": 2.45,
+          "y": 0,
+          "z": -11.245,
+          "yaw": -180,
+          "length": 0.3900000000000001,
+          "height": 0.185,
+          "trim": "brass",
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p24",
+          "kind": "bridge",
+          "x": 2.45,
+          "y": 0,
+          "z": -12.649999999999999,
+          "yaw": 90,
+          "width": 2.42,
+          "length": 5.5,
+          "surface": "stone",
+          "walls": 3,
+          "layer": "Solar causeway",
+          "rise": 0.52,
+          "trim": "brass"
+        },
+        {
+          "id": "p25",
+          "kind": "rail",
+          "x": 7.95,
+          "y": 0.52,
+          "z": -14.054999999999998,
+          "yaw": -180,
+          "length": 0.3900000000000001,
+          "height": 0.185,
+          "trim": "brass",
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p26",
+          "kind": "rail",
+          "x": 7.95,
+          "y": 0.52,
+          "z": -11.245,
+          "yaw": -180,
+          "length": 0.3900000000000001,
+          "height": 0.185,
+          "trim": "brass",
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p27",
+          "kind": "decor",
+          "x": 9.07,
+          "y": 0.52,
+          "z": -14.86,
+          "yaw": 90,
+          "decor": "fire",
+          "height": 0.78,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p28",
+          "kind": "decor",
+          "x": 9.07,
+          "y": 0.52,
+          "z": -10.439999999999998,
+          "yaw": 90,
+          "decor": "fire",
+          "height": 0.78,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p29",
+          "kind": "shutters",
+          "x": 11.13,
+          "y": 0.52,
+          "z": -12.649999999999999,
+          "yaw": 90,
+          "width": 2.14,
+          "length": 0.69,
+          "height": 0.39,
+          "speed": 67,
+          "phase": 22,
+          "trim": "brass",
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p30",
+          "kind": "decor",
+          "x": 12.75,
+          "y": 0.52,
+          "z": -16.31,
+          "yaw": 105,
+          "decor": "ruins",
+          "height": 2.77,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p31",
+          "kind": "decor",
+          "x": 12.75,
+          "y": 0.52,
+          "z": -8.989999999999998,
+          "yaw": 75,
+          "decor": "ruins",
+          "height": 2.77,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p32",
+          "kind": "straight",
+          "x": 7.95,
+          "y": 0.52,
+          "z": -12.649999999999999,
+          "yaw": 90,
+          "width": 3.2,
+          "length": 7.5,
+          "walls": 3,
+          "layer": "Solar causeway"
+        },
+        {
+          "id": "p33",
+          "kind": "contour",
+          "x": 17.9,
+          "y": 0.52,
+          "z": -12.649999999999999,
+          "yaw": 90,
+          "width": 4.9,
+          "length": 4.9,
+          "outline": [
+            {
+              "x": -0.32653061224489793,
+              "z": 0.5,
+              "rail": false
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": 0.5,
+              "rail": true
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": 0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": 0.5,
+              "z": 0.32653061224489793,
+              "rail": false
+            },
+            {
+              "x": 0.5,
+              "z": -0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": 0.32653061224489793,
+              "z": -0.32653061224489793,
+              "rail": true
+            },
+            {
+              "x": -0.32653061224489793,
+              "z": 0.32653061224489793,
+              "rail": true
+            }
+          ],
+          "layer": "Solar causeway",
+          "mirror": true,
+          "trim": "brass"
+        },
+        {
+          "id": "p34",
+          "kind": "decor",
+          "x": 24.63,
+          "y": 0.52,
+          "z": -20.799999999999997,
+          "yaw": 18,
+          "decor": "pyramid",
+          "height": 5.7,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p35",
+          "kind": "decor",
+          "x": 14.409999999999998,
+          "y": 0.52,
+          "z": -19.299999999999997,
+          "yaw": -25,
+          "decor": "sphinx",
+          "height": 1.85,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p36",
+          "kind": "decor",
+          "x": 15.45,
+          "y": 0.52,
+          "z": -17.499999999999996,
+          "yaw": 0,
+          "decor": "agave",
+          "height": 0.83,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p37",
+          "kind": "decor",
+          "x": 20.349999999999998,
+          "y": 0.52,
+          "z": -17.499999999999996,
+          "yaw": 0,
+          "decor": "agave",
+          "height": 0.83,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p38",
+          "kind": "sand",
+          "x": 16.979999999999997,
+          "y": 0.52,
+          "z": -18.499999999999996,
+          "yaw": 0,
+          "width": 1.28,
+          "length": 3.34,
+          "layer": "Treasury"
+        },
+        {
+          "id": "p39",
+          "kind": "straight",
+          "x": 17.9,
+          "y": 0.52,
+          "z": -15.099999999999998,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 6.7,
+          "walls": 3,
+          "layer": "Treasury"
+        },
+        {
+          "id": "p40",
+          "kind": "bank",
+          "x": 17.9,
+          "y": 0.52,
+          "z": -21.799999999999997,
+          "yaw": 0,
+          "width": 3.2,
+          "length": 5.424483315198376,
+          "turn": -74,
+          "bank": 0.135,
+          "walls": 3,
+          "layer": "Treasury",
+          "edgeWidth": 0.22,
+          "trim": "brass"
+        },
+        {
+          "id": "p41",
+          "kind": "decor",
+          "x": 13.804925080670902,
+          "y": 0.52,
+          "z": -23.798497117197368,
+          "yaw": -74,
+          "decor": "fire",
+          "height": 0.81,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p42",
+          "kind": "decor",
+          "x": 15.045293181847399,
+          "y": 0.52,
+          "z": -28.124174748919803,
+          "yaw": -74,
+          "decor": "fire",
+          "height": 0.81,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p43",
+          "kind": "bumper",
+          "x": 13.196523323661943,
+          "y": 0.52,
+          "z": -26.792164984892185,
+          "yaw": -74,
+          "width": 0.66,
+          "height": 0.39,
+          "trim": "brass",
+          "layer": "Treasury"
+        },
+        {
+          "id": "p44",
+          "kind": "decor",
+          "x": 6.495847967540342,
+          "y": 0.52,
+          "z": -35.205021204504206,
+          "yaw": -92,
+          "decor": "pyramid",
+          "height": 6.92,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p45",
+          "kind": "decor",
+          "x": 6.446435303531887,
+          "y": 0.52,
+          "z": -23.713478297277362,
+          "yaw": -30,
+          "decor": "obelisk",
+          "height": 4.92,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p46",
+          "kind": "straight",
+          "x": 14.857676894431394,
+          "y": 0.52,
+          "z": -25.837299122940937,
+          "yaw": -74,
+          "width": 3.2,
+          "length": 4.5,
+          "walls": 3,
+          "layer": "Treasury"
+        },
+        {
+          "id": "p47",
+          "kind": "decor",
+          "x": 4.810852285658622,
+          "y": 0.52,
+          "z": -25.5556694360153,
+          "yaw": -74,
+          "decor": "fire",
+          "height": 1.04,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p48",
+          "kind": "decor",
+          "x": 6.486727409025977,
+          "y": 0.52,
+          "z": -31.400140547320277,
+          "yaw": -74,
+          "decor": "fire",
+          "height": 1.04,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p49",
+          "kind": "green",
+          "x": 7.912565550738073,
+          "y": 0.52,
+          "z": -27.82877775432615,
+          "yaw": -74,
+          "width": 6.32,
+          "turn": 299.1607565692613,
+          "walls": 3,
+          "layer": "Treasury"
+        },
+        {
+          "id": "p50",
+          "kind": "cup",
+          "x": 6.939653931671261,
+          "y": 0.52,
+          "z": -27.410755049817418,
+          "yaw": -74,
+          "layer": "Treasury"
+        }
+      ]
+    }
+  ]
+}

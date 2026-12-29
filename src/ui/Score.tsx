@@ -1,3 +1,4 @@
+import { isExpedition } from '../course/model'
 import { strokeCount } from '../lang/counts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
@@ -89,8 +90,14 @@ export function Score({ g }: { g: Game }) {
           <header className="panel-heading">
             <div>
               <small>
-                {r.mode === 'playoff' ? t.playoff : r.mode === 'tour' ? t.tour : t.match} · {t.hole}{' '}
-                {r.index + 1}/{r.holes.length}
+                {r.mode === 'playoff'
+                  ? t.playoff
+                  : r.mode === 'tour'
+                    ? isExpedition(r.holes[0].id)
+                      ? t.expedition.name
+                      : t.tour
+                    : t.match}{' '}
+                · {t.hole} {r.index + 1}/{r.holes.length}
               </small>
               <h1>{last && !single ? (tie ? (showTie ? t.tie : t.winners) : t.winner) : t.score}</h1>
               {last && !single && (

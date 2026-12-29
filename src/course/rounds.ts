@@ -4,6 +4,7 @@ import { playable } from './validate'
 export const starterRounds = [
   { slug: 'kust-till-kust', name: 'Kust till kust', count: 4, par: 13 },
   { slug: 'world-tour', name: 'Mini Golf World Tour', count: 9, par: 27 },
+  { slug: 'expedition', name: 'Expedition', count: 5, par: 27 },
 ] as const
 export type StarterRound = (typeof starterRounds)[number]
 

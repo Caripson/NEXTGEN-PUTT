@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { bonuses, bonusHole } from '../bonus'
-import { available, cities, fetchHole, pars, placeName, titles } from '../course/catalog'
+import { fetchHole, originals, placeName } from '../course/catalog'
 import { MAX_HOLES, ImportError } from '../course/format'
 import type { Hole } from '../course/model'
 import { emptyHole } from '../editor/draft'
@@ -105,9 +105,9 @@ export function RoundWorkshop({ g, draft }: { g: Game; draft: Arranger }) {
           read: async () => h,
         }))
       : source === 'originals'
-        ? available.map((id, i) => ({
-            title: titles[i],
-            caption: cities[i] + ' · ' + t.par + ' ' + pars[i],
+        ? originals.map(({ id, name, par, place }) => ({
+            title: name,
+            caption: placeName(place, t.studioLocations) + ' · ' + t.par + ' ' + par,
             photo: <Plan cover={id} />,
             read: () => fetchHole(id),
           }))

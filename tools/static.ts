@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { readCourse } from '../src/course/format'
 import { readRound, starterRounds } from '../src/course/rounds'
-import { places, tourPlaces } from '../src/course/model'
+import { originalIds, places, tourPlaces } from '../src/course/model'
 import { scenes } from '../src/editor/scenes'
 import { validate } from '../src/course/validate'
 import { showcase } from './showcase'
@@ -35,7 +35,7 @@ for (const name of assets.filter((name) => /\.(?:js|css)$/.test(name))) {
     name,
   )
 }
-for (const id of tourPlaces) {
+for (const id of originalIds) {
   const course = readCourse(dist('holes/' + id + '.ngputt.json')).holes[0]
   assert.equal(course.id, id)
   assert.deepEqual(validate(course), [])
@@ -70,7 +70,7 @@ assert.deepEqual(
 console.log(
   'Verified',
   base,
-  tourPlaces.length,
+  originalIds.length,
   'courses,',
   modules.length,
   'local modules,',

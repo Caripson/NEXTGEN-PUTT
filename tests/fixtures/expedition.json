@@ -1,0 +1,162 @@
+{
+  "seed": 2026,
+  "routes": [
+    {
+      "id": "sun-vault",
+      "route": "Brass double",
+      "shots": [
+        {
+          "yaw": 1.8,
+          "power": 0.97,
+          "tick": 186
+        },
+        {
+          "yaw": -1.3,
+          "power": 0.96,
+          "tick": 299
+        },
+        {
+          "yaw": 156.75,
+          "power": 0.232,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "jade-hollow",
+      "route": "Waterfall leap",
+      "shots": [
+        {
+          "yaw": -3,
+          "power": 0.995,
+          "tick": 156
+        },
+        {
+          "yaw": 15.75,
+          "power": 0.989,
+          "tick": 156
+        },
+        {
+          "yaw": 62.95,
+          "power": 0.848,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "jade-hollow",
+      "route": "Hanging garden",
+      "shots": [
+        {
+          "yaw": 0,
+          "power": 0.516,
+          "tick": 168
+        },
+        {
+          "yaw": -85,
+          "power": 1,
+          "tick": 168
+        },
+        {
+          "yaw": 32.55,
+          "power": 1,
+          "tick": 156
+        },
+        {
+          "yaw": 27.6,
+          "power": 0.401,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "crown-keep",
+      "route": "Across the moat",
+      "shots": [
+        {
+          "yaw": 0.1,
+          "power": 1,
+          "tick": 205
+        },
+        {
+          "yaw": 0.6,
+          "power": 0.601,
+          "tick": 156
+        },
+        {
+          "yaw": 39.15,
+          "power": 0.996,
+          "tick": 176
+        },
+        {
+          "yaw": 61.85,
+          "power": 0.28,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "aurora-pass",
+      "route": "Under and over",
+      "shots": [
+        {
+          "yaw": 19.65,
+          "power": 1,
+          "tick": 252
+        },
+        {
+          "yaw": 99.45,
+          "power": 0.994,
+          "tick": 205
+        },
+        {
+          "yaw": -80.45,
+          "power": 0.944,
+          "tick": 199
+        }
+      ]
+    },
+    {
+      "id": "neon-cascade",
+      "route": "Switch lane",
+      "shots": [
+        {
+          "yaw": 11,
+          "power": 1,
+          "tick": 276
+        },
+        {
+          "yaw": -170.45,
+          "power": 0.994,
+          "tick": 156
+        },
+        {
+          "yaw": 79.9,
+          "power": 0.207,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "neon-cascade",
+      "route": "Sky jump",
+      "shots": [
+        {
+          "yaw": -5.5,
+          "power": 0.92,
+          "tick": 168
+        },
+        {
+          "yaw": 21.15,
+          "power": 1,
+          "tick": 266
+        },
+        {
+          "yaw": -175.3,
+          "power": 0.289,
+          "tick": 156
+        }
+      ]
+    }
+  ]
+}

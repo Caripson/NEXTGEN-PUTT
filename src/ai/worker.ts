@@ -13,11 +13,17 @@ export interface Reply {
   result?: Plan
 }
 let cached: Navigation | undefined
+let identity = ''
 self.onmessage = (event: MessageEvent<Job>) => {
   const { token, hole, request } = event.data
   try {
-    if (!cached || cached.course.hole.id !== hole.id || cached.course.hole.revision !== hole.revision)
+    // Unsaved edits and independently imported files can reuse an ID and
+    // revision. Never plan against another copy's geometry or weather.
+    const key = JSON.stringify(hole)
+    if (!cached || identity !== key) {
       cached = new Navigation(compile(hole))
+      identity = key
+    }
     const result = plan(cached, request, 790)
     self.postMessage({ token, result } satisfies Reply)
   } catch {

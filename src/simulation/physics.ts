@@ -58,6 +58,7 @@ export interface Simulation {
   lastBank: number
   airborne: number
   quiet: number
+  creep: number
   inCup: boolean
   lowMotion: number
   checkpoint: Point
@@ -113,6 +114,7 @@ export function launch(c: Course, from: Ball, shot: Shot, seed: number): Simulat
     lastBank: -100,
     airborne: 0,
     quiet: 0,
+    creep:0,
     inCup: false,
     lowMotion: 0,
     checkpoint: position(b),
@@ -360,7 +362,16 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
         b.vz += az * dt
         b.vy = b.vx * f.dx + b.vz * f.dz
         const v = speedOf(b)
-        const k = Math.max(0, 1 - (resistance * dt) / Math.max(v, 1e-9))
+        // On an incline a rolling ball can creep indefinitely when gravity
+        // almost balances the surface. Blend into the existing breakaway
+        // friction at low speed. On level ground preserve the measured roll.
+        let roll = resistance
+        if (v < 0.58 && (dx || dz)) {
+          const load = Math.min(1, (g * g * (dx * dx + dz * dz)) / (resistance * resistance))
+          const fade = 1 - v / 0.58
+          roll *= 1 + 0.18 * load * fade * fade
+        }
+        const k = Math.max(0, 1 - (roll * dt) / Math.max(v, 1e-9))
         b.vx *= k
         b.vy *= k
         b.vz *= k
@@ -488,8 +499,14 @@ export function step(c: Course, s: Simulation) {
   s.age++
   s.tick++
   if (s.outcome !== 'moving') return
-  s.quiet = b.ground && speedOf(b) < 0.008 ? s.quiet + 1 : 0
-  if (s.quiet >= 5) {
+  const rolling = b.ground ? speedOf(b) : Infinity
+  s.quiet = rolling < 0.008 ? s.quiet + 1 : 0
+  // At a compound slope beside a rail, alternating normals can sustain a
+  // tiny roll. Require 3/4 of a second below 5 cm/s (less than one ball
+  // radius of travel) and leave every contact near the cup fully dynamic.
+  s.creep = rolling<.05 && !s.inCup && (b.x-c.cup.x)**2+(b.z-c.cup.z)**2>.4**2
+    ?s.creep+1:0
+  if (s.quiet >= 5 || s.creep>=.75*HZ) {
     finish(s, 'stopped')
     return
   }

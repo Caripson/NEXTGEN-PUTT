@@ -38,17 +38,18 @@ export function RoundShelf({ g }: { g: Game }) {
   return (
     <div className="round-shelf">
       {starterRounds.map((entry) => {
+        const expedition = entry.slug === 'expedition'
         const coast = entry.slug === 'kust-till-kust'
         const { name } = entry
         return (
           <article className="round-sample" key={entry.slug} aria-busy={active === entry}>
             <div className="round-pictures" aria-hidden="true">
-              <Plan cover={coast ? 'tylosand' : 'stockholm'} />
-              <Plan cover={coast ? 'krabi' : 'kyoto'} />
+              <Plan cover={expedition ? 'sun-vault' : coast ? 'tylosand' : 'stockholm'} />
+              <Plan cover={expedition ? 'jade-hollow' : coast ? 'krabi' : 'kyoto'} />
               {coast && photo ? (
                 <img alt="" className="thumb" src={photo} loading="lazy" />
               ) : (
-                <Plan cover={coast ? 'vik' : 'singapore'} />
+                <Plan cover={expedition ? 'neon-cascade' : coast ? 'vik' : 'singapore'} />
               )}
             </div>
             <div className="round-description">
@@ -57,7 +58,7 @@ export function RoundShelf({ g }: { g: Game }) {
                 {entry.count} {t.sampleMany} · {t.par} {entry.par}
               </span>
             </div>
-            <p>{coast ? t.arrange.coast : t.arrange.tour}</p>
+            <p>{expedition ? t.expedition.intro : coast ? t.arrange.coast : t.arrange.tour}</p>
             {entry === error && <small role="alert">{t.loadError}</small>}
             <div className="round-options">
               <button

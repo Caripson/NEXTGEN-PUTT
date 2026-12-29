@@ -167,7 +167,7 @@ test('The featured rounds have explicit names, geometry and par. A stale respons
   const files = starterRounds.map((entry) => readRound(entry, text(entry.slug)))
   assert.deepEqual(
     files.map((f) => f.holes.length),
-    [4, 9],
+    [4, 9, 5],
   )
   assert.throws(() => readRound(tour, text(short.slug)))
   assert.throws(() => readRound(short, text(tour.slug)))

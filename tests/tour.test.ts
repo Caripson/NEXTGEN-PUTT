@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { R, compile, floorAt, patchAt, planeY } from '../src/course/geometry'
-import { tourPlaces } from '../src/course/model'
+import { originalIds, tourPlaces } from '../src/course/model'
 import { pars, titles } from '../src/course/catalog'
 import { validate } from '../src/course/validate'
 import { commit, createRound, nextHole, settle } from '../src/rules/match'
@@ -126,9 +126,9 @@ test('Every original keeps decorative prop centres outside the playable lanes', 
   }
 })
 
-test('2,160 tee shots finish once with a finite pose and a playable lie after every stop', () => {
+test('3,360 tee shots finish once with a finite pose and a playable lie after every stop', () => {
   const endEvents = new Set(['fault', 'stop', 'cup', 'splash'])
-  for (const hole of holes) {
+  for (const hole of originalIds.map(original)) {
     const c = compile(hole)
     const start = startBall(c)
     for (let dir = 0; dir < 24; dir++) {

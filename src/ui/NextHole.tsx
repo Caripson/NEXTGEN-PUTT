@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { cities, pars, titles } from '../course/catalog'
+import { originals, placeName } from '../course/catalog'
 import { destination } from '../rules/progression'
 import type { Game } from '../game'
 import { Icon } from './Icon'
@@ -53,9 +53,8 @@ export function NextHole({ g }: { g: Game }) {
   }, [automatic, g, r, duration])
   if (!next) return null
   const number = next.kind === 'original' ? next.at + 1 : r.index + 2
-  const title = next.kind === 'original' ? titles[next.at] : next.hole.name
-  const name = next.kind === 'original' ? cities[next.at] : title
-  const par = next.kind === 'original' ? pars[next.at] : next.hole.par
+  const { name: title, par } = next.kind === 'original' ? originals[next.at] : next.hole
+  const name = next.kind === 'original' ? placeName(originals[next.at].place, t.studioLocations) : title
   const quick = r.mode === 'quick'
   return (
     <div className="next-hole">

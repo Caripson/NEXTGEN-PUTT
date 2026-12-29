@@ -2,9 +2,9 @@ import './studio.css'
 import { useEffect, useRef, useState } from 'react'
 import { bonuses, type Bonus } from '../bonus'
 import { Examples } from './Examples'
-import { available, cities, fetchHole } from '../course/catalog'
+import { fetchHole, placeName } from '../course/catalog'
 import { ImportError } from '../course/format'
-import { places, type Hole } from '../course/model'
+import { originalIds, type Hole } from '../course/model'
 import { playable } from '../course/validate'
 import { copyOf, emptyHole } from '../editor/draft'
 import { example, scenes } from '../editor/scenes'
@@ -51,7 +51,7 @@ export function Gallery({ g }: { g: Game }) {
   ])
   useEffect(() => {
     if (tab === 'originals' && !originals.length)
-      Promise.all(available.map(fetchHole))
+      Promise.all(originalIds.map(fetchHole))
         .then(setOriginals)
         .catch(() => setNotice(t.loadError))
   }, [tab, originals.length, t])
@@ -193,7 +193,7 @@ export function Gallery({ g }: { g: Game }) {
                     <Plan h={h} cover={h.id} />
                     <strong>{h.name}</strong>
                     <small>
-                      {cities[places.indexOf(h.conditions.place)]} · {t.par} {h.par}
+                      {placeName(h.conditions.place, t.studioLocations)} · {t.par} {h.par}
                     </small>
                     <div className="tile-actions">
                       <button className="secondary" onClick={() => copy(h)}>

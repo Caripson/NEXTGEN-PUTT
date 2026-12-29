@@ -33,6 +33,17 @@ export const tourPlaces = [
   'singapore',
   'krabi',
 ] as const
+export const expeditionIds = [
+  'sun-vault',
+  'jade-hollow',
+  'crown-keep',
+  'aurora-pass',
+  'neon-cascade',
+] as const
+export const originalIds = [...tourPlaces, ...expeditionIds] as const
+export type ExpeditionId = (typeof expeditionIds)[number]
+export type OriginalId = (typeof originalIds)[number]
+export const isExpedition = (id: string): id is ExpeditionId => expeditionIds.some((key) => key === id)
 // A landscape can be used by any editable hole. Adding one does not extend
 // the competition, change a saved scorecard, or make up a file URL.
 export const studioPlaces = ['giza', 'cenote', 'highlands'] as const
@@ -42,7 +53,7 @@ export type TourPlace = (typeof tourPlaces)[number]
 export const isTourPlace = (id: Place): id is TourPlace => tourPlaces.some((key) => key === id)
 // A newly built hole has no tour number, even if it uses Krabi's scenery.
 export const singleFlag = ({ id }: Pick<Hole, 'id'>) =>
-  Math.max(1, 1 + tourPlaces.findIndex((place) => place === id))
+  Math.max(1, 1 + originalIds.findIndex((key) => key === id))
 export const flagFor = (id: Place) => (isTourPlace(id) ? tourPlaces.indexOf(id) + 1 : 1)
 export const surfaces = ['felt', 'wood', 'stone', 'sand', 'rough'] as const
 export const trims = ['wood', 'brass', 'stone', 'rubber'] as const

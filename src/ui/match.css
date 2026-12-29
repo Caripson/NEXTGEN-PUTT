@@ -859,3 +859,97 @@ tbody tr.leading {
     line-height: 1.15;
   }
 }
+
+.setup-panel .configuration > .choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
+}
+.setup-panel .configuration > .choices button {
+  min-height: 44px;
+  white-space: normal;
+}
+.preview-facts {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.preview-facts .leg-distance {
+  color: #ffdc94;
+  white-space: nowrap;
+}
+@media (max-width: 860px), (max-height: 530px) {
+  .preview-box .preview-facts {
+    column-gap: 9px;
+  }
+  .setup-panel .configuration > .choices button {
+    min-height: 44px;
+    font-size: 12px;
+    padding: 0 3px;
+  }
+}
+@media (orientation: portrait) and (max-width: 375px) {
+  .preview-box .preview-facts {
+    column-gap: 7px;
+    font-size: 11px;
+    padding: 0 3px;
+  }
+}
+
+.choice-short {
+  display: none;
+}
+@media (max-height: 710px) and (orientation: portrait),
+  (max-height: 480px) and (orientation: landscape) {
+  .setup-panel .configuration > .choices {
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    padding: 3px;
+  }
+  .choice-long {
+    display: none;
+  }
+  .choice-short {
+    display: block;
+    font-size: 14px;
+  }
+  .configuration .choices button:nth-child(4) .choice-short {
+    color: #ffdc94;
+  }
+  .configuration .choices button:last-child .choice-short {
+    font-size: 20px;
+  }
+  .setup .players-heading {
+    margin-bottom: 3px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (max-width: 727px) {
+  .setup {
+    --width: max(306px, 49vw);
+  }
+  .setup .preview-select {
+    gap: 0;
+  }
+  .setup .select-course select {
+    font-size: 13px;
+    padding: 0 2px;
+    text-align: center;
+  }
+  .setup .select-course .icon {
+    display: none;
+  }
+  .setup .preview-facts {
+    font-size: 11px;
+    gap: 4px 8px;
+    padding: 0 3px;
+  }
+  .setup .preview-box p {
+    font-size: 11px;
+    padding: 3px 6px 6px;
+  }
+  .setup .seat {
+    padding-inline: 1px;
+  }
+  .setup .seat select {
+    max-width: 34%;
+    font-size: 12px;
+  }
+}

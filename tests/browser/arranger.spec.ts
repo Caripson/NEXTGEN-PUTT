@@ -185,7 +185,7 @@ test('Swedish playlist cards, a long round and replacement controls fit short an
     })
     expect(single, 'Single-word example at ' + width + '×' + height).toBe(true)
   }
-  await tap('Världstour')
+  await tap('Originalbanor')
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     await check(page)
@@ -226,7 +226,7 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   await expect(names).toHaveText('North pier')
   await expect(button(page, 'Local Match')).toBeDisabled()
   await tap('Replace hole')
-  await tap('World Tour')
+  await tap('Original holes')
   await tap('Replace hole · West Coast Welcome')
   await tap('Add holes')
   await tap('Add hole · Last Light')
@@ -301,7 +301,7 @@ test('Resume after reloading inside a new hole, replace it on a phone and share 
   expect(issues).toEqual([])
 })
 
-test('The two starter rounds open as independent projects or named local matches without importing automatically', async ({
+test('The starter rounds open as independent projects or named local matches without importing automatically', async ({
   page,
 }, info) => {
   test.setTimeout(330000)
@@ -312,7 +312,7 @@ test('The two starter rounds open as independent projects or named local matches
   })
   const issues = await open(page, 'sv')
   const tap = (name: string) => button(page, name).tap()
-  await expect(page.locator('.round-sample')).toHaveCount(2)
+  await expect(page.locator('.round-sample')).toHaveCount(3)
   await expect(page.locator('.list-card')).toHaveCount(0)
   for (const [width, height] of [
     [320, 460],

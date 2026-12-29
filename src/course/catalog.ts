@@ -3,6 +3,10 @@ import {
   tourPlaces,
   isTourPlace,
   type Hole,
+  type OriginalId,
+  type ExpeditionId,
+  originalIds,
+  isExpedition,
   type Place,
   type StudioPlace,
   type TourPlace,
@@ -36,14 +40,34 @@ export const iso = ['se', 'se', 'is', 'nl', 'pt', 'jo', 'jp', 'sg', 'th']
 export function placeName(place: Place, names: Record<StudioPlace, string>) {
   return isTourPlace(place) ? cities[tourPlaces.indexOf(place)] : names[place]
 }
-const library = new Map<TourPlace, Hole>()
-export async function fetchHole(id: TourPlace): Promise<Hole> {
+// A course and its landscape are separate identities. Five Expedition
+// stops share the same nine-plus-three environment modules as Studio.
+export const expeditions = {
+  'sun-vault': { name: 'Sun Vault', par: 5, place: 'giza', metres: 49 },
+  'jade-hollow': { name: 'Jade Hollow', par: 5, place: 'cenote', metres: 54 },
+  'crown-keep': { name: 'Crown Keep', par: 5, place: 'highlands', metres: 61 },
+  'aurora-pass': { name: 'Aurora Pass', par: 6, place: 'vik', metres: 76 },
+  'neon-cascade': { name: 'Neon Cascade', par: 6, place: 'singapore', metres: 67 },
+} as const satisfies Record<ExpeditionId, { name: string; par: number; place: Place; metres: number }>
+export const originals = originalIds.map((id, i) => ({
+  id,
+  ...(isExpedition(id) ? expeditions[id] : { name: titles[i], par: pars[i], place: id }),
+}))
+const library = new Map<OriginalId, Hole>()
+export async function fetchHole(id: OriginalId): Promise<Hole> {
   const loaded = library.get(id)
   if (loaded) return structuredClone(loaded)
   const response = await fetch(import.meta.env.BASE_URL + 'holes/' + id + '.ngputt.json')
   if (!response.ok) throw new Error('Unable to load ' + id)
   const course = readCourse(await response.text()).holes[0]
-  if (course.id !== id || course.par !== pars[tourPlaces.indexOf(id)])
+  const entry = originals.find((o) => o.id === id)
+  if (
+    !entry ||
+    course.id !== id ||
+    course.par !== entry.par ||
+    course.name !== entry.name ||
+    course.conditions.place !== entry.place
+  )
     throw new Error('Unexpected hole')
   library.set(id, course)
   return structuredClone(course)

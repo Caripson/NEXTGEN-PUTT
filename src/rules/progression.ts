@@ -1,9 +1,9 @@
-import { tourPlaces, type Hole, type TourPlace } from '../course/model'
+import { tourPlaces, expeditionIds, isExpedition, type Hole, type OriginalId } from '../course/model'
 import type { Round } from './match'
 
 export type Destination =
   | { kind: 'sequence'; hole: Hole; automatic: true }
-  | { kind: 'original'; at: number; place: TourPlace; automatic: boolean }
+  | { kind: 'original'; at: number; place: OriginalId; automatic: boolean }
 
 /** Only a completed hole can advance. A finite playlist, playoff, playtest
  * or challenge has its own end screen. A one-hole match may start another
@@ -16,7 +16,19 @@ export function destination(r: Round): Destination | undefined {
     return
   }
   if (r.stage !== 'final' || r.holes.length !== 1 || r.mode === 'tour') return
-  const i = tourPlaces.findIndex((id) => id === r.holes[0].id)
+  const id = r.holes[0].id
+  // Each solo series loops within its own difficulty. A full local playlist
+  // uses the sequence branch above, including the continuous 14-hole round.
+  if (isExpedition(id)) {
+    const index = (expeditionIds.indexOf(id) + 1) % expeditionIds.length
+    return {
+      kind: 'original',
+      at: tourPlaces.length + index,
+      place: expeditionIds[index],
+      automatic: r.mode === 'quick',
+    }
+  }
+  const i = tourPlaces.findIndex((key) => key === id)
   if (i < 0 && r.mode !== 'quick') return
   const at = (i + 1) % tourPlaces.length
   return { kind: 'original', at, place: tourPlaces[at], automatic: r.mode === 'quick' && i >= 0 }

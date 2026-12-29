@@ -49,6 +49,7 @@ export function Home({
   const t = g.lang
   const actions: [string, SymbolName, () => void][] = [
     [t.tour, 'trophy', () => void g.configure(true)],
+    [t.expedition.name, 'peaks', () => void g.configure('expedition')],
     [t.match, 'players', () => void g.configure()],
     [t.studio, 'studio', () => void g.openLibrary()],
     [t.replays, 'replay', () => void g.openReplays()],
@@ -98,6 +99,7 @@ export function Home({
             <button key={icon} className={'menu-row ' + icon} onClick={go}>
               <Icon name={icon} size={23} />
               {label}
+              {icon === 'peaks' && <small aria-hidden="true">{t.expedition.badge}</small>}
               <Icon name="chevron" size={16} className="trailing" />
             </button>
           ))}

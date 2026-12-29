@@ -1,5 +1,5 @@
 import { playable } from '../course/validate'
-import type { Hole } from '../course/model'
+import { isExpedition, tourPlaces, type Hole } from '../course/model'
 import { colors, patterns } from './styles'
 import type { Player } from './match'
 const accepted = new WeakMap<Hole, boolean>()
@@ -7,7 +7,7 @@ export function ready(h: Hole) {
   if (!accepted.has(h)) accepted.set(h, playable(h))
   return accepted.get(h)!
 }
-export type ListMode = 'one' | 'three' | 'nine' | 'custom'
+export type ListMode = 'one' | 'three' | 'nine' | 'expedition' | 'all' | 'custom'
 export function participant(index: number, label: string, computer = false): Player {
   return {
     name: (computer ? 'CPU' : label) + ' ' + (index + 1),
@@ -32,7 +32,7 @@ export class Setup {
   ) {
     this.players = [participant(0, name)]
     if (!tour) this.players.push(participant(1, name, true))
-    this.mode = tour ? 'nine' : custom ? 'custom' : 'one'
+    this.mode = tour ? (this.expedition ? 'expedition' : 'nine') : custom ? 'custom' : 'one'
     this.queue = custom ? [...custom] : []
     if (custom?.length) this.selected = this.includeSnapshot(custom[0])
   }
@@ -49,15 +49,28 @@ export class Setup {
   get hole() {
     return this.courses[this.selected]
   }
+  get expedition() {
+    return this.tour && isExpedition(this.originals[0]?.id ?? '')
+  }
+  get first() {
+    return !this.tour && this.mode === 'expedition' ? tourPlaces.length : 0
+  }
+  get selectable() {
+    if (this.tour) return this.originals
+    if (this.mode === 'one' || this.mode === 'custom') return this.courses
+    if (this.mode === 'nine') return this.originals.slice(0, tourPlaces.length)
+    return this.originals.slice(this.first)
+  }
+  wrap(index: number) {
+    const n = this.selectable.length
+    return n ? this.first + ((((index - this.first) % n) + n) % n) : 0
+  }
   get sequence() {
     if (this.tour) return this.originals
     if (this.mode === 'custom') return this.queue
     if (this.mode === 'one') return [this.hole]
-    const n = this.mode === 'three' ? 3 : 9
-    return Array.from(
-      { length: n },
-      (_, i) => this.originals[(this.selected + i) % this.originals.length],
-    )
+    const n = this.mode === 'three' ? 3 : this.selectable.length
+    return Array.from({ length: n }, (_, i) => this.originals[this.wrap(this.selected + i)])
   }
   get par() {
     return this.sequence.reduce((s, h) => s + h.par, 0)

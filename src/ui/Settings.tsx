@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
@@ -34,8 +34,10 @@ export function Choices<T extends string>({
   values,
   value,
   change,
+  compact,
 }: {
   name: string
+  compact?: Record<T, ReactNode>
   values: [T, string][]
   value: T
   change: (v: T) => void
@@ -43,8 +45,23 @@ export function Choices<T extends string>({
   return (
     <div className="choices" aria-label={name} role="group">
       {values.map(([id, label]) => (
-        <button key={id} onClick={() => change(id)} aria-pressed={id === value}>
-          {label}
+        <button
+          key={id}
+          onClick={() => change(id)}
+          aria-pressed={id === value}
+          title={compact && label}
+          aria-label={compact && label}
+        >
+          {compact ? (
+            <>
+              <span className="choice-long">{label}</span>
+              <span className="choice-short" aria-hidden="true">
+                {compact[id]}
+              </span>
+            </>
+          ) : (
+            label
+          )}
         </button>
       ))}
     </div>

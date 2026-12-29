@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { Game } from '../game'
 import { levels, type Level, type Player } from '../rules/match'
 import { ready, type ListMode } from '../rules/setup'
-import { places, type Hole } from '../course/model'
-import { placeName } from '../course/catalog'
+import { isExpedition, singleFlag, type Hole } from '../course/model'
+import { expeditions, placeName } from '../course/catalog'
 import { MAX_HOLES } from '../course/format'
 import { exportFile } from '../storage/courses'
 import { Choices } from './Settings'
@@ -16,8 +16,9 @@ function Preview({ g }: { g: Game }) {
   const s = g.setup!,
     t = g.lang
   const h = s.hole,
-    n = places.indexOf(h.conditions.place)
-  const holes = s.tour || s.mode === 'three' || s.mode === 'nine' ? s.originals : s.courses
+    n = singleFlag(h) - 1
+  const stop = s.selected < s.originals.length && isExpedition(h.id) ? h.id : undefined
+  const holes = s.selectable
   return (
     <section className="preview-box glass">
       <div className="preview-select">
@@ -35,9 +36,9 @@ function Preview({ g }: { g: Game }) {
             onChange={(e) => void g.chooseHole(+e.target.value)}
           >
             {holes.map((hole, i) => (
-              <option key={i} value={i}>
-                {i < s.originals.length
-                  ? String(places.indexOf(hole.conditions.place) + 1).padStart(2, '0') + '  ·  '
+              <option key={i} value={s.first + i}>
+                {s.first + i < s.originals.length
+                  ? String(singleFlag(hole)).padStart(2, '0') + '  ·  '
                   : ''}
                 {hole.name}
               </option>
@@ -55,6 +56,11 @@ function Preview({ g }: { g: Game }) {
       </div>
       <div className="preview-facts">
         <Location g={g} />
+        {stop && (
+          <b className="leg-distance" title={t.expedition.length}>
+            ≈ {expeditions[stop].metres} m
+          </b>
+        )}
         <b>
           {t.par} {h.par}
         </b>
@@ -65,7 +71,9 @@ function Preview({ g }: { g: Game }) {
       </div>
       <p>
         {s.selected < s.originals.length
-          ? t.hints[n]
+          ? stop
+            ? t.expedition.hints[stop]
+            : t.hints[n]
           : placeName(h.conditions.place, t.studioLocations) +
             ' · v' +
             h.revision +
@@ -222,6 +230,8 @@ export function Configure({ g }: { g: Game }) {
     ['one', t.one],
     ['three', t.three],
     ['nine', t.nine],
+    ['expedition', t.expedition.short],
+    ['all', t.expedition.all],
     ['custom', t.custom],
   ]
   function change(index: number, patch: Partial<Player>) {
@@ -238,20 +248,28 @@ export function Configure({ g }: { g: Game }) {
         <header className="panel-heading">
           <div>
             <small>NEXTGEN PUTT</small>
-            <h1>{s.tour ? t.tour : t.match}</h1>
+            <h1>{s.expedition ? t.expedition.name : s.tour ? t.tour : t.match}</h1>
           </div>
-          <Icon name={s.tour ? 'trophy' : 'players'} size={30} />
+          <Icon name={s.expedition ? 'peaks' : s.tour ? 'trophy' : 'players'} size={30} />
         </header>
         <div className="configuration">
           {!s.tour && (
             <Choices<ListMode>
               name={t.round}
               values={choices}
+              compact={{
+                one: '1',
+                three: '3',
+                nine: '9',
+                expedition: '5 ★',
+                all: '14',
+                custom: <Icon name="list" size={20} />,
+              }}
               value={s.mode}
               change={(mode) => {
                 s.mode = mode
-                if ((mode === 'three' || mode === 'nine') && s.selected >= s.originals.length)
-                  void g.chooseHole(0)
+                if (mode === 'expedition' || mode === 'all' || s.selected !== s.wrap(s.selected))
+                  void g.chooseHole(s.first)
                 g.changed()
               }}
             />
@@ -336,7 +354,7 @@ export function Configure({ g }: { g: Game }) {
           </span>
           <button className="primary" disabled={!s.valid || g.previewing} onClick={() => g.kickoff()}>
             <Icon name="play" size={18} />
-            {s.tour ? t.startTour : t.start}
+            {s.expedition ? t.expedition.start : s.tour ? t.startTour : t.start}
           </button>
         </footer>
       </section>

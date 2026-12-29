@@ -86,10 +86,13 @@ export const cenote: Designer = (course, detail) => {
     const x = Math.sin(a),
       z = -Math.cos(a),
       wave = Math.cos(a * 6.0 + v * 1.41) + 0.55 * Math.cos(a * 17.0 - v) + 0.21 * Math.sin(a * 43)
-    const limit = Math.min(
-      (dx + 4.4) / Math.max(0.0001, Math.abs(x)),
-      (dz + 4.4) / Math.max(0.0001, Math.abs(z)),
-    )
+    // Round the mouth of large dolines. An ellipse that circumscribes the
+    // level rectangle keeps even a diagonal course clear of the cave walls.
+    const rx = dx + 4.4,
+      rz = dz + 4.4
+    const box = Math.min(rx / Math.max(0.0001, Math.abs(x)), rz / Math.max(0.0001, Math.abs(z)))
+    const ellipse = Math.SQRT2 / Math.hypot(x / rx, z / rz)
+    const limit = T.MathUtils.lerp(box, ellipse, 0.55 + 0.26 * Math.cos(3 * a + 0.48))
     const scallop = 0.42 * Math.sin(22 * v + wave * 0.6) + 0.174 * Math.cos(95 * v + 1.3 * wave)
     const rim = Math.max(0, v - 0.66) / 0.34
     const radius = limit + wave + scallop + 2.56 * Math.sin(Math.PI * v) - 1.96 * rim + pad

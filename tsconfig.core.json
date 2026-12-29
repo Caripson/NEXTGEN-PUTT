@@ -10,6 +10,7 @@
     "src/ai/navigation.ts",
     "src/replay/timeline.ts",
     "src/input/pull.ts",
+    "src/input/stance.ts",
     "src/editor/draft.ts",
     "src/editor/arranger.ts",
     "src/editor/brush.ts",

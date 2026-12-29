@@ -1,0 +1,826 @@
+{
+  "format": "ngputt",
+  "version": 1,
+  "name": "Crown Keep",
+  "holes": [
+    {
+      "id": "crown-keep",
+      "name": "Crown Keep",
+      "par": 5,
+      "revision": 1,
+      "conditions": {
+        "place": "highlands",
+        "daylight": 0.77,
+        "cycle": false,
+        "wind": 6.3,
+        "bearing": 127,
+        "gust": 0.29,
+        "vegetation": 1,
+        "lights": 1,
+        "turf": "#4e9760",
+        "border": "stone",
+        "weather": "mist"
+      },
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "tee",
+          "x": 0,
+          "y": 0.52,
+          "z": 0,
+          "yaw": 0,
+          "layer": "Outer ward"
+        },
+        {
+          "id": "p2",
+          "kind": "decor",
+          "x": -2.1,
+          "y": 0.52,
+          "z": -1.5899999999999999,
+          "yaw": 0,
+          "decor": "wildflowers",
+          "height": 0.71,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p3",
+          "kind": "decor",
+          "x": 2.1,
+          "y": 0.52,
+          "z": -1.5899999999999999,
+          "yaw": 0,
+          "decor": "wildflowers",
+          "height": 0.71,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p4",
+          "kind": "decor",
+          "x": -2.36,
+          "y": 0.52,
+          "z": -3.4499999999999997,
+          "yaw": 16,
+          "decor": "pine",
+          "height": 5.14,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p5",
+          "kind": "decor",
+          "x": 3.54,
+          "y": 0.52,
+          "z": -3.35,
+          "yaw": -26,
+          "decor": "birch",
+          "height": 4.76,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p6",
+          "kind": "decor",
+          "x": -2.16,
+          "y": 0.52,
+          "z": -4.050000000000001,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.8,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p7",
+          "kind": "decor",
+          "x": 2.16,
+          "y": 0.52,
+          "z": -4.050000000000001,
+          "yaw": 0,
+          "decor": "fire",
+          "height": 0.8,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p8",
+          "kind": "castleGate",
+          "x": 0,
+          "y": 0.52,
+          "z": -5.92,
+          "yaw": 0,
+          "width": 1.55,
+          "length": 1.82,
+          "height": 1.77,
+          "trim": "stone",
+          "layer": "Outer ward"
+        },
+        {
+          "id": "p9",
+          "kind": "decor",
+          "x": -2.96,
+          "y": 0.52,
+          "z": -6.550000000000001,
+          "yaw": 0,
+          "decor": "hedge",
+          "height": 1.22,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p10",
+          "kind": "decor",
+          "x": 2.96,
+          "y": 0.52,
+          "z": -6.550000000000001,
+          "yaw": 0,
+          "decor": "hedge",
+          "height": 1.22,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p11",
+          "kind": "decor",
+          "x": 6.32,
+          "y": 0.24,
+          "z": -15.65,
+          "yaw": -27,
+          "decor": "castle",
+          "height": 7.27,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p12",
+          "kind": "decor",
+          "x": 2.88,
+          "y": 0.52,
+          "z": -9.25,
+          "yaw": 18,
+          "decor": "tower",
+          "height": 5.3,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p13",
+          "kind": "straight",
+          "x": 0,
+          "y": 0.52,
+          "z": 1.85,
+          "yaw": 0,
+          "width": 3.12,
+          "length": 10.2,
+          "walls": 7,
+          "layer": "Outer ward"
+        },
+        {
+          "id": "p14",
+          "kind": "bank",
+          "x": 0,
+          "y": 0.52,
+          "z": -8.35,
+          "yaw": 0,
+          "width": 3.12,
+          "length": 7.091098217927761,
+          "turn": -87,
+          "bank": 0.205,
+          "walls": 3,
+          "layer": "Outer ward",
+          "trim": "stone",
+          "edgeWidth": 0.34
+        },
+        {
+          "id": "p15",
+          "kind": "decor",
+          "x": -5.40277667266621,
+          "y": 0.52,
+          "z": -11.182232043459052,
+          "yaw": -87,
+          "decor": "fire",
+          "height": 0.84,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p16",
+          "kind": "decor",
+          "x": -5.205993477192742,
+          "y": 0.52,
+          "z": -14.937079094136248,
+          "yaw": -87,
+          "decor": "fire",
+          "height": 0.84,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p17",
+          "kind": "decor",
+          "x": -7.2651788297141096,
+          "y": 0.52,
+          "z": -14.624420040274932,
+          "yaw": -87,
+          "decor": "windsock",
+          "height": 2.4,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p18",
+          "kind": "pendulum",
+          "x": -8.819561037265576,
+          "y": 0.52,
+          "z": -13.243878134772814,
+          "yaw": -87,
+          "width": 1.96,
+          "height": 1.66,
+          "speed": 83,
+          "phase": 20,
+          "trim": "brass",
+          "layer": "Drawbridge"
+        },
+        {
+          "id": "p19",
+          "kind": "rail",
+          "x": -4.498076383741929,
+          "y": 0.52,
+          "z": -11.630498021668775,
+          "yaw": 3,
+          "length": 0.3500000000000001,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Drawbridge"
+        },
+        {
+          "id": "p20",
+          "kind": "rail",
+          "x": -4.353105784948974,
+          "y": 0.52,
+          "z": -14.396701832938945,
+          "yaw": 3,
+          "length": 0.3500000000000001,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Drawbridge"
+        },
+        {
+          "id": "p21",
+          "kind": "bridge",
+          "x": -4.425591084345451,
+          "y": 0.52,
+          "z": -13.01359992730386,
+          "yaw": -87,
+          "width": 2.42,
+          "length": 8.16,
+          "surface": "wood",
+          "walls": 3,
+          "layer": "Drawbridge",
+          "trim": "wood"
+        },
+        {
+          "id": "p22",
+          "kind": "rail",
+          "x": -12.646893387339253,
+          "y": 0.52,
+          "z": -12.057559424611197,
+          "yaw": 3,
+          "length": 0.3500000000000001,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Drawbridge"
+        },
+        {
+          "id": "p23",
+          "kind": "rail",
+          "x": -12.501922788546297,
+          "y": 0.52,
+          "z": -14.823763235881367,
+          "yaw": 3,
+          "length": 0.3500000000000001,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Drawbridge"
+        },
+        {
+          "id": "p24",
+          "kind": "decor",
+          "x": -12.90392716637619,
+          "y": 0.52,
+          "z": -10.974527275303528,
+          "yaw": -87,
+          "decor": "tower",
+          "height": 4.32,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p25",
+          "kind": "decor",
+          "x": -12.64434082341119,
+          "y": 0.52,
+          "z": -15.927729767686214,
+          "yaw": -87,
+          "decor": "tower",
+          "height": 4.32,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p26",
+          "kind": "decor",
+          "x": -13.68451320949482,
+          "y": 0.52,
+          "z": -11.365916377461984,
+          "yaw": -87,
+          "decor": "wildflowers",
+          "height": 0.52,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p27",
+          "kind": "decor",
+          "x": -13.461562035899878,
+          "y": 0.52,
+          "z": -15.620078195516468,
+          "yaw": -87,
+          "decor": "wildflowers",
+          "height": 0.52,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p28",
+          "kind": "bank",
+          "x": -12.574408087942775,
+          "y": 0.52,
+          "z": -13.440661330246282,
+          "yaw": -87,
+          "width": 3.12,
+          "length": 10.301631376971331,
+          "turn": 119,
+          "bank": 0.14,
+          "walls": 3,
+          "layer": "Drawbridge",
+          "rise": 0.93,
+          "edgeWidth": 0.28,
+          "trim": "stone"
+        },
+        {
+          "id": "p29",
+          "kind": "rail",
+          "x": -18.58189717557376,
+          "y": 1.4500000000000002,
+          "z": -22.309967185312352,
+          "yaw": 122,
+          "length": 1.7399999999999998,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "The moat"
+        },
+        {
+          "id": "p30",
+          "kind": "rail",
+          "x": -14.460383428253532,
+          "y": 1.4500000000000002,
+          "z": -19.73455956113898,
+          "yaw": 122,
+          "length": 1.7399999999999998,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "The moat"
+        },
+        {
+          "id": "p31",
+          "kind": "decor",
+          "x": -19.050601078827867,
+          "y": 1.4500000000000002,
+          "z": -24.277279222350295,
+          "yaw": 32,
+          "decor": "fire",
+          "height": 0.78,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p32",
+          "kind": "decor",
+          "x": -12.486708814577128,
+          "y": 1.4500000000000002,
+          "z": -20.17570411718529,
+          "yaw": 32,
+          "decor": "fire",
+          "height": 0.78,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p33",
+          "kind": "decor",
+          "x": -17.677197482843535,
+          "y": 1.4500000000000002,
+          "z": -28.041460748597046,
+          "yaw": 19,
+          "decor": "pine",
+          "height": 4.62,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p34",
+          "kind": "decor",
+          "x": -9.705545378973131,
+          "y": 1.4500000000000002,
+          "z": -23.06021966480492,
+          "yaw": 45,
+          "decor": "pine",
+          "height": 4.62,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p35",
+          "kind": "decor",
+          "x": -4.905699518757739,
+          "y": 0.9800000000000002,
+          "z": -21.19295436009507,
+          "yaw": -19,
+          "decor": "castle",
+          "height": 6.68,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p36",
+          "kind": "decor",
+          "x": -19.516460513191,
+          "y": 1.1,
+          "z": -29.81572440014296,
+          "yaw": 102,
+          "decor": "ruins",
+          "height": 3.31,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p37",
+          "kind": "water",
+          "x": -14.445334938571802,
+          "y": 1.4500000000000002,
+          "z": -26.54080739257726,
+          "yaw": 32,
+          "width": 1.53,
+          "length": 5.48,
+          "layer": "The moat",
+          "outline": [
+            {
+              "x": -0.39,
+              "z": 0.5
+            },
+            {
+              "x": 0.39,
+              "z": 0.5
+            },
+            {
+              "x": 0.5,
+              "z": 0.44
+            },
+            {
+              "x": 0.5,
+              "z": -0.44
+            },
+            {
+              "x": 0.39,
+              "z": -0.5
+            },
+            {
+              "x": -0.39,
+              "z": -0.5
+            },
+            {
+              "x": -0.5,
+              "z": -0.44
+            },
+            {
+              "x": -0.5,
+              "z": 0.44
+            }
+          ]
+        },
+        {
+          "id": "p38",
+          "kind": "inlay",
+          "x": -15.312366224608208,
+          "y": 1.4500000000000002,
+          "z": -28.297142425830895,
+          "yaw": 32,
+          "width": 0.82,
+          "length": 3.72,
+          "surface": "rough",
+          "layer": "The moat"
+        },
+        {
+          "id": "p39",
+          "kind": "bumper",
+          "x": -12.448391792343358,
+          "y": 1.4500000000000002,
+          "z": -29.785648539803304,
+          "yaw": 32,
+          "width": 0.57,
+          "height": 0.39,
+          "trim": "stone",
+          "layer": "The moat"
+        },
+        {
+          "id": "p40",
+          "kind": "water",
+          "x": -12.471078970719644,
+          "y": 1.4500000000000002,
+          "z": -25.307155345442357,
+          "yaw": 32,
+          "width": 1.53,
+          "length": 5.48,
+          "layer": "The moat",
+          "outline": [
+            {
+              "x": -0.39,
+              "z": 0.5
+            },
+            {
+              "x": 0.39,
+              "z": 0.5
+            },
+            {
+              "x": 0.5,
+              "z": 0.44
+            },
+            {
+              "x": 0.5,
+              "z": -0.44
+            },
+            {
+              "x": 0.39,
+              "z": -0.5
+            },
+            {
+              "x": -0.39,
+              "z": -0.5
+            },
+            {
+              "x": -0.5,
+              "z": -0.44
+            },
+            {
+              "x": -0.5,
+              "z": 0.44
+            }
+          ]
+        },
+        {
+          "id": "p41",
+          "kind": "inlay",
+          "x": -10.512414000362837,
+          "y": 1.4500000000000002,
+          "z": -25.297799390270956,
+          "yaw": 32,
+          "width": 0.82,
+          "length": 3.72,
+          "surface": "rough",
+          "layer": "The moat"
+        },
+        {
+          "id": "p42",
+          "kind": "bumper",
+          "x": -10.430037323491064,
+          "y": 1.4500000000000002,
+          "z": -28.52444069092828,
+          "yaw": 32,
+          "width": 0.57,
+          "height": 0.39,
+          "trim": "stone",
+          "layer": "The moat"
+        },
+        {
+          "id": "p43",
+          "kind": "inlay",
+          "x": -13.458206954645723,
+          "y": 1.4500000000000002,
+          "z": -25.92398136900981,
+          "yaw": 32,
+          "width": 0.79,
+          "length": 6.11,
+          "surface": "stone",
+          "layer": "The moat"
+        },
+        {
+          "id": "p44",
+          "kind": "straight",
+          "x": -16.521140301913647,
+          "y": 1.4500000000000002,
+          "z": -21.022263373225666,
+          "yaw": 32,
+          "width": 6.6,
+          "length": 12.37,
+          "walls": 3,
+          "layer": "The moat"
+        },
+        {
+          "id": "p45",
+          "kind": "rail",
+          "x": -12.026795877009018,
+          "y": 1.4500000000000002,
+          "z": -32.80032213476734,
+          "yaw": 122,
+          "length": 1.7399999999999998,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Inner ward"
+        },
+        {
+          "id": "p46",
+          "kind": "rail",
+          "x": -7.905282129688789,
+          "y": 1.4500000000000002,
+          "z": -30.22491451059397,
+          "yaw": 122,
+          "length": 1.7399999999999998,
+          "height": 0.185,
+          "trim": "stone",
+          "layer": "Inner ward"
+        },
+        {
+          "id": "p47",
+          "kind": "decor",
+          "x": -12.273846390905504,
+          "y": 1.4500000000000002,
+          "z": -33.556077414989375,
+          "yaw": 44,
+          "decor": "birch",
+          "height": 4.78,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p48",
+          "kind": "decor",
+          "x": -7.156961673770518,
+          "y": 1.4500000000000002,
+          "z": -30.629904010771774,
+          "yaw": 32,
+          "decor": "hedge",
+          "height": 1.14,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p49",
+          "kind": "bank",
+          "x": -9.966039003348904,
+          "y": 1.4500000000000002,
+          "z": -31.512618322680655,
+          "yaw": 32,
+          "width": 3.12,
+          "length": 6.574829825187838,
+          "turn": 87,
+          "bank": 0.16,
+          "walls": 3,
+          "layer": "Inner ward",
+          "rise": -0.74
+        },
+        {
+          "id": "p50",
+          "kind": "decor",
+          "x": -1.9192106207287685,
+          "y": 0.7100000000000002,
+          "z": -34.20202204626683,
+          "yaw": 119,
+          "decor": "fire",
+          "height": 0.79,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p51",
+          "kind": "decor",
+          "x": -4.003891987788017,
+          "y": 0.7100000000000002,
+          "z": -30.441157305567426,
+          "yaw": 119,
+          "decor": "fire",
+          "height": 0.79,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p52",
+          "kind": "castleGate",
+          "x": -1.5692022183092864,
+          "y": 0.7100000000000002,
+          "z": -31.801335869725683,
+          "yaw": 119,
+          "width": 1.56,
+          "length": 1.78,
+          "height": 1.75,
+          "trim": "stone",
+          "layer": "Inner ward"
+        },
+        {
+          "id": "p53",
+          "kind": "decor",
+          "x": 1.0031654355199455,
+          "y": 0.7100000000000002,
+          "z": -32.399185895679594,
+          "yaw": 119,
+          "decor": "wildflowers",
+          "height": 0.65,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p54",
+          "kind": "decor",
+          "x": -0.9263768530604759,
+          "y": 0.7100000000000002,
+          "z": -28.918199461264795,
+          "yaw": 119,
+          "decor": "wildflowers",
+          "height": 0.65,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p55",
+          "kind": "straight",
+          "x": -4.194765091324941,
+          "y": 0.7100000000000002,
+          "z": -33.00517124046446,
+          "yaw": 119,
+          "width": 3.12,
+          "length": 6.23,
+          "walls": 3,
+          "layer": "Inner ward"
+        },
+        {
+          "id": "p56",
+          "kind": "decor",
+          "x": 7.284478164814551,
+          "y": 0.7100000000000002,
+          "z": -31.375608640753732,
+          "yaw": 119,
+          "decor": "tower",
+          "height": 4.96,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p57",
+          "kind": "decor",
+          "x": 3.2702545091748814,
+          "y": 0.7100000000000002,
+          "z": -24.133757465639533,
+          "yaw": 119,
+          "decor": "tower",
+          "height": 4.96,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p58",
+          "kind": "decor",
+          "x": 10.227713879403698,
+          "y": 0.7100000000000002,
+          "z": -25.010660602602368,
+          "yaw": 112,
+          "decor": "castle",
+          "height": 6.79,
+          "layer": "Scenery",
+          "mount": "auto"
+        },
+        {
+          "id": "p59",
+          "kind": "green",
+          "x": 3.687775469674635,
+          "y": 0.7100000000000002,
+          "z": -28.635807659058813,
+          "yaw": 119,
+          "width": 6.38,
+          "turn": 301.44654231988756,
+          "walls": 3,
+          "layer": "Inner ward"
+        },
+        {
+          "id": "p60",
+          "kind": "cup",
+          "x": 4.113225981582404,
+          "y": 0.7100000000000002,
+          "z": -27.588195201173065,
+          "yaw": 119,
+          "layer": "Inner ward"
+        }
+      ]
+    }
+  ]
+}

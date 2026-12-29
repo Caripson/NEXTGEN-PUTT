@@ -720,12 +720,12 @@ Master,kinderdijk,27,2829412,1,true,0,0,6
 Master,kinderdijk,28,2934141,1,true,0,0,6
 Master,kinderdijk,29,3038870,1,true,0,0,6
 Rookie,madeira,0,1729,3,true,0,0,7
-Rookie,madeira,1,106458,3,true,0,0,11
+Rookie,madeira,1,106458,4,true,0,0,12
 Rookie,madeira,2,211187,2,true,0,0,6
 Rookie,madeira,3,315916,3,true,0,0,7
 Rookie,madeira,4,420645,3,true,0,0,7
 Rookie,madeira,5,525374,2,true,0,0,6
-Rookie,madeira,6,630103,3,true,0,0,7
+Rookie,madeira,6,630103,4,true,0,0,8
 Rookie,madeira,7,734832,2,true,0,0,6
 Rookie,madeira,8,839561,2,true,0,0,6
 Rookie,madeira,9,944290,3,true,0,0,7
@@ -735,7 +735,7 @@ Rookie,madeira,12,1258477,5,true,0,0,13
 Rookie,madeira,13,1363206,3,true,0,0,7
 Rookie,madeira,14,1467935,3,true,0,0,11
 Rookie,madeira,15,1572664,2,true,0,0,6
-Rookie,madeira,16,1677393,2,true,0,0,6
+Rookie,madeira,16,1677393,3,true,0,0,7
 Rookie,madeira,17,1782122,3,true,0,0,7
 Rookie,madeira,18,1886851,2,true,0,0,6
 Rookie,madeira,19,1991580,2,true,0,0,6
@@ -748,7 +748,7 @@ Rookie,madeira,25,2619954,2,true,0,0,6
 Rookie,madeira,26,2724683,2,true,0,0,6
 Rookie,madeira,27,2829412,4,true,0,0,8
 Rookie,madeira,28,2934141,3,true,0,0,7
-Rookie,madeira,29,3038870,2,true,0,0,6
+Rookie,madeira,29,3038870,3,true,0,0,7
 Casual,madeira,0,1729,2,true,0,0,18
 Casual,madeira,1,106458,2,true,0,0,19
 Casual,madeira,2,211187,2,true,0,0,19
@@ -886,7 +886,7 @@ Master,madeira,13,1363206,2,true,0,0,187
 Master,madeira,14,1467935,1,true,0,0,52
 Master,madeira,15,1572664,2,true,0,0,187
 Master,madeira,16,1677393,1,true,0,0,116
-Master,madeira,17,1782122,2,true,0,0,187
+Master,madeira,17,1782122,1,true,0,0,181
 Master,madeira,18,1886851,2,true,0,0,187
 Master,madeira,19,1991580,1,true,0,0,181
 Master,madeira,20,2096309,1,true,0,0,181
@@ -1086,7 +1086,7 @@ Rookie,kyoto,3,315916,5,true,0,0,17
 Rookie,kyoto,4,420645,5,true,0,0,21
 Rookie,kyoto,5,525374,4,true,0,0,12
 Rookie,kyoto,6,630103,4,true,0,0,16
-Rookie,kyoto,7,734832,3,true,0,0,11
+Rookie,kyoto,7,734832,4,true,0,0,12
 Rookie,kyoto,8,839561,2,true,0,0,6
 Rookie,kyoto,9,944290,5,true,0,0,17
 Rookie,kyoto,10,1049019,4,true,0,0,12
@@ -1117,9 +1117,9 @@ Casual,kyoto,4,420645,3,true,0,0,37
 Casual,kyoto,5,525374,2,true,0,0,19
 Casual,kyoto,6,630103,2,true,0,0,19
 Casual,kyoto,7,734832,4,true,0,0,38
-Casual,kyoto,8,839561,3,true,0,0,31
+Casual,kyoto,8,839561,3,true,0,0,37
 Casual,kyoto,9,944290,2,true,0,0,19
-Casual,kyoto,10,1049019,5,true,1,0,47
+Casual,kyoto,10,1049019,4,true,0,0,44
 Casual,kyoto,11,1153748,2,true,0,0,16
 Casual,kyoto,12,1258477,2,true,0,0,19
 Casual,kyoto,13,1363206,2,true,0,0,19
@@ -1165,7 +1165,7 @@ Club,kyoto,22,2305767,3,true,0,0,34
 Club,kyoto,23,2410496,2,true,0,0,28
 Club,kyoto,24,2515225,3,true,0,0,57
 Club,kyoto,25,2619954,2,true,0,0,36
-Club,kyoto,26,2724683,3,true,0,0,39
+Club,kyoto,26,2724683,3,true,0,0,45
 Club,kyoto,27,2829412,2,true,0,0,34
 Club,kyoto,28,2934141,2,true,0,0,34
 Club,kyoto,29,3038870,2,true,0,0,34
@@ -1228,9 +1228,9 @@ Expert,kyoto,25,2619954,2,true,0,0,48
 Expert,kyoto,26,2724683,2,true,0,0,37
 Expert,kyoto,27,2829412,2,true,0,0,39
 Expert,kyoto,28,2934141,2,true,0,0,61
-Expert,kyoto,29,3038870,2,true,0,0,80
+Expert,kyoto,29,3038870,2,true,0,0,123
 Master,kyoto,0,1729,1,true,0,0,181
-Master,kyoto,1,106458,1,true,0,0,58
+Master,kyoto,1,106458,1,true,0,0,95
 Master,kyoto,2,211187,1,true,0,0,51
 Master,kyoto,3,315916,1,true,0,0,142
 Master,kyoto,4,420645,2,true,0,0,75
@@ -1242,10 +1242,10 @@ Master,kyoto,9,944290,2,true,0,0,189
 Master,kyoto,10,1049019,2,true,0,0,187
 Master,kyoto,11,1153748,2,true,0,0,119
 Master,kyoto,12,1258477,2,true,0,0,187
-Master,kyoto,13,1363206,2,true,0,0,192
+Master,kyoto,13,1363206,2,true,0,0,204
 Master,kyoto,14,1467935,2,true,0,0,187
 Master,kyoto,15,1572664,2,true,0,0,190
-Master,kyoto,16,1677393,1,true,0,0,184
+Master,kyoto,16,1677393,2,true,0,0,187
 Master,kyoto,17,1782122,2,true,0,0,187
 Master,kyoto,18,1886851,2,true,0,0,187
 Master,kyoto,19,1991580,1,true,0,0,152

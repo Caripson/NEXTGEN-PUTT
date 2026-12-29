@@ -2,6 +2,7 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
+import { expeditionIds } from '../src/course/model'
 import { available } from '../src/course/catalog'
 import { compile } from '../src/course/geometry'
 import { validate } from '../src/course/validate'
@@ -16,7 +17,8 @@ import { localHoles } from './course-file'
 
 const args = process.argv.slice(2)
 const t = args.includes('--sv') ? sv : en
-const files = args.filter((arg) => arg !== '--sv')
+const advanced = args.includes('--expedition')
+const files = args.filter((arg) => arg !== '--sv' && arg !== '--expedition')
 const custom = files.length > 0
 const trials = Number(process.env.TRIALS ?? 30)
 if (!Number.isSafeInteger(trials) || trials < 1) {
@@ -28,7 +30,10 @@ if (!Number.isSafeInteger(trials) || trials < 1) {
 
 // Keep playlist positions even when a designer uses several copies of one hole.
 function inputs() {
-  if (!custom) return available.map((id) => ({ nav: new Navigation(compile(original(id))) }))
+  if (!custom)
+    return (advanced ? expeditionIds : available).map((id) => ({
+      nav: new Navigation(compile(original(id))),
+    }))
   return files.flatMap((file, f) =>
     localHoles(file, t).map((hole, i) => {
       const course = compile(hole)
@@ -136,7 +141,8 @@ for (const { nav, source } of courses) {
   }
 }
 mkdirSync('.artifacts', { recursive: true })
-const output = custom ? '.artifacts/studio-results.json' : '.artifacts/ai-results.json'
+const journal = advanced ? 'expedition' : 'ai'
+const output = custom ? '.artifacts/studio-results.json' : '.artifacts/' + journal + '-results.json'
 writeFileSync(output, JSON.stringify(all, null, 2))
 if (custom) console.log(output)
 function summary(level: string, id?: string) {
@@ -145,7 +151,7 @@ function summary(level: string, id?: string) {
   const completed = rows.filter((r) => r.finished).length
   return mean.toFixed(2) + ' / ' + ((100 * completed) / rows.length).toFixed(1) + '%'
 }
-if (!custom && trials === 30 && courses.length === 9) {
+if (!custom && trials === 30 && courses.length === (advanced ? expeditionIds : available).length) {
   const rows = all.map((r) =>
     [
       r.level,
@@ -160,11 +166,11 @@ if (!custom && trials === 30 && courses.length === 9) {
     ].join(','),
   )
   writeFileSync(
-    'docs/ai-trials.csv',
+    'docs/' + journal + '-trials.csv',
     ['level,hole,trial,seed,shots,finished,water,technicalResets,simulations', ...rows, ''].join('\n'),
   )
   const lines = [
-    '# CPU benchmark',
+    '# CPU benchmark · ' + (advanced ? 'Expedition' : 'World Tour'),
     '',
     'Each cell shows mean strokes (including penalties and capped holes) / percentage holed without a cap. A ball sunk on stroke eight is holed. All players had identical conditions for matching stroke numbers. A lower mean is better.',
     '',
@@ -177,12 +183,24 @@ if (!custom && trials === 30 && courses.length === 9) {
         },
       }) => '| ' + h.name + ' | ' + levels.map((level) => summary(level, h.id)).join(' | ') + ' |',
     ),
-    '| **All 270 holes per level** | ' + levels.map((level) => summary(level)).join(' | ') + ' |',
+    '| **All ' +
+      courses.length * trials +
+      ' holes per level** | ' +
+      levels.map((level) => summary(level)).join(' | ') +
+      ' |',
     '',
-    'Run `npm run benchmark` to reproduce the experiment. The ordinary importer loads each original. Match seeds are 1729 + 104729 × trial for trials 0–29. This gives 1,620 independent player-hole runs. Player index 0, hole index 0, minimum release tick 139, no stored solutions. The comparison uses the full per-level simulation budgets to avoid dependence on CPU scheduling. During play the worker also has a wall-clock deadline.',
+    'Run `npm run benchmark' +
+      (advanced ? ' -- --expedition' : '') +
+      '` to reproduce the experiment. The ordinary importer loads each original. Match seeds are 1729 + 104729 × trial for trials 0–29. This gives ' +
+      all.length.toLocaleString('en-US') +
+      ' independent player-hole runs. Player index 0, hole index 0, minimum release tick 139, no stored solutions. The comparison uses the full per-level simulation budgets to avoid dependence on CPU scheduling. During play the worker also has a wall-clock deadline.',
     '',
-    '[Raw per-trial results](ai-trials.csv) include the initial seed, water penalties, technical resets and simulations used. A local copy with planner timings is written to `.artifacts/ai-results.json`.',
+    '[Raw per-trial results](' +
+      journal +
+      '-trials.csv) include the initial seed, water penalties, technical resets and simulations used. A local copy with planner timings is written to `.artifacts/' +
+      journal +
+      '-results.json`.',
     '',
   ]
-  writeFileSync('docs/AI_RESULTS.md', lines.join('\n'))
+  writeFileSync(advanced ? 'docs/EXPEDITION_RESULTS.md' : 'docs/AI_RESULTS.md', lines.join('\n'))
 }

@@ -244,7 +244,7 @@ void main(){
   // Fade at grazing angles, retaining the lagoon colour under the course.
   float grazing=1.-.94*smoothstep(.096,.49,eye.y);
   color=mix(color,horizonTint,smoothstep(42.,148.,dist)*grazing*(.75+.25*ngNight.y));
-  color=mix(color,hazeColor,veil*smoothstep(8.,49.,dist));
+  color=mix(color,hazeColor,veil*smoothstep(8.,49.,dist)*mix(.19,1.,grazing));
   gl_FragColor=vec4(pow(clamp(color,0.,1.),vec3(2.2)),1.);
   #include <colorspace_fragment>
 }

@@ -3,6 +3,7 @@ import { Archive } from './replay/archive'
 import { Soundscape } from './audio/soundscape'
 import { RoundStore } from './storage/rounds'
 import { Opponent } from './ai/opponent'
+import { stance } from './input/stance'
 import { destination } from './rules/progression'
 import { participant, Setup } from './rules/setup'
 import { acceptTurn, leaders, nextHole, resumeStroke } from './rules/match'
@@ -17,7 +18,9 @@ import {
   direction,
   distance,
   normalAngle,
-  tourPlaces,
+  originalIds,
+  expeditionIds,
+  type OriginalId,
   flagFor,
   singleFlag,
   type Hole,
@@ -341,7 +344,7 @@ export class Game {
       }
       return
     }
-    const keys = ['studio', 'replays', 'match', 'tour'] as const
+    const keys = ['studio', 'replays', 'match', 'tour', 'expedition'] as const
     const action = keys.find((key) => url.searchParams.has(key))
     if (!action) return this.home()
     const value = url.searchParams.get(action)
@@ -349,6 +352,8 @@ export class Game {
     for (const key of [...keys, 'tool']) url.searchParams.delete(key)
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     try {
+      if (action === 'expedition' || (action === 'tour' && value === 'expedition'))
+        return await this.configure('expedition')
       const collection =
         (action === 'match' || action === 'studio') && starterRounds.find((r) => r.slug === value)
       if (collection) {
@@ -365,7 +370,7 @@ export class Game {
         value && (action === 'match' || action === 'studio') ? await bonusHole(value) : undefined
       if (this.closed) return
       if (extra && !playable(extra)) throw new Error('Unplayable example')
-      const original = tourPlaces.find((place) => place === value)
+      const original = originalIds.find((id) => id === value)
       if (action === 'match' || action === 'tour') {
         const selected = extra ? copyOf(extra, extra.name) : original
         return await this.configure(
@@ -810,9 +815,9 @@ export class Game {
     studio.invalidate()
   }
   async configure(
-    tour = false,
+    tour: boolean | 'expedition' = false,
     holes?: Hole[],
-    place?: Hole['conditions']['place'] | Hole,
+    place?: OriginalId | Hole,
     listName?: string,
   ) {
     this.arrangement = undefined
@@ -829,10 +834,11 @@ export class Game {
     this.world?.setTrace([])
     try {
       let loaded = 0
+      const ids = tour === 'expedition' ? expeditionIds : tour ? available : originalIds
       const originals = await Promise.all(
-        available.map(async (id) => {
+        ids.map(async (id) => {
           const h = await fetchHole(id)
-          this.progress = (++loaded / available.length) * 0.38
+          this.progress = (++loaded / ids.length) * 0.38
           this.changed()
           return h
         }),
@@ -840,7 +846,7 @@ export class Game {
       await this.library.open()
       if (sequence !== this.setupSequence) return
       const personal = this.library.holes.map((v) => v.hole).filter(playable)
-      this.setup = new Setup(tour, originals, personal, this.lang.player, holes)
+      this.setup = new Setup(!!tour, originals, personal, this.lang.player, holes)
       if (typeof place === 'object') this.setup.selected = this.setup.includeSnapshot(place)
       else if (place)
         this.setup.selected = Math.max(
@@ -859,11 +865,7 @@ export class Game {
   async chooseHole(index: number) {
     const setup = this.setup
     if (!setup) return
-    const n =
-      setup.tour || setup.mode === 'three' || setup.mode === 'nine'
-        ? setup.originals.length
-        : setup.courses.length
-    setup.selected = (index + n) % n
+    setup.selected = setup.wrap(index)
     const id = ++this.setupSequence
     this.previewing = true
     const next = compile(setup.hole)
@@ -1143,9 +1145,7 @@ export class Game {
     this.view = neutral()
     const b = this.ball
     this.aim =
-      b && this.round && active(this.round).strokes
-        ? direction(b, this.course.cup)
-        : this.course.tee.yaw
+      b && this.round && active(this.round).strokes ? stance(this.course, b) : this.course.tee.yaw
     this.view.yaw = this.aim
     this.changed()
   }
