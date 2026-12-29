@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { originals, placeName } from '../course/catalog'
-import { destination } from '../rules/progression'
+import { destination, ResultTimer } from '../rules/progression'
 import type { Game } from '../game'
 import { Icon } from './Icon'
 import './next.css'
@@ -18,14 +18,16 @@ export function NextHole({ g }: { g: Game }) {
   useEffect(() => {
     if (!automatic) return
     const index = r.index
-    const start = performance.now()
+    const timer = new ResultTimer(duration)
+    let request = 0
+    let visible = duration
     const hold = () => {
-      clearInterval(timer)
+      cancelAnimationFrame(request)
       setHeld(true)
       g.countDown = false
       g.changed()
     }
-    const timer = window.setInterval(() => {
+    const tick = () => {
       if (
         !g.countDown ||
         document.hidden ||
@@ -36,18 +38,23 @@ export function NextHole({ g }: { g: Game }) {
         g.transition
       )
         return hold()
-      const left = duration - Math.floor((performance.now() - start) / 1000)
-      if (left > 0) setSeconds(left)
-      else {
-        clearInterval(timer)
+      const left = timer.frame(performance.now())
+      if (!left) {
         void g.advanceHole()
+        return
       }
-    }, 100)
+      if (left !== visible) {
+        visible = left
+        setSeconds(left)
+      }
+      request = requestAnimationFrame(tick)
+    }
+    request = requestAnimationFrame(tick)
     const stop = new AbortController()
     for (const event of ['pointerdown', 'keydown', 'wheel', 'visibilitychange', 'pagehide'])
       window.addEventListener(event, hold, { capture: true, signal: stop.signal })
     return () => {
-      clearInterval(timer)
+      cancelAnimationFrame(request)
       stop.abort()
     }
   }, [automatic, g, r, duration])

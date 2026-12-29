@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { compile } from '../src/course/geometry'
 import { tourPlaces, singleFlag } from '../src/course/model'
-import { destination } from '../src/rules/progression'
+import { destination, ResultTimer } from '../src/rules/progression'
 import { createRound, type Round } from '../src/rules/match'
 import { participant } from '../src/rules/setup'
 import { original } from './helpers'
@@ -59,4 +59,26 @@ test('Respect the saved playlist order and never restart a completed match, play
     destination({ ...r, mode: 'quick', holes: [holes[1]], stage: 'final' })?.automatic,
     false,
   )
+})
+
+test('The scorecard starts on its first frame and keeps all countdown steps after a stall', () => {
+  for (const seconds of [5, 7]) {
+    const timer = new ResultTimer(seconds)
+    assert.equal(timer.frame(45000), seconds)
+    assert.equal(timer.frame(57000), seconds)
+    for (let ms = 100; ms <= 1000 * seconds; ms += 100) {
+      assert.equal(timer.frame(57000 + ms), Math.max(0, Math.ceil(seconds - (250 + ms) / 1000)))
+    }
+    assert.equal(timer.frame(90000), 0)
+    for (const hz of [30, 60, 120]) {
+      const normal = new ResultTimer(seconds)
+      const seen = new Set<number>()
+      for (let i = 0; i < seconds * hz; i++) seen.add(normal.frame((i * 1000) / hz))
+      assert.deepEqual(
+        [...seen],
+        Array.from({ length: seconds }, (_, i) => seconds - i),
+      )
+      assert.equal(normal.frame(seconds * 1000 + 0.01), 0)
+    }
+  }
 })

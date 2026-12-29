@@ -77,6 +77,8 @@
   min-width: 0;
 }
 .next-actions .primary small {
+  color: inherit;
+  font-weight: 650;
   font-size: 12px;
   display: block;
   margin-top: 3px;

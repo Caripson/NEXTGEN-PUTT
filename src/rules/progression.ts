@@ -33,3 +33,21 @@ export function destination(r: Round): Destination | undefined {
   const at = (i + 1) % tourPlaces.length
   return { kind: 'original', at, place: tourPlaces[at], automatic: r.mode === 'quick' && i >= 0 }
 }
+
+/** Start on the first presented results frame. A long layout, GPU or
+ * scheduling stall must not consume the whole opportunity to stay. */
+export class ResultTimer {
+  private remaining: number
+  private last?: number
+
+  constructor(seconds: number) {
+    this.remaining = seconds * 1000
+  }
+
+  frame(now: number) {
+    const elapsed = this.last === undefined ? 0 : now - this.last
+    this.last = now
+    this.remaining = Math.max(0, this.remaining - Math.max(0, Math.min(250, elapsed)))
+    return Math.ceil(this.remaining / 1000)
+  }
+}
