@@ -1188,7 +1188,7 @@ export const sv: Language = {
   soundtrack: 'Musikspår',
   byLocation: 'Efter plats',
   musicTip:
-    'Musiken dämpas när du laddar och medan bollen rullar. Sätt musiken på noll om du bara vill höra banans ljud.',
+    'Med ”Efter plats” får varje miljö sin egen musik. First Flight är menyns tema. Musiken dämpas när du laddar och medan bollen rullar.',
   artAttribution: 'Originalmusik · OpenAI Sound. HDRI-himlar · Poly Haven. Miljöljud · SFXMint.',
   reduced: 'Minskad rörelse',
   ghosts: 'Andra bollar',

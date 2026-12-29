@@ -5,6 +5,7 @@ import { mkdirSync, statSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { strict as assert } from 'node:assert'
+import { songs, type Song } from '../src/audio/suite'
 
 const source = process.argv[2] ?? '.artifacts/sound13'
 const master = join(source, 'master')
@@ -18,12 +19,32 @@ function render(...args: string[]) {
   })
 }
 
-const scores = [
+// id, tempo, complete bars, crossfade in seconds, gain dB, optional start in seconds.
+const scores: [Song, number, number, number, number, number?][] = [
   ['tidelines', 80, 16, 0.21, 0],
   ['night-crossing', 84, 24, 0.35, -3.6],
   ['stone-and-sky', 78, 28, 2.1, 6.35],
-] as const
-for (const [id, bpm, bars, overlap, gain] of scores) {
+  ['first-flight', 100, 24, 0.23, -4, 9.6],
+  ['morning-rye', 80, 16, 0.21, -2],
+  ['red-boathouse', 96, 22, 0.17, 4],
+  ['black-tide', 72, 24, 1.56, 0],
+  ['wind-wheel', 96, 20, 0.14, -2],
+  ['veranda', 90, 24, 0.19, -1.3],
+  ['paper-lanterns', 72, 24, 0.39, 3],
+  ['gold-leaf', 90, 20, 0.17, -1],
+  ['constellation', 72, 24, 1.21, -3],
+  ['pletna', 80, 24, 0.45, -2.5],
+  ['polar-silk', 80, 18, 2.38, 1.1],
+  ['night-local', 100, 24, 0.22, 0],
+  ['meridian', 90, 24, 0.33, 4.6],
+  ['blue-well', 96, 20, 0.18, -1],
+  ['heather-and-rain', 80, 16, 0.77, -0.7],
+  ['last-tram', 100, 24, 0.22, -3.2],
+]
+const selection = new Set(process.argv.slice(4))
+for (const [id, bpm, bars, overlap, gain, start = 0] of scores) {
+  if (selection.size && !selection.has(id)) continue
+  const headFrame = Math.round(start * 48000)
   const frames = Math.round((48000 * bars * 240) / bpm)
   const n = Math.round(48000 * overlap)
   const path = join(master, id + '.wav')
@@ -33,7 +54,7 @@ for (const [id, bpm, bars, overlap, gain] of scores) {
   assert.equal(pcm.readUInt32LE(24), 48000)
   assert.equal(pcm.readUInt16LE(22), 2)
   assert.equal(pcm.readUInt16LE(34), 16)
-  assert.ok(pcm.length >= 44 + (frames + n) * 4)
+  assert.ok(pcm.length >= 44 + (frames + n + headFrame) * 4)
   const out = Buffer.from(pcm.subarray(0, 44 + frames * 4))
   out.writeUInt32LE(out.length - 8, 4)
   out.writeUInt32LE(out.length - 44, 40)
@@ -43,8 +64,8 @@ for (const [id, bpm, bars, overlap, gain] of scores) {
     const inLevel = Math.sin(a) * scale
     const tailLevel = Math.cos(a) * scale
     for (const pos of [44 + i * 4, 46 + i * 4]) {
-      const head = pcm.readInt16LE(pos)
-      const tail = i < n ? pcm.readInt16LE(pos + frames * 4) : 0
+      const head = pcm.readInt16LE(pos + headFrame * 4)
+      const tail = i < n ? pcm.readInt16LE(pos + (headFrame + frames) * 4) : 0
       out.writeInt16LE(Math.round(head * inLevel + tail * tailLevel), pos)
     }
   }
@@ -62,11 +83,7 @@ for (const [id, bpm, bars, overlap, gain] of scores) {
     '-ar',
     '44100',
     '-metadata',
-    'title=' +
-      id
-        .split('-')
-        .map((x) => x[0].toUpperCase() + x.slice(1))
-        .join(' '),
+    'title=' + songs[id],
     '-metadata',
     'album=NEXTGEN PUTT',
     '-metadata',
@@ -75,6 +92,8 @@ for (const [id, bpm, bars, overlap, gain] of scores) {
   )
   console.log(id, frames / 48000, statSync(track).size)
 }
+
+if (selection.size && !selection.has('green')) process.exit(0)
 
 // One sample-accurate mono buffer. Three club attacks of 160 ms followed
 // by three 560 ms pocket sounds. Keep a little headroom for synthesized

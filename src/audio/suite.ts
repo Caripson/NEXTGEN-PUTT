@@ -1,18 +1,53 @@
 import type { Conditions, Place } from '../course/model'
 
+export const theme = 'first-flight'
 export const songs = {
-  tidelines: 'Tidelines',
+  [theme]: 'First Flight',
+  'morning-rye': 'Morning Rye',
+  'red-boathouse': 'Red Boathouse',
+  'black-tide': 'Black Tide',
+  'wind-wheel': 'Wind Wheel',
+  veranda: 'Veranda',
   'stone-and-sky': 'Stone & Sky',
+  'paper-lanterns': 'Paper Lanterns',
   'night-crossing': 'Night Crossing',
+  tidelines: 'Tidelines',
+  'gold-leaf': 'Gold Leaf',
+  constellation: 'Constellation',
+  pletna: 'Pletna',
+  'polar-silk': 'Polar Silk',
+  'night-local': 'Night Local',
+  meridian: 'Meridian',
+  'blue-well': 'Blue Well',
+  'heather-and-rain': 'Heather & Rain',
+  'last-tram': 'Last Tram',
 } as const
 export type Song = keyof typeof songs
 export type Playlist = 'auto' | Song
 export const soundtracks = ['auto', ...Object.keys(songs)] as Playlist[]
-export function scoreFor(env: Pick<Conditions, 'place' | 'daylight'>): Song {
-  if (env.daylight < 0.29 || env.place === 'singapore' || env.place === 'vik') return 'night-crossing'
-  if (['giza', 'wadi', 'cenote', 'highlands', 'kyoto', 'bagan', 'bled', 'waitomo'].includes(env.place))
-    return 'stone-and-sky'
-  return 'tidelines'
+export const concert: Record<Place, Exclude<Song, typeof theme>> = {
+  tylosand: 'morning-rye',
+  stockholm: 'red-boathouse',
+  vik: 'black-tide',
+  kinderdijk: 'wind-wheel',
+  madeira: 'veranda',
+  wadi: 'stone-and-sky',
+  kyoto: 'paper-lanterns',
+  singapore: 'night-crossing',
+  krabi: 'tidelines',
+  bagan: 'gold-leaf',
+  waitomo: 'constellation',
+  bled: 'pletna',
+  lofoten: 'polar-silk',
+  tokyo: 'night-local',
+  giza: 'meridian',
+  cenote: 'blue-well',
+  highlands: 'heather-and-rain',
+  rio: 'last-tram',
+}
+/** Time and weather change the ambience. Every destination keeps its own music. */
+export function scoreFor(env: Pick<Conditions, 'place'>, inMenu = false): Song {
+  return inMenu ? theme : concert[env.place]
 }
 export type Nature =
   | 'coast'

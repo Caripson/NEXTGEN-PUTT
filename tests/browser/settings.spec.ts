@@ -59,6 +59,9 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   const music = page.getByRole('slider', { name: /Music/ })
   await music.fill('35')
   for (const [key, duration] of [
+    ['first-flight', 57.6],
+    ['morning-rye', 48],
+    ['red-boathouse', 55],
     ['tidelines', 48],
     ['night-crossing', 68.57],
     ['stone-and-sky', 86.15],

@@ -1195,7 +1195,7 @@ export const en = {
   soundtrack: 'Soundtrack',
   byLocation: 'By location',
   musicTip:
-    'Music gets quieter as you pull back and while the ball rolls. Set music to zero for the sounds of the course alone.',
+    '“By location” gives each landscape its own score. First Flight is the menu theme. Music gets quieter as you pull back and while the ball rolls.',
   artAttribution:
     'Original music · OpenAI Sound. HDRI skies · Poly Haven. Environmental effects · SFXMint.',
   reduced: 'Reduce motion',

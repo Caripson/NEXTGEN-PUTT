@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
-import { songs, scoreFor, soundtracks, type Playlist } from '../audio/suite'
+import { songs, scoreFor, concert, theme, type Playlist } from '../audio/suite'
+import { placeName, originals } from '../course/catalog'
 import { Donate } from './Donate'
 import { Privacy } from './Privacy'
 import { KeyboardGuide } from './KeyboardGuide'
@@ -247,16 +248,18 @@ export function Settings({ g }: { g: Game }) {
                   value={p.soundtrack}
                   onChange={(e) => g.option('soundtrack', e.currentTarget.value as Playlist)}
                 >
-                  {soundtracks.map((id) => (
-                    <option key={id} value={id}>
-                      {id === 'auto' ? t.byLocation : songs[id]}
+                  <option value="auto">{t.byLocation}</option>
+                  <option value={theme}>{songs[theme]} · NEXTGEN PUTT</option>
+                  {originals.map(({ place }) => (
+                    <option key={place} value={concert[place]}>
+                      {songs[concert[place]]} · {placeName(place, t.studioLocations)}
                     </option>
                   ))}
                 </select>
               </label>
               <small className="audio-info">
                 {p.soundtrack === 'auto' && g.course && (
-                  <strong>{songs[scoreFor(g.course.hole.conditions)]} · </strong>
+                  <strong>{songs[scoreFor(g.course.hole.conditions, g.menuMusic)]} · </strong>
                 )}
                 {t.musicTip}
               </small>

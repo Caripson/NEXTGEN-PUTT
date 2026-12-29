@@ -394,6 +394,7 @@ export class Soundscape {
     paused: boolean,
     yaw: number,
     aiming = false,
+    menu = false,
   ) {
     const ac = this.ac
     if (!ac || ac.state !== 'running') return
@@ -440,6 +441,7 @@ export class Soundscape {
       clamp(speedOf(ball) / 8.8, 0, 1),
       ball.ground && ball.surface === 'sand',
       Math.sin((wind.bearing - yaw) * DEG),
+      menu,
     )
     const [tone, loudness] = roll[ball.surface]
     fade(rollSound.level.gain, loudness * Math.sqrt(speed), now, 0.024)

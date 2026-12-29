@@ -220,11 +220,12 @@ export class Recordings {
     speed: number,
     onSand: boolean,
     wind: number,
+    menu = false,
   ) {
     if (this.closed) return
     this.paused = paused || p.muted
     const now = this.ac.currentTime
-    const song = p.soundtrack === 'auto' ? scoreFor(c) : p.soundtrack
+    const song = p.soundtrack === 'auto' ? scoreFor(c, menu) : p.soundtrack
     const tag = [c.place, c.weather, p.ambient > 0, p.effects > 0, p.music > 0, song].join('/')
     // Keep silent channels warm during hand-off, replay and short pauses.
     if (!this.paused && tag !== this.previousTag) {

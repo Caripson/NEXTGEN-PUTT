@@ -457,6 +457,9 @@ export class Game {
     if (key === 'quality') this.world?.configure(this.prefs.quality)
     this.changed()
   }
+  get menuMusic() {
+    return this.screen === 'home' || (this.screen === 'settings' && this.returnScreen === 'home')
+  }
   keyboardHelp = false
   settings(keys = false) {
     this.keyboardHelp = keys
@@ -1562,6 +1565,7 @@ export class Game {
       this.screen === 'pause' || !!this.studio?.lab || (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
       this.canHit && !!this.input?.charge.active,
+      this.menuMusic,
     )
     if (drawWorld) {
       this.world.draw(frame, dt)

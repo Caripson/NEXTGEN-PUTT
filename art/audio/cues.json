@@ -101,5 +101,214 @@
         "description": "From above a city at night, one distant elevated modern electric passenger train approaches from the left, gently clacking wheels on the rails, subtle electric whine and air rushing by, passes to the right, and disappears to silence. No announcement."
       }
     ]
+  },
+  "first-flight": {
+    "seconds": 73,
+    "caption": {
+      "description": "Original instrumental sports adventure title theme, 100 BPM, live symphonic sound with an airy syncopated 4/4 lilt. Sunrise over an island golf course. A witty yet grand signature built around a falling sixth and two playful answering notes, first sung by solo French horn over sparkling marimba, pizzicato strings and a rising harp sweep, then blossoming into a big, warm and optimistic cinematic string and brass chord with timpani and a single suspended cymbal shimmer. Elegant counterpoint. After the opening logo the same theme becomes a relaxed, irresistibly tuneful instrumental groove with nylon guitar, warm woodwinds, upright bass, marimba, brushed drums, smooth strings and horn replies. Luminous D major with a brief turn through B minor and a surprising G minor into D major add nine. Beautiful legato performance, crisp clean transients, natural scoring stage with a wide, detailed stereo mix, instrumental throughout.",
+      "genres": [
+        "film score",
+        "instrumental",
+        "symphonic pop"
+      ],
+      "instruments": [
+        "French horn",
+        "marimba",
+        "orchestra",
+        "nylon guitar",
+        "brushed drums"
+      ]
+    },
+    "sections": [
+      {
+        "label": "The logo",
+        "start": 0,
+        "end": 9.6,
+        "description": "A self-contained four bar orchestral logo reveal. Start instantly with a striking harp and marimba sparkle. Noble horn melody. Strings and woodwinds race upwards to an exhilarating full orchestra major chord by second seven. The large cinematic chord rings out and resolves by 9.6 seconds."
+      },
+      {
+        "label": "On the green",
+        "start": 9.6,
+        "end": 28.8,
+        "description": "Suddenly intimate. Marimba, nylon guitar and soft bass pick the theme up with a brushed groove. Sunny, clever, irresistibly inviting."
+      },
+      {
+        "label": "Looking out to sea",
+        "start": 28.8,
+        "end": 48,
+        "description": "Warm horn over strings in a lyrical variation in B minor. Light pulse and soft brushes continue."
+      },
+      {
+        "label": "Out and back",
+        "start": 48,
+        "end": 73,
+        "description": "Joyful return in sunny D major, with woodwind answers. Keep gently dancing on through the end, seamless return to the quiet guitar and marimba groove."
+      }
+    ]
+  },
+  "morning-rye": {
+    "seconds": 76,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. In the dunes at first light on the Swedish coast. Soft felt piano opens a simple rising figure in F major with a floating sixth, answered by low mellow clarinet. A warm chamber bass, soft woven shaker, and barely brushed snare sway against a light ostinato. A very gentle chord change through A minor, B flat major seven, G minor nine, Csus. Peaceful and hopeful, like salt air. 80 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "red-boathouse": {
+    "seconds": 64,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. A playful little Swedish archipelago sail. Nylon mandola and accordion in intimate conversation above a gently swinging upright double bass and wire jazz brushes. A softly bouncing figure in G major slips into E minor, a sigh of A minor and a surprising C minor resolving over D. The accordion plays in short breaths and the mandola picks a quiet counterline. 96 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "black-tide": {
+    "seconds": 84,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Volcanic Icelandic beach. Patient and quietly awe-struck. Distinct low bowed cello pulses over soft granular piano and a distant glassy harmonium pad. Sparse pings of high prepared guitar echo into the space between the pulses. G Dorian through G minor add nine, B flat major seven, C six, F over A. A thread of high violin harmonics opens the view in the middle eight. 72 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "wind-wheel": {
+    "seconds": 64,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. A stately, lilting miniature for a turning windmill on a Dutch canal. Two interlocking layers, soft pizzicato viola in even quarters and a skipping wooden bassoon in short and long notes. Mellow celesta reflections and very restrained brushed percussion over a bouncy double bass. B flat major to F over A, G minor seven to E flat six, with an occasional chromatic passing chord. Wry, gracious and light-footed. 96 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "veranda": {
+    "seconds": 68,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. An ocean terrace on Madeira. Bright yet soft double-course Portuguese guitar ornaments and mellow classical guitar arpeggios over supple fretless bass, a crisp brushed frame drum and tiny shaker. Warm acoustic chamber colour. A minor nine to D minor six, G to C major seventh, with a quiet E7 turn that opens a little smile. A gentle skip like a walk along a cliff. 90 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "paper-lanterns": {
+    "seconds": 84,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. A Japanese garden in gentle rain. Sparse expressive koto plucks with pitch bends, light breathy bamboo flute in brief calls, double bass pizzicato, brushed hand percussion and the softest Rhodes chords. The theme leaves pauses. D minor pentatonic colours shade into F major over C and G six over D. A curious, delicate air with a softly dancing pulse. 72 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "gold-leaf": {
+    "seconds": 68,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Wide view over the sunlit temples and lacquered brick of Bagan. Rippling Burmese saung harp and round wooden tuned xylophone answering in bright pentatonic runs, a warm sonorous bass line and soft fingertip hand drums. An open D drone shifts to G major add nine, E minor and back to D via A suspended. An unhurried feeling of lifting off the ground. 90 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "constellation": {
+    "seconds": 84,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Travel through a glowworm cave in New Zealand. An intimate celestial sound. Single liquid glass marimba notes in long stereo echoes over a breathing analog pad, deep bowed bass, a distant cor anglais and muted electronic heartbeat. Rich B minor nine to D six, luminous G major seven and F sharp suspended, with high bell overtones gradually appearing in the middle. Airy and mysterious. 72 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "pletna": {
+    "seconds": 76,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. The still surface of a Slovenian alpine lake in warm October light. Expressive slow unison of clarinet and cello over bright, delicate hammered dulcimer and fingerpicked acoustic guitar in a repeating rocking figure. Tender chamber folk song without words. Warm E flat major, C minor seven, A flat major seven, F minor nine over B flat. Introduce a little woodwind canon in the second phrase. 80 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "polar-silk": {
+    "seconds": 76,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Green auroras and warm harbour lanterns among the Lofoten mountains. Nordic ensemble. Soft broad Hardanger fiddle, sympathetic strings shimmering over muted plucked bass, felt piano and a warm, steadily pulsing filtered synth. Broad upward leaps with clear pauses. A Dorian ground, A minor nine, G over B, D over F sharp, E minor. Bittersweet and quietly brave with an almost imperceptible brushed groove. 80 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "night-local": {
+    "seconds": 62,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Tokyo at night, neon reflections on rooftop terraces. Mellow syncopated city pop. Clean muted electric guitar chops with a chorus shimmer, short cool alto sax answers, warm electric piano extended chords, nimble but rounded electric bass and a restrained rim and snare groove. F sharp minor ninth, B thirteenth, E major ninth and a passing G sharp minor. Understated and effortlessly mobile. 100 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "meridian": {
+    "seconds": 68,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Golden limestone and long shadows on the Giza plateau. Egyptian acoustic ensemble with articulate oud as warm soloist. Silky bowed strings answer in a low register while a muted riq and gentle darbuka keep a spacious rhythmic sway. A slowly undulating bass under a D minor ground, occasional flat second and a raised seventh leading back to the tonic. Sun-baked and noble with precise delicate ornaments. 90 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "blue-well": {
+    "seconds": 64,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. The turquoise water of a Yucatan sinkhole under a brilliant canopy. A light Latin syncopation. Warm Mexican requinto guitar and a palm-muted bass take turns over sparse soft congas, brushed guiro and an airy alto flute. Tender E minor nine to A minor seven, a suspended D turns into a bright G major and B seven. A little downward spiral in the melody opens into an airy high register. 96 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "heather-and-rain": {
+    "seconds": 76,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. Mist and heather on a Scottish hillside. Resonant open-tuned folk guitar, a quiet Celtic harp, warm low whistle with a tender Scots snap in the melody, very light brushed bodhran, gentle string bass. G major gently coloured by a flattened seventh via C over G, E minor seven and D suspended. Joy and nostalgia in equal parts. Leave long breaths between phrases. 80 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
+  },
+  "last-tram": {
+    "seconds": 62,
+    "caption": {
+      "description": "Original instrumental background score for a cinematic miniature golf world tour. The sun touching the beaches and Sugarloaf Mountain in Rio de Janeiro. Relaxed Brazilian bossa nova. Syncopated nylon guitar, soft pandeiro, lyrical warm flugelhorn, acoustic bass, understated syncopated piano answers. A bright A major nine, a turn through C sharp minor, B minor nine and E thirteen, with an elegant chromatic descending bass. Celebratory and effortless with a final glimpse of the opening motif. 100 BPM, soft and steady 4/4. Make it loop cleanly. The pulse is already in motion on the first beat. Three eight-bar phrases, the first introduces a memorable tune in short phrases, the second is a variation with some space, the third returns to the first texture. Continue that groove through the end with no fade or final cadence. Nuanced players, clean immersive stereo, restrained dynamics and natural space. Leave plenty of room for gameplay. Music only, no voices, no sound effects.",
+      "genres": [
+        "instrumental",
+        "game soundtrack",
+        "chamber music"
+      ]
+    }
   }
 }
