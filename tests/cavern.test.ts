@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { point, seeded } from '../src/course/model'
+import { compile, WATER } from '../src/course/geometry'
+import { plunge, cutPool, lip, runout } from '../src/course/plunge'
+import { dryGround } from '../src/course/shore'
+import { part, distance, point, seeded } from '../src/course/model'
 import { cascades } from '../src/render/cenote'
 import { sceneryBounds } from '../src/render/clearance'
 import { Art, disposeTree } from '../src/render/art'
 import { quartz } from '../src/render/objects/crystal'
 import { decor } from '../src/render/props'
-import { lane } from './helpers'
+import { lane, original } from './helpers'
 
 test('Quartz stays closed at tilted shoulders, at both tessellation levels and along a thin vein', () => {
   for (const fine of [true, false]) {
@@ -64,6 +67,12 @@ test('Background falls, rock faces and spray are set back from narrow tees and r
             const flow = o.geometry.getAttribute('flow')
             assert.equal(flow.count, o.geometry.getAttribute('position').count)
             assert.ok(flow.array.every(Number.isFinite))
+            const edge = o.geometry.getAttribute('jet')
+            assert.equal(edge.count, flow.count)
+            assert.ok(edge.array.every(Number.isFinite))
+            const series = new Set<number>()
+            for (let j = 0; j < flow.count; j++) if (flow.getW(j) > 0) series.add(edge.getY(j))
+            assert(series.size > 6)
           }
           if (o instanceof T.Points) mist++
         })
@@ -73,4 +82,53 @@ test('Background falls, rock faces and spray are set back from narrow tees and r
       }
     }
   }
+})
+
+test('The fall starts at its own lip and meets the pool at every scale and rotation, including high authored anchor points', () => {
+  for (const id of ['jade-hollow', 'cenote-dive'] as const) {
+    const c = compile(original(id))
+    for (const p of c.hole.parts.filter((q) => q.decor === 'waterfall')) {
+      const { center, h, level, drop, duration } = plunge(p, c)
+      assert.equal(level, WATER)
+      assert(Math.abs(drop - (9.81 * duration * duration) / 2) < 1e-8)
+      assert(Math.abs(p.y + h * lip - drop - level) < 1e-8)
+      assert(Math.abs(distance(center, p) - runout * h) < 1e-7)
+      assert(cutPool(c, center.x, center.z, p.y + 0.5) < WATER)
+      assert.equal(cutPool(c, p.x + h, p.z, 1), 1)
+      assert(!dryGround(c, center.x, center.z))
+    }
+  }
+  for (const mirror of [true, false])
+    for (const scale of [0.56, 2, 7]) {
+      const p = {
+        ...part('decor', 'waterfall', 12, -3, -0.17, scale * 185),
+        decor: 'waterfall' as const,
+        mirror,
+        height: scale,
+        mount: 'auto' as const,
+      }
+      const course = lane({}, [p])
+      const { center } = plunge(p, course)
+      const { group } = decor([p], true, undefined, course)
+      const mesh: T.Mesh[] = []
+      group.traverse((o) => {
+        if (o instanceof T.Mesh && o.material.userData.finish === 'cascade') mesh.push(o)
+      })
+      const geo = mesh[0].geometry
+      const flow = geo.getAttribute('flow'),
+        pos = geo.getAttribute('position')
+      let close = Infinity,
+        ends = 0
+      for (let j = 0; j < flow.count; j++) {
+        if (flow.getW(j) < 0) {
+          close = Math.min(close, Math.hypot(pos.getX(j) - center.x, pos.getZ(j) - center.z))
+        } else if (flow.getZ(j) === 1) {
+          assert(pos.getY(j) <= center.y)
+          ends++
+        }
+      }
+      assert(close < 0.055 * scale)
+      assert(ends >= 16)
+      disposeTree(group)
+    }
 })

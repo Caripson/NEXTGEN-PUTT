@@ -1,9 +1,9 @@
-/** The score is committed at the instant of contact. The remaining motion
- * belongs to the presentation, sampled identically on a replay seek. */
+/** The journal keeps a fixed loss plane for every course. Projecting the
+ * last fall onto local scenery must never change a stroke or its clock. */
 import { clamp, point } from '../course/model'
 import { R, WATER, floorAt, patchAt, planeY, type Course } from '../course/geometry'
 import { dryGround } from '../course/shore'
-import type { PhysicsEvent } from '../simulation/physics'
+import { speedOf, type Simulation, type PhysicsEvent } from '../simulation/physics'
 import { HZ } from '../simulation/world'
 import type { Positions } from './flight'
 
@@ -23,21 +23,59 @@ export function replayImpact(c: Course, e: PhysicsEvent): PhysicsEvent {
       }
     : e
 }
+export type Impact = { frame: number; event: PhysicsEvent }
+/** As soon as a descending ball passes the last playable deck, record its
+ * first intersection with dry terrain. The rules, AI and raw flight still
+ * advance to the same loss tick, even after the author adds a new island. */
+export function landfall(c: Course, s: Simulation): Impact | undefined {
+  const b = s.ball
+  if (
+    s.inCup ||
+    b.ground ||
+    b.vy > 0 ||
+    (b.y - R >= c.bounds.minY - 0.037 && s.outcome !== 'water') ||
+    s.outcome === 'sunk'
+  )
+    return
+  const shore = dryGround(c, b.x, b.z)
+  if (!shore || b.y - R > shore.y || patchAt(c, b.x, b.y - R, b.z)?.kind === 'water') return
+  const event: PhysicsEvent = {
+    kind: 'out',
+    tick: s.tick,
+    x: b.x,
+    y: shore.y + R,
+    z: b.z,
+    energy: s.outcome === 'moving' ? speedOf(b) : (s.events.at(-1)?.energy ?? 0),
+    material: shore.soil === 'sand' ? 'sand' : shore.soil === 'rock' ? 'stone' : 'rough',
+  }
+  return { frame: s.age, event }
+}
+export function localEvents(s: Simulation, impact?: Impact) {
+  if (!impact || s.outcome !== 'water') return s.events
+  return [
+    ...s.events.filter((e) => e.kind !== 'splash' && e.kind !== 'out' && e.tick <= impact.event.tick),
+    impact.event,
+  ]
+}
 export function lossKey(v: {
+  impact?: Impact
   events?: PhysicsEvent[]
   loss?: 'landLoss' | 'sandLoss' | 'water'
 }): 'landLoss' | 'sandLoss' | 'water' {
-  const hit = v.events?.at(-1)
+  const hit = v.impact?.event ?? v.events?.at(-1)
   return v.loss ?? (hit?.kind === 'out' ? (hit.material === 'sand' ? 'sandLoss' : 'landLoss') : 'water')
 }
 
 export function immerse(c: Course, track: Positions, elapsed: number, animate = true) {
-  const { stride, length, data } = track
+  const { stride, data } = track
+  const length = track.impact?.frame ?? track.length
+  elapsed += (track.length - length) / HZ
   const i = length * stride
-  const x = data[i],
-    y = data[i + 1],
-    z = data[i + 2]
-  const patch = patchAt(c, x, y - R, z)
+  const contact = track.impact?.event
+  const x = contact?.x ?? data[i],
+    y = contact?.y ?? data[i + 1],
+    z = contact?.z ?? data[i + 2]
+  const patch = !contact ? patchAt(c, x, y - R, z) : undefined
   const sea = patch?.kind !== 'water'
   const floor = !sea && patch.drape ? floorAt(c, x, z, y + 0.02) : undefined
   const edge = sea && (Math.abs(x) > 160 || Math.abs(z) > 160)

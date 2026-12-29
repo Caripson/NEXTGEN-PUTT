@@ -1,3 +1,4 @@
+import { landfall, localEvents, type Impact } from './immersion'
 import { phaseAt, type Course } from '../course/geometry'
 import { clamp, distance, mix, point, surfaces, type Hole, type Point } from '../course/model'
 import { active, createRound, current, type Player, type Round } from '../rules/match'
@@ -33,12 +34,14 @@ export interface Clip {
   stride: number
   data: Float32Array
   events: PhysicsEvent[]
+  impact?: Impact
   favorite: boolean
 }
 export class Recorder {
   private frames: number[] = []
   private stride: number
   private last = -1
+  private impact?: Impact
   private base
   constructor(
     private c: Course,
@@ -67,6 +70,7 @@ export class Recorder {
     if (s.age === this.last) return
     if (s.age !== this.last + 1) throw Error('Missing replay sample')
     this.last = s.age
+    this.impact ??= landfall(this.c, s)
     const b = s.ball,
       h = this.c.hole.conditions
     const wind = windAt(h, s.seed, s.tick)
@@ -99,7 +103,8 @@ export class Recorder {
       stride: this.stride,
       length: s.age,
       data: Float32Array.from(this.frames),
-      events: structuredClone(s.events),
+      events: structuredClone(localEvents(s, this.impact)),
+      ...(this.impact && s.outcome === 'water' ? { impact: this.impact } : {}),
       favorite: false,
     }
   }

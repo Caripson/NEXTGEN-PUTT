@@ -1,5 +1,4 @@
 /** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · MIT */
-import { dryGround } from '../course/shore'
 import { inSweep } from '../course/sweep'
 import { underfoot } from '../course/contour'
 import {
@@ -439,16 +438,6 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
   }
   // The sealed cup can extend below the surrounding water on a low green.
   if (cupContact(c, s, dt)) return
-  // Gravity has taken the ball below every playable triangle. An exposed
-  // beach or island here is a dry loss, never a new solid playing surface.
-  if (!wasGround && b.vy <= 0 && b.y - R < c.bounds.minY - 0.037) {
-    const shore = dryGround(c, b.x, b.z)
-    if (shore && b.y - R <= shore.y) {
-      b.y = shore.y + R
-      finish(s, 'water', shore.soil === 'sand' ? 'sand' : shore.soil === 'rock' ? 'stone' : 'rough')
-      return
-    }
-  }
   if (b.y < WATER + R) {
     finish(s, 'water')
     return

@@ -1,3 +1,4 @@
+import { riverInput, riverMotion, riverVaryings, whiteWater } from './whitewater'
 import * as T from 'three'
 import { WATER } from '../../course/geometry'
 import { caps, precipitation } from './settling'
@@ -634,26 +635,7 @@ const finishes: Record<Finish, string> = {
     relief=.017*strata+.012*bed+.004*veins+.002*fold+.008*lichen;
     sheen=.026+.241*wet;
   `,
-  cascade: `
-    // Advection in free-fall time stretches the streaks as water speeds up.
-    vec2 sheet=vNgFlow.xy;
-    float spray=vNgFlow.z;
-    bool pool=vNgFlow.w<0.;
-    vec2 st=vec2(sheet.x,(sheet.y-ngClock)*.83);
-    vec3 stream=texture2D(ngWave,st*vec2(.831,.416)).rgb;
-    vec3 strand=texture2D(ngWave,st*vec2(2.16,.727)+stream.xy*.064).rgb;
-    float drift=texture2D(ngWave,st*vec2(3.64,.261)+.034*strand.yx).b;
-    float mist=smoothstep(.668,.992,spray);
-    float white=smoothstep(.236,.824,drift*.52+strand.r*.61+.21*stream.b-.139);
-    float foam=smoothstep(.38,.93,white+mist*.37+.217*(1.-smoothstep(.0,.32,spray)));
-    float fade=pool?clamp(vNgFlow.w+1.5,0.,1.):.78+.22*vNgFlow.w;
-    float mask=pool?fade*(.485+.512*white):(.36+.51*white+.132*mist)*fade;
-    diffuseColor.a*=mask;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),.78*foam+.21*mist);
-    totalEmissiveRadiance+=mix(vec3(.017,.046,.054),vec3(.269,.383,.438),foam)*(.23+.88*ngDay);
-    relief=.017*(white+stream.r);
-    sheen=.61;
-  `,
+  cascade: whiteWater,
   firestone: `
     float stone=grayOf(naturalRock(p*1.17,w));
     float light=smoothstep(-.217,.57,.45*vNgLocal.y-vNgLocal.z);
@@ -830,20 +812,20 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
            diffuseColor.rgb*=ink;
            totalEmissiveRadiance*=ink;`,
         )
-      const falling = finish === 'cascade' ? 'varying vec4 vNgFlow;\n' : ''
+      const falling = finish === 'cascade' ? riverVaryings : ''
       const facade = finish === 'city' || finish === 'ashlar' ? 'varying vec3 vNgFacet;\n' : ''
       shader.vertexShader =
-        (falling ? 'attribute vec4 flow;\n' + falling : '') +
+        (falling ? riverInput + falling : '') +
         facade +
         vary +
         shader.vertexShader.replace(
           '#include <project_vertex>',
           `
+        ${falling ? riverMotion : ''}
         #include <project_vertex>
         vNgNormal=inverseTransformDirection(transformedNormal,viewMatrix);
         ngWorld=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz+cameraPosition;
         vNgLocal=position;
-        ${falling ? 'vNgFlow=flow;' : ''}
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
           ${finish === 'firestone' || finish === 'cinders' || finish === 'bamboo' ? 'vNgLocal=position;' : ''}

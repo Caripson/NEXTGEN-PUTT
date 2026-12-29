@@ -1,3 +1,5 @@
+import { bankHeight, fillAt, reachOf, type Root } from '../../course/footing'
+import { cutPool } from '../../course/plunge'
 import * as T from 'three'
 import { clamp, point, seeded, type Place, type Point } from '../../course/model'
 import { islands, bankLimit, type Soil } from '../../course/landform'
@@ -10,12 +12,7 @@ import type { Detail } from '../types'
 
 /** Adjacent roots at one level share a shoreline. These banks are entirely
  * decorative. No triangles are added to the ball or AI collision mesh. */
-export interface Root extends Point {
-  soil: Soil
-  radius: number
-  box?: { w: number; l: number; yaw: number }
-}
-
+export type { Root } from '../../course/footing'
 interface Node extends Point {
   v: number
   index: number
@@ -39,37 +36,22 @@ function field(roots: Root[], detail: Detail, total: number) {
   const grid = new Map<number, Node>()
   for (const p of roots) {
     const n = Math.ceil((size(p) * 1.24) / step) + 1
-    const box = p.box
-    const co = box ? Math.cos(box.yaw) : 0,
-      si = box ? Math.sin(box.yaw) : 0
-
+    const reach = reachOf(p)
     const ix = Math.round(p.x / step),
       iz = Math.round(p.z / step)
-    const phase = p.x * 3.47 - p.z * 2.52
     for (let j = iz - n; j <= iz + n; j++)
       for (let i = ix - n; i <= ix + n; i++) {
         const k = i + j * row
         const x = i * step,
           z = j * step
-        const dx = x - p.x,
-          dz = z - p.z
-        const a = Math.atan2(dx, dz)
-        const reach =
-          1 +
-          0.088 * Math.sin(a * 3 + phase) +
-          0.055 * Math.cos(a * 7 - phase) +
-          0.021 * Math.sin(a * 13 - 2 * phase)
-        const u = box ? Math.max(0, Math.abs(dx * co + dz * si) - box.w) : dx
-        const vEdge = box ? Math.max(0, Math.abs(dx * si - dz * co) - box.l) : dz
-        const d = Math.sqrt(u * u + vEdge * vEdge) / (reach * p.radius)
+        const d = reach(x, z)
         if (d > 1.06 + (1.6 * step) / p.radius) continue
         let q = grid.get(k)
         if (!q) {
           q = { x, y: WATER, z, v: 0, index: -1 }
           grid.set(k, q)
         }
-        const shore = p.soil === 'rock' ? 3.88 : 2.67
-        const v = 1 - Math.min(1, Math.max(0, d - 0.16) / 0.91) ** shore
+        const v = fillAt(p, d)
         q.v += v * (1 - q.v)
       }
   }
@@ -104,14 +86,11 @@ export function banks(course: Course, roots: Root[], detail: Detail, land = isla
       const { grid, step } = field(entries, detail, roots.length)
       const rnd = seeded(Math.round(3123 + first.x * 519 + first.z * 911))
       const level = first.y
-      const skirt = WATER - Math.max(0.09, (level - WATER) * 0.215)
-      const cap = level + 0.003
       for (const q of grid.values()) {
         const { x, z, v } = q
         const waves = Math.sin(9.4 * x + z * 2.38) * Math.cos(6.6 * z - 3.1 * x)
-        const lift = soil === 'rock' ? 0.077 : 0.024
-        const target = Math.min(cap, skirt + (cap - skirt) * v + lift * waves * 4 * v * (1 - v))
-        q.y = bankLimit(course, x, z, step, target)
+        const target = bankHeight(soil, level, x, z, v)
+        q.y = bankLimit(course, x, z, step, cutPool(course, x, z, target))
         const l = 0.51 + 0.45 * v + 0.108 * waves + 0.08 * Math.sin(5.71 * x - 9.17 * z)
         q.index = positions.length / 3
         positions.push(x, q.y, z)

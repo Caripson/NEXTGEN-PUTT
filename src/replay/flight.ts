@@ -2,6 +2,7 @@
  * Fixed-tick centre samples retain the actual bank and landing points even if
  * a display frame spans several simulation steps. Nothing here changes a shot.
  */
+import type { Impact } from './immersion'
 import type { Point } from '../course/model'
 import { MAX_TICKS, type Simulation } from '../simulation/physics'
 import { HZ } from '../simulation/world'
@@ -16,6 +17,7 @@ export const shells = [
 export const trailTicks = Math.round(HZ * 0.36)
 export const trailMetres = 1.84
 export interface Positions {
+  impact?: Impact
   data: Float32Array
   stride: number
   length: number
@@ -32,10 +34,14 @@ export interface Motion {
 export class Flight implements Positions {
   readonly data = new Float32Array((MAX_TICKS + 1) * 3)
   readonly stride = 3
+  impact?: Impact
   length = 0
   coast = 0
   write(tick: number, p: Point) {
-    if (tick === 0) this.coast = 0
+    if (tick === 0) {
+      this.coast = 0
+      this.impact = undefined
+    }
     const base = 3 * tick
     this.data[base] = p.x
     this.data[base + 1] = p.y

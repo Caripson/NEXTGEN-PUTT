@@ -115,6 +115,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, cours
     emissive = new Art(),
     paper = new Art()
   const kit = batches(detail)
+  kit.fall.course = course
   kit.pennants.alpine = course?.hole.conditions.place === 'bled'
   const pads = new Art('cloth')
   const quality = detail ? (parts.length > 80 ? 'medium' : 'high') : 'low'

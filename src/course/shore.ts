@@ -4,7 +4,9 @@
  */
 import { clamp, mix, point } from './model'
 import { DECK, WATER, type Course } from './geometry'
-import { islands, type Soil } from './landform'
+import { bankHeight, fillAt, footing, reachOf, type Root } from './footing'
+import { cutPool } from './plunge'
+import { bankLimit, islands, type Soil } from './landform'
 import { designBounds } from './objects'
 type Rect = Pick<Course['bounds'], 'minX' | 'maxX' | 'minZ' | 'maxZ'>
 
@@ -212,6 +214,24 @@ function beach(c: Course): (x: number, z: number) => number {
   }
 }
 
+// Root levels merge by material, just as neighbouring trees share one
+// backing island in the editor. Exclude piers and building plinths.
+function ledges(c: Course) {
+  const groups = new Map<
+    string,
+    { soil: Soil; level: number; entries: { p: Root; at: ReturnType<typeof reachOf> }[] }
+  >()
+  for (const part of c.hole.parts)
+    if (part.kind === 'decor') {
+      const p = footing(c, part)
+      if (!p || typeof p === 'string') continue
+      const key = p.soil + '/' + p.y
+      if (!groups.has(key)) groups.set(key, { soil: p.soil, level: p.y, entries: [] })
+      groups.get(key)!.entries.push({ p, at: reachOf(p) })
+    }
+  return [...groups.values()]
+}
+const banks = new WeakMap<Course, ReturnType<typeof ledges>>()
 const beaches = new WeakMap<Course, ReturnType<typeof beach>>()
 export function dryGround(c: Course, x: number, z: number) {
   let bed = beaches.get(c)
@@ -221,6 +241,27 @@ export function dryGround(c: Course, x: number, z: number) {
   }
   let y = bed(x, z),
     soil: Soil = 'sand'
+  let bases = banks.get(c)
+  if (!bases) {
+    bases = ledges(c)
+    banks.set(c, bases)
+  }
+  for (const group of bases) {
+    if (group.level + 0.003 <= y) continue
+    let cover = 0
+    for (const { p, at } of group.entries) {
+      const size = 1.36 * p.radius + (p.box ? Math.hypot(p.box.l, p.box.w) : 0)
+      if (Math.abs(x - p.x) > size || Math.abs(z - p.z) > size) continue
+      cover += fillAt(p, at(x, z)) * (1 - cover)
+    }
+    if (!cover) continue
+    const bank = bankHeight(group.soil, group.level, x, z, cover)
+    const h = bankLimit(c, x, z, 0, cutPool(c, x, z, bank))
+    if (h > y) {
+      y = h
+      soil = group.soil
+    }
+  }
   for (const island of islands(c)) {
     const h = island.at(x, z)
     if (h !== undefined && h > y) {

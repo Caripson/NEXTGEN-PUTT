@@ -461,7 +461,10 @@ export class World {
         finish === undefined &&
         (['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly),
     }
-    const focus = this.rig.update(c, frame.view, delta, this.w, this.h, finish)
+    const view = frame.entry?.dry
+      ? { ...frame.view, focus: frame.entry.centre, chase: undefined }
+      : frame.view
+    const focus = this.rig.update(c, view, delta, this.w, this.h, finish)
     this.materials.skybox.preview(t.ambience ?? c.hole.conditions, this.detail === 'high')
     const entry = frame.entry
     this.particles.configure(this.particleMode, this.detail === 'low', t.reduced)
@@ -478,7 +481,7 @@ export class World {
     } else u.ngSalute.value.x = -1
     u.ngDay.value = t.daylight
     u.ngClock.value = t.reduced ? 0 : t.seconds
-    u.ngGust.value.set(t.wind.x, t.wind.z)
+    u.ngGust.value.set(t.wind.x, t.wind.z).multiplyScalar(t.reduced || t.plan ? 0 : 1)
     u.ngSun.value.copy(this.air.key.position).sub(this.air.key.target.position).normalize()
     const lights = (t.ambience ?? c.hole.conditions).lights
     u.ngLights.value = lights

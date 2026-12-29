@@ -1,7 +1,7 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Flight, afterglow } from './replay/flight'
-import { immerse, rippleTime, lossKey, replayImpact } from './replay/immersion'
+import { immerse, rippleTime, lossKey, replayImpact, landfall } from './replay/immersion'
 import { Archive } from './replay/archive'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
@@ -1332,8 +1332,16 @@ export class Game {
     this.sounds(s)
   }
   private sounds(s: Simulation) {
-    while (this.soundIndex < s.events.length)
-      this.audio.effect(s.events[this.soundIndex++], this.course!.hole.conditions.place)
+    const c = this.course!
+    const contact = this.flight.impact ? undefined : landfall(c, s)
+    if (contact) {
+      this.flight.impact = contact
+      this.audio.effect(contact.event, c.hole.conditions.place)
+    }
+    while (this.soundIndex < s.events.length) {
+      const e = s.events[this.soundIndex++]
+      if (!this.flight.impact) this.audio.effect(replayImpact(c, e), c.hole.conditions.place)
+    }
   }
   private endStroke(s: Simulation) {
     const r = this.round!
@@ -1353,7 +1361,7 @@ export class Game {
       this.attempts.push({
         name: r.players[index].name,
         remaining: distance(nextLie(s), this.course!.cup),
-        loss: lossKey(s),
+        loss: lossKey(this.flight.impact ? this.flight : s),
         outcome: s.outcome,
       })
       this.world?.setTrace(trace(this.challenge))
@@ -1364,7 +1372,7 @@ export class Game {
     const t = this.lang
     this.toast =
       s.outcome === 'water'
-        ? t[lossKey(s)]
+        ? t[lossKey(this.flight.impact ? this.flight : s)]
         : s.outcome === 'fault'
           ? t.fault
           : r.seats[index].max
@@ -1579,8 +1587,14 @@ export class Game {
             : undefined,
           hidden: this.playback.done && clip.outcome === 'sunk',
           entry:
-            this.playback.done && clip.outcome === 'water'
-              ? immerse(c, clip, this.playback.coast, this.showEffects)
+            clip.outcome === 'water' &&
+            (this.playback.done || (clip.impact && this.playback.cursor >= clip.impact.frame))
+              ? immerse(
+                  c,
+                  clip,
+                  this.playback.coast + (this.playback.cursor - clip.length) * DT,
+                  this.showEffects,
+                )
               : undefined,
           guide: 'off',
           aim: yaw,
@@ -1656,7 +1670,7 @@ export class Game {
           : undefined,
       hidden: scored,
       entry:
-        this.sim?.outcome === 'water'
+        this.sim?.outcome === 'water' || (this.sim?.outcome === 'moving' && this.flight.impact)
           ? immerse(c, this.flight, this.flight.coast, this.showEffects)
           : undefined,
       guide: this.canHit ? this.prefs.assist : 'off',
