@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Materials } from './surfaces/library'
+import { panorama } from './surfaces/panorama'
 import { groundColour } from './surfaces/pigment'
 import { R, floorAt, patchAt, planeY, type Course } from '../course/geometry'
 import { clamp, point, type Point } from '../course/model'
@@ -101,7 +102,7 @@ function dimples() {
   map.needsUpdate = true
   return map
 }
-type Light = Pick<Materials['uniforms'], 'ngSun' | 'ngDisc' | 'ngDay'>
+type Light = Pick<Materials['uniforms'], 'ngSun' | 'ngDisc' | 'ngDay' | 'ngSky' | 'ngCapture' | 'ngWet'>
 export function ballMesh(
   style: Style,
   normal = dimples(),
@@ -123,9 +124,13 @@ export function ballMesh(
       ngSun: light?.ngSun ?? sun,
       ngDisc: light?.ngDisc ?? sun,
       ngDay: light?.ngDay ?? { value: 0.72 },
+      ngSky: light?.ngSky ?? { value: null },
+      ngCapture: light?.ngCapture ?? { value: new T.Vector3() },
+      ngWet: light?.ngWet ?? { value: 0 },
     })
     shader.fragmentShader =
-      'uniform vec3 ngSun,ngDisc;uniform float ngDay;uniform vec4 ngBounce;\n' +
+      panorama +
+      'uniform vec3 ngSun,ngDisc;uniform float ngDay,ngWet;uniform vec4 ngBounce;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -138,26 +143,38 @@ export function ballMesh(
       vec3 skylight=mix(vec3(.32,.43,.815),vec3(.69,.86,1.),ngDay);
       vec3 key=mix(vec3(1.,.51,.215),vec3(1.,.956,.791),ngDay);
       vec3 ground=mix(vec3(.135,.115,.084),ngBounce.xyz,ngBounce.w*.72);
-      vec3 gloss=mix(ground,skylight,smoothstep(-.19,.47,ray.y));
+      // A low-gloss urethane finish. The dimple normal samples a
+      // wider footprint when dry and resolves the sky through a thin
+      // water film in rain. Keep the lower hemisphere local to the lie.
+      vec3 skyColour=skylight;
+      if(ngCapture.y>.0 && ray.y>-.19){
+        vec3 radiance=ngRadiance(ray,ngDisc,4.2-1.6*ngWet);
+        vec3 coat=radiance/(radiance+.93);
+        vec3 tint=mix(vec3(1.,.61,.39),vec3(.92,.97,1.),smoothstep(.41,.86,ngDay));
+        coat*=mix(skylight,tint,smoothstep(.15,.55,ngDay));
+        vec3 storm=vec3(dot(coat,vec3(.2,.7,.1)))*vec3(.68,.81,1.);
+        skyColour=skylight*.21+mix(coat,storm,.87*ngWet)*1.46;
+      }
+      vec3 gloss=mix(ground,skyColour,smoothstep(-.19,.47,ray.y));
       float upper=smoothstep(-.86,.47,facing.y);
       float spark=pow(max(0.,dot(ray,ngDisc)),87.);
       float wash=pow(max(0.,dot(ray,ngSun)),8.);
       float rim=pow(max(0.,dot(facing,ngSun)),3.)*fres;
       float dimples=1.-pit;
       float bounceLight=clamp(dot(facing,normalize(vec3(-.2,.284,.734))),.0,1.);
-      outgoingLight*=mix(.59,1.095,upper)*(1.-.724*dimples);
+      outgoingLight*=mix(.497,1.068,upper)*(1.-.83*dimples);
       outgoingLight+=skylight*diffuseColor.rgb*bounceLight*.072;
-      outgoingLight+=gloss*(.116+.34*fres)*(.71+.31*ngDay);
+      outgoingLight+=gloss*(.105+.435*fres)*(.71+.31*ngDay+.27*ngWet);
       // A soft key keeps the moulded details legible with the sun behind them.
       outgoingLight+=skylight*.19*pow(max(0.,dot(normal,normalize(vec3(-.43,.57,.71)))),33.);
-      outgoingLight+=key*(.29*wash+1.74*spark+.85*rim)*smoothstep(.056,.41,ngDay);
+      outgoingLight+=key*(.29*wash+1.74*spark+.85*rim)*smoothstep(.056,.41,ngDay)*(1.-.84*ngWet);
       outgoingLight+=diffuseColor.rgb*(.133+.078*upper)*(1.-.56*ngDay);
       // Colour from the lie falls off with height. Darken the actual
       // contact cap with the interpolated normal, independent of dimples.
       float slope=inverseTransformDirection(vNormal,viewMatrix).y;
       float fill=(1.-smoothstep(-.85,.13,slope))*ngBounce.w;
       outgoingLight+=diffuseColor.rgb*ngBounce.xyz*fill*(.125+.275*ngDay);
-      outgoingLight*=1.-.61*(1.-smoothstep(-1.,-.74,slope))*ngBounce.w;
+      outgoingLight*=1.-.74*(1.-smoothstep(-1.,-.54,slope))*ngBounce.w;
       #include <opaque_fragment>
     `,
       )

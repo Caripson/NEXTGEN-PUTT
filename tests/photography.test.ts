@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { point } from '../src/course/model'
+import { point, seeded } from '../src/course/model'
 import { Flight } from '../src/replay/flight'
+import { Exposure, shutterTime } from '../src/render/surfaces/exposure'
 import { Chase } from '../src/render/chase'
 import { ObjectShutter, displaced } from '../src/render/surfaces/shutter'
 
@@ -128,4 +129,98 @@ test('The velocity pass draws only marked moving subjects and restores the camer
   frame.dispose()
   mill.dispose()
   g.dispose()
+})
+
+test('The shutter skips subpixel boats and off-screen flocks, including instances that leave the original bounds', () => {
+  const view = new T.PerspectiveCamera(54, 16 / 9, 0.06, 170)
+  const frame = new T.WebGLRenderTarget(1280, 720)
+  const lens = new Exposure()
+  lens.begin(view, frame, shutterTime)
+  const box = new T.BoxGeometry(1, 0.2, 1)
+  const craft = new T.Mesh(box, new T.MeshBasicMaterial())
+  const previous = new T.Matrix4().makeTranslation(0, 0, -24)
+  craft.matrixWorld.makeTranslation(0.01, 0, -24)
+  assert(!lens.covers(craft, previous))
+  craft.matrixWorld.makeTranslation(0.18, 0, -24)
+  assert(lens.covers(craft, previous))
+  craft.matrixWorld.makeTranslation(60, 0, -24)
+  assert(!lens.covers(craft, previous))
+  const flock = new T.InstancedMesh(box, craft.material, 2)
+  flock.setMatrixAt(0, craft.matrixWorld)
+  flock.setMatrixAt(1, craft.matrixWorld)
+  flock.computeBoundingSphere()
+  const then = new T.DataTexture(
+    new Float32Array(flock.instanceMatrix.array),
+    4,
+    2,
+    T.RGBAFormat,
+    T.FloatType,
+  )
+  assert(!lens.covers(flock, flock.matrixWorld, then))
+  flock.setMatrixAt(1, previous)
+  assert(lens.covers(flock, flock.matrixWorld, then))
+  frame.dispose()
+  then.dispose()
+  craft.material.dispose()
+  flock.dispose()
+  box.dispose()
+})
+
+test('Every visibly streaking vertex survives the cull on a phone and widescreen, including a shifted lens', () => {
+  const random = seeded(720)
+  const budget = new Exposure()
+  const cube = new T.BoxGeometry(1, 0.6, 1.4)
+  cube.translate(0.12, -0.03, 0.22)
+  const mover = new T.Mesh(cube, new T.MeshBasicMaterial())
+  const before = new T.Matrix4()
+  const vertex = new T.Vector3(),
+    now = new T.Vector3(),
+    prior = new T.Vector3()
+  let obvious = 0,
+    rejected = 0
+  for (const [width, height] of [
+    [390, 844],
+    [1920, 1080],
+  ]) {
+    const frame = new T.WebGLRenderTarget(width, height)
+    const cam = new T.PerspectiveCamera(52, width / height, 0.028, 350)
+    cam.position.set(1, 1.3, 4)
+    cam.lookAt(-3, 1, -17)
+    cam.updateMatrixWorld()
+    cam.setViewOffset(width, height, 0.13 * width, -0.06 * height, width, height)
+    for (const dt of [1 / 120, 1 / 60, 1 / 30]) {
+      budget.begin(cam, frame, dt)
+      for (let i = 0; i < 240; i++) {
+        const z = 4 - random() * 45
+        const x = (random() - 0.5) * (10 - z) * 1.5
+        const y = random() * 4 - 2
+        mover.matrixWorld.makeRotationY(random() * 6).setPosition(x, y, z)
+        const speed = i % 2 === 0 ? 0.14 : 6
+        before.copy(mover.matrixWorld).multiply(new T.Matrix4().makeRotationZ(dt * speed * random()))
+        before.setPosition(
+          x - dt * speed * (random() - 0.5),
+          y + dt * speed * random(),
+          z + dt * speed * random(),
+        )
+        const allowed = budget.covers(mover, before)
+        if (!allowed) rejected++
+        for (let v = 0; v < cube.attributes.position.count; v++) {
+          vertex.fromBufferAttribute(cube.attributes.position, v)
+          now.copy(vertex).applyMatrix4(mover.matrixWorld).project(cam)
+          if (Math.max(Math.abs(now.x), Math.abs(now.y), Math.abs(now.z)) > 1) continue
+          prior.copy(vertex).applyMatrix4(before).project(cam)
+          const stroke =
+            (Math.hypot((now.x - prior.x) * width, (now.y - prior.y) * height) * 0.5 * shutterTime) / dt
+          if (stroke > 0.63) {
+            assert(allowed)
+            obvious++
+          }
+        }
+      }
+    }
+    frame.dispose()
+  }
+  assert(obvious > 1000 && rejected > 130)
+  cube.dispose()
+  mover.material.dispose()
 })

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type { Detail } from '../types'
+import { Exposure, shutterTime } from './exposure'
 
 /** Geometry velocity at the current camera. Only the marked subject moves
  * during the exposure. Camera yaw and a cut to the cup produce no streak,
@@ -125,6 +126,7 @@ export function displaced(current: T.Matrix4, previous: T.Matrix4, elapsed: numb
 }
 
 export class ObjectShutter {
+  private exposure = new Exposure()
   private objects = new Map<T.Mesh, Pose>()
   private buffer = new T.WebGLRenderTarget(1, 1, { depthBuffer: false })
   private colour = new T.Color()
@@ -202,13 +204,18 @@ export class ObjectShutter {
     this.active.length = 0
     if (detail === 'low' || !this.objects.size) return null
     if (!this.fresh && dt > 0 && dt <= 0.18) {
+      this.exposure.begin(camera, frame, dt)
       for (const [mesh, pose] of this.objects) {
-        if (!mesh.visible) continue
+        if (!mesh.visible || !camera.layers.test(mesh.layers)) continue
         const local =
           mesh instanceof T.InstancedMesh &&
           pose.instances &&
           mesh.instanceMatrix.version !== pose.version
-        if (local || displaced(mesh.matrixWorld, pose.matrix, dt)) this.active.push(mesh)
+        if (
+          (local || displaced(mesh.matrixWorld, pose.matrix, dt)) &&
+          this.exposure.covers(mesh, pose.matrix, pose.instances)
+        )
+          this.active.push(mesh)
       }
     }
     this.fresh = false
@@ -231,7 +238,7 @@ export class ObjectShutter {
     this.buffer.setSize(width, height)
     this.uniforms.size.value.set(width, height)
     this.uniforms.depth.value = frame.depthTexture
-    this.uniforms.exposure.value = 0.016 / dt
+    this.uniforms.exposure.value = shutterTime / dt
     const { near, far } = camera
     this.uniforms.clip.value.set(near * far, far, far - near)
     const previous = renderer.getRenderTarget()
