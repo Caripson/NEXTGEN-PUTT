@@ -1286,6 +1286,7 @@ export const en = {
   shafts: 'Volumetric light shafts',
   effectDetail:
     'Light shafts and motion blur require Medium or High. Reduce motion disables chase, blur and particles.',
+  activeGraphics: 'Active graphics',
   sceneOptions: 'Camera, light and weather',
   airEffects: 'Weather particles',
   particleStates: {

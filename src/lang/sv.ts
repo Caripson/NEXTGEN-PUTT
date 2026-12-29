@@ -1277,6 +1277,7 @@ export const sv: Language = {
   shafts: 'Volymetriska ljusstrålar',
   effectDetail:
     'Ljusstrålar och rörelseoskärpa kräver Mellan eller Hög. Minskad rörelse stänger av följkamera, oskärpa och partiklar.',
+  activeGraphics: 'Aktiv grafik',
   sceneOptions: 'Kamera, ljus och väder',
   airEffects: 'Väderpartiklar',
   particleStates: {

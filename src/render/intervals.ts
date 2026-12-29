@@ -71,3 +71,33 @@ export class CriticalFrames {
     this.streak = 0
   }
 }
+
+/** Cap each quality separately. On a large desktop a DPR cap alone can
+ * still leave Medium and Low drawing the same 4.3 million pixels as High.
+ * Only the WebGL canvas is scaled. Camera input and UI stay in CSS pixels. */
+const budget: Record<Detail, number> = { low: 1_440_000, medium: 2_670_000, high: 4_300_000 }
+export function rasterScale(detail: Detail, requested: number, width: number, height: number) {
+  return Math.min(requested, Math.sqrt(budget[detail] / Math.max(1, width * height)))
+}
+export function automaticDetail(width: number, height: number, cores: number): Detail {
+  return cores <= 4 || Math.min(width, height) < 720 ? 'medium' : 'high'
+}
+
+/** A slow scene may lower quality immediately. Recover one step at a time
+ * only when a new hole would need a rebuild anyway. A string of good
+ * frames avoids upgrading on a single lucky refresh or paused menu. */
+export class Headroom {
+  private stable = 0
+  observe(smoothMs: number, elapsed: number) {
+    this.stable = smoothMs < 18.4 && elapsed < 0.052 ? this.stable + 1 : 0
+  }
+  reset() {
+    this.stable = 0
+  }
+  next(current: Detail, ceiling: Detail): Detail {
+    if (this.stable < 240 || ceiling === 'low') return current
+    if (current === 'low') return 'medium'
+    if (current === 'medium' && ceiling === 'high') return 'high'
+    return current
+  }
+}

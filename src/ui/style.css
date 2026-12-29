@@ -1197,6 +1197,14 @@ input[type='range'] {
 .display-options small {
   line-height: 1.42;
 }
+.display-options .active-raster {
+  font-variant-numeric: tabular-nums;
+  color: #b6f4e3;
+  font-weight: 650;
+  display: block;
+  margin: 8px 0 3px;
+  text-wrap: balance;
+}
 .display-options .choices button {
   padding: 0 11px;
 }
@@ -1230,6 +1238,15 @@ input[type='range'] {
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 7px;
+}
+.settings-panel .setting:has(> .switch) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  column-gap: 12px;
+}
+.settings-panel .setting:has(> .switch) > span {
+  text-wrap: balance;
+  line-height: 1.28;
 }
 .frame-report {
   display: flex;

@@ -171,16 +171,41 @@ function Measurements({ g }: { g: Game }) {
   )
 }
 function WeatherStatus({ g }: { g: Game }) {
-  const runtime = g.world?.particles
-  const [state, set] = useState(runtime?.state ?? 'idle')
+  const world = g.world
+  const t = g.lang
+  const [state, set] = useState(world?.particles.state ?? 'idle')
+  const [resolution, describe] = useState('')
   useEffect(() => {
-    const timer = window.setInterval(() => set(runtime?.state ?? 'idle'), 400)
-    return () => window.clearInterval(timer)
-  }, [runtime])
+    if (!world) return
+    const update = () => {
+      set(world.particles.state)
+      const { detail, skyWidth } = world.stats
+      const { width, height } = world.canvas
+      const hdri = skyWidth ? ' · HDRI ' + Math.round(skyWidth / 1024) + 'K' : ''
+      describe(t[detail] + ' · ' + width + ' × ' + height + hdri)
+    }
+    update()
+    // The drawing buffer can rotate while the settings backdrop is paused.
+    // Read its actual dimensions immediately, even if a timer is throttled.
+    const size = new MutationObserver(update)
+    size.observe(world.canvas, { attributes: true, attributeFilter: ['width', 'height'] })
+    const timer = window.setInterval(update, 400)
+    return () => {
+      size.disconnect()
+      window.clearInterval(timer)
+    }
+  }, [world, t])
   return (
-    <small data-engine={state} role="status">
-      {g.lang.particleStates[state]}
-    </small>
+    <>
+      {resolution && (
+        <small className="active-raster">
+          {t.activeGraphics} · {resolution}
+        </small>
+      )}
+      <small data-engine={state} role="status">
+        {t.particleStates[state]}
+      </small>
+    </>
   )
 }
 export function Settings({ g }: { g: Game }) {

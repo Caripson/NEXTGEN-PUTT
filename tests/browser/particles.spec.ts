@@ -91,11 +91,30 @@ test('Weather follows quality, device loss and reduced motion without losing the
     await expect(status).toHaveAttribute('data-engine', native ? 'lost' : 'unavailable')
     const quality = page.locator('[data-choice="quality"]')
     const fx = page.locator('[data-choice="particles"]')
+    const raster = page.locator('.active-raster')
+    await expect(raster).toHaveText(/Medium · \d+ × \d+ · HDRI 2K$/)
     await quality.getByRole('button', { name: 'Low', exact: true }).click()
     await expect(status).toHaveAttribute('data-engine', 'low')
+    await expect(raster).toHaveText(/Low · \d+ × \d+ · HDRI 2K$/)
+    for (const [width, height] of [
+      [320, 568],
+      [698, 438],
+    ]) {
+      await page.setViewportSize({ width, height })
+      await expect(raster).toContainText(`${Math.floor(width * 0.83)} × ${Math.floor(height * 0.83)}`)
+      expect(
+        await page.locator('.display-options').evaluate((node) =>
+          Array.from(node.querySelectorAll('button')).every((button) => {
+            const box = button.getBoundingClientRect()
+            return box.width >= 44 && box.height >= 44 && box.right <= innerWidth && box.left >= 0
+          }),
+        ),
+      ).toBe(true)
+    }
     await fx.getByRole('button', { name: 'Off', exact: true }).click()
     await expect(status).toHaveAttribute('data-engine', 'off')
     await quality.getByRole('button', { name: 'Medium', exact: true }).click()
+    await expect(raster).toHaveText(/Medium · \d+ × \d+ · HDRI 2K$/)
     await fx.getByRole('button', { name: 'WebGL', exact: true }).click()
     await expect(status).toHaveAttribute('data-engine', 'webgl')
     const reduce = page.getByRole('switch', { name: 'Reduce motion', exact: true })

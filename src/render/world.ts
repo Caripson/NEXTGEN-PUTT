@@ -20,7 +20,7 @@ import { Atmosphere } from './atmosphere'
 import { ParticleRuntime, type ParticleMode } from './particles/runtime'
 import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
-import { underPressure, CriticalFrames } from './intervals'
+import { underPressure, CriticalFrames, automaticDetail, rasterScale, Headroom } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
 import { track } from './track'
@@ -109,6 +109,7 @@ export class World {
   private samples = 0
   private steady30 = 0
   private stalls = new CriticalFrames()
+  private headroom = new Headroom()
   private widthChanged = true
   private trail?: T.Line
   constructor(
@@ -139,7 +140,15 @@ export class World {
     return this.rig.ballHandle(b, aim, this.w, this.h, this.course)
   }
   get stats() {
-    return { detail: this.detail, scale: this.dpr, ms: this.smoothTime, ...this.renderer.info.render }
+    return {
+      detail: this.detail,
+      scale: this.renderer.getPixelRatio(),
+      ms: this.smoothTime,
+      skyWidth:
+        (this.materials.skybox.uniforms.ngSky.value?.image as { width?: number } | undefined)?.width ??
+        0,
+      ...this.renderer.info.render,
+    }
   }
   resize() {
     const w = this.canvas.clientWidth || window.innerWidth,
@@ -149,18 +158,19 @@ export class World {
       this.w = w
       this.h = h
       this.widthChanged = false
-      const scale = Math.min(this.dpr, Math.sqrt(4_300_000 / w / h))
+      const scale = rasterScale(this.detail, this.dpr, w, h)
       this.renderer.setPixelRatio(scale)
       this.renderer.setSize(w, h, false)
       if (newShape) this.rig.reset()
     }
   }
-  private detailLevel(level: Detail) {
+  private detailLevel(level: Detail, reloading = false) {
     if (level === 'low') this.releaseShutter()
     this.renderer.shadowMap.enabled = level !== 'low'
     if (level === this.detail) return
     this.detail = level
-    if (!this.course || !this.env || !this.designer) return
+    this.widthChanged = true
+    if (reloading || !this.course || !this.env || !this.designer) return
     const env = this.designer(this.course, this.detail)
     finishTree(env.group, this.materials, this.detail)
     markLayer(env.group, WORLD_LAYER)
@@ -173,9 +183,7 @@ export class World {
     this.quality = choice
     this.detailLevel(
       choice === 'auto'
-        ? navigator.hardwareConcurrency <= 4 || Math.min(innerWidth, innerHeight) < 720
-          ? 'medium'
-          : 'high'
+        ? automaticDetail(innerWidth, innerHeight, navigator.hardwareConcurrency)
         : choice,
     )
     const ratio = window.devicePixelRatio || 1
@@ -188,6 +196,7 @@ export class World {
     this.smoothTime = 16.7
     this.samples = this.steady30 = 0
     this.stalls.reset()
+    this.headroom.reset()
     this.widthChanged = true
     this.resize()
   }
@@ -201,6 +210,13 @@ export class World {
       report?.(0.9)
       return
     }
+    const nextDetail =
+      this.quality === 'auto'
+        ? this.headroom.next(
+            this.detail,
+            automaticDetail(innerWidth, innerHeight, navigator.hardwareConcurrency),
+          )
+        : this.detail
     report?.(0.12)
     const [design, bind] = await Promise.all([
       environments[course.hole.conditions.place].load(),
@@ -211,7 +227,7 @@ export class World {
         },
         course.hole.parts,
         course.hole.conditions.sky?.panorama,
-        this.detail === 'high',
+        nextDetail === 'high',
       ),
     ])
     if (serial !== this.serial) return
@@ -234,6 +250,9 @@ export class World {
         if (!duringFilm()) break
       }
     }
+    if (this.quality === 'auto' && nextDetail !== this.detail) this.detailLevel(nextDetail, true)
+    this.headroom.reset()
+    this.stalls.reset()
     const field = track(course, this.detail, number, this.materials)
     if (report) {
       report(0.61)
@@ -337,6 +356,7 @@ export class World {
     if (dt <= 0) return
     this.smoothTime += 0.06 * (1000 * dt - this.smoothTime)
     if (this.quality !== 'auto') return
+    this.headroom.observe(this.smoothTime, dt)
     if (this.stalls.observe(dt) && !changingView && (this.detail !== 'low' || this.dpr > 0.76)) {
       // Avoid waiting 48 frames per step on a software renderer. Leave
       // the current stroke alone and keep the physics clock untouched.
@@ -351,14 +371,25 @@ export class World {
     if (++this.samples < 48) return
     const slow = underPressure(this.smoothTime, this.steady30, this.samples)
     this.samples = this.steady30 = 0
-    if (slow && this.dpr > 0.78) {
-      this.dpr = Math.max(0.76, this.dpr - 0.22)
+    // Step down from the real output resolution. Changes above the
+    // pixel cap would waste multiple 48-frame windows on large panels.
+    const real = this.renderer.getPixelRatio()
+    if (slow && real > 0.78 && !changingView) {
+      this.dpr = Math.max(0.76, real - 0.22)
       this.widthChanged = true
     } else if (slow && this.detail !== 'low' && !changingView) {
       this.detailLevel(this.detail === 'high' ? 'medium' : 'low')
-    } else if (this.smoothTime < 17.5 && this.dpr < Math.min(window.devicePixelRatio, 1.38)) {
-      this.dpr = Math.min(this.dpr + 0.12, window.devicePixelRatio, 1.38)
-      this.widthChanged = true
+    } else if (!changingView && this.smoothTime < 17.5) {
+      const room = rasterScale(
+        this.detail,
+        Math.min(window.devicePixelRatio || 1, 1.38),
+        this.w,
+        this.h,
+      )
+      if (real + 0.001 < room) {
+        this.dpr = Math.min(real + 0.12, room)
+        this.widthChanged = true
+      }
     }
   }
   draw(frame: Frame, delta: number) {

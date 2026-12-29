@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   FrameIntervals,
+  automaticDetail,
+  rasterScale,
+  Headroom,
   CriticalFrames,
   underPressure,
   type SceneSample,
@@ -62,4 +65,47 @@ test('The emergency graphics downgrade needs five consecutive slow frames', () =
   for (let i = 0; i < 5; i++) load.observe(0.14)
   load.reset()
   assert.equal(load.observe(0.14), false)
+})
+
+test('The three quality budgets remain distinct at Retina and 4K. A small screen keeps its pixel ratio', () => {
+  for (const [w, h] of [
+    [2560, 1440],
+    [3840, 2160],
+    [5120, 2880],
+    [6016, 3384],
+    [2880, 5120],
+  ]) {
+    const pixels = (level: 'low' | 'medium' | 'high') => {
+      const scale = rasterScale(level, level === 'low' ? 0.83 : level === 'medium' ? 1.25 : 1.8, w, h)
+      return Math.floor(w * scale) * Math.floor(h * scale)
+    }
+    assert(pixels('low') <= 1440000)
+    assert(pixels('medium') <= 2670000)
+    assert(pixels('high') <= 4300000)
+    assert(pixels('medium') > 1.8 * pixels('low'))
+    assert(pixels('high') > 1.56 * pixels('medium'))
+  }
+  for (const level of ['low', 'medium', 'high'] as const)
+    assert.equal(rasterScale(level, 0.76, 390, 844), 0.76)
+  assert.equal(rasterScale('high', 1.8, 390, 844), 1.8)
+  assert.equal(automaticDetail(390, 844, 8), 'medium')
+  assert.equal(automaticDetail(1440, 900, 4), 'medium')
+  assert.equal(automaticDetail(1280, 720, 8), 'high')
+})
+
+test('Automatic detail recovers at a course boundary after sustained headroom', () => {
+  const head = new Headroom()
+  for (let n = 0; n < 600; n++) head.observe(33.3, 1 / 30)
+  assert.equal(head.next('low', 'high'), 'low')
+  for (let n = 0; n < 239; n++) head.observe(16.7, 1 / 60)
+  assert.equal(head.next('low', 'high'), 'low')
+  head.observe(17.5, 0.081)
+  head.observe(16.7, 1 / 60)
+  assert.equal(head.next('low', 'high'), 'low')
+  for (let n = 0; n < 240; n++) head.observe(16.7, 1 / 60)
+  assert.equal(head.next('low', 'high'), 'medium')
+  assert.equal(head.next('medium', 'medium'), 'medium')
+  assert.equal(head.next('medium', 'high'), 'high')
+  head.reset()
+  assert.equal(head.next('medium', 'high'), 'medium')
 })
