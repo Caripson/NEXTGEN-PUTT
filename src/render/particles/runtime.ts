@@ -82,6 +82,7 @@ export class ParticleRuntime {
   private late = 0
   private failures = 0
   private attempts = 0
+  private failure?: 'lost' | 'slow'
   get dispatches() {
     return this.attempts
   }
@@ -93,6 +94,9 @@ export class ParticleRuntime {
     readonly single = false,
   ) {}
   configure(mode: ParticleMode, low: boolean, reduced: boolean) {
+    // Only an explicit engine change may retry after a failed device.
+    // Automatic quality changes and reduced motion can be short-lived.
+    if (mode !== this.mode) this.failure = undefined
     const basic =
       mode === 'off' || reduced
         ? 'off'
@@ -102,7 +106,7 @@ export class ParticleRuntime {
             ? 'webgl'
             : this.single
               ? 'single'
-              : undefined
+              : this.failure
     if (
       mode === this.mode &&
       (basic ? basic === this.state : !['webgl', 'low', 'off', 'single'].includes(this.state))
@@ -112,13 +116,21 @@ export class ParticleRuntime {
     this.mode = mode
     this.state = basic ?? 'idle'
   }
+  /** A WebGL interruption can arrive before WebGPU reports device loss.
+   * Invalidate outstanding transfers even while the adapter is opening. */
+  interrupt() {
+    if (this.stream || this.state === 'probing') this.fail('lost')
+  }
+  private fail(reason: 'lost' | 'slow') {
+    this.stop()
+    this.failure = this.state = reason
+  }
   private begin() {
     const token = this.generation
     this.state = 'probing'
     const lose = () => {
       if (token !== this.generation) return
-      this.stop()
-      this.state = 'lost'
+      this.fail('lost')
     }
     void this.request(this.mode === 'auto', lose)
       .then((stream) => {
@@ -188,8 +200,7 @@ export class ParticleRuntime {
             !Number.isFinite(result[0]) ||
             !Number.isFinite(result.at(-1))
           ) {
-            this.stop()
-            this.state = 'lost'
+            this.fail('lost')
             return
           }
           // Detach from the mapped range before unmap(). Avoid any
@@ -203,13 +214,11 @@ export class ParticleRuntime {
           this.previous = frame
           this.failures = 0
         } else if (++this.failures > 45) {
-          this.stop()
-          this.state = 'slow'
+          this.fail('slow')
           return
         }
       } catch {
-        this.stop()
-        this.state = 'lost'
+        this.fail('lost')
         return
       }
     }
@@ -218,8 +227,7 @@ export class ParticleRuntime {
     if (lag < -0.001 || lag > tolerance) {
       this.state = 'ready'
       if (++this.late > 18) {
-        this.stop()
-        this.state = 'slow'
+        this.fail('slow')
       }
       return
     }

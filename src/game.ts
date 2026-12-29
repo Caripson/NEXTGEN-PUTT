@@ -300,6 +300,7 @@ export class Game {
       if (this.closed) return
       e.preventDefault()
       this.lost = true
+      this.world?.particles.interrupt()
       this.pause()
       this.error = this.lang.interrupted
       this.changed()

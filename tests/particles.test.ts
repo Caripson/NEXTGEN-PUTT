@@ -300,3 +300,60 @@ test('The affected R9 Metal renderer uses only WebGL even with an older saved We
   assert.equal(calls, 0)
   runtime.dispose()
 })
+
+test('A WebGL interruption retires a pending adapter or active transfer until an explicit choice', async () => {
+  for (const phase of ['opening', 'transfer'] as const) {
+    let calls = 0,
+      released = 0
+    const reads: Parameters<Stream['send']>[1][] = []
+    const engine = new ParticleRuntime(async () => {
+      calls++
+      return {
+        send(_, read) {
+          reads.push(read)
+          return true
+        },
+        destroy() {
+          released++
+        },
+      }
+    })
+    const target = air()
+    const sample = () => engine.sample(frame(0.26), target, () => assert.fail('stale particle upload'))
+    engine.configure('auto', false, false)
+    sample()
+    if (phase === 'transfer') {
+      await Promise.resolve()
+      sample()
+      assert.equal(reads.length, 1)
+    }
+    engine.interrupt()
+    engine.interrupt()
+    await Promise.resolve()
+    reads[0]?.(air().fill(42))
+    assert.equal(released, 1)
+    assert.equal(engine.state, 'lost')
+    for (const [low, reduced] of [
+      [true, false],
+      [false, false],
+      [false, true],
+      [false, false],
+    ]) {
+      engine.configure('auto', low, reduced)
+      engine.reset()
+      sample()
+      await Promise.resolve()
+    }
+    assert.equal(engine.state, 'lost')
+    assert.equal(calls, 1)
+    assert.deepEqual(target, air())
+    engine.configure('webgl', false, false)
+    engine.configure('auto', false, false)
+    sample()
+    await Promise.resolve()
+    assert.equal(String(engine.state), 'ready')
+    assert.equal(calls, 2)
+    engine.dispose()
+    assert.equal(released, 2)
+  }
+})
