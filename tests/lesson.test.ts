@@ -18,7 +18,7 @@ import { compile } from '../src/course/geometry'
 import { plan } from '../src/ai/planner'
 import { Navigation } from '../src/ai/navigation'
 import { shotSeed } from '../src/simulation/world'
-import { simulate, startBall } from '../src/simulation/physics'
+import { nextLie, simulate, startBall } from '../src/simulation/physics'
 
 test('Every guided build can be exported, solved through physics and undone back to bare ground', () => {
   const d = new Draft(emptyHole('My first hole'))
@@ -55,7 +55,7 @@ test('Every guided build can be exported, solved through physics and undone back
         sunk = true
         break
       }
-      if (sim.outcome === 'stopped') ball = sim.ball
+      if (sim.outcome === 'stopped') ball = nextLie(sim)
     }
     assert.ok(sunk, kind ?? 'clear')
     if (kind) d.undo()

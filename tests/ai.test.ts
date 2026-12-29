@@ -8,7 +8,7 @@ import { validate } from '../src/course/validate'
 import { Navigation } from '../src/ai/navigation'
 import { plan, profiles } from '../src/ai/planner'
 import { levels } from '../src/rules/match'
-import { simulate, startBall } from '../src/simulation/physics'
+import { nextLie, simulate, startBall } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { original } from './helpers'
 test('Levels issue legal, seed-stable commands under separate finite simulation budgets', () => {
@@ -54,7 +54,7 @@ test('Build U with Studio socket actions, write and import it, then use navigati
         finished = true
         break
       }
-      if (s.outcome === 'stopped') ball = s.ball
+      if (s.outcome === 'stopped') ball = nextLie(s)
       else if (s.outcome === 'water') i++
     }
     assert.ok(finished)

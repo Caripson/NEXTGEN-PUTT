@@ -42,7 +42,7 @@ import {
   type Part,
   type Point,
 } from '../course/model'
-import { simulate, startBall, type Shot } from '../simulation/physics'
+import { nextLie, simulate, startBall, type Shot } from '../simulation/physics'
 import { shotSeed } from '../simulation/world'
 import { validate } from '../course/validate'
 
@@ -80,7 +80,7 @@ export function completesCourse(c: Course, seed: number, shots: Shot[]) {
       return false
     const s = simulate(c, ball, shot, shotSeed(seed, 0, n))
     if (s.outcome === 'sunk') return index === shots.length - 1
-    if (s.outcome === 'stopped') ball = s.ball
+    if (s.outcome === 'stopped') ball = nextLie(s)
     n += s.outcome === 'water' ? 2 : 1
   }
   return false

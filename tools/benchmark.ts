@@ -10,7 +10,7 @@ import { proofArguments } from '../src/editor/draft'
 import { en } from '../src/lang/en'
 import { sv } from '../src/lang/sv'
 import { levels } from '../src/rules/match'
-import { simulate, startBall, type Shot } from '../src/simulation/physics'
+import { nextLie, simulate, startBall, type Shot } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { original } from '../tests/helpers'
 import { localHoles } from './course-file'
@@ -104,7 +104,7 @@ for (const { nav, source } of courses) {
         simulations += result.tries
         maxPlanMs = Math.max(maxPlanMs, performance.now() - started)
         const s = simulate(c, ball, result.shot, wind)
-        if (s.outcome === 'stopped') ball = s.ball
+        if (s.outcome === 'stopped') ball = nextLie(s)
         if (s.outcome === 'water') {
           water++
           n++

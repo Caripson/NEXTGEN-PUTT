@@ -4,7 +4,7 @@ import { compile, phaseAt } from '../src/course/geometry'
 import { tourPlaces } from '../src/course/model'
 import { firstLie, studyShot } from '../src/editor/study'
 import { sample } from '../src/replay/timeline'
-import { simulate } from '../src/simulation/physics'
+import { nextLie, simulate } from '../src/simulation/physics'
 import { DT, shotSeed, windAt } from '../src/simulation/world'
 import { original } from './helpers'
 import fixture from './fixtures/tour.json'
@@ -31,7 +31,7 @@ test('Studio predicts the ordinary commands on all nine holes, preserving banks,
       assert.equal(test.clip.length, normal.age)
       assert(Math.abs(test.next.seconds - (lie.seconds + (shot.tick + normal.age) * DT)) < 1e-10)
       if (normal.outcome === 'stopped' || normal.outcome === 'sunk') {
-        assert.deepEqual(test.next.ball, normal.ball)
+        assert.deepEqual(test.next.ball, nextLie(normal))
         stops++
       }
       const mid = Math.floor(test.clip.length * 0.53)

@@ -63,7 +63,7 @@ type Leg = {
   start: number
   end: number
 }
-function spline(e: Leg, u: number) {
+export function spline(e: Leg, u: number) {
   const v = 1 - u
   const a = v * v * v,
     b = 3 * u * v * v,

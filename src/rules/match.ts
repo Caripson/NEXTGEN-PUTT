@@ -1,7 +1,14 @@
 import type { Course } from '../course/geometry'
 import { newId, type Hole } from '../course/model'
 import type { Style } from './styles'
-import { launch, startBall, type Ball, type Shot, type Simulation } from '../simulation/physics'
+import {
+  launch,
+  nextLie,
+  startBall,
+  type Ball,
+  type Shot,
+  type Simulation,
+} from '../simulation/physics'
 import { shotSeed } from '../simulation/world'
 
 export const levels = ['Rookie', 'Casual', 'Club', 'Pro', 'Expert', 'Master'] as const
@@ -141,7 +148,9 @@ export function settle(r: Round, s: Simulation, serial: number) {
     return false
   const seat = active(r)
   seat.strokes = Math.min(8, seat.strokes + (s.outcome === 'water' ? 2 : 1))
-  seat.ball = structuredClone(s.outcome === 'water' || s.outcome === 'fault' ? r.pending.from : s.ball)
+  seat.ball = structuredClone(
+    s.outcome === 'water' || s.outcome === 'fault' ? r.pending.from : nextLie(s),
+  )
   seat.max = s.outcome !== 'sunk' && seat.strokes === 8
   seat.done = s.outcome === 'sunk' || seat.max || r.mode === 'challenge'
   delete r.pending

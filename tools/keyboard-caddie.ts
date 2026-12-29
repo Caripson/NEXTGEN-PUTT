@@ -7,7 +7,7 @@ import type { Navigation } from '../src/ai/navigation'
 import { plan, shotPower } from '../src/ai/planner'
 import { R } from '../src/course/geometry'
 import { clamp, direction, distance, point } from '../src/course/model'
-import { simulate, type Ball } from '../src/simulation/physics'
+import { nextLie, simulate, type Ball } from '../src/simulation/physics'
 
 export function suggest(nav: Navigation, ball: Ball, seed: number, start: number) {
   const request = { seed, ball, earliest: start + 139, level: 'Master' as const, person: 0 }
@@ -29,7 +29,8 @@ export function suggest(nav: Navigation, ball: Ball, seed: number, start: number
     for (const [i, dt] of delays.entries()) {
       const shot = { tick: start + dt, yaw: yaw + ((i % 3) - 1) * 0.023, power }
       const s = simulate(nav.course, ball, shot, seed)
-      const end = point(s.ball.x, s.ball.y - R, s.ball.z)
+      const lie = nextLie(s)
+      const end = point(lie.x, lie.y - R, lie.z)
       const cost =
         s.outcome === 'sunk'
           ? -7

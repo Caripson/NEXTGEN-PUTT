@@ -14,6 +14,7 @@ import {
   G,
   MAX_SPEED,
   materials,
+  nextLie,
   restitution,
   simulate,
   type Ball,
@@ -230,7 +231,8 @@ export function plan(nav: Navigation, req: Request, maxMs = Infinity): Plan {
     const sim = simulate(c, ball, shot, seed)
     const win = sim.outcome === 'sunk',
       safe = win || sim.outcome === 'stopped'
-    const end = point(sim.ball.x, sim.ball.y - R, sim.ball.z)
+    const lie = nextLie(sim)
+    const end = point(lie.x, lie.y - R, lie.z)
     const banks = sim.events.filter((e) => e.kind === 'bank').length
     const risk = sim.events.some((e) => e.kind === 'land') ? (rank < 2 ? 2.45 : 0.075) : 0
     const left = distance(end, pin)
@@ -247,7 +249,7 @@ export function plan(nav: Navigation, req: Request, maxMs = Infinity): Plan {
       const sight = clear(c, end, pin)
       if (rank >= 2 && !sight) value += Math.min(0.84, remaining * 0.14)
       if (rank < 2 && risk > 0) value += 1
-      if (sim.ball.surface === 'sand') value += rank >= 2 ? 0.89 : 0.14
+      if (lie.surface === 'sand') value += rank >= 2 ? 0.89 : 0.14
       if (distance(end, from) < 0.3) value += 1
       if (style.lookahead && sight) {
         const floor = floorAt(c, end.x, end.z, end.y + 0.09)
@@ -353,7 +355,7 @@ export function plan(nav: Navigation, req: Request, maxMs = Infinity): Plan {
         future.outcome === 'sunk'
           ? -0.84
           : future.outcome === 'stopped'
-            ? Math.min(3, nav.estimate(future.ball)) * 0.27
+            ? Math.min(3, nav.estimate(nextLie(future))) * 0.27
             : 1.75
     }
     best = top.sort((a, b) => a.value - b.value)[0] ?? best

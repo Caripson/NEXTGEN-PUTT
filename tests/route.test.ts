@@ -9,7 +9,7 @@ import { Sketch } from '../src/editor/sketch'
 import { pathDefaults, planPath } from '../src/editor/route'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
-import { simulate, startBall } from '../src/simulation/physics'
+import { nextLie, simulate, startBall } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 
 const standard = pathDefaults(true)
@@ -51,7 +51,7 @@ test('A four-tap U yields continuous ordinary parts, one revision, no waypoints 
     const { shot } = plan(nav, { seed, ball, level: 'Master', earliest: 139, person: 1 })
     const sim = simulate(c, ball, shot, seed)
     if (sim.outcome === 'sunk') return
-    if (sim.outcome === 'stopped') ball = sim.ball
+    if (sim.outcome === 'stopped') ball = nextLie(sim)
   }
   assert.fail('Master could not finish the drawn U')
 })

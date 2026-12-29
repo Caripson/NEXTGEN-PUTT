@@ -1,4 +1,5 @@
 /** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · MIT */
+import { inSweep } from '../course/sweep'
 import { underfoot } from '../course/contour'
 import {
   CUP,
@@ -63,7 +64,12 @@ export interface Simulation {
   inCup: boolean
   lowMotion: number
   checkpoint: Point
+  /** Last grounded sample clear of every moving body during this stroke. */
+  clearLie?: Ball
+  /** Free relief is applied between strokes. Keep the true endpoint for playback. */
+  relief?: Ball
 }
+export const nextLie = (s: Simulation) => s.relief ?? s.ball
 /** Rolling deceleration in m/s² and normal restitution on landing. */
 export const materials: Record<Surface, { roll: number; bounce: number }> = {
   felt: { roll: 1.04, bounce: 0.21 },
@@ -115,10 +121,15 @@ export function launch(c: Course, from: Ball, shot: Shot, seed: number): Simulat
     lastBank: -100,
     airborne: 0,
     quiet: 0,
-    creep:0,
+    creep: 0,
     inCup: false,
     lowMotion: 0,
     checkpoint: position(b),
+  }
+  if (c.movers.length) {
+    s.clearLie = atRest(from, from.q)
+    s.clearLie.surface = from.surface
+    s.clearLie.shelter = from.shelter
   }
   const floor = floorAt(c, b.x, b.z, b.y)
   const v = clamp(shot.power, 0, 1) * MAX_SPEED
@@ -501,13 +512,33 @@ export function step(c: Course, s: Simulation) {
   s.tick++
   if (s.outcome !== 'moving') return
   const rolling = b.ground ? speedOf(b) : Infinity
+  const clear = s.clearLie
+  // Follow the actual route, on the layer the ball really used. A sample
+  // before the sweep cannot jump across a wall or a gap to a closer deck.
+  if (
+    clear &&
+    b.ground &&
+    !s.inCup &&
+    !inSweep(c, b, R) &&
+    ((b.x - c.cup.x) ** 2 + (b.z - c.cup.z) ** 2 > (CUP + R) ** 2 || Math.abs(b.y - c.cup.y) > 0.25)
+  ) {
+    clear.x = b.x
+    clear.y = b.y
+    clear.z = b.z
+    clear.surface = b.surface
+    clear.shelter = b.shelter
+    for (let i = 0; i < 4; i++) clear.q[i] = b.q[i]
+  }
   s.quiet = rolling < 0.008 ? s.quiet + 1 : 0
   // At a compound slope beside a rail, alternating normals can sustain a
   // tiny roll. Require 3/4 of a second below 5 cm/s (less than one ball
   // radius of travel) and leave every contact near the cup fully dynamic.
-  s.creep = rolling<.05 && !s.inCup && (b.x-c.cup.x)**2+(b.z-c.cup.z)**2>.4**2
-    ?s.creep+1:0
-  if (s.quiet >= 5 || s.creep>=.75*HZ) {
+  s.creep =
+    rolling < 0.05 && !s.inCup && (b.x - c.cup.x) ** 2 + (b.z - c.cup.z) ** 2 > 0.4 ** 2
+      ? s.creep + 1
+      : 0
+  if (s.quiet >= 5 || s.creep >= 0.75 * HZ) {
+    if (clear && inSweep(c, b, 0.003)) s.relief = clear
     finish(s, 'stopped')
     return
   }

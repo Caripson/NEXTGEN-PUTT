@@ -57,6 +57,8 @@ export function insideWedge(p: Part, pos: Point) {
   return t >= 0 && t <= 1 && Math.abs(co * x + si * z) <= ((1 - t) * p.width!) / 2
 }
 
+export const rotorRadius = 0.078
+export const gateRadius = 0.105
 export const sliderRadius = 0.104
 /** Width is the full excursion of the centre. Length is the moving bar's
  * centre-to-centre span. Model, replay and collisions use the same path. */

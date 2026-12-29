@@ -40,6 +40,12 @@ On slopes below 0.58 m/s the rolling model blends towards static resistance. The
 
 A water surface or off-course fall costs the stroke plus one penalty. After 18 simulated seconds, three consecutive seconds of very little displacement or a numerical fault, return the ball to its pre-shot location without a penalty stroke. A stopped ball is inert until the next command. The presentation flag lifts from the cup at close range and has no collision.
 
+### Free relief from moving obstacles
+
+Moving bodies use their actual pose and velocity at each substep. When a ball comes to rest, the [sweep check](../src/course/sweep.ts) tests whether the ball would overlap a moving body at any point in its cycle. Rotors sweep a disc, sliding bars cover a line segment with round ends, and windmills and pendulums are tested at the ball's height. For an orbit, an upper bound on the curve's second derivative limits chord error to 2 mm. The centre of the loop stays playable. A separate deck above or below the obstacle stays independent.
+
+If the endpoint is in the sweep or within 3 mm of it, the player receives a free drop at the last grounded sample along the stroke with a full ball radius of extra clearance. Only the shot counts. The recorded motion ends at the physical stop. Use `nextLie(simulation)` for the next command in a match, CPU search or Studio verification. A legacy save without samples searches for the nearest clear point on the same connected surface and falls back to the tee if necessary. See [the handoff regression](../tests/relief.test.ts).
+
 ## Reproducibility
 
 Run `npm test`. In a single runtime the regression tolerance for the same commands at 30, 60 and 120 fps is zero for simulation state, scores and the ordered event log. The analytic flat stopping test allows 3 cm for time discretisation. Cross-engine floating point differences can change a marginal lip or collision, so visual replays sample the actual timeline.

@@ -6,7 +6,7 @@ import { readCourse, writeCourse } from '../src/course/format'
 import { validate } from '../src/course/validate'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
-import { startBall, simulate } from '../src/simulation/physics'
+import { nextLie, startBall, simulate } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { Draft, emptyHole } from '../src/editor/draft'
 import { Sketch } from '../src/editor/sketch'
@@ -145,7 +145,7 @@ test('A whole freehand U becomes a playable sequence of ordinary parts. Master f
     const { shot } = plan(nav, { seed, ball, level: 'Master', earliest: 139, person: 1 })
     const result = simulate(c, ball, shot, seed)
     if (result.outcome === 'sunk') return
-    if (result.outcome === 'stopped') ball = result.ball
+    if (result.outcome === 'stopped') ball = nextLie(result)
   }
   assert.fail('Master could not play the imported route')
 })

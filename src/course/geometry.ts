@@ -30,6 +30,8 @@ import {
   passage,
   slidePosition,
   sliderRadius,
+  rotorRadius,
+  gateRadius,
   vertices,
 } from './obstacles'
 
@@ -622,7 +624,7 @@ export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
         offset(p, yaw, -p.length! / 2),
         offset(p, yaw, p.length! / 2),
         p.height!,
-        0.078,
+        rotorRadius,
         p.trim ?? 'rubber',
       )
     const yaw = p.yaw + angle
@@ -653,7 +655,7 @@ export function movingWalls(p: Part, seconds: number, y: number): Wall[] {
     const t = (axis - y) / (r * c)
     if (t < 0 || t > 1 + R / r) continue
     const at = offset(p, p.yaw, 0, Math.sin(a) * r * clamp(t, 0, 1))
-    result.push(segment(p, at, at, h * 2, 0.105, p.trim ?? 'wood'))
+    result.push(segment(p, at, at, h * 2, gateRadius, p.trim ?? 'wood'))
   }
   return result
 }

@@ -3,6 +3,7 @@ import { clamp, distance, mix, point, surfaces, type Hole, type Point } from '..
 import { active, createRound, current, type Player, type Round } from '../rules/match'
 import {
   atRest,
+  nextLie,
   type Ball,
   type Outcome,
   type PhysicsEvent,
@@ -94,7 +95,7 @@ export class Recorder {
       ...this.base,
       recorded: Date.now(),
       outcome: s.outcome,
-      remaining: distance(s.ball, this.c.cup),
+      remaining: distance(nextLie(s), this.c.cup),
       stride: this.stride,
       length: s.age,
       data: Float32Array.from(this.frames),
@@ -175,6 +176,9 @@ export class Playback {
   }
   get done() {
     return this.cursor >= this.clip.length
+  }
+  get coast() {
+    return this.hold
   }
   get state() {
     return sample(this.clip, this.cursor)

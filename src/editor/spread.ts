@@ -1,6 +1,6 @@
 import { R, type Course } from '../course/geometry'
 import { clamp, distance, normalAngle, type Hole, type Point } from '../course/model'
-import { position, simulate, type Outcome, type Shot } from '../simulation/physics'
+import { nextLie, position, simulate, type Outcome, type Shot } from '../simulation/physics'
 import { HZ, shotSeed } from '../simulation/world'
 import type { StudyQuery } from './study'
 
@@ -85,8 +85,8 @@ export function probe(c: Course, { lie, seed }: StudyQuery, shot: Shot): Cell {
   if (s.outcome === 'moving') throw Error('Unfinished trial')
   return {
     outcome: s.outcome,
-    end: position(s.ball),
-    remaining: distance(s.ball, c.cup),
+    end: position(nextLie(s)),
+    remaining: distance(nextLie(s), c.cup),
     banks: s.events.filter((e) => e.kind === 'bank').length,
   }
 }
