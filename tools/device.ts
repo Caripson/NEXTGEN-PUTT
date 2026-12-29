@@ -58,21 +58,6 @@ try {
         lost = true
       })
       if (typeof device === 'string') throw Error('Hardware WebGPU required. Adapter is ' + device)
-      const run = (mode: number, seconds: number) =>
-        new Promise<Float32Array>((resolve, reject) => {
-          const timer = window.setTimeout(() => reject(Error('WebGPU transfer timed out')), 8000)
-          const accepted = device.send(
-            { seconds, mode, count, meanX: 1.6, meanZ: 5.7, windX: 3.3, windZ: 2 },
-            (array) => {
-              window.clearTimeout(timer)
-              resolve(array.slice())
-            },
-          )
-          if (!accepted) {
-            window.clearTimeout(timer)
-            reject(Error('Unavailable WebGPU buffer'))
-          }
-        })
       let completed = 0
       const values = []
       try {
@@ -86,7 +71,20 @@ try {
           let min = Infinity,
             max = -Infinity
           for (const seconds of [2.4, 8, 19.5, 0, 2.4]) {
-            const data = await run(mode, seconds)
+            const data = await new Promise<Float32Array>((resolve, reject) => {
+              const timer = window.setTimeout(() => reject(Error('WebGPU transfer timed out')), 8000)
+              const accepted = device.send(
+                { seconds, mode, count, meanX: 1.6, meanZ: 5.7, windX: 3.3, windZ: 2 },
+                (array) => {
+                  window.clearTimeout(timer)
+                  resolve(array.slice())
+                },
+              )
+              if (!accepted) {
+                window.clearTimeout(timer)
+                reject(Error('Unavailable WebGPU buffer'))
+              }
+            })
             if (lost || data.length !== stride * count || !data.every(Number.isFinite))
               throw Error('Invalid ' + name + ' sample')
             for (let offset = 1; offset < data.length; offset += stride) {

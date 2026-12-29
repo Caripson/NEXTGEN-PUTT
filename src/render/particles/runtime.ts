@@ -46,7 +46,7 @@ const start: Request = async (hardwareOnly, lose) => {
   return connect(hardwareOnly, lose)
 }
 // On this specific Metal driver, simultaneous ANGLE and WebGPU work
-// caused system GPU resets during course changes. Avoid opening a second
+// coincided with GPU resets during course changes. Avoid opening a second
 // device and perform the same wind field in the WebGL vertex shader.
 // This is a local check. Do not retain, log or transmit renderer strings.
 export function singleDevice(renderer: unknown) {
