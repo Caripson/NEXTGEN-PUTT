@@ -1,6 +1,7 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Flight, afterglow } from './replay/flight'
+import { immerse, rippleTime } from './replay/immersion'
 import { Archive } from './replay/archive'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
@@ -1120,6 +1121,12 @@ export class Game {
         ? 1.95
         : 0
   }
+  skipFinish() {
+    if (this.screen !== 'game' || this.sim?.outcome !== 'sunk' || !this.transition) return
+    this.afterCup = undefined
+    this.busy = DT
+    this.toastTime = DT
+  }
   skipIntro() {
     this.fly = 0
     this.world?.rig.reset()
@@ -1332,7 +1339,9 @@ export class Game {
           ? afterglow
           : 0.69
         : s.outcome === 'water'
-          ? 0.61
+          ? this.showEffects
+            ? rippleTime
+            : 0.61
           : s.relief
             ? 0.52
             : 0.24
@@ -1373,6 +1382,12 @@ export class Game {
     }
     if (this.busy > 0) {
       this.busy -= DT
+      if (
+        this.showEffects &&
+        this.sim?.outcome === 'sunk' &&
+        !(r.players[this.shotSeat].cpu && this.opponent.fast)
+      )
+        this.audio.salute(this.flight.coast, this.flight.coast + DT)
       this.flight.coast += DT
       if (this.busy <= 0) {
         if (this.afterCup && this.sim?.outcome === 'sunk') {
@@ -1474,7 +1489,16 @@ export class Game {
       const { clip, camera } = this.playback
       const yaw = camera === 'cup' ? direction(clip.from, c.cup) : clip.shot.yaw
       const reduced = this.prefs.reduced
-      this.audio.update(env, time, ball, this.prefs, this.playback.paused || this.playback.done, yaw)
+      this.audio.update(
+        env,
+        time,
+        ball,
+        this.prefs,
+        this.playback.paused ||
+          (this.playback.done &&
+            (!this.showEffects || clip.outcome !== 'sunk' || this.playback.coast > afterglow)),
+        yaw,
+      )
       this.world.draw(
         {
           ball,
@@ -1501,6 +1525,10 @@ export class Game {
               }
             : undefined,
           hidden: this.playback.done && clip.outcome === 'sunk',
+          entry:
+            this.playback.done && clip.outcome === 'water'
+              ? immerse(c, clip, this.playback.coast, this.showEffects)
+              : undefined,
           guide: 'off',
           aim: yaw,
           ghosts: [],
@@ -1569,6 +1597,10 @@ export class Game {
           ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction)
           : undefined,
       hidden: scored,
+      entry:
+        this.sim?.outcome === 'water'
+          ? immerse(c, this.flight, this.flight.coast, this.showEffects)
+          : undefined,
       guide: this.canHit ? this.prefs.assist : 'off',
       aim: this.heading,
       meter:
@@ -1709,9 +1741,12 @@ export class Game {
     this.input?.tick(dt)
     if (!this.round && !this.playback) this.previewTime += dt
     if (this.playback) {
+      const from = this.playback.coast
       const finish = this.playback.advance(Math.min(dt, 0.25), (e) =>
         this.audio.effect(e, this.playback!.clip.hole.conditions.place),
       )
+      if (this.showEffects && !this.playback.instant && this.playback.clip.outcome === 'sunk')
+        this.audio.salute(from, this.playback.coast)
       if (finish) {
         void this.closeWatch()
         return

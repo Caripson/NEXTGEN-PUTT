@@ -112,7 +112,10 @@ export function navigation(g?: Game) {
     else if (g.screen === 'setup') activate(e, '.setup-go .primary')
     else if (g.screen === 'pause') activate(e, '.compact .primary')
     else if (g.screen === 'game')
-      activate(e, '.handoff .primary,.flyover button,.next-actions .primary,.practice-summary .primary')
+      activate(
+        e,
+        '.handoff .primary,.flyover button,.end-salute,.next-actions .primary,.practice-summary .primary',
+      )
   }
   document.addEventListener('keydown', onKey)
   return () => document.removeEventListener('keydown', onKey)

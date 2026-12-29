@@ -288,7 +288,7 @@ export function golfer(light?: Light) {
       shadow.visible = shadow.visible && lie.visible
       shadow.material.opacity *= size
     },
-    update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean) {
+    update(c: Course, b: Ball, style: Style, others: Ghost[], hidden: boolean, immersing = false) {
       lie.visible = false
       ball.visible = !hidden
       ball.scale.setScalar(1)
@@ -302,8 +302,10 @@ export function golfer(light?: Light) {
       }
       const floor = floorAt(c, b.x, b.z, b.y)
       behind.visible =
-        b.y > -0.6 && (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
-      shadow.visible = !hidden && !!floor
+        !immersing &&
+        b.y > -0.6 &&
+        (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
+      shadow.visible = !immersing && !hidden && !!floor
       bounce.w = 0
       if (floor) {
         const h = planeY(floor, b.x, b.z)

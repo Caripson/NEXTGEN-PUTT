@@ -7,6 +7,7 @@ import { distance, isTrack, type Point } from '../course/model'
 import { aimMarks } from './aim'
 import { shotEffects } from './shot-effects'
 import type { Motion } from '../replay/flight'
+import type { WaterEntry } from '../replay/immersion'
 import type { Assist } from '../input/guide'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
@@ -70,6 +71,7 @@ export interface Frame {
   pull?: BallPull
   meter?: number
   motion?: Motion
+  entry?: WaterEntry
   preview?: () => Preview | undefined
 }
 export class World {
@@ -359,17 +361,30 @@ export class World {
     )
     this.resize()
     const c = this.course
+    const finish = frame.motion?.cup
     const t = {
       ...frame.time,
       detail: this.detail,
       plan: frame.view.mode === 'edit',
       inspect: frame.view.mode === 'inspect',
-      survey: ['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly,
+      survey:
+        finish === undefined &&
+        (['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly),
     }
-    const focus = this.rig.update(c, frame.view, delta, this.w, this.h)
+    const focus = this.rig.update(c, frame.view, delta, this.w, this.h, finish)
     this.materials.skybox.preview(t.ambience ?? c.hole.conditions, this.detail === 'high')
+    const entry = frame.entry
+    this.air.impact(entry)
     this.air.update(t, this.camera, focus, frame.ball)
     const u = this.materials.uniforms
+    if (entry?.active && !entry.sea) {
+      u.ngPondEntry.value.set(entry.origin.x, entry.origin.z, entry.t, entry.force)
+      u.ngPondHeight.value.set(entry.origin.y, entry.dx, entry.dz)
+    } else u.ngPondEntry.value.z = -1
+    if (finish !== undefined && this.rig.finale) {
+      const orbit = this.rig.finale
+      u.ngSalute.value.set(finish, Math.cos(orbit.fireAngle), -Math.sin(orbit.fireAngle), orbit.scale)
+    } else u.ngSalute.value.x = -1
     u.ngDay.value = t.daylight
     u.ngClock.value = t.reduced ? 0 : t.seconds
     u.ngGust.value.set(t.wind.x, t.wind.z)
@@ -397,10 +412,17 @@ export class World {
         (frame.view.mode === 'shot' || frame.view.mode === 'cup' || frame.view.mode === 'menu') &&
         !frame.view.fly,
     )
-    this.player.update(c, frame.ball, frame.style, frame.ghosts, !!frame.hidden)
+    this.player.update(
+      c,
+      entry ? { ...frame.ball, ...entry.centre } : frame.ball,
+      frame.style,
+      frame.ghosts,
+      !!frame.hidden || (!!entry && !entry.visible),
+      !!entry,
+    )
     const { locator, target } = this.player
     target.visible = false
-    locator.visible = !frame.hidden && ['top', 'overview'].includes(frame.view.mode)
+    locator.visible = !entry && !frame.hidden && ['top', 'overview'].includes(frame.view.mode)
     if (locator.visible) {
       locator.position.copy(this.player.ball.position)
       target.position.set(c.cup.x, c.cup.y, c.cup.z)
@@ -442,12 +464,21 @@ export class World {
       camera = this.camera
     r.info.reset()
     this.field.cut.off()
-    // Reflect the sky and course only. The strip faces the playing camera.
+    // Keep camera-facing sparks out of the planar reflection pass.
     this.effects.group.visible = false
     if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
-    if (!t.survey && (frame.view.mode === 'shot' || frame.view.mode === 'cup'))
-      this.field.cut.follow(camera.position, frame.ball)
-    this.effects.update(frame.motion, frame.ball, c.cup, camera, frame.style.color, this.h)
+    if (!t.survey && (finish !== undefined || frame.view.mode === 'shot' || frame.view.mode === 'cup'))
+      this.field.cut.follow(camera.position, finish !== undefined ? c.cup : frame.ball)
+    this.effects.update(
+      frame.motion,
+      frame.ball,
+      c.cup,
+      camera,
+      frame.style.color,
+      this.h,
+      this.rig.finale,
+      entry,
+    )
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
     if (!t.survey && !t.inspect) {

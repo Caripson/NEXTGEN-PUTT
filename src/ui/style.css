@@ -1719,3 +1719,45 @@ input[type='range'] {
 .audio-info strong {
   color: var(--ink, #fff9ee);
 }
+
+/* A clear frame for the shot that just sank. Keep Pause and Skip reachable. */
+.hud-top > :not(:last-child) {
+  transition:
+    opacity 0.32s ease,
+    visibility 0.32s;
+}
+.at-cup .hud-top > :not(:last-child) {
+  opacity: 0;
+  visibility: hidden;
+}
+.at-cup .hud-top > :last-child:not(:hover, :focus-visible) {
+  opacity: 0.72;
+}
+.hud .toast.holed {
+  bottom: max(var(--bottom), 7%);
+  padding: 2px 3px 2px 18px;
+  min-height: 50px;
+  font-size: clamp(16px, 2.1vw, 21px);
+  border-color: #ffdf9170;
+  background: linear-gradient(115deg, #113149f5, #061d30ef);
+  box-shadow:
+    inset 0 1px #fff4d014,
+    0 8px 26px #0114264d;
+}
+.end-salute {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #fff3cb2b;
+  background: #ffdf9112;
+}
+.end-salute:is(:hover, :focus-visible) {
+  background: #ffe2a02c;
+}
+@media (max-height: 430px) {
+  .hud .toast.holed {
+    bottom: var(--bottom);
+  }
+}

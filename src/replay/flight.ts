@@ -6,9 +6,15 @@ import type { Point } from '../course/model'
 import { MAX_TICKS } from '../simulation/physics'
 import { HZ } from '../simulation/world'
 
-export const afterglow = 1.03
+export const afterglow = 2.56
+/** Elapsed seconds from a scored cup. Sound and light share this score. */
+export const shells = [
+  { launch: 0.072, burst: 0.54, x: -0.83, y: 1.02, z: 0.08, pan: -0.47 },
+  { launch: 0.226, burst: 0.805, x: 0.84, y: 1.32, z: -0.12, pan: 0.47 },
+  { launch: 0.38, burst: 1.095, x: 0.04, y: 1.88, z: -0.21, pan: 0 },
+] as const
 export const trailTicks = Math.round(HZ * 0.36)
-export const trailMetres = 2.25
+export const trailMetres = 1.84
 export interface Positions {
   data: Float32Array
   stride: number
@@ -50,7 +56,7 @@ export class Flight implements Positions {
 export function tail(
   motion: Motion,
   head: Point,
-  emit: (x: number, y: number, z: number, life: number) => void,
+  emit: (x: number, y: number, z: number, life: number, tick: number, metres: number) => void,
 ) {
   const {
     cursor,
@@ -60,7 +66,7 @@ export function tail(
   const remaining = 1 - (cursor - last) / trailTicks
   if (remaining <= 0 || last <= 0) return
   let { x, y, z } = head
-  emit(x, y, z, remaining)
+  emit(x, y, z, remaining, last, 0)
   let distance = 0
   for (let i = Math.ceil(last) - 1; i >= 0 && cursor - i < trailTicks; i--) {
     const k = stride * i
@@ -75,7 +81,14 @@ export function tail(
     y += dy * t
     z += dz * t
     distance += span
-    emit(x, y, z, Math.max(0, Math.min(1 - (cursor - i) / trailTicks, 1 - distance / trailMetres)))
+    emit(
+      x,
+      y,
+      z,
+      Math.max(0, Math.min(1 - (cursor - i) / trailTicks, 1 - distance / trailMetres)),
+      i,
+      distance,
+    )
     if (distance >= trailMetres) break
   }
 }

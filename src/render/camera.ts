@@ -25,6 +25,7 @@ import { WATER_LAYER, WORLD_LAYER, DECOR_LAYER } from './types'
 import type { Handle } from '../input/pull'
 import type { PlayableArea } from './framing'
 import { v3 } from './art'
+import { CupOrbit } from './cup-orbit'
 
 // At the size limit (130 m on each axis) a phone may need to back away
 // several hundred metres to fit the course between the panels.
@@ -219,6 +220,7 @@ export class Rig {
   private shifted = new T.Vector2()
   private previous: CameraMode | null = null
   private snap = true
+  finale?: CupOrbit
   private glide = 0
   private arrival = 0
   private focus = new T.Vector3()
@@ -228,6 +230,7 @@ export class Rig {
     this.camera.layers.enable(DECOR_LAYER)
   }
   reset() {
+    this.finale = undefined
     this.snap = true
   }
   ballHandle(
@@ -275,9 +278,21 @@ export class Rig {
     }
     return normalAngle(direction(ball, c.cup) - yaw) > 0 ? 1 : -1
   }
-  update(c: Course, frame: CameraState, dt: number, w: number, h: number) {
+  update(c: Course, frame: CameraState, dt: number, w: number, h: number, finish?: number) {
     const cam = this.camera,
       mode = frame.mode
+    if (
+      finish !== undefined &&
+      !frame.reduced &&
+      !this.snap &&
+      (!this.finale || this.previous === mode)
+    ) {
+      if (!this.finale || this.finale.course !== c) this.finale = new CupOrbit(c, cam, this.shifted)
+      this.finale.update(cam, this.focus, this.shifted, w, h, finish, ceilingHeight)
+      this.previous = mode
+      return this.focus
+    }
+    this.finale = undefined
     if (frame.locked && !this.snap) return this.focus
     const vertical = h > w,
       aspect = w / h

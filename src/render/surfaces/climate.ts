@@ -73,6 +73,8 @@ void main(){
 `
 export const oceanFragment = `
 uniform float time,day,reflecting,desert,storm,cavern,veil,visibility;
+uniform vec4 ngStrike;
+uniform vec3 ngBelow;
 uniform vec4 ngNight;
 uniform bool ngRefractBed;
 uniform vec3 hazeColor;
@@ -116,6 +118,22 @@ void main(){
     float amp=(.091+.017*min(speed,7.)+storm*.09)*(1.-.41*cavern);
     vec2 slope=(swell-.5)*vec2(.79,1.66)+(crossSea-.5)*1.12+(capillary-.5)*.81;
     slope+=(tide.xw-.5)*.84;
+    // The impact lives in world space. Wave normals perturb both the actual
+    // reflection and the light fallback, even while the shot clock is held.
+    float strikeTime=ngStrike.z;
+    float froth=0.;
+    if(strikeTime>=0.){
+      vec2 delta=p-ngStrike.xy;
+      float radius=length(delta);
+      float front=.048+(.71+.52*ngStrike.w)*strikeTime;
+      float lag=front-radius+.021*(capillary.r-.5);
+      float env=smoothstep(-.052,.035,lag)*(1.-smoothstep(.045,.34+.21*strikeTime,lag))
+        *(1.-smoothstep(.13,1.28,strikeTime))*(.62+ngStrike.w);
+      float phase=lag*48./(1.+.45*strikeTime);
+      slope+=delta/max(.052,radius)*env*(cos(phase)+.36*cos(phase*1.56))*1.22;
+      froth=env*pow(max(0.,sin(phase)),5.)*(.23+.46*capillary.r);
+      froth+=(1.-smoothstep(.01,.08+.29*strikeTime,radius))*(1.-smoothstep(.04,.54,strikeTime))*(.62+.46*crossSea.r);
+    }
     vec3 normal=normalize(vec3(slope.x*amp+tilt.x,1.,slope.y*amp+tilt.y));
     vec3 ray=reflect(-eye,normal);
     float fres=pow(max(0.,1.-max(0.,dot(eye,normal))),3.);
@@ -242,6 +260,18 @@ void main(){
       }
       float light=.18+.49*exp(-7.91*abs(lattice));
       color+=light*vec3(.09,.64,.59)*(.35+day)*(.54+tide.b)*(1.-fres);
+    }
+    if(strikeTime>=0.){
+      // A refracted glimpse of the ball is lost as it descends. Only
+      // underwater points contribute, so the real mesh crosses the surface.
+      float submerged=world.y-ngBelow.y;
+      if(submerged>0.&&submerged<.29){
+        vec3 rayIn=refract(-eye,normal,.7519);
+        vec2 bottom=p+rayIn.xz*submerged/max(.2,-rayIn.y);
+        float sphere=1.-smoothstep(.021,.065+submerged*.036,distance(bottom,ngBelow.xz));
+        color=mix(color,vec3(.69,.92,.89),sphere*(1.-fres)*.72*(1.-smoothstep(.015,.29,submerged)));
+      }
+      color=mix(color,vec3(.88,.996,1.)*(.51+.57*day),min(.91,froth));
     }
     color*=1.-.39*mask.b;
     color+=vec3(.47,.185,.049)*ngLantern*mask.g*max(.01,.65+slope.y);

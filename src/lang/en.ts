@@ -1190,7 +1190,7 @@ export const en = {
   swingHelp: 'Pull back. Release in the centre.',
   swingExplain:
     'Aim and pull back for power. Release in the centre zone to hit straight. Outside the zone the ball veers towards the marker. With a keyboard, set power using ↑ ↓ and press Enter to putt.',
-  shotEffects: 'Ball trail and cup lights',
+  shotEffects: 'Ball trail, splashes and fireworks',
   setMode: 'Power + button',
   side: 'Playing hand',
   left: 'Left',

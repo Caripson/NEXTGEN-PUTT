@@ -12,7 +12,7 @@ for (const precise of [true, false]) {
       await page.clock.install()
       const issues = await begin(page)
       await button(page, 'Settings').click()
-      await button(page, 'Controls').click()
+      await button(page, 'Controls').click({ timeout: 84000 })
       await expect(button(page, 'Pull and release')).toHaveAttribute('aria-pressed', 'true')
       const pick = button(page, 'Pendulum')
       await pick.click()

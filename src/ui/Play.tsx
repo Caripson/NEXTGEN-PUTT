@@ -61,7 +61,8 @@ export function Play({ g }: { g: Game }) {
         g.prefs.side +
         ' ' +
         (g.prefs.controls === 'set' ? 'set-mode' : 'pull-mode') +
-        (charging ? ' drawing-ball' : '')
+        (charging ? ' drawing-ball' : '') +
+        (holed ? ' at-cup' : '')
       }
     >
       <div className="hud-top">
@@ -230,6 +231,16 @@ export function Play({ g }: { g: Game }) {
         <div role="status" className={holed ? 'toast glass holed' : 'toast glass'}>
           {holed && <Icon name={g.toast === t.ace ? 'trophy' : 'tick'} size={23} />}
           {g.toast}
+          {holed && (
+            <button
+              className="end-salute"
+              aria-label={t.skip}
+              title={t.skip}
+              onClick={() => g.skipFinish()}
+            >
+              <Icon name="chevron" size={20} />
+            </button>
+          )}
         </div>
       )}
     </main>

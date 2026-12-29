@@ -14,6 +14,7 @@ import type { contact } from './surfaces/contact'
 import { anchorShadow } from './surfaces/aerial'
 import { PlanarReflection, reflectingSurface, unbindDeck, bindDeck } from './surfaces/reflection'
 import { Waterline } from './surfaces/waterline'
+import type { WaterEntry } from '../replay/immersion'
 import { oceanVertex, waterSheet, waveRoom } from './surfaces/tide'
 import { skyFragment, oceanFragment } from './surfaces/climate'
 
@@ -60,6 +61,8 @@ export class Atmosphere {
       cavern: { value: this.place === 'cenote' || this.place === 'waitomo' ? 1 : 0 },
       visibility: { value: 0 },
       ngRefractBed: { value: false },
+      ngStrike: { value: new T.Vector4(0, 0, -1, 0) },
+      ngBelow: { value: new T.Vector3() },
       ngRefract: { value: null as T.Texture | null },
       time: { value: 0 },
       day: { value: 0.6 },
@@ -139,6 +142,16 @@ export class Atmosphere {
       else delete m.defines.LOW_CUP
       m.needsUpdate = true
     }
+  }
+  impact(entry?: WaterEntry) {
+    const u = this.uniforms
+    if (!entry?.active || !entry.sea || entry.dry) {
+      u.ngStrike.value.z = -1
+      return
+    }
+    const { origin, centre, t, force } = entry
+    u.ngStrike.value.set(origin.x, origin.z, t, force)
+    u.ngBelow.value.set(centre.x, centre.y, centre.z)
   }
   private setWeather(env: Conditions) {
     if (this.live === env) return

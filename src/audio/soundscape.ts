@@ -3,6 +3,7 @@ import { speedOf, type Ball, type PhysicsEvent } from '../simulation/physics'
 import type { Preferences } from '../storage/preferences'
 import { Recordings } from './recordings'
 import type { Wind } from '../render/types'
+import { shells } from '../replay/flight'
 
 type Climate = { seconds: number; wind: Wind }
 type Channel = {
@@ -59,7 +60,17 @@ export class Soundscape {
   private next = 0
   private last = -1
   private random = seeded(18147)
-  private unlock = () => this.open()
+  private unlock = (event: Event) => {
+    // Following the guide is a navigation, not an audio gesture. Opening a
+    // fresh device just as WebKit tears down this document can race pagehide.
+    if (event.target instanceof Element && event.target.closest('a[href]')) return
+    if (
+      event instanceof KeyboardEvent &&
+      ['Tab', 'Shift', 'Alt', 'Control', 'Meta'].includes(event.key)
+    )
+      return
+    this.open()
+  }
   private open(initial?: AudioContext) {
     try {
       if (!this.ac) {
@@ -190,6 +201,36 @@ export class Soundscape {
     src.start(t, this.random() * 2.9)
     src.stop(t + duration + 0.014)
   }
+  /** Cross cue times on the presentation clock, not a delayed callback.
+   * Pausing a round or skipping its finish cannot trigger the next shell. */
+  salute(from: number, until: number) {
+    const bus = this.effects
+    if (!this.ac || !bus || this.ac.state !== 'running' || until <= from) return
+    for (const s of shells) {
+      if (from < s.launch && s.launch <= until) {
+        this.burst(bus, 2310, 0.068, 0.36, s.pan * 0.6, 0, 0.074)
+        this.resonator(bus, 633, 1250, 0.019, 0.34, s.pan, 0.017, 0.081)
+      }
+      if (from < s.burst && s.burst <= until) {
+        const big = !s.pan
+        this.resonator(bus, big ? 137 : 186, big ? 48 : 71, big ? 0.16 : 0.108, 0.43, s.pan)
+        this.burst(bus, big ? 276 : 451, 0.28, 0.53, s.pan)
+        this.burst(bus, 2060, 0.131, 0.21, s.pan)
+        // Short, independently panned crackles in the falling tails.
+        for (let i = 0; i < (big ? 11 : 6); i++) {
+          const u = (i * 0.618034 + 0.2) % 1
+          this.burst(
+            bus,
+            2530 + u * 3840,
+            0.058 - u * 0.022,
+            0.029 + 0.033 * u,
+            s.pan + u * 0.53 - 0.26,
+            0.04 + i * 0.038 + u * 0.038,
+          )
+        }
+      }
+    }
+  }
   effect(e: PhysicsEvent, place: Place) {
     const bus = this.effects
     if (!this.ac || !bus || this.ac.state !== 'running') return
@@ -246,8 +287,8 @@ export class Soundscape {
         this.burst(bus, 1536, 0.134, 0.16, pan, 0.094)
         break
       case 'splash':
-        this.burst(bus, 612, 0.43, 0.72, pan, 0, 0.026)
-        this.burst(bus, 2994, 0.18, 0.81, pan, 0.045, 0.086)
+        this.burst(bus, 612, 0.18 + 0.32 * amount, 0.72, pan, 0, 0.026)
+        this.burst(bus, 2994, 0.08 + 0.13 * amount, 0.81, pan, 0.045, 0.086)
         for (let j = 0; j < 12; j++) {
           const f = 330 + this.random() * 1198
           this.resonator(

@@ -27,7 +27,8 @@ uniform vec3 ngDeck;
 uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
 uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
 uniform vec2 ngGust;
-uniform vec4 ngPlan;
+uniform vec4 ngPlan,ngPondEntry,ngSalute;
+uniform vec3 ngPondHeight;
 uniform float ngDay,ngLantern,ngClock,ngWet,ngLights;
 #ifdef NG_BOUNDARY
   uniform highp sampler2D ngBoundary;
@@ -211,6 +212,18 @@ const pigment = `
     gloss=.217;
     heightMM=(v+current.y-.5)*8.;
     shimmer=.186;
+    vec2 delta=p-ngPondEntry.xy;
+    float t=ngPondEntry.z;
+    // Signed distance to the impacted patch, including draped ponds on
+    // ramps. Paint never escapes onto the green or onto a stacked bridge.
+    if(t>=0.&&abs(ngPos.y-ngPondHeight.x-dot(delta,ngPondHeight.yz))<.06){
+      float lag=.048+(.71+.52*ngPondEntry.w)*t-length(delta)+.029*v;
+      float env=smoothstep(-.046,.01,lag)*(1.-smoothstep(.032,.38+.17*t,lag))
+        *(1.-smoothstep(.14,1.28,t))*(.62+ngPondEntry.w);
+      float crest=sin(lag*48./(1.+.45*t));
+      heightMM+=env*crest*15.;
+      base+=env*pow(max(0.,crest),4.)*vec3(.39,.64,.65)*(.57+ripple.r);
+    }
   } else {
     vec4 grit=texture2D(ngWave,p*.69);
     float mineral=intensity(texture2D(ngCliff,p*2.17).rgb)-.526;
@@ -231,6 +244,20 @@ const pigment = `
     heightMM=value*3.51+fine*.81+mineral*2.94+lip*9.67-ridge*3.25-tine*2.47*rakeMask;
     gloss=.894;
     shimmer=.012+.168*smoothstep(.35,.5,fine);
+  }
+  // Spill on the green follows the launch, two side shells and the
+  // final higher one. Their positions remain fixed as the camera orbits.
+  if(ngSalute.x>=0. && abs(ngPos.y-ngCup.y)<.47 && r<3.6){
+    float sec=ngSalute.x;
+    vec2 origin=(p-ngCup.xz)/ngSalute.w;
+    vec2 l=origin+.83*ngSalute.yz, h=origin-.84*ngSalute.yz;
+    float flash=exp(-sec*4.9)*exp(-r*r*5.7);
+    float left=max(0.,sec-.54), right=max(0.,sec-.805), top=max(0.,sec-1.095);
+    vec3 incoming=vec3(.03,.38,.54)*step(.54,sec)*exp(-left*5.-dot(l,l)*1.69);
+    incoming+=vec3(.67,.111,.044)*step(.805,sec)*exp(-right*4.9-dot(h,h)*1.42);
+    incoming+=vec3(.46,.238,.052)*step(1.095,sec)*exp(-top*3.1-dot(origin,origin)*.57);
+    incoming+=vec3(1.,.64,.18)*flash;
+    base+=incoming*(.52+.64*base);
   }
   // Grooved brass with a direction mark set flush into the lane. The
   // material follows a slope or bank, including a narrow custom tee.

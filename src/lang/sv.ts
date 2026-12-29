@@ -1182,7 +1182,7 @@ export const sv: Language = {
   swingHelp: 'Dra bakåt. Släpp i mitten.',
   swingExplain:
     'Sikta och dra bakåt för kraft. Släpp när markören är i mittfältet för ett rakt slag. Utanför fältet drar bollen åt markörens sida. Med tangentbord väljer du kraft med ↑ ↓ och slår med Enter.',
-  shotEffects: 'Bollspår och ljus vid koppen',
+  shotEffects: 'Bollspår, plask och fyrverkerier',
   setMode: 'Kraft + knapp',
   side: 'Spelhand',
   left: 'Vänster',

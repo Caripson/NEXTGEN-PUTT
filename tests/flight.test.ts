@@ -19,7 +19,7 @@ function read(m: Motion, p: Point) {
   return samples
 }
 
-test('A ribbon follows a bank in tick order, tapers, ages in place, and clears on a new stroke', () => {
+test('The wake follows a bank in tick order, tapers, ages in place, and clears on a new stroke', () => {
   const flight = new Flight()
   for (let i = 0; i <= 60; i++)
     flight.write(i, point(Math.min(i, 50) * 0.1, 0, Math.max(0, i - 50) * 0.1))
