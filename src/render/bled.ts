@@ -7,7 +7,7 @@ import { sceneryBounds } from './clearance'
 import { perimeter } from './coast'
 import { Ensemble, lakePoint, shelf, tau, coastline } from './landscape'
 import { Foliage } from './foliage'
-import type { Designer, SceneTime } from './types'
+import type { Designer } from './types'
 
 /** Pletna boat. The broad stern and narrow bow share curved gunwales
  * with the canopy supports. The striped roof sags gently between hoops. */
@@ -58,47 +58,6 @@ function pletna() {
   }
   group.add(wood.build(false), cloth.build(false))
   return group
-}
-
-function leafDrift(course: Parameters<Designer>[0], count: number) {
-  const b = course.bounds,
-    random = seeded(181911)
-  const { minX, maxX, minZ, maxZ } = b
-  const leaves = new T.InstancedMesh(new T.OctahedronGeometry(1), new T.MeshLambertMaterial(), count)
-  const leaf = new T.Object3D()
-  const seed = Array.from({ length: count }, (_, i) => {
-    leaves.setColorAt(i, tint(i % 3 ? '#ffc132' : '#e4531a', 0.72 + random() * 0.43))
-    return {
-      x: minX + random() * (maxX - minX),
-      z: minZ + random() * (maxZ - minZ),
-      phase: random() * tau,
-      rate: 0.31 + random() * 0.317,
-    }
-  })
-  leaves.frustumCulled = false
-  return {
-    leaves,
-    update(t: SceneTime) {
-      leaves.visible = !(t.inspect || t.survey || t.plan || t.reduced)
-      if (!leaves.visible) return
-      const time = t.seconds
-      seed.forEach(({ x, z, phase, rate }, i) => {
-        const progress = (time * rate + phase) % 7
-        const angle = time * rate * 1.93 + phase
-        leaf.position.set(
-          x + Math.cos(angle) * 0.863 + 0.115 * t.wind.x * progress,
-          6.17 - progress,
-          z + Math.sin(angle * 1.2) * 0.46 + 0.115 * t.wind.z * progress,
-        )
-        leaf.rotation.set(Math.sin(angle) * 1.3, angle, angle * 1.85)
-        const scale = 0.052 * Math.min(1, progress, 7 - progress)
-        leaf.scale.set(scale, scale * 0.061, scale * 0.49)
-        leaf.updateMatrix()
-        leaves.setMatrixAt(i, leaf.matrix)
-      })
-      leaves.instanceMatrix.needsUpdate = true
-    },
-  }
 }
 
 /** Autumn on the lake, sheltered below limestone ridges. */
@@ -222,8 +181,7 @@ export const bled: Designer = (course, detail) => {
         )
     }
   }
-  const boat = pletna(),
-    drift = leafDrift(course, Math.floor((near ? 91 : 44) * veg))
+  const boat = pletna()
   group.add(
     shore.build(),
     grove.build(false),
@@ -231,7 +189,6 @@ export const bled: Designer = (course, detail) => {
     fir.build(false),
     foliage.build(false),
     boat,
-    drift.leaves,
   )
   return {
     group,
@@ -244,7 +201,6 @@ export const bled: Designer = (course, detail) => {
       )
       boat.rotation.z = 0.025 * Math.cos(sec * 1.43)
       boat.rotation.y = 0.111 * Math.sin(sec * 0.48)
-      drift.update(t)
     },
   }
 }

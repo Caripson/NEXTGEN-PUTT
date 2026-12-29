@@ -1,6 +1,14 @@
 import { petalVertex } from '../objects/petal'
 import { coverGLSL } from './cover'
 
+export const sightline = `
+    float sightline(vec3 p, vec3 subject){
+      vec3 ray=subject-cameraPosition;
+      float u=clamp(dot(p-cameraPosition,ray)/max(.0001,dot(ray,ray)),0.,1.);
+      return smoothstep(.19,.57,length(p-cameraPosition-u*ray));
+    }
+`
+
 /** Geometry, depth, shading and sightline protection are identical for
  * both particle engines. The lightweight path needs only a static seed. */
 export const weatherVertex = (petals: boolean) => `
@@ -14,7 +22,7 @@ export const weatherVertex = (petals: boolean) => `
     uniform vec3 centre,ball,cup,sun;
     uniform vec2 gust,mean;
     uniform bool eddies;
-    uniform float seconds,effect,bright,exposure,floorLevel;
+    uniform float seconds,effect,bright,exposure,floorLevel,pattern,canopy;
     varying vec2 coord;
     varying vec4 pigment;
     varying float impact;
@@ -51,17 +59,19 @@ export const weatherVertex = (petals: boolean) => `
       }
       return min(hue*ngAirGain,vec3(2.));
     }
-    float sightline(vec3 p, vec3 subject){
-      vec3 ray=subject-cameraPosition;
-      float u=clamp(dot(p-cameraPosition,ray)/max(.0001,dot(ray,ray)),0.,1.);
-      return smoothstep(.19,.57,length(p-cameraPosition-u*ray));
-    }
+    ${sightline}
     ${petals ? petalVertex : ''}
     void main(){
       bool rain=effect<1.5, snow=effect>1.5&&effect<2.5;
       bool petal=effect>2.5&&effect<3.5, glow=effect>3.5&&effect<4.5;
       bool dust=effect>4.5&&effect<5.5, salt=effect>5.5;
-      bool cloudlet=dust&&seed.w>.884;
+      bool redSand=pattern==1.,dune=pattern==2.,smoke=pattern==3.;
+      bool swash=pattern==4.,surf=pattern==5.,lagoon=pattern==6.;
+      // A few marram seeds ride the breeze inland. In the lagoon
+      // palm litter turns more slowly over the boards. Reserve different
+      // grains without a second draw. A Studio weather override wins.
+      bool litter=(swash||lagoon) && seed.w<(swash?.158:.084)*canopy;
+      bool cloudlet=dust&&seed.w>(smoke?.744:redSand?.829:dune?.907:.884);
       float clock=seconds;
       float phase=seed.w*6.283185;
       float size=.62+seed.w*.76;
@@ -174,18 +184,52 @@ export const weatherVertex = (petals: boolean) => `
           }
         }
       }
+      // These regional transforms are applied after propagation on both
+      // engines, including when a fresh compute sample replaces a stale one.
+      if(smoke){
+        float age=fract(seed.y*2.+clock*(.086+.043*seed.z));
+        height=.09+age*(1.68+1.12*seed.x)+.129*height;
+        anchor+=.319*vec2(sin(clock*.71+phase),cos(clock*.59+phase))*age;
+        intensity*=smoothstep(.0,.21,age)*(1.-smoothstep(.58,1.,age));
+      }
+      if(redSand||dune){
+        float lift=redSand?.37:.64;
+        float liftWave=sin(dot(anchor,vec2(.416,.253))-clock*(redSand?1.27:.66));
+        intensity*=.62+.38*liftWave;
+        height=height*lift+(.091+.079*liftWave);
+      }
+      if(glow&&pattern==9.){
+        float wander=clock*(.311+seed.x*.134)+phase;
+        anchor+=.64*vec2(sin(wander),sin(wander*1.72+phase));
+        height+=.26*sin(wander*2.7);
+      }
+      if(salt){
+        float lift=lagoon?.383:swash?.612:surf?1.37:1.;
+        height*=lift;
+        vel.y*=lift;
+      }
+      if(litter){
+        vec2 shift=vec2(1.61*sin(clock*.81+seed.z*21.), cos(clock*.98+seed.x*48.));
+        anchor=seed.xz*20.+shift*.32+(mean*clock+.31*(gust-mean))*(swash?.571:.196);
+        height=mod(seed.y*5.31-clock*(.79+.41*seed.x)*(swash?.204:.513),5.31);
+        intensity=smoothstep(.04,.421,height)*(1.-smoothstep(4.66,5.31,height));
+      }
       vec3 p;
       p.xz=mod(anchor-centre.xz+10.,20.)-10.+centre.xz;
       float top=topAt(p.xz);
       float ground=max(seaHeight,top);
-      if(salt) {
+      if(litter){
+        p.y=floorLevel-.462+height+.134*sin(seed.y*13.+clock);
+        intensity*=smoothstep(ground,ground+.23,p.y);
+      }else if(salt) {
         p.y=seaHeight+height;
         // The pier shelters its own footprint, also on the lower lane.
-        intensity*=(1.-step(-32.,top))*smoothstep(.0,.45,height);
+        intensity*=(1.-step(-32.,top))*smoothstep(.0,lagoon?.24:.45,height);
       }else if(dust||glow){
         // Keep the field in world space. A camera following a jumping
         // ball must never pull the suspended dust up with it.
-        p.y=(dust?floorLevel:centre.y)+height*(cloudlet?.38:1.);
+        p.y=(dust?floorLevel:centre.y)+height*(cloudlet&&!smoke?.38:1.);
+        if(dust)intensity*=mix(1.,cloudlet?.18:.61,step(-32.,top));
         intensity*=smoothstep(ground,ground+.23,p.y);
       }else{
         p.y=mod(height-centre.y+2.,9.)-2.+centre.y;
@@ -206,7 +250,9 @@ export const weatherVertex = (petals: boolean) => `
       float dist=length(p-cameraPosition);
       float edge=1.-smoothstep(7.7,9.98,length(p.xz-centre.xz));
       float nearFade=smoothstep(petal?1.48:.78,petal?3.29:2.4,dist);
-      float opacity=nearFade*edge*intensity*exposure;
+      // Far particles must shrink into the haze, not form a cluster
+      // of fixed-size glints around a remote camera target.
+      float opacity=nearFade*edge*intensity*exposure*(1.-smoothstep(12.,20.,dist));
       opacity*=sightline(p,ball)*sightline(p,cup);
       if(opacity<.003){
         coord=vec2(0.);pigment=vec4(0.);gl_Position=vec4(-2.,-2.,-2.,1.);return;
@@ -216,7 +262,7 @@ export const weatherVertex = (petals: boolean) => `
       #ifdef NG_PETALS
        blossom(view,pigment,phase,size,opacity);
       #else
-      float scale=max(1.,.207*dist);
+      float scale=clamp(.142*dist,1.,1.54);
       vec3 eye=(p-cameraPosition)/max(.001,dist);
       float backlit=pow(max(0.,dot(eye,sun)),6.);
       float light=.48+.51*bright+.29*backlit;
@@ -232,37 +278,58 @@ export const weatherVertex = (petals: boolean) => `
           vec3 drop=mat3(viewMatrix)*vel*(.0052+.0037*seed.z);
           vec2 dir=drop.xy/max(.0001,length(drop.xy));
           view.xy+=drop.xy*coord.y*size+vec2(dir.y,-dir.x)*.0046*scale*coord.x;
-          pigment=vec4(.79,.909,1.,(.29+.32*seed.w)*opacity*light);
+          vec3 tint=pattern==8.?mix(vec3(.34,.614,.97),vec3(.901,.579,.849),seed.y*seed.y):vec3(.79,.909,1.);
+          pigment=vec4(tint,(.29+.32*seed.w)*opacity*light);
         }
       }else if(snow){
         float flake=(.0085+.021*seed.x)*size;
-        view.xy+=coord*flake;
+        float tilt=clock*(.7+seed.w*2.)+phase;
+        float thin=pattern==7.? .517+.461*abs(cos(tilt)):1.;
+        view.xy+=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*(coord*vec2(1.,thin))*flake;
         view.xy+=(mat3(viewMatrix)*vel).xy*coord.y*.006;
         pigment=vec4(mix(vec3(.64,.77,1.),vec3(.95,.98,1.),bright),.87*opacity);
       }else if(dust){
         vec2 drift=(mat3(viewMatrix)*vel).xy;
-        float fleck=.0095+.0115*seed.y+.005*backlit;
-        vec2 radius=cloudlet?vec2(.435,.15):vec2(fleck*scale);
-        view.xy+=coord*size*radius+drift*coord.x*(cloudlet?.114:.006);
+        float fleck=(.0057+.0084*seed.y+.0009*backlit)*(redSand?.786:smoke?.652:.964);
+        vec2 cloud=smoke?vec2(.219,.554):redSand?vec2(.579,.097):dune?vec2(.391,.186):vec2(.473,.146);
+        vec2 radius=cloudlet?cloud:vec2(fleck*scale);
+        view.xy+=coord*size*radius+drift*coord.x*(cloudlet?(smoke?.054:.159):dune?.011:.003);
         float glint=.5+.5*cos(phase*6.+1.47*clock);
-        float gleam=.318+.479*backlit+.196*glint*glint;
-        vec3 amber=mix(vec3(.943,.636,.307),vec3(1.29,1.126,.767),backlit);
+        float gleam=.173+.12*backlit+.104*glint*glint;
+        vec3 ochre=redSand?vec3(.867,.327,.126):smoke?vec3(.671,.433,.283):vec3(.901,.593,.276);
+        vec3 amber=mix(ochre,smoke?vec3(.929,.767,.563):vec3(1.,.748,.411),backlit*.581);
         // Faint airborne veils drift between sharper individual grains.
-        pigment=vec4(daylight*amber,(cloudlet?.136:gleam)*opacity*light);
+        pigment=vec4(daylight*amber,(cloudlet?(redSand?.196:smoke?.109:.146):gleam)*opacity*light);
+      }else if(litter){
+        impact=-1.;
+        float dir=clock*(1.34+.42*seed.x)+seed.y*91.;
+        float tilt=sin(.784*dir+seed.z*3.1);
+        vec2 leaf=vec2((swash?.011:.019)*(.64+.36*tilt),swash?.036:.041);
+        vec2 q=coord*leaf*(.517+.56*seed.y);
+        view.xy+=mat2(cos(dir),sin(dir),-sin(dir),cos(dir))*q;
+        vec3 hue=swash?vec3(.997,.85,.564):mix(vec3(.267,.472,.069),vec3(.947,.621,.193),seed.x);
+        pigment=vec4(hue*(.88+.113*tilt),opacity*smoothstep(1.65,2.64,dist));
       }else if(salt){
         // A soft veil of atomised water between the sharper beads.
-        float mist=step(.84,seed.w);
-        float radius=mix(.008+.013*seed.y,.27,mist);
-        view.xy+=coord*size*radius*scale;
+        float mist=step(lagoon?.776:swash?.937:surf?.703:.84,seed.w);
+        float bead=(.005+.009*seed.y)*(surf?1.181:swash?.872:lagoon?.717:1.);
+        float radius=mix(bead,surf?.377:lagoon?.246:.217,mist);
+        vec2 veil=surf?vec2(1.12,.54):swash?vec2(1.17,.391):lagoon?vec2(1.13,.91):vec2(1.);
+        view.xy+=coord*size*radius*scale*mix(vec2(1.),veil,mist);
+        view.xy+=(mat3(viewMatrix)*vec3(gust.x,.0,gust.y)).xy*coord.x*mist*(surf?.032:.01);
         view.xy+=(mat3(viewMatrix)*vel).xy*coord.y*.005;
         float wavelet=sin(dot(p.xz,vec2(.89,.51))+clock*1.52);
-        float crest=.57+.43*wavelet;
-        vec3 sunTip=mix(vec3(.667,.859,1.),daylight*1.24,.39+.54*backlit);
-        pigment=vec4(sunTip,opacity*mix(.78,.203,mist)*light*crest);
+        float crest=swash?.086+.914*smoothstep(-.156,.781,wavelet):.57+.43*wavelet;
+        vec3 sky=surf?vec3(.473,.69,.79):vec3(.627,.821,.881);
+        vec3 sunTip=mix(sky,lagoon?vec3(.996,.811,.53):daylight*1.08,.281+.572*backlit);
+        pigment=vec4(sunTip,opacity*mix(.569,lagoon?.107:surf?.189:.153,mist)*light*crest);
       }else{
-        view.xy+=coord*size*.177;
+        view.xy+=coord*size*(pattern==9.?.136:.177);
         float pulse=max(0.,sin(clock*2.15+phase*4.))*max(.36,cos(clock*.59+phase));
-        pigment=vec4(.92,1.,.49,opacity*(.22+.942*pulse));
+        if(pattern==9.) {
+          float second=pow(max(0.,sin(clock*3.1+phase)),8.);
+          pigment=vec4(mix(vec3(.397,1.,.762),vec3(.977,1.,.394),seed.y),opacity*(.057+.94*pulse+.39*second));
+        }else pigment=vec4(.92,1.,.49,opacity*(.22+.942*pulse));
       }
       #endif
       if(ngAirGain>.001 && !glow && !petal){
@@ -275,7 +342,7 @@ export const weatherVertex = (petals: boolean) => `
     }`
 
 export const weatherFragment = `
-    uniform float effect;
+    uniform float effect,pattern;
     varying vec2 coord;
     varying vec4 pigment;
     varying float impact;
@@ -297,9 +364,17 @@ export const weatherFragment = `
           alpha=min(1.,.68*base+splash);
         }else alpha=(1.-abs(coord.x))*(1.-coord.y*coord.y);
       }
-      else if(effect<2.5)alpha=1.-smoothstep(.26,1.,r);
+      else if(effect<2.5){
+        float arm=pattern==7.?.598+.291*abs(cos(3.*atan(coord.y,coord.x))):1.;
+        alpha=1.-smoothstep(.26,arm,r);
+      }
       else if(effect<3.5)alpha=1.;
       else if(effect<4.5)alpha=.416*pow(max(0.,1.-r),2.6)+.82*(1.-smoothstep(.051,.155,r));
-      else alpha=exp(-3.9*r*r)*(1.-smoothstep(.75,1.,r));
+      else if(impact<0.){
+        float width=.896*(1.-coord.y*coord.y);
+        float offset=coord.x+.109*coord.y*coord.y;
+        alpha=1.-smoothstep(width-.158,width+.104,abs(offset));
+        alpha*=.91+.084*sign(offset);
+      }else alpha=exp(-3.9*r*r)*(1.-smoothstep(.75,1.,r));
       gl_FragColor=vec4(pigment.rgb,alpha*pigment.a);
     }`

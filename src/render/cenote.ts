@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { DEG, offset, part, point, seeded, type Point } from '../course/model'
 import { WATER } from '../course/geometry'
-import { Art, place, radialTexture, tint } from './art'
+import { Art, place, tint } from './art'
 import { sceneryBounds } from './clearance'
 import { Foliage } from './foliage'
 import { landscapeGrid, Breakers } from './coast'
@@ -200,29 +200,8 @@ export const cenote: Designer = (course, detail) => {
       shafts(point(cx - 3.54, WATER, cz - 1.2), h, 1.3, clock, level, 4.26),
     )
   }
-  const count = near ? 188 : 64
-  const points = new T.BufferGeometry()
-  const positions = new T.Float32BufferAttribute(new Float32Array(count * 3), 3)
-  points.setAttribute('position', positions)
-  const motes = new T.Points(
-    points,
-    new T.PointsMaterial({
-      size: 0.131,
-      color: 0xbbffcf,
-      map: radialTexture([
-        [0, '#ffffff'],
-        [0.11, '#ffffffbc'],
-        [1, '#ffffff00'],
-      ]),
-      transparent: true,
-      opacity: 0.74,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-    }),
-  )
-  motes.frustumCulled = false
   buildKit(group, kit)
-  group.add(rock.build(false), vines.build(false), leaves.build(false), spray.build(), motes)
+  group.add(rock.build(false), vines.build(false), leaves.build(false), spray.build())
   return {
     group,
     update(t) {
@@ -232,24 +211,8 @@ export const cenote: Designer = (course, detail) => {
       group.scale.y = scale
       group.position.y = WATER * (1 - scale)
       kit.fall.update(t)
-      const sec = (clock.value = t.reduced ? 0 : t.seconds)
+      clock.value = t.reduced ? 0 : t.seconds
       level.value = 0.34 + 0.91 * t.daylight
-      motes.material.opacity = Math.min(
-        0.91,
-        0.325 + 0.35 * (t.ambience ?? course.hole.conditions).lights,
-      )
-      for (let i = 0; i < count; i++) {
-        const a = 2.4 * i + sec * 0.027
-        const x = cx + (dx + 1.31) * Math.sin(a),
-          z = cz + (dz + 1.14) * Math.cos(a)
-        positions.setXYZ(
-          i,
-          x + 0.67 * Math.cos(0.47 * sec + i),
-          1.81 + 1.65 * Math.sin(i * 17 + 0.41 * sec) + (i % 4),
-          z + 0.51 * Math.sin(0.28 * sec + i),
-        )
-      }
-      positions.needsUpdate = true
     },
   }
 }
