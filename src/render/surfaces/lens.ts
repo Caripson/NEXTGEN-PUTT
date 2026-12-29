@@ -2,6 +2,7 @@ import * as T from 'three'
 import type { Detail } from '../types'
 import type { Course } from '../../course/geometry'
 import { aerialShader, focusShader, focusLimit } from './aerial'
+import { shutterShader } from './shutter'
 
 /**
  * All passes read this frame only. No temporal history to smear the ball, leak a
@@ -114,6 +115,7 @@ const develop =
 uniform sampler2D gathered, diffuse;
 vec3 sampleColour(vec2 v){return texture2D(frame,v).rgb;}
 ${focusShader}
+${shutterShader}
 vec3 edges(vec3 a) {
   vec2 stepX=vec2(pixel.x,0.),stepY=vec2(0.,pixel.y);
   float l=luma(sampleColour(vUV-stepX));
@@ -145,6 +147,7 @@ void main() {
   vec4 a=texture2D(gathered,vUV);
   vec4 b=texture2D(diffuse,vUV);
   float range=metres(vUV);
+  colour=movingColour(colour,range);
   colour=scenery(colour,range);
   float ao=mix(b.a,a.a,.22)*(1.-smoothstep(27.,62.,range));
   vec3 bloom=b.rgb;
@@ -199,8 +202,12 @@ export class Lens {
     frustum: { value: new T.Vector4() },
     sunlight: { value: new T.Vector3() },
     daylight: { value: 1 },
+    motion: { value: null as T.Texture | null },
+    exposing: { value: false },
     sharp: { value: 999 },
     viewToLight: { value: new T.Matrix4() },
+    viewToWorld: { value: new T.Matrix4() },
+    drift: { value: new T.Vector4() },
     solar: { value: new T.Vector3() },
     air: { value: new T.Vector4() },
     shadowAtlas: { value: null as T.Texture | null },
@@ -265,7 +272,7 @@ export class Lens {
     if (detail !== this.quality) {
       const high = detail === 'high'
       this.shade.defines = { STEPS: high ? 16 : 9 }
-      this.blur.defines = { AIR_STEPS: high ? 16 : 8 }
+      this.blur.defines = { AIR_STEPS: high ? 22 : 10, SUN_STEPS: high ? 16 : 7 }
       this.blur.needsUpdate = true
       this.finish.defines = high ? { FINE: 1 } : detail === 'low' ? { EDGES_ONLY: 1 } : {}
       this.shade.needsUpdate = this.finish.needsUpdate = true
@@ -309,36 +316,56 @@ export class Lens {
     key: T.DirectionalLight,
     close: boolean,
     conditions = c.hole.conditions,
+    motion: T.Texture | null = null,
+    shafts = true,
+    seconds = 0,
   ) {
+    this.data.motion.value = motion
+    this.data.exposing.value = !!motion
     const { viewToLight, solar, air, sharp, shadowAtlas } = this.data
     const { weather, place } = conditions
     const lit = this.quality !== 'low'
     sharp.value = lit && close ? focusLimit(c, camera) : 999
-    shadowAtlas.value = lit && close && key.shadow.map ? key.shadow.map.texture : null
+    shadowAtlas.value = shafts && lit && close && key.shadow.map ? key.shadow.map.texture : null
     if (shadowAtlas.value) {
       viewToLight.value.multiplyMatrices(key.shadow.matrix, camera.matrixWorld)
       solar.value
         .copy(key.position)
         .sub(key.target.position)
         .transformDirection(camera.matrixWorldInverse)
+      this.data.viewToWorld.value.copy(camera.matrixWorld)
+      const wind = conditions.wind * seconds * 0.05
+      const dust = weather === 'dust' || (!weather && ['giza', 'wadi', 'bagan'].includes(place))
+      this.data.drift.value.set(
+        Math.sin(conditions.bearing * T.MathUtils.DEG2RAD) * wind,
+        -Math.cos(conditions.bearing * T.MathUtils.DEG2RAD) * wind,
+        Math.min(c.tee.y, c.cup.y),
+        dust ? 0.249 : 0.166,
+      )
       const moisture =
-        weather === 'mist'
-          ? 1.1
-          : weather === 'rain' || weather === 'snow'
-            ? 0.1
-            : place === 'kyoto'
-              ? 0.91
-              : place === 'cenote' || place === 'waitomo'
-                ? 0.72
-                : place === 'krabi'
-                  ? 0.52
-                  : place === 'vik'
-                    ? 0.12
-                    : place === 'wadi'
-                      ? 0.42
-                      : 0.27
+        weather === 'dust'
+          ? 1.26
+          : weather === 'spray'
+            ? 0.84
+            : weather === 'mist'
+              ? 1.1
+              : weather === 'rain' || weather === 'snow'
+                ? 0.1
+                : place === 'kyoto'
+                  ? 1.26
+                  : place === 'cenote' || place === 'waitomo'
+                    ? 1.135
+                    : place === 'krabi'
+                      ? 0.75
+                      : place === 'vik'
+                        ? 0.12
+                        : dust
+                          ? 0.74
+                          : 0.27
       const strength = moisture * T.MathUtils.smoothstep(this.data.daylight.value, 0.13, 0.43)
       if (place === 'cenote' || place === 'waitomo') air.value.set(0.216, 0.826, 0.947, strength)
+      else if (dust) air.value.set(1, 0.644, 0.33, strength)
+      else if (weather === 'spray') air.value.set(0.82, 0.931, 1, strength)
       else air.value.set(1, 0.823, 0.564, strength)
     } else air.value.w = 0
 

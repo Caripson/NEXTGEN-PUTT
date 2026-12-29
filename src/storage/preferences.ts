@@ -9,6 +9,9 @@ export interface Preferences {
   assist: Assist
   quality: Quality
   particles: ParticleMode
+  motionBlur: boolean
+  chase: boolean
+  shafts: boolean
   controls: ControlStyle
   side: 'left' | 'right'
   sensitivity: number
@@ -34,6 +37,9 @@ export function preferences(): Preferences {
     assist: 'line',
     quality: 'auto',
     particles: 'auto',
+    motionBlur: true,
+    chase: true,
+    shafts: true,
     controls: 'pull',
     side: 'right',
     sensitivity: 1,

@@ -101,6 +101,7 @@ export const rio: Designer = (course, detail) => {
     const cabin = new Ensemble(near)
     cabin.put('cableCar', point(0, -2.957), 3.12, -9, side > 0 ? '#ffbf05' : '#e65c16')
     const mesh = cabin.build()
+    mesh.userData.shutter = true
     group.add(mesh)
     return mesh
   })

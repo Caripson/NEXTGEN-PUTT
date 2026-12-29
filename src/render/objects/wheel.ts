@@ -139,6 +139,7 @@ export class ObservationWheels {
       const count = cabins(fine)
       const build = (geometry: T.BufferGeometry, n: number) => {
         const mesh = new T.InstancedMesh(geometry, new T.MeshBasicMaterial({ vertexColors: true }), n)
+        mesh.userData.shutter = true
         mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
         // The entire orbit, rather than its initial phase, is the culling envelope.
         mesh.boundingSphere = new T.Sphere()

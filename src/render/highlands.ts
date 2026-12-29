@@ -112,6 +112,7 @@ export const highlands: Designer = (course, detail) => {
   const boat = new Art({ mesh: 'cloth', rod: 'alloy', box: 'teak' })
   yacht(boat, point(), 90, 3.92, '#a43e2d')
   const sail = boat.build(false)
+  sail.userData.shutter = true
   const jetty = point(minX - 2.75, WATER + 0.044, minZ - 6.57)
   group.add(
     rocks.build(),

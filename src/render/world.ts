@@ -14,6 +14,7 @@ import type { Ball } from '../simulation/physics'
 import { disposeTree, markLayer, v3 } from './art'
 import { finishTree } from './surfaces/finish'
 import { Lens } from './surfaces/lens'
+import { ObjectShutter } from './surfaces/shutter'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
 import { ParticleRuntime, type ParticleMode } from './particles/runtime'
@@ -81,6 +82,10 @@ export class World {
   readonly rig = new Rig()
   private materials = new Materials()
   private lens = new Lens()
+  private shutter = new ObjectShutter()
+  private tracked?: T.Group
+  motionBlur = true
+  shafts = true
   private air?: Atmosphere
   readonly particles = new ParticleRuntime()
   particleMode: ParticleMode = 'auto'
@@ -151,6 +156,7 @@ export class World {
     }
   }
   private detailLevel(level: Detail) {
+    if (level === 'low') this.releaseShutter()
     this.renderer.shadowMap.enabled = level !== 'low'
     if (level === this.detail) return
     this.detail = level
@@ -307,6 +313,7 @@ export class World {
       this.field.plan.ngContact.value.dispose()
       disposeTree(this.field.group)
     }
+    this.releaseShutter()
     this.air?.setCup(c, next.plan)
     finishTree(next.group, this.materials, this.detail)
     this.field = next
@@ -487,13 +494,40 @@ export class World {
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
     if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
-      if (lens) this.lens.end(r, camera, c, this.air.key, true, t.ambience)
+      let velocity: T.Texture | null = null
+      if (lens && this.motionBlur && this.detail !== 'low' && !t.reduced) {
+        if (this.tracked !== this.field.group) {
+          this.tracked = this.field.group
+          this.shutter.bind(this.tracked, this.env.group)
+        }
+        const target = r.getRenderTarget()
+        if (target) velocity = this.shutter.draw(r, this.scene, camera, target, this.detail, t.seconds)
+      } else this.releaseShutter()
+      if (lens)
+        this.lens.end(
+          r,
+          camera,
+          c,
+          this.air.key,
+          true,
+          t.ambience,
+          velocity,
+          this.shafts,
+          t.reduced ? 0 : t.seconds,
+        )
       return
     }
+    this.shutter.reset()
     drawSurvey(r, this.scene, camera, t.inspect)
     if (lens) this.lens.end(r, camera, c, this.air.key, false, t.ambience)
   }
+  private releaseShutter() {
+    if (!this.tracked) return
+    this.shutter.release()
+    this.tracked = undefined
+  }
   private clearStage() {
+    this.releaseShutter()
     this.placement.dispose()
     this.air?.dispose()
     if (this.field) {

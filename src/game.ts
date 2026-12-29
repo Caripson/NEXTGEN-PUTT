@@ -470,7 +470,8 @@ export class Game {
     this.prefs = { ...this.prefs, [key]: value }
     if (!savePreferences(this.prefs, key)) this.storageError = true
     if (key === 'language') document.documentElement.lang = this.prefs.language
-    if (key === 'reduced' || key === 'particles') this.stillBackdrop = undefined
+    if (key === 'reduced' || key === 'particles' || key === 'motionBlur' || key === 'shafts')
+      this.stillBackdrop = undefined
     if (key === 'quality') {
       this.stillBackdrop = undefined
       this.world?.configure(this.prefs.quality)
@@ -1485,6 +1486,8 @@ export class Game {
       b = this.ball
     if (!c || !b || !this.world) return
     this.world.particleMode = this.prefs.particles
+    this.world.shafts = this.prefs.shafts
+    this.world.motionBlur = this.prefs.motionBlur
     if (!this.stillMenu) this.stillBackdrop = undefined
     const env = c.hole.conditions
     if (this.playback) {
@@ -1513,6 +1516,10 @@ export class Game {
             focus: ball,
             reduced,
             seconds: time.seconds,
+            chase:
+              this.prefs.chase && camera === 'shot'
+                ? { track: clip, cursor: this.playback.cursor }
+                : undefined,
             locked: false,
             offsetY: camera === 'shot' ? 0.148 : 0.044,
           },
@@ -1585,6 +1592,10 @@ export class Game {
         fly: this.fly / 1.95,
         area: r ? this.area : undefined,
         menuTop: this.menuTop,
+        chase:
+          this.prefs.chase && this.sim && mode === 'shot'
+            ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction)
+            : undefined,
         locked:
           !!this.input?.charge.active ||
           (launch !== undefined &&

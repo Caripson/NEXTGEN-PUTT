@@ -21,7 +21,17 @@ import { Logo } from './Home'
 import { FrameIntervals } from '../render/intervals'
 import { downloadJSON } from '../storage/courses'
 type BoolSetting =
-  'shotEffects' | 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'autoNext' | 'tips'
+  | 'chase'
+  | 'motionBlur'
+  | 'shafts'
+  | 'shotEffects'
+  | 'muted'
+  | 'reduced'
+  | 'ghosts'
+  | 'comments'
+  | 'autoReplay'
+  | 'autoNext'
+  | 'tips'
 type ScaleSetting = 'sensitivity' | 'ambient' | 'effects' | 'music'
 export function Switch({
   name,
@@ -260,6 +270,10 @@ export function Settings({ g }: { g: Game }) {
                   ['off', t.off],
                 ])}
                 <WeatherStatus g={g} />
+                {toggle('chase', t.chase)}
+                {toggle('shafts', t.shafts)}
+                {toggle('motionBlur', t.motionBlur)}
+                <small>{t.effectDetail}</small>
               </details>
               {toggle('reduced', t.reduced)}
               {toggle('shotEffects', t.shotEffects)}

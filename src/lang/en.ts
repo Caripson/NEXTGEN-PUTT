@@ -1281,6 +1281,11 @@ export const en = {
   slowest: 'Longest',
   resetMeasure: 'Reset measurement',
   exportMeasure: 'Export frame times',
+  chase: 'Cinematic chase camera',
+  motionBlur: 'Object motion blur',
+  shafts: 'Volumetric light shafts',
+  effectDetail:
+    'Light shafts and motion blur require Medium or High. Reduce motion disables chase, blur and particles.',
   sceneOptions: 'Camera, light and weather',
   airEffects: 'Weather particles',
   particleStates: {
@@ -1296,7 +1301,8 @@ export const en = {
     lost: 'WebGPU was interrupted. The weather continues in WebGL.',
     slow: 'WebGPU fell behind. WebGL has taken over.',
   },
-  qualityChange: 'Adjusts resolution, reflections, shadows and scenery. Ball physics stays the same.',
+  qualityChange:
+    'High uses a 4K HDRI sky. Medium and Low use 2K. Auto adapts resolution, reflections, shadows and scenery while you play.',
   quick: 'Quick Play',
   tour: 'World Tour',
   match: 'Local Match',

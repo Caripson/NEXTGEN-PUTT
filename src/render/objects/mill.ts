@@ -165,6 +165,7 @@ export class Mills {
       material.userData.finish = 'cloth'
       const mesh = new T.InstancedMesh(geometry, material, rows.length)
       mesh.castShadow = mesh.receiveShadow = true
+      mesh.userData.shutter = true
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
       this.draws.push({ rows, mesh })
       group.add(mesh)

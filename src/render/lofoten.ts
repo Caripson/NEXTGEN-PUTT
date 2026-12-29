@@ -39,6 +39,7 @@ function skiff() {
       metal.put('box', point(0.675 + i * 0.543, 1.293, s * 0.542), 0.065, 0.341, 0.066, '#253142')
   }
   const boat = new T.Group()
+  boat.userData.shutter = true
   boat.add(hull.build(false), metal.build(false), lamp.build(false, false))
   return boat
 }

@@ -26,6 +26,8 @@ import type { Handle } from '../input/pull'
 import type { PlayableArea } from './framing'
 import { v3 } from './art'
 import { CupOrbit } from './cup-orbit'
+import { Chase } from './chase'
+import type { Motion } from '../replay/flight'
 
 // At the size limit (130 m on each axis) a phone may need to back away
 // several hundred metres to fit the course between the panels.
@@ -52,6 +54,7 @@ export interface CameraState {
   fly?: number
   area?: PlayableArea
   menuTop?: number
+  chase?: Motion
 }
 export function cupView(active: boolean, remaining: number, speed: number) {
   return active ? remaining < 2.1 : remaining < 1.38 && speed < 3.05
@@ -222,6 +225,7 @@ export class Rig {
   private snap = true
   finale?: CupOrbit
   private glide = 0
+  private travel = new Chase()
   private arrival = 0
   private focus = new T.Vector3()
   constructor() {
@@ -230,6 +234,7 @@ export class Rig {
     this.camera.layers.enable(DECOR_LAYER)
   }
   reset() {
+    this.travel.reset()
     this.finale = undefined
     this.snap = true
   }
@@ -294,6 +299,9 @@ export class Rig {
     }
     this.finale = undefined
     if (frame.locked && !this.snap) return this.focus
+    const chase = this.travel.sample(
+      mode === 'shot' && !frame.reduced && !frame.fly && !frame.shotHeight ? frame.chase : undefined,
+    )
     const vertical = h > w,
       aspect = w / h
     let yaw = frame.yaw,
@@ -345,6 +353,8 @@ export class Rig {
         break
       }
       case 'shot': {
+        yaw += chase.yaw
+        fov += chase.fov
         if (frame.shotHeight) {
           fov = (2 * Math.atan(Math.tan((fov * DEG) / 2) / frame.shotHeight)) / DEG
           shiftX = frame.offsetX ?? 0
@@ -413,9 +423,10 @@ export class Rig {
                 (R * baseScale) / (1.665 * Math.hypot(1, eye + drop) * Math.cos(0.229) * 0.0235),
               )
             : d
-        start = boom(c, ball, yaw, back, back * pitch)
+        const reach = Math.min(5.1, back + chase.back * (vertical ? 0.84 : 1))
+        start = boom(c, ball, yaw, reach, reach * (pitch + chase.lift))
         // Preserve the projected ball position when walls force a much shorter boom.
-        const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
+        const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229 + chase.centre
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
         if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
           // Fitting the furthest direction (looking straight at the cup) keeps
@@ -498,6 +509,7 @@ export class Rig {
     this.desired.position.copy(v3(start))
     this.focus.copy(look)
     this.desired.lookAt(this.focus)
+    if (chase.roll) this.desired.rotateZ(chase.roll)
     cam.position.lerp(this.desired.position, k)
     cam.quaternion.slerp(this.desired.quaternion, k)
     if ((mode === 'shot' && !frame.fly) || mode === 'cup') {

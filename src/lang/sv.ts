@@ -1272,6 +1272,11 @@ export const sv: Language = {
   slowest: 'Längst',
   resetMeasure: 'Nollställ mätning',
   exportMeasure: 'Exportera bildtider',
+  chase: 'Filmisk följkamera',
+  motionBlur: 'Rörelseoskärpa på föremål',
+  shafts: 'Volymetriska ljusstrålar',
+  effectDetail:
+    'Ljusstrålar och rörelseoskärpa kräver Mellan eller Hög. Minskad rörelse stänger av följkamera, oskärpa och partiklar.',
   sceneOptions: 'Kamera, ljus och väder',
   airEffects: 'Väderpartiklar',
   particleStates: {
@@ -1287,7 +1292,8 @@ export const sv: Language = {
     lost: 'WebGPU avbröts. Vädret fortsätter med WebGL.',
     slow: 'WebGPU hann inte med. WebGL har tagit över.',
   },
-  qualityChange: 'Ändrar upplösning, reflektioner, skuggor och dekor. Bollfysiken är densamma.',
+  qualityChange:
+    'Hög använder en HDRI-himmel i 4K. Mellan och Låg använder 2K. Auto anpassar upplösning, reflektioner, skuggor och dekor under spelet.',
   quick: 'Snabbspel',
   tour: 'Världstour',
   match: 'Lokal match',

@@ -16,6 +16,7 @@ import { clearFoundation, groundShift, terraces } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
 import { launch, nextLie, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
+import { Flight } from '../src/replay/flight'
 import { obstructed } from './framing'
 import { validate } from '../src/course/validate'
 import { Draft } from '../src/editor/draft'
@@ -126,18 +127,36 @@ test('All saved routes keep the moving ball in shot through rebounds, inclines a
   for (const { route, index, id, shots, seed } of tours) {
     const c = compile(original(id))
     for (const [w, h] of views.slice(0, 2))
-      for (const fps of [30, 60]) {
+      for (const [fps, chase] of [
+        [30, false],
+        [60, false],
+        [30, true],
+        [60, true],
+        [120, true],
+      ] as const) {
         let ball = startBall(c)
         for (const [stroke, command] of shots.entries()) {
           const sim = launch(c, ball, command, shotSeed(seed, index, stroke))
           const rig = new Rig()
           let near = false
+          const track = new Flight()
+          track.write(0, sim.ball)
           while (sim.outcome === 'moving') {
             const b = sim.ball
             near = sim.age > 32 && cupView(near, distance(b, c.cup), Math.hypot(b.vx, b.vz))
-            rig.update(c, { ...state(b, command.yaw), mode: near ? 'cup' : 'shot' }, 1 / fps, w, h)
+            rig.update(
+              c,
+              {
+                ...state(b, command.yaw),
+                mode: near ? 'cup' : 'shot',
+                chase: chase ? { track, cursor: sim.age } : undefined,
+              },
+              1 / fps,
+              w,
+              h,
+            )
             const p = v3(b).project(rig.camera)
-            const tag = `${route} ${w} ${fps} fps tick ${sim.tick}`
+            const tag = `${route} ${w} ${fps} fps tick ${sim.tick} ${chase ? 'chase' : 'straight'}`
             assert.ok(Math.abs(p.x) < 0.74 && Math.abs(p.y) < 0.76 && p.z > 0 && p.z < 1, tag)
             // Once below the rim the ball should disappear. Until then check each
             // intervening surface layer in the camera's ray back to the player.
@@ -152,7 +171,10 @@ test('All saved routes keep the moving ball in shot through rebounds, inclines a
               }
             }
             samples++
-            for (let sub = 0; sub < 120 / fps && sim.outcome === 'moving'; sub++) step(c, sim)
+            for (let sub = 0; sub < 120 / fps && sim.outcome === 'moving'; sub++) {
+              step(c, sim)
+              track.write(sim.age, sim.ball)
+            }
           }
           ball = nextLie(sim)
         }

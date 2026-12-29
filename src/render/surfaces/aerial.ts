@@ -44,33 +44,79 @@ export function focusLimit(c: Course, cam: T.PerspectiveCamera) {
  * the scene. The sample pattern is stable with no frame-history jitter. */
 export const aerialShader = `
 #include <packing>
-uniform mat4 viewToLight;
+uniform mat4 viewToLight, viewToWorld;
 uniform vec3 solar;
-uniform vec4 air;
+uniform vec4 air, drift;
 uniform sampler2D shadowAtlas;
 float visibility(vec3 p){
   float edge=min(.5-abs(.5-p.x),.5-abs(.5-p.y));
   float bound=smoothstep(.002,.106,edge);
   float limit=unpackRGBAToDepth(texture2D(shadowAtlas,clamp(p.xy,.001,.999)));
-  return mix(.61,step(p.z-.0004,limit),bound);
+  return mix(.52,smoothstep(-.00055,.00013,limit-p.z),bound);
+}
+// The shadow camera follows the ball. Density lives in world space so
+// light stays between the same trees when the player aims or orbits.
+float mediumAt(vec3 p) {
+  vec3 q=p-vec3(drift.x,drift.z,drift.y);
+  float layer=mix(1.,.31,smoothstep(.5,5.7,q.y));
+  float swell=sin(dot(q,vec3(.69,.373,.29)))+.53*cos(dot(q,vec3(.26,.64,-.91)));
+  return layer*(.856+drift.w*swell);
+}
+// A directional source past the shadow map. Sample openings in front
+// of the projected disc. This also catches thin palm tips against the sky.
+float distant(vec2 path,float jitter){
+  float aperture=0.;
+  float total=0.;
+  for(int j=0;j<SUN_STEPS;j++){
+    float s=(float(j)+jitter)/float(SUN_STEPS);
+    vec2 uv=vUV+path*s;
+    if(any(lessThan(uv,vec2(.0)))||any(greaterThan(uv,vec2(1.))))break;
+    float opening=smoothstep(95.,155.,metres(uv));
+    float weight=1.-.49*s;
+    aperture+=weight*opening;
+    total+=weight;
+  }
+  return aperture/max(total,1.);
 }
 vec3 haze(vec3 surface){
   if(air.w<.001)return vec3(0.);
   float lengthMetres=length(surface);
-  vec3 ray=surface/max(.001,lengthMetres);
+  if(lengthMetres<1.6)return vec3(0.);
+  vec3 ray=surface/lengthMetres;
   float facing=max(0.,dot(normalize(solar),ray));
-  float energy=.17+.84*pow(facing,4.)+1.58*pow(facing,34.);
-  float span=min(18.,lengthMetres)*.979;
+  // Forward-weighted scattering. Clamp at the solar disc so reflected
+  // highlights on the cup rim and the white ball keep their contrast.
+  float g=.58;
+  float phase=(1.-g*g)*pow(max(.165,1.+g*g-2.*g*facing),-1.5);
+  float energy=.095+.404*phase;
+  float span=min(22.,lengthMetres)*.989;
   vec3 base=viewToLight[3].xyz;
   vec3 stepRay=mat3(viewToLight)*ray*span/float(AIR_STEPS);
+  vec3 origin=viewToWorld[3].xyz;
+  vec3 travel=mat3(viewToWorld)*ray*span/float(AIR_STEPS);
   float offset=.5+(dither(gl_FragCoord.xy)-.5)*.81;
   float beam=0.;
+  float scatter=0.;
+  // Integrate light and extinction in equal distances along the ray.
+  float stride=span/float(AIR_STEPS);
+  float transmission=1.;
   for(int j=0;j<AIR_STEPS;j++){
     float s=float(j)+offset;
-    beam+=visibility(base+stepRay*s)*(1.-s*(.47/float(AIR_STEPS)));
+    float extinction=.059*stride*mediumAt(origin+travel*s);
+    float absorbed=1.-exp(-extinction);
+    float weight=transmission*absorbed;
+    beam+=weight*visibility(base+stepRay*s);
+    transmission-=weight;
   }
-  float depth=(1.-exp(-.073*span))*smoothstep(1.7,6.,lengthMetres);
-  return air.rgb*air.w*energy*depth*beam/float(AIR_STEPS);
+  vec2 path=sunlight.xy-vUV;
+  float radius=length(path*vec2(pixel.y/pixel.x,1.));
+  if(sunlight.z>.0&&radius<.81&&lengthMetres>3.){
+    float mask=distant(path,offset);
+    scatter=sunlight.z*exp(-radius*3.48)*mask*smoothstep(3.,10.,lengthMetres);
+    scatter*=smoothstep(.0,.065,radius)*(1.-smoothstep(.6,.81,radius));
+  }
+  float depth=smoothstep(1.6,5.9,lengthMetres);
+  return air.rgb*air.w*depth*(energy*beam+.61*scatter);
 }
 `
 

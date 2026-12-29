@@ -196,6 +196,7 @@ export const tokyo: Designer = (course, detail) => {
     const kit = new Ensemble(near && i === 0)
     kit.put('skyTrain', point(), 1.42, 0, '#2bf7dc')
     const car = kit.build()
+    car.userData.shutter = true
     group.add(car)
     return car
   })

@@ -342,6 +342,7 @@ function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
       arms.push({ base, p })
     }
   }
+  for (const { base } of arms) base.userData.shutter = true
   const roofs = obstacles.build(root)
   return (time: SceneTime) => {
     roofs.visible = !(time.plan || time.survey)
