@@ -77,7 +77,7 @@ export class Setup {
     return n ? this.first + ((((index - this.first) % n) + n) % n) : 0
   }
   get sequence() {
-    if (this.tour) return this.originals
+    // A selected original is the first tee. Wrap within this route only.
     if (this.mode === 'custom') return this.queue
     if (this.mode === 'one') return [this.hole]
     const n = this.mode === 'three' ? 3 : this.selectable.length

@@ -81,7 +81,16 @@ test('Local playlists, both competitions and the full 18 preserve the chosen ord
   local.selected = 0
   assert.deepEqual(local.sequence, all.slice(0, 9))
   assert.equal(local.par, 27)
-  assert.deepEqual(new Setup(true, holes, [], 'Player').sequence, holes)
+  for (const route of [holes, all, all.slice(0, 9)]) {
+    const setup = new Setup(true, route, [], 'Player')
+    for (let i = 0; i < route.length; i++) {
+      setup.selected = i
+      const expected = [...route.slice(i), ...route.slice(0, i)]
+      assert.deepEqual(setup.sequence, expected)
+      assert.equal(setup.hole, setup.sequence[0])
+      assert.equal(new Set(setup.sequence).size, route.length)
+    }
+  }
 })
 
 function play(hz: number, alternate: boolean) {

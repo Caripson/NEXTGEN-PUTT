@@ -1,4 +1,4 @@
-import { isExpedition } from '../course/model'
+import { isExpedition, singleFlag, originalIds } from '../course/model'
 import { strokeCount } from '../lang/counts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
@@ -93,9 +93,11 @@ export function Score({ g }: { g: Game }) {
                 {r.mode === 'playoff'
                   ? t.playoff
                   : r.mode === 'tour'
-                    ? isExpedition(r.holes[0].id)
-                      ? t.expedition.name
-                      : t.tour
+                    ? r.holes.length === originalIds.length
+                      ? 'Grand Tour'
+                      : isExpedition(r.holes[0].id)
+                        ? t.expedition.name
+                        : t.tour
                     : t.match}{' '}
                 · {t.hole} {r.index + 1}/{r.holes.length}
               </small>
@@ -181,7 +183,7 @@ export function Score({ g }: { g: Game }) {
                   <th>{t.hole}</th>
                   {shown.map((h, i) => (
                     <th scope="col" key={i} title={h.name}>
-                      {start + i + 1}
+                      {board.mode === 'tour' ? singleFlag(h) : start + i + 1}
                     </th>
                   ))}
                   <th scope="col">{t.total}</th>

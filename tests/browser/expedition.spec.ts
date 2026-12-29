@@ -43,11 +43,17 @@ test('Expedition offers nine live previews, a solo start and an ordered saved ro
     await page.evaluate(paintedFrames)
     await page.screenshot({ path: info.outputPath(id + '.jpg'), quality: 90 })
   }
+  // Start on 16 after inspecting the whole route. Preserve the chosen
+  // starting hole, the original flag numbers and the other eight stops.
+  await pick.selectOption('6')
+  const ordered = [...expeditionIds.slice(6), ...expeditionIds.slice(0, 6)]
+  await expect(go).toBeEnabled({ timeout: 90000 })
   await go.tap()
   await expect(strokes(page)).toHaveText('0')
-  await expect(page.locator('.course-title')).toContainText('Sun Vault')
+  await expect(page.locator('.course-title')).toContainText(expeditions['cenote-dive'].name)
+  await expect(page.locator('.course-title strong:not([data-testid])')).toHaveText('16')
   await expect(page.locator('[data-ball-pull]')).toBeVisible()
-  expect((await journal(page)).holes.map((h) => h.id)).toEqual(expeditionIds)
+  expect((await journal(page)).holes.map((h) => h.id)).toEqual(ordered)
   await page.evaluate(paintedFrames)
   await page.screenshot({ path: info.outputPath('tee.jpg'), quality: 90 })
   await page.keyboard.press('c')
@@ -60,7 +66,8 @@ test('Expedition offers nine live previews, a solo start and an ordered saved ro
   await page.reload()
   await button(page, 'Continue round').tap()
   await expect(strokes(page)).toHaveText('1')
-  expect((await journal(page)).holes.map((h) => h.id)).toEqual(expeditionIds)
+  await expect(page.locator('.course-title strong:not([data-testid])')).toHaveText('16')
+  expect((await journal(page)).holes.map((h) => h.id)).toEqual(ordered)
   expect(issues).toEqual([])
 })
 

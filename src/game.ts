@@ -209,6 +209,7 @@ export class Game {
   }
   get number() {
     if (this.challenge) return this.challenge.flag
+    if (this.round?.mode === 'tour') return singleFlag(this.round.holes[this.round.index])
     if (this.round && this.round.mode !== 'quick' && this.round.mode !== 'test')
       return this.round.index + 1
     return this.course ? singleFlag(this.course.hole) : 9
@@ -1049,7 +1050,7 @@ export class Game {
         if (paused || document.hidden) this.pause()
       } else {
         await this.setCourse(next.hole, {
-          flag: r.index + 2,
+          flag: r.mode === 'tour' ? singleFlag(next.hole) : r.index + 2,
           enter: () => {
             if (this.round !== r) return
             nextHole(r, this.course!)
@@ -1121,7 +1122,7 @@ export class Game {
     this.previous = undefined
     this.world?.setTrace([])
     const numbered = ['local', 'tour', 'playoff'].includes(mode)
-    const flag = numbered ? 1 : singleFlag(holes[0])
+    const flag = numbered && mode !== 'tour' ? 1 : singleFlag(holes[0])
     const enter = () => {
       this.setup = undefined
       this.round = createRound(mode, holes, players, this.course!, seed)
