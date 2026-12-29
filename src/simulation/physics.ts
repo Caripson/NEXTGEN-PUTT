@@ -1,3 +1,4 @@
+/** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · MIT */
 import { underfoot } from '../course/contour'
 import {
   CUP,

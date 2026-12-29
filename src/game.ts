@@ -1,3 +1,4 @@
+/** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Archive } from './replay/archive'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'

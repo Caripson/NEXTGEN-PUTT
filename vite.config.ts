@@ -35,6 +35,7 @@ export default defineConfig({
     rollupOptions: {
       input: { welcome: 'index.html', play: 'play/index.html' },
       output: {
+        banner: (chunk) => chunk.isEntry ? '/*! NEXTGEN PUTT · Created by Johan Caripson · MIT */' : '',
         manualChunks(id) {
           if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('/node_modules/')) return 'react'

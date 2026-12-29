@@ -1,3 +1,4 @@
+/** NEXTGEN PUTT · Course Studio · Created by Johan Caripson · MIT */
 import { Vector3 } from 'three'
 import { ToolShelf } from '../storage/toolShelf'
 export { ToolShelf }
