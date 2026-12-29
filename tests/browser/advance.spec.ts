@@ -45,8 +45,21 @@ test('Quick Play counts down after the replay and wraps from Krabi to Tylösand 
   test.setTimeout(300000)
   await page.setViewportSize({ width: 390, height: 844 })
   const issues = await resume(page, krabi(), true)
-  await expect(page.locator('.cinema')).toBeVisible({ timeout: 110000 })
-  await expect(page.locator('.next-hole')).toHaveCount(0)
+  // A tap-in replay may begin and end between two remote locator polls.
+  // Inspect each painted frame in the tab and fail immediately if the
+  // next-hole card appears before the visible recording or overlaps it.
+  const phase = await page.waitForFunction(
+    () => {
+      const reel = document.querySelector<HTMLElement>('.cinema')
+      if (document.querySelector('.next-hole')) return reel ? 'overlap' : 'too early'
+      if (!reel || getComputedStyle(reel).visibility !== 'visible') return false
+      const box = reel.getBoundingClientRect()
+      return box.width > 0 && box.height > 0 && reel.querySelector('.watch-title b')?.textContent
+    },
+    null,
+    { polling: 'raf', timeout: 110000 },
+  )
+  expect(await phase.jsonValue()).toBe('Ada 1')
   // Let the recorded putt finish naturally. A replay has its own clock.
   await expect(page.locator('.finish')).toContainText('2 strokes', { timeout: 85000 })
   await expect(page.locator('.next-photo')).toContainText('Tylösand')

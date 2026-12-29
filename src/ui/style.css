@@ -74,8 +74,12 @@ button {
     transform 0.15s,
     filter 0.15s;
 }
+/* Keep the hit rectangle steady, including while a touch is held. */
 button:active:not(:disabled) {
-  transform: scale(0.966);
+  filter: brightness(0.87);
+}
+button:active:not(:disabled) > .icon {
+  scale: 0.94;
 }
 button:disabled {
   opacity: 0.42;
@@ -385,7 +389,9 @@ dialog.shade:not([open]) {
 dialog.shade::backdrop {
   background: transparent;
 }
-.panel {
+/* These are defaults. The inline game stylesheet can follow the
+   separately loaded sheet for a dialog with its own grid and spacing. */
+:where(.panel) {
   display: flex;
   flex-direction: column;
   border-radius: 24px;
@@ -397,7 +403,7 @@ dialog.shade::backdrop {
   overflow: auto;
   overscroll-behavior: contain;
 }
-.panel h1 {
+:where(.panel) h1 {
   letter-spacing: -0.045em;
   font-size: 32px;
 }
@@ -1410,12 +1416,12 @@ input[type='range'] {
   max-width: min(95vw, 450px);
 }
 @media (max-width: 620px), (max-height: 520px) {
-  .panel {
+  :where(.panel) {
     border-radius: 18px;
     padding: 16px;
     gap: 10px;
   }
-  .panel h1 {
+  :where(.panel) h1 {
     font-size: 25px;
   }
   .tabs {

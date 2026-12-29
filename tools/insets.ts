@@ -157,6 +157,26 @@ async function inspect(page: Page, phase: string) {
   }
 }
 
+// Both the guide and game mount their own transient inline CSS. Treat
+// these like external stylesheets, checking each page independently so
+// a missing injection cannot hide behind an earlier page's count.
+async function inlineInsets(page: Page) {
+  const count = await page.evaluate(() => {
+    let count = 0
+    for (const style of document.querySelectorAll('style')) {
+      const css = style.textContent ?? ''
+      if (!css.includes('safe-area-inset-')) continue
+      style.textContent = css.replace(/env\(safe-area-inset-(top|left|bottom|right)\)/g, (_, edge) => {
+        count++
+        return 'var(--test-' + edge + ',0px)'
+      })
+    }
+    return count
+  })
+  if (count < 4) throw Error('Missing inline safe-area rules on ' + page.url())
+  return count
+}
+
 const b = await webkit.launch()
 try {
   const page = await b.newPage({
@@ -195,20 +215,7 @@ try {
   const url = process.env.GAME_URL || 'http://127.0.0.1:4187/'
   await page.goto(url)
   await page.locator('.launch').waitFor()
-  // The guide owns a transient style element so that starting the game in
-  // this document also releases its layout. Exercise its safe areas too.
-  substitutions += await page.evaluate(() => {
-    let count = 0
-    for (const style of document.querySelectorAll('style')) {
-      const css = style.textContent ?? ''
-      if (!css.includes('safe-area-inset-')) continue
-      style.textContent = css.replace(/env\(safe-area-inset-(top|left|bottom|right)\)/g, (_, edge) => {
-        count++
-        return 'var(--test-' + edge + ',0px)'
-      })
-    }
-    return count
-  })
+  substitutions += await inlineInsets(page)
   await inspect(page, 'welcome')
   if (process.env.WELCOME_ONLY) {
     console.log({ checks, substitutions, errors: issues.length })
@@ -218,6 +225,7 @@ try {
     await page.goto(new URL('play/', url).href)
     await button(page, 'Snabbspel').waitFor()
     await expect(page.locator('.screen-mode')).toHaveCount(0)
+    substitutions += await inlineInsets(page)
     await inspect(page, 'home')
     await button(page, 'Snabbspel').tap()
     await expect(strokes(page)).toHaveText('0')
