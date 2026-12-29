@@ -42,6 +42,8 @@ A water surface or off-course fall costs the stroke plus one penalty. After 18 s
 
 ### Free relief from moving obstacles
 
+The course compiler stores the maximum reach of each moving part. Courses with four or more movers also index these bounds in 1.5 m cells. An impulse that displaces the ball resumes the scan over the remaining obstacles in file order. The broad phase never changes the steps per second or the order of contacts. [The comparison on a dense course](../tests/relief.test.ts) checks complete shots and safe positions against the same geometry with the index disabled.
+
 Moving bodies use their actual pose and velocity at each substep. When a ball comes to rest, the [sweep check](../src/course/sweep.ts) tests whether the ball would overlap a moving body at any point in its cycle. Rotors sweep a disc, sliding bars cover a line segment with round ends, and windmills and pendulums are tested at the ball's height. For an orbit, an upper bound on the curve's second derivative limits chord error to 2 mm. The centre of the loop stays playable. A separate deck above or below the obstacle stays independent.
 
 If the endpoint is in the sweep or within 3 mm of it, the player receives a free drop at the last grounded sample along the stroke with a full ball radius of extra clearance. Only the shot counts. The recorded motion ends at the physical stop. Use `nextLie(simulation)` for the next command in a match, CPU search or Studio verification. A legacy save without samples searches for the nearest clear point on the same connected surface and falls back to the tee if necessary. See [the handoff regression](../tests/relief.test.ts).

@@ -2,11 +2,11 @@
  * The physics clock restarts on every turn. A resting place must therefore
  * be playable at every phase, including when another golfer takes over.
  * Never use these envelopes as colliders during a stroke. */
-import { R, type Course } from './geometry'
+import { R, movingMargin, movingNear, type Course } from './geometry'
 import { DEG, clamp, type Part, type Point } from './model'
 import { drivePlan, drivePoint, spline } from './motion'
 import { leaves, orbit, orbitRadius, pendulumFrame } from './kinematics'
-import { gateRadius, rotorRadius, sliderRadius, isRotating, moverRadius } from './obstacles'
+import { gateRadius, rotorRadius, sliderRadius, isRotating } from './obstacles'
 
 type Test = (ball: Point, buffer: number) => boolean
 const paths = new WeakMap<Course, Test[]>()
@@ -94,9 +94,10 @@ function volume(p: Part): Test {
     return Math.max(0, x - half) ** 2 + z * z < (radius + pad) ** 2
   }
 }
-function build(p: Part): Test {
+const slack = 0.13
+function build(p: Part, radius: number): Test {
   const test = volume(p),
-    reach = moverRadius(p) + 0.13
+    reach = radius + slack
   const top = p.y + p.height! * (p.kind === 'gate' ? 2 : 1)
   return (b, pad) =>
     b.y + R >= p.y - 0.001 &&
@@ -105,13 +106,16 @@ function build(p: Part): Test {
     Math.abs(b.z - p.z) < reach + pad &&
     test(b, pad)
 }
+const stationary: Test = () => false
 export function inSweep(c: Course, b: Point, clearance = 0) {
   if (!c.movers.length) return false
   let tests = paths.get(c)
   if (!tests) {
-    tests = c.movers.filter((p) => p.speed).map(build)
+    tests = c.reaches.map(({ part, radius }) => (part.speed ? build(part, radius) : stationary))
     paths.set(c, tests)
   }
-  for (const test of tests) if (test(b, R + clearance)) return true
+  const pad = R + clearance
+  const bodies = pad + slack <= movingMargin ? movingNear(c, b) : c.reaches
+  for (const body of bodies) if (tests[body.index](b, pad)) return true
   return false
 }

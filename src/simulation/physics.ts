@@ -10,6 +10,8 @@ import {
   cellAt,
   contains,
   floorAt,
+  movingMargin,
+  movingNear,
   movingWalls,
   phaseAt,
   patchAt,
@@ -19,7 +21,7 @@ import {
 } from '../course/geometry'
 import { pendulumSurface } from '../course/kinematics'
 import { DEG, clamp, point, type Part, type Point, type Surface, type Trim } from '../course/model'
-import { isRotating, moverRadius, slideVelocity } from '../course/obstacles'
+import { isRotating, slideVelocity } from '../course/obstacles'
 import { DT, HZ, windAt } from './world'
 
 /** One command for the keyboard, touch, CPU and deterministic recovery. */
@@ -266,23 +268,33 @@ function collideWalls(c: Course, s: Simulation, seconds: number) {
   const b = s.ball,
     cell = cellAt(c, b.x, b.z)
   if (cell) for (const w of cell.walls) rail(s, w)
-  for (const p of c.movers) {
-    const range = moverRadius(p) + 0.25
+  if (!c.movers.length) return
+  let bodies = movingNear(c, b)
+  for (let i = 0; i < bodies.length; i++) {
+    const body = bodies[i],
+      p = body.part
+    const range = body.radius + movingMargin
     if (Math.abs(p.x - b.x) > range || Math.abs(p.z - b.z) > range) continue
-    if (p.kind === 'pendulum') {
-      swingContact(p, s, seconds)
-      continue
-    }
-    for (const w of movingWalls(p, seconds, b.y)) {
-      if (w.velocity) rail(s, w, 0, 0, 0, w.velocity.x, w.velocity.z)
-      else if (isRotating(p.kind)) rail(s, w, p.speed! * DEG, p.x, p.z)
-      else {
-        const speed =
-          p.kind === 'slider'
-            ? slideVelocity(p, phaseAt(p, seconds))
-            : p.speed! * DEG * (p.y + p.height! - b.y)
-        rail(s, w, 0, 0, 0, speed * Math.cos(p.yaw * DEG), speed * Math.sin(p.yaw * DEG))
+    const x = b.x,
+      z = b.z
+    if (p.kind === 'pendulum') swingContact(p, s, seconds)
+    else
+      for (const w of movingWalls(p, seconds, b.y)) {
+        if (w.velocity) rail(s, w, 0, 0, 0, w.velocity.x, w.velocity.z)
+        else if (isRotating(p.kind)) rail(s, w, p.speed! * DEG, p.x, p.z)
+        else {
+          const speed =
+            p.kind === 'slider'
+              ? slideVelocity(p, phaseAt(p, seconds))
+              : p.speed! * DEG * (p.y + p.height! - b.y)
+          rail(s, w, 0, 0, 0, speed * Math.cos(p.yaw * DEG), speed * Math.sin(p.yaw * DEG))
+        }
       }
+    // A deep contact can move the centre into a different grid cell.
+    // Continue in the original order, including any newly reachable bars.
+    if (bodies !== c.reaches && (b.x !== x || b.z !== z)) {
+      bodies = c.reaches
+      i = body.index
     }
   }
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { R, movingWalls, nearestOnWall, type Course } from '../src/course/geometry'
+import { R, movingNear, movingWalls, nearestOnWall, type Course } from '../src/course/geometry'
 import { inSweep } from '../src/course/sweep'
 import { part, point, distance, type Point } from '../src/course/model'
 import { phaseAt } from '../src/course/geometry'
@@ -176,4 +176,47 @@ test('Sweep over slow and fast strikes with both spin directions leaves no playa
         }
       assert.ok(drops > 15)
     }
+})
+
+test('A dense custom lane keeps identical collisions, events and free drops when distant movers are culled', () => {
+  const tools = [
+    'turnstile',
+    'slider',
+    'rotor',
+    'pendulum',
+    'orbit',
+    'shutters',
+    'gate',
+    'rotor',
+  ] as const
+  const course = lane(
+    {},
+    tools.map((kind, i) => ({
+      ...part(kind, 'm' + i, i % 2 ? 0.18 : 0, -2 - i * 3.75),
+      speed: i === 7 ? 0 : i % 2 ? -74 : 94,
+    })),
+  )
+  assert.ok(course.movingGrid)
+  const scan = { ...course }
+  delete scan.movingGrid
+  let candidates = 0,
+    samples = 0
+  for (let z = 1; z >= -34; z -= 0.25)
+    for (const x of [-1.5, -0.4, 0, 0.7, 1.5]) {
+      const p = point(x, R, z)
+      candidates += movingNear(course, p).length
+      samples++
+      for (const clearance of [0, 0.003, R, 0.32])
+        assert.equal(inSweep(course, p, clearance), inSweep(scan, p, clearance))
+    }
+  assert.ok(candidates < (samples * course.movers.length) / 3, 'expected mostly local candidates')
+  for (const [i, p] of course.movers.entries()) {
+    const b = atRest(point(0, R, p.z + 1.86))
+    for (const tick of [0, 63, 347])
+      for (const power of [0.18, 0.52, 0.935]) {
+        const shot = { power, tick, yaw: i % 2 === 0 ? -6 : 8 }
+        const exact = simulate(scan, b, shot, 77)
+        assert.deepEqual(simulate(course, b, shot, 77), exact, p.kind + ' at ' + tick)
+      }
+  }
 })

@@ -97,6 +97,11 @@ interface Bounds {
   minZ: number
   maxZ: number
 }
+interface Reach {
+  part: Part
+  index: number
+  radius: number
+}
 export interface Course {
   hole: Hole
   tee: Part
@@ -106,6 +111,8 @@ export interface Course {
   strips: Strip[]
   sockets: Socket[]
   movers: Part[]
+  reaches: Reach[]
+  movingGrid?: Map<number, Reach[]>
   grid: Map<number, Cell>
   coatings: Map<string, Part>
   bounds: Bounds
@@ -180,6 +187,42 @@ const CELL = 1.5
 const key = (x: number, z: number) => Math.floor(x / CELL) + 512 * Math.floor(z / CELL)
 export function cellAt(course: Course, x: number, z: number) {
   return course.grid.get(key(x, z))
+}
+// A mover can pass over a gap in the floor. Keep the same grid coordinates
+// without extending the visible course bounds or inserting phantom floors.
+const empty: readonly Reach[] = []
+export const movingMargin = 0.25
+export function movingNear(c: Course, b: Point): readonly Reach[] {
+  return c.movingGrid ? (c.movingGrid.get(key(b.x, b.z)) ?? empty) : c.reaches
+}
+function addMover(c: Course, p: Part) {
+  const radius = moverRadius(p)
+  c.reaches.push({ part: p, index: c.movers.length, radius })
+  c.movers.push(p)
+  const arm = maximumDriveArm(p)
+  c.maxMovingSpeed = Math.max(c.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
+  return radius
+}
+function indexMotion(c: Course) {
+  // The originals have at most three moving obstacles. A short linear
+  // scan there costs less than a map lookup. Larger Studio holes benefit
+  // from rejecting entire groups before doing any contact calculations.
+  if (c.reaches.length <= 3) return
+  const grid = new Map<number, Reach[]>()
+  for (const body of c.reaches) {
+    const { x, z } = body.part
+    const radius = body.radius + movingMargin
+    const maxX = Math.floor((x + radius) / CELL),
+      maxZ = Math.floor((z + radius) / CELL)
+    for (let i = Math.floor((z - radius) / CELL); i <= maxZ; i++)
+      for (let j = Math.floor((x - radius) / CELL); j <= maxX; j++) {
+        const k = j + i * 512
+        const hits = grid.get(k)
+        if (hits) hits.push(body)
+        else grid.set(k, [body])
+      }
+  }
+  c.movingGrid = grid
 }
 /** Faces whose grid cells meet an axis-aligned rectangle. The same face
  * can touch several cells. Min/max queries need no allocation or dedup. */
@@ -371,6 +414,7 @@ export function compile(hole: Hole): Course {
     strips: [],
     sockets: [],
     movers: [],
+    reaches: [],
     grid: new Map(),
     coatings: new Map(),
     maxMovingSpeed: 0,
@@ -417,7 +461,7 @@ export function compile(hole: Hole): Course {
         }
         const lintel = (side: number) => offset(p, p.yaw, 0, (side * p.width!) / 2, p.height! - 0.029)
         addWall(s, p, lintel(-1), lintel(1), 0.219, 0.225)
-        if (p.speed) s.movers.push(p)
+        if (p.speed) addMover(s, p)
         break
       }
       case 'bumper':
@@ -455,17 +499,18 @@ export function compile(hole: Hole): Course {
           addWall(s, p, foot, foot, p.height! + post, post)
         }
         addWall(s, p, top(-1, p.height! - post), top(1, p.height! - post), 2 * post, post)
-        s.movers.push(p)
+        addMover(s, p)
         break
       }
       case 'shutters':
       case 'orbit':
       case 'turnstile':
       case 'slider':
-      case 'rotor':
-        s.movers.push(p)
-        include(s, [p], moverRadius(p), () => {})
+      case 'rotor': {
+        const radius = addMover(s, p)
+        include(s, [p], radius, () => {})
         break
+      }
       case 'contour': {
         const { points, triangles, boundary } = contourMesh(p)
         for (const [a, b, c] of triangles) addFace(s, p, points[a], points[b], points[c])
@@ -505,10 +550,7 @@ export function compile(hole: Hole): Course {
       const support = paintSupport(s, p)
       if (support) s.coatings.set(p.id, support)
     }
-  for (const p of s.movers) {
-    const arm = maximumDriveArm(p)
-    s.maxMovingSpeed = Math.max(s.maxMovingSpeed, Math.abs((p.speed ?? 0) * DEG) * arm)
-  }
+  indexMotion(s)
   if (!Number.isFinite(s.bounds.minX))
     s.bounds = { minX: -2, minY: 0, minZ: -5, maxX: 2, maxY: 0, maxZ: 2 }
   return s
