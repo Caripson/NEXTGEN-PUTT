@@ -1674,3 +1674,23 @@ input[type='range'] {
     padding: 0 4px;
   }
 }
+
+.audio-score select {
+  font: inherit;
+  color: inherit;
+  padding: 8px 12px;
+  background-color: #203f50;
+  border: 1px solid #ffffff4d;
+  border-radius: 10px;
+  width: min(290px, 100%);
+  min-height: 44px;
+}
+.settings-scroll .audio-info {
+  display: block;
+  max-width: 60ch;
+  margin: 12px 0 8px;
+  line-height: 1.55;
+}
+.audio-info strong {
+  color: var(--ink, #fff9ee);
+}

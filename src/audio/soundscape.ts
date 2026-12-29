@@ -1,6 +1,7 @@
 import { DEG, clamp, seeded, type Conditions, type Place, type Surface } from '../course/model'
 import { speedOf, type Ball, type PhysicsEvent } from '../simulation/physics'
 import type { Preferences } from '../storage/preferences'
+import { Recordings } from './recordings'
 import type { Wind } from '../render/types'
 
 type Climate = { seconds: number; wind: Wind }
@@ -17,7 +18,7 @@ const roll: Record<Surface, [number, number]> = {
   sand: [1461, 0.058],
   rough: [524, 0.131],
 }
-// Band centre, base level and swell period. Examples are entirely synthesized locally.
+// Band centre, base level and swell period. The synthesized bed plays underneath the selected local recording.
 const landscape: Record<Place, [number, number, number]> = {
   tylosand: [1030, 0.104, 6.7],
   stockholm: [657, 0.064, 4.7],
@@ -35,8 +36,10 @@ const landscape: Record<Place, [number, number, number]> = {
 function fade(param: AudioParam, target: number, t: number, duration = 0.06) {
   param.setTargetAtTime(target, t, duration)
 }
-/** An audio graph is only created inside the first user gesture. No media URLs or samples. */
+/** The graph and its local sample bank are created inside the first user gesture. */
 export class Soundscape {
+  constructor(private withRecordings = true) {}
+  private recordings?: Recordings
   private ac?: AudioContext
   private noise?: AudioBuffer
   private effects?: GainNode
@@ -45,6 +48,7 @@ export class Soundscape {
   private wind?: Channel
   private bed?: Channel
   private stop = new AbortController()
+  private held = false
   private place?: Place
   private next = 0
   private last = -1
@@ -63,6 +67,8 @@ export class Soundscape {
         this.effects.gain.value = this.ambient.gain.value = 0
         this.effects.connect(limiter)
         this.ambient.connect(limiter)
+        if (this.withRecordings)
+          this.recordings = new Recordings(ac, this.effects, this.ambient, limiter)
         const clip = (this.noise = ac.createBuffer(1, Math.floor(ac.sampleRate * 3.79), ac.sampleRate))
         const samples = clip.getChannelData(0)
         const rnd = seeded(756521)
@@ -89,6 +95,15 @@ export class Soundscape {
       { signal },
     )
     window.addEventListener('pagehide', () => this.suspend(), { signal })
+  }
+  /** Silence a stranded rolling sound if a scene or the WebGL context is lost. */
+  quiet() {
+    if (!this.ac || this.held) return
+    this.held = true
+    const t = this.ac.currentTime
+    fade(this.ambient!.gain, 0, t, 0.054)
+    fade(this.effects!.gain, 0, t, 0.024)
+    this.recordings?.quiet()
   }
   private suspend() {
     if (this.ac) void this.ac.suspend().catch(() => {})
@@ -169,6 +184,7 @@ export class Soundscape {
     if (!this.ac || !bus || this.ac.state !== 'running') return
     const amount = clamp(Math.sqrt(e.energy / 7), 0.12, 1)
     const pan = clamp(e.x / 12, -0.63, 0.63)
+    this.recordings?.effect(e, amount, pan)
     const tap = (f: number, level: number, delay = 0) => {
       this.resonator(bus, f, f * 0.72, 0.19 * level, 0.134, pan, delay)
       this.resonator(bus, f * 3.04, f * 2.7, 0.063 * level, 0.048, pan, delay)
@@ -331,12 +347,14 @@ export class Soundscape {
     prefs: Preferences,
     paused: boolean,
     yaw: number,
+    aiming = false,
   ) {
     const ac = this.ac
     if (!ac || ac.state !== 'running') return
     const now = ac.currentTime
     if (now - this.last < 0.029) return
     this.last = now
+    this.held = false
     const { seconds, wind } = climate
     const active = paused || prefs.muted ? 0 : 1
     fade(this.ambient!.gain, active * prefs.ambient, now)
@@ -368,6 +386,15 @@ export class Soundscape {
     fade(breeze.filter.frequency, 177 + 42 * wind.speed, now)
     fade(breeze.level.gain, Math.min(0.216, 0.021 * wind.speed), now)
     const speed = ball.ground ? clamp(speedOf(ball) / 8.8, 0, 1) : 0
+    this.recordings?.update(
+      env,
+      prefs,
+      paused,
+      aiming,
+      clamp(speedOf(ball) / 8.8, 0, 1),
+      ball.ground && ball.surface === 'sand',
+      Math.sin((wind.bearing - yaw) * DEG),
+    )
     const [tone, loudness] = roll[ball.surface]
     fade(rollSound.level.gain, loudness * Math.sqrt(speed), now, 0.024)
     fade(rollSound.filter.frequency, tone * (0.72 + speed * 2.8), now)
@@ -377,6 +404,8 @@ export class Soundscape {
   }
   dispose() {
     this.stop.abort()
+    this.recordings?.dispose()
+    this.recordings = undefined
     if (this.ac) void this.ac.close().catch(() => {})
     this.ac = undefined
   }

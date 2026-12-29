@@ -1133,6 +1133,13 @@ export const en = {
   bank: 'First bank',
   effects: 'Effects',
   ambient: 'Ambience',
+  music: 'Music',
+  soundtrack: 'Soundtrack',
+  byLocation: 'By location',
+  musicTip:
+    'Music gets quieter as you pull back and while the ball rolls. Set music to zero for the sounds of the course alone.',
+  artAttribution:
+    'Original music · OpenAI Sound. HDRI skies · Poly Haven. Environmental effects · SFXMint.',
   reduced: 'Reduce motion',
   ghosts: 'Other balls',
   comments: 'Commentary',
@@ -1156,7 +1163,7 @@ export const en = {
     'In local play, take one stroke each. The lowest score on a hole plays first on the next. Computer players use the same surfaces, wind and moving obstacles as you.',
     'Open Course Studio, pick a template, place a part on a connection point and playtest. Finish the hole to verify your design. Export a copy before clearing browser storage.',
   ],
-  creditsBody: 'Original code, courses, procedural art and sound · MIT License · 2026',
+  creditsBody: 'Game, courses, art and sound design · MIT License · 2026',
   thirdParty: 'Third-party notices',
   measure: 'Measure frame times',
   measureHelp:

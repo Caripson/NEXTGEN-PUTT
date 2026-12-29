@@ -8,10 +8,24 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
 }, info) => {
   test.setTimeout(300000)
   await page.setViewportSize({ width: 390, height: 844 })
+  const localClips = new Set<string>()
+  page.on('response', (r) => {
+    if (r.url().includes('/sound/') && r.ok()) localClips.add(r.url().split('/').pop()!)
+  })
   await page.addInitScript(() => {
     const Native = window.AudioContext
     if (!Native) return
     window.AudioContext = class extends Native {
+      override createBufferSource() {
+        const node = super.createBufferSource()
+        const go = node.start.bind(node)
+        node.start = (...args) => {
+          if (node.buffer && node.buffer.duration > 30)
+            Reflect.set(window, 'longestPlaying', node.buffer.duration)
+          go(...args)
+        }
+        return node
+      }
       override createDynamicsCompressor() {
         const limiter = super.createDynamicsCompressor()
         // Observe only the game mix, without microphone access or any change to system volume.
@@ -30,6 +44,7 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   const errors = await begin(page)
   const peak = () => page.evaluate(() => Reflect.get(window, 'mixPeak')?.() as number | undefined)
   expect(await peak()).toBeUndefined()
+  expect([...localClips]).toHaveLength(0)
   await button(page, 'Settings').tap()
   await expect.poll(peak, { timeout: 10000 }).toBeGreaterThan(0.0001)
   for (const name of ['Medium', 'High', 'Auto', 'Low']) {
@@ -40,6 +55,26 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   await button(page, 'Audio').tap()
   await page.getByRole('slider', { name: /Ambience/ }).fill('0')
   await page.getByRole('slider', { name: /Effects/ }).fill('0')
+  const track = page.getByRole('combobox', { name: 'Soundtrack' })
+  const music = page.getByRole('slider', { name: /Music/ })
+  await music.fill('35')
+  for (const [key, duration] of [
+    ['tidelines', 48],
+    ['night-crossing', 68.57],
+    ['stone-and-sky', 86.15],
+  ] as const) {
+    await track.selectOption(key)
+    await expect.poll(() => localClips.has(key + '.mp3'), { timeout: 30000 }).toBe(true)
+    await expect
+      .poll(() => page.evaluate(() => Reflect.get(window, 'longestPlaying') as number | undefined), {
+        timeout: 30000,
+      })
+      .toBeCloseTo(duration, 0)
+    await expect.poll(peak, { timeout: 16000 }).toBeGreaterThan(0.0001)
+  }
+  await page.screenshot({ path: info.outputPath('sound.jpg'), quality: 90 })
+  expect(localClips.has('green.wav')).toBe(true)
+  await music.fill('0')
   await expect.poll(peak, { timeout: 10000 }).toBeLessThan(0.00001)
   await page.getByRole('slider', { name: /Ambience/ }).fill('52')
   await page.getByRole('slider', { name: /Effects/ }).fill('86')
@@ -59,6 +94,8 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   expect(prefs).toMatchObject({
     quality: 'low',
     ambient: 0.52,
+    music: 0,
+    soundtrack: 'stone-and-sky',
     effects: 0.86,
     muted: false,
     reduced: true,

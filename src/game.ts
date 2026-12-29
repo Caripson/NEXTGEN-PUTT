@@ -1516,10 +1516,11 @@ export class Game {
     this.audio.update(
       env,
       frame.time,
-      frame.ball,
+      this.screen === 'settings' && this.sim ? { ...frame.ball, vx: 0, vy: 0, vz: 0 } : frame.ball,
       this.prefs,
       this.screen === 'pause' || !!this.studio?.lab || (r?.stage === 'handoff' && !this.transition),
       this.view.yaw,
+      this.canHit && !!this.input?.charge.active,
     )
     if (drawWorld) {
       this.world.draw(frame, dt)
@@ -1535,6 +1536,7 @@ export class Game {
     this.last = now
     if (this.error || this.lost || document.hidden || this.loading) {
       this.intervals?.interrupt()
+      if (this.error || this.lost) this.audio.quiet()
       return
     }
     if (this.screen === 'studio') {

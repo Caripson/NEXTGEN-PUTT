@@ -73,7 +73,8 @@ async function probe(spec: Probe) {
     opened++
     return scheduled
   })
-  const sound = new Soundscape()
+  // Isolate the procedural layers. Decoded recordings have separate in-game tests.
+  const sound = new Soundscape(false)
   try {
     sound.listen()
     if (opened) throw Error('Created audio before first interaction')

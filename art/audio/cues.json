@@ -1,0 +1,67 @@
+{
+  "tidelines": {
+    "seconds": 72,
+    "caption": {
+      "description": "Original instrumental soundtrack to a lush cinematic miniature golf adventure on islands at midnight. A seamless 24-bar loop at 80 bpm, 4/4. Warm expressive nylon guitar harmonics and a soft hand-muted marimba answer one another in small memorable, gently syncopated phrases over round fretless bass, a barely there brush and wood shaker groove, and airy glassy electric piano pads. A fresh, curious, lightly adventurous feel, never tense. Harmony moves between Dmaj9, F#m7, G6 and Em9 with a light A13 turnaround. First eight bars introduce the theme, eight bars explore a delicate contrasting tune, last eight return to the opening texture. Intimate clean wide stereo studio recording, restrained dynamics and natural space, plenty of quiet moments so a putt can be heard. No voices or other sounds. Start immediately on a clear downbeat with the pulse already in motion, end with that same pulse leading back to the first downbeat, no fade, loopable.",
+      "genres": [
+        "instrumental",
+        "acoustic chillout",
+        "soundtrack"
+      ],
+      "instruments": [
+        "nylon guitar",
+        "marimba",
+        "electric piano",
+        "fretless bass",
+        "shaker"
+      ]
+    }
+  },
+  "night-crossing": {
+    "seconds": 80,
+    "caption": {
+      "description": "Original instrumental night theme for a cinematic 3D miniature golf game on rooftop terraces. Restrained moody nocturnal elegance with a light bounce. 84 bpm steady 4/4. Glassy plucked synthesizer, airy soft electric piano, rounded low electric bass, muted brushed kick with delicate ticking rim and sparse stereo shakers. Harmony cycles B minor ninth, E minor seventh, A6, Dmaj7 with a quiet syncopated conversation between pluck and keys, never busy. A subtle change in texture halfway with high bell harmonics, then back to the opening groove. Leave plenty of room for gameplay sound effects. Start immediately at full groove, end with the same continuing instrumental groove ready to flow back into the opening. No vocals, no game effects, no environmental recordings, no big ending, clean wide studio stereo.",
+      "genres": [
+        "instrumental",
+        "chill electronic",
+        "soundtrack"
+      ],
+      "instruments": [
+        "synthesizer",
+        "electric piano",
+        "bass",
+        "percussion"
+      ]
+    }
+  },
+  "stone-and-sky": {
+    "seconds": 92,
+    "caption": {
+      "description": "Original instrumental soundtrack to miniature golf through sunlit stone ruins, grottos and the highlands. Unhurried discovery, warm, spacious and gently mysterious, animated by a very subtle 78 bpm pulse in 4/4. Delicate plucked lute and felted piano over hollow handpan tones, barely audible brushed frame drum and a warm low bowed cello, conversations of brief phrases alternating with room to breathe. Modal harmony cycles E minor added ninth, Cmaj7, Dsus2 and A minor with a soft rising middle section, then settles into the opening timbre. No narration, no voices, no environmental sounds. Intimate natural stereo studio sound without noise. Begin and end on the same continuing instrumental groove to loop, no crescendo or hard ending. Keep the middle of the mix sparse for in-game action cues.",
+      "genres": [
+        "soundtrack",
+        "instrumental",
+        "acoustic"
+      ],
+      "instruments": [
+        "lute",
+        "felt piano",
+        "handpan",
+        "frame drum",
+        "cello"
+      ]
+    }
+  },
+  "impact": {
+    "seconds": 8.5,
+    "caption": {
+      "description": "Clean separated foley sound effects from the tip of a small metal putter hitting a real dimpled golf ball on a quiet felt putting green in a recording studio. At 0.6 seconds one soft tap, at 2.6 seconds one medium putt with a round wooden ticking transient, at 4.6 seconds another medium click, at 6.6 seconds one strong sharp putt with a tiny metallic ring. Close stereo perspective. Four short single impacts, dry, clean and clear, natural variations in strength. Absolute silence between taps and after the last one. Only the putter and the ball, no rolling or swishing, no voices, no ambience, no music."
+    }
+  },
+  "cup": {
+    "seconds": 6.5,
+    "caption": {
+      "description": "Isolated real-world golf foley for a miniature golf game. Sound of a golf ball dropping into a golf hole with a hollow hard plastic cup liner. Three clear short separated takes. Each starts with a very light ticking against the lip and then the classic satisfying low hollow clonk-a-donk, followed by two or three much faster, quieter bounces as the hard ball rattles to rest inside the cup. Very close dry microphone next to the hole. First drop at 0.35 seconds, second drop at 2.45 seconds and third drop at 4.65 seconds. Quiet studio background, no people, no voice, no music and no scoring chime."
+    }
+  }
+}

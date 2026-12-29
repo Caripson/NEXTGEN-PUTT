@@ -1,6 +1,8 @@
 /** Inspect the bytes being shipped. Also run the UI against both configured base paths. */
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { songs } from '../src/audio/suite'
 import { gzipSync } from 'node:zlib'
 import { readCourse } from '../src/course/format'
 import { readRound, starterRounds } from '../src/course/rounds'
@@ -24,6 +26,20 @@ assert.deepEqual(
   JSON.parse(dist('ngputt.schema.json')),
   JSON.parse(readFileSync('docs/ngputt.schema.json', 'utf8')),
 )
+const samples = JSON.parse(readFileSync('art/audio/sfxmint.json', 'utf8'))
+assert.equal(samples.license, 'CC0-1.0')
+for (const [file, source] of Object.entries(samples.files as Record<string, { sha256: string }>)) {
+  const bytes = readFileSync('dist/sound/' + file)
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256, file)
+}
+const music = Object.keys(songs).map((name) => name + '.mp3')
+const delivered = readdirSync('dist/sound').filter((name) => !name.startsWith('.'))
+assert.deepEqual(delivered.sort(), [...Object.keys(samples.files), 'green.wav', ...music].sort())
+for (const name of [...music, 'green.wav']) {
+  const bytes = readFileSync('dist/sound/' + name)
+  assert.ok(bytes.length >= 100000 && bytes.length < 2000000, name)
+  assert.ok(bytes.equals(readFileSync('public/sound/' + name)), name)
+}
 const assets = readdirSync('dist/assets')
 for (const site of ['kloofendal', 'kloppenheim', 'qwantani']) {
   for (const size of [2048, 4096]) {

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { songs, scoreFor, soundtracks, type Playlist } from '../audio/suite'
 import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
@@ -7,7 +8,7 @@ import { Logo } from './Home'
 import { FrameIntervals } from '../render/intervals'
 import { downloadJSON } from '../storage/courses'
 type BoolSetting = 'muted' | 'reduced' | 'ghosts' | 'comments' | 'autoReplay' | 'autoNext' | 'tips'
-type ScaleSetting = 'sensitivity' | 'ambient' | 'effects'
+type ScaleSetting = 'sensitivity' | 'ambient' | 'effects' | 'music'
 export function Switch({
   name,
   value,
@@ -235,6 +236,27 @@ export function Settings({ g }: { g: Game }) {
               {toggle('muted', t.sound, true)}
               {scale('effects', t.effects)}
               {scale('ambient', t.ambient)}
+              {scale('music', t.music)}
+              <label className="setting audio-score">
+                {t.soundtrack}
+                <select
+                  aria-label={t.soundtrack}
+                  value={p.soundtrack}
+                  onChange={(e) => g.option('soundtrack', e.currentTarget.value as Playlist)}
+                >
+                  {soundtracks.map((id) => (
+                    <option key={id} value={id}>
+                      {id === 'auto' ? t.byLocation : songs[id]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <small className="audio-info">
+                {p.soundtrack === 'auto' && g.course && (
+                  <strong>{songs[scoreFor(g.course.hole.conditions)]} · </strong>
+                )}
+                {t.musicTip}
+              </small>
             </>
           )}
           {tab === 'help' && (
@@ -254,7 +276,8 @@ export function Settings({ g }: { g: Game }) {
               <h2>Created by Johan Caripson</h2>
               <p>{t.tagline}</p>
               <small>{t.creditsBody}</small>
-              <small>NEXTGEN PUTT 1.2 · Three.js · React</small>
+              <small>{t.artAttribution}</small>
+              <small>NEXTGEN PUTT 1.3 · Three.js · React</small>
               <a
                 className="notice-link"
                 href={import.meta.env.BASE_URL + 'THIRD_PARTY_NOTICES.md'}

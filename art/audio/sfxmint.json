@@ -1,0 +1,79 @@
+{
+  "source": "https://huggingface.co/datasets/flreey/sfxmint-cc0-sound-effects",
+  "revision": "ce2c4ab553e674f18ca6ec71b5daa3c6491441cf",
+  "license": "CC0-1.0",
+  "files": {
+    "songbird.mp3": {
+      "id": "animal-bird-03",
+      "title": "Melodic Warbling Bird Chirping 03",
+      "url": "https://sfxmint.com/sounds/animal-bird-03",
+      "sha256": "baeae0139a3b6f6371e6abb4fc420da258e8af59bad2a3560b9095099f70e19c"
+    },
+    "snow.mp3": {
+      "id": "blizzard-wind-01",
+      "title": "Blizzard Wind 01",
+      "url": "https://sfxmint.com/sounds/blizzard-wind-01",
+      "sha256": "c3318a7beebd3172e05c8f2d99fcfc3c80eb43b8f8dc70e4892ad78161b019ff"
+    },
+    "grotto.mp3": {
+      "id": "cave-ambience-01",
+      "title": "Cave Ambience 01",
+      "url": "https://sfxmint.com/sounds/cave-ambience-01",
+      "sha256": "949f514c625f572c1bd409b9780c4766cfdf303460e2942b9abe98caa287eeb1"
+    },
+    "torrent.mp3": {
+      "id": "flood-water-rush-01",
+      "title": "Flood Water Rush 01",
+      "url": "https://sfxmint.com/sounds/flood-water-rush-01",
+      "sha256": "bc1d1d17ee1399e18214a43c55d85977e1868f3520a7d975abf7c95dabd2c855"
+    },
+    "coast.mp3": {
+      "id": "owner-continuous-20260922-ocean-arriving-ships-composite",
+      "title": "Ocean Surf with Arriving Ship Horn",
+      "url": "https://sfxmint.com/sounds/ocean-surf-with-arriving-ship-horn",
+      "sha256": "788ee28b550e7e6bdf846b7bc6107bd224f2c2735aeaf39323da906309cd0311"
+    },
+    "stream.mp3": {
+      "id": "river-ambience-05",
+      "title": "River Ambience 05",
+      "url": "https://sfxmint.com/sounds/river-ambience-05",
+      "sha256": "ef22a159809930f8338752aa7baffb095d14c32f7f3bad54591a3f0d8554aac1"
+    },
+    "sand.mp3": {
+      "id": "sand-pour-01",
+      "title": "Sand Pour 01",
+      "url": "https://sfxmint.com/sounds/sand-pour-01",
+      "sha256": "a41d52865ea6c4a49b3e94c9d623bef03c4f3bd7ae783b8e9984cbd6da679c69"
+    },
+    "city.mp3": {
+      "id": "subway-train-01",
+      "title": "Subway Train 01",
+      "url": "https://sfxmint.com/sounds/subway-train-01",
+      "sha256": "5e62cd0ef6370691d6fced5c6d222a063d60e052245aa023ce8fae0bccdc0a8d"
+    },
+    "drop.mp3": {
+      "id": "water-drip-03",
+      "title": "Slow Rhythmic Water Drip 03",
+      "url": "https://sfxmint.com/sounds/water-drip-03",
+      "sha256": "a2c291a27ec0c2deebacfa8bd9f2bff315cd7061636d7cda8dab4cacbbb4f483"
+    },
+    "plunge.mp3": {
+      "id": "water-plop-01",
+      "title": "Water Plop 01",
+      "url": "https://sfxmint.com/sounds/water-plop-01",
+      "sha256": "c3f3156e47fe14b05315fcbe6421c4590874f5a7ad1737540c00c0b6f57b25e8"
+    },
+    "spring.mp3": {
+      "id": "water-stream-39",
+      "title": "Small Waterfall Flowing Stream 39",
+      "url": "https://sfxmint.com/sounds/water-stream-39",
+      "sha256": "f6898349749db5069f1cb02eb49a69b752fd7daef2b454a6c24647fca0ceb86f"
+    },
+    "rain.mp3": {
+      "id": "ambience-rain-03",
+      "title": "Lightly Drizzling Rain 03",
+      "url": "https://sfxmint.com/sounds/ambience-rain-03",
+      "sha256": "73032822caa2f5b6d9bde4efdecc370c12a0d0c493a418196b9355441220f7c9"
+    }
+  }
+}

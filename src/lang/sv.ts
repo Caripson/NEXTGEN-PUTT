@@ -1124,6 +1124,12 @@ export const sv: Language = {
   bank: 'Första vall',
   effects: 'Effekter',
   ambient: 'Miljöljud',
+  music: 'Musik',
+  soundtrack: 'Musikspår',
+  byLocation: 'Efter plats',
+  musicTip:
+    'Musiken dämpas när du laddar och medan bollen rullar. Sätt musiken på noll om du bara vill höra banans ljud.',
+  artAttribution: 'Originalmusik · OpenAI Sound. HDRI-himlar · Poly Haven. Miljöljud · SFXMint.',
   reduced: 'Minskad rörelse',
   ghosts: 'Andra bollar',
   comments: 'Kommentarer',
@@ -1147,7 +1153,7 @@ export const sv: Language = {
     'I en lokal match slår ni ett slag var. Den som hade lägst resultat på hålet börjar nästa. Datorn spelar med samma underlag, vind och rörliga hinder som du.',
     'Öppna Bygg bana, välj en mall och placera en del vid en fästpunkt. Provspela hålet till kopp för att verifiera det. Exportera en kopia innan du rensar webbläsaren.',
   ],
-  creditsBody: 'Egen kod, banor, procedurgenererad grafik och ljud · MIT-licens · 2026',
+  creditsBody: 'Spel, banor, grafik och ljuddesign · MIT-licens · 2026',
   thirdParty: 'Tredjepartslicenser',
   measure: 'Mät bildtid',
   measureHelp:

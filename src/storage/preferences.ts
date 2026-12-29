@@ -1,4 +1,5 @@
 import type { ControlStyle } from '../input/controls'
+import { soundtracks, type Playlist } from '../audio/suite'
 import type { Assist } from '../input/guide'
 import type { Quality } from '../render/types'
 export interface Preferences {
@@ -10,6 +11,8 @@ export interface Preferences {
   sensitivity: number
   effects: number
   ambient: number
+  music: number
+  soundtrack: Playlist
   muted: boolean
   reduced: boolean
   ghosts: boolean
@@ -29,6 +32,8 @@ export function preferences(): Preferences {
     sensitivity: 1,
     effects: 0.72,
     ambient: 0.44,
+    music: 0.26,
+    soundtrack: 'auto',
     muted: false,
     reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
     ghosts: true,
@@ -42,6 +47,7 @@ export function preferences(): Preferences {
     const options = {
       language: ['sv', 'en'],
       assist: ['off', 'line', 'bank'],
+      soundtrack: [...soundtracks] as string[],
       quality: ['auto', 'low', 'medium', 'high'],
       controls: ['set', 'pull'],
       side: ['left', 'right'],
