@@ -75,9 +75,20 @@ export class CriticalFrames {
 /** Cap each quality separately. On a large desktop a DPR cap alone can
  * still leave Medium and Low drawing the same 4.3 million pixels as High.
  * Only the WebGL canvas is scaled. Camera input and UI stay in CSS pixels. */
+export const resolutions = ['100', '85', '70', '60'] as const
+export type Resolution = (typeof resolutions)[number]
 const budget: Record<Detail, number> = { low: 1_440_000, medium: 2_670_000, high: 4_300_000 }
-export function rasterScale(detail: Detail, requested: number, width: number, height: number) {
-  return Math.min(requested, Math.sqrt(budget[detail] / Math.max(1, width * height)))
+export function rasterScale(
+  detail: Detail,
+  requested: number,
+  width: number,
+  height: number,
+  resolution: Resolution = '100',
+) {
+  // Cap first. Otherwise a 5K monitor could display exactly the same
+  // image at 100%, 85% and 70%, even after an explicit user choice.
+  const native = Math.min(requested, Math.sqrt(budget[detail] / Math.max(1, width * height)))
+  return native * (Number(resolution) / 100)
 }
 export function automaticDetail(width: number, height: number, cores: number): Detail {
   return cores <= 4 || Math.min(width, height) < 720 ? 'medium' : 'high'

@@ -12,6 +12,7 @@ export const weatherVertex = (petals: boolean) => `
     #endif
     uniform vec3 centre,ball,cup,sun;
     uniform vec2 gust,mean;
+    uniform bool eddies;
     uniform float seconds,effect,bright,exposure,floorLevel;
     varying vec2 coord;
     varying vec4 pigment;
@@ -81,25 +82,51 @@ export const weatherVertex = (petals: boolean) => `
         float speed=rain?10.3:snow?.73:petal?.466:.0;
         float fall=speed*(.82+.31*seed.x);
         float drift=rain?.41:snow?.29:petal?.26:dust?.22:.035;
-        float swirl=sin(clock*1.173+phase);
-        vec2 flutter=vec2(swirl,cos(.949*clock+phase*.826));
+        vec2 angles=vec2(1.173*clock+phase,.949*clock+phase*.826);
+        float swirl=sin(angles.x);
+        vec2 flutter=vec2(swirl,cos(angles.y));
         vec2 bend=drift*(mean*clock+(gust-mean)*.28);
-        anchor=seed.xz*20.+bend+flutter*(rain?.036:petal?.81:dust?.47:.37);
+        float amplitude=rain?.036:petal?.81:dust?.47:.37;
+        anchor=seed.xz*20.+bend+flutter*amplitude;
         height=seed.y*9.-clock*fall;
         vel=vec3(drift*gust.x,-fall,drift*gust.y);
+        vec2 vortex=vec2(0.),turn=vec2(0.);
+        // Same curl, wind response and radiance as flightKernel for
+        // single-device hardware. Low keeps just the base drift.
+        if(eddies){
+          for(int k=1;k<=3;k++){
+            float f=float(k);
+            vec2 rate=vec2(.36,-.48)*f;
+            vec2 a=seed.xz*20.*(.325*f*f)+vec2(phase*.23,seed.y*4.)+rate*clock;
+            vec2 u=sin(a),v=cos(a);
+            vortex+=vec2(u.x*v.y,-v.x*u.y)/(f*f);
+            turn+=vec2(rate.x*v.x*v.y-rate.y*u.x*u.y,rate.x*u.x*u.y-rate.y*v.x*v.y)/(f*f);
+          }
+          float turbulence=(rain?.006:.13)*(.74+min(1.4,length(gust)*.13));
+          anchor+=turbulence*vortex;
+          vec2 slope=vec2(1.173*cos(angles.x),-.949*sin(angles.y));
+          vel.xz=mean*drift+amplitude*slope+turbulence*turn;
+          intensity=.87+.13*cos(phase*3.+clock*1.46);
+        }
         if(glow)height=.39+seed.y*1.77+swirl*.32;
         if(dust){
           height=.17+seed.y*seed.y*3.1+.142*swirl+.085*sin((.949*clock+phase*.826)*1.71);
-          intensity=.56+.44*sin(phase*2.+clock*.88);
+          if(eddies)vel.y=.142*1.173*cos(angles.x)+.138*cos(angles.y*1.71);
+          intensity*=.56+.44*sin(phase*2.+clock*.88);
         }
         if(salt){
           float period=1.55+seed.w*1.4;
           float age=fract(clock/period+seed.y)*period;
           float launchSpeed=2.7+3.46*seed.x;
           vec2 dir=vec2(cos(phase),sin(phase))*(.3+seed.z*.6)+gust*.305;
-          anchor=seed.xz*20.+mean*.08*clock+dir*age;
+          vec2 base=seed.xz*20.+mean*.08*clock;
+          anchor=base+dir*age+vortex*.036;
           height=.04+age*(launchSpeed-4.905*age);
           vel=vec3(dir.x,launchSpeed-9.81*age,dir.y);
+          if(eddies){
+            vel.xz+=mean*.08+turn*.036;
+            intensity*=.71+.29*cos(dot(base,vec2(.77,.53))+clock*1.38);
+          }
         }
       }
       vec3 p;

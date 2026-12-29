@@ -73,6 +73,12 @@ test('Quick Play counts down after the replay and wraps from Krabi to Tylösand 
   const saved = await state()
   expect(saved.holes[0].id).toBe('tylosand')
   expect(saved.serial).toBe(0)
+  // Returning from Quick Play keeps this tee resident behind the menu.
+  // The next visit can reuse it without loading Krabi in between.
+  await button(page, 'Pause').tap()
+  await button(page, 'Main menu').tap()
+  await expect(page.locator('.spot b')).toHaveText('West Coast Welcome')
+  expect((await state()).id).toBe(saved.id)
   await page.reload()
   await button(page, 'Continue round').tap()
   await expect(page.locator('.course-title')).toContainText('West Coast Welcome')

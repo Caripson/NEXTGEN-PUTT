@@ -2,12 +2,14 @@ import { preferencesAllowed, languageKey, settingsKey } from './consent'
 import type { ControlStyle } from '../input/controls'
 import { soundtracks, type Playlist } from '../audio/suite'
 import type { Assist } from '../input/guide'
+import { resolutions, type Resolution } from '../render/intervals'
 import type { Quality } from '../render/types'
 import type { ParticleMode } from '../render/particles/runtime'
 export interface Preferences {
   language: 'sv' | 'en'
   assist: Assist
   quality: Quality
+  resolution: Resolution
   particles: ParticleMode
   motionBlur: boolean
   chase: boolean
@@ -36,6 +38,7 @@ export function preferences(): Preferences {
     language: navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en',
     assist: 'line',
     quality: 'auto',
+    resolution: '100',
     particles: 'auto',
     motionBlur: true,
     chase: true,
@@ -65,6 +68,7 @@ export function preferences(): Preferences {
       assist: ['off', 'line', 'bank'],
       soundtrack: [...soundtracks] as string[],
       quality: ['auto', 'low', 'medium', 'high'],
+      resolution: [...resolutions] as string[],
       particles: ['auto', 'webgpu', 'webgl', 'off'],
       controls: ['set', 'pull', 'swing'],
       side: ['left', 'right'],

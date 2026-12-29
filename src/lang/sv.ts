@@ -1277,6 +1277,7 @@ export const sv: Language = {
   shafts: 'Volymetriska ljusstrålar',
   effectDetail:
     'Ljusstrålar och rörelseoskärpa kräver Mellan eller Hög. Minskad rörelse stänger av följkamera, oskärpa och partiklar.',
+  resolution: '3D-upplösning',
   activeGraphics: 'Aktiv grafik',
   sceneOptions: 'Kamera, ljus och väder',
   airEffects: 'Väderpartiklar',
@@ -1288,6 +1289,8 @@ export const sv: Language = {
     ready: 'WebGPU är redo för nästa vädereffekt.',
     unavailable: 'WebGPU saknas här. WebGL tar hand om vädret.',
     software: 'Auto har valt WebGL eftersom WebGPU körs i mjukvara.',
+    single:
+      'WebGL beräknar vädret här. På Radeon R9 M390 med ANGLE Metal används en enda grafikmotor efter tidigare drivrutinsavbrott.',
     webgl: 'WebGL beräknar partiklarnas rörelser.',
     low: 'Låg grafik använder enklare väder i WebGL.',
     lost: 'WebGPU avbröts. Vädret fortsätter med WebGL.',
@@ -1309,6 +1312,7 @@ export const sv: Language = {
     'Spelet behöver WebGL 2. Aktivera grafikacceleration eller öppna en ny flik i Safari eller Chrome.',
   loadError: 'Banan kunde inte öppnas. Ladda om och försök igen.',
   retry: 'Försök igen',
+  retryLow: 'Ladda om med låg grafik',
   player: 'Spelare',
   players: 'Spelare',
   par: 'Par',

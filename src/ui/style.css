@@ -324,6 +324,10 @@ select:focus-visible,
   background: radial-gradient(ellipse closest-side, #041e32a6 0%, #041e3278 46%, transparent 100%);
 }
 .spot b {
+  max-width: min(40vw, 500px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
   font-size: 24px;
   letter-spacing: -0.028em;
   font-weight: 750;
@@ -357,6 +361,27 @@ select:focus-visible,
   gap: 24px;
   background: var(--navy);
   padding: var(--top) var(--right) var(--bottom) var(--left);
+}
+.splash.interrupted {
+  align-content: safe center;
+  overflow: auto;
+  gap: clamp(10px, 3vh, 24px);
+}
+.interrupted p {
+  max-width: min(500px, 90vw);
+  margin: 0;
+  text-align: center;
+}
+.retry-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.retry-buttons .secondary {
+  min-height: 48px;
+  padding-inline: 16px;
 }
 .splash progress {
   margin-top: 36px;
@@ -1222,6 +1247,9 @@ input[type='range'] {
     display: grid;
     grid-template-columns: 1fr 1.22fr 1.1fr 0.75fr;
     width: 100%;
+  }
+  .display-options [data-choice='resolution'] .choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .display-options .choices button {
     padding: 0 4px;

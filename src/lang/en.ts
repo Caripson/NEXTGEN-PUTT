@@ -1286,6 +1286,7 @@ export const en = {
   shafts: 'Volumetric light shafts',
   effectDetail:
     'Light shafts and motion blur require Medium or High. Reduce motion disables chase, blur and particles.',
+  resolution: '3D resolution',
   activeGraphics: 'Active graphics',
   sceneOptions: 'Camera, light and weather',
   airEffects: 'Weather particles',
@@ -1297,6 +1298,8 @@ export const en = {
     ready: 'WebGPU is ready for the next weather effect.',
     unavailable: 'WebGPU is unavailable here. WebGL handles the weather.',
     software: 'Auto selected WebGL because WebGPU is running in software.',
+    single:
+      'WebGL handles the weather here. Radeon R9 M390 with ANGLE Metal uses one graphics device following driver interruptions.',
     webgl: 'WebGL is computing particle motion.',
     low: 'Low graphics uses simpler weather in WebGL.',
     lost: 'WebGPU was interrupted. The weather continues in WebGL.',
@@ -1318,6 +1321,7 @@ export const en = {
     'This game needs WebGL 2. Try enabling hardware acceleration or opening a new Safari or Chrome tab.',
   loadError: 'Unable to open the course. Reload to try again.',
   retry: 'Retry',
+  retryLow: 'Restart on Low graphics',
   player: 'Player',
   players: 'Players',
   par: 'Par',

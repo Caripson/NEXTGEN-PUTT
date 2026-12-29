@@ -109,3 +109,25 @@ test('Automatic detail recovers at a course boundary after sustained headroom', 
   head.reset()
   assert.equal(head.next('medium', 'high'), 'medium')
 })
+
+test('The optional render fraction preserves the selected detail on capped desktops and small portraits', () => {
+  for (const [w, h] of [
+    [320, 568],
+    [1280, 720],
+    [2560, 1440],
+    [5120, 2880],
+  ]) {
+    for (const detail of ['low', 'medium', 'high'] as const) {
+      for (const ratio of [0.76, 1, 1.25, 1.8]) {
+        const full = rasterScale(detail, ratio, w, h)
+        assert.equal(full, rasterScale(detail, ratio, w, h, '100'))
+        for (const scale of ['85', '70', '60'] as const) {
+          const reduced = rasterScale(detail, ratio, w, h, scale)
+          assert(Math.abs(reduced / full - Number(scale) / 100) < 1e-10)
+          assert(Math.floor(w * reduced) < Math.floor(w * full))
+          assert(Math.floor(h * reduced) < Math.floor(h * full))
+        }
+      }
+    }
+  }
+})

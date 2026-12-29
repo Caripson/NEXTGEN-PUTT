@@ -18,7 +18,7 @@ import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
 import { Icon } from './Icon'
 import { Logo } from './Home'
-import { FrameIntervals } from '../render/intervals'
+import { FrameIntervals, resolutions } from '../render/intervals'
 import { downloadJSON } from '../storage/courses'
 type BoolSetting =
   | 'chase'
@@ -60,9 +60,11 @@ export function Choices<T extends string>({
   value,
   change,
   compact,
+  disabled,
 }: {
   name: string
   compact?: Record<T, ReactNode>
+  disabled?: T
   values: [T, string][]
   value: T
   change: (v: T) => void
@@ -74,6 +76,7 @@ export function Choices<T extends string>({
           key={id}
           onClick={() => change(id)}
           aria-pressed={id === value}
+          disabled={id === disabled}
           title={compact && label}
           aria-label={compact && label}
         >
@@ -239,15 +242,21 @@ export function Settings({ g }: { g: Game }) {
       </span>
     </label>
   )
-  function options<K extends 'language' | 'particles' | 'quality' | 'controls' | 'side' | 'assist'>(
-    key: K,
-    label: string,
-    values: [Preferences[K], string][],
-  ) {
+  function options<
+    K extends 'language' | 'particles' | 'quality' | 'resolution' | 'controls' | 'side' | 'assist',
+  >(key: K, label: string, values: [Preferences[K], string][]) {
     return (
       <div className="setting" data-choice={key}>
         <span>{label}</span>
-        <Choices name={label} values={values} value={p[key]} change={(v) => g.option(key, v)} />
+        <Choices
+          name={label}
+          values={values}
+          value={p[key]}
+          disabled={
+            key === 'particles' && g.world?.particles.single ? ('webgpu' as Preferences[K]) : undefined
+          }
+          change={(v) => g.option(key, v)}
+        />
       </div>
     )
   }
@@ -294,6 +303,11 @@ export function Settings({ g }: { g: Game }) {
                   ['webgl', 'WebGL'],
                   ['off', t.off],
                 ])}
+                {options(
+                  'resolution',
+                  t.resolution,
+                  resolutions.map((value) => [value, value + '%']),
+                )}
                 <WeatherStatus g={g} />
                 {toggle('chase', t.chase)}
                 {toggle('shafts', t.shafts)}

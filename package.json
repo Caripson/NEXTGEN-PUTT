@@ -30,6 +30,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
     "smoke": "playwright test smoke welcome objects library --project=chromium",
     "perf": "tsx tools/performance.ts",
+    "test:device": "tsx tools/device.ts",
     "verify:deployment": "tsx tools/deployment.ts",
     "resources": "tsx tools/resources.ts",
     "test:audio": "tsx tools/audio.ts",

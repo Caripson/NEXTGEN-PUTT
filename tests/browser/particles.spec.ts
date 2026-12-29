@@ -93,6 +93,14 @@ test('Weather follows quality, device loss and reduced motion without losing the
     const fx = page.locator('[data-choice="particles"]')
     const raster = page.locator('.active-raster')
     await expect(raster).toHaveText(/Medium · \d+ × \d+ · HDRI 2K$/)
+    // Resolution changes affect the 3D buffer even when the menu is
+    // still. They must not change HDRI nor trigger another GPU request.
+    const resolution = page.locator('[data-choice="resolution"]')
+    await resolution.getByRole('button', { name: '70%' }).click()
+    await expect(raster).toHaveText(/Medium · 488 × 306 · HDRI 2K$/)
+    await expect(status).toHaveAttribute('data-engine', native ? 'lost' : 'unavailable')
+    await resolution.getByRole('button', { name: '100%' }).click()
+    await expect(raster).toHaveText(/Medium · 698 × 438 · HDRI 2K$/)
     await quality.getByRole('button', { name: 'Low', exact: true }).click()
     await expect(status).toHaveAttribute('data-engine', 'low')
     await expect(raster).toHaveText(/Low · \d+ × \d+ · HDRI 2K$/)
@@ -131,4 +139,159 @@ test('Weather follows quality, device loss and reduced motion without losing the
   } finally {
     await browser?.close()
   }
+})
+
+test('Auto sheds effects without a course rebuild. A low graphics restart still opens the same saved shot', async ({
+  page,
+}) => {
+  test.setTimeout(300000)
+  const issues: string[] = []
+  page.on('pageerror', (err) => issues.push(err.message))
+  await page.setViewportSize({ width: 698, height: 438 })
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('ngputt.preferences.v1'))
+      localStorage.setItem(
+        'ngputt.preferences.v1',
+        JSON.stringify({
+          quality: 'auto',
+          language: 'en',
+          controls: 'set',
+          muted: true,
+          particles: 'webgl',
+          tips: false,
+          reduced: false,
+          autoReplay: false,
+        }),
+      )
+    // Feed the real render loop a deliberate burst of long frames. All
+    // callbacks on one frame see a common timestamp even on a slow runner.
+    const schedule = requestAnimationFrame.bind(window)
+    const probe = { time: performance.now(), previous: -1, long: 0, programs: 0 }
+    Object.assign(window, { pressureCheck: probe })
+    window.requestAnimationFrame = (fn) =>
+      schedule((now) => {
+        if (now !== probe.previous) {
+          probe.previous = now
+          probe.time += probe.long > 0 ? 135 : 1000 / 60
+          if (probe.long > 0) probe.long--
+        }
+        fn(probe.time)
+      })
+    const create = WebGL2RenderingContext.prototype.createProgram
+    WebGL2RenderingContext.prototype.createProgram = function () {
+      probe.programs++
+      return create.call(this)
+    }
+  })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded' })
+  await button(page, 'Quick Play').click()
+  const power = page.locator('.dial input')
+  await power.fill('280')
+  await button(page, 'Putt').click()
+  await expect(page.getByTestId('strokes')).toHaveText('1')
+  await expect(power).toBeVisible({ timeout: 120000 })
+  const step = await page.evaluate(async () => {
+    const probe = Reflect.get(window, 'pressureCheck') as { programs: number; long: number }
+    const wait = async (n: number) => {
+      for (let i = 0; i < n; i++) await new Promise(requestAnimationFrame)
+    }
+    const width = () => document.querySelector<HTMLCanvasElement>('#world')!.width
+    await wait(6)
+    const programs = probe.programs,
+      before = width()
+    probe.long = 7
+    await wait(12)
+    return { programs: probe.programs - programs, before, after: width() }
+  })
+  expect(step.before).toBe(698)
+  expect(step.after).toBe(Math.floor(698 * 0.76))
+  // Edge resolve may need a new program. A rebuild used to delete and
+  // recompile dozens of surface, lighting and prop programs in one frame.
+  expect(step.programs).toBeLessThan(5)
+  await expect(page.getByTestId('strokes')).toHaveText('1')
+  await page
+    .locator('#world')
+    .evaluate((el) => el.dispatchEvent(new Event('webglcontextlost', { cancelable: true })))
+  await button(page, 'Restart on Low graphics').click()
+  await button(page, 'Settings').click()
+  await expect(button(page, 'Low')).toHaveAttribute('aria-pressed', 'true')
+  expect(new URL(page.url()).searchParams.has('graphics')).toBe(false)
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('ngputt.preferences.v1')!).quality),
+  ).toBe('auto')
+  await button(page, 'Close').click()
+  await button(page, 'Continue round').click()
+  await expect(page.getByTestId('strokes')).toHaveText('1')
+  await expect(power).toBeVisible()
+  expect(issues).toEqual([])
+})
+
+test('The affected ANGLE Metal profile plays with the WebGL weather field and never opens a second device', async ({
+  page,
+}) => {
+  test.setTimeout(240000)
+  const issues: string[] = []
+  page.on('pageerror', (err) => issues.push(err.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') issues.push(message.text())
+  })
+  await page.setViewportSize({ width: 714, height: 436 })
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'ngputt.preferences.v1',
+      JSON.stringify({
+        quality: 'medium',
+        language: 'en',
+        particles: 'webgpu',
+        resolution: '70',
+        reduced: false,
+        muted: true,
+        controls: 'set',
+        autoReplay: false,
+        tips: false,
+      }),
+    )
+    const seen = { requests: 0 }
+    Object.assign(window, { adapterGuard: seen })
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: {
+        requestAdapter: async () => {
+          seen.requests++
+          return null
+        },
+      },
+    })
+    // Reproduce only the renderer string. Keep the actual rendering, shader,
+    // settings and shot path of this browser, with no affected hardware.
+    const proto = WebGL2RenderingContext.prototype
+    const read = proto.getParameter
+    const ext = proto.getExtension
+    proto.getParameter = function (id) {
+      if (id === 0x9246)
+        return 'ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon R9 M390, Unspecified Version)'
+      return read.call(this, id)
+    }
+    proto.getExtension = new Proxy(ext, {
+      apply(target, self, args) {
+        return args[0] === 'WEBGL_debug_renderer_info'
+          ? { UNMASKED_RENDERER_WEBGL: 0x9246, UNMASKED_VENDOR_WEBGL: 0x9245 }
+          : Reflect.apply(target, self, args)
+      },
+    })
+  })
+  await page.goto('./play/', { waitUntil: 'domcontentloaded' })
+  await button(page, 'Settings').click()
+  await page.locator('.display-options summary').click()
+  await expect(page.locator('.display-options [data-engine]')).toHaveAttribute('data-engine', 'single')
+  await expect(button(page, 'WebGPU')).toBeDisabled()
+  await expect(page.locator('.active-raster')).toHaveText(/Medium · 499 × 305 · HDRI 2K$/)
+  await button(page, 'Close').click()
+  await button(page, 'Quick Play').click()
+  await page.locator('.dial input').fill('320')
+  await button(page, 'Putt').click()
+  await expect(page.getByTestId('strokes')).toHaveText('1')
+  await expect(page.locator('.dial input')).toBeVisible({ timeout: 120000 })
+  expect(await page.evaluate(() => Reflect.get(window, 'adapterGuard')?.requests)).toBe(0)
+  expect(issues).toEqual([])
 })

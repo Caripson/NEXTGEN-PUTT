@@ -255,10 +255,14 @@ export class Lens {
     detail: Detail,
     light: T.Vector3,
     day: number,
+    retainTarget = false,
   ) {
     // On Low, one pass handles edge coverage and the colour curve. At
     // Auto's emergency resolution leave the whole buffer free for play.
-    if (!this.active(r, detail)) return false
+    // Switching the linear target to the display changes the output
+    // shader in every material. During an adaptive step retain the
+    // current target, with just the colour and edge resolve left on Low.
+    if (!this.enabled || (!retainTarget && !this.active(r, detail))) return false
     const { x: width, y: height } = r.getDrawingBufferSize(this.dimensions)
     if (width < 2 || height < 2) return false
     // Resolve sub-pixel foliage and flag edges on 1x screens. Bound this

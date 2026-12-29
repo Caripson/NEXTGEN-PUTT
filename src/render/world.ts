@@ -17,10 +17,17 @@ import { Lens } from './surfaces/lens'
 import { ObjectShutter } from './surfaces/shutter'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
-import { ParticleRuntime, type ParticleMode } from './particles/runtime'
+import { avoidDualDevice, ParticleRuntime, type ParticleMode } from './particles/runtime'
 import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
-import { underPressure, CriticalFrames, automaticDetail, rasterScale, Headroom } from './intervals'
+import {
+  underPressure,
+  CriticalFrames,
+  automaticDetail,
+  rasterScale,
+  Headroom,
+  type Resolution,
+} from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
 import { track } from './track'
@@ -87,7 +94,7 @@ export class World {
   motionBlur = true
   shafts = true
   private air?: Atmosphere
-  readonly particles = new ParticleRuntime()
+  readonly particles: ParticleRuntime
   particleMode: ParticleMode = 'auto'
   private env?: Landscape
   private designer?: Designer
@@ -103,7 +110,11 @@ export class World {
   private w = 1
   private h = 1
   private quality: Quality = 'auto'
+  private resolution: Resolution = '100'
   private detail: Detail = 'medium'
+  // Geometry, material variants and shadow code stay resident until a
+  // loading boundary. Effects and drawing resolution can respond sooner.
+  private builtDetail: Detail = 'medium'
   private dpr = 1
   private smoothTime = 16.7
   private samples = 0
@@ -125,6 +136,7 @@ export class World {
       powerPreference: 'high-performance',
       stencil: false,
     })
+    this.particles = new ParticleRuntime(undefined, avoidDualDevice(this.renderer.getContext()))
     this.quality = quality
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
@@ -158,7 +170,7 @@ export class World {
       this.w = w
       this.h = h
       this.widthChanged = false
-      const scale = rasterScale(this.detail, this.dpr, w, h)
+      const scale = rasterScale(this.detail, this.dpr, w, h, this.resolution)
       this.renderer.setPixelRatio(scale)
       this.renderer.setSize(w, h, false)
       if (newShape) this.rig.reset()
@@ -167,8 +179,9 @@ export class World {
   private detailLevel(level: Detail, reloading = false) {
     if (level === 'low') this.releaseShutter()
     this.renderer.shadowMap.enabled = level !== 'low'
-    if (level === this.detail) return
-    this.detail = level
+    this.renderer.shadowMap.autoUpdate = true
+    if (level === this.detail && level === this.builtDetail) return
+    this.builtDetail = this.detail = level
     this.widthChanged = true
     if (reloading || !this.course || !this.env || !this.designer) return
     const env = this.designer(this.course, this.detail)
@@ -179,7 +192,27 @@ export class World {
     this.scene.add(env.group)
     this.rebuild(this.course, this.number)
   }
-  configure(choice: Quality) {
+  private lighten(level: 'medium' | 'low') {
+    // Replacing the whole scene in the middle of aiming can make a
+    // driver compile dozens of shaders synchronously. Lower cost in
+    // place and let load() select the matching geometry for the next hole.
+    if (level === 'low') {
+      this.releaseShutter()
+      this.renderer.shadowMap.autoUpdate = false
+    }
+    this.detail = level
+    this.widthChanged = true
+  }
+  setResolution(resolution: Resolution) {
+    if (resolution === this.resolution) return
+    this.resolution = resolution
+    // Update only the drawing buffers. Retain the course, shadow atlas,
+    // HDRI, current camera pose and the automatic quality decision.
+    this.widthChanged = true
+    this.resize()
+  }
+  configure(choice: Quality, resolution: Resolution = this.resolution) {
+    this.resolution = resolution
     this.quality = choice
     this.detailLevel(
       choice === 'auto'
@@ -250,7 +283,8 @@ export class World {
         if (!duringFilm()) break
       }
     }
-    if (this.quality === 'auto' && nextDetail !== this.detail) this.detailLevel(nextDetail, true)
+    if (this.quality === 'auto' && (nextDetail !== this.detail || nextDetail !== this.builtDetail))
+      this.detailLevel(nextDetail, true)
     this.headroom.reset()
     this.stalls.reset()
     const field = track(course, this.detail, number, this.materials)
@@ -318,8 +352,8 @@ export class World {
       this.env &&
       (!this.course || landscapeKey(this.course) !== landscapeKey(c))
     ) {
-      const next = this.designer(c, this.detail)
-      finishTree(next.group, this.materials, this.detail)
+      const next = this.designer(c, this.builtDetail)
+      finishTree(next.group, this.materials, this.builtDetail)
       markLayer(next.group, WORLD_LAYER)
       disposeTree(this.env.group)
       this.env = next
@@ -327,14 +361,14 @@ export class World {
     }
     this.course = c
     this.number = number
-    const next = track(c, this.detail, number, this.materials)
+    const next = track(c, this.builtDetail, number, this.materials)
     if (this.field) {
       this.field.plan.ngContact.value.dispose()
       disposeTree(this.field.group)
     }
     this.releaseShutter()
     this.air?.setCup(c, next.plan)
-    finishTree(next.group, this.materials, this.detail)
+    finishTree(next.group, this.materials, this.builtDetail)
     this.field = next
     this.scene.add(next.group)
   }
@@ -362,7 +396,7 @@ export class World {
       // the current stroke alone and keep the physics clock untouched.
       this.dpr = Math.min(this.dpr, 0.76)
       this.widthChanged = true
-      this.detailLevel('low')
+      this.lighten('low')
       this.stalls.reset()
       this.samples = this.steady30 = 0
       return
@@ -373,12 +407,14 @@ export class World {
     this.samples = this.steady30 = 0
     // Step down from the real output resolution. Changes above the
     // pixel cap would waste multiple 48-frame windows on large panels.
-    const real = this.renderer.getPixelRatio()
+    // The manual fraction is applied once at resize. Stay in unscaled
+    // ratios here so Auto never tries to undo the player's choice.
+    const real = rasterScale(this.detail, this.dpr, this.w, this.h)
     if (slow && real > 0.78 && !changingView) {
       this.dpr = Math.max(0.76, real - 0.22)
       this.widthChanged = true
     } else if (slow && this.detail !== 'low' && !changingView) {
-      this.detailLevel(this.detail === 'high' ? 'medium' : 'low')
+      this.lighten(this.detail === 'high' ? 'medium' : 'low')
     } else if (!changingView && this.smoothTime < 17.5) {
       const room = rasterScale(
         this.detail,
@@ -528,7 +564,16 @@ export class World {
       t.daylight,
     )
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
-    const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)
+    const lens =
+      !plan &&
+      this.lens.begin(
+        r,
+        camera,
+        this.detail,
+        u.ngDisc.value,
+        t.daylight,
+        this.builtDetail !== this.detail,
+      )
     if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
       let velocity: T.Texture | null = null

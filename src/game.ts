@@ -79,6 +79,14 @@ export type Screen =
   | 'watch'
   | 'invitation'
 const neutral = () => ({ mode: 'shot' as CameraMode, yaw: 0, zoom: 1, pitch: 0 })
+// A library entry, a saved snapshot and a preview can be distinct
+// objects even when every part matches. An ID alone is insufficient for
+// editable holes because two imports may share it and the same revision.
+function sameHole(current: Hole, other: Hole) {
+  return (
+    current === other || (current.id === other.id && JSON.stringify(current) === JSON.stringify(other))
+  )
+}
 export class Game {
   private listeners = new Set<() => void>()
   private revision = 0
@@ -187,6 +195,14 @@ export class Game {
     this.revision++
     for (const fn of this.listeners) fn()
   }
+  restartLow() {
+    const url = new URL(location.href)
+    url.searchParams.set('graphics', 'low')
+    location.replace(url.href)
+  }
+  get interrupted() {
+    return this.lost
+  }
   get lang() {
     return this.prefs.language === 'sv' ? sv : en
   }
@@ -262,10 +278,18 @@ export class Game {
   }
   init(canvas: HTMLCanvasElement, context?: AudioContext) {
     this.closed = false
+    // A one-launch recovery also works before IndexedDB and WebGL exist,
+    // with storage disabled, and without overwriting a saved preference.
+    const url = new URL(location.href)
+    if (url.searchParams.get('graphics') === 'low') {
+      this.prefs = { ...this.prefs, quality: 'low' }
+      url.searchParams.delete('graphics')
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash)
+    }
     document.documentElement.lang = this.prefs.language
     try {
       this.world = new World(canvas, this.prefs.quality)
-      this.world.configure(this.prefs.quality)
+      this.world.configure(this.prefs.quality, this.prefs.resolution)
     } catch (error) {
       if (context) void context.close().catch(() => {})
       console.error(error)
@@ -332,9 +356,9 @@ export class Game {
     this.releaseChoice = observeChoice(() => {
       if (preferencesAllowed()) {
         const next = preferences()
-        if (next.quality !== this.prefs.quality) {
+        if (next.quality !== this.prefs.quality || next.resolution !== this.prefs.resolution) {
           this.stillBackdrop = undefined
-          this.world?.configure(next.quality)
+          this.world?.configure(next.quality, next.resolution)
         }
         this.prefs = next
         document.documentElement.lang = next.language
@@ -474,7 +498,10 @@ export class Game {
       this.stillBackdrop = undefined
     if (key === 'quality') {
       this.stillBackdrop = undefined
-      this.world?.configure(this.prefs.quality)
+      this.world?.configure(this.prefs.quality, this.prefs.resolution)
+    } else if (key === 'resolution') {
+      this.stillBackdrop = undefined
+      this.world?.setResolution(this.prefs.resolution)
     }
     this.changed()
   }
@@ -505,14 +532,7 @@ export class Game {
       preview?: Course
     } = {},
   ) {
-    // A resumed save has been through structured cloning. Compare the entire
-    // snapshot before reusing a compiled preview, never its ID or revision
-    // alone. Draft edits and re-imports can preserve both while moving a rail.
-    const same =
-      preview &&
-      (preview.hole === hole ||
-        (preview.hole.id === hole.id && JSON.stringify(preview.hole) === JSON.stringify(hole)))
-    const course = same ? preview : compile(hole)
+    const course = preview && sameHole(preview.hole, hole) ? preview : compile(hole)
     this.course = course
     this.loading = true
     this.flagNumber = flag ?? this.number
@@ -579,8 +599,16 @@ export class Game {
     this.toast = ''
     this.busy = 0
     this.fly = 0
+    // Quick Play should use the tee behind the menu. Keep the last
+    // played layout when possible, avoiding a GPU teardown and two
+    // unnecessary course switches between consecutive games.
+    const stay =
+      this.course &&
+      this.store.last &&
+      this.flagNumber === singleFlag(this.course.hole) &&
+      sameHole(this.course.hole, this.store.last)
     try {
-      if (this.course?.hole.id !== 'krabi' || this.flagNumber !== 9) {
+      if (!stay && (this.course?.hole.id !== 'krabi' || this.flagNumber !== 9)) {
         this.progress = 0
         this.loading = true
         this.changed()
@@ -956,7 +984,7 @@ export class Game {
   quick() {
     if (!this.course) return
     const h = this.store.last
-    const selected = h && h.id !== this.course.hole.id ? h : this.course.hole
+    const selected = h && !sameHole(h, this.course.hole) ? h : this.course.hole
     void this.start('quick', [selected], [{ ...classic, name: this.lang.player + ' 1' }])
   }
   private persist() {
@@ -1109,7 +1137,9 @@ export class Game {
       return this.setCourse(holes[0], {
         flag,
         enter,
-        preview: this.screen === 'setup' ? this.course : undefined,
+        // The library supplies a fresh clone even if the exact same
+        // original is still on the GPU behind the menu.
+        preview: ['setup', 'library', 'home'].includes(this.screen) ? this.course : undefined,
       })
     // Quick Play on the visible tee keeps its continuous camera transition.
     enter()

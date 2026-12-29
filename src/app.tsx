@@ -58,12 +58,19 @@ function App({ context, guide }: { context?: AudioContext; guide: () => void }) 
         <canvas id="world" ref={canvas} aria-label={g.course?.hole.name ?? t.loading} />
       </section>
       {g.error ? (
-        <main className="splash">
+        <main className="splash interrupted">
           <Logo />
-          <p>{g.error}</p>
-          <button className="primary" onClick={() => location.reload()}>
-            {t.retry}
-          </button>
+          <p role="alert">{g.interrupted ? t.interrupted : g.error}</p>
+          <div className="retry-buttons">
+            <button className="primary" onClick={() => location.reload()}>
+              {t.retry}
+            </button>
+            {g.interrupted && g.prefs.quality !== 'low' && (
+              <button className="secondary" onClick={() => g.restartLow()}>
+                {t.retryLow}
+              </button>
+            )}
+          </div>
         </main>
       ) : g.loading ||
         (g.screen === 'game' && !g.round) ||

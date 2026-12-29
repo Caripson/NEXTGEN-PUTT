@@ -49,6 +49,7 @@ function particles(
     ngAirGrid,
     ngAirGain,
     exposure: { value: 1 },
+    eddies: { value: false },
     floorLevel: { value: 0 },
     gust: { value: new T.Vector2() },
     mean: { value: new T.Vector2() },
@@ -160,6 +161,7 @@ export class WeatherField {
     uniforms.gust.value.set(t.wind.x, t.wind.z)
     uniforms.bright.value = t.daylight
     uniforms.exposure.value = this.exposure
+    uniforms.eddies.value = t.detail !== 'low' && this.style !== 'petals' && this.style !== 'fireflies'
     const count = Math.floor(
       this.amount *
         styles[this.style][1] *

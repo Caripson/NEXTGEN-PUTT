@@ -6,6 +6,8 @@ import { defaults, part, point } from '../src/course/model'
 import { template } from '../src/editor/templates'
 import {
   ParticleRuntime,
+  singleDevice,
+  avoidDualDevice,
   capacity,
   stride,
   particleSeeds,
@@ -260,4 +262,41 @@ test('The local Tokyo shower has a lighter touch than a storm and respects the e
     assert.equal(localWeather(env).name, 'clear')
     assert.equal(weatherFor(env), 'clear')
   }
+})
+
+test('The affected R9 Metal renderer uses only WebGL even with an older saved WebGPU request', async () => {
+  const text = 'ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon R9 M390, Unspecified Version)'
+  assert(singleDevice(text))
+  assert(!singleDevice('ANGLE (AMD, ANGLE Metal Renderer: AMD Radeon R9 M395, Unspecified Version)'))
+  assert(!singleDevice('AMD Radeon R9 M390'))
+  assert(!singleDevice('Apple GPU'))
+  assert(!singleDevice(null))
+  assert(!avoidDualDevice({ getExtension: () => null } as unknown as WebGL2RenderingContext))
+  assert(
+    !avoidDualDevice({
+      getExtension: () => {
+        throw Error('disabled')
+      },
+    } as unknown as WebGL2RenderingContext),
+  )
+  let calls = 0
+  const runtime = new ParticleRuntime(async () => {
+    calls++
+    return 'unavailable'
+  }, true)
+  const frame = { seconds: 4.7, mode: 2, count: 128, meanX: 1, meanZ: 1, windX: 3, windZ: 2 }
+  const out = new Float32Array(frame.count * stride)
+  const tick = () => runtime.sample(frame, out, () => assert.fail('unexpected upload'))
+  for (const mode of ['auto', 'webgpu', 'webgl', 'off'] as const) {
+    runtime.configure(mode, false, false)
+    assert.equal(tick(), undefined)
+    assert.equal(runtime.state, mode === 'off' ? 'off' : mode === 'webgl' ? 'webgl' : 'single')
+    runtime.configure(mode, true, false)
+    assert.equal(runtime.state, mode === 'off' ? 'off' : 'low')
+    runtime.configure(mode, false, true)
+    assert.equal(runtime.state, 'off')
+  }
+  await Promise.resolve()
+  assert.equal(calls, 0)
+  runtime.dispose()
 })

@@ -9,6 +9,7 @@ export type ParticleState =
   | 'webgl'
   | 'unavailable'
   | 'software'
+  | 'single'
   | 'lost'
   | 'slow'
   | 'low'
@@ -44,6 +45,24 @@ const start: Request = async (hardwareOnly, lose) => {
   const { connect } = await import('./weather-gpu')
   return connect(hardwareOnly, lose)
 }
+// On this specific Metal driver, simultaneous ANGLE and WebGPU work
+// caused system GPU resets during course changes. Avoid opening a second
+// device and perform the same wind field in the WebGL vertex shader.
+// This is a local check. Do not retain, log or transmit renderer strings.
+export function singleDevice(renderer: unknown) {
+  return (
+    typeof renderer === 'string' &&
+    /ANGLE Metal Renderer: (?:AMD )?Radeon(?:\(TM\))? R9 M390\b/i.test(renderer)
+  )
+}
+export function avoidDualDevice(gl: WebGLRenderingContext | WebGL2RenderingContext) {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info')
+    return !!ext && singleDevice(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))
+  } catch {
+    return false
+  }
+}
 const waiting = 1 / 24
 const tolerance = 0.134
 /** One optional WebGPU compute device for the lifetime of a 3D view.
@@ -69,13 +88,24 @@ export class ParticleRuntime {
   get completed() {
     return this.newest
   }
-  constructor(private readonly request: Request = start) {}
+  constructor(
+    private readonly request: Request = start,
+    readonly single = false,
+  ) {}
   configure(mode: ParticleMode, low: boolean, reduced: boolean) {
     const basic =
-      mode === 'off' || reduced ? 'off' : low ? 'low' : mode === 'webgl' ? 'webgl' : undefined
+      mode === 'off' || reduced
+        ? 'off'
+        : low
+          ? 'low'
+          : mode === 'webgl'
+            ? 'webgl'
+            : this.single
+              ? 'single'
+              : undefined
     if (
       mode === this.mode &&
-      (basic ? basic === this.state : !['webgl', 'low', 'off'].includes(this.state))
+      (basic ? basic === this.state : !['webgl', 'low', 'off', 'single'].includes(this.state))
     )
       return
     this.stop()

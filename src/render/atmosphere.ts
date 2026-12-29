@@ -200,7 +200,11 @@ export class Atmosphere {
     // green should still be able to distinguish rail, turf and sand from above.
     const altitude = Math.max(1, cam.position.y - focus.y)
     this.fog.density = Math.min(this.place === 'vik' ? 0.0186 : 0.009, 0.225 / altitude)
-    const shadowSize = time.detail === 'high' ? 2048 : 1024
+    // Auto may retain a compiled shadow program for this hole. A zero
+    // intensity prevents the last cached shadow from sticking to the turf.
+    this.key.shadow.intensity = time.detail === 'low' ? 0 : 1
+    const shadowSize =
+      time.detail === 'low' ? this.key.shadow.mapSize.x : time.detail === 'high' ? 2048 : 1024
     if (this.key.shadow.mapSize.x !== shadowSize) {
       this.key.shadow.map?.dispose()
       this.key.shadow.map = null

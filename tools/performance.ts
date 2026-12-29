@@ -20,6 +20,7 @@ const {
   PAN,
   ENGINE = 'webkit',
   DETAIL = 'auto',
+  SCALE = '100',
   WIDTH = '1280',
   HEIGHT = '720',
   DPR = '1',
@@ -33,6 +34,7 @@ const width = Number(WIDTH),
   height = Number(HEIGHT),
   deviceScaleFactor = Number(DPR)
 const frames = Math.max(30, Number(SAMPLES))
+if (!['100', '85', '70', '60'].includes(SCALE)) throw Error('Invalid 3D resolution')
 if (!['auto', 'low', 'medium', 'high'].includes(DETAIL)) throw Error('Invalid quality')
 if (!['webkit', 'chromium'].includes(ENGINE)) throw Error('Invalid engine')
 if (STEER && (TOUR || CAPACITY || COURSE)) throw Error('Run STEER separately on Krabi')
@@ -60,18 +62,19 @@ page.on('console', (m) => {
 page.setDefaultTimeout(75000)
 await page.addInitScript(returningProfile)
 await page.addInitScript(
-  ({ quality, controls }) =>
+  ({ quality, controls, resolution }) =>
     localStorage.setItem(
       'ngputt.preferences.v1',
       JSON.stringify({
         quality,
+        resolution,
         controls,
         language: 'en',
         tips: false,
         autoReplay: false,
       }),
     ),
-  { quality: DETAIL, controls: STEER ? 'pull' : 'set' },
+  { quality: DETAIL, resolution: SCALE, controls: STEER ? 'pull' : 'set' },
 )
 
 function report(label: string, items: number[]) {
@@ -152,6 +155,7 @@ try {
     ramGiB: Math.round(totalmem() / 2 ** 30),
     gpu,
     quality: DETAIL,
+    resolution: SCALE,
     width,
     height,
     deviceScaleFactor,
