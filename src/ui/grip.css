@@ -117,6 +117,7 @@ body:has(.drawing-ball) #world {
   display: block;
 }
 .grip-heading {
+  white-space: nowrap;
   color: #a4ffea;
   font-size: 13px;
   font-weight: 700;

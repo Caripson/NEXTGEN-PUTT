@@ -242,6 +242,11 @@ export class Game {
     const steer = this.input?.charge.turn
     return steer ? normalAngle(this.aim + steer) : this.aim
   }
+  get headingText() {
+    // Preserve the hundredth for 0.05° keyboard steps at every bearing.
+    const centidegrees = Math.round(this.heading * 100)
+    return (centidegrees / 100).toFixed(centidegrees % 10 ? 2 : 1)
+  }
   get power() {
     return this.prefs.controls === 'pull' ? (this.input?.charge.effective ?? 0) : this.dial
   }

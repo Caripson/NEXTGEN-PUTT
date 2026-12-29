@@ -534,6 +534,7 @@ dialog.shade::backdrop {
   gap: 10px;
 }
 .angle {
+  white-space: nowrap;
   display: inline-block;
   width: 64px;
   text-align: center;

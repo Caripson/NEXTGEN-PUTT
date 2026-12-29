@@ -34,7 +34,7 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
   const delta = draw?.delta
   const length = delta ? Math.hypot(delta.x, delta.y) : 0
   const direction = length ? delta : draw?.direction
-  const heading = g.heading.toFixed(1)
+  const heading = g.headingText
   const angled = !!draw?.angle
   const active = p && (keyboard || (draw && direction))
   let x = 0,

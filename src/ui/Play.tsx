@@ -165,7 +165,7 @@ export function Play({ g }: { g: Game }) {
             >
               <Icon name="left" />
             </button>
-            <span className="angle">{g.heading.toFixed(1)}°</span>
+            <span className="angle">{g.headingText}°</span>
             <button
               aria-label={t.fineRight}
               className="glass round"

@@ -84,10 +84,11 @@ test('Drag the projected ball, cancel safely, then putt once from its previous l
   await page.mouse.down()
   await page.mouse.move(365, 141)
   await page.mouse.up()
-  const yaw = Number.parseFloat(await page.locator('.angle').innerText())
+  const aimLabel = await page.locator('.angle').innerText()
+  const yaw = Number.parseFloat(aimLabel)
   expect(yaw).toBeGreaterThan(10)
   await drag(page, 0.26)
-  await expect(page.locator('.angle')).toHaveText(yaw.toFixed(1) + '°')
+  await expect(page.locator('.angle')).toHaveText(aimLabel)
   const chosen = Number.parseFloat(await value(page).innerText())
   await page.evaluate(() =>
     window.addEventListener(
