@@ -58,3 +58,16 @@ export class FrameIntervals {
 export function underPressure(mean: number, steady30: number, count: number) {
   return mean > 29 && (mean > 35 || steady30 / count < 0.94)
 }
+
+/** Distinguish sustained sub-10 fps from a shader compilation, one
+ * interrupted frame or the regular cadence of a power-saving display. */
+export class CriticalFrames {
+  private streak = 0
+  observe(seconds: number) {
+    this.streak = seconds >= 0.1 ? Math.min(5, this.streak + 1) : 0
+    return this.streak === 5
+  }
+  reset() {
+    this.streak = 0
+  }
+}

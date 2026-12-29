@@ -15,7 +15,7 @@ import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
 import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
-import { underPressure } from './intervals'
+import { underPressure, CriticalFrames } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
 import { track } from './track'
@@ -94,6 +94,7 @@ export class World {
   private smoothTime = 16.7
   private samples = 0
   private steady30 = 0
+  private stalls = new CriticalFrames()
   private widthChanged = true
   private trail?: T.Line
   constructor(
@@ -171,6 +172,7 @@ export class World {
           : Math.min(1, ratio) * 0.83
     this.smoothTime = 16.7
     this.samples = this.steady30 = 0
+    this.stalls.reset()
     this.widthChanged = true
     this.resize()
   }
@@ -292,10 +294,20 @@ export class World {
     this.trail.renderOrder = 10
     this.scene.add(this.trail)
   }
-  private adapt(dt: number) {
+  private adapt(dt: number, changingView: boolean) {
     if (dt <= 0) return
     this.smoothTime += 0.06 * (1000 * dt - this.smoothTime)
     if (this.quality !== 'auto') return
+    if (this.stalls.observe(dt) && !changingView && (this.detail !== 'low' || this.dpr > 0.76)) {
+      // Avoid waiting 48 frames per step on a software renderer. Leave
+      // the current stroke alone and keep the physics clock untouched.
+      this.dpr = Math.min(this.dpr, 0.76)
+      this.widthChanged = true
+      this.detailLevel('low')
+      this.stalls.reset()
+      this.samples = this.steady30 = 0
+      return
+    }
     if (dt >= 0.031 && dt <= 0.036) this.steady30++
     if (++this.samples < 48) return
     const slow = underPressure(this.smoothTime, this.steady30, this.samples)
@@ -303,7 +315,7 @@ export class World {
     if (slow && this.dpr > 0.78) {
       this.dpr = Math.max(0.76, this.dpr - 0.22)
       this.widthChanged = true
-    } else if (slow && this.detail !== 'low') {
+    } else if (slow && this.detail !== 'low' && !changingView) {
       this.detailLevel(this.detail === 'high' ? 'medium' : 'low')
     } else if (this.smoothTime < 17.5 && this.dpr < Math.min(window.devicePixelRatio, 1.38)) {
       this.dpr = Math.min(this.dpr + 0.12, window.devicePixelRatio, 1.38)
@@ -312,7 +324,12 @@ export class World {
   }
   draw(frame: Frame, delta: number) {
     if (!this.course || !this.air || !this.env || !this.field) return
-    this.adapt(delta)
+    this.adapt(
+      delta,
+      frame.view.locked ||
+        !!frame.view.fly ||
+        Math.hypot(frame.ball.vx, frame.ball.vy, frame.ball.vz) > 0.001,
+    )
     this.resize()
     const c = this.course
     const t = {

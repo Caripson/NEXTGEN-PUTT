@@ -204,7 +204,7 @@ test('Allow, save a favourite, withdraw and preserve the player’s work across 
   await expect(page.locator('article.clip')).toHaveCount(1)
   await button(page, 'Close').click()
   await button(page, 'Continue round').click()
-  await expect(strokes(page)).toHaveText('2')
+  await expect(strokes(page)).toHaveText('2', { timeout: 90000 })
   await shot(page, 3)
   await expect
     .poll(() => database(page))

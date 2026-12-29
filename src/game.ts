@@ -474,9 +474,14 @@ export class Game {
       preview?: Course
     } = {},
   ) {
-    // Only the invitation and match setup own immutable previews. An edited
-    // or re-imported copy may share an ID and still need different geometry.
-    const course = preview?.hole === hole ? preview : compile(hole)
+    // A resumed save has been through structured cloning. Compare the entire
+    // snapshot before reusing a compiled preview, never its ID or revision
+    // alone. Draft edits and re-imports can preserve both while moving a rail.
+    const same =
+      preview &&
+      (preview.hole === hole ||
+        (preview.hole.id === hole.id && JSON.stringify(preview.hole) === JSON.stringify(hole)))
+    const course = same ? preview : compile(hole)
     this.course = course
     this.loading = true
     this.flagNumber = flag ?? this.number
@@ -938,6 +943,7 @@ export class Game {
     this.studio?.lab?.dispose()
     this.studio = undefined
     await this.setCourse(r.holes[r.index], {
+      preview: this.screen === 'home' ? this.course : undefined,
       enter: () => {
         this.releaseYaw = undefined
         this.sim = resumeStroke(r, this.course!)

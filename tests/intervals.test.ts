@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { FrameIntervals, underPressure, type SceneSample } from '../src/render/intervals'
+import {
+  FrameIntervals,
+  CriticalFrames,
+  underPressure,
+  type SceneSample,
+} from '../src/render/intervals'
 
 const sample: SceneSample = {
   place: 'krabi',
@@ -45,4 +50,16 @@ test('Auto preserves detail at steady 30 Hz and responds to unstable or slow fra
   assert.equal(underPressure(39.2, 46, 48), true)
   assert.equal(underPressure(31.5, 16, 48), true)
   assert.equal(underPressure(68, 0, 48), true)
+})
+
+test('The emergency graphics downgrade needs five consecutive slow frames', () => {
+  const load = new CriticalFrames()
+  for (const dt of [0.2, 0.2, 1 / 30, 0.19, 1 / 16, 0.3, 1 / 60, 0.1, 0.2, 0.197, 0.14])
+    assert.equal(load.observe(dt), false)
+  assert.equal(load.observe(0.11), true)
+  assert.equal(load.observe(0.16), true)
+  assert.equal(load.observe(1 / 30), false)
+  for (let i = 0; i < 5; i++) load.observe(0.14)
+  load.reset()
+  assert.equal(load.observe(0.14), false)
 })
