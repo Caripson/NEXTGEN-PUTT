@@ -13,6 +13,8 @@ export function KeyboardGuide({ g }: { g: Game }) {
     ['C · R', t.camera],
     ['Q E · W S · + −', t.view],
     ['F · M · ?', t.extra],
+    ['⌘ / Ctrl K', t.studio],
+    ['N · R · Enter', t.place],
   ]
   return (
     <section className="key-guide">

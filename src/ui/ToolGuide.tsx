@@ -19,6 +19,9 @@ const shortcuts = [
   '⌘ / Ctrl D',
   '⌘ / Ctrl Z · ⇧ Z',
   'Esc',
+  '← ↑ ↓ → · ⇧',
+  'N · ⇧ N',
+  'Home · Enter',
 ]
 
 export function ToolGuide({
@@ -67,6 +70,7 @@ export function ToolGuide({
     dismiss()
     s.clearTool()
     s.selectTool(tool)
+    if (keyboard) requestAnimationFrame(() => s.surface?.focus({ preventScroll: true }))
   }
   useEffect(() => {
     body.current?.querySelector('[data-active=true]')?.scrollIntoView({ block: 'nearest' })

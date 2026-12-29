@@ -298,8 +298,57 @@ export class Studio {
     const a = this.area
     return { x: (a.left + a.right) * 0.5, y: (a.top + a.bottom) * 0.5 }
   }
-  // Called after the editor camera has settled, before drawing. Only the
-  // final pointer release changes the draft and creates an undo item.
+  /** Use the same screen-space placement, snapping and undo path as a tap.
+   * N cycles distinct visible connections, including those on elevated decks. */
+  placementKey(code: string, shift: boolean) {
+    const a = this.area
+    if (
+      !a ||
+      this.drag ||
+      this.transfer ||
+      this.fingers.size ||
+      this.pan ||
+      !(this.tool || this.assembly)
+    )
+      return false
+    const center = { x: (a.left + a.right) / 2, y: (a.top + a.bottom) / 2 }
+    const p = this.cursor ?? center
+    if (code === 'Enter' || code === 'NumpadEnter') {
+      if (this.tool) this.place(this.tool, p)
+      else this.stamp(p)
+      return true
+    }
+    if (code === 'Home') this.cursor = center
+    else if (code === 'KeyN') {
+      const points: XY[] = []
+      for (const socket of this.visible.sockets) {
+        const q = this.screen(socket)
+        if (q.x < a.left || q.x > a.right || q.y < a.top || q.y > a.bottom) continue
+        if (!points.some((v) => dist(v, q) < 1)) points.push(q)
+      }
+      if (!points.length) return false
+      const i = points.findIndex((q) => dist(p, q) < 1)
+      this.cursor =
+        points[
+          (i < 0 ? (shift ? points.length - 1 : 0) : i + points.length + (shift ? -1 : 1)) %
+            points.length
+        ]
+    } else if (code.startsWith('Arrow')) {
+      const step = shift ? 1 : 12
+      const dx = code === 'ArrowLeft' ? -step : code === 'ArrowRight' ? step : 0
+      const dy = code === 'ArrowUp' ? -step : code === 'ArrowDown' ? step : 0
+      this.cursor = {
+        x: clamp(p.x + dx, Math.min(center.x, a.left + 5), Math.max(center.x, a.right - 5)),
+        y: clamp(p.y + dy, Math.min(center.y, a.top + 5), Math.max(center.y, a.bottom - 5)),
+      }
+    } else return false
+    this.surface?.focus({ preventScroll: true })
+    this.placementError = false
+    this.redraw = this.dirty = true
+    return true
+  }
+  // Called after the editor camera has settled, before drawing. Only a
+  // final pointer release or an explicit Enter creates an undo item.
   forecast = (): Preview | undefined => {
     this.redraw = false
     const { drag, d } = this
@@ -1292,6 +1341,15 @@ export class Studio {
     }
     return raw
   }
+  private stamp(at: XY) {
+    if (this.assembly) {
+      if (this.d.stamp(this.blueprint(this.assembly, at))) {
+        this.tab = 'properties'
+        this.clearTool()
+      } else this.placementError = true
+    }
+    this.invalidate()
+  }
   private place(tool: Tool, at: XY) {
     const p = this.preview(tool, at)
     const props: Partial<Part> = { yaw: p.yaw }
@@ -1860,13 +1918,7 @@ export class Studio {
       return
     }
     if (drag.kind === 'stamp') {
-      if (this.assembly) {
-        if (this.d.stamp(this.blueprint(this.assembly, p))) {
-          this.tab = 'properties'
-          this.clearTool()
-        } else this.placementError = true
-      }
-      this.invalidate()
+      this.stamp(p)
       return
     }
     if (drag.kind === 'add') {

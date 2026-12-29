@@ -224,6 +224,9 @@ export const en = {
       'Duplicate',
       'Undo or redo',
       'Cancel or go back',
+      'Move a preview. Hold Shift for one pixel',
+      'Next or previous connection',
+      'Centre the preview or place it',
     ],
   },
   forge: {
@@ -959,6 +962,7 @@ export const en = {
   brushHint: 'Drag or tap to repeat',
   showScenery: 'Show scenery on plan',
   sceneryHidden: 'Scenery hidden',
+  keyPlace: 'Arrows move · Enter places',
   chooseSpot: 'Tap a spot or a connection point',
   selectPart: 'Select a part to edit it. Drag a selected part to move it.',
   socketHelp: 'Select a part, then tap a turquoise point to connect it.',
@@ -1221,6 +1225,8 @@ export const en = {
   hole: 'Hole',
   shortcuts: {
     title: 'Keyboard',
+    studio: 'Search for Studio parts or tools. Press Enter to choose.',
+    place: 'Snap to a joint, turn or place. Move with arrows. Home centres the preview.',
     tab: 'Move between controls. Press Enter to select.',
     aim: 'Aim. Hold Shift for 0.05° steps.',
     power: 'Adjust power by 1%. Shift gives 0.1% steps.',

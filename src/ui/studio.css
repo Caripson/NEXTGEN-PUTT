@@ -1400,3 +1400,16 @@
   flex: 1 1 7rem;
   padding-inline: 0.375rem;
 }
+
+.stamp-tray .stamp-keys {
+  display: none;
+  color: #a4e7da;
+}
+@media (min-width: 1000px) and (min-height: 580px) {
+  .edit-surface:focus-visible ~ .stamp-tray .stamp-keys {
+    display: block;
+  }
+  .edit-surface:focus-visible ~ .stamp-tray small:has(+ .stamp-keys) {
+    display: none;
+  }
+}

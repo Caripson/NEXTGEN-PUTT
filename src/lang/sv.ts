@@ -228,6 +228,9 @@ export const sv: Language = {
       'Duplicera',
       'Ångra eller gör om',
       'Avbryt eller gå tillbaka',
+      'Flytta förhandsvisningen. Skift ger en pixel',
+      'Nästa eller föregående fästpunkt',
+      'Centrera eller placera delen',
     ],
   },
   forge: {
@@ -952,6 +955,7 @@ export const sv: Language = {
   brushHint: 'Dra eller tryck flera gånger',
   showScenery: 'Visa dekor i ritläge',
   sceneryHidden: 'Dekor dold',
+  keyPlace: 'Pilar flyttar · Enter placerar',
   chooseSpot: 'Tryck på en plats eller fästpunkt',
   selectPart: 'Välj en del för att ändra den. Dra en markerad del för att flytta den.',
   socketHelp: 'Välj en del och tryck på en turkos punkt för att ansluta den.',
@@ -1211,6 +1215,8 @@ export const sv: Language = {
   distance: 'Avstånd',
   hole: 'Hål',
   shortcuts: {
+    studio: 'Sök delar eller verktyg i Course Studio. Välj med Enter.',
+    place: 'Välj fästpunkt, vrid eller placera. Flytta med pilarna. Home centrerar delen.',
     title: 'Tangentbord',
     tab: 'Gå mellan val. Använd Enter för att välja.',
     aim: 'Sikta. Håll Skift för 0,05° per tryck.',

@@ -216,13 +216,20 @@ export function Editor({ g }: { g: Game }) {
         showGuide('keyboard')
         return
       }
-      if (s.assembly || (s.tool && e.code === 'KeyR' && !e.metaKey && !e.ctrlKey)) {
+      if ((s.tool || s.assembly) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const commit = e.key === 'Enter'
+        if (commit && (e.target as Element).closest('button,summary,a')) return
         if (e.code === 'KeyR') {
           e.preventDefault()
           s.turnSet(e.shiftKey ? -15 : 15)
+          return
         }
-        return
+        if ((commit && e.repeat) || s.placementKey(e.code, e.shiftKey)) {
+          e.preventDefault()
+          return
+        }
       }
+      if (s.assembly) return
       if (e.metaKey || e.ctrlKey) {
         if (e.code === 'KeyG' && d.selected) {
           e.preventDefault()
@@ -415,7 +422,13 @@ export function Editor({ g }: { g: Game }) {
               : '')
         }
         ref={ref}
-        aria-label="Course Studio 3D"
+        aria-label={s.tool || s.assembly ? 'Course Studio 3D · ' + t.keyPlace : 'Course Studio 3D'}
+        tabIndex={s.tool || s.assembly ? 0 : -1}
+        aria-keyshortcuts={
+          s.tool || s.assembly
+            ? 'ArrowLeft ArrowUp ArrowRight ArrowDown Home N R Enter Escape'
+            : undefined
+        }
         onPointerDown={(e) => s.down(e.nativeEvent)}
         onPointerUp={(e) => s.up(e.nativeEvent)}
         onPointerMove={(e) => s.move(e.nativeEvent)}
@@ -608,6 +621,7 @@ export function Editor({ g }: { g: Game }) {
               <span>
                 <b>{s.assembly.name}</b>
                 <small>{s.placementError ? t.selection.noRoom : t.stamp}</small>
+                {!s.placementError && <small className="stamp-keys">{t.keyPlace}</small>}
               </span>
               <button className="studio-btn" aria-label={t.rotate} onClick={() => s.turnSet(15)}>
                 <Icon name="refresh" size={17} />
@@ -635,6 +649,7 @@ export function Editor({ g }: { g: Game }) {
               <span>
                 <b>{nameOf(t, s.tool)}</b>
                 <small>{isScenery(s.tool) ? (s.repeat ? t.brushHint : t.stamp) : t.chooseSpot}</small>
+                <small className="stamp-keys">{t.keyPlace}</small>
               </span>
               {isScenery(s.tool) && (
                 <button
