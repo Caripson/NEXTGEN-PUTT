@@ -202,13 +202,27 @@ test('Auto sheds effects without a course rebuild. A low graphics restart still 
     // Tick four 120 Hz physics steps per frame, even on a slow software GPU.
     // Then inject a sustained burst of long frames after the ball settles.
     const schedule = requestAnimationFrame.bind(window)
-    const probe = { time: performance.now(), previous: -1, long: 0, programs: 0 }
+    const probe = {
+      time: performance.now(),
+      previous: -1,
+      long: 0,
+      programs: 0,
+      gap: 0,
+      readAt: 0,
+      afterGap: '',
+    }
     Object.assign(window, { pressureCheck: probe })
     window.requestAnimationFrame = (fn) =>
       schedule((now) => {
         if (now !== probe.previous) {
           probe.previous = now
-          probe.time += probe.long > 0 ? 135 : 1000 / 30
+          probe.time += probe.gap || (probe.long > 0 ? 135 : 1000 / 30)
+          if (probe.gap) {
+            probe.gap = 0
+            probe.readAt = 5
+          }
+          if (probe.readAt && --probe.readAt === 0)
+            probe.afterGap = document.querySelector('[aria-label="Distance"]')?.textContent ?? ''
           if (probe.long > 0) probe.long--
         }
         fn(probe.time)
@@ -225,10 +239,26 @@ test('Auto sheds effects without a course rebuild. A low graphics restart still 
   await power.fill('280')
   const distance = page.locator('[aria-label="Distance"]')
   const tee = await distance.innerText()
-  await button(page, 'Putt').click()
+  // A single frozen frame after release must not skip the first metre.
+  const strike = button(page, 'Putt')
+  await strike.evaluate(async (el) => {
+    for (let i = 0; i < 10; i++) await new Promise(requestAnimationFrame)
+    el.addEventListener(
+      'click',
+      () => {
+        Reflect.get(window, 'pressureCheck').gap = 1622
+      },
+      { once: true },
+    )
+  })
+  await strike.click()
   await expect(page.getByTestId('strokes')).toHaveText('1')
   await expect(power).toBeVisible({ timeout: 120000 })
   const lie = await distance.innerText()
+  const afterGap = await page.evaluate(() => Reflect.get(window, 'pressureCheck').afterGap as string)
+  const travelled = parseFloat(tee) - parseFloat(afterGap)
+  expect(travelled).toBeGreaterThan(0)
+  expect(travelled).toBeLessThan(0.65)
   expect(lie).not.toBe(tee)
   const step = await page.evaluate(async () => {
     const probe = Reflect.get(window, 'pressureCheck') as { programs: number; long: number }

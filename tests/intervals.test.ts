@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   FrameIntervals,
+  PresentationClock,
   AutoFrames,
   automaticDetail,
   rasterScale,
@@ -10,6 +11,10 @@ import {
   underPressure,
   type SceneSample,
 } from '../src/render/intervals'
+import { Charge } from '../src/input/controls'
+import { compile } from '../src/course/geometry'
+import { launch, startBall, step, StepClock } from '../src/simulation/physics'
+import { original } from './helpers'
 
 const sample: SceneSample = {
   place: 'krabi',
@@ -190,4 +195,60 @@ test('During a charge, putt or celebration Auto waits, makes one change and forg
   assert.equal(monitor.observe(1 / 60, false), undefined)
   for (let i = 0; i < 120; i++) assert.equal(monitor.observe(1 / 60, true), undefined)
   assert.equal(monitor.observe(1 / 60, false), undefined)
+})
+
+test('An isolated stall holds the ball, obstacles and space bar on the last visible cadence', () => {
+  const c = compile(original('krabi'))
+  for (const hz of [30, 60, 120]) {
+    const run = (withStall: boolean) => {
+      const shown = new PresentationClock(),
+        clock = new StepClock(),
+        charge = new Charge()
+      charge.begin('space', 0, true)
+      const normal = 1 / hz
+      for (let i = 0; i < Math.floor(hz * 0.65); i++)
+        charge.tick(shown.advance(withStall && i === 11 ? 1 : normal))
+      const swing = charge.turn,
+        power = charge.release('space')
+      const s = launch(c, startBall(c), { yaw: 0, power: 0.65, tick: 120 }, 1)
+      const visible = []
+      for (let i = 0; i < hz * 15 && s.outcome === 'moving'; i++) {
+        const dt = shown.advance(withStall && (i === 17 || i === 19) ? 0.7 : normal)
+        clock.advance(dt, () => {
+          step(c, s)
+          if (s.outcome !== 'moving') return false
+        })
+        visible.push([s.age, s.ball.x, s.ball.y, s.ball.z])
+      }
+      assert.equal(s.outcome, 'water')
+      return { visible, swing, power, events: s.events }
+    }
+    assert.deepEqual(run(true), run(false))
+  }
+})
+
+test('Paired gaps are bounded, sustained low frame rates still advance, and diagnostics include full stalls', () => {
+  const p = new PresentationClock(),
+    frames = new FrameIntervals()
+  const warm = () => {
+    for (let i = 0; i < 8; i++) assert.equal(p.advance(0.02), 0.02)
+  }
+  for (let i = 0; i < 20; i++) assert.equal(p.advance(0.35), 0.35)
+  warm()
+  frames.observe(20, sample)
+  assert.equal(p.advance(2.69), 0.02)
+  frames.observe(2710, sample)
+  assert.equal(frames.report()?.frames[0].ms, 2690)
+  assert.equal(p.advance(0.01), 0.01)
+  assert.equal(p.advance(0.7), 0.01)
+  assert.equal(p.advance(0.37), 0.37)
+  warm()
+  assert.equal(p.advance(0.135), 0.135)
+  assert.equal(p.advance(0.35), 0.35)
+  warm()
+  p.reset()
+  assert.equal(p.advance(0.35), 0.35)
+  warm()
+  assert.equal(p.advance(0), 0)
+  assert.equal(p.advance(0.35), 0.35)
 })

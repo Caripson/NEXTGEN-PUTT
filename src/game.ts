@@ -49,7 +49,7 @@ import { classic } from './rules/styles'
 import { cupView, midPoint, type CameraMode } from './render/camera'
 import type { PlayableArea } from './render/framing'
 import { World, type Frame } from './render/world'
-import type { FrameIntervals } from './render/intervals'
+import { PresentationClock, type FrameIntervals } from './render/intervals'
 import {
   active,
   commit,
@@ -94,6 +94,7 @@ export class Game {
   private last = 0
   private refresh = 0
   private clock = new StepClock()
+  private presentation = new PresentationClock()
   private sim?: Simulation
   private previous?: Ball
   private fraction = 0
@@ -1510,7 +1511,7 @@ export class Game {
       this.screen === 'replays'
     )
   }
-  private render(dt: number, drawWorld: boolean, photo = false) {
+  private render(dt: number, drawWorld: boolean, photo = false, observed = dt) {
     const c = this.course,
       r = this.round,
       b = this.ball
@@ -1576,6 +1577,7 @@ export class Game {
           hidePole: camera === 'cup' || distance(ball, c.cup) < 2,
         },
         dt,
+        observed,
       )
       return
     }
@@ -1731,7 +1733,7 @@ export class Game {
       this.menuMusic,
     )
     if (drawWorld) {
-      this.world.draw(frame, dt)
+      this.world.draw(frame, dt, observed)
       if (this.stillMenu) this.stillBackdrop = c
     }
     if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, frame.aim))
@@ -1740,9 +1742,10 @@ export class Game {
   private frame = (now: number) => {
     if (this.closed) return
     this.raf = requestAnimationFrame(this.frame)
-    const dt = this.last ? Math.min(1, Math.max(0, (now - this.last) / 1000)) : 0
+    const elapsed = this.last ? Math.min(1, Math.max(0, (now - this.last) / 1000)) : 0
     this.last = now
     if (this.error || this.lost || document.hidden || this.loading) {
+      this.presentation.reset()
       this.intervals?.interrupt()
       if (this.error || this.lost) this.audio.quiet()
       return
@@ -1754,6 +1757,7 @@ export class Game {
       this.intervals?.interrupt()
       return
     }
+    const dt = this.screen === 'game' || this.playback ? this.presentation.advance(elapsed) : elapsed
     if (this.screen === 'studio') {
       this.studio?.lab?.advance(dt)
       this.studio?.timing?.advance(dt)
@@ -1816,7 +1820,12 @@ export class Game {
       // Keep audio and HTML responsive, even if a single draw exceeds the
       // refresh interval on a software renderer. Refresh the covered scene
       // only at entry and on resize, quality change, restore or course change.
-      this.render(Math.min(0.2, dt), !this.stillMenu || this.stillBackdrop !== this.course)
+      this.render(
+        Math.min(0.2, dt),
+        !this.stillMenu || this.stillBackdrop !== this.course,
+        false,
+        Math.min(0.2, elapsed),
+      )
     }
     if (!staticPage && (this.screen === 'game' || this.playback) && now - this.refresh > 80) {
       this.refresh = now

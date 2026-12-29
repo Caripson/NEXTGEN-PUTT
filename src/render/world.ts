@@ -432,17 +432,17 @@ export class World {
       }
     }
   }
-  draw(frame: Frame, delta: number) {
+  draw(frame: Frame, delta: number, observed = delta) {
     try {
-      this.drawScene(frame, delta)
+      this.drawScene(frame, delta, observed)
     } finally {
       this.pending.release()
     }
   }
-  private drawScene(frame: Frame, delta: number) {
+  private drawScene(frame: Frame, delta: number, observed: number) {
     if (!this.course || !this.air || !this.env || !this.field) return
     this.adapt(
-      delta,
+      observed,
       frame.view.locked ||
         frame.motion?.cup !== undefined ||
         !!frame.entry ||

@@ -1,6 +1,45 @@
 import type { Place } from '../course/model'
 import type { Detail, Quality } from './types'
 
+/** Treat a long browser stall in an otherwise fluid game as an implicit
+ * pause. Nothing was shown while the tab could not produce a frame. Keep
+ * input, the ball, obstacles and the camera on the same presentation time.
+ * This never alters measured frame times or steps in a recorded stroke. */
+export class PresentationClock {
+  private steady = 0
+  private allowance = 0
+  private cadence = 1 / 60
+
+  reset() {
+    this.steady = this.allowance = 0
+    this.cadence = 1 / 60
+  }
+
+  advance(seconds: number) {
+    if (seconds <= 0) {
+      this.reset()
+      return 0
+    }
+    if (seconds < 0.08) {
+      // One interruption can span two frames with a short callback in
+      // between. Require eight normal frames before allowing another pair.
+      if (this.steady === 0) this.cadence = seconds
+      else this.cadence += (seconds - this.cadence) * 0.2
+      this.steady = Math.min(8, this.steady + 1)
+      if (this.steady === 8) this.allowance = 2
+    } else {
+      this.steady = 0
+      if (seconds >= 0.25 && this.allowance > 0) {
+        this.allowance--
+        return Math.max(1 / 120, Math.min(1 / 30, this.cadence))
+      }
+      // A sustained low frame rate must still advance a round normally.
+      this.allowance = 0
+    }
+    return seconds
+  }
+}
+
 export interface SceneSample {
   place: Place
   phase: 'ready' | 'moving'
