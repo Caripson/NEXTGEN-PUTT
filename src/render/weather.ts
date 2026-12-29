@@ -43,6 +43,7 @@ function particles(
   const uniforms = {
     seconds: { value: 0 },
     lag: { value: -1 },
+    sampleGust: { value: new T.Vector2() },
     ngRoof,
     ngRoofUV,
     ngAirLamps,
@@ -183,7 +184,8 @@ export class WeatherField {
           windZ: z,
         },
         motion.array as Float32Array,
-        () => {
+        (batch) => {
+          uniforms.sampleGust.value.set(batch.windX, batch.windZ)
           motion.clearUpdateRanges()
           motion.addUpdateRange(0, count * stride)
           motion.needsUpdate = true

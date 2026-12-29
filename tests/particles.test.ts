@@ -357,3 +357,52 @@ test('A WebGL interruption retires a pending adapter or active transfer until an
     assert.equal(released, 2)
   }
 })
+
+test('The displayed weather follows live wind and retains the gust of the last uploaded batch', async () => {
+  const flights: { frame: AirFrame; finish: () => void }[] = []
+  const runtime = new ParticleRuntime(async () => ({
+    send(frame, write) {
+      flights.push({ frame, finish: () => write(new Float32Array(frame.count * stride)) })
+      return true
+    },
+    destroy() {},
+  }))
+  const parent = new T.Group(),
+    weather = new WeatherField(parent, runtime)
+  const env = { ...defaults('krabi'), weather: 'spray' as const, wind: 6.3, gust: 0.49 }
+  weather.set(env)
+  const mesh = parent.children[0] as T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>
+  const u = mesh.material.uniforms
+  const update = (tick: number) => {
+    const wind = windAt(env, 1914, tick)
+    weather.update(
+      { seconds: tick / 120, tick, wind, daylight: 0.8, detail: 'high', reduced: false },
+      new T.Vector3(),
+      point(),
+      point(0, 0, -12),
+      new T.Vector3(0, 1, 0),
+    )
+    assert.deepEqual(u.gust.value.toArray(), [wind.x, wind.z])
+  }
+  runtime.configure('auto', false, false)
+  update(0)
+  await Promise.resolve()
+  update(1)
+  update(7)
+  const [a, b] = flights
+  assert.equal(u.lag.value, -1)
+  a.finish()
+  update(8)
+  assert.deepEqual(u.sampleGust.value.toArray(), [a.frame.windX, a.frame.windZ])
+  assert.notDeepEqual(u.sampleGust.value, u.gust.value)
+  update(9)
+  assert.deepEqual(u.sampleGust.value.toArray(), [a.frame.windX, a.frame.windZ])
+  b.finish()
+  update(10)
+  assert.deepEqual(u.sampleGust.value.toArray(), [b.frame.windX, b.frame.windZ])
+  assert(Math.abs(u.lag.value - 3 / 120) < 1e-8)
+  update(0)
+  assert.equal(u.lag.value, -1)
+  weather.dispose()
+  runtime.dispose()
+})

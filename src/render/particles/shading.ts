@@ -9,6 +9,7 @@ export const weatherVertex = (petals: boolean) => `
     attribute vec4 flight;
     attribute vec4 velocity;
     uniform float lag;
+    uniform vec2 sampleGust;
     #endif
     uniform vec3 centre,ball,cup,sun;
     uniform vec2 gust,mean;
@@ -76,6 +77,50 @@ export const weatherVertex = (petals: boolean) => `
         intensity=flight.w;
         vel=velocity.xyz;
         vel.y+=velocity.w*lag;
+        // Correct for the wind since this batch left the compute shader.
+        // Never feed display lag back into the clock or a later batch.
+        vec2 changedWind=gust-sampleGust;
+        if(salt){
+          float period=1.55+seed.w*1.4;
+          float age=fract(clock/period+seed.y)*period;
+          float speed=2.7+3.46*seed.x;
+          if(speed-vel.y>9.81*(age+.5*period)){
+            // New crest in the interval. Reset the ballistic part, but
+            // keep the continuously moving base and eddies from the GPU.
+            vec2 oldDir=vec2(cos(phase),sin(phase))*(.3+seed.z*.6)+sampleGust*.305;
+            anchor-=oldDir*period;
+            height=.04+age*(speed-4.905*age);
+            vel.y=speed-9.81*age;
+          }
+          anchor+=changedWind*(.305*age);
+          vel.xz+=changedWind*.305;
+        }else{
+          float drift=rain?.41:snow?.29:.22;
+          anchor+=changedWind*(.28*drift);
+          if(!rain) {
+            // Recover the rotating part of the computed displacement.
+            // Flutter changes slowly within the readback interval. Account
+            // for its curvature without repeating the three curl octaves.
+            vec2 rate=vec2(1.173,.949);
+            vec2 angles=rate*clock+vec2(phase,phase*.826);
+            vec2 wave=vec2(sin(angles.x),cos(angles.y));
+            vec2 slope=rate*vec2(cos(angles.x),-sin(angles.y));
+            vec2 spring=-rate*rate;
+            float amplitude=snow?.37:.47;
+            anchor+=.5*lag*lag*spring*amplitude*(wave-(2./3.)*lag*slope);
+            vel.xz+=lag*spring*amplitude*(wave-.5*lag*slope);
+            vec2 centreLine=seed.xz*20.+drift*(mean*clock+(gust-mean)*.28);
+            float strength=(.74+min(1.4,length(gust)*.13))/(.74+min(1.4,length(sampleGust)*.13));
+            anchor+=(strength-1.)*(anchor-centreLine-amplitude*wave);
+            vel.xz+=(strength-1.)*(vel.xz-drift*mean-amplitude*slope);
+            if(dust) {
+              float frequency=rate.y*1.71;
+              float curve=.142*spring.x*wave.x-.085*frequency*frequency*sin(angles.y*1.71);
+              height+=.5*lag*lag*curve;
+              vel.y+=lag*curve;
+            }
+          }
+        }
       }else
       #endif
       {

@@ -169,7 +169,11 @@ export class ParticleRuntime {
   }
   /** Return the render-time offset from the last valid position / velocity pair.
    * Only new frames write the display's typed array, never retained GPU views. */
-  sample(frame: AirFrame, target: Float32Array, uploaded: () => void): number | undefined {
+  sample(
+    frame: AirFrame,
+    target: Float32Array,
+    uploaded: (sample: Readonly<AirFrame>) => void,
+  ): number | undefined {
     if (this.state === 'idle' && this.mode) this.begin()
     const gpu = this.stream
     if (!gpu || frame.count < 1 || frame.count > capacity || target.length < frame.count * stride)
@@ -235,7 +239,8 @@ export class ParticleRuntime {
     if (this.displayed !== this.newest) {
       target.set(this.output)
       this.displayed = this.newest
-      uploaded()
+      // Wind belongs to this completed batch even if a newer request is in flight.
+      uploaded(this.available)
     }
     this.state = 'active'
     return lag
