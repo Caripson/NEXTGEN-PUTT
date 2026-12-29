@@ -58,6 +58,7 @@ export const environments: Record<Place, Environment> = {
     visibility: 0.9,
   },
   rio: {
+    ridges: true,
     load: async () => (await import('./rio')).rio,
     palette: [0x1173b2, 0xffe6af, 0x004b71, 0x23bece, 0.57],
     stone: 'schist',
@@ -76,6 +77,7 @@ export const environments: Record<Place, Environment> = {
     plants: ['spruce', 'marram'],
   },
   vik: {
+    ridges: true,
     load: async () => (await import('./vik')).vik,
     palette: [0x445667, 0xbcc9c9, 0x173644, 0x759ca2, -0.4],
     storm: 1,
@@ -86,6 +88,7 @@ export const environments: Record<Place, Environment> = {
     plants: ['marram', 'spray'],
   },
   madeira: {
+    ridges: true,
     visibility: 0.63,
     load: async () => (await import('./madeira')).madeira,
     palette: [0x1465a5, 0xffdfb1, 0x06447d, 0x36c8d3, 0.72],
@@ -93,6 +96,7 @@ export const environments: Record<Place, Environment> = {
     stone: 'schist',
   },
   wadi: {
+    ridges: true,
     load: async () => (await import('./wadi')).wadi,
     palette: [0x497ba2, 0xffc686, 0xba5e38, 0xe59968, -0.28],
     dry: true,
@@ -110,6 +114,7 @@ export const environments: Record<Place, Environment> = {
     windows: true,
   },
   krabi: {
+    ridges: true,
     visibility: 1,
     load: async () => (await import('./krabi')).krabi,
     palette: [0x3587a7, 0xffcb88, 0x05545f, 0x3fc5af, 0.39],

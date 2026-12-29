@@ -3,10 +3,10 @@ import { Relief } from './relief'
 import { sceneryBounds } from './clearance'
 import * as T from 'three'
 import { WATER } from '../course/geometry'
-import { DEG, offset, point, seeded, type Point } from '../course/model'
+import { offset, point, seeded, type Point } from '../course/model'
 import { escarpment } from './escarpment'
 import { redDesert, desertLife } from './desert'
-import { Art, radialTexture } from './art'
+import { Art } from './art'
 import { boulder } from './props'
 import type { Designer } from './types'
 
@@ -67,54 +67,13 @@ export const wadi: Designer = (course, detail) => {
   }
   group.add(land, escarpment(course, detail), ...desertLife(course, detail, y))
   const animals = caravan(cx - 1.6, minZ - 8.74, y, detail === 'high')
-  group.add(animals.group)
-  const n = detail === 'low' ? 32 : 78
-  const parts = new T.BufferGeometry(),
-    pts = new Float32Array(3 * n)
-  const attr = new T.BufferAttribute(pts, 3)
-  parts.setAttribute('position', attr)
-  const motes = new T.Points(
-    parts,
-    new T.PointsMaterial({
-      color: '#fff1b1',
-      size: 0.072,
-      map: radialTexture([
-        [0, '#fff'],
-        [0.24, '#ffffffcc'],
-        [0.68, '#ffffff3d'],
-        [1, '#ffffff00'],
-      ]),
-      transparent: true,
-      opacity: 0.54,
-      depthWrite: false,
-    }),
-  )
-  // Keep the drift reversible for replays. Use the steady field for displacement
-  // plus a bounded offset from the same gust that drives the flag.
-  const { wind, bearing } = course.hole.conditions
-  const vx = wind * Math.sin(bearing * DEG),
-    vz = -wind * Math.cos(bearing * DEG)
-  const spanX = Math.max(21, maxX - minX + 6),
-    spanZ = Math.max(18, maxZ - minZ + 6)
-  const wrap = (u: number, span: number) => u - Math.floor(u / span) * span - span / 2
-  motes.frustumCulled = false
-  group.add(rock.build(true), floor.build(), motes)
+  // The shared weather pass owns suspended sand. A second points pass
+  // would keep glowing on clear days, in Studio and with effects disabled.
+  group.add(animals.group, rock.build('mesa'), floor.build())
   return {
     group,
     update(t) {
-      const sec = t.reduced ? 0 : t.seconds
-      animals.update(sec)
-      const dx = sec * vx * 0.51 + (t.reduced ? 0 : (t.wind.x - vx) * 0.13)
-      const dz = sec * vz * 0.51 + (t.reduced ? 0 : (t.wind.z - vz) * 0.13)
-      for (let i = 0; i < n; i++) {
-        attr.setXYZ(
-          i,
-          (minX + maxX) / 2 + wrap(i * 8.435 + dx, spanX),
-          course.tee.y + 0.31 + ((i * 0.769) % 2.1) + Math.sin(i + sec) * 0.27,
-          (minZ + maxZ) / 2 + wrap(i * 2.35 + 40 + dz, spanZ),
-        )
-      }
-      attr.needsUpdate = true
+      animals.update(t.reduced ? 0 : t.seconds)
     },
   }
 }

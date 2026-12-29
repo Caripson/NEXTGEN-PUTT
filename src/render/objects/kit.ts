@@ -53,7 +53,8 @@ export function batches(detail: boolean) {
 export type Batches = ReturnType<typeof batches>
 export function buildKit(group: T.Group, kit: Batches) {
   for (const batch of Object.values(kit)) {
-    const obj = batch instanceof Relief ? batch.build(batch === kit.canyon) : batch.build()
+    const obj =
+      batch instanceof Relief ? batch.build(batch === kit.canyon ? 'sandstone' : 'rock') : batch.build()
     if (obj.children.length || obj instanceof T.Mesh) group.add(obj)
   }
 }

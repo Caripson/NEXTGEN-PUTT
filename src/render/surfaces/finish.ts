@@ -1,4 +1,4 @@
-import { mountains, strata } from './mountains'
+import { gneiss, headwall, mesa, mountains, strata } from './mountains'
 import { riverInput, riverMotion, riverVaryings, whiteWater } from './whitewater'
 import * as T from 'three'
 import { WATER } from '../../course/geometry'
@@ -51,6 +51,9 @@ export type Finish =
   | 'alloy'
   | 'city'
   | 'schist'
+  | 'mesa'
+  | 'headwall'
+  | 'gneiss'
   | 'massif'
   | 'alpine'
   | 'moor'
@@ -126,25 +129,31 @@ const finishes: Record<Finish, string> = {
   karst: `
     // Limestone weathers down its face. Two independent scales of mineral
     // streaks, warm deposits, wet undercuts and mats of hanging vegetation.
-    vec3 surface=naturalRock(p*vec3(.236,.161,.236),w);
-    vec3 breaks=naturalRock(p*vec3(.73,.41,.73),w);
-    vec3 noise=texture2D(ngWave,uv*vec2(.079,.022)).rgb;
+    vec3 noise=texture2D(ngWave,p.xz*.052+p.y*vec2(.018,-.012)).rgb;
+    vec3 q=p+(noise-.5)*vec3(.373,.64,.423);
+    vec3 joints=faults(q*vec3(.098,.053,.092),w);
+    vec3 surface=naturalRock(q*vec3(.093,.102,.089),w);
+    vec3 breaks=naturalRock(p*vec3(.335,.271,.367),w);
+    float patina=joints.r-.5;
     float seam=grayOf(surface);
     float ridge=grayOf(breaks);
     float wet=1.-smoothstep(-.97,.23,p.y+.26*noise.b);
-    float erosion=clamp(.65+(seam-.565)*2.71+(ridge-.518)*.94+(noise.x-.5)*.49,.18,1.52);
+    float erosion=clamp(.841+(seam-.565)*1.69+(ridge-.518)*1.11+(noise.x-.5)*.798+patina*1.713,.127,1.747);
     float wash=smoothstep(.22,.71,noise.g+.41*(ridge-.5));
     float ledge=smoothstep(-.37,.52,dn.y);
     float flank=clamp(.59+.52*dot(dn,ngSun)+.31*dn.y,.14,1.);
     vec3 buried=mix(vec3(.43,.58,.684),vec3(1.42,1.13,.91),flank);
-    vec3 lime=mix(vec3(.849,.986,1.13),vec3(1.17,.944,.77),wash);
-    float moss=smoothstep(.004,.023,diffuseColor.g-diffuseColor.r+(ridge-.59)*.029);
+    vec3 lime=mix(vec3(.741,.973,1.141),vec3(1.145,.904,.69),wash);
+    float moss=smoothstep(.002,.021,diffuseColor.g-diffuseColor.r+(ridge-.59)*.034+.020*patina);
     vec3 leaf=texture2D(ngLeaves,(p.xy+p.zy*vec2(.891,.07))*.305).rgb;
     float area=smoothstep(.2,.48,grayOf(leaf));
-    vec3 limestone=diffuseColor.rgb*erosion*buried*lime*(.63+.56*ledge);
+    float runoff=smoothstep(.532,.764,noise.g+patina*.472+.159*(seam-.57)-.066*ledge);
+    vec3 limestone=diffuseColor.rgb*erosion*buried*lime*(.727+.48*ledge-.42*runoff);
+    float tide=1.-smoothstep(.0,.32,abs(p.y+.287+(seam-.5)*.51+.179*noise.x));
+    limestone*=1.+.414*tide;
     vec3 canopy=leaf*leaf*(.39+flank*.87)*vec3(.68,1.13,.71);
     diffuseColor.rgb=mix(limestone,canopy,moss)*mix(1.,.28,wet);
-    relief=.128*seam+.047*ridge+.097*moss*area;
+    relief=.109*seam+.074*ridge+.092*moss*area+.14*patina;
     sheen=.012+.084*wet;
   `,
   basalt: `
@@ -179,7 +188,7 @@ const finishes: Record<Finish, string> = {
     vec3 scree=naturalRock(p*vec3(.76,.802,.529),w);
     float grit=grayOf(scree);
     float strip=grayOf(texture2D(ngWave,p.xz*.024+vec2(.045,.037)*p.y).rgb);
-    float frost=smoothstep(12.64,18.922,p.y+5.*(rock-.53)+2.4*(wash.x-.5));
+    float ridge=smoothstep(7.5,19.1,p.y+5.*(rock-.53)+2.4*(wash.x-.5));
     float stone=smoothstep(.247,.865,.98-abs(dn.y)+1.15*(rock-.553)+.715*(strip-.5));
     float heather=smoothstep(.569,.727,strip+.68*(grit-.5)+.28*(wash.b-.5));
     float shore=1.-smoothstep(-.85,-.349,p.y+.432*(rock-.51));
@@ -187,10 +196,17 @@ const finishes: Record<Finish, string> = {
     vec3 bed=mix(grass,vec3(.64,.585,.58),stone);
     float variegation=max(.101,.924+2.053*(rock-.53)+1.91*(grit-.52)+1.242*(strip-.5));
     vec3 cliff=diffuseColor.rgb*bed*variegation;
-    diffuseColor.rgb=mix(cliff*(1.-.531*shore),vec3(.79,.829,.87),frost*(1.-.76*stone)*.84);
+    // The only high slopes still using this pass are the low-latitude
+    // wooded coastal ranges. Glacial snow belongs to the massif pass.
+    vec3 canopy=texture2D(ngLeaves,(p.xz+vec2(.79,.31)*p.y)*.112).rgb;
+    vec3 jungle=vec3(.068,.097,.054)*(.56+canopy.g+strip*.51)*(.33+1.12*variegation);
+    diffuseColor.rgb=mix(cliff*(1.-.531*shore),jungle,ridge*(1.-.62*stone)*.76);
     relief=.117*rock+.02*grit+.071*stone;
     sheen=.012+.084*shore;
   `,
+  headwall,
+  mesa,
+  gneiss,
   massif: mountains,
   alpine: `
     // Folded granite and wind-packed snow. The snow line is on the
@@ -706,6 +722,7 @@ const finishes: Record<Finish, string> = {
 
   `,
 }
+const eroded = new Set<Finish>(['massif', 'karst', 'gneiss', 'headwall', 'mesa'])
 const shading = `
   vec3 p=ngWorld;
   vec3 dn=normalize(vNgNormal);
@@ -880,7 +897,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         facade +
         vary +
         declarations +
-        (finish === 'massif' ? strata : '') +
+        (eroded.has(finish) ? strata : '') +
         (bulbs ? lamps : '') +
         shader.fragmentShader
           .replace(

@@ -117,11 +117,26 @@ export class Relief {
       0.093 * Math.sin(3.0 * a + a1 + u * 1.6) +
       0.041 * Math.sin(5.0 * a - a0) +
       0.022 * Math.cos(23 * a + a2)
+    const vertical = tropical ? 0.14 * Math.sin(a1 * 2.7) + 0.09 : 0
+    const slot = (a: number, v: number) => {
+      const x = a + a0 + 0.081 * Math.sin(5.1 * v + a1) + 0.14 * Math.sin(3 * a + a2)
+      const groove = Math.max(0, Math.sin(5 * x + a1)) ** 6
+      const notch = Math.max(0, Math.cos(11 * x + 0.91 * Math.cos(a * 4) + 0.47 * v)) ** 6
+      return 0.72 * groove + 0.42 * notch
+    }
     const line = (a: number) => {
       // Water and soil collect in the same creases. Some wooded shelves run
       // almost down to the sea, with exposed walls in between.
       const cuts = Math.pow(0.5 + 0.5 * Math.cos(a * 5 + a0 + 0.85 * Math.sin(a * 3 + a2)), 3)
-      return 0.68 + 0.13 * Math.cos(a * 3 + a1) + 0.046 * Math.sin(13 * a + a2) - cuts * 0.39
+      return clamp(
+        0.751 +
+          0.16 * Math.cos(a * 3 + a1) +
+          0.06 * Math.sin(13 * a + a2) -
+          cuts * 0.421 -
+          0.171 * slot(a, 0.64),
+        0.198,
+        0.927,
+      )
     }
     const contour = (a: number, v: number, extra: number) => {
       const u = Math.min(v, 0.999999)
@@ -131,7 +146,8 @@ export class Relief {
         Math.sin(17 * a + a0) * 0.05 +
         Math.sin(24 * a + u * 1.6 + a2) * 0.032
       const layer = ochre
-        ? 0.049 * Math.sin(47 * u + a2 + wave) + 0.026 * Math.cos(108 * u + a0)
+        ? (far ? 0.408 : 1) *
+          (0.043 * Math.sin(42 * u + a2 + wave * 2.7) + 0.023 * Math.cos(101 * u + a0))
         : tropical
           ? 0.022 * Math.sin(31 * u + wave * 3) +
             0.037 * Math.sin(17 * u + a2 + a * 3) +
@@ -139,12 +155,39 @@ export class Relief {
             0.06 * Math.exp(-108 * (u - 0.093) ** 2)
           : 0.017 * Math.sin(33 * u + a2 + wave * 4)
       const f = 1 + 0.139 * Math.sin(3 * a + a0 + u * 0.88) + wave * 0.59 + flutes + layer + extra
-      const radius = profile(base, u) * r * f
-      const t = 1 - Math.max(0, u - 0.88) * 7.6
+      // Solution pipes in limestone and gullies under the harder caprock
+      // vary with azimuth. Even distant stacks keep their own silhouette.
+      const fissure = slot(a, u)
+      const shoulder = tropical
+        ? 0.123 * Math.cos(2 * a + a0) -
+          0.163 * fissure +
+          0.023 * Math.sin(u * 17.96 + a0) -
+          0.169 * Math.exp(-((u - 0.048) ** 2) * 627) +
+          vertical * Math.min(1, 1.3 * u)
+        : ochre
+          ? 0.127 * Math.cos(2 * a + a1) -
+            0.146 * fissure +
+            (far ? 0.387 : 1) *
+              (0.0397 * Math.sin(23 * u + wave * 4.1) +
+                0.076 * Math.max(0, Math.cos(58 * u + a2 + 0.73 * wave)) ** 3)
+          : type === 'crag'
+            ? 0.117 * Math.sin(3 * a + a0) - 0.127 * fissure
+            : 0
+      const radius = profile(base, u) * r * Math.max(0.18, f + shoulder)
+      const t = 1 - Math.max(0, u - 0.88) * 8.29
       const y =
         u *
         h *
-        (1 + wave * u ** 2 * t + (ochre ? 0.018 : 0.066) * Math.cos(2 * a + a2) * u * t + extra * 0.28)
+        (1 +
+          (wave * u ** 2 +
+            (ochre ? 0.018 : 0.066) * Math.cos(2 * a + a2) * u +
+            extra * 0.28 +
+            (tropical || type === 'crag'
+              ? 0.114 * Math.sin(a + a1) * u - 0.151 * fissure * u ** 3
+              : ochre
+                ? -0.077 * fissure * u ** 4
+                : 0)) *
+            t)
       return point(
         p.x + radius * Math.sin(a) + lean * r * u,
         p.y + y,
@@ -192,9 +235,9 @@ export class Relief {
       for (let i = 0; i < Math.ceil(n * 0.39); i++) {
         const u = rnd() * 0.12,
           q = contour(i * 137.5 * DEG, u, rnd() * 0.083)
-        const size = r * (0.07 + 0.28 * rnd())
+        const size = r * ((tropical ? 0.049 : 0.07) + (tropical ? 0.149 : 0.28) * rnd())
         this.talus.put(
-          this.detail === 'high' && !ochre ? 'clod' : 'stone',
+          this.detail === 'high' ? 'clod' : 'stone',
           q,
           size,
           size * (0.54 + 0.86 * rnd()),
@@ -243,7 +286,12 @@ export class Relief {
           ? 0.078 + rnd() * 0.77
           : clamp(0.737 + 0.073 * Math.cos(a * 4 + a0) + 0.29 * rnd(), 0.39, 0.997)
       const q = anchorAt(a, y)
-      const spread = r * (0.059 + 0.116 * rnd()) * (y < 0.615 ? 0.76 : 1) * (far ? 1.69 : 1)
+      const spread =
+        r *
+        (0.053 + 0.116 * rnd()) *
+        (y < 0.631 ? 0.712 : 1) *
+        (far ? 1.58 : 1) *
+        (0.815 + 0.229 * Math.sin(2 * a + a1) + 0.122 * Math.cos(5 * a + a2))
       onLedge?.(q, i * 137.508, spread, i)
       const shade = 0.63 + 0.72 * rnd() - 0.12 * (1 - y)
       const color = tint(['#2c5e33', '#5b782c', '#33602e', '#456425', '#3d5d29'][i % 5], shade)
@@ -325,7 +373,7 @@ export class Relief {
     this.positions.push(p.x, p.y, p.z)
     this.pigments.push(c.r, c.g, c.b)
   }
-  build(sandstone = false) {
+  build(finish: 'karst' | 'rock' | 'sandstone' | 'mesa' | 'headwall' = this.jungle ? 'karst' : 'rock') {
     const group = new T.Group()
     if (this.indices.length) {
       const geo = new T.BufferGeometry()
@@ -334,9 +382,9 @@ export class Relief {
       geo.setIndex(this.indices)
       geo.computeVertexNormals()
       const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide })
-      m.userData.finish = sandstone ? 'sandstone' : this.jungle ? 'karst' : 'rock'
+      m.userData.finish = finish
       const mesh = new T.Mesh(geo, m)
-      mesh.receiveShadow = sandstone
+      mesh.receiveShadow = finish === 'sandstone' || finish === 'mesa'
       group.add(mesh)
     }
     if (this.jungle) group.add(this.jungle.build(false))

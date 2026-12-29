@@ -161,7 +161,7 @@ export const vik: Designer = (course, detail) => {
   const foam = mist.build()
   const birds = gulls(point(-0.618, 4.168, minZ - 6.264), 9.998, 3.17, sparse ? 3 : 7)
   group.add(
-    ridge.build(),
+    ridge.build('headwall'),
     basalt.build(false),
     shelter.build(),
     land.build(false),

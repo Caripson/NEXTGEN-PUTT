@@ -101,8 +101,8 @@ export function coastline(
   phase = 0,
 ) {
   return landscapeGrid(
-    near ? 333 : 208,
-    near ? 17 : 10,
+    near ? 437 : 219,
+    near ? 22 : 12,
     (u, v) => {
       const a = tau * u + phase
       const spine =
@@ -110,13 +110,18 @@ export function coastline(
         0.17 * Math.sin(a * 7) +
         0.13 * Math.cos(a * 17 + 2.03) +
         0.1 * Math.sin(a * 24 + v) +
-        0.047 * Math.sin(61 * a)
-      const ripple = 0.038 * Math.sin(57 * a + v * 5) + 0.036 * Math.sin(139 * a + v * 7)
+        0.047 * Math.sin(61 * a + 0.41 * Math.cos(17 * a))
+      const valley = Math.abs(Math.sin(26 * a + 0.896 * Math.sin(13 * a) + v * 2.9))
+      const ripple =
+        0.031 * Math.sin(57 * a + v * 5) +
+        0.024 * Math.sin(139 * a + v * 7) +
+        0.023 * Math.cos(117 * a + 3.11 * Math.sin(12 * a) - v * 13.8) -
+        0.084 * valley
       const d = reach + v * 29 + Math.sin(7 * a) * 2.1 + Math.cos(19 * a + v * 3)
       const p = perimeter(b, u, d)
       const f = Math.max(0, Math.sin(v * Math.PI)) ** 1.18
       p.y = WATER - 0.75 + rise * (spine + ripple) * f
-      return [p, tint(hue, 0.82 + ripple * 4.32 + 0.31 * f)]
+      return [p, tint(hue, 0.995 + ripple * 3.41 + 0.31 * f)]
     },
     'moor',
   )

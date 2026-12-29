@@ -10,48 +10,98 @@ import { palm } from './botany'
 import { Foliage } from './foliage'
 import type { Designer } from './types'
 
-/** One continuous granite dome with rain-cut gullies. The console of
- * the cable station is derived from the same analytic summit. */
-function headland(base: Point, w: number, h: number, near: boolean, greenery: Art) {
-  const seed = seeded(Math.floor(h * 101))
+/** Granite and banded gneiss swept into asymmetric sugarloaf domes.
+ * Individual joints and cap vegetation share the same local coordinates
+ * as the cable station. No separate placement file or floating treetops. */
+function headland(
+  base: Point,
+  w: number,
+  h: number,
+  near: boolean,
+  greenery: Art,
+  trees: Foliage,
+  veg: number,
+  site: number,
+) {
+  const seed = seeded(Math.floor(h * 101)),
+    phase = site * 2.174
+  const channel = (a: number, v: number) => {
+    const t =
+      a +
+      phase -
+      0.16 * v +
+      0.033 * Math.sin(3 * a + v * 3.9 + phase) +
+      0.019 * Math.cos(8 * a + v * 1.1)
+    const streak = Math.cos(t * 5 + 1.12 * Math.sin(t * 3 + phase * 0.872) + 0.86 * v)
+    return Math.max(0, streak) ** 4 + 0.41 * Math.max(0, Math.sin(t * 11.0 + 1.67 + v)) ** 6
+  }
   const slope = (a: number, v: number) => {
+    const joint = channel(a, v)
+    const toe = Math.max(0, 1 - v * 2.61)
+    const shoulder = Math.sin(a * 3 + phase)
     const vein =
-      0.071 * Math.sin(a * 7 + v * 1.52) +
-      0.029 * Math.sin(13 * a) +
-      0.009 * Math.cos(41 * a + v * 4.77)
-    const flare = 1.054 - 0.412 * Math.sin(v * 1.389) + 0.193 * Math.cos(3.21 * v)
-    const spread = (0.61 + flare * 0.547) * Math.sqrt(1 - v ** 3.17) * (1 + vein)
+      0.051 * Math.sin(a * 2 + phase + v * 1.07) +
+      0.027 * Math.sin(9 * a + phase) +
+      0.012 * Math.cos(27 * a + v * 4.77) +
+      0.046 * shoulder -
+      0.039 * joint +
+      0.022 * Math.sin(v * 11.36 + a * 2 + phase)
+    const spread =
+      (0.753 + 0.257 * toe + 0.142 * (1 - v) + 0.069 * Math.cos(v * 5.31 + phase)) *
+      (1 - v ** (site === 0 ? 4.12 : 2.73 + 0.766 * Math.cos(phase))) **
+        (0.403 + 0.087 * Math.sin(a + phase) + 0.062 * Math.sin(phase)) *
+      (1 + vein + 0.084 * toe * Math.cos(a * 4 + phase))
     const p = offset(base, (360 * a) / tau, w * spread, 0, h * v - 0.83)
-    p.z = base.z + (p.z - base.z) * 0.775
-    p.x += w * 0.219 * v
+    p.z = base.z + (p.z - base.z) * (0.79 + 0.14 * Math.sin(phase)) + w * 0.104 * Math.sin(phase) * v
+    p.x += w * (0.476 * Math.cos(phase) + 0.192 * Math.sin(v * Math.PI)) * v
     return p
   }
   const mesh = landscapeGrid(
     near ? 169 : 91,
     near ? 51 : 26,
     (u, v) => {
-      const a = tau * u
+      const a = tau * u,
+        wet = channel(a, v)
       const stripe =
-        0.18 * Math.sin(a * 31 + v * 3.13) +
-        0.07 * Math.cos(a * 89 + v * 13.4) +
-        0.04 * Math.sin(a * 77 - v * 10)
-      const jungles = 0.214 + 0.086 * Math.sin(7 * a) + stripe * 0.36
-      const green = v < jungles || v > 0.964 + stripe * 0.127
+        0.134 * Math.sin(a * 31 + v * 3.13) +
+        0.066 * Math.cos(a * 89 + v * 13.4) +
+        0.075 * Math.sin(a * 7 - v * 2.26 + phase)
+      const jungles = 0.177 + 0.056 * Math.sin(7 * a + phase) + stripe * 0.24 + 0.279 * wet
+      const green = veg > 0 && (v < jungles || v > 0.961 + stripe * 0.186 - 0.031 * wet)
       return [
         slope(a, v),
-        tint(green ? '#274b30' : '#786d64', 0.862 + 0.323 * v + stripe + 0.035 * seed()),
+        tint(green ? '#274835' : '#817974', 0.749 + 0.416 * v + stripe + 0.095 * seed() - 0.211 * wet),
       ]
     },
-    'schist',
+    'gneiss',
   )
-  for (let i = 0; i < (near ? 109 : 53); i++) {
-    const p = slope(seed() * tau, i % 3 === 0 ? 0.98 + 0.019 * seed() : 0.05 + 0.13 * seed()),
-      r = w * (0.133 + seed() * 0.169)
-    greenery.put('crown', p, r, r * 0.739, r, tint('#21572d', 0.52 + seed() * 0.86), seed() * tau)
+  const count = Math.floor((near ? 198 : 71) * Math.min(1.34, veg))
+  for (let i = 0; i < count; i++) {
+    const a = seed() * tau
+    const high = i % 5 === 0,
+      groove = channel(a, 0.25)
+    const v = high ? 0.91 + 0.07 * seed() : 0.122 + 0.159 * seed() + 0.103 * groove
+    const p = slope(a, v),
+      width = w * ((high ? 0.027 : 0.048) + seed() * (high ? 0.061 : 0.139) * (1 - 0.37 * groove))
+    const shade = 0.593 + seed() * 0.908
+    greenery.put(
+      'crown',
+      p,
+      width,
+      width * 0.798,
+      width * 1.173,
+      tint(i % 3 ? '#34643b' : '#537e36', shade),
+      a,
+    )
+    if (near && i % 2 === 0) {
+      const q = offset(p, (360 * a) / tau, width * 0.27, 0, 0.117 * width)
+      trees.crown(q, (360 * a) / tau, width * 0.821, 1, tint('#9ac391', shade))
+      if (i % 8 === 0 || (v > 0.33 && !high))
+        trees.drape(q, (360 * a) / tau, width * 0.89, width * 1.217)
+    }
   }
   return { mesh, summit: slope(0, 1) }
 }
-
 export const rio: Designer = (course, detail) => {
   const group = new T.Group(),
     near = detail !== 'low',
@@ -61,7 +111,8 @@ export const rio: Designer = (course, detail) => {
     cx = (minX + maxX) / 2,
     cz = (minZ + maxZ) / 2
   const veg = course.hole.conditions.vegetation
-  const coast = new Art({ crown: 'leaves', rod: 'bark' }),
+  const coast = new Art({ crown: 'grove', rod: 'bark' }),
+    trees = new Foliage('jungle', 'low'),
     fronds = new Foliage('frond', near ? 'medium' : 'low')
   const city = new Art('masonry'),
     facades = new Art('pane'),
@@ -77,7 +128,7 @@ export const rio: Designer = (course, detail) => {
     [cx - 13, maxZ + 18, 11.87, 16.84],
   ]
   const summits = sites.map(([x, z, r, h], i) => {
-    const m = headland(lakePoint(x, z), r, h, near, coast)
+    const m = headland(lakePoint(x, z), r, h, near, coast, trees, veg, i)
     group.add(m.mesh)
     const p = m.summit
     if (i < 2) {
@@ -164,6 +215,7 @@ export const rio: Designer = (course, detail) => {
     city.build(false),
     facades.build(false),
     fronds.build(false),
+    trees.build(false),
     road.build(false),
     cables.build(false),
     sail,
