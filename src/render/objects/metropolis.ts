@@ -73,8 +73,9 @@ export function tower(m: Model, light: Art) {
   m.solid(light, 'orb', 0, 0.994, 0, 0.012, 0.011, 0.012, '#ffedd5')
 }
 
-// Hand-drawn stroke paths for 東京. No font or canvas dependency in the model.
-const kanji = [
+// Original two-sided neon. Sign faces read correctly from both quays.
+// The stroke data is model geometry, so it travels with the local scene.
+const tokyo = [
   [
     [-5, 4, 5, 4],
     [-3.4, 2.4, 3.4, 2.4],
@@ -99,22 +100,109 @@ const kanji = [
     [2.2, -2.49, 4.7, -4.6],
   ],
 ]
+const sun = [
+  [-3.64, -5, -3.64, 4.7],
+  [-3.64, 4.7, 3.64, 4.7],
+  [3.64, 4.7, 3.64, -5],
+  [3.64, -4.4, -3.64, -4.4],
+  [-3.5, 0.1, 3.5, 0.1],
+]
+const tree = [
+  [-5, 2.1, 5, 2.1],
+  [0, 5.3, 0, -5.3],
+  [0, 2.1, -2.14, -1.3],
+  [-2.14, -1.3, -4.91, -3.4],
+  [0, 2.1, 2.14, -1.3],
+  [2.14, -1.3, 4.91, -3.4],
+  [-2.41, -2.22, 2.41, -2.22],
+]
+const moon = [
+  [-3.05, 4.7, 3.38, 4.7],
+  [-3.05, 4.7, -3.05, -1.9],
+  [-3.05, -1.9, -4.5, -5.03],
+  [3.38, 4.7, 3.38, -5],
+  [3.38, -5, 1.31, -5],
+  [-3.05, 1.58, 3.38, 1.58],
+  [-3.05, -1.58, 3.38, -1.58],
+]
+const lightBeams = [
+  [0, 5.18, 0, 0.55],
+  [-3.96, 4.34, -2.2, 1.9],
+  [3.96, 4.34, 2.2, 1.9],
+  [-5, 0.47, 5, 0.47],
+  [-1.48, 0.47, -2.2, -2.94],
+  [-2.2, -2.94, -4.64, -5.27],
+  [1.24, 0.47, 1.24, -4.84],
+  [1.24, -4.84, 4.66, -4.84],
+  [4.66, -4.84, 4.86, -2.72],
+]
+const hill = [
+  [-4.5, 2.6, -4.5, -4.8],
+  [0, 5.4, 0, -3.85],
+  [4.5, 2.6, 4.5, -4.8],
+  [-4.5, -3.85, 4.5, -3.85],
+]
+const hand = [
+  [-4.01, 3.61, 3.87, 5.09],
+  [0, 4.21, 0, -5.06],
+  [0, -5.06, -2.23, -4.86],
+  [-4.17, 1.17, 4.17, 1.17],
+  [-5, -1.68, 5, -1.68],
+]
+const star = [
+  ...sun.map(([x, y, a, b]) => [x, 2.87 + 0.437 * y, a, 2.87 + 0.437 * b]),
+  [-2.77, 0.16, -4.82, -2.62],
+  [-3.41, -1.1, 4.17, -1.1],
+  [0, 0.16, 0, -4.97],
+  [-3.37, -3.05, 3.72, -3.05],
+  [-4.87, -5, 4.87, -5],
+]
+const sky = [
+  [0, 5.62, 0, 4.28],
+  [-4.68, 2.03, -4.68, 4.23],
+  [-4.68, 4.23, 4.68, 4.23],
+  [4.68, 4.23, 4.68, 2.03],
+  [-1.36, 3.36, -4.21, 0.47],
+  [1.36, 3.36, 1.36, 0.71],
+  [1.36, 0.71, 4.31, 0.71],
+  [-3.85, -1.04, 3.85, -1.04],
+  [0, -1.04, 0, -4.78],
+  [-4.85, -4.78, 4.85, -4.78],
+]
+// 東京 (Tokyo), 月光 (moonlight), 山手 (Yamate), 星空 (starry sky), 日本 (Japan).
+const panels = [tokyo, [moon, lightBeams], [hill, hand], [star, sky], [sun, tree]]
 export function neonSign(m: Model, light: Art) {
   const { p, at, box, metal, beam } = m
   const paint = p.color ?? '#ff3376'
+  const panel =
+    p.color === '#08c4ff'
+      ? panels[1]
+      : p.color || (p.height !== undefined && p.height >= 4.5)
+        ? panels[Math.floor(m.rnd() * panels.length)]
+        : tokyo
   box(metal, 0, 0.465, 0, 0.078, 0.93, 0.078, '#34445c')
   box(metal, 0, 0.598, 0, 0.337, 0.802, 0.073, '#381e36')
   for (const s of [-1, 1]) {
     box(light, 0.154 * s, 0.598, 0, 0.009, 0.762, 0.082, paint)
     box(light, 0, 0.598 + 0.38 * s, 0, 0.311, 0.009, 0.082, paint)
-    for (const [j, glyph] of kanji.entries()) {
+    for (const [j, glyph] of panel.entries()) {
       const point = (x: number, y: number) =>
         at(s * x * 0.0216, 0.823 - 0.287 * j + y * 0.0216, -0.047 * s)
       for (const [x, y, a, b] of glyph)
         beam(light, point(x, y), point(a, b), 0.015, j === 0 ? '#fff5de' : tint(paint, 1.7), 'box')
     }
-    for (let i = -2; i <= 2; i++) box(light, i * 0.05, 0.312, 0, 0.024, 0.042, 0.082, tint(paint, 1.43))
   }
+  for (let i = -2; i <= 2; i++)
+    box(
+      light,
+      i * 0.05,
+      0.315,
+      0,
+      0.023,
+      panel === tokyo ? 0.042 : 0.016 + 0.022 * (3 - Math.abs(i)),
+      0.082,
+      tint(paint, 1.43),
+    )
 }
 
 export function train(m: Model, light: Art) {

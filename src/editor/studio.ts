@@ -60,7 +60,7 @@ import {
   studioAngle,
   type CameraState,
 } from '../render/camera'
-import { defaultsFor, reach, type Tool, type Shelf } from './palette'
+import { defaultsFor, reach, clearanceAboveGround, type Tool, type Shelf } from './palette'
 import { isPassage, isMovingTool, insideWedge } from '../course/obstacles'
 import type { Preview } from '../render/placement'
 import { atSurface, Draft, attach, snapped, uniqueMarker } from './draft'
@@ -1340,6 +1340,8 @@ export class Studio {
             ).yaw,
         )
     }
+    const flight = clearanceAboveGround(tool)
+    if (flight > 0) raw.y = (atSurface(c, p.x, p.z) ?? 0) + flight
     return raw
   }
   private stamp(at: XY) {

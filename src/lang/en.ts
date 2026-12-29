@@ -470,6 +470,12 @@ export const en = {
     desc: 'New variation redraws the last stroke with these settings. Apply to edit each object or save the group as a set.',
     mixes: {
       tropics: 'Tropical garden',
+      pagodas: 'Pagodas of Bagan',
+      cavern: 'Waitomo glow caves',
+      alpine: 'Autumn on Lake Bled',
+      fjord: 'Lofoten fishing village',
+      neon: 'Tokyo neon',
+      bay: 'Rio beachfront',
       gardens: 'Bamboo grove',
       coast: 'Beach club',
       desert: 'Desert ruins',

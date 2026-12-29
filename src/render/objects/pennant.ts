@@ -5,6 +5,8 @@ import type { SceneTime } from '../types'
 /** One indexed cloth batch for all nearby masts. The three coloured strips
  * meet on the diagonal of each panel, with no overlapping coplanar faces. */
 export class Pennants {
+  // The lakeside keep carries Alpine house colours. Highland castles fly a saltire.
+  alpine = false
   private masts: { p: Point; width: number }[] = []
   private buffer?: T.BufferAttribute
   private normals?: T.BufferAttribute
@@ -24,6 +26,7 @@ export class Pennants {
       this.panel.push([u, v])
       colors.push(c.r, c.g, c.b)
     }
+    const stripes = [linen, navy, new T.Color('#c82935')]
     const cut = [0, 0.076, 0.156, 0.24, 0.32, 0.424, 0.5, 0.576, 0.68, 0.76, 0.844, 0.924, 1]
     this.panel = []
     for (let i = 0; i < this.masts.length; i++) {
@@ -31,6 +34,7 @@ export class Pennants {
         const a = cut[j - 1],
           b = cut[j],
           line = (u: number) => {
+            if (this.alpine) return [0, 1 / 3, 2 / 3, 1]
             const g = Math.min(u, 1 - u)
             return [
               0,
@@ -43,9 +47,9 @@ export class Pennants {
           }
         const start = line(a),
           end = line(b)
-        for (let band = 0; band < 5; band++) {
+        for (let band = 0; band < start.length - 1; band++) {
           const n = this.panel.length
-          const c = band % 2 === 0 ? navy : linen
+          const c = this.alpine ? stripes[band] : band % 2 === 0 ? navy : linen
           add(a, start[band], c)
           add(b, end[band], c)
           add(b, end[band + 1], c)

@@ -62,13 +62,57 @@ export const lofoten: Designer = (course, detail) => {
     const a = (angle * Math.PI) / 180
     timber.put('box', at(0, 0.786, -3.22), n * 5.45, 0.257, 1.61, '#61453e', a)
     snow.put('box', at(0, 0.928, -3.22), n * 5.46, 0.063, 1.644, '#e1efff', a)
+    // Each cabin has its own landing, with a continuous boardwalk between them.
+    const paint = ['#d34b29', '#a02516', '#cb351d', '#d5a142', '#d4e4e6', '#8c251d']
+    const sheds = seeded(7549 + Math.round(angle * 18))
+    let previous
     for (let i = 0; i < n; i++) {
-      const x = (i - (n - 1) / 2) * 5.38,
-        h = 3.74 + rnd() * 0.78
-      harbour.put('rorbu', at(x, 0.348, 0), h, angle, i === 2 ? '#e98e1e' : '#d52917', near && i < 3)
+      const x = (i - (n - 1) / 2) * 5.38 + sheds() * 0.74 - 0.37,
+        h = 3.16 + sheds() * 1.88,
+        z = 0.15 + 2.86 * sheds(),
+        angleOffset = 14 * sheds() - 7
+      const floor = 0.952 - h * 0.18
+      harbour.put(
+        'rorbu',
+        at(x, floor, z),
+        h,
+        angle + angleOffset,
+        paint[(i + Math.floor(sheds() * 3)) % paint.length],
+        near && i < 3,
+      )
+      timber.put('box', at(x, 0.81, (z - 3.1) / 2), 1.85, 0.21, 3.2 + z, '#604536', a)
+      snow.put('box', at(x, 0.943, (z - 3.1) / 2), 1.88, 0.068, 3.18 + z, '#c7e3fa', a)
+      if (i % 3 === 0) {
+        const rise = 4.2 + 2 * sheds()
+        timber.put('rod', at(x + 2, rise * 0.52, -1.7), 0.134, rise, 0.134, '#604135')
+        timber.put('box', at(x + 2, rise * 0.84, -1.7), 1.31, 0.078, 0.084, '#402b28', a)
+        if (previous) {
+          const m = point(
+            (previous.x + at(x + 2, 0, -1.7).x) / 2,
+            rise * 0.61,
+            (previous.z + at(x + 2, 0, -1.7).z) / 2,
+          )
+          timber.beam(previous, m, 0.033, '#29202e')
+          timber.beam(m, at(x + 2, rise * 0.84, -1.7), 0.033, '#29202e')
+        }
+        previous = at(x + 2, rise * 0.84, -1.7)
+      }
       for (const s of [-1, 1]) {
-        timber.put('rod', at(x + 1.93 * s, 0.349, -3.73), 0.204, 1.87, 0.204, '#5c453f')
-        pools.add(at(x + 0.68 * s, 2.16, -2.36), '#ff8527', 3.76, tau * rnd())
+        const post = x + 1.93 * s
+        timber.put('rod', at(post, 0.349, -3.73), 0.204, 1.87, 0.204, '#5c453f')
+        snow.put('orb', at(post, 1.3, -3.73), 0.247, 0.105, 0.242, '#eef5ff')
+        pools.add(at(x + 0.63 * s, floor + h * 0.43, z - h * 0.51), '#ff8527', 2.9, tau * rnd())
+        if (near) {
+          // A black rubber fender and its knotted line below the snowy cap.
+          const tyre = (k: number) =>
+            at(
+              post + 0.215 * Math.cos((k * tau) / 10),
+              0.557 + 0.215 * Math.sin((k * tau) / 10),
+              -4.128,
+            )
+          for (let k = 0; k < 10; k++) timber.beam(tyre(k), tyre(k + 1), 0.101, '#191725', 'box')
+          timber.beam(at(post, 1.22, -3.73), at(post, 0.81, -4.14), 0.036, '#d7c79c')
+        }
       }
     }
     // Open triangular racks for drying fish stand on their own pier.
@@ -107,13 +151,34 @@ export const lofoten: Designer = (course, detail) => {
     snow.put('clod', place(q, 0, h * 0.32), w * 0.923, h * 0.571, w * 0.777, '#d7eaff', a)
   }
   // Floes share a single parent. Their waterline drifts in time with the skiff.
-  const ice = new Ensemble(false)
-  for (let i = 0; i < (near ? 53 : 28); i++) {
-    const q = perimeter(b, rnd(), 2.12 + rnd() * 3.21)
-    q.y = WATER - 0.046
-    ice.put('iceberg', q, 0.37 + 1.34 * rnd(), rnd() * 360)
+  const ice = new Art('alpine')
+  for (let i = 0; i < (near ? 23 : 12); i++) {
+    const centre = perimeter(b, rnd(), 2.13 + rnd() * 3.24)
+    const rotation = rnd() * 360
+    const radius = 0.37 + 0.83 * rnd()
+    const size = 0.13 + radius * 0.12
+    centre.y = WATER + size
+    const n = 7 + Math.floor(4 * rnd())
+    const edges = Array.from({ length: n }, (_, k) => {
+      const th = (tau * k) / n
+      const r = radius * (0.68 + 0.46 * rnd())
+      return offset(centre, rotation, Math.cos(th) * r, 0.66 * Math.sin(th) * r, 0.083 * rnd() - 0.114)
+    })
+    for (let k = 0; k < n; k++) {
+      const left = edges[k],
+        right = edges[(k + 1) % n]
+      ice.tri(centre, left, right, '#f3fcff', '#d7ecff', '#e1eaff')
+      ice.quad(left, right, place(right, 0, -0.52), place(left, 0, -0.52), '#82bbdc', '#2c6e8f')
+    }
+    if (i % 2 === 1) {
+      for (let j = 0; j < 4; j++) {
+        const q = offset(centre, rotation + j * 32, 1.15 * radius + rnd(), 0, -size + 0.042)
+        const r = 0.11 + rnd() * 0.26
+        ice.put('clod', q, r * 2, 0.15, r, '#c3d6fd', rnd() * tau)
+      }
+    }
   }
-  const floes = ice.build(),
+  const floes = ice.build(false),
     boat = skiff()
   group.add(
     harbour.build(),

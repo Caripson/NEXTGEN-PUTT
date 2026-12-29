@@ -475,6 +475,12 @@ export const sv: Language = {
     desc: 'Ny variant gör om senaste draget med dina inställningar. Välj Använd för att redigera objekten var för sig eller spara gruppen som en byggsats.',
     mixes: {
       tropics: 'Tropisk trädgård',
+      pagodas: 'Bagans tempelslätt',
+      cavern: 'Waitomos lysande grottor',
+      alpine: 'Höst vid Bledsjön',
+      fjord: 'Fiskeläge i Lofoten',
+      neon: 'Tokyo i neon',
+      bay: 'Strandliv i Rio',
       gardens: 'Bambulund',
       coast: 'Strandklubb',
       desert: 'Ökenruiner',

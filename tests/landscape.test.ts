@@ -2,16 +2,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { MAX_PARTS, readCourse } from '../src/course/format'
 import { compile, trackSection } from '../src/course/geometry'
-import { envelope, offset, part, point, tourPlaces } from '../src/course/model'
+import { envelope, offset, part, point, originalIds } from '../src/course/model'
 import { Draft, signature, emptyHole } from '../src/editor/draft'
 import { Landscape, Clearance, mixes, mixNames } from '../src/editor/landscape'
-import { reach } from '../src/editor/palette'
+import { reach, defaultsFor, clearanceAboveGround } from '../src/editor/palette'
 import { template } from '../src/editor/templates'
 import { original } from './helpers'
 
-test('Paint the banks on all nine holes. Decorators stay clear and round-trip without changing play', () => {
+test('Paint the banks on all eighteen holes. Decorators stay clear and round-trip without changing play', () => {
   let total = 0
-  for (const id of tourPlaces) {
+  for (const id of originalIds) {
     const h = original(id)
     const d = new Draft(h)
     const p = new Landscape(d.course)
@@ -32,7 +32,7 @@ test('Paint the banks on all nine holes. Decorators stay clear and round-trip wi
     assert.deepEqual(d.hole.parts, h.parts)
     assert(!d.canUndo)
   }
-  assert(total > 120)
+  assert(total > 240)
 })
 test('Keep the ramp landing open, and ignore all parts on erasure except scenery', () => {
   const h = template('Gap', 'jump')
@@ -102,4 +102,36 @@ test('Every planting mix respects the shared part budget and cannot change gamep
     assert.equal(signature(h), signature({ ...h, parts: l.parts }))
   }
   assert(!d.plant([part('rotor', 'invalid')], new Set()))
+})
+
+test('The studio starts with local scenery and keeps airborne props clear of the brush plane', () => {
+  for (const [id, name] of [
+    ['sun-vault', 'pagodas'],
+    ['jade-hollow', 'cavern'],
+    ['crown-keep', 'alpine'],
+    ['aurora-pass', 'fjord'],
+    ['neon-cascade', 'neon'],
+    ['sugarloaf', 'bay'],
+  ] as const) {
+    const l = new Landscape(compile(original(id)))
+    assert.deepEqual(l.style.palette, mixes[name], id)
+  }
+  for (const kind of ['balloon', 'cableCar'] as const) {
+    const l = new Landscape(compile(emptyHole('Flight')))
+    l.style.level = 1.15
+    l.style.palette = [kind]
+    const first = defaultsFor(kind)
+    assert.equal(first.mount, 'none')
+    const lift = clearanceAboveGround(kind)
+    assert(lift >= 4)
+    assert.equal(first.y, lift)
+    l.start(point(-10))
+    l.end()
+    assert(l.result.added.length > 0)
+    for (const p of l.result.added) {
+      assert.equal(p.decor, kind)
+      assert.equal(p.mount, 'none')
+      assert.equal(p.y, l.style.level + lift)
+    }
+  }
 })

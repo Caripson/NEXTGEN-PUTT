@@ -15,7 +15,7 @@ import {
   type Point,
 } from '../course/model'
 import { objects, type Decoration } from '../course/objects'
-import { defaultsFor, reach } from './palette'
+import { defaultsFor, reach, clearanceAboveGround } from './palette'
 import { withinBounds } from './selection'
 
 /** These are editable mixes, not new file types. A painted scene contains
@@ -29,6 +29,12 @@ export const mixes = {
   forest: ['pine', 'birch', 'fern', 'wildflowers', 'rock'],
   harbor: ['boat', 'longtail', 'buoy', 'dock', 'lotus', 'steamer'],
   city: ['skyscraper', 'gardenLight', 'hedge', 'palm', 'bench'],
+  pagodas: ['stupa', 'acacia', 'lantern', 'palm', 'balloon', 'wildflowers'],
+  cavern: ['glowArch', 'stalagmite', 'fern', 'waterfall', 'rock'],
+  alpine: ['larch', 'birch', 'chapel', 'dock', 'pine', 'wildflowers'],
+  fjord: ['rorbu', 'iceberg', 'boat', 'pine', 'rock', 'dock'],
+  neon: ['neonSign', 'skyscraper', 'gardenLight', 'radioTower', 'bench'],
+  bay: ['palm', 'parasol', 'lounger', 'cableCar', 'fern', 'boat', 'islet'],
 } as const satisfies Record<string, readonly Decoration[]>
 export type Mix = keyof typeof mixes
 export const mixNames = Object.keys(mixes) as Mix[]
@@ -38,21 +44,28 @@ export function climate(place: Place): Mix {
     case 'wadi':
       return 'desert'
     case 'bagan':
+      return 'pagodas'
+    case 'rio':
+      return 'bay'
     case 'kyoto':
       return 'gardens'
     case 'tokyo':
+      return 'neon'
     case 'singapore':
       return 'city'
     case 'lofoten':
+      return 'fjord'
     case 'stockholm':
       return 'harbor'
     case 'bled':
+      return 'alpine'
     case 'highlands':
       return 'forest'
     case 'tylosand':
     case 'kinderdijk':
       return 'coast'
     case 'waitomo':
+      return 'cavern'
     case 'vik':
       return 'cliffs'
     default:
@@ -360,6 +373,7 @@ export class Landscape {
         if (soil !== undefined) return
       } else if (soil !== undefined) p.y = soil
       else if (style.dry) return
+      p.y += clearanceAboveGround(kind)
       if (!withinBounds(p) || !this.clear.clear(p, r + style.margin)) return
       if (selected && !this.border.some((q) => distance(q, p) <= r + style.margin + style.radius))
         return

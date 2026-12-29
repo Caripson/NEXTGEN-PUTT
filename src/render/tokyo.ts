@@ -32,8 +32,28 @@ export const tokyo: Designer = (course, detail) => {
     const colour = colors[i % colors.length]
     const roof = place(o, 0, h)
     skyline.put('box', place(o, 0, h * 0.5), w, h, d, ink)
+    // Rooftops stay dark from map view. The luminous cornice is an edge,
+    // with an independent plant room, ducts and warning lights on the roof.
     if (distant) {
-      lights.put('box', roof, w + 0.07, 0.17, d + 0.07, colour)
+      metal.put('box', roof, w + 0.082, 0.168, d + 0.082, '#2a344b')
+      for (const s of [-1, 1]) {
+        lights.put('box', place(roof, 0, 0.011, s * (d / 2 + 0.055)), w + 0.11, 0.124, 0.063, colour)
+        lights.put('box', place(roof, s * (w / 2 + 0.055), 0.011), 0.062, 0.124, d + 0.12, colour)
+      }
+      if (i % 4) {
+        const scale = 0.17 + 0.045 * (i % 3)
+        const core = place(roof, 0.14 * w, 0.18 + h * 0.018, -0.13 * d)
+        metal.put('box', core, w * scale, 0.41 + h * 0.044, d * (scale + 0.1), '#22283f')
+        if (near) {
+          for (let l = 0; l < 3; l++) {
+            const ac = place(roof, -w * 0.29, 0.196, (l - 1) * d * 0.15)
+            metal.put('box', ac, w * 0.19, 0.28, d * 0.129, '#47516e')
+            metal.put('rod', place(ac, 0, 0.151), 0.31, 0.04, 0.31, '#151f35')
+          }
+        }
+      }
+      if (i % 5 === 1)
+        lights.put('orb', place(roof, -w * 0.37, 0.21, d * 0.371), 0.132, 0.135, 0.13, '#ff314c')
       return
     }
     const l = 0.15 + 0.27 * rnd()
@@ -58,8 +78,32 @@ export const tokyo: Designer = (course, detail) => {
         for (let k = 1; k < 7; k++)
           metal.put('box', place(nearFace, (k / 7 - 0.5) * w), 0.136, h, 0.107, '#25304d')
       if (i % 5 === 1)
-        for (let j = 1; j < 5; j++)
-          lights.put('box', place(o, 0, h - j * 0.525), w + 0.191, 0.105, d + 0.19, tint(colour, 0.68))
+        for (let j = 1; j < 5; j++) {
+          lights.put(
+            'box',
+            place(o, 0, h - j * 0.525, s * (d / 2 + 0.078)),
+            w + 0.19,
+            0.083,
+            0.077,
+            tint(colour, 0.68),
+          )
+          lights.put(
+            'box',
+            place(o, s * (w / 2 + 0.078), h - j * 0.525),
+            0.077,
+            0.083,
+            d + 0.19,
+            tint(colour, 0.68),
+          )
+        }
+      if (near) {
+        metal.put('box', place(roof, 0.49 * w * s, 0.28), 0.134, 0.55, d, '#505c73')
+        metal.put('box', place(roof, 0, 0.28, 0.49 * d * s), w, 0.55, 0.134, '#505c73')
+        const fan = place(roof, 0.23 * w * s, 0.37, 0.277 * d)
+        metal.put('box', fan, w * 0.225, 0.524, d * 0.23, '#384256')
+        for (let l = -2; l <= 2; l++)
+          metal.put('box', place(fan, 0, 0.28, 0.036 * d * l), 0.172 * w, 0.044, 0.061, '#202537')
+      }
     }
     if (i % 7 === 2 && h > 8) {
       const sign = place(roof, 0.29 * w, -Math.min(7, h * 0.74), d * 0.5 + 0.39)

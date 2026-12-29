@@ -23,12 +23,22 @@ export function groupOf(tool: Tool): Shelf {
 }
 export const nameOf = (t: PaletteLabels, id: Tool) => (isScenery(id) ? t.decors[id] : t.partNames[id])
 export const toolOf = (p: Part): Tool => (p.kind === 'decor' ? (p.decor ?? 'palm') : p.kind)
+// Airborne props start clear of the ground, with no automatic soil column.
+export const clearanceAboveGround = (tool: Tool) =>
+  tool === 'balloon' ? 5.8 : tool === 'cableCar' ? 4.8 : 0
 export function defaultsFor(tool: Tool): Part {
   if (tool === 'island') return part(tool, 'cursor', 0, 0, -0.19)
   if (tool === 'gate') return { ...part(tool, 'cursor'), speed: 45 }
   if (!isScenery(tool)) return part(tool, 'cursor')
   const { height, floating } = objects[tool]
-  return { ...part('decor', 'cursor'), decor: tool, height, mount: 'auto', y: floating ? WATER : 0 }
+  const clearance = clearanceAboveGround(tool)
+  return {
+    ...part('decor', 'cursor'),
+    decor: tool,
+    height,
+    mount: clearance > 0 || tool === 'rorbu' ? 'none' : 'auto',
+    y: floating ? WATER : clearance,
+  }
 }
 export const reach = (p: Part) =>
   p.kind === 'decor'
