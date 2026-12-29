@@ -40,7 +40,7 @@ async function inspect(page: Page, phase: string) {
         for (const el of document.querySelectorAll<HTMLElement>(
           welcome
             ? '.mast a,.mast button,.launch a,.tour-bar a,.tour-bar button'
-            : '.guide-link,button,input:not([type=hidden]),select,[data-pull]',
+            : '.guide-link,button,input:not([type=hidden]),select,[data-ball-pull]',
         )) {
           if (
             (el.closest('.tools-panel') && !el.closest('.studio-tabs, .draw-status')) ||

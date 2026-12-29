@@ -217,7 +217,7 @@ try {
             el.classList.toggle('right', hand === 'right')
             const faults: string[] = []
             const boxes = Array.from(
-              el.querySelectorAll('.fine,.dial,.stats,.pull,.help,.wind,.course-title'),
+              el.querySelectorAll('.fine,.dial,.help,.wind,.course-title'),
               (element) => ({ name: element.classList[0], r: element.getBoundingClientRect() }),
             )
             boxes.forEach(({ name, r }, i) => {
@@ -229,7 +229,7 @@ try {
                   faults.push(name + ' overlaps ' + other)
               }
             })
-            for (const button of el.querySelectorAll('button,input,[data-pull]')) {
+            for (const button of el.querySelectorAll('button,input,[data-ball-pull]')) {
               const r = button.getBoundingClientRect()
               if (
                 r.width < 43.95 ||

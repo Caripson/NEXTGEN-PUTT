@@ -165,7 +165,7 @@ try {
       await capture(id + '-preview')
       await button(t.start).click()
     }
-    await page.locator(controls === 'set' ? '.dial' : '[data-pull]').waitFor()
+    await page.locator(controls === 'set' ? '.dial' : '[data-ball-pull]').waitFor()
     await capture(id)
     await inspect(subject, 'shot')
     if (GUIDE && !TOP) {

@@ -36,7 +36,7 @@ test('Starting Madeira in the library presents the new tee before enabling the p
       check()
     }
     const observer = new MutationObserver(() => {
-      if (!document.querySelector('[data-pull]')) return
+      if (!document.querySelector('[data-ball-pull]')) return
       observer.disconnect()
       gl.drawArrays = drawArrays
       gl.drawElements = drawElements
@@ -45,7 +45,7 @@ test('Starting Madeira in the library presents the new tee before enabling the p
     observer.observe(document, { childList: true, subtree: true })
   })
   await play.tap()
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await expect(page.locator('.course-title b')).toHaveText('Atlantic Curve')
   await expect(strokes(page)).toHaveText('0')
   await page.screenshot({ path: info.outputPath('madeira-start.jpg'), quality: 90 })

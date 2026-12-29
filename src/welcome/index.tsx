@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { navigation } from '../input/navigation'
 import { preferences, savePreferences } from '../storage/preferences'
 import { sv as gameSv } from '../lang/sv'
 import { en as gameEn } from '../lang/en'
@@ -150,6 +151,7 @@ function Welcome() {
   const [prefs, setPrefs] = useState(preferences)
   const lang = prefs.language
   const game = lang === 'sv' ? gameSv : gameEn
+  useEffect(() => navigation(), [])
   const t = lang === 'sv' ? sv : en
   function change() {
     const next = { ...preferences(), language: lang === 'sv' ? ('en' as const) : ('sv' as const) }

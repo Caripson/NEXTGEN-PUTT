@@ -122,16 +122,16 @@ body:has(.drawing-ball) #world {
   font-weight: 700;
   line-height: 17px;
 }
-.hud.drawing-ball .fine,
-.hud.drawing-ball .pull {
+.hud.drawing-ball .fine {
   visibility: hidden;
 }
-.hud.drawing-ball .stats {
-  opacity: 0.92;
+.grip-label kbd {
+  display: block;
+  margin-top: 3px;
+  color: #ffe4a0;
+  font: 650 12px/1.3 system-ui;
 }
-.hud.drawing-ball .stats.under-ball {
-  visibility: hidden;
-}
+
 @media (max-width: 345px) and (orientation: portrait) {
   .ball-grip.learn .grip-hint {
     top: calc(50% + 17px);

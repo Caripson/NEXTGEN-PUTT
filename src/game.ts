@@ -124,6 +124,7 @@ export class Game {
   private resumeAfterReplay?: Round
   private soundIndex = 0
   private shotSeat = 0
+  private releaseYaw?: number
   challenge?: Clip
   attempts: { name: string; remaining: number; outcome: Simulation['outcome'] }[] = []
   library = new Library(this.db)
@@ -228,7 +229,7 @@ export class Game {
   }
   // A charge is a preview only. Cancelling leaves the stance untouched.
   get heading() {
-    const steer = this.input?.charge.pull?.angle
+    const steer = this.input?.charge.turn
     return steer ? normalAngle(this.aim + steer) : this.aim
   }
   get power() {
@@ -293,8 +294,10 @@ export class Game {
         this.world?.resize()
       },
       changed: this.changed,
-      speed: () => this.prefs.sensitivity,
       mode: () => this.prefs.controls,
+      preset: () => this.dial,
+      setPreset: (v) => this.setDial(v),
+      nudge: (v) => this.nudge(v),
     })
     this.audio.listen()
     this.raf = requestAnimationFrame(this.frame)
@@ -420,7 +423,9 @@ export class Game {
     if (key === 'quality') this.world?.configure(this.prefs.quality)
     this.changed()
   }
-  settings() {
+  keyboardHelp = false
+  settings(keys = false) {
+    this.keyboardHelp = keys
     this.returnScreen = this.screen
     this.screen = 'settings'
     this.changed()
@@ -910,6 +915,7 @@ export class Game {
     this.studio = undefined
     await this.setCourse(r.holes[r.index], {
       enter: () => {
+        this.releaseYaw = undefined
         this.sim = resumeStroke(r, this.course!)
         if (this.sim) this.record(r, this.sim)
         this.serial = r.serial
@@ -1183,6 +1189,7 @@ export class Game {
     if (!r || !this.course) return
     const s = commit(r, this.course, shot)
     if (!s) return
+    this.releaseYaw = !current(r).cpu && this.view.mode === 'shot' ? this.view.yaw : undefined
     if (this.aim !== shot.yaw) {
       this.aim = shot.yaw
       if (this.view.mode === 'shot') this.view.yaw = this.aim
@@ -1401,6 +1408,14 @@ export class Game {
     this.closeup = !!incoming && cupView(this.closeup, this.remaining, Math.hypot(b.vx, b.vz))
     if (this.closeup) mode = 'cup'
     const focus = mode === 'top' || mode === 'overview' ? midPoint(c) : interp
+    // Keep the first metre aligned with the drawn line. A sudden swivel
+    // at pointer-up makes a perfectly straight putt appear to veer away.
+    const launch = this.sim?.outcome === 'moving' && mode === 'shot' ? this.releaseYaw : undefined
+    const ease = launch === undefined ? 1 : clamp(((this.sim?.age ?? 0) - 18) / 52, 0, 1)
+    const yaw =
+      launch === undefined || ease === 1
+        ? this.view.yaw
+        : launch + normalAngle(this.view.yaw - launch) * ease * ease * (3 - 2 * ease)
     const frame: Frame = {
       time: {
         seconds,
@@ -1411,12 +1426,18 @@ export class Game {
       },
       view: {
         ...this.view,
+        yaw,
         mode,
         seconds,
         focus,
         fly: this.fly / 1.95,
         area: r ? this.area : undefined,
-        locked: !!this.input?.charge.active,
+        locked:
+          !!this.input?.charge.active ||
+          (launch !== undefined &&
+            ease === 0 &&
+            !!r?.pending &&
+            distance(r.pending.from, interp) < 0.25),
         reduced: this.prefs.reduced,
       },
       style: r ? r.players[this.displayTurn] : classic,

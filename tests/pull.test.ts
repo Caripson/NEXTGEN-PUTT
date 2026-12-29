@@ -6,8 +6,9 @@ import { Rig, midPoint } from '../src/render/camera'
 import { v3 } from '../src/render/art'
 import { compile, R } from '../src/course/geometry'
 import { projectPull } from '../src/render/ball'
-import { tourPlaces, type Point } from '../src/course/model'
-import { startBall } from '../src/simulation/physics'
+import { DEG, normalAngle, tourPlaces, type Point } from '../src/course/model'
+import { guideline } from '../src/input/guide'
+import { launch, startBall } from '../src/simulation/physics'
 import { lane, original } from './helpers'
 
 const handle: Handle = { x: 195, y: 510, width: 390, height: 844, radius: 18, back: { x: 0, y: 1 } }
@@ -174,7 +175,11 @@ test('The pulled ball clears the near plane and tracks the grip on a 128 m cours
           assert.ok(radius >= 10 && Math.abs(size - radius) < 1e-6)
           const p = rendered.project(camera)
           assert.ok(Math.abs(((p.x + 1) * w) / 2 - handle.x) < 1e-6)
-          assert.ok(Math.abs(((1 - p.y) * h) / 2 - handle.y - pull.travel) < 1e-6)
+          assert.ok(Math.abs(((1 - p.y) * h) / 2 - handle.y - pull.delta.y) < 1e-6)
+          assert.ok(
+            Math.abs(pull.travel - pull.delta.y) < 1e-6 || h - handle.y < 76,
+            JSON.stringify({ w, h, mode, zoom, y: handle.y, travel: pull.travel, delta: pull.delta }),
+          )
         }
       }
     }
@@ -182,33 +187,7 @@ test('The pulled ball clears the near plane and tracks the grip on a 128 m cours
   assert.ok(furthestPlane > 1)
 })
 
-test('The aim offset uses the press, not previous pointer events. Small slips stay straight', () => {
-  const press = { x: 212, y: 498 }
-  const a = new BallPull(handle, press),
-    b = new BallPull(handle, press, { touch: true })
-  const level = a.move(press.x + 2, press.y + 80)
-  assert.equal(a.angle, 0)
-  assert.equal(b.move(press.x - 6, press.y + 80), level)
-  assert.equal(b.angle, 0)
-  assert.equal(a.move(press.x + 30, press.y + 80), level)
-  const left = a.angle
-  assert.ok(left < -1 && left > -12)
-  assert.equal(a.move(press.x - 30, press.y + 80), level)
-  assert.equal(a.angle, -left)
-  assert.equal(a.move(press.x - 30, press.y + 280), 1)
-  assert.equal(a.angle, -left)
-  b.move(press.x - 34, press.y + 280)
-  assert.equal(a.angle, b.angle)
-  a.move(press.x - 30, press.y + 50)
-  assert.equal(a.angle, -left)
-  a.move(press.x, press.y + 50)
-  assert.equal(a.angle, 0)
-  a.move(press.x + 150, press.y)
-  assert.equal(a.angle, 0)
-  assert.equal(a.travel, 0)
-  assert.equal(Math.hypot(a.delta.x, a.delta.y), 0)
-})
-test('Steering respects sensitivity, turning arcs and safe edges without changing the putt strength', () => {
+test('A pull is a line through the original press, even when clipped by a safe inset', () => {
   const grip = {
     ...handle,
     x: 58,
@@ -217,22 +196,93 @@ test('Steering respects sensitivity, turning arcs and safe edges without changin
     height: 390,
     insets: { left: 39, top: 0, bottom: 21, right: 39 },
   }
-  const settings = [0.25, 1, 2].map((sensitivity) => new BallPull(grip, grip, { sensitivity }))
-  for (const a of settings) {
-    a.move(grip.x - 48, grip.y + 142)
-    assert.ok(a.angle > 0 && a.angle < 90)
-    const p = a.delta
-    assert.ok(grip.x + p.x >= 39 + handle.radius)
-    assert.ok(grip.y + p.y <= 390 - 21 - handle.radius)
-    assert.equal(a.travel, settings[0].travel)
+  const press = { x: 65, y: 210 }
+  const a = new BallPull(grip, press)
+  for (const [x, y] of [
+    [-48, 142],
+    [2, 80],
+    [30, 80],
+    [60, 160],
+    [120, 320],
+    [-3, 23],
+    [0, 30],
+  ]) {
+    assert.ok(a.move(press.x + x, press.y + y) > 0)
+    assert.ok(Math.abs(a.angle - Math.atan2(-x, y) / DEG) < 1e-8)
+    assert.ok(Math.abs(a.delta.x * y - a.delta.y * x) < 1e-7)
+    assert.ok(grip.x + a.delta.x >= grip.insets.left + grip.radius)
   }
-  assert.ok(settings[2].angle > settings[1].angle && settings[1].angle > settings[0].angle)
-  const angled = { ...handle, back: { x: -0.8, y: 0.6 } }
-  const pull = new BallPull(angled, handle)
-  const p = pull.move(handle.x - 64, handle.y + 48)
-  assert.equal(pull.angle, 0)
-  assert.equal(pull.move(handle.x - 64 + 18, handle.y + 48 + 24), p)
-  assert.ok(pull.angle < 0)
-  assert.equal(pull.move(handle.x - 64 - 18, handle.y + 48 - 24), p)
-  assert.ok(pull.angle > 0)
+  assert.equal(a.move(press.x + 150, press.y), 0)
+  assert.equal(a.angle, 0)
+  assert.equal(a.travel, 0)
+  assert.equal(Math.hypot(a.delta.x, a.delta.y), 0)
+})
+test('Dragging −54° shoots along the same line at all powers, bearings, zooms and camera elevations', () => {
+  const c = compile(original('krabi')),
+    b = startBall(c)
+  let shots = 0
+  for (const mode of ['shot', 'top', 'overview'] as const)
+    for (const yaw of [-54, 0, 29, 177])
+      for (const zoom of [0.6, 1, 1.4])
+        for (const [w, h] of [
+          [1180, 820],
+          [390, 844],
+          [844, 390],
+        ]) {
+          const rig = new Rig()
+          rig.update(
+            c,
+            {
+              mode,
+              focus: mode === 'shot' ? b : midPoint(c),
+              yaw: mode === 'shot' ? yaw : mode === 'top' ? 0 : 19,
+              zoom,
+              pitch: 0,
+              reduced: true,
+              locked: false,
+              seconds: 0,
+            },
+            1 / 60,
+            w,
+            h,
+          )
+          const g = rig.ballHandle(b, yaw, w, h, c)
+          if (!g) continue
+          const p = { x: g.x + 7, y: g.y - 3 }
+          const pull = new BallPull(g, p)
+          const read = (q: Point) => {
+            const a = v3(q).project(rig.camera)
+            return Math.atan2(((1 + a.x) * w) / 2 - g.x, g.y - ((1 - a.y) * h) / 2) / DEG
+          }
+          for (const deg of [
+            -54,
+            54,
+            23,
+            -12,
+            0,
+            78,
+            -83,
+            ...(mode === 'shot' ? [] : [90, -90, -135, 170]),
+          ]) {
+            let heading: number | undefined
+            for (const len of [170, 212, 480]) {
+              const power = pull.move(p.x - Math.sin(deg * DEG) * len, p.y + Math.cos(deg * DEG) * len)
+              assert.ok(power > 0, JSON.stringify({ deg, len, w, h, mode }))
+              const angle = normalAngle(yaw + pull.angle)
+              const { ball } = launch(c, b, { yaw: angle, power, tick: 0 }, 123)
+              const v = { x: b.x + ball.vx * 0.008, y: b.y + ball.vy * 0.008, z: b.z + ball.vz * 0.008 }
+              const error = Math.abs(normalAngle(read(v) - deg))
+              assert.ok(error < 1e-7, JSON.stringify({ error, mode, yaw, angle, w, h, deg }))
+              if (heading !== undefined) assert.ok(Math.abs(normalAngle(angle - heading)) < 1e-7)
+              const q = guideline(c, b, angle, 'line').marks[0]
+              if (q) assert.ok(Math.abs(normalAngle(read(q) - deg)) < 1e-7)
+              const d = pull.delta
+              if (Math.hypot(d.x, d.y) > 1e-7)
+                assert.ok(Math.abs(normalAngle(Math.atan2(-d.x, d.y) / DEG - deg)) < 1e-7)
+              heading = angle
+              shots++
+            }
+          }
+        }
+  assert.ok(shots > 1950)
 })

@@ -69,7 +69,7 @@ test('Pages smoke covers paths, fresh load, reload, sound activation, worker and
   await expect(strokes(page)).toHaveText('1')
   await page.reload()
   await button(page, 'Continue round').click()
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await expect(strokes(page)).toHaveText('1')
   await button(page, 'Pause').click()
   await button(page, 'Main menu').click()

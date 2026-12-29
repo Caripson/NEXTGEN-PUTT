@@ -12,21 +12,38 @@ export interface Listener {
   suspend: () => void
   resize: () => void
   changed: () => void
-  speed: () => number
   mode: () => ControlStyle
+  preset: () => number
+  setPreset: (value: number) => void
+  nudge: (degrees: number) => void
 }
 export class Charge {
-  source: number | 'space' | null = null
+  source: number | 'space' | 'keys' | null = null
   y0 = 0
   power = 0
   pull?: BallPull
   private held = 0
+  private trim = 0
+  get turn() {
+    return this.pull?.angle ?? this.trim
+  }
+  get keyboard() {
+    return this.source === 'keys' || this.source === 'space'
+  }
+  steer(degrees: number) {
+    if (this.keyboard) this.trim += degrees
+  }
+  select(units: number) {
+    if (this.source === null) this.begin('keys')
+    if (this.source === 'keys') this.power = clamp(Math.round(units), 0, 1000) / 1000
+  }
   get active() {
     return this.source !== null
   }
-  begin(source: number | 'space', y = 0) {
+  begin(source: number | 'space' | 'keys', y = 0) {
     if (this.active) return false
     this.source = source
+    this.trim = 0
     this.y0 = y
     this.power = 0
     this.held = 0
@@ -44,15 +61,16 @@ export class Charge {
   }
   /** The HUD and the release must agree at the edge of the cancellation zone. */
   get effective() {
-    return this.power >= 0.01 ? this.power : 0
+    return this.source === 'keys' || this.power >= 0.01 ? this.power : 0
   }
-  release(source: number | 'space') {
+  release(source: number | 'space' | 'keys') {
     if (this.source !== source) return 0
     const p = this.effective
     this.cancel()
     return p
   }
   cancel() {
+    this.trim = 0
     this.pull = undefined
     this.source = null
     this.power = 0
@@ -63,6 +81,9 @@ type Finger = { x: number; y: number; surface: boolean }
 export class Controls {
   readonly charge = new Charge()
   private handle?: Handle
+  get ballPosition() {
+    return this.handle
+  }
   grip: HTMLDivElement | null = null
   placeBall(p: Handle | undefined) {
     const el = this.grip
@@ -98,7 +119,7 @@ export class Controls {
   private keys = new Set<string>()
   private stop = new AbortController()
   private blocked = false
-  private span = 160
+  private stepSize = 0.2
   private heldTime = 0
   private notify: Listener
   constructor(
@@ -138,7 +159,6 @@ export class Controls {
   private down = (e: PointerEvent) => {
     if (!this.notify.canHit()) return
     const target = e.target instanceof Element ? e.target : null
-    const power = target?.closest<HTMLElement>('[data-pull]')
     const grip = target?.closest('[data-ball-pull]')
     const onCourse = !!grip || e.target === this.canvas
     if (!this.pointers.size) this.blocked = false
@@ -148,10 +168,10 @@ export class Controls {
       this.charge.cancel()
       this.notify.changed()
     }
-    if (!power && !onCourse) return
+    if (!onCourse) return
     if (e.button !== 0 && e.button !== 2) return
     e.preventDefault()
-    const control = power ?? this.canvas
+    const control = this.canvas
     try {
       control.setPointerCapture(e.pointerId)
     } catch {
@@ -164,11 +184,7 @@ export class Controls {
       this.charge.pull = new BallPull(
         { ...this.handle, insets: gripEdges(grip) },
         { x: e.clientX, y: e.clientY },
-        { touch: e.pointerType === 'touch', sensitivity: this.notify.speed() },
       )
-    } else if (power) {
-      this.span = power.getBoundingClientRect().height - 48
-      this.charge.begin(e.pointerId, e.clientY)
     } else return
     this.notify.changed()
   }
@@ -180,7 +196,7 @@ export class Controls {
     const dx = x - finger.x,
       dy = y - finger.y
     if (this.charge.source === e.pointerId) {
-      this.charge.drag(e.pointerId, y, this.span, x)
+      this.charge.drag(e.pointerId, y, this.charge.pull?.reach ?? 1, x)
       this.notify.changed()
     } else if (!this.charge.active && finger.surface) {
       const other = [...this.pointers.values()].find((v) => v !== finger)
@@ -196,7 +212,7 @@ export class Controls {
   }
   private up = (e: PointerEvent) => {
     const was = this.charge.source === e.pointerId
-    if (was) this.charge.drag(e.pointerId, e.clientY, this.span, e.clientX)
+    if (was) this.charge.drag(e.pointerId, e.clientY, this.charge.pull?.reach ?? 1, e.clientX)
     this.pointers.delete(e.pointerId)
     const angle = this.charge.pull?.angle ?? 0
     const power = this.charge.release(e.pointerId)
@@ -206,54 +222,124 @@ export class Controls {
   private lost = (e: PointerEvent) => {
     if (this.charge.source === e.pointerId || this.pointers.has(e.pointerId)) this.cancel()
   }
+  private aim(delta: number) {
+    if (this.charge.keyboard) {
+      this.charge.steer(delta)
+      this.notify.changed()
+    } else this.notify.nudge(delta)
+  }
+  private releaseKey(source: 'space' | 'keys') {
+    const angle = this.charge.turn
+    const power = this.charge.release(source)
+    this.keys.clear()
+    this.notify.changed()
+    if (power && this.notify.canHit()) this.notify.hit(power, angle)
+  }
   private keyDown = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return
     if (e.code === 'Escape') {
       e.preventDefault()
       if (this.charge.active) this.cancel()
       else if (!e.repeat) this.notify.outside()
       return
     }
-    if (!this.notify.canHit() || e.altKey || e.ctrlKey || e.metaKey) return
-    if ((e.target as HTMLElement).matches('input,textarea,select,[contenteditable=true]')) return
+    if (!this.notify.canHit() || !(e.target instanceof HTMLElement)) return
+    if (e.code === 'Tab' && this.charge.active) this.cancel()
+    if (e.target.closest('input,textarea,select,[contenteditable=true],dialog[open]')) return
+    if (typeof this.charge.source === 'number' || this.pointers.size) return
+    const code = e.code
+    const enter = code === 'Enter' || code === 'NumpadEnter'
+    const space = code === 'Space'
+    const preset = this.notify.mode() === 'set'
     if (
-      e.code === 'Space' &&
-      (e.target as HTMLElement).closest('button') &&
-      (e.target as HTMLElement).matches(':focus-visible')
+      (enter || space) &&
+      e.target.closest('button,a') &&
+      e.target.matches(':focus-visible') &&
+      !this.charge.keyboard
     )
       return
-    if (['ArrowLeft', 'ArrowRight', 'Space', 'KeyC', 'KeyR'].includes(e.code)) e.preventDefault()
-    if (e.repeat) return
-    if (e.code === 'Space' && !this.pointers.size && this.notify.mode() === 'pull') {
-      this.charge.begin('space')
+    if (code === 'ArrowLeft' || code === 'ArrowRight') {
+      e.preventDefault()
+      if (e.repeat) return
+      e.target.blur()
+      this.keys.add(code)
+      this.heldTime = 0
+      this.stepSize = e.shiftKey ? 0.05 : 0.2
+      this.aim(code === 'ArrowLeft' ? -this.stepSize : this.stepSize)
+      return
+    }
+    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code)
+    const powerKey = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(code)
+    if (digit || powerKey) {
+      e.preventDefault()
+      if (this.charge.source === 'space') return
+      e.target.blur()
+      const current = Math.round((preset ? this.notify.preset() : this.charge.power) * 1000)
+      const delta = code.startsWith('Page') ? 100 : e.shiftKey ? 1 : 10
+      const value = digit
+        ? (Number(digit[1]) || 10) * 100
+        : code === 'Home'
+          ? 0
+          : code === 'End'
+            ? 1000
+            : current + (code.endsWith('Up') ? delta : -delta)
+      if (preset) this.notify.setPreset(value)
+      else this.charge.select(value)
       this.notify.changed()
-    } else if (!this.charge.active) {
-      if (e.code === 'KeyR') this.notify.reset()
-      if (e.code === 'KeyC') this.notify.cycle()
-      if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
-        this.keys.add(e.code)
-        this.heldTime = 0
-        this.notify.adjust(e.code === 'ArrowLeft' ? -1 : 1, 0, 1, false)
+      return
+    }
+    if (space || enter) {
+      e.preventDefault()
+      if (e.repeat) return
+      if (preset) this.notify.hit(this.notify.preset())
+      else if (this.charge.source === 'keys') this.releaseKey('keys')
+      else if (space && !this.charge.active) {
+        this.charge.begin('space')
+        this.notify.changed()
       }
+      return
+    }
+    if (this.charge.active) return
+    if (code === 'KeyC' || code === 'KeyR') {
+      e.preventDefault()
+      if (!e.repeat) {
+        if (code === 'KeyR') this.notify.reset()
+        else this.notify.cycle()
+      }
+    }
+    if (
+      ['Equal', 'NumpadAdd', 'Minus', 'NumpadSubtract', 'KeyQ', 'KeyE', 'KeyW', 'KeyS'].includes(code)
+    ) {
+      e.preventDefault()
+      const dz =
+        code === 'Equal' || code === 'NumpadAdd'
+          ? 1.1
+          : code === 'Minus' || code === 'NumpadSubtract'
+            ? 1 / 1.1
+            : 1
+      this.notify.adjust(
+        code === 'KeyQ' ? 10 : code === 'KeyE' ? -10 : 0,
+        code === 'KeyW' ? 10 : code === 'KeyS' ? -10 : 0,
+        dz,
+        true,
+      )
     }
   }
   private keyUp = (e: KeyboardEvent) => {
     this.keys.delete(e.code)
     if (e.code === 'Space' && this.charge.source === 'space') {
       e.preventDefault()
-      const power = this.charge.release('space')
-      this.notify.changed()
-      if (power && this.notify.canHit()) this.notify.hit(power)
+      this.releaseKey('space')
     }
   }
   tick(dt: number) {
     if (!this.notify.canHit()) return
     this.charge.tick(dt)
     if (this.charge.source === 'space') this.notify.changed()
-    if (!this.charge.active && this.keys.size) {
+    if ((!this.charge.active || this.charge.keyboard) && this.keys.size) {
       this.heldTime += dt
       const d = Number(this.keys.has('ArrowRight')) - Number(this.keys.has('ArrowLeft'))
-      if (this.heldTime > 0.13)
-        this.notify.adjust(d * dt * Math.min(360, this.heldTime * 280), 0, 1, false)
+      if (this.heldTime > 0.17) this.aim(d * dt * this.stepSize * Math.min(420, this.heldTime * 280))
     }
   }
   private background = () => {

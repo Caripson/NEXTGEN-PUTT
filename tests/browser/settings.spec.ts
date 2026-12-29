@@ -74,7 +74,7 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   await pull(page, 0.2)
   await expect(strokes(page)).toHaveText('1')
   await expect.poll(peak, { timeout: 10000 }).toBeGreaterThan(0.0001)
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await button(page, 'Pause').tap()
   await button(page, 'Settings').tap()
   const stats = page.locator('.frame-report output')

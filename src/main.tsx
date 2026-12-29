@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Game } from './game'
+import { navigation } from './input/navigation'
 import { Score, Handoff } from './ui/Score'
 import { Home, Logo } from './ui/Home'
 import { Play, Pause, End } from './ui/Play'
@@ -19,6 +20,7 @@ function App() {
   const [g] = useState(() => new Game())
   const canvas = useRef<HTMLCanvasElement>(null)
   useSyncExternalStore(g.subscribe, g.snapshot)
+  useEffect(() => navigation(g), [g])
   useEffect(() => {
     g.init(canvas.current!)
     return () => g.dispose()

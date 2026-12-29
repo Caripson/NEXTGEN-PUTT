@@ -1,6 +1,15 @@
 import * as T from 'three'
 import { visitDecoration } from '../course/objects'
-import { DECK, R, cellAt, contains, planeY, nearestOnWall, type Course } from '../course/geometry'
+import {
+  DECK,
+  R,
+  cellAt,
+  contains,
+  floorAt,
+  planeY,
+  nearestOnWall,
+  type Course,
+} from '../course/geometry'
 import {
   DEG,
   clamp,
@@ -169,18 +178,38 @@ export class Rig {
   reset() {
     this.snap = true
   }
-  ballHandle(ball: Point, aim: number, width: number, height: number): Handle | undefined {
+  ballHandle(
+    ball: Point,
+    aim: number,
+    width: number,
+    height: number,
+    course?: Course,
+  ): Handle | undefined {
     const p = v3(ball).project(this.camera)
     if (p.z < 0 || p.z >= 1 || Math.abs(p.x) >= 1 || Math.abs(p.y) >= 1) return
-    const back = v3(offset(ball, aim, -0.07)).project(this.camera)
-    const dx = (back.x - p.x) * width,
-      dy = (p.y - back.y) * height
+    const floor = course && floorAt(course, ball.x, ball.z, ball.y)
+    // A tangent vector has homogeneous w = 0, so camera translation never
+    // changes it. Differentiate the perspective divide at the actual ball,
+    // including the view offset, zoom and partial camera transitions.
+    const tangent = (x: number, y: number, z: number) => {
+      const v = new T.Vector4(x, y, z, 0)
+        .applyMatrix4(this.camera.matrixWorldInverse)
+        .applyMatrix4(this.camera.projectionMatrix)
+      return { x: v.x - p.x * v.w, y: ((p.y * v.w - v.y) * height) / width }
+    }
+    const east = tangent(1, floor?.dx ?? 0, 0),
+      north = tangent(0, -(floor?.dz ?? 0), -1)
+    const sin = Math.sin(aim * DEG),
+      cos = Math.cos(aim * DEG)
+    const dx = -(east.x * sin + north.x * cos)
+    const dy = -(east.y * sin + north.y * cos)
     const n = Math.hypot(dx, dy)
     const z = -v3(ball).applyMatrix4(this.camera.matrixWorldInverse).z
     return {
       x: (1 + p.x) * width * 0.5,
       y: (1 - p.y) * height * 0.5,
       radius: (R * height * this.camera.projectionMatrix.elements[5]) / (2 * z),
+      basis: { east, north, yaw: aim, radial: this.previous === 'top' || this.previous === 'overview' },
       back: n > 0.00001 ? { x: dx / n, y: dy / n } : { x: 0, y: 1 },
       width,
       height,

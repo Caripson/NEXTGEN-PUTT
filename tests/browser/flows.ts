@@ -26,21 +26,26 @@ export async function begin(page: Page) {
   return issues
 }
 export async function pull(page: Page, power: number, release = true) {
-  const box = await page.locator('[data-pull]').boundingBox()
+  const grip = page.locator('[data-ball-pull]')
+  await expect(grip).toBeVisible()
+  const box = await grip.boundingBox()
   if (!box) throw new Error('No power control')
   const x = box.x + box.width / 2,
-    y = box.y + 24
+    y = box.y + box.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x, y + 9 + (box.height - 57) * power ** (1 / 1.39), { steps: 3 })
+  const reach = await page.locator('.grip-scale').evaluate((e) => (e as HTMLElement).offsetHeight)
+  await page.mouse.move(x, y + 9 + (reach - 9) * power ** (1 / 1.39), { steps: 3 })
   if (release) await page.mouse.up()
 }
 export async function touchPull(page: Page, power: number) {
-  const box = await page.locator('[data-pull]').boundingBox()
+  const grip = page.locator('[data-ball-pull]')
+  await expect(grip).toBeVisible()
+  const box = await grip.boundingBox()
   if (!box) throw new Error('No power control')
   const x = box.x + box.width / 2,
-    y = box.y + 24
-  const to = y + 9 + (box.height - 57) * power ** (1 / 1.39)
+    y = box.y + box.height / 2
+
   const cdp = await page.context().newCDPSession(page)
   const touch = async (type: 'touchStart' | 'touchMove' | 'touchEnd', clientY: number) => {
     await cdp.send('Input.dispatchTouchEvent', {
@@ -49,6 +54,8 @@ export async function touchPull(page: Page, power: number) {
     })
   }
   await touch('touchStart', y)
+  const reach = await page.locator('.grip-scale').evaluate((e) => (e as HTMLElement).offsetHeight)
+  const to = y + 9 + (reach - 9) * power ** (1 / 1.39)
   await touch('touchMove', to)
   await touch('touchEnd', to)
   await cdp.detach()

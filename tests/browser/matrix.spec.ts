@@ -26,7 +26,7 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
   const issues = await page.evaluate(() => {
     const problems: string[] = []
     for (const el of document.querySelectorAll<HTMLElement>(
-      '.guide-link,button:not(:disabled),[data-pull],input[type=range],select',
+      '.guide-link,button:not(:disabled),[data-ball-pull],input[type=range],select',
     )) {
       const r = el.getBoundingClientRect()
       if (r.width * r.height === 0) continue
@@ -48,7 +48,7 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
     }
     const boxes = [
       ...document.querySelectorAll<HTMLElement>(
-        '.fine,.dial,.stats,.pull,.help,.wind,.course-title,.home .brand-flag,.home .utilities > *,.home .menu-row.settings',
+        '.fine,.dial,.help,.wind,.course-title,.home .brand-flag,.home .utilities > *,.home .menu-row.settings',
       ),
     ].map((e) => ({ name: e.className, r: e.getBoundingClientRect() }))
     boxes.forEach(({ name, r }, i) => {
@@ -83,7 +83,7 @@ test('Touch target matrix, rotation cancels, controls and saved menu fit both or
     await inspect(page, info, 'menu-' + width)
   }
   await button(page, 'Quick Play').tap()
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await page.waitForTimeout(900)
   const playViews = [...views, [320, 460], [390, 685], [414, 681]] as const
   for (const [width, height] of playViews) {
@@ -195,7 +195,7 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
   const penalty = result.outcome === 'water'
   const expected = penalty ? from : result.ball
   console.log('Keyboard release', { shot, seed, outcome: result.outcome })
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(button(page, 'Resume')).toBeVisible()
   await page.keyboard.press('Escape')
@@ -222,10 +222,11 @@ test('A real second touch and touch cancellation during power each spend zero sh
   const errors = await begin(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await button(page, 'Quick Play').tap()
-  const b = await page.locator('[data-pull]').boundingBox()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
+  const b = await page.locator('[data-ball-pull]').boundingBox()
   if (!b) throw Error('Missing power control')
   const cdp = await page.context().newCDPSession(page)
-  const start = { x: b.x + b.width / 2, y: b.y + 23, id: 0 }
+  const start = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 0 }
   const moved = { ...start, y: start.y + 120 }
   for (const reason of ['second', 'cancel', 'zero']) {
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })

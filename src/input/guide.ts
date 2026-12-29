@@ -41,7 +41,7 @@ export function guideline(c: Course, from: Point, yaw: number, assist: Assist) {
         end = i + 47
       }
     }
-    if (i > 2 && i % 4 === 0) marks.push(point(x, y + 0.021, z))
+    if (i > 2 && i % 4 === 0) marks.push(point(x, y + R, z))
   }
   return { marks, bounce }
 }

@@ -23,7 +23,7 @@ async function drag(page: Page, power: number) {
   await expect(value(page)).toBeVisible()
   const size = await page.locator('.grip-scale').evaluate((el) => el.getBoundingClientRect().height)
   const target = y + 9 + (size - 9) * power ** (1 / 1.39)
-  await page.mouse.move(x + 1, target, { steps: 2 })
+  await page.mouse.move(x, target, { steps: 2 })
   return { x, y, target }
 }
 
@@ -286,7 +286,7 @@ test('Steer during one mouse pull. The in-world meter fills, reverses and fires 
   expect(right.heading).toBeGreaterThan(5)
   expect(right.shown).toBe(left.shown)
   await page.screenshot({ path: info.outputPath('aim-right.jpg'), quality: 92 })
-  expect((await to(0.2, -48)).heading).toBe(right.heading)
+  expect((await to(0.2, -48)).heading).toBeGreaterThan(right.heading)
   await page.mouse.move(x - 84, y + 2)
   await expect(value(page)).toHaveText('Cancel')
   await expect(aim).toHaveText('0.0°')
@@ -299,7 +299,7 @@ test('Steer during one mouse pull. The in-world meter fills, reverses and fires 
   await expect(aim).toHaveText('0.0°')
   await start()
   const final = await to(0.32, 48)
-  expect(final.heading).toBe(left.heading)
+  expect(final.heading).toBeLessThan(left.heading)
   await page.evaluate(() =>
     window.addEventListener(
       'pointerup',

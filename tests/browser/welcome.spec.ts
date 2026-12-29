@@ -374,7 +374,7 @@ test('An exported bonus hole can be downloaded, played in a match and opened as 
   await expect(button(page, 'Start match')).toBeEnabled()
   await expect(page).toHaveURL(new URL('play/', baseURL).href)
   await button(page, 'Start match').tap()
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   await expect(page.locator('.hud')).toContainText(source.name)
   await page.goto('./#bonus')
   await article.getByRole('link', { name: 'Edit · Faraos vik' }).tap()

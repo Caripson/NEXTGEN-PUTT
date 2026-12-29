@@ -429,7 +429,6 @@ dialog.shade::backdrop {
   touch-action: none;
 }
 .hud button,
-.pull,
 .dial {
   pointer-events: auto;
 }
@@ -454,10 +453,10 @@ dialog.shade::backdrop {
   color: var(--ink);
 }
 @media (max-height: 620px) {
-  .left .pin-hint.to-left {
+  .set-mode.left .pin-hint.to-left {
     left: calc(var(--left) + 82px);
   }
-  .right .pin-hint.to-right {
+  .set-mode.right .pin-hint.to-right {
     right: calc(var(--right) + 82px);
   }
 }
@@ -525,49 +524,6 @@ dialog.shade::backdrop {
 .wind > span {
   color: var(--sea);
 }
-.stats {
-  position: absolute;
-  bottom: var(--bottom);
-  left: var(--left);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  border-radius: 18px;
-  padding: 13px 20px;
-}
-.stats > div:not(.player) {
-  display: grid;
-  gap: 2px;
-  border-left: 1px solid #ffffff31;
-  padding-left: 16px;
-}
-.stats strong {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.stats small {
-  color: #b6d0d5;
-  font-size: 12px;
-}
-.player {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.player span {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  box-shadow:
-    inset -4px -6px 10px #11294060,
-    inset 3px 4px 7px #ffffff61;
-}
-.player b {
-  max-width: 135px;
-  text-overflow: ellipsis;
-  overflow: hidden;
-  white-space: nowrap;
-}
 .fine {
   position: absolute;
   display: flex;
@@ -586,73 +542,9 @@ dialog.shade::backdrop {
   text-shadow: 0 1px 5px #042136;
   font-variant-numeric: tabular-nums;
 }
-.pull {
-  width: 84px;
-  position: absolute;
-  bottom: var(--bottom);
-  right: var(--right);
-  display: flex;
-  flex-direction: column;
-  border-radius: 25px;
-  align-items: center;
-  cursor: ns-resize;
-  padding: 29px 0 12px;
-  height: clamp(188px, 37vh, 334px);
-  touch-action: none;
-  gap: 37px;
-}
-.pull-track {
-  position: relative;
-  flex: 1;
-  background: repeating-linear-gradient(#ffffff63 0 2px, transparent 2px 10%);
-  width: 25px;
-}
-.pull-track::after,
-.pull-track > div {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 8px;
-  left: 8px;
-  background: #526c7c;
-  height: 100%;
-  border-radius: 5px;
-}
-.pull-track > div {
-  background: var(--coral);
-  z-index: 1;
-}
-.pull-track i {
-  position: absolute;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 100%;
-  width: 48px;
-  height: 48px;
-  background: var(--coral);
-  display: grid;
-  place-items: center;
-  z-index: 2;
-  box-shadow:
-    inset 0 2px #ffffff49,
-    0 3px 12px #0b1c2a44;
-}
-.pull span {
-  font-size: 13px;
-  font-weight: 680;
-  min-height: 18px;
-}
-.charging span {
-  font-size: 16px;
-}
-.left .pull,
 .left .dial {
   right: auto;
   left: var(--left);
-}
-.left .stats {
-  right: var(--right);
-  left: auto;
 }
 .dial {
   position: absolute;
@@ -766,20 +658,6 @@ input[type='range'] {
   .credit {
     font-size: 10px;
   }
-  .stats {
-    gap: 9px;
-    padding: 9px 13px;
-    font-size: 14px;
-  }
-  .stats > div:not(.player) {
-    padding-left: 9px;
-  }
-  .player {
-    gap: 6px;
-  }
-  .player b {
-    max-width: 76px;
-  }
   .round {
     width: 44px;
     height: 44px;
@@ -795,10 +673,6 @@ input[type='range'] {
     top: auto;
     bottom: calc(var(--bottom) + 64px);
     padding: 8px 13px;
-  }
-  .pull {
-    width: 72px;
-    height: clamp(173px, 54vh, 271px);
   }
   .hud-top {
     gap: 6px;
@@ -869,13 +743,6 @@ input[type='range'] {
   .course-title em {
     border: 0;
     padding: 0;
-  }
-  .stats small {
-    font-size: 10px;
-  }
-  .stats {
-    padding: 8px;
-    font-size: 13px;
   }
   .fine {
     gap: 0;
@@ -1024,29 +891,6 @@ input[type='range'] {
   .help span {
     font-size: 12px;
   }
-  .stats {
-    bottom: calc(var(--bottom) + 68px);
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 9px 14px;
-    padding: 12px;
-    font-size: 15px;
-  }
-  .stats > div:not(.player) {
-    border-left: 0;
-    padding-left: 0;
-  }
-  .stats .player {
-    grid-column: span 2;
-  }
-  .player span {
-    width: 20px;
-    height: 20px;
-  }
-  .pull {
-    width: 72px;
-    height: clamp(208px, 33vh, 298px);
-  }
   .fine {
     bottom: var(--bottom);
   }
@@ -1120,10 +964,6 @@ input[type='range'] {
   .spot {
     top: calc(var(--top) + 18vh);
   }
-  .stats {
-    padding: 7px;
-    gap: 5px 9px;
-  }
   .help {
     bottom: calc(var(--bottom) + 156px);
   }
@@ -1140,9 +980,6 @@ input[type='range'] {
   .set-mode .help span {
     font-size: 11px;
   }
-  .player b {
-    max-width: min(112px, 28vw);
-  }
 }
 @media (max-width: 385px) and (orientation: portrait) {
   .dial {
@@ -1153,13 +990,6 @@ input[type='range'] {
   }
   .dial-fine small {
     font-size: 11px;
-  }
-  .pull-mode .fine {
-    left: calc(50% - 32px);
-    gap: 4px;
-  }
-  .pull-mode.left .fine {
-    left: calc(50% + 32px);
   }
   .course-title b {
     max-width: 26vw;
@@ -1213,9 +1043,6 @@ input[type='range'] {
   }
 }
 @media (orientation: portrait) and (max-height: 680px) {
-  .pull {
-    height: clamp(145px, 44vh - var(--bottom) - 8px, 208px);
-  }
   .set-mode .dial {
     bottom: var(--bottom);
   }
@@ -1243,23 +1070,6 @@ input[type='range'] {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .stats {
-    padding: 7px 10px;
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 4px 12px;
-  }
-  .player {
-    grid-column: span 2;
-  }
-  .stats > div:not(.player) {
-    border: 0;
-    padding: 0;
-  }
-  .player span {
-    width: 18px;
-    height: 18px;
   }
   .help {
     max-width: 41vw;
@@ -1639,4 +1449,153 @@ input[type='range'] {
   .practice span {
     display: none;
   }
+}
+
+/* One line of live facts on the existing course plaque. The player name
+   remains available to screen readers, on handoff and in the pause menu. */
+.on-course-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.paused-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+.paused-player strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paused-player span:last-child {
+  margin-left: auto;
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.course-title .hole-numbers {
+  font-size: 12px;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.hole-numbers span {
+  border-left: 1px solid #ffffff44;
+  padding-left: 8px;
+}
+.hole-numbers strong {
+  color: var(--ink);
+}
+.course-title em {
+  white-space: nowrap;
+}
+.hud.pull-mode .help {
+  bottom: calc(var(--bottom) + 60px);
+}
+.hud.pull-mode .fine {
+  left: 50%;
+  gap: 8px;
+}
+.hud.pull-mode .angle {
+  background: #031e35a6;
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  line-height: 32px;
+  width: 78px;
+  font-size: 15px;
+  text-shadow: none;
+}
+@media (max-width: 980px) {
+  .course-title .location {
+    display: none;
+  }
+  .course-title em {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .course-title > div > span,
+  .course-title .hole-numbers {
+    gap: 5px;
+  }
+  .course-title .hole-numbers,
+  .course-title em {
+    font-size: 11px;
+  }
+  .hole-numbers span {
+    padding-left: 5px;
+  }
+  .course-title {
+    min-width: 0;
+    gap: 7px;
+    padding: 7px 9px 7px 7px;
+  }
+  .course-title > div {
+    min-width: 0;
+  }
+  .course-title b {
+    max-width: min(43vw, calc(100vw - var(--left) - var(--right) - 168px));
+  }
+}
+@media (max-width: 365px) {
+  .course-title > strong {
+    width: 26px;
+    font-size: 16px;
+  }
+  .course-title .hole-numbers,
+  .course-title em {
+    font-size: 10px;
+  }
+  .course-title > div > span,
+  .course-title .hole-numbers {
+    gap: 4px;
+  }
+  .hole-numbers span {
+    padding-left: 4px;
+  }
+}
+
+.key-guide {
+  padding: 10px 0 17px;
+}
+.key-guide h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+.key-guide dl {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.key-guide dl > div {
+  display: grid;
+  grid-template-columns: minmax(88px, 29%) 1fr;
+  gap: 7px;
+  align-items: center;
+}
+.key-guide dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.42;
+}
+.key-guide kbd {
+  display: inline-block;
+  background: #14384e;
+  border: 1px solid #ffffff3d;
+  border-bottom-width: 3px;
+  color: var(--ink);
+  border-radius: 8px;
+  font: 680 14px/1.5 system-ui;
+  padding: 3px 8px;
 }

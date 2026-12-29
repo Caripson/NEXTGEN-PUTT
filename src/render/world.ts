@@ -121,7 +121,7 @@ export class World {
     return this.rig.camera
   }
   handle(b: Ball, aim: number) {
-    return this.rig.ballHandle(b, aim, this.w, this.h)
+    return this.rig.ballHandle(b, aim, this.w, this.h, this.course)
   }
   get stats() {
     return { detail: this.detail, scale: this.dpr, ms: this.smoothTime, ...this.renderer.info.render }

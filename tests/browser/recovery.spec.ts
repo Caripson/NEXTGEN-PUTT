@@ -82,7 +82,7 @@ test('Background during charge cancels and pauses. A restored rendering context 
   await expect(strokes(page)).toHaveText('0')
   await pull(page, 0.14)
   await expect(strokes(page)).toHaveText('1')
-  await expect(page.locator('[data-pull]')).toBeVisible()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
   // A second interruption can deliver a premature restore signal while capability
   // queries still return null. The app must keep a usable Retry button and journal.
   await page.locator('#world').evaluate((node) => {
@@ -106,8 +106,8 @@ test('An interrupted journal write recovers the good IndexedDB snapshot and usab
   await button(page, 'Quick Play').click()
   await pull(page, 0.17)
   await expect(strokes(page)).toHaveText('1')
-  await expect(page.locator('[data-pull]')).toBeVisible()
-  const before = await page.locator('.stats').innerText()
+  await expect(page.locator('[data-ball-pull]')).toBeVisible()
+  const before = await page.locator('.hole-numbers').innerText()
   await button(page, 'Pause').click()
   await page.evaluate(async () => {
     // Complete a readonly transaction after the application's pending write.
@@ -138,7 +138,7 @@ test('An interrupted journal write recovers the good IndexedDB snapshot and usab
   await page.getByRole('alert').click()
   await button(page, 'Continue round').click()
   await expect(strokes(page)).toHaveText('1')
-  expect(await page.locator('.stats').innerText()).toBe(before)
+  expect(await page.locator('.hole-numbers').innerText()).toBe(before)
   const angle = await page.locator('.angle').innerText()
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.angle')).not.toHaveText(angle)

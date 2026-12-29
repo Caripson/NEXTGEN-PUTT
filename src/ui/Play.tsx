@@ -19,45 +19,29 @@ export function Play({ g }: { g: Game }) {
     p = r.players[g.displayTurn],
     w = g.wind
   const hud = useRef<HTMLElement>(null)
-  const statBox = useRef<DOMRect | undefined>(undefined)
   const ready = g.canHit
   useLayoutEffect(() => {
     const node = hud.current
     if (!node) return
     const measure = () => {
-      // Preserve the aim framing when the power control disappears during a shot.
+      // Keep the framing stable when a putt starts.
       if (
         (g.round?.stage === 'ready' && !g.transition && !g.flying) ||
         node.clientWidth !== g.area?.width ||
         node.clientHeight !== g.area.height
       )
         g.area = playableArea(readHud(node))
-      statBox.current = node.querySelector('.stats')?.getBoundingClientRect()
     }
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     for (const element of node.querySelectorAll(
-      '.hud-top, .hud-top > *, .stats, .fine, .pull, .dial, .fast-cpu, .back-editor, .practice',
+      '.hud-top, .hud-top > *, .fine, .dial, .fast-cpu, .back-editor, .practice',
     ))
       observer.observe(element)
     measure()
     return () => observer.disconnect()
   }, [g, ready, g.prefs.controls, g.prefs.side, c, p])
   const charging = g.input?.charge.active
-  const pull = g.input?.charge.pull
-  const rect = statBox.current
-  let hideStats = false
-  if (rect && pull?.travel) {
-    const { x, y } = pull.delta
-    const a = pull.grip.x + x,
-      b = pull.grip.y + y
-    const margin = Math.max(10, pull.grip.radius) * 1.12 + 6
-    hideStats =
-      a + margin > rect.left &&
-      a - margin < rect.right &&
-      b + margin > rect.top &&
-      b - margin < rect.bottom
-  }
   const mode = g.view.mode === 'overview' ? t.overview : g.view.mode === 'top' ? t.top : t.shot
   const units = Math.round(g.power * 1000)
   const pct = units / 10
@@ -71,12 +55,7 @@ export function Play({ g }: { g: Game }) {
     <main
       ref={hud}
       className={
-        'hud ' +
-        g.prefs.side +
-        ' ' +
-        g.prefs.controls +
-        '-mode' +
-        (g.input?.charge.pull ? ' drawing-ball' : '')
+        'hud ' + g.prefs.side + ' ' + g.prefs.controls + '-mode' + (charging ? ' drawing-ball' : '')
       }
     >
       <div className="hud-top">
@@ -89,6 +68,12 @@ export function Play({ g }: { g: Game }) {
               <em>
                 {t.par} {c.hole.par}
               </em>
+              <span className="hole-numbers">
+                <span>
+                  {t.strokes} <strong data-testid="strokes">{strokes}</strong>
+                </span>
+                <span aria-label={t.distance}>{g.remaining.toFixed(1)} m</span>
+              </span>
             </span>
           </div>
         </div>
@@ -119,19 +104,8 @@ export function Play({ g }: { g: Game }) {
           <Icon name="pause" />
         </button>
       </div>
-      <div className={'stats glass' + (hideStats ? ' under-ball' : '')}>
-        <div className="player">
-          <MiniBall player={p} />
-          <b>{p.name}</b>
-        </div>
-        <div>
-          <small>{t.strokes}</small>
-          <strong data-testid="strokes">{strokes}</strong>
-        </div>
-        <div>
-          <small>{t.distance}</small>
-          <strong>{g.remaining.toFixed(1)} m</strong>
-        </div>
+      <div className="player on-course-name" role="status">
+        <b>{p.name}</b>
       </div>
       {pin !== 0 && (
         <div className={'pin-hint glass ' + (pin < 0 ? 'to-left' : 'to-right')} aria-hidden="true">
@@ -201,27 +175,7 @@ export function Play({ g }: { g: Game }) {
               <Icon name="chevron" />
             </button>
           </div>
-          {g.prefs.controls === 'pull' ? (
-            <div
-              className={'pull glass ' + (charging ? 'charging' : '')}
-              data-pull=""
-              role="slider"
-              aria-label={t.power}
-              aria-valuenow={pct}
-              aria-orientation="vertical"
-              aria-valuetext={charging ? (pct ? label : t.cancel) : t.pull}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="pull-track">
-                <div style={{ height: pct + '%' }} />
-                <i style={{ top: g.power ** (1 / 1.39) * 100 + '%' }}>
-                  <Icon name="down" size={25} />
-                </i>
-              </div>
-              <span>{charging ? (pct ? label : t.cancel) : t.pull}</span>
-            </div>
-          ) : (
+          {g.prefs.controls === 'set' && (
             <div className="dial glass">
               <div className="dial-fine">
                 <button
@@ -273,6 +227,15 @@ export function Pause({ g }: { g: Game }) {
     <main className="shade">
       <section className="panel compact">
         <h1>{t.paused}</h1>
+        {g.round && (
+          <div className="paused-player">
+            <MiniBall player={g.round.players[g.displayTurn]} />
+            <strong>{g.round.players[g.displayTurn].name}</strong>
+            <span>
+              {strokeCount(t, g.round.seats[g.displayTurn].strokes)} · {g.remaining.toFixed(1)} m
+            </span>
+          </div>
+        )}
         <button className="primary" onClick={() => g.resume()}>
           <Icon name="play" />
           {t.continue}

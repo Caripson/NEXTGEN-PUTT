@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { KeyboardGuide } from './KeyboardGuide'
 import type { Game } from '../game'
 import type { Preferences } from '../storage/preferences'
 import { Icon } from './Icon'
@@ -93,7 +94,9 @@ function Measurements({ g }: { g: Game }) {
   )
 }
 export function Settings({ g }: { g: Game }) {
-  const [tab, setTab] = useState<'general' | 'controls' | 'sounds' | 'help' | 'credits'>('general')
+  const [tab, setTab] = useState<'general' | 'controls' | 'sounds' | 'help' | 'credits'>(
+    g.keyboardHelp ? 'help' : 'general',
+  )
   const t = g.lang,
     p = g.prefs
   const toggle = (key: BoolSetting, label: string, reverse = false) => (
@@ -207,6 +210,7 @@ export function Settings({ g }: { g: Game }) {
               ])}
               {scale('sensitivity', t.sensitivity, 25, 200)}
               {toggle('tips', t.tips)}
+              <KeyboardGuide g={g} />
             </>
           )}
           {tab === 'sounds' && (
@@ -218,6 +222,7 @@ export function Settings({ g }: { g: Game }) {
           )}
           {tab === 'help' && (
             <div className="instructions">
+              <KeyboardGuide g={g} />
               {t.helpSections.map((p, i) => (
                 <p key={i}>
                   <b>{String(i + 1).padStart(2, '0')}</b>

@@ -16,7 +16,7 @@ const levels = powerBands.map(({ to, colour }, i) => ({
 const rim = { cx: 32, cy: 32, r: 28, pathLength: 100 }
 
 /** One screen-space hit area follows the actual ball, using CSS pixels at
- * every render scale. The regular slider exposes the same value to AT. */
+ * every render scale. The charge is announced on the ball itself. */
 export function BallGrip({ g, label }: { g: Game; label: string }) {
   const grip = useRef<HTMLDivElement>(null)
   const input = g.input
@@ -28,25 +28,26 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
     }
   }, [input])
   const draw = input?.charge.pull
-  const p = draw?.grip
+  const keyboard = !!input?.charge.keyboard
+  const p = draw?.grip ?? input?.ballPosition
   const pct = Math.round(g.power * 1000) / 10
   const delta = draw?.delta
   const length = delta ? Math.hypot(delta.x, delta.y) : 0
   const direction = length ? delta : draw?.direction
   const heading = g.heading.toFixed(1)
   const angled = !!draw?.angle
-  const active = draw && p && direction
+  const active = p && (keyboard || (draw && direction))
   let x = 0,
     y = 0
-  if (active) {
+  if (active && p) {
     // Keep the number next to the original lie and out from under a thumb.
     const side =
       p.x < 114
         ? 1
         : p.width - p.x < 114
           ? -1
-          : Math.abs(draw.direction.x) > 0.3
-            ? -Math.sign(draw.direction.x)
+          : Math.abs(direction?.x ?? 0) > 0.3
+            ? -Math.sign(direction?.x ?? 0)
             : g.prefs.side === 'right'
               ? -1
               : 1
@@ -55,16 +56,23 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
     // either one through the text. Do not swap sides under the pointer.
     const sweep = (delta?.x ?? 0) * side
     const lift = clamp(14 + sweep * 0.94, -36, 48)
-    y = clamp(p.y - (draw.direction.y < -0.5 ? -lift : lift), 35, p.height - 35) - p.y
+    y = clamp(p.y - ((direction?.y ?? 0) < -0.5 ? -lift : lift), 35, p.height - 35) - p.y
   }
   return (
     <div
       ref={grip}
       hidden
-      aria-hidden="true"
+      role={active ? 'meter' : undefined}
+      aria-hidden={!active}
+      aria-label={g.lang.power}
+      aria-valuenow={active ? pct : undefined}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuetext={active ? label + ' · ' + heading + '°' : undefined}
+      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Enter Space"
       data-ball-pull=""
       className={
-        'ball-grip' + (active ? ' drawn' : '') + (g.prefs.tips && !g.challenge ? ' learn' : '')
+        'ball-grip' + (active ? ' drawn charging' : '') + (g.prefs.tips && !g.challenge ? ' learn' : '')
       }
     >
       {!active && !input?.charge.active && (
@@ -72,29 +80,31 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
           <Icon name="down" size={17} />
         </i>
       )}
-      {active && (
+      {active && p && (
         <>
-          <div
-            className={'grip-scale' + (angled ? ' steering' : '')}
-            style={
-              {
-                '--travel': length + 'px',
-                '--orb': Math.max(10, p.radius) * (1 + (0.11 * draw.travel) / draw.reach) + 'px',
-                height: draw.reach,
-                transform: 'rotate(' + Math.atan2(-direction.x, direction.y) + 'rad)',
-              } as CSSProperties
-            }
-          >
-            <i style={{ height: length }} />
-            {!angled && draw.travel + Math.max(10, p.radius) + 8 < draw.reach && <b />}
-            {draw.travel > 0 && <em />}
-          </div>
+          {draw && direction && (
+            <div
+              className={'grip-scale' + (angled ? ' steering' : '')}
+              style={
+                {
+                  '--travel': length + 'px',
+                  '--orb': Math.max(10, p.radius) * (1 + (0.11 * draw.travel) / draw.reach) + 'px',
+                  height: draw.reach,
+                  transform: 'rotate(' + Math.atan2(-direction.x, direction.y) + 'rad)',
+                } as CSSProperties
+              }
+            >
+              <i style={{ height: length }} />
+              {!angled && draw.travel + Math.max(10, p.radius) + 8 < draw.reach && <b />}
+              {draw.travel > 0 && <em />}
+            </div>
+          )}
           <svg className="grip-gauge" viewBox="0 0 64 64" fill="none">
             <circle
               cx="32"
               cy="32"
               r="28"
-              fill={draw.travel > Math.max(18, p.radius) ? '#05263dcc' : 'none'}
+              fill={keyboard || (draw?.travel ?? 0) > Math.max(18, p.radius) ? '#05263dcc' : 'none'}
               stroke="#092438ad"
               strokeWidth="7"
             />
@@ -117,16 +127,17 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
                 transform="rotate(-91.98 32 32)"
               />
             </g>
-            {draw.travel > Math.max(18, p.radius) && (
-              <path
-                className="grip-arrow"
-                d="M32 17L43 43L32 38L21 43Z"
-                fill="#fff9ed"
-                stroke="#fff9ed"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-            )}
+            {keyboard ||
+              ((draw?.travel ?? 0) > Math.max(18, p.radius) && (
+                <path
+                  className="grip-arrow"
+                  d="M32 17L43 43L32 38L21 43Z"
+                  fill="#fff9ed"
+                  stroke="#fff9ed"
+                  strokeLinejoin="round"
+                  strokeWidth="1.5"
+                />
+              ))}
           </svg>
           <div
             className="grip-label"
@@ -138,6 +149,7 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
                 {g.prefs.language === 'sv' ? heading.replace('.', ',') : heading}°
               </span>
             )}
+            {input?.charge.source === 'keys' && pct > 0 && <kbd>Enter ↵</kbd>}
           </div>
         </>
       )}

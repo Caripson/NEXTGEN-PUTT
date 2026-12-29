@@ -490,7 +490,7 @@ tbody th {
   border-top: 1px solid #ffffff12;
 }
 table .mini-ball,
-.stats .mini-ball {
+.paused-player .mini-ball {
   width: 22px;
   height: 22px;
 }

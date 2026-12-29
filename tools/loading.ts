@@ -86,7 +86,7 @@ try {
       if (name === 'edit') assert.ok(await page.locator('.studio-name input').inputValue())
       if (name === 'menu') {
         await page.locator('button.quick').tap()
-        await page.locator('[data-pull]').waitFor()
+        await page.locator('[data-ball-pull]').waitFor()
       }
       assert.deepEqual(errors, [])
       console.log(run, name, Math.round(sample.withImage), 'ms')

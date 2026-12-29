@@ -218,7 +218,7 @@ async function pull(strength: number, steer = false) {
   await hold(6)
   const destination = { x: pos.x, y: pos.y + travel }
   await move(destination, steer ? 38 : 29)
-  const slider = game.locator('[data-pull]')
+  const slider = game.locator('[data-ball-pull]')
   const percent = Number(await slider.getAttribute('aria-valuenow'))
   assert.ok(Math.abs(percent - strength * 100) < 3)
   if (steer) {

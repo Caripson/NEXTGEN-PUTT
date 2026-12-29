@@ -78,7 +78,6 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
             height: innerHeight,
           },
           { x: e.clientX, y: e.clientY },
-          { touch: e.pointerType === 'touch' },
         )
         try {
           e.currentTarget.setPointerCapture(e.pointerId)
