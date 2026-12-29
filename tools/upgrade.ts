@@ -71,6 +71,20 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
           JSON.stringify({ quality: 'low', language: 'en', autoReplay: false }),
         )
     })
+    // Older releases predate the ball grip. Exercise their original
+    // controls when creating the journal, then use the current controls
+    // after navigation. Keep legacy selectors out of the game itself.
+    const previousPutt = async (power: number) => {
+      if (await page.locator('[data-ball-pull]').count()) return pull(page, power)
+      const box = await page.locator('[data-pull]').boundingBox()
+      if (!box) throw Error('Previous release did not expose a shot control')
+      const x = box.x + box.width / 2
+      const y = box.y + 24
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x, y + 9 + (box.height - 57) * power ** (1 / 1.39), { steps: 3 })
+      await page.mouse.up()
+    }
     await page.goto(entry)
     await click('Course Studio')
     await page.locator('.tile').filter({ hasText: 'First putt' }).click()
@@ -83,7 +97,7 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
     await wind.press('Enter')
     await click('Playtest')
     await strokes(page).waitFor()
-    await pull(page, 0.467)
+    await previousPutt(0.467)
     await page.locator('.compact').waitFor()
     await click('Back to Studio')
     await expect(page.locator('.proof-tag')).toContainText('Verified', { timeout: 20000 })
@@ -101,7 +115,7 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
     await click('Delete 2')
     await click('Start match')
     await strokes(page).waitFor()
-    await pull(page, 0.574)
+    await previousPutt(0.574)
     await click('Shot of the round')
     await click('Favourite')
     await expect(button(page, 'Favourite')).toHaveAttribute('aria-pressed', 'true')
@@ -120,7 +134,7 @@ for (const browser of ENGINE ? [ENGINE] : ['webkit', 'chromium']) {
     await page.getByLabel('Name 1').fill('Johan')
     await click('Start match')
     await strokes(page).waitFor()
-    await pull(page, 0.574)
+    await previousPutt(0.574)
     await expect(strokes(page)).toHaveText('1')
     console.log('Original first shot committed, upgrade from same origin')
     root = next

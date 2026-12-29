@@ -7,7 +7,7 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { webkit, type Page } from '@playwright/test'
-import { tourPlaces } from '../src/course/model'
+import { expeditionIds, tourPlaces } from '../src/course/model'
 
 const { GAME_URL = 'http://127.0.0.1:4187/', OUTPUT = '.artifacts/contrast.json' } = process.env
 const screens = [
@@ -39,6 +39,7 @@ const welcome = [
   '.tour-title',
   '.tour-remix span',
 ]
+const expedition = ['.voyage-pin h3', '.voyage-pin small', '.voyage-tabs span', '.voyage-tabs b']
 const menu = ['.quick', '.menu-row', '.spot b', '.spot .location', '.language', '.credit']
 
 async function sample(page: Page, selectors: string[]) {
@@ -158,11 +159,16 @@ try {
       const hideText = () =>
         page.addStyleTag({
           content:
-            '.hero *,.home *{-webkit-text-fill-color:transparent!important;text-shadow:none!important;} .wordmark{opacity:0!important} *{transition:none!important}',
+            '.hero *,.voyage *,.home *{-webkit-text-fill-color:transparent!important;text-shadow:none!important;} .wordmark{opacity:0!important} *{transition:none!important}',
         })
       const check = async (kind: string, selectors: string[]) => {
         const result = await sample(page, selectors)
-        assert(result.some((r) => r.q === (kind === 'menu' ? '.quick' : '.launch a')))
+        const title =
+          selectors === menu ? '.quick' : selectors === expedition ? '.voyage-pin h3' : '.launch a'
+        assert(
+          result.some((r) => r.q === title),
+          kind + ' ' + title,
+        )
         log.push({ language, width, height, kind, result })
       }
       await page.goto(GAME_URL)
@@ -181,6 +187,18 @@ try {
         await page.locator('.gallery-controls button').last().click()
       }
       assert.deepEqual(visited, new Set(tourPlaces))
+      for (const [index, id] of expeditionIds.entries()) {
+        const tab = page.locator('.voyage-tabs button').nth(index)
+        await tab.click()
+        await page
+          .locator('.voyage-pin h3')
+          .evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await page
+          .locator('.voyage-window img')
+          .evaluate(async (el) => (el as HTMLImageElement).decode())
+        assert.equal(await tab.getAttribute('aria-pressed'), 'true')
+        await check(id, expedition)
+      }
       await page.goto(new URL('play/', GAME_URL).href)
       await page.locator('button.quick:enabled').waitFor()
       await hideText()
