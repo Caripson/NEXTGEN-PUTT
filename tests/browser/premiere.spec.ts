@@ -14,6 +14,7 @@ async function open(page: Page, muted = false, reduced = false) {
       )
       const metrics: {
         entry: number
+        events: string[]
         playing?: number
         end?: number
         source?: string
@@ -24,8 +25,37 @@ async function open(page: Page, muted = false, reduced = false) {
         ready?: number
         home?: number
         removed?: number
-      } = { entry: 0 }
+      } = { entry: 0, events: [] }
       Reflect.set(window, 'filmTiming', metrics)
+      for (const type of [
+        'waiting',
+        'playing',
+        'error',
+        'stalled',
+        'pause',
+        'ended',
+        'seeking',
+        'seeked',
+      ]) {
+        document.addEventListener(
+          type,
+          (e) => {
+            const video = e.target
+            if (video instanceof HTMLVideoElement && metrics.events.length < 32)
+              metrics.events.push(
+                [
+                  type,
+                  Math.round(performance.now() - metrics.entry),
+                  video.currentTime.toFixed(2),
+                  video.readyState,
+                  video.currentSrc.split('/').pop(),
+                  video.error?.code,
+                ].join('/'),
+              )
+          },
+          true,
+        )
+      }
       window.addEventListener(
         'click',
         (e) => {
@@ -86,6 +116,7 @@ async function times(page: Page) {
       .find((x) => x.name.endsWith('holes/krabi.ngputt.json'))
     return {
       entry,
+      events: r.events,
       playing: elapsed(r.playing),
       end: elapsed(r.end),
       requested: elapsed(hole?.startTime),

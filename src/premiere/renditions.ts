@@ -71,6 +71,13 @@ export interface Rendition {
   size: Resolution
   format: FilmFormat
 }
+/** On a network stall prefer a smaller transfer. A playback stall at the
+ * smallest resolution can still recover on a different native decoder. */
+export function afterStall(files: readonly Rendition[], index: number) {
+  const format = files[index]?.format
+  const hd = files.findIndex((f, i) => i > index && f.size === 720 && f.format === format)
+  return hd >= 0 ? hd : files.findIndex((f, i) => i > index && f.size === 720)
+}
 export function movieOrder(
   screen: CinemaScreen,
   choice: FilmQuality,

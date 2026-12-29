@@ -2,6 +2,10 @@ name: Browser checks
 on:
   workflow_dispatch:
     inputs:
+      opening:
+        description: Focus on welcome, intro, desktop fullscreen, keyboard and turn handoff
+        type: boolean
+        default: false
       review:
         description: Capture all eighteen holes, check safe areas and count GPU resource releases
         type: boolean
@@ -25,6 +29,7 @@ jobs:
       BASE_PATH: /NEXTGEN-PUTT/
       GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
       ENGINE: ${{ matrix.engine }}
+      OPENING: ${{ inputs.opening }}
       SHARD: ${{ matrix.index }}/${{ matrix.total }}
       SOFTWARE_GL: "1"
       LIBGL_ALWAYS_SOFTWARE: "1"
@@ -44,21 +49,31 @@ jobs:
         run: |
           if [ "$ENGINE" = webkit ]; then
             npx playwright install --with-deps webkit
-            sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xauth xvfb
+            sudo apt-get install -y --no-install-recommends libgl1-mesa-dri xauth xvfb pulseaudio pulseaudio-utils
           else
             npx playwright install --with-deps --only-shell chromium
           fi
       - name: Serve the Pages files and run the complete suite
         run: |
-          mkdir -p "$RUNNER_TEMP/web/NEXTGEN-PUTT"
-          cp -R dist/. "$RUNNER_TEMP/web/NEXTGEN-PUTT/"
-          python3 -m http.server 4187 --directory "$RUNNER_TEMP/web" --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          # Serve the production output with HTTP byte ranges, as on Pages.
+          # WebKit's media pipeline seeks while decoding even a linear film.
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4187 --strictPort > "$RUNNER_TEMP/http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$GAME_URL" -o /dev/null
+          code=$(curl -fsS --range 0-127 -o "$RUNNER_TEMP/chunk" -w '%{http_code}' "${GAME_URL}intro/wide-720.mp4")
+          test "$code" = 206 && test "$(wc -c < "$RUNNER_TEMP/chunk")" -eq 128 || exit 1
           npm run verify:deployment
-          args=(--project="$ENGINE" --shard="$SHARD" --trace off --max-failures=3)
+          args=(--project="$ENGINE" --shard="$SHARD" --trace off)
+          if [ "$OPENING" = true ]; then
+            args+=(welcome.spec premiere.spec intro-cookie.spec matrix.spec precision.spec returns.spec display.spec)
+          fi
           if [ "$ENGINE" = webkit ]; then
+            # The hosted Linux runner has no physical audio device. Give
+            # the native player a clocked output during unmuted playback.
+            pulseaudio --start --exit-idle-time=-1
+            pactl load-module module-null-sink sink_name=film rate=48000
+            pactl set-default-sink film
             xvfb-run -a npx playwright test "${args[@]}" --headed
           else
             npx playwright test "${args[@]}"

@@ -154,6 +154,14 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
     await expect(ring).toHaveCSS('outline-width', '3px')
     await page.keyboard.press(advance)
   }
+  // A desktop whose engine enables fullscreen has one extra stop between
+  // the guide and the speaker. Touch-only layouts omit it altogether.
+  const fullscreen = button(page, 'Full screen')
+  if (await fullscreen.isVisible()) {
+    await expect(fullscreen).toBeFocused()
+    await expect(fullscreen).toHaveCSS('outline-width', '3px')
+    await page.keyboard.press(advance)
+  }
   for (const name of ['Sound', 'EN · Switch language to Swedish', 'Cookie settings', 'Quick Play']) {
     await expect(button(page, name)).toBeFocused()
     await expect(page.locator('button:focus-visible')).toHaveCSS('outline-width', '3px')

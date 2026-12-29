@@ -1,8 +1,8 @@
 /** Play one local file, on demand, in the initiating gesture. A decoder
  * failure can move to another codec without replaying the opening bars.
- * If a network or decode stall lasts several seconds, try HD once.
+ * After a long stall, try each supported HD fallback at most once.
  */
-import type { Rendition } from './renditions'
+import { afterStall, type Rendition } from './renditions'
 
 interface Signals {
   source(file: Rendition): void
@@ -74,12 +74,9 @@ export function project(
   }
   function next(stalled: boolean) {
     if (signal.aborted) return
-    const previous = files[index]
     // Bound attempts even if every URL is broken. Avoid preloading a second
     // file on a healthy device. Main game startup continues independently.
-    const choice = stalled
-      ? files.findIndex((f, i) => i > index && f.size === 720 && f.format === previous?.format)
-      : index + 1
+    const choice = stalled ? afterStall(files, index) : index + 1
     if (choice < 0 || !files[choice] || attempts >= 4) return finish()
     const file = files[choice]
     attempts++

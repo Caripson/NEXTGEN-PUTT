@@ -75,7 +75,10 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   await expect(page).toHaveURL(new URL('play/', baseURL).href)
   await page.reload()
   await expect(button(page, 'Snabbspel')).toBeVisible()
-  await page.getByRole('link', { name: 'Välkomstsida och guide' }).click()
+  await Promise.all([
+    page.waitForURL(new URL('./', baseURL).href, { waitUntil: 'domcontentloaded', timeout: 85000 }),
+    page.getByRole('link', { name: 'Välkomstsida och guide' }).click(),
+  ])
   await expect(page.locator('.launch .action')).toHaveText('Starta spelet')
   expect(problems).toEqual([])
 })

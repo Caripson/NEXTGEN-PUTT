@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { deviceKind } from '../src/input/display'
 import {
+  afterStall,
   cutFor,
   dimensions,
   movieOrder,
@@ -61,6 +62,18 @@ test('Keep the alternate codec next to the selected resolution, with HD as the l
       assert.equal((width % 2) + (height % 2), 0)
     }
   }
+})
+test('Recover a stalled baseline movie on a different supported decoder, then stop', () => {
+  const files = movieOrder(imac, 'auto', () => true)
+  assert.equal(afterStall(files, 0), 2)
+  assert.equal(afterStall(files, 1), 3)
+  assert.equal(afterStall(files, 2), 3)
+  assert.equal(afterStall(files, 3), -1)
+  const hd = movieOrder(phone, 720, () => true)
+  assert.equal(afterStall(hd, 0), 1)
+  assert.equal(afterStall(hd, 1), -1)
+  const mixed = movieOrder(imac, 'auto', (t) => t.includes('vp9') || t.includes('avc1.640033'))
+  assert.equal(mixed[afterStall(mixed, 0)].name, 'wide-720.webm')
 })
 test('Distinguish desktop Safari, iPad desktop browsing and other handheld devices', () => {
   const apple = {
