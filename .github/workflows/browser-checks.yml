@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       review:
-        description: Capture all nine holes, check safe areas and count GPU resource releases
+        description: Capture all fourteen holes, check safe areas and count GPU resource releases
         type: boolean
         default: false
 permissions:
@@ -20,7 +20,7 @@ jobs:
           - { engine: webkit, index: 1, total: 1 }
     name: Playwright · ${{ matrix.engine }} · ${{ matrix.index }}/${{ matrix.total }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 85
     env:
       BASE_PATH: /NEXTGEN-PUTT/
       GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
@@ -83,7 +83,7 @@ jobs:
     if: inputs.review
     name: Gallery, touch areas and GL lifetime
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 80
     env:
       BASE_PATH: /NEXTGEN-PUTT/
       GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
