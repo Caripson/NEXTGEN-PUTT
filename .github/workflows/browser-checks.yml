@@ -31,10 +31,10 @@ jobs:
       ENGINE: ${{ matrix.engine }}
       OPENING: ${{ inputs.opening }}
       SHARD: ${{ matrix.index }}/${{ matrix.total }}
-      SOFTWARE_GL: "1"
-      LIBGL_ALWAYS_SOFTWARE: "1"
-      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
-      WEBKIT_FORCE_COMPOSITING_MODE: "1"
+      SOFTWARE_GL: '1'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+      WEBKIT_FORCE_COMPOSITING_MODE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,6 +53,9 @@ jobs:
           else
             npx playwright install --with-deps --only-shell chromium
           fi
+      - name: Compare weather positions, velocities and brightness on SwiftShader
+        if: matrix.engine == 'chromium' && matrix.index == 2
+        run: npm run test:weather
       - name: Serve the Pages files and run the complete suite
         run: |
           # Serve the production output with HTTP byte ranges, as on Pages.
@@ -102,9 +105,9 @@ jobs:
     env:
       BASE_PATH: /NEXTGEN-PUTT/
       GAME_URL: http://127.0.0.1:4187/NEXTGEN-PUTT/
-      LIBGL_ALWAYS_SOFTWARE: "1"
-      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
-      WEBKIT_FORCE_COMPOSITING_MODE: "1"
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      WEBKIT_DISABLE_DMABUF_RENDERER: '1'
+      WEBKIT_FORCE_COMPOSITING_MODE: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

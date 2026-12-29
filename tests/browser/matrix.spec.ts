@@ -76,7 +76,9 @@ async function inspect(page: Page, info: TestInfo, section: string, withImage = 
 test('Touch target matrix, rotation cancels, controls and saved menu fit both orientations', async ({
   page,
 }, info) => {
-  test.setTimeout(300000)
+  // One uninterrupted round, with 30 separate screenshots across orientations.
+  // Leave time for the last resume screenshot on a software rasterizer.
+  test.setTimeout(480000)
   const errors = await begin(page)
   await button(page, 'EN · Switch language to Swedish').tap()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
