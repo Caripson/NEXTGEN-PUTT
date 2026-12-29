@@ -1,6 +1,13 @@
 import * as T from 'three'
-import { contains, planeY, WATER, type Course } from '../../course/geometry'
+import { cellAt, contains, planeY, WATER, type Course } from '../../course/geometry'
 import { clamp } from '../../course/model'
+
+/** Use the actual upper surface, including tunnel ceilings. A bottom deck
+ * under a bridge remains dry even when the top deck is also playable. */
+export function covered(c: Course, x: number, y: number, z: number) {
+  const cell = cellAt(c, x, z)
+  return !!cell?.faces.some((f) => contains(f, x, z) && planeY(f, x, z) > y + 0.082)
+}
 
 /** One upward-facing sample per texel, from the same triangles that stop
  * the ball. A roof or the upper deck shields the lower lane from rain.

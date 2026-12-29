@@ -1557,6 +1557,7 @@ export class Game {
           motion: this.showEffects
             ? {
                 track: clip,
+                contacts: clip,
                 cursor: this.playback.cursor + this.playback.coast / DT,
                 cup:
                   !this.playback.instant && this.playback.done && clip.outcome === 'sunk'
@@ -1638,7 +1639,7 @@ export class Game {
       ball: interp,
       motion:
         this.sim && this.showEffects
-          ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction)
+          ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction, this.sim)
           : undefined,
       hidden: scored,
       entry:

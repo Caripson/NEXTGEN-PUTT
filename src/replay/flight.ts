@@ -3,7 +3,7 @@
  * a display frame spans several simulation steps. Nothing here changes a shot.
  */
 import type { Point } from '../course/model'
-import { MAX_TICKS } from '../simulation/physics'
+import { MAX_TICKS, type Simulation } from '../simulation/physics'
 import { HZ } from '../simulation/world'
 
 export const afterglow = 2.56
@@ -23,6 +23,8 @@ export interface Positions {
 export interface Motion {
   track: Positions
   cursor: number
+  // The hit and any banks keep their original clock and gust seed in a replay.
+  contacts?: Pick<Simulation, 'events' | 'seed'>
   // Only time since a scored cup can trigger a celebration.
   cup?: number
 }
@@ -40,9 +42,10 @@ export class Flight implements Positions {
     this.data[base + 2] = p.z
     this.length = tick
   }
-  live(moving: boolean, sunk: boolean, fraction: number): Motion {
+  live(moving: boolean, sunk: boolean, fraction: number, contacts?: Motion['contacts']): Motion {
     return {
       track: this,
+      contacts,
       cursor: moving ? Math.max(0, this.length - 1 + fraction) : this.length + this.coast * HZ,
       cup: sunk ? this.coast : undefined,
     }

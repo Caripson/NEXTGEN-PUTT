@@ -1,20 +1,22 @@
-import { weatherFor } from '../../course/weather'
 /** Surface fragments are sampled from the recorded trajectory rather than
  * the display frame. An exposed wet lane sheds beads, rough sheds clippings
  * and sand sheds grains. No events or visual state are written to the shot. */
 import { underfoot } from '../../course/contour'
-import { cellAt, contains, CUP, floorAt, patchAt, planeY, R, type Course } from '../../course/geometry'
+import { CUP, floorAt, patchAt, planeY, R, type Course } from '../../course/geometry'
 import { clamp } from '../../course/model'
+import { weatherFor } from '../../course/weather'
 import type { Motion } from '../../replay/flight'
 import { G } from '../../simulation/physics'
 import { HZ } from '../../simulation/world'
+import { bankCapacity, shed } from './bank'
+import { covered } from './cover'
 
 export const contactTicks = Math.ceil(0.31 * HZ)
 const perTick = 7
-export const contactCapacity = contactTicks * perTick
+export const contactCapacity = contactTicks * perTick + bankCapacity
 const fract = (x: number) => x - Math.floor(x)
-export type Fragment = 'sand' | 'rough' | 'bead'
-type Visit = (
+export type Fragment = 'sand' | 'rough' | 'bead' | 'snow' | 'cloud'
+export type Visit = (
   kind: Fragment,
   x: number,
   y: number,
@@ -25,18 +27,14 @@ type Visit = (
   seed: number,
 ) => void
 
-/** Use the actual upper surface, including tunnel ceilings. A bottom deck
- * under a bridge remains dry even when the top deck is also playable. */
-function covered(c: Course, x: number, y: number, z: number) {
-  const cell = cellAt(c, x, z)
-  return !!cell?.faces.some((f) => contains(f, x, z) && planeY(f, x, z) > y + 0.082)
-}
 export function displace(course: Course, motion: Motion, emit: Visit) {
   const {
     track: { data, stride, length },
     cursor,
   } = motion
-  const rain = weatherFor(course.hole.conditions) === 'rain'
+  const weather = weatherFor(course.hole.conditions)
+  shed(course, motion, weather, emit)
+  const rain = weather === 'rain'
   const first = Math.max(1, Math.floor(cursor) - contactTicks + 1)
   for (let tick = first; tick <= Math.min(length, cursor); tick++) {
     const i = tick * stride
