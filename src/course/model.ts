@@ -162,8 +162,12 @@ export const weatherEffects = ['clear', 'mist', 'rain', 'snow', 'petals', 'firef
 export type Weather = (typeof weatherEffects)[number]
 export const skies = ['local', 'moon', 'polar', 'meteor'] as const
 export type SkyMode = (typeof skies)[number]
+export const panoramas = ['cumulus', 'rays', 'glow'] as const
+export type Panorama = (typeof panoramas)[number]
 export interface Sky {
   mode: SkyMode
+  /** One bundled radiance map. Omit for the location's own sky. */
+  panorama?: Panorama
   /** Clockwise from the negative Z axis. Omit to use local framing. */
   azimuth?: number
   /** Fraction of one lunar cycle, 0 at new and 0.5 at full. */

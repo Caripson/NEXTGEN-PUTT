@@ -6,6 +6,7 @@ import {
   kinds,
   weatherEffects,
   skies,
+  panoramas,
   places,
   scenery,
   surfaces,
@@ -159,7 +160,15 @@ const conditions = object(
   {
     ...baseConditions,
     weather: options(weatherEffects),
-    sky: object({ mode: options(skies), azimuth: number(-180, 180), phase: number(0, 1) }, ['mode']),
+    sky: object(
+      {
+        mode: options(skies),
+        panorama: options(panoramas),
+        azimuth: number(-180, 180),
+        phase: number(0, 1),
+      },
+      ['mode'],
+    ),
   },
   Object.keys(baseConditions),
 )

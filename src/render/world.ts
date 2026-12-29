@@ -193,6 +193,8 @@ export class World {
           if (serial === this.serial) report?.(0.12 + 0.24 * n)
         },
         course.hole.parts,
+        course.hole.conditions.sky?.panorama,
+        this.detail === 'high',
       ),
     ])
     if (serial !== this.serial) return
@@ -321,6 +323,7 @@ export class World {
       survey: ['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly,
     }
     const focus = this.rig.update(c, frame.view, delta, this.w, this.h)
+    this.materials.skybox.preview(t.ambience ?? c.hole.conditions, this.detail === 'high')
     this.air.update(t, this.camera, focus, frame.ball)
     const u = this.materials.uniforms
     u.ngDay.value = t.daylight

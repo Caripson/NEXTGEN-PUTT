@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DEG, defaults, envelope, places, skies } from '../src/course/model'
+import { DEG, defaults, envelope, places, skies, panoramas } from '../src/course/model'
 import { readCourse, writeCourse } from '../src/course/format'
-import { daylightRig } from '../src/course/sky'
+import { daylightRig, skyFor } from '../src/course/sky'
 import { compile } from '../src/course/geometry'
 import { startBall, simulate } from '../src/simulation/physics'
 import { daylightAt, shotSeed, windAt } from '../src/simulation/world'
@@ -107,6 +107,8 @@ test('Every preset has a stable clock, bounded import and no physical effect', (
     { mode: 'moon', phase: 1.04 },
     { mode: 'polar', url: 'file:asset' },
     { mode: 'starry' },
+    { mode: 'local', panorama: 'https://example.com/image.hdr' },
+    { mode: 'moon', panorama: 'script' },
     ['local'],
   ]) {
     const file = { ...hole, conditions: { ...hole.conditions, sky } }
@@ -119,4 +121,33 @@ test('Every preset has a stable clock, bounded import and no physical effect', (
       const rig = daylightRig({ ...hole.conditions, sky: { mode, phase } }, 0.36, 1.3, 0.07)
       assert.equal(rig.illumination, phase === 0.5 ? 1 : 0)
     }
+})
+
+test('An HDRI selection survives lighting presets, compass, export, compare, and undo', () => {
+  const h = template('Cloud garden', 'line')
+  const studio = new SkyStudio(h.conditions, 817, false)
+  const before = studio.visible
+  for (const key of panoramas) {
+    studio.panorama(key)
+    studio.choose('day', 37)
+    studio.set({ sky: azimuth(studio.edited, undefined) })
+    expectSky(key)
+    for (const place of places) {
+      assert.equal(skyFor(place, studio.visible.sky?.panorama), key)
+      const rig = daylightRig({ ...studio.visible, place }, 0.1, 0.5, 1)
+      assert.ok(rig.y > 0)
+    }
+    studio.panorama()
+    assert.equal(studio.visible.sky, undefined)
+    studio.undo()
+    expectSky(key)
+    studio.compare = true
+    assert.deepEqual(studio.visible, before)
+    studio.compare = false
+  }
+  function expectSky(value: string) {
+    const conditions = readCourse(writeCourse(envelope([{ ...h, conditions: studio.visible }])))
+      .holes[0].conditions
+    assert.equal(conditions.sky?.panorama, value)
+  }
 })

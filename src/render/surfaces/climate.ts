@@ -1,3 +1,4 @@
+import { panorama } from './panorama'
 import { nightSky } from './night'
 import { CUP } from '../../course/geometry'
 const fineNoise = `
@@ -8,44 +9,41 @@ float hash(vec2 p){
 }
 `
 
-/** Two hemispherical cloud fields get their colours from the same clock as
+/** The equatorial HDR panorama receives its light from the same clock as
  * the scene. The sun, stars, forward scattering and haze are evaluated per ray. */
 export const skyFragment = `
 uniform vec3 sun, zenith, horizon;
 uniform float time, day, storm, veil;
 uniform vec3 hazeColor;
-uniform sampler2D ngCloud,ngDawn,ngWave;
+uniform sampler2D ngWave;
 uniform vec2 wind;
 varying vec3 dir;
 ${fineNoise}
+${panorama}
 ${nightSky}
 void main(){
   vec3 ray=normalize(dir);
   float d=distance(ray,sun);
   float h=max(0.,ray.y);
-  float azimuth=atan(ray.x,-ray.z);
   float angle=asin(clamp(h,0.,1.));
-  float drift=.00083*time;
-  vec2 uv=vec2(.5+(azimuth-.33)*.31831+drift,angle*1.48);
-  vec2 delta=texture2D(ngWave,uv*.29+vec2(.0,drift)).ra-.5;
-  uv+=delta*.003;
-  vec3 a=texture2D(ngDawn,uv).rgb;
-  vec3 b=texture2D(ngCloud,vec2(uv.x+.105,uv.y*.88)).rgb;
   float dayMix=smoothstep(.53,.82,day);
   float nightMix=1.-smoothstep(.04,.48,day);
-  vec3 cloud=a*vec3(1.02,1.005,.965);
-  vec3 blueHour=mix(vec3(.085,.085,.275),vec3(.90,.357,.345),pow(a.r,1.9));
-  blueHour+=vec3(.08,.069,.14)*(a.b+a.r);
-  blueHour*=1.-.24*smoothstep(.02,.4,h);
+  // A subtle wind-driven drift around the disc. Use the same recorded
+  // clock as waves, shadows and the flag. Keep the horizon continuous.
+  vec2 flow=sin(wind*.09+.031*time)*.016;
+  vec3 from=normalize(ray+vec3(flow.x,0.,flow.y)*min(d,1.)*h);
+  vec3 radiance=ngRadiance(from,sun,.18);
+  vec3 photo=ngSkyDisplay(radiance);
+  vec3 noon=photo*mix(vec3(1.),.38+.96*zenith,.45);
+  vec3 goldSky=photo*mix(vec3(1.16,.83,.57),vec3(.76,.71,.98),smoothstep(.03,.45,h));
+  float density=dot(photo,vec3(.27,.58,.15));
+  vec3 blueHour=mix(vec3(.07,.058,.17),vec3(1.,.352,.434),density*density*density);
+  blueHour*=mix(vec3(.91,.95,1.26),vec3(.36,.43,.84),smoothstep(.02,.49,h));
+  vec3 cloud=mix(goldSky,noon,dayMix);
   cloud=mix(cloud,blueHour,nightMix);
-  vec3 noon=b*mix(vec3(1.1,.94,.87),vec3(1.06,1.02,1.),day);
-  noon=mix(noon,noon*1.2*zenith,.29);
-  cloud=mix(cloud,noon,dayMix);
-  vec3 upper=mix(vec3(.034,.045,.145),zenith*.83,smoothstep(.06,.78,day));
-  cloud=mix(cloud,upper,smoothstep(.38,.75,h));
   vec3 haze=mix(vec3(.76,.318,.36),horizon,smoothstep(.065,.6,day));
   haze=mix(haze,vec3(.91,.92,.89),dayMix*.44);
-  vec3 col=mix(haze,cloud,smoothstep(0.,.09,h));
+  vec3 col=mix(haze,cloud,smoothstep(.0,.052,h));
   float strength=smoothstep(.08,.36,day)*(1.-storm*.94);
   float nearSun=1.-smoothstep(.43,.88,day);
   float radius=mix(.013,.031,nearSun);
@@ -54,7 +52,7 @@ void main(){
   col=mix(col,vec3(1.,.995,.866),strength*(1.-smoothstep(radius-.001,radius+.002,d)));
   col+=vec3(1.,.77,.5)*exp(-23.*d)*strength*.38;
   if(storm>.01){
-    float mass=dot(b,vec3(.58,.29,.13));
+    float mass=smoothstep(.53,.94,density);
     vec3 slate=mix(vec3(.23,.275,.315),vec3(.78,.826,.85),mass);
     slate=mix(vec3(.72,.76,.76),slate,smoothstep(.0,.32,h));
     col=mix(col,slate*(.51+.58*day),storm*.94);
@@ -91,6 +89,7 @@ varying vec3 world;
 varying vec4 projectPos;
 varying vec2 tilt;
 ${fineNoise}
+${panorama}
 void main(){
   #ifdef LOW_CUP
     if(distance(world.xz,pocket)<${CUP}) discard;
@@ -133,6 +132,14 @@ void main(){
     }
     base*=.43+.75*day;
     vec3 reflected=mix(horizon,vec3(.18,.32,.52),sqrt(abs(ray.y)))*(.3+.81*day);
+    if(reflecting<.5 && ray.y>0. && cavern<.5) {
+      // The light-weight path still reflects the same sky when the
+      // second render of the buildings and hills is disabled.
+      vec3 ambient=ngSkyDisplay(ngRadiance(ray,sun,2.2+amp*4.));
+      vec3 tint=mix(vec3(1.,.51,.49),vec3(.74,.87,1.),smoothstep(.19,.84,day));
+      reflected=mix(reflected,ambient*tint*(.38+.72*day),
+        .81*smoothstep(.0,.116,ray.y)*(1.-storm*.83)*(1.-ngNight.y));
+    }
     if(reflecting>.5&&projectPos.w>.025){
       vec2 screen=projectPos.xy/projectPos.w*.5+.5;
       vec2 shift=(slope+tilt*5.)*vec2(.047,.14)*(.82+amp*3.)*(1.-.53*smoothstep(8.,45.,dist));

@@ -18,6 +18,8 @@ NEXTGEN PUTT uses original, locally packaged material maps created with the buil
 | [jungle](jungle.txt) | Trees and irregular foliage on the islands | 768 · 81 |
 | [frond](frond.txt) | Palm leaflets | 416 · 81 |
 
+The cloud and afterglow images above remain as historical source art. The game now uses [photographic HDR skies](../skies/README.md).
+
 The [material library](../../src/render/surfaces/library.ts) loads the maps needed by the selected environment and the current hole. Pigment and relief are sampled in the [surface shader](../../src/render/surfaces/finish.ts) and [track shader](../../src/render/surfaces/ground.ts). [Foliage](../../src/render/foliage.ts) uses curved surfaces, projected leaf shadows and wind driven by the shot clock. The [sky and water shaders](../../src/render/surfaces/climate.ts) compute the sun, colour, waves and reflection. Shorelines, boats, buildings, cliffs, lanes, obstacles and the dimpled ball are geometry in the running scene.
 
 ## Replacing a map

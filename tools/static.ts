@@ -25,6 +25,20 @@ assert.deepEqual(
   JSON.parse(readFileSync('docs/ngputt.schema.json', 'utf8')),
 )
 const assets = readdirSync('dist/assets')
+for (const site of ['kloofendal', 'kloppenheim', 'qwantani']) {
+  for (const size of [2048, 4096]) {
+    const sky = 'sky-' + site + '-' + size / 1024 + 'k'
+    const asset = assets.find((f) => f.startsWith(sky + '-') && f.endsWith('.webp'))
+    assert.ok(asset, sky)
+    const b = readFileSync('dist/assets/' + asset)
+    assert.equal(b.toString('ascii', 8, 16), 'WEBPVP8L')
+    assert.equal(b[20], 47)
+    const dims = b.readUInt32LE(21)
+    assert.equal((dims & 16383) + 1, size)
+    assert.equal(((dims >>> 14) & 16383) + 1, size / 4)
+    assert.ok(b.length < (size === 2048 ? 750000 : 3000000), sky)
+  }
+}
 const modules = assets.filter((file) => file.endsWith('.js'))
 assert.ok(modules.some((name) => name.startsWith('worker-')))
 const banned = /\b(?:fetch|import|Worker|WebSocket)\s*\(\s*['"`][a-z]+:\/\//i

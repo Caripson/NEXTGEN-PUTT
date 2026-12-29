@@ -1,4 +1,12 @@
-import { DEG, normalAngle, clamp, type SkyMode, type Sky, type Conditions } from '../course/model'
+import {
+  DEG,
+  normalAngle,
+  clamp,
+  type SkyMode,
+  type Panorama,
+  type Sky,
+  type Conditions,
+} from '../course/model'
 import { HZ, daylightAt, shotSeed, windAt } from '../simulation/world'
 
 export const lightingChoices = ['day', 'gold', 'moon', 'polar', 'meteor'] as const
@@ -13,7 +21,7 @@ export function azimuth(env: Conditions, value: number | undefined) {
     ...env.sky,
     azimuth: value === undefined ? undefined : clamp(value, -180, 180),
   }
-  return sky.mode === 'local' && sky.azimuth === undefined ? undefined : sky
+  return sky.mode === 'local' && sky.azimuth === undefined && !sky.panorama ? undefined : sky
 }
 
 /** Temporary conditions for a single camera and the first playtest stroke.
@@ -107,11 +115,20 @@ export class SkyStudio {
     if (mode !== 'local') return mode
     return this.edited.daylight >= 0.7 ? 'day' : 'gold'
   }
+  panorama(value?: Panorama) {
+    const sky: Sky = { mode: 'local', ...this.edited.sky }
+    if (value) sky.panorama = value
+    else delete sky.panorama
+    this.set({
+      sky: sky.mode === 'local' && sky.azimuth === undefined && !sky.panorama ? undefined : sky,
+    })
+  }
   choose(choice: LightingChoice, heading: number) {
     const mode: SkyMode = choice === 'day' || choice === 'gold' ? 'local' : choice
     const { sky: old } = this.edited
     const position = normalAngle(Math.round(heading) + 7)
     const sky: Sky = { mode, azimuth: old?.azimuth ?? position }
+    if (old?.panorama) sky.panorama = old.panorama
     if (mode !== 'local')
       sky.phase = old?.phase ?? (choice === 'meteor' ? 0.167 : choice === 'polar' ? 0.35 : 0.5)
     this.set({

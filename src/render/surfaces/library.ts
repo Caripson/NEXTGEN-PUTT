@@ -1,12 +1,11 @@
 import * as T from 'three'
 import { SeaLight } from './caustics'
-import { type Part, type Place } from '../../course/model'
+import { Skybox } from './skybox'
+import { type Part, type Panorama, type Place } from '../../course/model'
 import teak from '../maps/teak.webp'
 import turf from '../maps/turf.webp'
 import karst from '../maps/karst.webp'
 import canopy from '../maps/canopy.webp'
-import clouds from '../maps/clouds.webp'
-import afterglow from '../maps/afterglow.webp'
 import strata from '../maps/strata.webp'
 
 import frond from '../maps/frond.webp'
@@ -32,7 +31,7 @@ const vegetation = {
   bamboo: 'spray',
   flowers: 'bougainvillea',
 } as const
-const urls = { teak, turf, karst, canopy, clouds, afterglow, strata, schist, facade, ...flora }
+const urls = { teak, turf, karst, canopy, strata, schist, facade, ...flora }
 type MapName = keyof typeof urls
 
 /** One owner per renderer, shared between scenes. GPU textures are passed as
@@ -40,6 +39,7 @@ type MapName = keyof typeof urls
 export class Materials {
   private maps = new Map<MapName, Promise<T.Texture>>()
   private loader = new T.TextureLoader()
+  readonly skybox = new Skybox(this.loader)
   private leaves = new Map<Species, T.Texture>()
   sheet(name: Species) {
     return this.leaves.get(name)
@@ -62,8 +62,7 @@ export class Materials {
     ngGrass: { value: null as T.Texture | null },
     ngCliff: { value: null as T.Texture | null },
     ngLeaves: { value: null as T.Texture | null },
-    ngDawn: { value: null as T.Texture | null },
-    ngCloud: { value: null as T.Texture | null },
+    ...this.skybox.uniforms,
     ngWave: { value: this.waves },
     ngDay: { value: 0.6 },
     ngClock: { value: 0 },
@@ -91,7 +90,7 @@ export class Materials {
         map.anisotropy = name === 'teak' || name === 'turf' ? 6 : 2
         // The shaders use raw pigment ratios and apply their own sRGB transfer.
         map.wrapS = T.MirroredRepeatWrapping
-        if (name !== 'clouds' && name !== 'afterglow') map.wrapT = T.MirroredRepeatWrapping
+        map.wrapT = T.MirroredRepeatWrapping
         if (name === 'facade') map.wrapT = T.RepeatWrapping
         if (this.closed) map.dispose()
         return map
@@ -107,7 +106,13 @@ export class Materials {
     const map = await this.get('facade')
     if (!this.closed) this.uniforms.ngFacade.value = map
   }
-  async prepare(place: Place, progress: (fraction: number) => void, parts: Part[] = []) {
+  async prepare(
+    place: Place,
+    progress: (fraction: number) => void,
+    parts: Part[] = [],
+    selection?: Panorama,
+    high = false,
+  ) {
     const u = this.uniforms,
       site = environments[place]
     const bindings: [MapName, { value: T.Texture | null }][] = [
@@ -115,8 +120,6 @@ export class Materials {
       ['turf', u.ngGrass],
       [site.stone === 'strata' ? 'strata' : 'karst', u.ngCliff],
       ['canopy', u.ngLeaves],
-      ['clouds', u.ngCloud],
-      ['afterglow', u.ngDawn],
     ]
     if (site.stone === 'schist') bindings.push(['schist', u.ngSchist])
     if (site.windows || parts.some((p) => p.decor === 'skyscraper'))
@@ -128,14 +131,22 @@ export class Materials {
     }
     for (const name of extras) bindings.push([name, { value: null }])
     let finished = 0
-    const maps = await Promise.all(
-      bindings.map(async ([name]) => {
-        const map = await this.get(name)
-        progress(++finished / bindings.length)
-        return map
+    const advance = () => progress(++finished / (bindings.length + 1))
+    const [sky, maps] = await Promise.all([
+      this.skybox.prepare(place, selection, high).then((ready) => {
+        advance()
+        return ready
       }),
-    )
+      Promise.all(
+        bindings.map(async ([name]) => {
+          const map = await this.get(name)
+          advance()
+          return map
+        }),
+      ),
+    ])
     return () => {
+      sky()
       // Keep the decoded sources for back/forward navigation. Release the GL
       // storage for stone, facades and foliage used only by the previous hole.
       // Shared maps keep their handles all the way through a round.
@@ -168,6 +179,7 @@ export class Materials {
       )
     this.maps.clear()
     this.leaves.clear()
+    this.skybox.dispose()
     this.water.dispose()
   }
 }

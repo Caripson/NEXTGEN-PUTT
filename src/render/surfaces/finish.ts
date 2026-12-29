@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { WATER } from '../../course/geometry'
+import { panorama } from './panorama'
 import { lamps } from './practicals'
 import { reedMaterial } from '../reeds'
 import { flowerMaterial } from '../objects/blooms'
@@ -56,7 +57,8 @@ export type Finish =
   | 'cinders'
 const vary = 'varying vec3 ngWorld,vNgNormal,vNgLocal;\n'
 const declarations = `
-uniform sampler2D ngCloud,ngFacade,ngSchist,ngTeak,ngCliff,ngLeaves,ngGrass,ngWave;
+${panorama}
+uniform sampler2D ngFacade,ngSchist,ngTeak,ngCliff,ngLeaves,ngGrass,ngWave;
 uniform float ngDay, ngClock, ngLights,ngWet;
 uniform vec3 ngSun, ngDisc;
 uniform vec2 ngGust;
@@ -531,8 +533,7 @@ const finishes: Record<Finish, string> = {
     float rake=clamp(abs(dot(incoming,dn)),.01,1.);
     vec3 reflected=reflect(incoming,dn);
     float bearing=atan(reflected.z,reflected.x);
-    vec2 glass=vec2(bearing*.42,.4+.53*reflected.y);
-    vec3 weather=texture2D(ngCloud,glass).rgb;
+    vec3 weather=ngSkyDisplay(ngRadiance(reflected,ngDisc,2.1));
     float trees=texture2D(ngWave,vec2(bearing*1.18,.5+reflected.y*.38)).x;
     float air=smoothstep(-.12,.041,reflected.y-.20*(trees-.35));
     vec3 horizon=mix(vec3(.015,.048,.045),vec3(.24,.56,.98),air);
@@ -549,8 +550,7 @@ const finishes: Record<Finish, string> = {
   glass: `
     vec3 incoming=normalize(p-cameraPosition);
     vec3 reflected=reflect(incoming,dn);
-    vec2 skyUv=vec2(atan(reflected.z,reflected.x)*.24,.39+reflected.y*.55);
-    vec3 mirror=texture2D(ngCloud,skyUv).rgb;
+    vec3 mirror=ngSkyDisplay(ngRadiance(reflected,ngDisc,1.8));
     float rim=1.-abs(dot(incoming,dn));
     vec3 hue=mix(vec3(.047,.065,.11),vec3(.49,.74,.98),smoothstep(-.16,.183,reflected.y));
     diffuseColor.rgb=diffuseColor.rgb*.61+.38*(.49+rim)*hue*mirror*ngDay;
@@ -577,8 +577,7 @@ const finishes: Record<Finish, string> = {
     vec3 shards = texture2D(ngWave,vec2(deep.x+deep.z*1.1,deep.y)*.64).rgb;
     float split = texture2D(ngWave,deep.yz*vec2(1.34,.957)+shards.xy*.16).b;
     vec3 skyRay=reflect(incoming,side);
-    vec2 st = vec2(atan(skyRay.z,skyRay.x)*.419,.48+skyRay.y*.52);
-    vec3 mantle=texture2D(ngCloud,st).rgb;
+    vec3 mantle=ngSkyDisplay(ngRadiance(skyRay,ngDisc,2.4));
     float wrap=pow(1.-clamp(-dot(side,incoming),0.,1.),2.7);
     float bright=smoothstep(.53,.98,dot(skyRay,normalize(ngSun+vec3(.01,.52,.094))));
     float fracture=smoothstep(.623,.91,split+.46*(shards.r-.5));
@@ -694,7 +693,7 @@ const finishes: Record<Finish, string> = {
     vec3 twin=pow(texture2D(ngFacade,rv*vec2(2.63,1.9)+vec2(.01*index,.153)).rgb,vec3(2.4));
     float highrise=smoothstep(.04,.44,mirror.y+.13*index);
     float sill=.36+highrise;
-    vec3 clouds=texture2D(ngCloud,vec2(bearing*.47,.52+mirror.y)).rgb;
+    vec3 clouds=ngSkyDisplay(ngRadiance(mirror,ngDisc,1.64));
     vec3 horizon=mix(vec3(.20,.073,.092),vec3(.049,.096,.264),smoothstep(.05,.46,mirror.y));
     vec3 evening=mix(horizon,vec3(.39,.65,.82),ngDay)*(.26+.79*clouds);
     float grazing=.083+.69*pow(1.-clamp(facing,0.,1.),2.);

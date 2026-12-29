@@ -22,6 +22,7 @@ test('Arrange light and wind, review before and after, discard a gesture and com
   await page.keyboard.press('w')
   const panel = page.locator('.sky-panel')
   await expect(panel).toBeVisible()
+  await panel.getByRole('combobox', { name: 'HDRI sky' }).selectOption('glow')
   await tap('Aurora')
   await tap('Over here')
   const compass = slider('Light direction')
@@ -40,7 +41,7 @@ test('Arrange light and wind, review before and after, discard a gesture and com
   await capture('original')
   await tap('Compare original')
   await slider('Moon phase').press('Home')
-  await panel.getByRole('combobox').selectOption('snow')
+  await panel.locator('select:not([data-sky-map])').selectOption('snow')
   await tap('Wind')
   await tap('Headwind')
   await slider('Wind speed').press('End')
@@ -58,7 +59,7 @@ test('Arrange light and wind, review before and after, discard a gesture and com
   await tap('Apply light and wind')
   const modified = await save()
   expect(modified.conditions).toMatchObject({
-    sky: { mode: 'polar', azimuth: -10, phase: 0 },
+    sky: { mode: 'polar', azimuth: -10, phase: 0, panorama: 'glow' },
     wind: 16,
     bearing: -180,
     gust: 0,

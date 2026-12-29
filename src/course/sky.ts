@@ -1,4 +1,11 @@
-import { DEG, clamp, skies, type Conditions } from './model'
+import { DEG, clamp, skies, type Panorama, type Place, type Conditions } from './model'
+
+export function skyFor(place: Place, panorama?: Panorama): Panorama {
+  if (panorama) return panorama
+  if (place === 'krabi' || place === 'vik') return 'rays'
+  if (place === 'giza' || place === 'wadi' || place === 'singapore') return 'glow'
+  return 'cumulus'
+}
 
 /** One horizontal basis for the disc, shadow camera, water reflection
  * and the compass in Studio. Keep the original framing unless an author
@@ -10,7 +17,9 @@ export function daylightRig(c: Conditions, offset: number, aspect: number, day: 
   const style = c.sky?.mode ?? 'local'
   const mode = style === 'local' && c.place === 'vik' ? 'polar' : style
   const moons = mode === 'local' ? 0 : night * night * (3 - 2 * night)
-  const pitch = (day * day * 0.42 - 0.039) / Math.hypot(1, framed)
+  const noon =
+    skyFor(c.place, c.sky?.panorama) === 'cumulus' ? 0.55 * clamp((day - 0.57) / 0.42, 0, 1) ** 2 : 0
+  const pitch = (day * day * 0.42 - 0.039) / Math.hypot(1, framed) + noon
   const height = pitch * (1 - moons) + (0.113 + 0.074 * day) * moons
   const phase = c.sky?.phase ?? 0.5
   return {

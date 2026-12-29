@@ -1,6 +1,13 @@
 import { useState, useRef, useEffect, useLayoutEffect, type PointerEvent } from 'react'
 import { daylightRig } from '../course/sky'
-import { clamp, normalAngle, weatherEffects, type Weather } from '../course/model'
+import {
+  clamp,
+  normalAngle,
+  weatherEffects,
+  panoramas,
+  type Panorama,
+  type Weather,
+} from '../course/model'
 import { dial, azimuth, lightingChoices, type SkyStudio } from '../editor/sky'
 import { environments } from '../render/environments'
 import type { Game } from '../game'
@@ -354,6 +361,24 @@ export function SkyPanel({ g }: { g: Game }) {
                     </button>
                   ))}
                 </div>
+                <label className="sky-select">
+                  {b.panorama}
+                  <select
+                    data-sky-map=""
+                    value={env.sky?.panorama ?? ''}
+                    onChange={(e) => {
+                      studio.panorama((e.currentTarget.value || undefined) as Panorama | undefined)
+                      refresh()
+                    }}
+                  >
+                    <option value="">{b.localSky}</option>
+                    {panoramas.map((id) => (
+                      <option value={id} key={id}>
+                        {b.captures[id]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 {slider(t.daylight, env.daylight, 1, 0.001, percent(env.daylight), (daylight) =>
                   studio.set({ daylight }),
                 )}
