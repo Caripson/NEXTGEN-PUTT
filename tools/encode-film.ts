@@ -1,5 +1,5 @@
 /** Optional local documentation tool. Assemble the whole workshop, or use
- * ONLY=01 or ONLY=07 for one short lesson with its original location music.
+ * ONLY=01, 07, 08 or 09 for one short lesson with original game music.
  * Include the same readable instructions in a standalone WebVTT transcript. */
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
@@ -17,15 +17,23 @@ const chapters = [
   'Hindertider och slagkarta',
   'Spela tillsammans',
   'Tajma slaget med pendeln',
+  'Kamera, ljus och väder',
+  'Dra i banans kanter',
 ]
 const only = process.env.ONLY
-const lesson =
-  only === '01'
-    ? { title: 'Sikta och ladda', file: 'sikta', song: 'tidelines' }
-    : only === '07'
-      ? { title: 'Tajma slaget med pendeln', file: 'pendel', song: 'morning-rye' }
-      : undefined
-assert(!only || lesson, 'Choose ONLY=01, ONLY=07 or omit ONLY for the six-chapter workshop')
+const lessons: Record<string, { file: string; song: string }> = {
+  '01': { file: 'sikta', song: 'tidelines' },
+  '07': { file: 'pendel', song: 'morning-rye' },
+  '08': { file: 'vader', song: 'night-crossing' },
+  '09': { file: 'kanter', song: 'polar-silk' },
+}
+assert(
+  !only || Object.hasOwn(lessons, only),
+  'Choose ONLY=01, 07, 08 or 09, or omit ONLY for the six-chapter workshop',
+)
+const lesson = only
+  ? { ...lessons[only], title: only === '01' ? 'Sikta och ladda' : chapters[Number(only) - 1] }
+  : undefined
 const name = 'NEXTGEN-PUTT-' + (lesson ? lesson.file + '-' : '') + 'sv'
 const clock = (tick: number) => new Date((tick * 1000) / 30).toISOString().slice(11, 23)
 let transcript = 'WEBVTT\n'
@@ -33,7 +41,7 @@ const frames: string[] = []
 let metadata = `;FFMETADATA1\ntitle=NEXTGEN PUTT · ${lesson?.title ?? 'Spela och bygg'}\nartist=Johan Caripson\ncopyright=2026 Johan Caripson · MIT\n`
 for (const [i, title] of chapters.entries()) {
   const part = String(i + 1).padStart(2, '0')
-  if (lesson ? part !== only : part === '07') continue
+  if (lesson ? part !== only : i >= 6) continue
   const take = JSON.parse(await readFile(join(out, part + '.json'), 'utf8'))
   assert.ok(
     take.stride === 1 && Number.isInteger(take.frames) && take.frames > 0 && take.frames <= 3600,

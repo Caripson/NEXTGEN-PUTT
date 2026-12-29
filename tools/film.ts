@@ -262,12 +262,13 @@ async function shot() {
   await caption('Hoppet', 'I den här vinden provar vi ' + power + ' % kraft.')
   let light = false
   for (let i = 0; i < 220 && !(await btn('Nästa hål').isVisible()); i++) {
-    if (!light && (await game.locator('.toast.holed').isVisible())) {
+    if (!light && (await game.locator('.end-salute').isVisible())) {
       light = true
-      await caption('I koppen', 'Ljuset tänds först när bollen har fallit i.')
+      await caption('I koppen', 'Njut av fyrverkerierna eller tryck på pilen för att gå vidare.')
     }
     await frame()
   }
+  assert.ok(light, 'The cup camera and skip button should be visible before advancing')
   if (!(await btn('Nästa hål').isVisible())) throw Error('Missed cup in this wind. Try again.')
   await caption('Nästa hål', 'Snabbspel går vidare efter fem sekunder. Tryck för att stanna.')
   for (
@@ -504,12 +505,142 @@ async function playTogether() {
   await caption('Din tur', 'Bygg ditt första hål på caripson.github.io/NEXTGEN-PUTT/')
   await hold(92)
 }
+/** A short tour of the effects with normal Studio playtests. Load each
+ * location between takes so a cut never hides a simulated game frame. */
+async function scenery() {
+  const view = async (id: string) => {
+    await open('?studio=' + id)
+    await btn('Provspela').click()
+    await waitReady(game.locator('[data-ball-pull]'))
+    await warm(38)
+    await pointer()
+  }
+  await view('neon-cascade')
+  await caption('Tokyo', 'Regnet fångar ljuset från skyltarna. Se hur det följer vinden.')
+  await hold(107)
+  await view('aurora-pass')
+  await caption('Lofoten', 'Snön lägger sig på öppna ytor och längs sargen.')
+  await hold(93)
+  await view('wadi')
+  await caption('Wadi Rum', 'Se sanden i motljus. Följkameran svänger med bollen.')
+  await hold(29)
+  await pull(0.56)
+  await hold(79)
+  await view('krabi')
+  await caption('Krabi', 'Vind vid kusten ger havsstänk. Vi provar ett kort hopp.')
+  await hold(33)
+  await pull(0.65)
+  await hold(51)
+  await caption('I vattnet', 'Bollen sjunker. Du får ett pliktslag och spelar från samma plats.')
+  await hold(73)
+  assert.equal(await game.getByTestId('strokes').textContent(), '2', 'Expected the Krabi water penalty')
+  await open('')
+  await caption('Grafik', 'Välj Inställningar. Auto anpassar bilden under spelet.')
+  await hold(18)
+  await tap(btn('Inställningar'), 14, 13)
+  const automatic = game
+    .locator('[data-choice="quality"]')
+    .getByRole('button', { name: 'Auto', exact: true })
+  await tap(automatic, 17, 8)
+  assert.equal(await automatic.getAttribute('aria-pressed'), 'true')
+  await pointer()
+  await hold(28)
+  await caption('Anpassa', 'Öppna Kamera, ljus och väder. Här kan du välja bort effekter.')
+  await tap(game.locator('.display-options summary'), 16, 15)
+  await pointer()
+  // Use the real scroll area to reveal all three switches without
+  // resizing the game viewport or cropping its resolution readout.
+  const body = game.locator('.settings-scroll')
+  const distance = await body.evaluate(
+    (el) =>
+      el.querySelector('details')!.getBoundingClientRect().top - el.getBoundingClientRect().top - 4,
+  )
+  for (let n = 1; n <= 24; n++) {
+    await body.evaluate(
+      (el, top) => (el.scrollTop = top),
+      distance * (0.5 - 0.5 * Math.cos((n * Math.PI) / 24)),
+    )
+    await frame()
+  }
+  await hold(39)
+  await caption('Upplösning', 'Sänk 3D-upplösningen för bättre flyt. Menyerna förblir skarpa.')
+  const percent = game
+    .locator('[data-choice="resolution"]')
+    .getByRole('button', { name: '70%', exact: true })
+  await tap(percent, 19, 15)
+  await pointer()
+  await hold(62)
+  assert.equal(await percent.getAttribute('aria-pressed'), 'true')
+}
+
+async function edges() {
+  await open('?studio=krabi')
+  await caption('Krabi', 'Öppna en kopia. I Lager hittar du varje del av banan.')
+  await hold(38)
+  await tap(btn('Lager'), 17, 19)
+  await caption('Välj en del', 'Hitta raksträckan vid start. De blå handtagen sitter på kanterna.')
+  await tap(game.getByRole('searchbox', { name: 'Sök på banan' }), 15, 4)
+  for (const key of 'rak') {
+    await p.keyboard.type(key)
+    await hold(7)
+  }
+  await p.keyboard.press('Enter')
+  const locate = btn('Hitta Raksträcka 2')
+  await locate.evaluate((node) => node.scrollIntoView({ block: 'nearest', behavior: 'instant' }))
+  await hold(7)
+  await tap(locate, 18, 23)
+  await tap(btn('Egenskaper'), 15, 15)
+  await pointer()
+  await hold(30)
+  const grip = (id: string) => game.locator('.edit-surface path[data-edge="' + id + '"]')
+  async function drag(id: string, dx: number, dy: number) {
+    const from = await middle(grip(id))
+    await move(from, 18)
+    await press()
+    await hold(6)
+    await move({ x: from.x + dx, y: from.y + dy }, 47)
+    assert.equal(await game.locator('.edit-surface path[data-edge]').count(), 1)
+    await hold(27)
+    await up()
+    await pointer()
+    await hold(24)
+  }
+  await caption('Längd', 'Dra i änden. Avläs måttet på linjalen innan du släpper.')
+  await drag('length-end', 0, -55)
+  await caption('Bredd', 'Dra i sidan. Den motsatta kanten ligger kvar.')
+  await drag('width-start', -49, 0)
+  await caption('Ångra', 'Ett drag är ett steg. Ångra bredden och behåll längden.')
+  await tap(btn('Ångra'), 16, 26)
+  await tap(btn('3D'), 15, 24)
+  await pointer()
+  await hold(25)
+  await caption('I 3D', 'Även från sidan kan du ändra måttet direkt på banan.')
+  await drag('length-start', -8, 43)
+  await caption('Provspela', 'Testa från bollens höjd. Originalet ligger kvar.')
+  await tap(btn('Provspela'), 18, 6)
+  await waitReady(game.locator('[data-ball-pull]'))
+  await pointer()
+  await hold(72)
+}
+
 async function run(id: string, task: () => Promise<void>) {
   if (ONLY && !ONLY.split(',').includes(id)) return
   chapter = id
   index = 0
   captions.length = 0
   await pointer()
+  // Shorts are independent takes. Restore the initial choice after
+  // the timing lesson so subsequent drags use the standard controls.
+  if (id === '08' || id === '09') {
+    await p.evaluate((quality) => {
+      const key = 'ngputt.preferences.v1'
+      const prefs = JSON.parse(localStorage.getItem(key) ?? '{}')
+      localStorage.setItem(
+        key,
+        JSON.stringify({ ...prefs, controls: 'pull', quality, resolution: '100' }),
+      )
+    }, DETAIL)
+  }
   await task()
   assert.deepEqual(errors, [])
   await writeFile(
@@ -526,7 +657,11 @@ try {
   await run('04', light)
   await run('05', timing)
   await run('06', playTogether)
-  if (ONLY) await run('07', pendulum)
+  if (ONLY) {
+    await run('07', pendulum)
+    await run('08', scenery)
+    await run('09', edges)
+  }
 } catch (e) {
   console.error(errors)
   await p.screenshot({ path: OUTPUT + '/last.jpg', quality: 88 }).catch(() => {})

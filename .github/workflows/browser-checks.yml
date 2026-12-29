@@ -131,7 +131,7 @@ jobs:
           result=0
           export LANGUAGE=sv
           OUTPUT=review/insets xvfb-run -a npm run test:insets || result=1
-          OUTPUT=review/guide WIDTH=1060 HEIGHT=630 DETAIL=high GUIDE=1 xvfb-run -a npm run gallery || result=1
+          OUTPUT=review/guide WIDTH=1060 HEIGHT=630 DETAIL=high GUIDE=1 TOP=1 xvfb-run -a npm run gallery || result=1
           OUTPUT=review/gallery WIDTH=1280 HEIGHT=770 DETAIL=high TOP=1 STUDIO=1 DUSK=1 xvfb-run -a npm run gallery || result=1
           for level in high medium low; do
             OUTPUT="review/webgl-$level.json" DETAIL="$level" xvfb-run -a npm run resources || result=1
