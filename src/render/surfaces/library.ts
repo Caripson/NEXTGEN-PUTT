@@ -5,6 +5,7 @@ import { Skybox } from './skybox'
 import { type Part, type Panorama, type Place } from '../../course/model'
 import teak from '../maps/teak.webp'
 import turf from '../maps/turf.webp'
+import erosion from '../maps/erosion.png'
 import karst from '../maps/karst.webp'
 import canopy from '../maps/canopy.webp'
 import strata from '../maps/strata.webp'
@@ -33,7 +34,7 @@ const vegetation = {
   bamboo: 'spray',
   flowers: 'bougainvillea',
 } as const
-const urls = { teak, turf, karst, canopy, strata, schist, facade, ...flora }
+const urls = { erosion, teak, turf, karst, canopy, strata, schist, facade, ...flora }
 type MapName = keyof typeof urls
 
 /** One owner per renderer, shared between scenes. GPU textures are passed as
@@ -57,6 +58,7 @@ export class Materials {
     ngDeckProjection: { value: new T.Matrix4() },
     ngDeck: { value: new T.Vector3() },
     ngTeak: { value: null as T.Texture | null },
+    ngErosion: { value: null as T.Texture | null },
     ngSchist: { value: null as T.Texture | null },
     ngFacade: { value: null as T.Texture | null },
     ngLights: { value: 1 },
@@ -127,6 +129,7 @@ export class Materials {
       [site.stone === 'strata' ? 'strata' : 'karst', u.ngCliff],
       ['canopy', u.ngLeaves],
     ]
+    if (site.ridges) bindings.push(['erosion', u.ngErosion])
     if (site.stone === 'schist') bindings.push(['schist', u.ngSchist])
     if (site.windows || parts.some((p) => p.decor === 'skyscraper'))
       bindings.push(['facade', u.ngFacade])
@@ -158,6 +161,7 @@ export class Materials {
       // Shared maps keep their handles all the way through a round.
       for (const previous of [
         u.ngCliff.value,
+        u.ngErosion.value,
         u.ngSchist.value,
         u.ngFacade.value,
         ...this.leaves.values(),
@@ -168,6 +172,7 @@ export class Materials {
         }
       }
       this.leaves.clear()
+      u.ngErosion.value = null
       u.ngSchist.value = null
       u.ngFacade.value = null
       bindings.forEach(([name, slot], i) => {
@@ -186,6 +191,7 @@ export class Materials {
       u.ngTeak.value,
       u.ngCliff.value,
       u.ngLeaves.value,
+      u.ngErosion.value,
       u.ngSchist.value,
       u.ngFacade.value,
       ...this.leaves.values(),

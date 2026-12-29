@@ -476,7 +476,8 @@ test('The oasis can display a full Studio collection of carved guardians or obel
   }
 })
 
-import { bens, promontory } from '../src/render/bens'
+import { promontory } from '../src/render/bens'
+import { massif } from '../src/render/massif'
 
 test('Highland headlands close at sea and anchor every planted root to its rendered triangle', () => {
   const base = point(-14.63, -1.27, 29.3)
@@ -491,7 +492,10 @@ test('Highland headlands close at sea and anchor every planted root to its rende
       assert.ok(top(i * 2.39, 1).y < -0.91)
     }
     const bounds = { minX: -8, maxX: 5, minZ: -15, maxZ: 4 }
-    for (const ridge of [bens(bounds, detail, true), bens(bounds, detail, false)]) {
+    for (const ridge of [
+      massif(bounds, detail, 'highlands', true),
+      massif(bounds, detail, 'highlands', false),
+    ]) {
       const coords = ridge.geometry.attributes.position
       for (let j = 0; j < coords.count; j++) {
         const x = coords.getX(j),

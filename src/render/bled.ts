@@ -1,10 +1,11 @@
+import { massif } from './massif'
 import * as T from 'three'
 import { point, offset, seeded } from '../course/model'
 import { WATER } from '../course/geometry'
 import { Art, place, tint } from './art'
 import { sceneryBounds } from './clearance'
 import { perimeter } from './coast'
-import { Ensemble, alps, lakePoint, shelf, tau, coastline } from './landscape'
+import { Ensemble, lakePoint, shelf, tau, coastline } from './landscape'
 import { Foliage } from './foliage'
 import type { Designer, SceneTime } from './types'
 
@@ -117,8 +118,8 @@ export const bled: Designer = (course, detail) => {
     terrace = new Art('ashlar')
   const palette = ['#d99427', '#d36120', '#9c361a', '#a1842b', '#514621', '#294335']
   group.add(
-    alps(b, near, false, true),
-    alps(b, near, false, false),
+    massif(b, near, 'bled', true),
+    massif(b, near, 'bled', false),
     coastline(b, near, '#30472f', 10.7, 9, 1.46),
   )
   const islet = (x: number, z: number, r: number, height: number, heading: number, church = false) => {

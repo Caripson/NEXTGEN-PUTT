@@ -1,59 +1,8 @@
 import { clamp, offset, seeded, type Point } from '../course/model'
-import { WATER } from '../course/geometry'
-import { landscapeGrid, perimeter } from './coast'
+import { landscapeGrid } from './coast'
 import { Art, place, tint } from './art'
 
-type Bounds = Parameters<typeof perimeter>[0]
 const tau = Math.PI * 2
-/** Angular harmonics all close at the same seam. The main spine and high
- * saddles have separate frequencies. Small ridges run down to the valley. */
-function glen(u: number, v: number, far: boolean) {
-  const a = u * tau + (far ? 1.73 : 0)
-  const bend = 0.035 * Math.sin(a * 7) + 0.026 * Math.cos(a * 11 + v * 1.14) + 0.0065 * Math.sin(a * 31)
-  const arc = a + bend + 0.079 * (v - 0.5)
-  const peaks =
-    0.66 + 0.192 * Math.sin(arc * 6) + 0.173 * Math.cos(arc * 10) + 0.11 * Math.sin(arc * 17 + 2.63)
-  const rill = (k: number) =>
-    Math.abs(
-      Math.sin(
-        k * arc +
-          0.19 * Math.sin(4 * k * arc + v * 2.7) +
-          0.29 * Math.sin(Math.round(k * 2.35) * arc + v),
-      ),
-    )
-  const scale =
-    peaks -
-    0.038 * rill(38) -
-    0.021 * rill(74) -
-    0.011 * rill(98) +
-    0.021 * Math.sin(a * 93 + v * 9.29) +
-    0.011 * Math.cos(a * 157 + v * 2.3)
-  const saddle = 1 - (far ? 0.54 : 0.89) * Math.pow(0.5 + 0.5 * Math.cos(a * 3 + 2.39), 3.4)
-  return [scale * saddle, (far ? 7 : 4) * Math.sin(7 * a + 0.44 * Math.sin(15 * a) + v * 1.1)]
-}
-
-export function bens(bounds: Bounds, near: boolean, far: boolean) {
-  const h = far ? 22.82 : 10.77
-  return landscapeGrid(
-    near ? 472 : 268,
-    near ? 21 : 12,
-    (u, v) => {
-      const [rise, drift] = glen(u, v, far)
-      const w = far ? 39 : 19
-      const radius = (far ? 31 : 13.21) + v * w + drift
-      const p = perimeter(bounds, u, radius)
-      const flow = Math.pow(Math.max(0, Math.sin(v * Math.PI)), 1.197)
-      p.y = WATER - 1.42 + flow * h * rise
-      const c = tint(
-        far ? '#91888c' : '#8b8b73',
-        (0.683 + 0.31 * v + 0.47 * rise) * (0.746 + 0.254 * Math.cos(36 * Math.PI * u + v * 4.77)),
-      )
-      return [p, c]
-    },
-    'moor',
-  )
-}
-
 /** A continuous, slumped slope along the shore. Interpolate the actual
  * triangle under each tree rather than re-evaluating the height field. */
 export function promontory(base: Point, r: number, h: number, near: boolean) {

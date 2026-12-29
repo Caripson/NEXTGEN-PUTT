@@ -36,6 +36,7 @@
     "resources": "tsx tools/resources.ts",
     "test:audio": "tsx tools/audio.ts",
     "test:mix": "tsx tools/balance.ts",
+    "art:erosion": "tsx tools/erosion.ts",
     "sound:celebration": "tsx tools/salute-audio.ts",
     "test:insets": "tsx tools/insets.ts",
     "test:contrast": "tsx tools/contrast.ts",

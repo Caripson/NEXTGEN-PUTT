@@ -1,3 +1,4 @@
+import { massif } from './massif'
 import * as T from 'three'
 import { DEG, clamp, offset, part, point, seeded } from '../course/model'
 import { WATER } from '../course/geometry'
@@ -6,10 +7,9 @@ import { sceneryBounds } from './clearance'
 import { gulls } from './gulls'
 import { Foliage } from './foliage'
 import { Breakers, yacht } from './coast'
-import { bens, promontory } from './bens'
+import { promontory, heather } from './bens'
 import { Meadow } from './reeds'
 import { beacon } from './objects/beacon'
-import { heather } from './bens'
 import { architecture } from './objects/architecture'
 import { batches, buildKit, local } from './objects/kit'
 import type { Designer } from './types'
@@ -32,7 +32,7 @@ export const highlands: Designer = (course, detail) => {
     keep = new Art('ashlar')
   const seaKit = batches(near)
   const clumps = [heather(true), heather(false)]
-  group.add(bens(bounds, near, false), bens(bounds, near, true))
+  group.add(massif(bounds, near, 'highlands', false), massif(bounds, near, 'highlands', true))
   const summit = (x: number, z: number, r: number, h: number, ruin: boolean) => {
     const { mesh, top } = promontory(point(x, WATER - 0.37, z), r, h, near)
     group.add(mesh)

@@ -15,6 +15,7 @@ interface Environment {
   ]
   plants?: readonly Species[]
   dry?: boolean
+  ridges?: boolean
   stone?: 'strata' | 'schist'
   storm?: number
   visibility?: number
@@ -35,6 +36,7 @@ export const environments: Record<Place, Environment> = {
     visibility: 0.44,
   },
   bled: {
+    ridges: true,
     load: async () => (await import('./bled')).bled,
     palette: [0x256bb8, 0xffedcd, 0x024b64, 0x26b09c, -0.68],
     plants: ['spruce', 'marram', 'sakura'],
@@ -42,6 +44,7 @@ export const environments: Record<Place, Environment> = {
     visibility: 0.57,
   },
   lofoten: {
+    ridges: true,
     load: async () => (await import('./lofoten')).lofoten,
     palette: [0x1d308c, 0x9ca7dc, 0x02143e, 0x3394b3, 0.64],
     stone: 'schist',
@@ -125,6 +128,7 @@ export const environments: Record<Place, Environment> = {
     plants: ['spray', 'jungle'],
   },
   highlands: {
+    ridges: true,
     visibility: 0.26,
     load: async () => (await import('./highlands')).highlands,
     palette: [0x416698, 0xf4d693, 0x173d55, 0x408590, -0.46],

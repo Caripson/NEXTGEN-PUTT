@@ -1,10 +1,11 @@
+import { massif } from './massif'
 import * as T from 'three'
 import { offset, point, seeded } from '../course/model'
 import { WATER } from '../course/geometry'
 import { Art, place, tint } from './art'
 import { sceneryBounds } from './clearance'
 import { perimeter } from './coast'
-import { alps, Ensemble, lakePoint, LightField, tau } from './landscape'
+import { Ensemble, lakePoint, LightField, tau } from './landscape'
 import type { Designer } from './types'
 
 /** A small open fishing boat with a low wheelhouse and navigation lights. */
@@ -57,7 +58,7 @@ export const lofoten: Designer = (course, detail) => {
     rock = new Art('schist'),
     timber = new Art('teak')
   const pools = new LightField()
-  group.add(alps(b, near, true, true), alps(b, near, true, false))
+  group.add(massif(b, near, 'lofoten', true), massif(b, near, 'lofoten', false))
   const village = (origin: ReturnType<typeof point>, angle: number, n: number) => {
     const at = (x: number, y: number, d: number) => offset(origin, angle, d, x, y)
     const a = (angle * Math.PI) / 180

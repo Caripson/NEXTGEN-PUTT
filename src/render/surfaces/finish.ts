@@ -1,3 +1,4 @@
+import { mountains, strata } from './mountains'
 import { riverInput, riverMotion, riverVaryings, whiteWater } from './whitewater'
 import * as T from 'three'
 import { WATER } from '../../course/geometry'
@@ -50,6 +51,7 @@ export type Finish =
   | 'alloy'
   | 'city'
   | 'schist'
+  | 'massif'
   | 'alpine'
   | 'moor'
   | 'cascade'
@@ -189,6 +191,7 @@ const finishes: Record<Finish, string> = {
     relief=.117*rock+.02*grit+.071*stone;
     sheen=.012+.084*shore;
   `,
+  massif: mountains,
   alpine: `
     // Folded granite and wind-packed snow. The snow line is on the
     // mountain mesh, then slope and small ledges break up its edge.
@@ -834,6 +837,19 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         #endif
       `,
         )
+      if (finish === 'massif') {
+        // Haze hugs the valley floor. Leave the summits clear, especially
+        // in low sunlight where aerial scattering already veils the view.
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <fog_vertex>',
+          `
+          #include <fog_vertex>
+          #ifdef USE_FOG
+            vFogDepth*=mix(.958,.607,smoothstep(1.,23.,position.y));
+          #endif
+        `,
+        )
+      }
       const strand =
         footprint && finish === 'sand'
           ? `
@@ -864,6 +880,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         facade +
         vary +
         declarations +
+        (finish === 'massif' ? strata : '') +
         (bulbs ? lamps : '') +
         shader.fragmentShader
           .replace(
