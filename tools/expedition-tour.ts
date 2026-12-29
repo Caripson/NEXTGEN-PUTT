@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium, webkit, expect } from '@playwright/test'
 import { Navigation } from '../src/ai/navigation'
-import { plan } from '../src/ai/planner'
+import { suggest } from './keyboard-caddie'
 import { compile } from '../src/course/geometry'
 import { expeditionIds, originalIds, normalAngle } from '../src/course/model'
 import { active, seedFor, type Round } from '../src/rules/match'
@@ -61,7 +61,7 @@ async function aim(yaw: number) {
   for (let turn = 0; turn < 8; turn++) {
     const delta = normalAngle(yaw - (await readAim()))
     const key = delta > 0 ? 'ArrowRight' : 'ArrowLeft'
-    if (Math.abs(delta) < 0.11) return
+    if (Math.abs(delta) <= 0.03) return
     if (Math.abs(delta) > 10) {
       await page.keyboard.down(key)
       const stop = Date.now() + 7000
@@ -73,10 +73,12 @@ async function aim(yaw: number) {
       await page.keyboard.up(key)
     } else if (Math.abs(delta) > 0.24) {
       for (let j = 0; j < Math.round(Math.abs(delta) * 5); j++) await press(key)
-    } else await press('Shift+' + key)
+    } else {
+      for (let j = 0; j < Math.round(Math.abs(delta) * 20); j++) await press('Shift+' + key)
+    }
     await page.evaluate(paintedFrames)
   }
-  assert.ok(Math.abs(normalAngle(yaw - (await readAim()))) < 0.25, 'Did not reach the requested angle')
+  assert.ok(Math.abs(normalAngle(yaw - (await readAim()))) < 0.032, 'Did not reach the requested angle')
 }
 async function power(ratio: number) {
   const n = Math.max(10, Math.round(1000 * ratio))
@@ -143,13 +145,7 @@ try {
       assert.equal(active(r).strokes, strokes)
       await snap(id + '-' + shots.length + '-lie')
       const seed = seedFor(r)
-      const { shot } = plan(nav, {
-        seed,
-        ball: active(r).ball,
-        earliest: r.tick + 139,
-        level: 'Master',
-        person: 0,
-      })
+      const shot = suggest(nav, active(r).ball, seed, r.tick)
       await aim(shot.yaw)
       const selected = await power(shot.power)
       if (!strokes) await snap(id + '-charge')
@@ -159,7 +155,7 @@ try {
       assert.equal(p.seed, seed)
       assert.deepEqual(p.from, active(r).ball)
       assert.ok(Math.abs(p.shot.power - selected) < 1e-6)
-      assert.ok(Math.abs(normalAngle(p.shot.yaw - shot.yaw)) < 0.32)
+      assert.ok(Math.abs(normalAngle(p.shot.yaw - shot.yaw)) < 0.037)
       const sim = simulate(course, p.from, p.shot, p.seed)
       assert.notEqual(sim.outcome, 'fault')
       strokes = Math.min(8, strokes + (sim.outcome === 'water' ? 2 : 1))

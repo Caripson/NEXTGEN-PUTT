@@ -1,6 +1,6 @@
 # Open course format v1
 
-A `.ngputt.json` file is UTF‑8 JSON. Single holes and ordered playlists use the same envelope. Read the [schema](ngputt.schema.json) or start from [Tylösand](../public/holes/tylosand.ngputt.json), [Krabi](../public/holes/krabi.ngputt.json), the [four-hole Kust till kust](../public/examples/kust-till-kust.ngputt.json) or the [nine-hole tour](../public/examples/world-tour.ngputt.json). The game version and file version are separate. NEXTGEN PUTT 1.2 reads the original v1 files and holes saved in 1.1. The added object names, environment names and optional fields require a reader that knows them. Older readers reject unknown names. A minimal complete example follows.
+A `.ngputt.json` file is UTF‑8 JSON. Single holes and ordered playlists use the same envelope. Read the [schema](ngputt.schema.json) or start from [Tylösand](../public/holes/tylosand.ngputt.json), [Krabi](../public/holes/krabi.ngputt.json), the [four-hole Kust till kust](../public/examples/kust-till-kust.ngputt.json), the [original nine](../public/examples/world-tour.ngputt.json), [Expedition](../public/examples/expedition.ngputt.json) or [all 18](../public/examples/grand-tour.ngputt.json). The game version and file version are separate. NEXTGEN PUTT 1.3 reads the original v1 files and holes saved in 1.1 and 1.2. The added object names, environment names and optional fields require a reader that knows them. Older readers reject unknown names. A minimal complete example follows.
 
 ```json
 {
@@ -62,11 +62,13 @@ All dimensions are metres. Positive X is right, positive Y up, forward is negati
 
 Add rail bits to set `walls`. Left is 1, right 2, entrance 4 and exit 8. For example, 3 keeps both longitudinal sides and leaves the ends open. On the round green, the two sides control the two halves of its arc and 4 closes the remaining entrance. Surface choices are `felt`, `wood`, `stone`, `sand` and `rough`. Border trim is `wood`, `brass`, `stone` or `rubber`. A shelter value of 1 blocks wind on that surface.
 
-Select one of the nine tour places or `giza`, `cenote` or `highlands` in `conditions.place`. These three landscapes are available to Studio independently of the tour. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
+Choose any of the [18 landscapes](../src/course/model.ts) in `conditions.place`. The original nine use their IDs. The second nine use `bagan`, `waitomo`, `bled`, `lofoten`, `tokyo`, `giza`, `cenote`, `highlands` and `rio` in playing order. Landscape, hole ID and playlist position are independent. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
 
 The optional `conditions.weather` field accepts `clear`, `mist`, `rain`, `snow`, `petals` or `fireflies`. Its default is `clear`, which uses the location's own sky. These effects change rendering and ambience, while the actual wind and playing surface control the shot. Reduced motion suppresses moving particles.
 
-Use optional `conditions.sky` with `mode` set to `local`, `moon`, `polar` or `meteor`. The optional `azimuth` sets the bearing from −180 to 180 degrees. Omit it to use the local composition. Lunar `phase` runs from 0 to 1 with a full moon at 0.5. Wind and its bearing remain separate.
+Use optional `conditions.sky` with `mode` set to `local`, `moon`, `polar` or `meteor`. The optional `azimuth` sets the bearing from −180 to 180 degrees. Omit it to use the local composition. Lunar `phase` runs from 0 to 1 with a full moon at 0.5. Select a local HDR sky with `panorama` set to `cumulus`, `rays` or `glow`. Omit it for the default sky of the chosen place. This field never accepts a URL. Wind and its bearing remain separate.
+
+The twelve additional scenery keys are `stupa`, `balloon`, `glowArch`, `stalagmite`, `chapel`, `larch`, `rorbu`, `iceberg`, `radioTower`, `neonSign`, `skyTrain` and `cableCar`. They are standard `decor` parts. Only the editor chooses an initial clearance for aerial vehicles. Their saved Y coordinate is absolute. Each brush stroke exports ordinary editable objects.
 
 ### Drawn surfaces
 

@@ -182,7 +182,7 @@ Ett slag är ett litet gränssnitt mellan modulerna. Både [människans styrning
 
 ### Lägg till en dekoration
 
-Prova att ge byggaren en pollare i trä med mässingskrage. Den går att hitta via sökfältet och färgsätta. Den påverkar inte putten. Du kan köra exemplet i en ren klon av 1.2 eller följa ändringarna för hand.
+Prova att ge byggaren en pollare i trä med mässingskrage. Den går att hitta via sökfältet och färgsätta. Den påverkar inte putten. Du kan köra exemplet i en ren klon av 1.3 eller följa ändringarna för hand.
 
 #### Prova den färdiga ändringen
 
@@ -203,7 +203,7 @@ npm run preview
 
 ![Pollaren vid bryggan i Över ån med färgval och förhandsbild](screens/1.2/pollare.jpg)
 
-I den här kopian finns 90 delar. Vanliga 1.2 har 89 och avvisar en fil som innehåller en okänd del. Dela en bana med pollaren med någon som också har installerat delen, eller ta bort den före export. [Ett nytt hål som använder befintliga delar](#prova-med-över-ån) fungerar direkt i vanliga spelet.
+I den här kopian finns 102 delar. Vanliga 1.3 har 101 och avvisar en fil som innehåller en okänd del. Dela en bana med pollaren med någon som också har installerat delen, eller ta bort den före export. [Ett nytt hål som använder befintliga delar](#prova-med-över-ån) fungerar direkt i vanliga spelet.
 
 #### Skapa en egen del steg för steg
 

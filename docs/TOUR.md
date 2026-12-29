@@ -1,18 +1,20 @@
 # Världstour · Nio hål, par 27
 
-[Jämför grafiken i 1.1 och 1.2](GRAPHICS-1.2.md) · [Bygg ett eget hål](WORKSHOP.md) · [Nio övningar med samma slag före och efter en ändring](REMIX.md)
+[Spela alla 18 hål](https://caripson.github.io/NEXTGEN-PUTT/play/?tour=grand-tour) · [Expedition, hål 10–18](EXPEDITION.md) · [Jämför grafiken i 1.1 och 1.2](GRAPHICS-1.2.md) · [Bygg ett eget hål](WORKSHOP.md) · [Nio övningar med samma slag före och efter en ändring](REMIX.md)
 
 [Starta Världstour](https://caripson.github.io/NEXTGEN-PUTT/play/?tour) eller välj **Världstour** i huvudmenyn. Vill du träna på en enskild bana finns alla nio under **Lokal match**. Välj **Ett hål** och ta bort datorn om du vill spela själv.
 
 På [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/) kan du bläddra mellan utslagen med pilarna. Tryck på ortsnamnet för att spela en match där eller på **Bygg om** för att få en egen redigerbar kopia. På telefon visas en penna.
 
-Dra i sidled på banan för att sikta. De små pilarna ändrar riktningen 0,2° i taget. Dra bollen bakåt för att ladda. Prickarna framför bollen visar kraften. [Styr i samma drag](WORKSHOP.md#sikta-och-ladda-i-samma-drag) genom att flytta bollen åt motsatt håll mot slaget. Släpp när du är nöjd. Ångrar du dig kan du föra tillbaka den till startläget. Det går också att dra i kraftreglaget på sidan. Under **Inställningar → Styrning** finns **Kraft + knapp** för den som vill ställa in slaget i lugn och ro. Kameraknappen växlar mellan slagläge, översikt och vy rakt uppifrån.
+Dra i sidled på banan för att sikta. De små pilarna ändrar riktningen 0,2° i taget. Dra bollen bakåt för att ladda. Prickarna framför bollen visar kraften. [Styr i samma drag](WORKSHOP.md#sikta-och-ladda-i-samma-drag) genom att flytta bollen åt motsatt håll mot slaget. Släpp när du är nöjd. Ångrar du dig kan du föra tillbaka den till startläget. Med tangentbord justerar du vinkel och kraft med pilarna. Håll Skift för att finjustera och slå med Enter. Under **Inställningar → Styrning** finns **Kraft + knapp** för den som vill ställa in slaget i lugn och ro. Kameraknappen växlar mellan slagläge, översikt och vy rakt uppifrån.
 
 | Sikta | Dra och släpp | Fortsätt |
 | --- | --- | --- |
 | [![Startläget i Krabi](screens/1.2/ready.jpg)](screens/1.2/ready.jpg) | [![Bollen dras bakåt och visar kraften](screens/1.2/drag.jpg)](screens/1.2/drag.jpg) | [![Nästa hål efter Krabi](screens/1.2/next.jpg)](screens/1.2/next.jpg) |
 
 I **Snabbspel** går du automatiskt vidare till nästa originalhål efter fem sekunder. Krabi leder tillbaka till Tylösand. Du kan välja **Nästa hål** direkt eller **Stanna kvar** för att se en repris eller spela om. Vid spel över flera hål får du sju sekunder på scorekortet. Rör vid kortet om du behöver mer tid. Du kan stänga av **Inställningar → Spel → Nästa hål automatiskt**.
+
+Bilderna nedan visar Världstour från version 1.2. I version 1.3 ser du spelarens namn på pausskärmen och laddar direkt på bollen.
 
 [Jämför alla nio i översikt](screens/1.2/tour/overview.jpg) · [Se vägvalen rakt uppifrån](screens/1.2/tour/top.jpg)
 

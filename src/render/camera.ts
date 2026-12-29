@@ -346,12 +346,18 @@ export class Rig {
         const baseScale = 0.5 / Math.tan(fov * DEG * 0.5)
         if (wide < 1) fov = (2 * Math.atan(0.5 / (baseScale * wide))) / DEG
         const d = clamp(((1.665 - compact * 0.181) * wide) / zoom, 0.54, 4.7)
-        // Keep both tiers of a rooftop drop readable below the HUD.
-        const climb = ['singapore', 'tokyo'].includes(c.hole.conditions.place) ? 0.123 : 0.162
-        const drop = clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346)
+        // A far-off lower green can be several storeys below a level tee.
+        // Keep the skyline in the shot until the ball approaches the first
+        // descent. Raise the eye smoothly over the next six metres.
+        const place = c.hole.conditions.place
+        const highDeck = place === 'rio' || place === 'tokyo' || place === 'cenote'
+        const run = highDeck ? clamp((distance(ball, c.tee) - 1.8) / 6, 0, 1) : 1
+        const climb = place === 'singapore' || place === 'tokyo' ? 0.123 : 0.162
+        const drop =
+          clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346) *
+          (0.12 + 0.88 * run * run * (3 - 2 * run))
         // At the castles, lighthouse and river banks, fit the full
         // skyline above the passage without sacrificing pull distance.
-        const place = c.hole.conditions.place
         const horizon =
           place === 'giza' || place === 'bagan' || place === 'rio'
             ? 0.298

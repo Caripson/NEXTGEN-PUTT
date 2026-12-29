@@ -4,7 +4,7 @@
 
 [Öppna Course Studio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) eller välj **Bygg bana** i huvudmenyn. Du kan börja med en mall, bygga från tomt eller göra en egen kopia av ett hål i världstouren.
 
-Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 89 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
+Under **Bygg ditt första hål** på [välkomstsidan](https://caripson.github.io/NEXTGEN-PUTT/#studio) finns **Utforska 101 delar**. Välj först ett av de tre exemplen. Öppna biblioteket, sök på exempelvis *pyramid* och jämför Pyramid med Pyramidport. Välj delen i exemplet och tryck i ritvyn för att placera den. Under **Egenskaper** kan du trycka på delens namn för att visa byggtipset igen.
 
 [![Delbiblioteket med grottan vald i Kristallagunen](screens/1.2/catalogue.jpg)](https://caripson.github.io/NEXTGEN-PUTT/#studio)
 
@@ -69,7 +69,7 @@ Välj **3D → Visa hela banan** för att se [båda öarna](screens/1.2/blank-in
 
 [![Kristallagunen med grotta, studspelare och lyktor](../src/welcome/pictures/lagoon.webp)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=lagoon)
 
-1. Välj **Miljö → Välj miljö**. Välj en av de nio tourplatserna eller **Gizaoasen**, **Den gömda grottsjön** eller **Höglandskusten**. Banan står kvar när du byter plats. I **3D** kan du se hur ljuset förändras.
+1. Välj **Miljö → Välj miljö**. Välj mellan 18 platser. Du kan till exempel flytta en brygga från Krabi till Lofoten. Banan står kvar när du byter plats. I **3D** kan du se hur ljuset förändras.
 2. Välj **Atmosfär** för dimma, regn, snöfall, kronblad eller eldflugor. Vind och underlag påverkar bollens rörelse. Regnet ger våta reflexer. Aktivera minskad rörelse för att slippa rörliga partiklar.
 3. Sök på **Palm** i **Delar**. Tryck bredvid banan för att placera ett träd. Välj **Palm → Pensel** för att dra ut en hel rad. Släpp när du är nöjd. Du kan fortsätta plantera med nya drag eller enstaka tryck. Avsluta med krysset eller Esc. Ångra tar bort det senaste draget. Varje träd kan flyttas för sig.
 4. Välj en **Pyramid**. I **Egenskaper** kan du ändra läge, höjd, riktning, färg och fundament. Välj **Sandö**, **Stensockel**, **Träbrygga**, **Inget** eller låt spelet välja. När något skymmer banan, stäng av **Visa dekor i ritläge** i **Miljö** eller tryck D. Växla till **3D** för att se allt igen. Valet påverkar inte provspel eller export.
@@ -84,6 +84,12 @@ Välj **3D → Visa hela banan** för att se [båda öarna](screens/1.2/blank-in
 | Byggnader | Pyramider, ruiner, pagoder, borgar, kvarnar, skyskrapor |
 | Strand & hav | Parasoll, bryggor, ångbåt, koi, lotusblommor |
 | Detaljer | Lyktor, strålkastare, vindstrut, bänkar, rep, skyltar, lådor, gonggong |
+
+Med **Måla miljö** (P) finns 14 blandningar. Vill du byta stämning utan att bygga om banan kan du prova **Höst vid Bledsjön** i **Fiskeläge i Lofoten**. De andra nya penslarna heter **Bagans tempelslätt**, **Waitomos lysande grottor**, **Tokyo i neon** och **Strandliv i Rio**. Justera urval, storlek och täthet. Varje målat föremål går att flytta och ta bort för sig.
+
+Prova [en luftballong i Bagan](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=sun-vault&tool=balloon) eller [en linbanekabin i Rio](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=sugarloaf&tool=cableCar). De får en starthöjd på 5,8 respektive 4,8 meter över marken. För en egen grotta kan du kombinera en spelbar tunnel med [lysande grottvalv](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=jade-hollow&tool=glowArch) och droppstenar.
+
+I **Ljus och vind → HDRI-himmel** finns **Sommarmoln**, **Solstrålar** och **Kvällsdis**. Vrid himlen och kontrollera ljuset från bollen. Vindens riktning har en egen kompass.
 
 Dekor har inga kollisioner. Välj en fysisk del under **Hinder** när du vill påverka slaget. Du kan kombinera en dekoration med en sarg eller studspelare. Kontrollera alltid i 3D att bollen har en läsbar väg till koppen. Gränsen är 240 delar per hål.
 
@@ -198,4 +204,4 @@ Importerar du flera hål från en fil hittar du både de enskilda hålen under *
 
 Utkast sparas automatiskt på enheten. Öppna **Versioner** för att återställa en äldre utformning. Pågående matcher behåller sitt exemplar. Använd **Exportera** för en säkerhetskopia eller för att ge en vän filen. Om spelet visar **I minnet**, exportera innan du lämnar sidan.
 
-[Banguide för alla nio hål](TOUR.md) · [Filformat](COURSE_FORMAT.md) · [Bidra med en bana](../CONTRIBUTING.md)
+[Världstour](TOUR.md) · [Expedition](EXPEDITION.md) · [Filformat](COURSE_FORMAT.md) · [Bidra med en bana](../CONTRIBUTING.md)
