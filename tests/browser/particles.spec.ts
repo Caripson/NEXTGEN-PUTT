@@ -96,8 +96,22 @@ test('Weather follows quality, device loss and reduced motion without losing the
     // Resolution changes affect the 3D buffer even when the menu is
     // still. They must not change HDRI nor trigger another GPU request.
     const resolution = page.locator('[data-choice="resolution"]')
+    await page.locator('#world').evaluate((canvas) => {
+      const changes: string[] = []
+      const observer = new MutationObserver((rows) => {
+        for (const row of rows) changes.push(row.attributeName!)
+      })
+      observer.observe(canvas, { attributeFilter: ['width', 'height'] })
+      Object.assign(window, { rasterCheck: { observer, changes } })
+    })
     await resolution.getByRole('button', { name: '70%' }).click()
     await expect(raster).toHaveText(/Medium · 488 × 306 · HDRI 2K$/)
+    const changes = await page.evaluate(() => {
+      const { observer, changes } = Reflect.get(window, 'rasterCheck')
+      observer.disconnect()
+      return changes
+    })
+    expect(changes.sort()).toEqual(['height', 'width'])
     await expect(status).toHaveAttribute('data-engine', native ? 'lost' : 'unavailable')
     await resolution.getByRole('button', { name: '100%' }).click()
     await expect(raster).toHaveText(/Medium · 698 × 438 · HDRI 2K$/)
@@ -106,10 +120,31 @@ test('Weather follows quality, device loss and reduced motion without losing the
     await expect(raster).toHaveText(/Low · \d+ × \d+ · HDRI 2K$/)
     for (const [width, height] of [
       [320, 568],
+      [390, 844],
       [698, 438],
     ]) {
       await page.setViewportSize({ width, height })
       await expect(raster).toContainText(`${Math.floor(width * 0.83)} × ${Math.floor(height * 0.83)}`)
+      if (width <= 390) {
+        const tabs = await page.locator('.settings-panel .tabs button').evaluateAll((buttons) =>
+          buttons.map((b) => {
+            const { x, y, width, height } = b.getBoundingClientRect()
+            return {
+              y,
+              fits:
+                x >= 0 &&
+                x + width <= innerWidth &&
+                height >= 44 &&
+                width >= 44 &&
+                b.scrollWidth <= b.clientWidth,
+            }
+          }),
+        )
+        expect(tabs).toHaveLength(5)
+        expect(tabs.every((t) => t.fits)).toBe(true)
+        expect(tabs.map((t) => t.y)).toEqual([tabs[0].y, tabs[0].y, tabs[0].y, tabs[4].y, tabs[4].y])
+        expect(tabs[4].y).toBeGreaterThan(tabs[0].y)
+      }
       expect(
         await page.locator('.display-options').evaluate((node) =>
           Array.from(node.querySelectorAll('button')).every((button) => {

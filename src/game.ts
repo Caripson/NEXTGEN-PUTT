@@ -288,8 +288,7 @@ export class Game {
     }
     document.documentElement.lang = this.prefs.language
     try {
-      this.world = new World(canvas, this.prefs.quality)
-      this.world.configure(this.prefs.quality, this.prefs.resolution)
+      this.world = new World(canvas, this.prefs.quality, this.prefs.resolution)
     } catch (error) {
       if (context) void context.close().catch(() => {})
       console.error(error)

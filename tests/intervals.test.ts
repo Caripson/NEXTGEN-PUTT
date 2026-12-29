@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   FrameIntervals,
+  AutoFrames,
   automaticDetail,
   rasterScale,
   Headroom,
@@ -130,4 +131,63 @@ test('The optional render fraction preserves the selected detail on capped deskt
       }
     }
   }
+})
+
+test('The automatic scale ignores a one-off stall and a stable 30 Hz clock. Sustained loads get different steps', () => {
+  const changes = (n: number, ms: (i: number) => number) => {
+    const monitor = new AutoFrames()
+    const result = []
+    for (let i = 0; i < n; i++) {
+      const action = monitor.observe(ms(i) / 1000, false)
+      if (action) result.push([i, action])
+    }
+    return result
+  }
+  assert.deepEqual(
+    changes(144, (i) => (i % 48 === 47 ? 200 : 16.7)),
+    [],
+  )
+  assert.deepEqual(
+    changes(288, (i) => (i % 3 === 0 ? 34 : 33)),
+    [],
+  )
+  assert.deepEqual(
+    changes(144, (i) => (i % 48 === 0 ? 68 : 33.3)),
+    [],
+  )
+  assert.deepEqual(
+    changes(96, () => 25),
+    [[95, 'trim']],
+  )
+  assert.deepEqual(
+    changes(96, (i) => (i % 2 === 0 ? 16.67 : 33.33)),
+    [[95, 'trim']],
+  )
+  assert.deepEqual(
+    changes(48, () => 40),
+    [[47, 'lower']],
+  )
+  assert.deepEqual(
+    changes(96, () => 16.7),
+    [[95, 'recover']],
+  )
+  assert.deepEqual(
+    changes(6, () => 135),
+    [[4, 'emergency']],
+  )
+})
+test('During a charge, putt or celebration Auto waits, makes one change and forgets the old scene at load', () => {
+  const monitor = new AutoFrames()
+  for (let i = 0; i < 96; i++) assert.equal(monitor.observe(0.025, true), undefined)
+  for (let i = 0; i < 48; i++) assert.equal(monitor.observe(0.049, true), undefined)
+  assert.equal(monitor.observe(1 / 60, false), 'lower')
+  assert.equal(monitor.observe(1 / 60, false), undefined)
+  for (let i = 0; i < 5; i++) assert.equal(monitor.observe(0.14, true), undefined)
+  for (let i = 0; i < 96; i++) assert.equal(monitor.observe(0.038, true), undefined)
+  assert.equal(monitor.observe(1 / 60, false), 'emergency')
+  for (let i = 0; i < 5; i++) assert.equal(monitor.observe(0.15, true), undefined)
+  monitor.reset()
+  assert.equal(monitor.observe(1 / 60, false), undefined)
+  for (let i = 0; i < 120; i++) assert.equal(monitor.observe(1 / 60, true), undefined)
+  assert.equal(monitor.observe(1 / 60, false), undefined)
 })

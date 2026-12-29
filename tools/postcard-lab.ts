@@ -47,7 +47,6 @@ export function shoot() {
   document.body.appendChild(canvas)
   canvas.style.cssText = 'display:block;width:100vw;height:100vh'
   const world = new World(canvas, 'high')
-  world.configure('high')
   const usual = world.rig.update.bind(world.rig)
   return async function capture(id: string, format: Format, extra?: Hole) {
     const narrow = format === 'small',

@@ -20,14 +20,7 @@ import { Atmosphere } from './atmosphere'
 import { avoidDualDevice, ParticleRuntime, type ParticleMode } from './particles/runtime'
 import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
-import {
-  underPressure,
-  CriticalFrames,
-  automaticDetail,
-  rasterScale,
-  Headroom,
-  type Resolution,
-} from './intervals'
+import { AutoFrames, automaticDetail, rasterScale, Headroom, type Resolution } from './intervals'
 import { golfer, type Ghost, type Style } from './ball'
 import { Rig, type CameraState } from './camera'
 import { track } from './track'
@@ -117,15 +110,14 @@ export class World {
   private builtDetail: Detail = 'medium'
   private dpr = 1
   private smoothTime = 16.7
-  private samples = 0
-  private steady30 = 0
-  private stalls = new CriticalFrames()
+  private loadMonitor = new AutoFrames()
   private headroom = new Headroom()
   private widthChanged = true
   private trail?: T.Line
   constructor(
     readonly canvas: HTMLCanvasElement,
     quality: Quality,
+    resolution: Resolution = '100',
   ) {
     this.renderer = new T.WebGLRenderer({
       canvas,
@@ -137,13 +129,12 @@ export class World {
       stencil: false,
     })
     this.particles = new ParticleRuntime(undefined, avoidDualDevice(this.renderer.getContext()))
-    this.quality = quality
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.renderer.info.autoReset = false
     this.renderer.localClippingEnabled = true
     this.scene.add(this.player.group, this.guides.mesh, this.effects.group)
-    this.resize()
+    this.configure(quality, resolution)
   }
   get camera() {
     return this.rig.camera
@@ -171,9 +162,15 @@ export class World {
       this.h = h
       this.widthChanged = false
       const scale = rasterScale(this.detail, this.dpr, w, h, this.resolution)
-      this.renderer.setPixelRatio(scale)
-      this.renderer.setSize(w, h, false)
-      if (newShape) this.rig.reset()
+      // setPixelRatio() itself calls setSize(). Set all three values in
+      // one pass to avoid allocating the old viewport at the new scale.
+      if (newShape || this.renderer.getPixelRatio() !== scale)
+        this.renderer.setDrawingBufferSize(w, h, scale)
+      if (newShape) {
+        this.rig.reset()
+        this.loadMonitor.reset()
+        this.headroom.reset()
+      }
     }
   }
   private detailLevel(level: Detail, reloading = false) {
@@ -227,8 +224,7 @@ export class World {
           ? Math.min(1.25, ratio)
           : Math.min(1, ratio) * 0.83
     this.smoothTime = 16.7
-    this.samples = this.steady30 = 0
-    this.stalls.reset()
+    this.loadMonitor.reset()
     this.headroom.reset()
     this.widthChanged = true
     this.resize()
@@ -286,7 +282,7 @@ export class World {
     if (this.quality === 'auto' && (nextDetail !== this.detail || nextDetail !== this.builtDetail))
       this.detailLevel(nextDetail, true)
     this.headroom.reset()
-    this.stalls.reset()
+    this.loadMonitor.reset()
     const field = track(course, this.detail, number, this.materials)
     if (report) {
       report(0.61)
@@ -391,31 +387,35 @@ export class World {
     this.smoothTime += 0.06 * (1000 * dt - this.smoothTime)
     if (this.quality !== 'auto') return
     this.headroom.observe(this.smoothTime, dt)
-    if (this.stalls.observe(dt) && !changingView && (this.detail !== 'low' || this.dpr > 0.76)) {
+    const action = this.loadMonitor.observe(dt, changingView)
+    if (!action) return
+    if (action === 'emergency') {
+      if (this.detail === 'low' && this.dpr <= 0.76) return
       // Avoid waiting 48 frames per step on a software renderer. Leave
       // the current stroke alone and keep the physics clock untouched.
       this.dpr = Math.min(this.dpr, 0.76)
       this.widthChanged = true
       this.lighten('low')
-      this.stalls.reset()
-      this.samples = this.steady30 = 0
       return
     }
-    if (dt >= 0.031 && dt <= 0.036) this.steady30++
-    if (++this.samples < 48) return
-    const slow = underPressure(this.smoothTime, this.steady30, this.samples)
-    this.samples = this.steady30 = 0
     // Step down from the real output resolution. Changes above the
     // pixel cap would waste multiple 48-frame windows on large panels.
     // The manual fraction is applied once at resize. Stay in unscaled
     // ratios here so Auto never tries to undo the player's choice.
     const real = rasterScale(this.detail, this.dpr, this.w, this.h)
-    if (slow && real > 0.78 && !changingView) {
+    if (action === 'trim') {
+      // A sustained 35–45 fps can benefit from a small scale change
+      // without losing the high sky, layered lighting or set dressing.
+      if (real > 0.94) {
+        this.dpr = Math.max(0.9, real - 0.12)
+        this.widthChanged = true
+      }
+    } else if (action === 'lower' && real > 0.78) {
       this.dpr = Math.max(0.76, real - 0.22)
       this.widthChanged = true
-    } else if (slow && this.detail !== 'low' && !changingView) {
+    } else if (action === 'lower' && this.detail !== 'low') {
       this.lighten(this.detail === 'high' ? 'medium' : 'low')
-    } else if (!changingView && this.smoothTime < 17.5) {
+    } else if (action === 'recover') {
       const room = rasterScale(
         this.detail,
         Math.min(window.devicePixelRatio || 1, 1.38),
@@ -433,6 +433,8 @@ export class World {
     this.adapt(
       delta,
       frame.view.locked ||
+        frame.motion?.cup !== undefined ||
+        !!frame.entry ||
         !!frame.view.fly ||
         Math.hypot(frame.ball.vx, frame.ball.vy, frame.ball.vz) > 0.001,
     )

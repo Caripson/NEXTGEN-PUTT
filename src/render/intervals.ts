@@ -72,6 +72,55 @@ export class CriticalFrames {
   }
 }
 
+type Adjustment = 'emergency' | 'lower' | 'trim' | 'recover'
+
+/** Cost of one picture, separate from the simulation clock. A single
+ * program compilation or OS interruption must not blur the next putt.
+ * An expensive shot can request one change, applied only once the ball
+ * and camera settle. Stable capped 30 Hz displays keep their detail. */
+export class AutoFrames {
+  private stalls = new CriticalFrames()
+  private pending?: Adjustment
+  private samples = 0
+  private totalMs = 0
+  private steady30 = 0
+  private late = 0
+  private busy = 0
+  private fast = 0
+
+  reset() {
+    this.stalls.reset()
+    this.pending = undefined
+    this.busy = this.fast = 0
+    this.clearWindow()
+  }
+  private clearWindow() {
+    this.samples = this.totalMs = this.steady30 = this.late = 0
+  }
+  observe(dt: number, locked: boolean): Adjustment | undefined {
+    if (dt <= 0) return
+    if (this.stalls.observe(dt)) this.pending = 'emergency'
+    this.totalMs += Math.min(68, dt * 1000)
+    if (dt >= 0.031 && dt <= 0.036) this.steady30++
+    if (dt >= 0.022) this.late++
+    if (++this.samples === 48) {
+      const ms = this.totalMs / this.samples
+      const slow = underPressure(ms, this.steady30, this.samples)
+      const busy = ms > 21.8 && this.late >= 17 && this.steady30 < 45
+      this.busy = busy ? this.busy + 1 : 0
+      this.fast = ms < 17.5 ? this.fast + 1 : 0
+      if (slow && this.pending !== 'emergency') this.pending = 'lower'
+      else if (this.busy >= 2 && !this.pending) this.pending = 'trim'
+      else if (this.fast >= 2 && !locked && !this.pending) this.pending = 'recover'
+      this.clearWindow()
+    }
+    if (locked || !this.pending) return
+    const action = this.pending
+    this.reset()
+    return action
+  }
+}
+
 /** Cap each quality separately. On a large desktop a DPR cap alone can
  * still leave Medium and Low drawing the same 4.3 million pixels as High.
  * Only the WebGL canvas is scaled. Camera input and UI stay in CSS pixels. */
