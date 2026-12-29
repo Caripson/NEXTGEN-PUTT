@@ -488,6 +488,7 @@ export const en = {
   },
   reshape: {
     title: 'Shape in view',
+    edges: 'Drag the edges to resize. Drag the middle to move.',
     done: 'Finish shaping',
     dimension: 'Dimension',
     link: 'Keep joins',

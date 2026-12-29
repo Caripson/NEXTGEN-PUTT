@@ -7,8 +7,9 @@ import { screenTitle, stopFilm } from '../premiere/film'
 import { play } from './shared'
 import { fetchHole } from '../course/catalog'
 import '../premiere/film.css'
+import { switchTab } from '../input/tab'
 
-let entering = false
+const entering = new WeakSet<Root>()
 /** Keep the document that owns the initiating gesture, including in Safari.
  * Direct links, modifier clicks and the footer always work with normal navigation.
  * The renderer starts building the real opening course while native video plays.
@@ -19,17 +20,8 @@ export function enter(e: MouseEvent<HTMLAnchorElement>, t: Language, guide: Root
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
   const allowMovie = !prefs.reduced && !connection?.saveData
   e.preventDefault()
-  if (entering) return
-  entering = true
-  try {
-    history.pushState({ fromGuide: true }, '', play)
-  } catch {
-    location.assign(play)
-    return
-  }
-  window.addEventListener('popstate', () => {
-    if (location.pathname !== play) location.reload()
-  })
+  if (entering.has(guide) || !switchTab(play)) return
+  entering.add(guide)
   let context: AudioContext | undefined
   try {
     if (window.AudioContext && !prefs.muted) {

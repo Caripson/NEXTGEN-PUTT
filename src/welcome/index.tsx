@@ -153,7 +153,7 @@ function Workshop({ t, game, lang }: { t: WelcomeText; game: typeof gameEn; lang
     </section>
   )
 }
-function Welcome() {
+function Welcome({ guide }: { guide: ReturnType<typeof createRoot> }) {
   const [prefs, setPrefs] = useState(preferences)
   const lang = prefs.language
   const game = lang === 'sv' ? gameSv : gameEn
@@ -240,5 +240,8 @@ function Welcome() {
     </>
   )
 }
-const guide = createRoot(document.getElementById('root')!)
-guide.render(<Welcome />)
+export function mountGuide() {
+  document.body.style.cssText = ''
+  const guide = createRoot(document.getElementById('root')!)
+  guide.render(<Welcome guide={guide} />)
+}

@@ -36,6 +36,7 @@
     "src/editor/selection.ts",
     "src/editor/layers.ts",
     "src/editor/reshape.ts",
+    "src/editor/edges.ts",
     "src/editor/measure.ts",
     "src/editor/landscape.ts",
     "src/editor/materialBrush.ts",

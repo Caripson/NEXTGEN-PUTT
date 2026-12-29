@@ -16,7 +16,8 @@ import { Home, Logo } from './ui/Home'
 import { Play, Pause, End } from './ui/Play'
 import { Watch, ReplayLibrary, ChallengeResult } from './ui/Replay'
 import { Settings } from './ui/Settings'
-import './ui/style.css'
+import playStyles from './ui/style.css?inline'
+import { switchTab } from './input/tab'
 import './premiere/film.css'
 const SharedLink = lazy(() => import('./ui/Share').then((m) => ({ default: m.SharedLink })))
 const Invitation = lazy(() => import('./ui/Share').then((m) => ({ default: m.Invitation })))
@@ -24,7 +25,7 @@ const Configure = lazy(() => import('./ui/Setup').then((m) => ({ default: m.Conf
 const Builder = lazy(() => import('./ui/Builder').then((m) => ({ default: m.Builder })))
 const Gallery = lazy(() => import('./ui/Library').then((m) => ({ default: m.Gallery })))
 const Editor = lazy(() => import('./ui/Editor').then((m) => ({ default: m.Editor })))
-function App({ context }: { context?: AudioContext }) {
+function App({ context, guide }: { context?: AudioContext; guide: () => void }) {
   const [dismissed, dismiss] = useState(false)
   const [departing, depart] = useState<boolean>()
   const [g] = useState(() => new Game())
@@ -52,6 +53,7 @@ function App({ context }: { context?: AudioContext }) {
   const t = g.lang
   return (
     <div className={g.prefs.reduced ? 'reduce' : ''}>
+      <style>{playStyles}</style>
       <section className="viewport" aria-label="NEXTGEN PUTT 3D">
         <canvas id="world" ref={canvas} aria-label={g.course?.hole.name ?? t.loading} />
       </section>
@@ -80,7 +82,7 @@ function App({ context }: { context?: AudioContext }) {
           <Invitation g={g} />
         </Suspense>
       ) : g.screen === 'home' ? (
-        <Home g={g} onQuick={quick} />
+        <Home g={g} onQuick={quick} guide={guide} />
       ) : g.screen === 'replays' ? (
         <ReplayLibrary g={g} />
       ) : g.screen === 'watch' && g.playback ? (
@@ -138,5 +140,23 @@ function App({ context }: { context?: AudioContext }) {
   )
 }
 export function mountGame(context?: AudioContext) {
-  createRoot(document.getElementById('root')!).render(<App context={context} />)
+  const root = createRoot(document.getElementById('root')!)
+  let leaving = false
+  // Do not race a decoding movie / active GL canvas against destruction of
+  // the document. Let React release the game before restoring the guide.
+  function guide() {
+    if (leaving) return
+    leaving = true
+    const base = import.meta.env.BASE_URL
+    void import('./welcome/index')
+      .then(({ mountGuide }) => {
+        if (!switchTab(base)) return
+        stopFilm()
+        root.unmount()
+        mountGuide()
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
+      .catch(() => location.assign(base))
+  }
+  root.render(<App context={context} guide={guide} />)
 }

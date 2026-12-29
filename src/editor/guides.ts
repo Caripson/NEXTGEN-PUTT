@@ -12,6 +12,7 @@ import { effectiveMound, outline, isPatch } from '../course/contour'
 import { patchCorners, trackSection, type Course } from '../course/geometry'
 import { middle } from './selection'
 import { unit } from './reshape'
+import type { EdgeHandle } from './edges'
 import type { gauge, beamGauge } from './measure'
 import type { Lab } from './lab'
 import { category, colours } from './spread'
@@ -32,6 +33,7 @@ const pos = ({ x, y }: Pixel) => xy(x, y)
  * each pan. Batch paths by style within each layer and reuse their DOM nodes. */
 export class Guides {
   private layers: Path[] = []
+  private edgeTags = new Map<Path, string>()
   private handle?: { path: Path; dimension: string }
   private labels: { at: Pixel; text: string; fill: string; size: number }[] = []
   private text(at: Pixel, text: string, fill: string, size: number) {
@@ -64,6 +66,9 @@ export class Guides {
       }
       if (this.handle?.path === path) set('data-dimension', this.handle.dimension)
       else if (node.hasAttribute('data-dimension')) node.removeAttribute('data-dimension')
+      const edge = this.edgeTags.get(path)
+      if (edge) set('data-edge', edge)
+      else if (node.hasAttribute('data-edge')) node.removeAttribute('data-edge')
       set('d', path.d)
       set('stroke', path.stroke)
       set('fill', path.fill)
@@ -176,6 +181,81 @@ export class Guides {
     this.path(path, line, 2, 'none', '5 6')
     this.circle(a, 3.8, line)
     this.circle(b, 5.5, line)
+  }
+  edges(
+    handles: EdgeHandle[],
+    area: { left: number; top: number; right: number; bottom: number },
+    active?: string,
+    hover?: string,
+    joined = false,
+    blocked = false,
+  ) {
+    const ink = '#062537'
+    const hot = blocked ? '#ff8b76' : joined ? '#ffdd8d' : '#83ffe6'
+    const chosen = handles.find((h) => h.name === active)
+    for (const g of handles) {
+      if (active && chosen && chosen !== g) continue
+      this.layer()
+      const selected = chosen === g || (!chosen && g.name === hover)
+      const col = selected ? hot : '#b4f8e9'
+      const [a, b] = g.line
+      const side = 'M' + pos(a) + 'L' + pos(b)
+      if (selected) {
+        this.path(side, ink, 5.6)
+        this.path(side, col, 3)
+      }
+      if (Math.hypot(g.base.x - g.knob.x, g.base.y - g.knob.y) > 1) {
+        const line = 'M' + pos(g.base) + 'L' + pos(g.knob)
+        this.path(line, ink, 3.8)
+        this.path(line, col, 1.65)
+      }
+      if (chosen) {
+        const fixed = this.project(g.fixed)
+        const link = 'M' + pos(fixed) + 'L' + pos(g.base)
+        this.path(link, ink, 3.8, 'none', '4 5')
+        this.path(link, col, 1.6, 'none', '4 5')
+        this.disc(fixed, 5.2, ink, col, 2)
+      }
+      this.layer()
+      // The visible grip is small. Its entire touch footprint is measured
+      // in CSS pixels and stays the same as the designer zooms.
+      this.disc(g.knob, 22, 'none', 'none', 0)
+      this.edgeTags.set(this.layers[this.layers.length - 1], g.name)
+      const u = g.outward
+      const at = (d: number, s: number) =>
+        pos({ x: g.knob.x + d * u.x - s * u.y, y: g.knob.y + d * u.y + s * u.x })
+      const grip = 'M' + at(0, -8) + 'L' + at(0, 8)
+      this.path(grip, ink, selected ? 20 : 17)
+      this.path(grip, col, selected ? 16 : 13)
+      let arrows = ''
+      for (const sign of [-1, 1]) {
+        arrows += 'M' + at(sign * 1.1, -3.6) + 'L' + at(sign * 3.86, 0) + 'L' + at(sign * 1.1, 3.6)
+      }
+      this.path(arrows, ink, 1.72)
+    }
+    if (!chosen) return
+    this.layer()
+    const { knob, value } = chosen
+    const width = 86
+    const x = Math.max(area.left + width / 2 + 3, Math.min(area.right - width / 2 - 3, knob.x))
+    const y = knob.y > area.top + 74 ? knob.y - 52 : knob.y + 52
+    const number = Number(value.toFixed(3))
+    const digits = Number(number.toFixed(2)) === number ? 2 : 3
+    const label =
+      number.toLocaleString(globalThis.document?.documentElement?.lang || 'en', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      }) + ' m'
+    const plate =
+      'M' +
+      xy(x - width / 2 + 15, y - 15) +
+      'h' +
+      (width - 30) +
+      'a15 15 0 0 1 0 30h-' +
+      (width - 30) +
+      'a15 15 0 0 1 0 -30Z'
+    this.path(plate, hot, 1.6, ink)
+    this.text({ x, y }, label, hot, 14)
   }
   gauge(g: ReturnType<typeof gauge>, blocked: boolean) {
     this.layer()

@@ -217,10 +217,24 @@ export class Reshape {
   get available() {
     return !this.closed && this.attached.size > 0
   }
-  change(key: Dimension, value: number, follow: boolean) {
+  /** Shape mode measures from the part's normal origin. An edge drag
+   * supplies the moving side so the opposite world-space edge stays fixed. */
+  change(key: Dimension, value: number, follow: boolean, side?: -1 | 1) {
     if (!Number.isFinite(value) || !dimensions(this.source).includes(key)) return
     const v = constrain(this.source, key, value)
     const root: Part = { ...this.source, [key]: v }
+    if (side && (key === 'width' || key === 'length')) {
+      const delta = v - dimensionValue(this.source, key)
+      // Lane coordinates are at the inlet. Rails, patches and obstacles
+      // have a centre origin and move half the distance of the hand.
+      const inlet = isTrack(root) && root.kind !== 'green' && root.kind !== 'contour'
+      const along = key === 'length' ? (inlet ? (side === 1 ? 0 : -delta) : side * delta * 0.5) : 0
+      const across = key === 'width' ? side * delta * 0.5 : 0
+      const moved = offset(this.source, root.yaw, along, across)
+      root.x = moved.x
+      root.z = moved.z
+      if (!withinBounds(root)) return
+    }
     if (key === 'width' && root.edgeWidth != null) root.edgeWidth = Math.min(root.edgeWidth, v * 0.85)
     if (!follow || !this.available)
       return v === dimensionValue(this.source, key) ? [this.source] : [root]

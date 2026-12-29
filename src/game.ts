@@ -274,6 +274,7 @@ export class Game {
       return
     }
     canvas.addEventListener('webglcontextlost', (e) => {
+      if (this.closed) return
       e.preventDefault()
       this.lost = true
       this.pause()

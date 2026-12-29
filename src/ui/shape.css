@@ -130,3 +130,36 @@
     right: 2px;
   }
 }
+
+.editor .direct-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: -1px;
+  color: #bad5dc;
+  font-size: 12px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.editor .join-grips {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: 12px;
+  color: #bed1db;
+  background: #052336;
+  border: 1px solid #cee4ec27;
+}
+.editor .join-grips[aria-pressed='true'] {
+  color: #a0f7df;
+  border-color: #3e9484;
+  background: #174649;
+}
+.edit-surface text {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}

@@ -2,6 +2,7 @@ import type { Game } from '../game'
 import type { Language } from '../lang/en'
 import { dimensions, dimensionValue, isDimension, unit, type Dimension } from '../editor/reshape'
 import { Icon } from './Icon'
+import { adjustable } from '../editor/edges'
 import './shape.css'
 
 function label(t: Language, key: Dimension) {
@@ -22,6 +23,9 @@ export function ShapeToggle({ g }: { g: Game }) {
     t = g.lang.reshape
   const enabled = !!s.shapeKey
   const plan = s.plan
+  const p = s.d.selected
+  const direct = !enabled && p && adjustable(p) && !s.d.multiple
+  const linked = direct ? s.joins : undefined
   return (
     <>
       <button
@@ -34,6 +38,27 @@ export function ShapeToggle({ g }: { g: Game }) {
         {t.title}
         <Icon name={enabled ? 'tick' : 'chevron'} size={16} />
       </button>
+      {direct && (
+        <div className="direct-hint">
+          <span>{t.edges}</span>
+          {linked?.available && (
+            <button
+              type="button"
+              className="join-grips"
+              title={t.link}
+              aria-label={t.link}
+              aria-pressed={s.link}
+              onClick={() => {
+                s.link = !s.link
+                s.invalidate()
+              }}
+            >
+              <Icon name={s.link ? 'link' : 'unlink'} size={18} />
+              <span>{linked.attached.size}</span>
+            </button>
+          )}
+        </div>
+      )}
       {plan && (
         <div className="shape-notes">
           {plan.available && (

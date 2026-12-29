@@ -44,10 +44,12 @@ export function Home({
   g,
   saved = !!g.store.saved,
   onQuick,
+  guide,
 }: {
   g: Game
   saved?: boolean
   onQuick?: () => void
+  guide?: () => void
 }) {
   const t = g.lang
   const menu = useRef<HTMLElement>(null)
@@ -80,6 +82,20 @@ export function Home({
         <a
           href={import.meta.env.BASE_URL}
           className="round glass guide-link"
+          onClick={(e) => {
+            if (
+              !guide ||
+              e.defaultPrevented ||
+              e.button !== 0 ||
+              e.altKey ||
+              e.shiftKey ||
+              e.ctrlKey ||
+              e.metaKey
+            )
+              return
+            e.preventDefault()
+            guide()
+          }}
           aria-label={t.welcome}
           title={t.welcome}
         >

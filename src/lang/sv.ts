@@ -492,6 +492,7 @@ export const sv: Language = {
   },
   reshape: {
     title: 'Forma i vyn',
+    edges: 'Dra i kanten för att ändra mått. Dra i mitten för att flytta.',
     done: 'Klar med formen',
     dimension: 'Mått',
     link: 'Behåll skarvar',

@@ -506,5 +506,8 @@ export class World {
     this.lens.dispose()
     this.materials.dispose()
     this.renderer.dispose()
+    // A soft return to the guide keeps the tab alive. Give its context
+    // slot back immediately, even when the browser defers garbage collection.
+    this.renderer.forceContextLoss()
   }
 }

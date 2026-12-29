@@ -176,7 +176,8 @@
   pointer-events: auto;
   touch-action: none;
 }
-.edit-surface > path {
+.edit-surface > path,
+.edit-surface > text {
   pointer-events: none;
 }
 .edit-surface.placing {

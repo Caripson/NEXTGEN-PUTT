@@ -30,6 +30,7 @@ import { MAX_PARTS } from '../course/format'
 import { plantingHeight, followSoil } from './planting'
 import { isScenery, objectTints } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
+import { dragEdge, hitEdge, projectEdges, type EdgeHandle } from './edges'
 import { train } from '../course/beam'
 import { gauge, beamGauge, dimensionDrag } from './measure'
 import { PlanLayers } from './layers'
@@ -90,6 +91,8 @@ type Drag = {
     | 'sculpt'
     | 'paint'
   gauge?: ReturnType<typeof gauge>
+  edge?: EdgeHandle
+  joined?: boolean
   sculpt?: SculptGesture
   plan?: Reshape
   id?: string
@@ -122,6 +125,7 @@ export class Studio {
   private refit = false
   private shaping?: { id: string; key: Dimension }
   private connection?: Reshape
+  private edgeHover?: string
   link = true
   blocked = false
   get shapeKey() {
@@ -132,8 +136,12 @@ export class Studio {
   }
   get plan() {
     if (!this.shapeKey) return
+    return this.joins
+  }
+  get joins() {
     if (this.drag?.plan) return this.drag.plan
-    const p = this.d.selected!
+    const p = this.d.selected
+    if (!p || this.d.multiple || p.locked) return
     if (this.connection?.course !== this.d.course || this.connection.source !== p)
       this.connection = new Reshape(this.d.course, p)
     return this.connection
@@ -198,6 +206,58 @@ export class Studio {
     )
       return
     return beamGauge(p, (q) => this.screen(q), this.area)
+  }
+  private handles() {
+    const p = this.d.selected
+    if (
+      !this.area ||
+      !p ||
+      this.d.multiple ||
+      this.shapeKey ||
+      this.pan ||
+      this.tool ||
+      this.transfer ||
+      this.assembly ||
+      this.marquee ||
+      this.survey ||
+      this.timing ||
+      this.sketch ||
+      this.sculpt ||
+      this.landscape ||
+      this.lab ||
+      this.lesson ||
+      this.fingers.size > 1 ||
+      (this.drag && !this.drag.edge)
+    )
+      return []
+    return projectEdges(p, (q) => this.screen(q), this.area, this.drag?.edge?.name)
+  }
+  private hoverEdge(edge?: EdgeHandle) {
+    if (this.surface) this.surface.style.cursor = edge?.cursor ?? ''
+    if (this.edgeHover !== edge?.name) {
+      this.edgeHover = edge?.name
+      this.dirty = true
+      this.draw()
+    }
+  }
+  private resizeEdge(drag: Drag, at: XY, fine: boolean) {
+    const { edge, plan } = drag
+    if (!edge || !plan) return
+    const to = this.ground(at, drag.origin.y)
+    const result = dragEdge(
+      plan.source,
+      edge,
+      drag.origin,
+      to,
+      this.d.grid,
+      fine,
+      this.d.snap ? plan.course : undefined,
+      this.link && plan.available ? plan.attached : undefined,
+    )
+    drag.joined = result.joined
+    const changed = plan.change(edge.key, result.value, this.link, edge.side)
+    this.blocked = !changed || !this.d.reshape(changed)
+    this.invalidate()
   }
   private gauge() {
     if (!this.shapeKey || !this.area) return
@@ -399,6 +459,7 @@ export class Studio {
     this.redraw = this.dirty = true
   }
   leave() {
+    if (!this.fingers.size) this.hoverEdge()
     if (!this.cursor || this.fingers.size) return
     this.cursor = undefined
     this.redraw = this.dirty = true
@@ -425,6 +486,8 @@ export class Studio {
   viewport(area: Workspace) {
     const prev = this.area
     this.area = area
+    if (this.drag?.edge && prev && (prev.width !== area.width || prev.height !== area.height))
+      this.cancel()
     if (this.refit || !prev || prev.width !== area.width || prev.height !== area.height) {
       this.refit = false
       if (this.timing?.tab === 'path') this.frameMotion()
@@ -537,6 +600,7 @@ export class Studio {
     this.update()
   }
   zoom(factor: number) {
+    if (this.drag?.edge) return
     if (this.survey?.inView) {
       this.survey.zoom = clamp(this.survey.zoom / factor, 0.42, 2.4)
       this.invalidate()
@@ -573,6 +637,7 @@ export class Studio {
   clearTool() {
     this.layerNameOpen = false
     this.shaping = undefined
+    this.hoverEdge()
     this.connection = undefined
     this.blocked = false
     this.tool = undefined
@@ -1394,6 +1459,7 @@ export class Studio {
       this.landscape?.cancel()
       this.sculpt?.end(true)
       this.drag = undefined
+      this.hoverEdge()
       this.brush = undefined
       this.invalidate()
       return
@@ -1592,6 +1658,27 @@ export class Studio {
       }
       return
     }
+    const edge =
+      e.button === 0 && !e.shiftKey ? hitEdge(this.handles(), at, e.pointerType !== 'mouse') : undefined
+    if (edge) {
+      const plan = new Reshape(this.d.course, this.d.selected!)
+      this.blocked = false
+      this.warning = undefined
+      this.d.begin()
+      this.drag = {
+        kind: 'handle',
+        edge,
+        plan,
+        at,
+        origin: this.ground(at, edge.at.y),
+        start: point(),
+        anchor: point(),
+        motion: false,
+      }
+      this.hoverEdge(edge)
+      this.invalidate()
+      return
+    }
     const handle = this.gauge()
     if (handle && e.button === 0 && !e.shiftKey && dist(handle.drag, at) <= 24) {
       const plan = this.plan
@@ -1662,6 +1749,7 @@ export class Studio {
     const to = { x: e.clientX, y: e.clientY }
     this.cursor = to
     if (!this.fingers.has(e.pointerId)) {
+      if (e.pointerType === 'mouse' && !this.drag) this.hoverEdge(hitEdge(this.handles(), to))
       if (
         (this.tool || this.sketch || this.sculpt || this.assembly || this.landscape) &&
         !this.pendingDraw
@@ -1729,7 +1817,9 @@ export class Studio {
         this.pointLight(drag, to)
         break
       case 'handle':
-        if (drag.gauge) this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
+        if (drag.edge) this.resizeEdge(drag, to, e.altKey)
+        else if (drag.gauge)
+          this.adjust(drag.gauge.key, dimensionDrag(drag.gauge, drag.at, to, e.altKey))
         break
       case 'aim':
         this.studyAt(to)
@@ -1805,6 +1895,7 @@ export class Studio {
       return
     }
     if (drag.kind === 'handle') {
+      if (drag.motion && drag.edge) this.resizeEdge(drag, { x: e.clientX, y: e.clientY }, e.altKey)
       if (drag.motion && drag.gauge)
         this.adjust(
           drag.gauge.key,
@@ -1813,6 +1904,10 @@ export class Studio {
       if (this.blocked) this.d.finish(true)
       else this.d.finish()
       this.drag = undefined
+      if (drag.edge) {
+        this.blocked = false
+        this.hoverEdge()
+      }
       this.invalidate()
       return
     }
@@ -1960,6 +2055,7 @@ export class Studio {
     this.d.finish(true)
     this.drag = undefined
     this.fingers.clear()
+    this.hoverEdge()
     this.invalidate()
   }
   drop(kind: Tool, x: number, y: number) {
@@ -2074,7 +2170,13 @@ export class Studio {
     }
     const selected =
       !this.showScenery && this.d.selected && isBackdrop(this.d.selected) ? undefined : this.d.selected
-    const accent = this.warning ? '#ff785f' : '#ffce67'
+    const handles = this.handles()
+    const accent =
+      this.warning || (this.drag?.edge && this.blocked)
+        ? '#ff785f'
+        : handles.length
+          ? '#7cead5'
+          : '#ffce67'
     const group = this.d.group.filter((p) => this.showScenery || !isBackdrop(p))
     if (group.length > 1) {
       guides.group(c, group, '#ffc56b')
@@ -2086,6 +2188,7 @@ export class Studio {
     if (this.d.snap && !this.shapeKey) {
       const joining = this.tool && isTrack(defaultsFor(this.tool)) && this.cursor
       for (const p of c.sockets) {
+        if (handles.length && selected?.id === p.id) continue
         const on = joining && dist(joining, this.screen(p)) < 24
         guides.circle(
           p,
@@ -2095,7 +2198,15 @@ export class Studio {
         if (on || p.id === selected?.id) guides.line(p, offset(p, p.yaw, 0.34), '#ffdf95', 2)
       }
     }
-    if (selected) guides.circle(selected, 15, 'none', accent, 2.2)
+    if (selected && !handles.length) guides.circle(selected, 15, 'none', accent, 2.2)
+    if (handles.length) {
+      const active = this.drag?.motion ? this.drag.edge?.name : undefined
+      if (active && this.link && this.drag?.plan?.available) {
+        for (const p of c.hole.parts)
+          if (this.drag.plan.attached.has(p.id)) guides.circle(middle(p), 4.4, '#84ffe4')
+      }
+      guides.edges(handles, this.area!, active, this.edgeHover, this.drag?.joined, this.blocked)
+    }
     const beam = this.light()
     if (beam && selected) guides.beam(beam, selected.color ?? objectTints.spotlight!)
     if (this.shapeKey && selected) {
