@@ -14,18 +14,18 @@ De nio första hålen har [egna slagsekvenser](../tests/fixtures/tour.json), ink
 
 ## Svårighetsgrad
 
-Mätningen gjordes före regeln om fri dropp. En dator kan nu välja ett annat slag vid ett rörligt hinder. Tabellen visar medelantal slag och andel avslut i koppen före eller på åttonde slaget. Varje kolumn bygger på 270 spelade hål per nivå. Samma 30 matchfrön och samma gräns på åtta slag används för varje hål. Den första nian har par 27 och den andra par 45. Se [Världstour](AI_RESULTS.md) och [Expedition](EXPEDITION_RESULTS.md) för alla sex nivåer per hål, frön och testmetod. Datorerna har en tidsgräns i spelet. I jämförelsen får varje nivå använda hela sitt antal försök.
+Alla 3 240 försök kördes om med regeln om fri dropp vid rörliga hinder. Inget försök krävde teknisk återställning. Tabellen visar medelantal slag och andel avslut i koppen före eller på åttonde slaget. Varje kolumn bygger på 270 spelade hål per nivå. Samma 30 matchfrön och samma gräns på åtta slag används för varje hål. Den första nian har par 27 och den andra par 45. Se [Världstour](AI_RESULTS.md) och [Expedition](EXPEDITION_RESULTS.md) för alla sex nivåer per hål, frön och testmetod. Datorerna har en tidsgräns i spelet. I jämförelsen får varje nivå använda hela sitt antal försök.
 
 | Nivå | Världstour | Expedition |
 | --- | ---: | ---: |
-| Rookie | 3,16 · 98,1 % | 7,46 · 38,5 % |
-| Casual | 2,29 · 99,6 % | 5,97 · 74,4 % |
-| Club | 2,00 · 100 % | 5,00 · 95,6 % |
-| Pro | 1,73 · 100 % | 4,11 · 99,6 % |
-| Expert | 1,51 · 100 % | 3,67 · 99,6 % |
-| Master | 1,23 · 100 % | 3,23 · 100 % |
+| Rookie | 3,16 · 98,1 % | 7,46 · 37,8 % |
+| Casual | 2,29 · 99,6 % | 5,99 · 74,8 % |
+| Club | 2,00 · 100 % | 5,02 · 95,6 % |
+| Pro | 1,73 · 100 % | 4,14 · 99,6 % |
+| Expert | 1,51 · 100 % | 3,66 · 99,6 % |
+| Master | 1,23 · 100 % | 3,24 · 100 % |
 
-I Rio hade Rookie och Casual båda 7,67 slag i snitt. De klarade 6 respektive 8 av de 30 försöken. Att båda ofta når åttagränsen döljer hur långt de tar sig. Club klarade 26 av 30 och Master 30 av 30 i samma försök.
+Över alla 18 hål klarade Rookie 367 av 540 försök med ett snitt på 5,31 slag och Master 540 av 540 med ett snitt på 2,24. I Rio hade Rookie 7,73 och Casual 7,67 slag i snitt. De klarade 6 respektive 7 av de 30 försöken. Att båda ofta når åttagränsen döljer hur långt de tar sig. Club klarade 26 av 30 och Master 30 av 30 i samma försök.
 
 ## Sikta och släppa
 
