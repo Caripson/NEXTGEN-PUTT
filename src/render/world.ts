@@ -11,7 +11,7 @@ import type { WaterEntry } from '../replay/immersion'
 import type { Assist } from '../input/guide'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
-import { disposeTree, markLayer, v3 } from './art'
+import { disposeTree, markLayer, PendingMaterials, v3 } from './art'
 import { finishTree } from './surfaces/finish'
 import { Lens } from './surfaces/lens'
 import { ObjectShutter } from './surfaces/shutter'
@@ -98,6 +98,7 @@ export class World {
   private guides = aimMarks()
   private effects = shotEffects()
   private placement = new Placement()
+  private pending = new PendingMaterials()
   private grid?: ReturnType<typeof planGrid>
   private serial = 0
   private w = 1
@@ -297,7 +298,7 @@ export class World {
     finishTree(env.group, this.materials, this.detail)
     markLayer(env.group, WORLD_LAYER)
     finishTree(field.group, this.materials, this.detail)
-    this.clearStage()
+    this.clearStage(this.pending)
     this.designer = design
     this.number = number
     this.course = course
@@ -340,6 +341,9 @@ export class World {
     }
   }
   rebuild(c: Course, number = this.number) {
+    // Several edits can arrive before another frame, for example on undo.
+    // Retain at most one outgoing scene even when drawing is suspended.
+    this.pending.release()
     // A committed edit can move the coast, roof supports or planted islands.
     // The top-down drag preview is drawn by Studio until the gesture ends.
     if (
@@ -351,7 +355,7 @@ export class World {
       const next = this.designer(c, this.builtDetail)
       finishTree(next.group, this.materials, this.builtDetail)
       markLayer(next.group, WORLD_LAYER)
-      disposeTree(this.env.group)
+      disposeTree(this.env.group, this.pending)
       this.env = next
       this.scene.add(next.group)
     }
@@ -360,7 +364,7 @@ export class World {
     const next = track(c, this.builtDetail, number, this.materials)
     if (this.field) {
       this.field.plan.ngContact.value.dispose()
-      disposeTree(this.field.group)
+      disposeTree(this.field.group, this.pending)
     }
     this.releaseShutter()
     this.air?.setCup(c, next.plan)
@@ -429,6 +433,13 @@ export class World {
     }
   }
   draw(frame: Frame, delta: number) {
+    try {
+      this.drawScene(frame, delta)
+    } finally {
+      this.pending.release()
+    }
+  }
+  private drawScene(frame: Frame, delta: number) {
     if (!this.course || !this.air || !this.env || !this.field) return
     this.adapt(
       delta,
@@ -489,6 +500,7 @@ export class World {
       t,
       frame.preview?.(),
       frame.omit,
+      this.pending,
     )
     this.field.pile?.(
       frame.ball,
@@ -610,15 +622,16 @@ export class World {
     this.shutter.release()
     this.tracked = undefined
   }
-  private clearStage() {
+  private clearStage(pending?: PendingMaterials) {
+    this.pending.release()
     this.releaseShutter()
-    this.placement.dispose()
-    this.air?.dispose()
+    this.placement.dispose(pending)
+    this.air?.dispose(pending)
     if (this.field) {
       this.field.plan.ngContact.value.dispose()
-      disposeTree(this.field.group)
+      disposeTree(this.field.group, pending)
     }
-    if (this.env) disposeTree(this.env.group)
+    if (this.env) disposeTree(this.env.group, pending)
     this.setTrace([])
   }
   dispose() {

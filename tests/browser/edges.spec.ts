@@ -63,9 +63,26 @@ test('Drag the lane itself, keep the far edge and joins, undo one edit and aband
   expect(extended.parts[1].z).toEqual(original.parts[1].z)
   expect(extended.parts[4].z).toBeLessThan(original.parts[4].z)
   expect(validate(extended)).toEqual([])
+  // The committed lane already has all the shaders it needs. Count real
+  // WebGL links on undo and redo. Driver timing on CI varies too much to
+  // put an absolute time limit on the rebuild itself.
+  await page.evaluate(() => {
+    const stats = { programs: 0 }
+    Object.assign(window, { editPrograms: stats })
+    const create = WebGL2RenderingContext.prototype.createProgram
+    WebGL2RenderingContext.prototype.createProgram = function () {
+      stats.programs++
+      return create.call(this)
+    }
+  })
   await tap('Undo')
   await expect(button(page, 'Undo')).toBeDisabled()
   await tap('Redo')
+  await page.evaluate(async () => {
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+  })
+  expect(await page.evaluate(() => Reflect.get(window, 'editPrograms').programs)).toBeLessThan(4)
   const left = await centre(page, 'width-start')
   await page.mouse.move(left.x, left.y)
   await page.mouse.down()

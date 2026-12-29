@@ -2,7 +2,7 @@ import * as T from 'three'
 import { customBase } from '../course/objects'
 import { DEG, normalAngle, type Part } from '../course/model'
 import { compile, type Course } from '../course/geometry'
-import { disposeTree } from './art'
+import { disposeTree, type PendingMaterials } from './art'
 import { track } from './track'
 import { finishTree } from './surfaces/finish'
 import type { Materials } from './surfaces/library'
@@ -39,10 +39,10 @@ export function previewFrame(pieces: readonly Part[]) {
 }
 
 type Field = ReturnType<typeof track>
-function free(field?: Field) {
+function free(field?: Field, pending?: PendingMaterials) {
   if (!field) return
   field.plan.ngContact.value.dispose()
-  disposeTree(field.group)
+  disposeTree(field.group, pending)
 }
 
 /** A temporary rendering layer. Build one local copy, then move its root.
@@ -99,20 +99,21 @@ export class Placement {
     time: SceneTime,
     draft?: Preview,
     omitted?: ReadonlySet<string>,
+    pending?: PendingMaterials,
   ) {
     if (!draft?.pieces.length && !omitted?.size) {
-      if (this.context) this.dispose()
+      if (this.context) this.dispose(pending)
       return false
     }
     if (this.context !== course) {
-      this.dispose()
+      this.dispose(pending)
       this.context = course
     }
     const ids = omitted?.size || draft?.move ? new Set(omitted) : undefined
     if (draft?.move) for (const p of draft.pieces) ids?.add(p.id)
     const mask = ids ? JSON.stringify([time.detail, ...ids]) : ''
     if (mask !== this.mask) {
-      free(this.stage)
+      free(this.stage, pending)
       this.stage = ids
         ? this.assemble(
             scene,
@@ -127,7 +128,7 @@ export class Placement {
       this.mask = mask
     }
     if (!draft?.pieces.length) {
-      free(this.model)
+      free(this.model, pending)
       this.model = undefined
       this.signature = ''
       this.stage?.update(time, !!time.plan)
@@ -140,7 +141,7 @@ export class Placement {
       : previewFrame(draft.pieces)
     const key = JSON.stringify(local)
     if (!this.model || key !== this.signature) {
-      free(this.model)
+      free(this.model, pending)
       this.model = this.assemble(scene, course, local, maps, number, time, true)
       this.signature = key
     }
@@ -150,9 +151,9 @@ export class Placement {
     this.stage?.update(time, !!time.plan)
     return !!this.stage
   }
-  dispose() {
-    free(this.stage)
-    free(this.model)
+  dispose(pending?: PendingMaterials) {
+    free(this.stage, pending)
+    free(this.model, pending)
     this.context = undefined
     this.model = this.stage = undefined
     this.mask = this.signature = ''

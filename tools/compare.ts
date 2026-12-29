@@ -4,7 +4,7 @@ import { returningProfile } from './test-profile'
 import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { webkit } from '@playwright/test'
-import { tourPlaces } from '../src/course/model'
+import { originalIds, tourPlaces } from '../src/course/model'
 import { en } from '../src/lang/en'
 
 const {
@@ -13,6 +13,7 @@ const {
   OUTPUT = '.artifacts/comparison',
 } = process.env
 assert(BASELINE_URL, 'Set BASELINE_URL to an earlier static build.')
+const places = process.env.TOUR === 'all' ? originalIds : tourPlaces
 const browser = await webkit.launch()
 const width = 1140,
   height = 670
@@ -107,14 +108,14 @@ try {
     await capture('menu')
     await button(en.match).click()
     const select = page.getByLabel(en.choose)
-    for (const [i, name] of tourPlaces.entries()) {
+    for (const [i, name] of places.entries()) {
       await select.selectOption(String(i))
       await page.locator('.setup-go button:enabled').waitFor()
       await capture(name)
     }
     await page.close()
   }
-  assert.equal(checked, (tourPlaces.length + 1) * width * height)
+  assert.equal(checked, (places.length + 1) * width * height)
   assert.deepEqual(errors, [])
   console.log(checked, 'pixels matched')
 } finally {

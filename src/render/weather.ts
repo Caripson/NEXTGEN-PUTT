@@ -4,7 +4,7 @@ import { DEG, type Conditions, type Point } from '../course/model'
 import type { Course } from '../course/geometry'
 import { WATER_LAYER, type SceneTime } from './types'
 import { petalShape } from './objects/petal'
-import { disposeTree } from './art'
+import { disposeTree, type PendingMaterials } from './art'
 import { rainCover, weatherUniforms } from './particles/cover'
 import { capacity, particleSeeds, stride, type ParticleRuntime } from './particles/runtime'
 import { weatherVertex, weatherFragment } from './particles/shading'
@@ -100,9 +100,9 @@ export class WeatherField {
     u.ngRoofUV.value.set(0, 0, 0, 0)
     u.ngDeposit.value = 0
   }
-  dispose() {
+  dispose(pending?: PendingMaterials) {
     this.releaseCover()
-    if (this.field) disposeTree(this.field.obj)
+    if (this.field) disposeTree(this.field.obj, pending)
     this.field = undefined
     this.style = undefined
     this.runtime?.reset()

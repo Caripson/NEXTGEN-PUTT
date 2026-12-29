@@ -236,11 +236,26 @@ export class Art {
     return g
   }
 }
-export function disposeTree(root: T.Object3D) {
+/** Let Three attach the new materials to existing shader programs before
+ * it drops the old references. Only the outgoing draw's materials wait.
+ * Geometry, instance buffers, shadows and owned maps are freed as usual. */
+export class PendingMaterials {
+  private materials = new Set<T.Material>()
+  add(material: T.Material) {
+    this.materials.add(material)
+  }
+  release() {
+    if (!this.materials.size) return
+    for (const material of this.materials) material.dispose()
+    this.materials.clear()
+  }
+}
+export function disposeTree(root: T.Object3D, pending?: PendingMaterials) {
   const freed = new Set<unknown>()
   function release(resource: { dispose(): void }) {
     if (!freed.has(resource)) {
-      resource.dispose()
+      if (pending && resource instanceof T.Material) pending.add(resource)
+      else resource.dispose()
       freed.add(resource)
     }
   }

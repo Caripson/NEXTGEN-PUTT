@@ -7,7 +7,7 @@ import type { ParticleRuntime } from './particles/runtime'
 import { daylightRig } from '../course/sky'
 import { clamp, type Conditions, type Place, type Point, type Weather } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER, type SceneTime } from './types'
-import { disposeTree, markLayer } from './art'
+import { disposeTree, markLayer, type PendingMaterials } from './art'
 
 import { environments } from './environments'
 
@@ -386,12 +386,12 @@ export class Atmosphere {
     this.water.visible = show
     if (!show) unbindDeck(this.uniforms)
   }
-  dispose() {
+  dispose(pending?: PendingMaterials) {
     unbindDeck(this.uniforms)
     this.rim.dispose()
     this.ocean.dispose()
     this.deck.dispose()
-    this.field.dispose()
-    disposeTree(this.group)
+    this.field.dispose(pending)
+    disposeTree(this.group, pending)
   }
 }
