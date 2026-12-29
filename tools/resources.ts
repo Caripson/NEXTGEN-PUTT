@@ -31,6 +31,11 @@ try {
       'ngputt.preferences.v1',
       JSON.stringify({ language: 'en', quality, muted: true }),
     )
+    // Count at a repeatable point on the animated route. With a free-running
+    // clock a train can enter the frustum on a single pass, compiling a
+    // shared program later. Draws, GL fences and disposal still run normally.
+    const request = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = (cb) => request(() => cb(1))
     const gl = WebGL2RenderingContext.prototype
     const counts: Record<string, number> = {}
     const live = new WeakMap<object, Record<string, number>>()
@@ -131,6 +136,7 @@ try {
       {
         engine: 'WebKit ' + browser.version(),
         quality: DETAIL,
+        animation: 'fixed frame',
         viewport: [960, 600],
         places: originalIds,
         runs,
