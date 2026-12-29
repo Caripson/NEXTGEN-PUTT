@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { showcase } from './tools/showcase'
+import { buildVersion } from './tools/version'
 
 const exportsFromStudio = showcase()
 
@@ -29,7 +30,8 @@ const release: Plugin = {
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
   define: { __STUDIO_EXPORTS__: JSON.stringify(exportsFromStudio.map(({ info }) => info)) },
-  plugins: [react(), release],
+  plugins: [react(), release, buildVersion()],
+  server: { watch: { ignored: ['**/.artifacts/**'] } },
   // Preserve entry signatures and upstream licence notices during minification.
   esbuild: { legalComments: 'inline' },
   build: {

@@ -13,8 +13,13 @@ import { validate } from '../src/course/validate'
 import { showcase } from './showcase'
 const base = process.env.BASE_PATH || '/'
 const dist = (name: string) => readFileSync('dist/' + name, 'utf8')
+const release = JSON.parse(dist('version.json')).version
+assert.match(release, /^[a-f0-9]{16}$/)
 for (const page of ['index.html', 'play/index.html']) {
   const html = dist(page)
+  assert.ok(html.slice(0, 1000).includes('<meta charset="UTF-8"'))
+  assert.ok(html.includes('name="ng-build" content="' + release + '"'))
+  assert.ok(html.includes('"' + base + 'version.json"'))
   assert.ok(html.includes('name="author" content="Johan Caripson"'), page)
   assert(html.includes('href="' + base + 'icons/putt-180.png"'), page)
   assert(html.includes('href="' + base + 'site.webmanifest"'), page)
@@ -133,6 +138,11 @@ for (const site of ['kloofendal', 'kloppenheim', 'qwantani']) {
 }
 const modules = assets.filter((file) => file.endsWith('.js'))
 assert.ok(modules.some((name) => name.startsWith('worker-')))
+assert.ok(
+  modules.some(
+    (name) => name.startsWith('weather-gpu-') && dist('assets/' + name).includes('dispatchWorkgroups'),
+  ),
+)
 const banned = /\b(?:fetch|import|Worker|WebSocket)\s*\(\s*['"`][a-z]+:\/\//i
 for (const name of assets.filter((name) => /\.(?:js|css)$/.test(name))) {
   const contents = dist('assets/' + name)

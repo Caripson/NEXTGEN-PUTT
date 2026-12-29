@@ -72,7 +72,9 @@ export async function fetchHole(id: OriginalId): Promise<Hole> {
   return structuredClone(await load)
 }
 async function downloadHole(id: OriginalId): Promise<Hole> {
-  const response = await fetch(import.meta.env.BASE_URL + 'holes/' + id + '.ngputt.json')
+  const response = await fetch(import.meta.env.BASE_URL + 'holes/' + id + '.ngputt.json', {
+    cache: 'no-cache',
+  })
   if (!response.ok) throw new Error('Unable to load ' + id)
   const course = readCourse(await response.text()).holes[0]
   const entry = originals.find((o) => o.id === id)
@@ -89,6 +91,7 @@ async function downloadHole(id: OriginalId): Promise<Hole> {
 export async function fetchRound(entry: StarterRound, signal?: AbortSignal) {
   const response = await fetch(import.meta.env.BASE_URL + 'examples/' + entry.slug + '.ngputt.json', {
     signal,
+    cache: 'no-cache',
   })
   if (!response.ok) throw Error('Round is unavailable')
   return readRound(entry, await response.text())

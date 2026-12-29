@@ -66,7 +66,7 @@ jobs:
           npm run verify:deployment
           args=(--project="$ENGINE" --shard="$SHARD" --trace off)
           if [ "$OPENING" = true ]; then
-            args+=(welcome.spec premiere.spec intro-cookie.spec matrix.spec precision.spec returns.spec display.spec edges.spec particles.spec)
+            args+=(welcome.spec premiere.spec intro-cookie.spec matrix.spec precision.spec returns.spec display.spec edges.spec particles.spec version.spec)
           fi
           if [ "$ENGINE" = webkit ]; then
             # The hosted Linux runner has no physical audio device. Give
