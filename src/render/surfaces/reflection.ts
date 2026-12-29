@@ -123,7 +123,10 @@ export const polish = `
     float timber=step(.5,mat)*(1.-step(1.5,mat));
     float layer=1.-smoothstep(.012,.173,abs(ngDeck.x-ngPos.y));
     float hard=step(.5,mat)*(1.-step(2.5,mat));
+    // On wet short pile the reflection is a broken sheen, never a mirror.
+    float dew=rainFilm*(1.-step(.5,mat))*smoothstep(.041,.136,shimmer);
     float coat=max(liquid,max(timber*.66,rainFilm*hard*clamp(shimmer*2.9,0.,1.)));
+    coat=max(coat,.134*dew);
     if (ngDeck.y>0. && layer*coat>.003){
       vec4 clip=ngDeckProjection*vec4(ngPos.x,ngDeck.x,ngPos.z,1.);
       vec2 uv=clip.xy/max(.016,clip.w)*.5+.5;
@@ -131,7 +134,7 @@ export const polish = `
       uv+=clamp(ripple,vec2(-.3),vec2(.3))*mix(.045,.146,liquid);
       vec2 margin=min(uv,vec2(1.)-uv);
       float valid=smoothstep(.002,.063,min(margin.x,margin.y))*smoothstep(.021,.34,clip.w);
-      float blur=mix(1.19+min(2.,d*.29),.72,liquid);
+      float blur=mix(1.19+min(2.,d*.29),.72,liquid)+clamp(dew*4.,0.,3.);
       vec2 offset=ngDeck.yz*blur;
       vec3 mirror=.274*texture2D(ngDeckMap,uv).rgb;
       mirror+=.213*(texture2D(ngDeckMap,uv+offset*vec2(.36,1.)).rgb+texture2D(ngDeckMap,uv-offset*vec2(.36,1.)).rgb);

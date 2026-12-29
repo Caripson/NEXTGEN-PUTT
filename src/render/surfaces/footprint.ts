@@ -1,19 +1,25 @@
+import { weatherFor } from '../../course/weather'
 import * as T from 'three'
 import { finishOf, outline } from '../../course/contour'
-import type { Course } from '../../course/geometry'
+import { R, type Course } from '../../course/geometry'
+import type { Point } from '../../course/model'
 import { area } from '../../course/triangulate'
 
 /** One auxiliary mirror per hole, even for an imported course with many
  * painted pools and decks. Prefer water over timber, then the largest flat
  * reflecting area. Uneven ground fades to its material's own sky response. */
-export function reflectingSurface(c: Course, wet = c.hole.conditions.weather === 'rain') {
+export function reflectingSurface(c: Course, wet = weatherFor(c.hole.conditions) === 'rain') {
   const weights = new Map<number, number>()
+  const flat = new Set<number>()
+  // A thin film on short pile only needs a reflection pass in the
+  // presence of bright neon. Dry felt, rough and sand stay diffuse.
+  const neon = wet && c.hole.parts.some((p) => p.kind === 'decor' && p.decor === 'neonSign')
   const add = (y: number, weight: number) => {
     const plane = Math.round(y * 100) / 100
     weights.set(plane, (weights.get(plane) ?? 0) + weight)
   }
   let pool = false
-  const patches = []
+  const patches: { loop: ReturnType<typeof outline>; y: number }[] = []
   for (const p of c.hole.parts) {
     const finish = finishOf(p)
     if (finish !== 'water' && finish !== 'wood' && !(wet && finish === 'stone')) continue
@@ -27,11 +33,16 @@ export function reflectingSurface(c: Course, wet = c.hole.conditions.weather ===
       support?.y ?? p.y,
       Math.abs(area(loop)) * (finish === 'water' ? 18 : finish === 'wood' ? 1 : 0.27),
     )
-    patches.push(loop)
+    patches.push({ loop, y: support?.y ?? p.y })
+    flat.add(Math.round((support?.y ?? p.y) * 100) / 100)
   }
   for (const { a, b, c: third, roof, surface } of c.faces) {
     if (roof || (!wet && surface !== 'wood')) continue
-    if (Math.max(Math.abs(b.y - a.y), Math.abs(third.y - a.y)) > 0.04) continue
+    const rise = Math.max(Math.abs(b.y - a.y), Math.abs(third.y - a.y))
+    if (rise > 0.04) continue
+    // A ramp consists of many short triangles. Use its ends to grow
+    // the footprint, never to create a mirror at each intermediate height.
+    if (neon && rise < 0.0005) flat.add(Math.round(a.y * 100) / 100)
     const size = Math.abs((b.x - a.x) * (third.z - a.z) - (b.z - a.z) * (third.x - a.x)) * 0.5
     add(a.y, size * (surface === 'wood' ? 1 : 0.27))
   }
@@ -45,20 +56,58 @@ export function reflectingSurface(c: Course, wet = c.hole.conditions.weather ===
 
   // Include all triangles that can sample this plane, even the sloped
   // approaches where the shader blends gently to the material response.
-  const extent = new T.Box2()
-  const at = new T.Vector2()
-  if (level !== undefined) {
+  function footprint(level: number) {
+    const extent = new T.Box2()
+    const at = new T.Vector2()
     for (const { a, b, c: third, roof, surface } of c.faces) {
-      if (roof || (surface !== 'wood' && !(wet && surface === 'stone'))) continue
+      if (
+        roof ||
+        (surface !== 'wood' && !(wet && surface === 'stone') && !(neon && surface === 'felt'))
+      )
+        continue
       if (Math.min(a.y, b.y, third.y) > level + 0.18 || Math.max(a.y, b.y, third.y) < level - 0.18)
         continue
       extent.expandByPoint(at.set(a.x, a.z))
       extent.expandByPoint(at.set(b.x, b.z))
       extent.expandByPoint(at.set(third.x, third.z))
     }
-    for (const loop of patches) for (const { x, z } of loop) extent.expandByPoint(at.set(x, z))
+    for (const { loop, y } of patches)
+      if (Math.abs(y - level) < 0.18) for (const { x, z } of loop) extent.expandByPoint(at.set(x, z))
+    return extent
   }
-  return { level, pool, wet, extent }
+  const extent = level === undefined ? new T.Box2() : footprint(level)
+  // Keep the normal single-plane fast path for dry decks and ponds.
+  // Multi-storey neon courses have several wet terraces. Reuse a single
+  // target and select a nearby horizontal surface at ball height.
+  const decks = new Map<number, T.Box2>()
+  if (neon && flat.size > 1) {
+    // Limit the per-frame walk even on a heavily sculpted import.
+    for (const [y] of [...weights]
+      .filter(([plane]) => flat.has(plane))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 20)) {
+      const bounds = y === level ? extent : footprint(y)
+      if (!bounds.isEmpty()) decks.set(y, bounds)
+    }
+  }
+  return { level, pool, wet, extent, decks }
+}
+
+// A jump must not switch off the departure terrace simply because the
+// ball is in the air. Choose by distance to the finite deck, not height alone.
+export function nearestDeck(decks: ReadonlyMap<number, T.Box2>, ball: Point) {
+  let best = Infinity,
+    level: number | undefined
+  for (const [y, bounds] of decks) {
+    const dx = Math.max(0, bounds.min.x - ball.x, ball.x - bounds.max.x)
+    const dz = Math.max(0, bounds.min.y - ball.z, ball.z - bounds.max.y)
+    const d2 = dx * dx + dz * dz + (ball.y - R - y) ** 2
+    if (d2 < best) {
+      best = d2
+      level = y
+    }
+  }
+  return level
 }
 
 /** Limit the mirror pass to texels its consumers can reach. Projection and

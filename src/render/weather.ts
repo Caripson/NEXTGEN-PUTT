@@ -1,5 +1,6 @@
+import { localWeather } from '../course/weather'
 import * as T from 'three'
-import { DEG, type Conditions, type Point, type Weather } from '../course/model'
+import { DEG, type Conditions, type Point } from '../course/model'
 import type { Course } from '../course/geometry'
 import { WATER_LAYER, type SceneTime } from './types'
 import { petalShape } from './objects/petal'
@@ -19,7 +20,10 @@ const styles = {
 
 /** One depth-tested draw for every drop in the field. The interleaved
  * stream is only updated when a fresh WebGPU dispatch has completed. */
-function particles(petals: boolean, { ngRoof, ngRoofUV }: ReturnType<typeof weatherUniforms>) {
+function particles(
+  petals: boolean,
+  { ngRoof, ngRoofUV, ngAirLamps, ngAirGrid, ngAirGain }: ReturnType<typeof weatherUniforms>,
+) {
   const max = petals ? styles.petals[1] : capacity
   const g = new T.InstancedBufferGeometry()
   let motion: T.InstancedInterleavedBuffer | undefined
@@ -41,6 +45,9 @@ function particles(petals: boolean, { ngRoof, ngRoofUV }: ReturnType<typeof weat
     lag: { value: -1 },
     ngRoof,
     ngRoofUV,
+    ngAirLamps,
+    ngAirGrid,
+    ngAirGain,
     exposure: { value: 1 },
     floorLevel: { value: 0 },
     gust: { value: new T.Vector2() },
@@ -67,23 +74,6 @@ function particles(petals: boolean, { ngRoof, ngRoofUV }: ReturnType<typeof weat
   obj.renderOrder = 4
   obj.layers.set(WATER_LAYER)
   return { obj, uniforms, motion }
-}
-
-export function localWeather(env: Conditions): { name: Weather; amount: number; exposure: number } {
-  const weather = env.weather
-  if (weather == null || weather === 'mist') {
-    if (env.place === 'kyoto' && env.vegetation > 0)
-      return { name: 'petals', amount: Math.min(1, env.vegetation * 0.41), exposure: 1 }
-    if (weather == null && ['wadi', 'giza', 'bagan'].includes(env.place))
-      return { name: 'dust', amount: 0.59, exposure: 0.76 }
-    if (weather == null && ['tylosand', 'krabi', 'vik'].includes(env.place))
-      return {
-        name: 'spray',
-        amount: Math.min(0.94, 0.33 + env.wind * 0.064),
-        exposure: Math.min(0.98, 0.44 + env.wind * 0.064),
-      }
-  }
-  return { name: weather ?? 'clear', amount: 1, exposure: 1 }
 }
 
 export class WeatherField {

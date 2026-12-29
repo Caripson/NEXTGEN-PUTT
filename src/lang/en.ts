@@ -727,7 +727,7 @@ export const en = {
   ],
   effectLabel: 'Atmosphere',
   effectsByName: {
-    clear: 'Default',
+    clear: 'Clear skies',
     mist: 'Sea mist',
     rain: 'Rain',
     snow: 'Snowfall',

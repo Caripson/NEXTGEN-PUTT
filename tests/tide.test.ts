@@ -189,7 +189,8 @@ test('A cached waterline cuts the real supports, leaves out boats and gives the 
   buffer.dispose()
 })
 
-import { Footprint } from '../src/render/surfaces/footprint'
+import { Footprint, nearestDeck } from '../src/render/surfaces/footprint'
+import { original } from './helpers'
 import { outline } from '../src/course/contour'
 
 test('Painted varnish reflects on its own deck, without wasting passes on empty fields', () => {
@@ -260,4 +261,25 @@ test('Polished footprint covers every projected sample, including ripple and blu
   }
   assert(samples > 10000)
   assert(reduced > 10)
+})
+test('Tokyo rain selects the wet terrace below a jump while a dry or ordinary felt lane avoids an extra pass', () => {
+  const h = original('neon-cascade')
+  const c = compile(h)
+  const deck = reflectingSurface(c)
+  assert(deck.wet)
+  assert(deck.decks.size >= 2 && deck.decks.size <= 20)
+  assert.equal(nearestDeck(deck.decks, c.tee), 6.2)
+  const water = h.parts.find((p) => p.kind === 'water')!
+  assert.equal(nearestDeck(deck.decks, { ...water, y: water.y + 0.055 }), 4.05)
+  for (const p of outline(water)) assert(deck.decks.get(4.05)!.containsPoint(new T.Vector2(p.x, p.z)))
+  assert.equal(nearestDeck(deck.decks, { ...c.tee, y: c.tee.y + 0.76 }), 6.2)
+  for (const [y, box] of deck.decks) {
+    const mid = box.getCenter(new T.Vector2())
+    assert.equal(nearestDeck(deck.decks, { x: mid.x, y: y + 0.055, z: mid.y }), y)
+  }
+  h.conditions.weather = 'clear'
+  const dry = reflectingSurface(compile(h))
+  assert(!dry.wet)
+  assert.equal(dry.decks.size, 0)
+  assert.equal(nearestDeck(dry.decks, c.tee), undefined)
 })

@@ -17,6 +17,38 @@ export const weatherVertex = (petals: boolean) => `
     varying vec4 pigment;
     varying float impact;
     ${coverGLSL}
+    uniform highp sampler2D ngAirLamps;
+    uniform vec4 ngAirGrid;
+    uniform float ngAirGain;
+    // Diffuse light scattered by droplets and flakes. Only the four
+    // strongest lights in this grid cell are sampled. No extra light
+    // pass or projected sprite follows the screen.
+    vec3 inLight(vec3 p){
+      ivec2 tile=ivec2(floor((p.xz-ngAirGrid.xy)*ngAirGrid.zw));
+      if(any(lessThan(tile,ivec2(0)))||any(greaterThanEqual(tile,ivec2(64))))return vec3(0.);
+      int k=(tile.y*64+tile.x)*2;
+      vec4 ids=texelFetch(ngAirLamps,ivec2(k%256,k/256+3),0);
+      vec3 hue=vec3(0.);
+      for(int n=0;n<4;n++){
+        int id=int(ids[n])-1;
+        if(id<0)break;
+        vec4 lamp=texelFetch(ngAirLamps,ivec2(id,0),0);
+        vec3 v=p-lamp.xyz;
+        vec4 power=texelFetch(ngAirLamps,ivec2(id,2),0);
+        if(power.w>.5){
+          vec4 axis=texelFetch(ngAirLamps,ivec2(id,1),0);
+          float t=dot(axis.xyz,v);
+          if(t<=0.||t>axis.w+lamp.w*.32)continue;
+          float width=lamp.w*clamp(t/max(axis.w,.01),.02,1.);
+          hue+=power.rgb*(1.-smoothstep(.01,width+.02,length(v-axis.xyz*t)))*.32;
+        }else{
+          float q=length(v)/lamp.w;
+          float window=power.w<-.5 && power.w> -1.5 ? smoothstep(.0,.66,.837-bright):1.;
+          hue+=power.rgb*window*(1.-smoothstep(.36,1.,q))/(.41+4.4*q*q);
+        }
+      }
+      return min(hue*ngAirGain,vec3(2.));
+    }
     float sightline(vec3 p, vec3 subject){
       vec3 ray=subject-cameraPosition;
       float u=clamp(dot(p-cameraPosition,ray)/max(.0001,dot(ray,ray)),0.,1.);
@@ -96,7 +128,7 @@ export const weatherVertex = (petals: boolean) => `
         if(depth>0.){
           impact=clamp(depth/.815,0.,1.);
           intensity*=1.-impact*impact;
-          p.y=ground+.009+.031*sin(3.14159*impact);
+          p.y=ground+.002+.018*sin(3.14159*impact);
         }
       }
       float dist=length(p-cameraPosition);
@@ -119,13 +151,16 @@ export const weatherVertex = (petals: boolean) => `
       vec3 daylight=mix(vec3(.48,.62,.94),vec3(1.,.96,.89),bright);
       if(rain){
         if(impact>.0){
-          view.xy+=coord*vec2(.055,.027)*(.53+.81*impact)*size;
-          pigment=vec4(.76,.889,1.,.61*opacity*light);
+          view.xy+=coord*vec2(.034,.021)*(.57+.69*impact)*size;
+          // Turn each crown a little so the broken tips never tile the lane.
+          coord.x*=seed.x>.5?-1.:1.;
+          coord.x+=coord.y*(seed.w-.5)*.49;
+          pigment=vec4(.78,.899,1.,.49*opacity*light);
         }else{
-          vec3 drop=mat3(viewMatrix)*vel*.009;
+          vec3 drop=mat3(viewMatrix)*vel*(.0052+.0037*seed.z);
           vec2 dir=drop.xy/max(.0001,length(drop.xy));
           view.xy+=drop.xy*coord.y*size+vec2(dir.y,-dir.x)*.0046*scale*coord.x;
-          pigment=vec4(.79,.909,1.,.61*opacity*light);
+          pigment=vec4(.79,.909,1.,(.29+.32*seed.w)*opacity*light);
         }
       }else if(snow){
         float flake=(.0085+.021*seed.x)*size;
@@ -158,6 +193,12 @@ export const weatherVertex = (petals: boolean) => `
         pigment=vec4(.92,1.,.49,opacity*(.22+.942*pulse));
       }
       #endif
+      if(ngAirGain>.001 && !glow && !petal){
+        vec3 spill=inLight(p)*(.26+.69*(1.-bright));
+        float energy=max(spill.r,max(spill.g,spill.b));
+        pigment.rgb=pigment.rgb*(1.-.263*energy)+spill;
+        pigment.a=min(.95,pigment.a*(1.+.62*energy));
+      }
       gl_Position=projectionMatrix*view;
     }`
 
@@ -171,9 +212,17 @@ export const weatherFragment = `
       float alpha;
       if(effect<1.5){
         if(impact>0.){
-          float radius=.26+.5*impact;
-          float spray=1.-smoothstep(.015,.23,abs(r-radius));
-          alpha=spray*(.42+.58*abs(sin(coord.x*7.+coord.y*4.)));
+          // Only a few climbing beads catch the light. The expanding
+          // surface ring itself belongs to the material underneath.
+          vec2 q=coord/(.51+impact*.61);
+          float a=length(q-vec2(-.61,.22));
+          float b=length(q-vec2(.46,.51));
+          float c=length(q-vec2(.29,-.33));
+          float d=length(q-vec2(-.29,.71));
+          float beads=min(min(a,b),min(c,d));
+          float splash=(1.-smoothstep(.0,.32,beads));
+          float base=exp(-6.*r*r)*max(0.,1.-impact*1.67);
+          alpha=min(1.,.68*base+splash);
         }else alpha=(1.-abs(coord.x))*(1.-coord.y*coord.y);
       }
       else if(effect<2.5)alpha=1.-smoothstep(.26,1.,r);

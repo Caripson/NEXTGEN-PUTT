@@ -13,7 +13,8 @@ import {
   type Stream,
 } from '../src/render/particles/runtime'
 import { rainCover, openSea, weatherUniforms } from '../src/render/particles/cover'
-import { localWeather, WeatherField } from '../src/render/weather'
+import { localWeather, weatherFor } from '../src/course/weather'
+import { WeatherField } from '../src/render/weather'
 import { windAt } from '../src/simulation/world'
 
 const frame = (seconds = 0, mode = 1): AirFrame => ({
@@ -247,4 +248,16 @@ test('The roof and wind-blown powder remain in place with motion disabled and re
   assert.equal(roof.ngRoof.value, null)
   field.dispose()
   assert.equal(count, 1)
+})
+test('The local Tokyo shower has a lighter touch than a storm and respects the explicit clear override', () => {
+  const tokyo = defaults('tokyo')
+  const rain = localWeather(tokyo)
+  assert.equal(weatherFor(tokyo), 'rain')
+  assert.equal(rain.name, 'rain')
+  assert(rain.amount < localWeather({ ...tokyo, weather: 'rain' }).amount && rain.amount > 0.5)
+  for (const place of ['tokyo', 'kyoto', 'giza', 'krabi', 'wadi'] as const) {
+    const env = { ...tokyo, place, weather: 'clear' as const }
+    assert.equal(localWeather(env).name, 'clear')
+    assert.equal(weatherFor(env), 'clear')
+  }
 })

@@ -1,3 +1,4 @@
+import { weatherFor } from '../course/weather'
 import { DEG, clamp, seeded, type Conditions, type Place, type Surface } from '../course/model'
 import { speedOf, type Ball, type PhysicsEvent } from '../simulation/physics'
 import type { Preferences } from '../storage/preferences'
@@ -462,10 +463,11 @@ export class Soundscape {
     const bed = this.bed!,
       breeze = this.wind!,
       rollSound = this.roll!
-    const rain = env.weather === 'rain'
-    const sand = env.weather === 'dust',
-      spray = env.weather === 'spray'
-    const muffled = env.weather === 'snow' || env.weather === 'mist'
+    const weather = weatherFor(env)
+    const rain = weather === 'rain'
+    const sand = weather === 'dust',
+      spray = weather === 'spray'
+    const muffled = weather === 'snow' || weather === 'mist'
     fade(
       bed.filter.frequency,
       rain ? 2460 + 410 * wave : freq * (0.61 + wave * 0.74) * (muffled ? 0.693 : 1),

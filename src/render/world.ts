@@ -433,6 +433,10 @@ export class World {
     u.ngSun.value.copy(this.air.key.position).sub(this.air.key.target.position).normalize()
     const lights = (t.ambience ?? c.hole.conditions).lights
     u.ngLights.value = lights
+    const { ngBeamAtlas, ngBeamGrid } = this.field.plan
+    u.ngAirLamps.value = ngBeamAtlas?.value ?? null
+    if (ngBeamGrid) u.ngAirGrid.value.copy(ngBeamGrid.value)
+    u.ngAirGain.value = ngBeamAtlas && this.detail === 'high' ? lights : 0
     u.ngLantern.value = Math.min(1.7, Math.max(0, (0.82 - t.daylight) * 2.1) * lights)
     this.env.update(t)
     this.field.update(
@@ -520,6 +524,8 @@ export class World {
       this.h,
       this.rig.finale,
       entry,
+      this.detail === 'low' || t.survey || t.reduced || this.particleMode === 'off' ? undefined : c,
+      t.daylight,
     )
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     const lens = !plan && this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight)

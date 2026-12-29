@@ -1,3 +1,4 @@
+import { weatherFor } from '../course/weather'
 import { clamp, seeded, type Conditions } from '../course/model'
 import type { Preferences } from '../storage/preferences'
 import type { PhysicsEvent } from '../simulation/physics'
@@ -231,14 +232,15 @@ export class Recordings {
     this.paused = paused || p.muted
     const now = this.ac.currentTime
     const song = p.soundtrack === 'auto' ? scoreFor(c, menu) : p.soundtrack
-    const tag = [c.place, c.weather, p.ambient > 0, p.effects > 0, p.music > 0, song].join('/')
+    const weather = weatherFor(c)
+    const tag = [c.place, weather, p.ambient > 0, p.effects > 0, p.music > 0, song].join('/')
     // Keep silent channels warm during hand-off, replay and short pauses.
     if (!this.paused && tag !== this.previousTag) {
       this.previousTag = tag
       this.wanted.clear()
       if (p.effects) for (const key of effectFiles) this.wanted.add(key)
       const voices = p.ambient ? scenes[c.place] : []
-      if (p.ambient && c.weather === 'rain') this.wanted.add(showers.file)
+      if (p.ambient && weather === 'rain') this.wanted.add(showers.file)
       for (const voice of voices) this.wanted.add(voice.file)
       for (const [stem, source] of this.stems)
         if (!voices.includes(stem) && !(stem === showers && this.wanted.has(stem.file))) {
@@ -272,7 +274,7 @@ export class Recordings {
     this.drySand = onSand
     if (p.ambient) {
       for (const stem of scenes[c.place]) this.environment(stem, now, wind)
-      if (c.weather === 'rain') this.environment(showers, now, wind)
+      if (weather === 'rain') this.environment(showers, now, wind)
     }
     if (this.nextSong && now >= this.wantedAt && !this.cue) {
       const audio = this.load(this.nextSong)

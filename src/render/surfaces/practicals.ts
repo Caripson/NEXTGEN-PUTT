@@ -11,10 +11,24 @@ export type Source = {
   power: number
   color: T.Color
   spot: boolean
-  emitter?: 'lantern' | 'fire'
+  emitter?: 'lantern' | 'fire' | 'neon'
 }
 
 export function source(p: Part, detailed = false): Source | undefined {
+  // Use the sign's painted tube colour at the centre of its lettering.
+  if (detailed && p.kind === 'decor' && p.decor === 'neonSign') {
+    const h = p.height ?? 3.05
+    const centre = point(p.x, p.y + h * 0.598, p.z)
+    return {
+      start: centre,
+      target: centre,
+      emitter: 'neon',
+      spot: false,
+      radius: clamp(h * 1.72, 0.42, 8.2),
+      power: 1.55,
+      color: tint(p.color ?? objectTints.neonSign!),
+    }
+  }
   if (
     detailed &&
     p.kind === 'decor' &&
@@ -118,7 +132,7 @@ export function lightPlan(parts: Part[], live?: Atlas, detailed = false) {
         color.r * power,
         color.g * power,
         color.b * power,
-        spot ? 1 : lamp.emitter === 'fire' ? -2 : lamp.emitter ? -1 : 0,
+        spot ? 1 : lamp.emitter === 'neon' ? -3 : lamp.emitter === 'fire' ? -2 : lamp.emitter ? -1 : 0,
       ],
       (2 * columns + index) * 4,
     )
@@ -188,7 +202,7 @@ vec3 ngPractical(vec3 here,vec3 norm,vec3 pigment){
       float falloff=(1.-smoothstep(.41,1.,r))/(.19+23.*r*r);
       float diffuse=max(0.,dot(norm,toward));
       float glare=pow(max(0.,dot(toward,ray)),38.);
-      float spark=power.w<-1.5?1.:smoothstep(.0,.661,.837-ngDay);
+      float spark=power.w< -2.5?1.-smoothstep(.21,.89,ngDay):power.w<-1.5?1.:smoothstep(.0,.661,.837-ngDay);
       float visibility=1.-.86*smoothstep(.787,.991,abs(toward.y));
       float orient=diffuse*.859+.141;
       lit+=power.rgb*spark*visibility*falloff*(orient*(pigment*.981+.064)+glare*.179);

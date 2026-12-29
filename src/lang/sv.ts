@@ -723,7 +723,7 @@ export const sv: Language = {
   mounts: ['Automatiskt', 'Sandö', 'Mossig strand', 'Klipphäll', 'Stensockel', 'Träbrygga', 'Inget'],
   effectLabel: 'Atmosfär',
   effectsByName: {
-    clear: 'Standard',
+    clear: 'Klart väder',
     mist: 'Dimma',
     rain: 'Regn',
     snow: 'Snöfall',

@@ -117,3 +117,18 @@ test('High lights the same paper centres as the low-cost sprites and recomputes 
   assert.ok(Math.abs(data[1] - old - 1) < 1e-6)
   atlas.ngBeamAtlas.value.dispose()
 })
+test('Moving an illuminated sign updates the same emitter used by deck reflections and airborne particles', () => {
+  const fixture = { ...defaultsFor('neonSign'), height: 4, y: 3, color: '#22ddff' }
+  assert(!source(fixture, false))
+  const lamp = source(fixture, true)!
+  assert.equal(lamp.emitter, 'neon')
+  assert(Math.abs(lamp.start.y - 5.392) < 1e-6)
+  assert(lamp.color.b > lamp.color.g && lamp.color.g > lamp.color.r)
+  const atlas = lightPlan([fixture], undefined, true)!
+  const data = atlas.ngBeamAtlas.value.image.data as Float32Array
+  assert.equal(data[4 * 512 + 3], -3)
+  lightPlan([{ ...fixture, x: 6, color: '#ff1493' }], atlas, true)
+  assert.equal(data[0], 6)
+  assert(data[4 * 512] > data[4 * 512 + 2])
+  atlas.ngBeamAtlas.value.dispose()
+})

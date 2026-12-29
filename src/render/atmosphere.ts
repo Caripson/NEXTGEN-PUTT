@@ -1,3 +1,5 @@
+import { nearestDeck } from './surfaces/footprint'
+import { weatherFor } from '../course/weather'
 import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
@@ -31,6 +33,7 @@ export class Atmosphere {
   private rim = new Waterline()
   private deck = new PlanarReflection()
   private polish!: ReturnType<typeof reflectingSurface>
+  private localLevel?: number
   private frame = 0
   private place: Place
   private site!: Course
@@ -159,7 +162,8 @@ export class Atmosphere {
   }
   private setWeather(env: Conditions) {
     if (this.live === env) return
-    const rain = env.weather === 'rain'
+    const local = weatherFor(env)
+    const rain = local === 'rain'
     if (!this.live || rain !== this.polish.wet) {
       this.polish = reflectingSurface(this.site, rain)
       this.deck.clear()
@@ -175,7 +179,7 @@ export class Atmosphere {
       previous.bearing === env.bearing
     )
       return
-    this.weather = env.weather ?? 'clear'
+    this.weather = local
     this.uniforms.veil.value =
       this.weather === 'mist' ? 1 : this.weather === 'snow' ? 0.91 : this.weather === 'rain' ? 0.83 : 0
     this.uniforms.ngWet.value = this.weather === 'rain' ? 1 : 0
@@ -208,6 +212,7 @@ export class Atmosphere {
     const day = (u.day.value = time.daylight)
     const env = time.ambience ?? this.site.hole.conditions
     this.setWeather(env)
+    this.localLevel = time.survey || time.plan ? undefined : nearestDeck(this.polish.decks, ball)
     const rig = daylightRig(env, this.angle, cam.aspect, day)
     const sun = u.sun.value.set(rig.x, rig.y, rig.z).normalize()
     u.ngNight.value.set(rig.index, rig.moons, rig.phase, rig.illumination)
@@ -322,7 +327,7 @@ export class Atmosphere {
         this.fog.density = Math.min(0.0117, 0.24 / altitude)
         break
     }
-    if (effect === 'dust') {
+    if (effect === 'dust' && this.live?.weather === 'dust') {
       this.fog.color.lerp(new T.Color(0xf4af68), 0.2 + 0.22 * day)
       this.fog.density = Math.max(this.fog.density, Math.min(0.0225, 0.297 / altitude))
     }
@@ -355,7 +360,9 @@ export class Atmosphere {
     const period = (high ? 2 : 4) + (pond && this.ocean.still(cam) ? 2 : 0)
     const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % period === 0)
     this.uniforms.reflecting.value = sea ? 1 : 0
-    const { level, pool, wet, extent } = this.polish
+    const { pool, wet, decks } = this.polish
+    const level = this.localLevel ?? this.polish.level
+    const extent = this.localLevel !== undefined ? decks.get(this.localLevel)! : this.polish.extent
     if (level === undefined || detail === 'low' || (!high && !pool && !wet)) return
     const active = this.deck.render(
       renderer,

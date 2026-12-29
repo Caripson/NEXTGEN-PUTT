@@ -42,6 +42,10 @@ export function weatherUniforms() {
     ngRoof: { value: null as T.DataTexture | null },
     ngRoofUV: { value: new T.Vector4(0, 0, 0, 0) },
     ngDeposit: { value: 0 },
+    // Borrow the scene's existing light atlas. Its owner is the course.
+    ngAirLamps: { value: null as T.DataTexture | null },
+    ngAirGrid: { value: new T.Vector4() },
+    ngAirGain: { value: 0 },
   }
 }
 export const coverGLSL = `

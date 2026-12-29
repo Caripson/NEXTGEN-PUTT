@@ -1,6 +1,6 @@
 /** NEXTGEN PUTT · Created by Johan Caripson
- * Independent of the physics state. One instanced draw during flight, one
- * at the cup. No render targets and no timers survive a shot or replay.
+ * One optional batch per visible effect. No render targets and no timers
+ * survive a shot or replay.
  */
 import * as T from 'three'
 import type { Point } from '../course/model'
@@ -9,14 +9,17 @@ import type { CupOrbit } from './cup-orbit'
 import { fireworks } from './fireworks'
 import { wake } from './wake'
 import { splash } from './splash'
+import { fragments } from './particles/fragments'
+import type { Course } from '../course/geometry'
 import type { WaterEntry } from '../replay/immersion'
 
 export function shotEffects() {
   const trail = wake(),
     spark = fireworks()
-  const drops = splash()
+  const drops = splash(),
+    debris = fragments()
   const group = new T.Group()
-  group.add(trail.mesh, spark.mesh, drops.mesh)
+  group.add(trail.mesh, spark.mesh, drops.mesh, debris.mesh)
   group.visible = false
   function update(
     motion: Motion | undefined,
@@ -27,11 +30,15 @@ export function shotEffects() {
     height: number,
     orbit?: CupOrbit,
     entry?: WaterEntry,
+    course?: Course,
+    daylight = 1,
   ) {
     trail.update(motion, head, camera, colour, height)
     spark.update(motion?.cup, cup, camera, height, orbit)
     drops.update(entry, camera, height)
-    group.visible = trail.mesh.visible || spark.mesh.visible || drops.mesh.visible
+    debris.update(motion, course, daylight, camera, height)
+    group.visible =
+      trail.mesh.visible || spark.mesh.visible || drops.mesh.visible || debris.mesh.visible
   }
   return { group, update }
 }
