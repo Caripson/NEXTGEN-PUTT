@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       review:
-        description: Capture all fourteen holes, check safe areas and count GPU resource releases
+        description: Capture all eighteen holes, check safe areas and count GPU resource releases
         type: boolean
         default: false
 permissions:

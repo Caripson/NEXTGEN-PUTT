@@ -312,7 +312,8 @@ test('The starter rounds open as independent projects or named local matches wit
   })
   const issues = await open(page, 'sv')
   const tap = (name: string) => button(page, name).tap()
-  await expect(page.locator('.round-sample')).toHaveCount(3)
+  await expect(page.locator('.round-sample')).toHaveCount(4)
+  await expect(button(page, 'Bygg om Grand Tour')).toBeVisible()
   await expect(page.locator('.list-card')).toHaveCount(0)
   for (const [width, height] of [
     [320, 460],
