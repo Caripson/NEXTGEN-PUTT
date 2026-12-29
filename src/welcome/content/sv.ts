@@ -17,7 +17,7 @@ export const sv = {
   photo: 'Bild från banan',
   gameTitle: 'Din första putt',
   start:
-    'Försök nå koppen med så få slag som möjligt. Snabbspel tar dig till Krabi första gången och sedan till ditt senast spelade hål.',
+    'Försök nå koppen med så få slag som möjligt. Snabbspel börjar i Krabi. Aktivera spelhistorik för att starta på ditt senaste hål nästa gång.',
   steps: [
     [
       'Sikta',
@@ -42,7 +42,7 @@ export const sv = {
   rolling: 'Rullar…',
   aim: 'Sikte',
   power: 'Kraft',
-  diagram: 'Övningsbana sedd uppifrån. Bollen ligger till vänster om koppen.',
+  diagram: 'Övningsgreen sedd uppifrån. Koppen ligger fyra meter rakt framför bollen.',
   practiceHint: 'Dra nedåt för kraft, i sidled för sikte. Släpp för att slå.',
   tooSoft: 'Lite kort. Prova mer kraft.',
   hard: 'Förbi koppen. Prova lite mindre kraft.',

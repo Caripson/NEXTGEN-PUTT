@@ -40,17 +40,19 @@ test('Ball power stays constant while steering and releases once', () => {
   assert.equal(a.pull, undefined)
   assert.equal(a.release(5), 0)
 })
-test('A top-view player can pull away from the target or down. The axis stays fixed', () => {
-  const left = { ...handle, back: { x: -1, y: 0 } }
-  const a = new BallPull(left, handle),
-    b = new BallPull(left, handle)
-  assert.ok(a.move(165, 512) > 0)
-  assert.equal(a.move(165, 599), powerAt(30, a.reach))
-  assert.equal(a.delta.x, -30)
-  assert.ok(a.angle < 0 && a.delta.y > 0)
-  assert.equal(a.move(204, 580), 0)
-  assert.equal(b.move(189, 570), powerAt(60, b.reach))
-  assert.equal(b.move(90, 570), powerAt(60, b.reach))
+const topBasis = { east: { x: 1, y: 0 }, north: { x: 0, y: -1 }, yaw: 90, radial: true }
+test('A top-view player can pull away from the target or down and change axis during a shot', () => {
+  const grip = { ...handle, back: { x: -1, y: 0 }, basis: topBasis }
+  const pull = new BallPull(grip, grip)
+  assert.equal(pull.move(165, 510), powerAt(30, pull.reach))
+  assert.equal(pull.angle, 0)
+  assert.equal(pull.delta.x, -30)
+  assert.equal(pull.move(165, 599), powerAt(Math.hypot(30, 89), pull.reach))
+  assert.ok(pull.angle < 0 && pull.delta.y > 0)
+  assert.equal(pull.move(195, 570), powerAt(60, pull.reach))
+  assert.equal(pull.angle, -90)
+  assert.equal(pull.move(195, 510), 0)
+  assert.equal(pull.angle, 0)
 })
 test('The handle follows the projected tee on all fourteen holes in all three views, with room for a full pull', () => {
   for (const id of originalIds) {
@@ -122,7 +124,7 @@ test('Full power clears the home area and side cutout in either orientation, eve
   }
   for (const x of [180, 672]) {
     const sign = x < 400 ? -1 : 1
-    const actual = { ...grip, x, back: { x: sign, y: 0 } }
+    const actual = { ...grip, x, back: { x: sign, y: 0 }, basis: topBasis }
     const pull = new BallPull(actual, actual)
     assert.equal(pull.move(x + sign * 142, grip.y), 1)
     const end = x + pull.delta.x

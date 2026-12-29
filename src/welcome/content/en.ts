@@ -18,7 +18,7 @@ export const en: WelcomeText = {
   photo: 'Course view',
   gameTitle: 'Your first putt',
   start:
-    'Reach the cup in as few strokes as possible. Quick Play starts in Krabi on your first visit and takes you to your last hole after that.',
+    'Reach the cup in as few strokes as possible. Quick Play starts in Krabi. Turn on play history to return to your last hole next time.',
   steps: [
     [
       'Line it up',
@@ -43,7 +43,7 @@ export const en: WelcomeText = {
   rolling: 'Rolling…',
   aim: 'Aim',
   power: 'Power',
-  diagram: 'Practice green seen from above. The ball starts to the left of the cup.',
+  diagram: 'Practice green seen from above. The cup is four metres straight ahead of the ball.',
   practiceHint: 'Pull down for power, sideways to aim. Release to putt.',
   tooSoft: 'A little short. Try more power.',
   hard: 'Past the cup. Try less power.',

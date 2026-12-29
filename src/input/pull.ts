@@ -101,14 +101,6 @@ export class BallPull {
     if (this.grip.basis?.radial) {
       this.axis = unit
       this.reach = this.limit(unit)
-    } else if (!this.axis && length > deadZone) {
-      const back = this.grip.back
-      // The practice field is horizontal and can also be played by pulling down.
-      this.axis =
-        !this.grip.basis && back.y < 0.84 && dot(d, back) > Math.max(d.y, 0) && this.limit(back) >= 55
-          ? back
-          : down
-      this.reach = this.limit(this.axis)
     }
     const distance = this.grip.basis?.radial ? length : dot(d, this.direction)
     const power = powerAt(distance, this.reach)

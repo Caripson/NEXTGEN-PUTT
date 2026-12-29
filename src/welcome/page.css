@@ -626,9 +626,8 @@ figcaption p {
 .lab-power {
   pointer-events: none;
   position: absolute;
-  left: 14%;
-  top: 12%;
-  transform: translateX(-50%);
+  right: -3px;
+  top: 46%;
   color: var(--paper);
   font-size: 14px;
   min-width: 56px;
@@ -638,19 +637,31 @@ figcaption p {
   background: #08263a;
   box-shadow: 0 2px 6px #0218263a;
 }
+.practice-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vw, 36px);
+  align-items: center;
+  margin-top: clamp(16px, 1.74vw, 28px);
+}
 .practice-field {
   position: relative;
-  margin: clamp(16px, 1.74vw, 28px) -4px 21px;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 236px;
 }
 .practice-field svg {
   display: block;
   width: 100%;
   height: auto;
 }
+.practice-settings {
+  min-width: 0;
+}
 .lab-sliders {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(18px, 2.2vw, 40px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1.5vw, 22px);
 }
 .lab-sliders label {
   font-size: 15px;
@@ -672,6 +683,8 @@ figcaption p {
   min-height: 44px;
 }
 .lab-response {
+  flex-direction: column;
+  align-items: stretch;
   border-top: 1px solid #fcf4e925;
   margin-top: 8px;
   gap: 16px;
@@ -688,6 +701,8 @@ figcaption p {
   font-weight: 640;
 }
 .lab .action {
+  width: 100%;
+  justify-content: center;
   min-height: 48px;
   flex: none;
   font-size: 16px;
@@ -1633,11 +1648,15 @@ footer a:hover {
   .tour-photo i {
     margin: 0 3px;
   }
-  .lab-response {
-    flex-wrap: wrap;
+  .lab .action {
+    padding: 0 6px;
+  }
+  .lab-sliders label,
+  .lab-sliders b {
+    font-size: 14px;
   }
   .lab-response p {
-    width: 100%;
+    font-size: 13px;
   }
   footer a {
     font-size: 13px;
@@ -1706,5 +1725,39 @@ footer a:hover {
   *:before,
   *:after {
     transition: none !important;
+  }
+}
+
+/* Keep both the cup and tee visible on a landscape phone. The grip
+   remains 56 CSS pixels even on the smallest practice mat. */
+@media (max-height: 600px) and (orientation: landscape) {
+  .lab {
+    padding: 14px 18px;
+  }
+  .practice-field {
+    max-width: min(236px, (100svh - 64px) * 0.47);
+  }
+  .practice-body {
+    margin-top: 10px;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+  .lab-response {
+    margin-top: 0;
+    padding-top: 8px;
+    gap: 8px;
+  }
+  .lab-response p {
+    font-size: 13px;
+  }
+  .lab .action {
+    min-height: 44px;
+  }
+  .lab-sliders {
+    gap: 2px;
+  }
+}
+@media (max-width: 430px), (max-height: 430px) {
+  .practice-ball {
+    transform: scale(1.24);
   }
 }

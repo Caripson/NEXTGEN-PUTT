@@ -62,7 +62,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
     <div
       data-lab-pull=""
       aria-hidden="true"
-      style={{ left: x / 5.6 + '%', top: y / 2.64 + '%' }}
+      style={{ left: x / 2.64 + '%', top: y / 5.6 + '%' }}
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary || grip.current) return
         e.preventDefault()
@@ -73,7 +73,7 @@ export function PracticeGrip({ x, y, preview, putt, reset }: Props) {
             y: rect.y + rect.height / 2,
             radius: 14,
             insets: gripEdges(e.currentTarget),
-            back: { x: -1, y: 0 },
+            back: { x: 0, y: 1 },
             width: innerWidth,
             height: innerHeight,
           },

@@ -156,7 +156,11 @@ test('The welcome practice green can show all four results using the same fixed-
   for (const angle of [0, 4, -21])
     for (const power of [20, 32, 34, 41, 52]) results.add(putt(angle, power).message)
   assert.deepEqual(results, new Set(['ace', 'wide', 'tooSoft', 'hard']))
-  assert.equal(putt(4, 34).message, 'ace')
+  assert.equal(putt(0, 34).message, 'ace')
+  for (const a of [-54, 0, 54]) {
+    const [tee, first] = putt(a, 52).frames
+    assert.ok(Math.abs((Math.atan2(first.x - tee.x, tee.y - first.y) * 180) / Math.PI - a) < 1e-8)
+  }
   assert.deepEqual(putt(-21, 45), putt(-21, 45))
 })
 

@@ -12,11 +12,11 @@ export const lane = compile({
   conditions: { ...defaults('tylosand'), wind: 0, border: 'brass' },
   parts: [
     { ...part('straight', 'mat', 0, 0.6), width: 2.08, length: 5.2, walls: 15 },
-    part('tee', 'start', -0.14),
-    part('cup', 'cup', 0.14, -4),
+    part('tee', 'start', 0),
+    part('cup', 'cup', 0, -4),
   ],
 })
-export const position = (p: Point) => ({ x: 80 - 100 * p.z, y: 132 + 100 * p.x })
+export const position = (p: Point) => ({ x: 132 + 100 * p.x, y: 480 + 100 * p.z })
 export function putt(yaw: number, power: number) {
   const frames: Point[] = [lane.tee]
   const result = simulate(
