@@ -15,7 +15,7 @@ import { compile } from '../src/course/geometry'
 import { validate } from '../src/course/validate'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
-import { startBall, simulate } from '../src/simulation/physics'
+import { nextLie, startBall, simulate } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 
 function read(entry: Recipe) {
@@ -45,7 +45,7 @@ function play(entry: Recipe) {
       continue
     }
     assert.equal(s.outcome, 'stopped')
-    ball = s.ball
+    ball = nextLie(s)
   }
   throw new Error('Unfinished trial ' + JSON.stringify(entry))
 }

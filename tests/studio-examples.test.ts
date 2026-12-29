@@ -7,7 +7,7 @@ import { atCapacity } from '../tools/capacity'
 import { MAX_PARTS, readCourse } from '../src/course/format'
 import { compile } from '../src/course/geometry'
 import { completesCourse } from '../src/editor/draft'
-import { simulate, startBall, type Shot } from '../src/simulation/physics'
+import { nextLie, simulate, startBall, type Shot } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 
 const load = (name: string) => {
@@ -34,7 +34,7 @@ test('The four Swedish Studio downloads play to completion and verify like fresh
       if (s.outcome === 'water') n++
       else {
         assert.equal(s.outcome, 'stopped')
-        ball = s.ball
+        ball = nextLie(s)
       }
     }
     assert.ok(completesCourse(c, seed, shots), c.hole.name)
@@ -69,7 +69,7 @@ test('The two verified shots through the pyramid and cave have the same path at 
         const { x, y, z, q } = s.ball
         positions.push([x, y, z, ...q])
       })
-      ball = outcome.ball
+      ball = nextLie(outcome)
       assert.equal(outcome.outcome, n === 0 ? 'stopped' : 'sunk')
       return { positions, events: outcome.events }
     })

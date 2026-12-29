@@ -14,7 +14,7 @@ import {
 import { Rig, ceilingHeight, cupView, midPoint, type CameraState } from '../src/render/camera'
 import { clearFoundation, groundShift, terraces } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
-import { launch, startBall, step } from '../src/simulation/physics'
+import { launch, nextLie, startBall, step } from '../src/simulation/physics'
 import { shotSeed } from '../src/simulation/world'
 import { obstructed } from './framing'
 import { validate } from '../src/course/validate'
@@ -154,7 +154,7 @@ test('All saved routes keep the moving ball in shot through rebounds, inclines a
             samples++
             for (let sub = 0; sub < 120 / fps && sim.outcome === 'moving'; sub++) step(c, sim)
           }
-          ball = sim.ball
+          ball = nextLie(sim)
         }
       }
   }

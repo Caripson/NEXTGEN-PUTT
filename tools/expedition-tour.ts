@@ -10,7 +10,7 @@ import { suggest } from './keyboard-caddie'
 import { compile } from '../src/course/geometry'
 import { expeditionIds, originalIds, normalAngle } from '../src/course/model'
 import { active, seedFor, type Round } from '../src/rules/match'
-import { simulate } from '../src/simulation/physics'
+import { nextLie, simulate } from '../src/simulation/physics'
 import { paintedFrames } from '../tests/ball-frame'
 
 const {
@@ -166,7 +166,7 @@ try {
       const after = await journal()
       assert.ok(after && after.id === r.id && active(after).strokes === strokes)
       const ball = active(after).ball
-      const end = sim.outcome === 'water' ? p.from : sim.ball
+      const end = sim.outcome === 'water' ? p.from : nextLie(sim)
       assert.ok(Math.hypot(ball.x - end.x, ball.y - end.y, ball.z - end.z) < 1e-6)
     }
     await expect(score).toHaveCount(1, { timeout })

@@ -1,0 +1,9 @@
+{
+  "id": "sugarloaf",
+  "after": 3,
+  "shots": [
+    { "tick": 1296, "yaw": 31.683639646637968, "power": 0.608, "outcome": "stopped" },
+    { "tick": 1843, "yaw": 65.05108556061079, "power": 0.995, "outcome": "stopped" },
+    { "tick": 216, "yaw": 168.10808361485772, "power": 0.175, "outcome": "sunk" }
+  ]
+}
