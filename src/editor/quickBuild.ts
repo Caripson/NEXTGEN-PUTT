@@ -184,8 +184,8 @@ export function generate(r: Recipe, name: string, id: string) {
     conditions.daylight = { day: 0.88, gold: 0.36, night: 0.084 }[r.light]
     conditions.cycle = false
   }
-  if (r.place === 'giza' || r.place === 'singapore' || r.place === 'kyoto') conditions.border = 'brass'
-  if (r.place === 'highlands' || r.place === 'vik' || r.place === 'madeira') conditions.border = 'stone'
+  if (['giza', 'bagan', 'tokyo', 'singapore', 'kyoto'].includes(r.place)) conditions.border = 'brass'
+  if (['highlands', 'bled', 'lofoten', 'vik', 'madeira'].includes(r.place)) conditions.border = 'stone'
   const par = r.par ?? { line: 2, elbow: 3, swing: 3, return: 4, fly: 3, loop: 5 }[r.layout]
   const hole: Hole = { id, revision: 1, name, par, conditions, parts }
   if (r.island) {

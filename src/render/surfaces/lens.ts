@@ -314,7 +314,7 @@ export class Lens {
             ? 0.1
             : place === 'kyoto'
               ? 0.91
-              : place === 'cenote'
+              : place === 'cenote' || place === 'waitomo'
                 ? 0.72
                 : place === 'krabi'
                   ? 0.52
@@ -324,7 +324,7 @@ export class Lens {
                       ? 0.42
                       : 0.27
       const strength = moisture * T.MathUtils.smoothstep(this.data.daylight.value, 0.13, 0.43)
-      if (place === 'cenote') air.value.set(0.216, 0.826, 0.947, strength)
+      if (place === 'cenote' || place === 'waitomo') air.value.set(0.216, 0.826, 0.947, strength)
       else air.value.set(1, 0.823, 0.564, strength)
     } else air.value.w = 0
 

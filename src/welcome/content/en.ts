@@ -8,7 +8,7 @@ export const en: WelcomeText = {
   playHere: 'Set up a match here',
   guide: 'Module guide',
   intro:
-    'Play 14 holes from Tylösand to Singapore. Build a hole and challenge your friends on the same screen.',
+    'Play 18 holes from Tylösand to Rio. Build a hole and challenge your friends on the same screen.',
   play: 'Enter the game',
   how: 'How to play',
   hole: 'Hole',
@@ -50,16 +50,16 @@ export const en: WelcomeText = {
   wide: 'Close! Fine-tune your aim.',
   ace: 'Hole in one! Now try a bank shot.',
   downloadRound: 'Download round',
-  challenge: 'Five hard holes · Par 27',
+  challenge: 'Nine hard holes · Par 45',
   journey:
-    'Cross a moat, jump a waterfall and play on two levels under the northern lights. The five routes range from about 49 to 76 metres.',
+    'Jump the water in Waitomo, cross a bridge under the northern lights in Lofoten and putt high above Rio. The back nine has routes of about 49–76 metres.',
   tryOne: 'Play this hole',
   world: 'World Tour',
   worldInfo:
     'Play nine holes in order, from the west coast of Sweden to the last rays of sunlight in Thailand. Par 27.',
   match: 'Local match',
   matchInfo:
-    'Mix up to eight players on one device, including computers with six difficulty levels. Play 1, 3, 5, 9 or all 14 holes, or make a playlist.',
+    'Mix up to eight players on one device, including computers with six difficulty levels. Play 1, 3, 9 or all 18 holes, or make a playlist.',
   beat: 'Beat That Shot',
   beatInfo:
     'Open Replays after your round. Pick a shot and take turns trying to beat it from the same spot in the same wind.',

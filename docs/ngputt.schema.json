@@ -64,7 +64,13 @@
                   "krabi",
                   "giza",
                   "cenote",
-                  "highlands"
+                  "highlands",
+                  "bagan",
+                  "waitomo",
+                  "bled",
+                  "lofoten",
+                  "tokyo",
+                  "rio"
                 ]
               },
               "daylight": {
@@ -412,6 +418,18 @@
                 "decor": {
                   "type": "string",
                   "enum": [
+                    "stupa",
+                    "balloon",
+                    "glowArch",
+                    "stalagmite",
+                    "chapel",
+                    "larch",
+                    "rorbu",
+                    "iceberg",
+                    "radioTower",
+                    "neonSign",
+                    "skyTrain",
+                    "cableCar",
                     "palm",
                     "pine",
                     "bamboo",

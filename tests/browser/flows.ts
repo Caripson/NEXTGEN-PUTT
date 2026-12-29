@@ -28,6 +28,9 @@ export async function begin(page: Page) {
 export async function pull(page: Page, power: number, release = true) {
   const grip = page.locator('[data-ball-pull]')
   await expect(grip).toBeVisible()
+  // Obtain the position after a real hit test and Playwright's stability
+  // check. A menu glide or camera reset may still move a visible element.
+  await grip.click({ trial: true })
   const box = await grip.boundingBox()
   if (!box) throw new Error('No power control')
   const x = box.x + box.width / 2,
@@ -41,6 +44,9 @@ export async function pull(page: Page, power: number, release = true) {
 export async function touchPull(page: Page, power: number) {
   const grip = page.locator('[data-ball-pull]')
   await expect(grip).toBeVisible()
+  // Obtain the position after a real hit test and Playwright's stability
+  // check. A menu glide or camera reset may still move a visible element.
+  await grip.click({ trial: true })
   const box = await grip.boundingBox()
   if (!box) throw new Error('No power control')
   const x = box.x + box.width / 2,

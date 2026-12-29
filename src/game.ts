@@ -379,6 +379,7 @@ export class Game {
     for (const key of [...keys, 'tool']) url.searchParams.delete(key)
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     try {
+      if (action === 'tour' && value === 'grand-tour') return await this.configure('grand')
       if (action === 'expedition' || (action === 'tour' && value === 'expedition'))
         return await this.configure('expedition')
       const collection =
@@ -848,7 +849,7 @@ export class Game {
     studio.invalidate()
   }
   async configure(
-    tour: boolean | 'expedition' = false,
+    tour: boolean | 'expedition' | 'grand' = false,
     holes?: Hole[],
     place?: OriginalId | Hole,
     listName?: string,
@@ -867,7 +868,7 @@ export class Game {
     this.world?.setTrace([])
     try {
       let loaded = 0
-      const ids = tour === 'expedition' ? expeditionIds : tour ? available : originalIds
+      const ids = tour === 'expedition' ? expeditionIds : tour === true ? available : originalIds
       const originals = await Promise.all(
         ids.map(async (id) => {
           const h = await fetchHole(id)
@@ -1325,9 +1326,14 @@ export class Game {
     if (this.busy > 0) {
       this.busy -= DT
       if (this.busy <= 0) {
+        // A recovery or a seat change teleports to another legal lie. Do
+        // not expose a draggable ball travelling back through the water.
+        const teleport =
+          this.sim?.outcome === 'water' || this.sim?.outcome === 'fault' || this.shotSeat !== r.turn
         this.sim = undefined
         this.previous = undefined
         if (!this.challenge) this.resetView()
+        if (teleport) this.world?.rig.reset()
         this.changed()
         return false
       }

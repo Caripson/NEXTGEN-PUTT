@@ -11,7 +11,7 @@ import {
   point,
   type Point,
 } from '../src/course/model'
-import { Rig, cupView, midPoint, type CameraState } from '../src/render/camera'
+import { Rig, ceilingHeight, cupView, midPoint, type CameraState } from '../src/render/camera'
 import { clearFoundation, groundShift, terraces } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
 import { launch, startBall, step } from '../src/simulation/physics'
@@ -94,6 +94,24 @@ test('Charging freezes projection and camera pose. A low tunnel shortens the boo
   const bridge = lane({}, [{ ...part('bridge', 'upper', -3, -6, 0.94, 90), length: 6, width: 4 }])
   rig.update(bridge, frame, 1 / 60, 1280, 720)
   assert.ok(rig.camera.position.y < 0.94 - DECK)
+})
+
+test('The final damped sightline stays under an elevated deck and follows its slope', () => {
+  const deck = { ...part('bridge', 'ceiling', -2, -5.27, 0.82, 90), length: 4, width: 1.04, rise: 0.42 }
+  const course = lane({}, [deck])
+  const ball = point(0, R, -5.9)
+  const high = point(0, 2.4, -3.96)
+  const lowered = ceilingHeight(course, ball, high)
+  assert.ok(lowered > R && lowered < high.y)
+  for (let j = 1; j <= 144; j++) {
+    const q = blend(ball, { ...high, y: lowered }, j / 144)
+    for (const f of cellAt(course, q.x, q.z)?.faces ?? []) {
+      if (f.owner.id === 'ceiling' && contains(f, q.x, q.z))
+        assert.ok(q.y <= planeY(f, q.x, q.z) - DECK - 0.05)
+    }
+  }
+  assert.equal(ceilingHeight(course, { ...ball, y: 1.3 }, high), high.y)
+  assert.equal(ceilingHeight(course, ball, { ...high, y: 0.41 }), 0.41)
 })
 
 test('All saved routes keep the moving ball in shot through rebounds, inclines and crossings', () => {

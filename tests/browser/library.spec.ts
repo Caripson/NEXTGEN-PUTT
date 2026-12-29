@@ -106,7 +106,7 @@ test('Full Studio library keeps long titles, thumbnails and all five actions usa
   await expect(grid.locator('button.tile').first()).toBeInViewport()
   await checkCards(page)
   await tab('Original holes').tap()
-  await expect(grid.locator('.tile')).toHaveCount(14)
+  await expect(grid.locator('.tile')).toHaveCount(18)
   await checkCards(page)
   await tab('Playlists').tap()
   await checkCards(page)

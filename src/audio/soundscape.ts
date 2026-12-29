@@ -31,6 +31,12 @@ const landscape: Record<Place, [number, number, number]> = {
   krabi: [899, 0.074, 5.67],
   giza: [415, 0.043, 7.19],
   cenote: [1354, 0.055, 8.52],
+  bagan: [384, 0.046, 8.35],
+  waitomo: [213, 0.043, 9.23],
+  bled: [1190, 0.055, 7.9],
+  lofoten: [468, 0.064, 8.6],
+  tokyo: [246, 0.077, 6.65],
+  rio: [893, 0.092, 6.9],
   highlands: [751, 0.076, 5.27],
 }
 function fade(param: AudioParam, target: number, t: number, duration = 0.06) {
@@ -189,7 +195,7 @@ export class Soundscape {
       this.resonator(bus, f, f * 0.72, 0.19 * level, 0.134, pan, delay)
       this.resonator(bus, f * 3.04, f * 2.7, 0.063 * level, 0.048, pan, delay)
       this.burst(bus, 3200, 0.29 * level, 0.068, pan, delay)
-      if (place === 'wadi' || place === 'cenote')
+      if (place === 'wadi' || place === 'cenote' || place === 'waitomo')
         for (let j = 1; j <= 3; j++)
           this.resonator(
             bus,
@@ -334,6 +340,46 @@ export class Soundscape {
           this.resonator(bus, 1480, 815, 0.021, 0.63, pan, 2.92, 0.17)
         }
         return 4.12 + rnd() * 2.2
+      case 'bagan':
+        // Warm gust through the palms, then a dove calling in the distance.
+        this.burst(bus, 2012, 0.054, 2.4, -pan, 0, 0.74)
+        for (let i = 0; i < 3; i++)
+          this.resonator(bus, 432, 386 - i * 18, 0.017, 0.32, pan, 1.3 + i * 0.41, 0.1)
+        return 6 + rnd() * 7
+      case 'waitomo': {
+        const f = 1230 + rnd() * 480
+        for (let i = 0; i < 6; i++)
+          this.resonator(
+            bus,
+            f * 0.65,
+            f,
+            0.038 * 0.58 ** i,
+            0.159,
+            i % 2 ? pan : -pan,
+            i * 0.17,
+            0.012,
+          )
+        return 3 + rnd() * 4
+      }
+      case 'bled':
+        for (let i = 0; i < 2; i++) {
+          this.burst(bus, 1450, 0.077, 0.72, pan, i * 1.72, 0.142)
+          this.burst(bus, 548, 0.08, 0.54, pan, i * 1.72 + 0.38, 0.086)
+        }
+        return 5 + rnd() * 4
+      case 'lofoten':
+        this.burst(bus, 237, 0.134, 3.8, pan, 0, 0.71)
+        this.resonator(bus, 287, 156, 0.024, 1.27, -pan, 1.7, 0.23)
+        return 4.1 + rnd() * 4
+      case 'tokyo':
+        this.burst(bus, 611, 0.065, 2.74, pan, 0.41, 0.83)
+        this.resonator(bus, 184, 113, 0.023, 3.9, -pan, 0.08, 1.43)
+        return 3 + rnd() * 4
+      case 'rio':
+        for (let i = 0; i < 4; i++)
+          this.resonator(bus, 2014 - i * 124, 2745 - i * 190, 0.016, 0.117, pan, 0.215 * i, 0.028)
+        this.burst(bus, 623, 0.126, 3.4, -pan, 0.88, 1.11)
+        return 4 + rnd() * 4
       case 'singapore':
         this.resonator(bus, 109, 66, 0.033, 4, pan, 0.01, 0.87, 'triangle')
         this.burst(bus, 971, 0.054, 3.12, -pan, 0.21, 0.76)

@@ -20,7 +20,7 @@ import { windAt } from '../src/simulation/world'
 import { startBall } from '../src/simulation/physics'
 import { example, scenes, type Scene } from '../src/editor/scenes'
 
-export type Format = 'wide' | 'small' | 'card' | 'location' | 'bonus'
+export type Format = 'aerial' | 'wide' | 'small' | 'card' | 'location' | 'bonus'
 // Camera azimuth on a neutral starter lane, away from the editor controls.
 const vistas: Record<Place, number> = {
   tylosand: -52,
@@ -35,6 +35,12 @@ const vistas: Record<Place, number> = {
   giza: 0,
   cenote: 24,
   highlands: 39,
+  bagan: -12,
+  waitomo: 16,
+  bled: -6,
+  lofoten: -14,
+  tokyo: 14,
+  rio: -6,
 }
 export function shoot() {
   const canvas = document.createElement('canvas')
@@ -63,8 +69,10 @@ export function shoot() {
     const ball = startBall(course)
     const env = course.hole.conditions
     await world.load(course, isExpedition(id) ? singleFlag(source) : flagFor(env.place))
-    const seconds = id === 'krabi' ? 4.4 : 2.9
+    const seconds = id === 'krabi' ? 4.4 : id === 'neon-cascade' || id === 'tokyo' ? 2.54 : 2.9
+    const aerial = format === 'aerial'
     const survey =
+      aerial ||
       (card && (isStarter || !isExample)) ||
       (extra?.parts.some((p) => p.kind === 'curve' && Math.abs(p.turn ?? 0) > 140) &&
         !extra.parts.some((p) => p.kind === 'ramp'))
@@ -77,7 +85,7 @@ export function shoot() {
         reduced: false,
       },
       view: {
-        mode: survey && !extra ? ('preview' as const) : ('menu' as const),
+        mode: aerial ? ('top' as const) : survey && !extra ? ('preview' as const) : ('menu' as const),
         yaw: 0,
         zoom: 1,
         pitch: 0,
@@ -96,6 +104,11 @@ export function shoot() {
     world.camera.clearViewOffset()
     world.rig.reset()
     world.rig.update = (c, v, delta, w, h) => {
+      if (aerial) {
+        const { minX, maxX, minZ, maxZ } = c.bounds
+        const yaw = maxZ - minZ > maxX - minX ? -90 : 0
+        return usual(c, { ...v, mode: 'top', yaw, focus: midPoint(c), zoom: 1.04 }, delta, w, h)
+      }
       if (survey) {
         const yaw = extra
           ? -22
@@ -145,15 +158,25 @@ export function shoot() {
               : 0.594
       const eye = offset(ball, yaw, -d, 0, height)
       const pitch = landscape
-        ? id === 'cenote'
-          ? -2
-          : id === 'giza'
-            ? -6
-            : 0.83
+        ? id === 'rio'
+          ? -13
+          : id === 'bagan' || id === 'tokyo'
+            ? -6.5
+            : id === 'waitomo'
+              ? -9
+              : id === 'bled' || id === 'lofoten'
+                ? -3
+                : id === 'cenote'
+                  ? -2
+                  : id === 'giza'
+                    ? -6
+                    : 0.83
         : isExpedition(id)
-          ? id === 'aurora-pass'
-            ? 1
-            : 5.1
+          ? id === 'aurora-pass' || id === 'sun-vault' || id === 'sugarloaf' || id === 'neon-cascade'
+            ? 1.81
+            : id === 'crown-keep'
+              ? 3.32
+              : 5.1
           : hero
             ? compact
               ? 7.1

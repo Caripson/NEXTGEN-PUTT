@@ -219,16 +219,20 @@ test('A real second touch and touch cancellation during power each spend zero sh
     browserName !== 'chromium',
     'CDP touch injection is Chromium-specific. Both engines exercise pointer cancellation.',
   )
-  const errors = await begin(page)
   await page.setViewportSize({ width: 390, height: 844 })
+  const errors = await begin(page)
   await button(page, 'Quick Play').tap()
-  await expect(page.locator('[data-ball-pull]')).toBeVisible()
-  const b = await page.locator('[data-ball-pull]').boundingBox()
-  if (!b) throw Error('Missing power control')
+  const grip = page.locator('[data-ball-pull]')
+  await expect(grip).toBeVisible()
   const cdp = await page.context().newCDPSession(page)
-  const start = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 0 }
-  const moved = { ...start, y: start.y + 120 }
   for (const reason of ['second', 'cancel', 'zero']) {
+    // A pinch may change the ball's projection. Start a fresh gesture on
+    // the actual ball and stay inside the phone viewport even on a short tee.
+    await grip.tap({ trial: true })
+    const b = await grip.boundingBox()
+    if (!b) throw Error('Missing power control')
+    const start = { x: b.x + b.width / 2, y: b.y + b.height / 2, id: 0 }
+    const moved = { ...start, y: Math.min(start.y + 120, 838) }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [moved] })
     await expect(page.locator('.charging')).toBeVisible()

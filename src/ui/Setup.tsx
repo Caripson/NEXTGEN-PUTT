@@ -248,7 +248,9 @@ export function Configure({ g }: { g: Game }) {
         <header className="panel-heading">
           <div>
             <small>NEXTGEN PUTT</small>
-            <h1>{s.expedition ? t.expedition.name : s.tour ? t.tour : t.match}</h1>
+            <h1>
+              {s.grand ? 'Grand Tour' : s.expedition ? t.expedition.name : s.tour ? t.tour : t.match}
+            </h1>
           </div>
           <Icon name={s.expedition ? 'peaks' : s.tour ? 'trophy' : 'players'} size={30} />
         </header>
@@ -261,8 +263,8 @@ export function Configure({ g }: { g: Game }) {
                 one: '1',
                 three: '3',
                 nine: '9',
-                expedition: '5 ★',
-                all: '14',
+                expedition: '9 ★',
+                all: '18',
                 custom: <Icon name="list" size={20} />,
               }}
               value={s.mode}
@@ -354,7 +356,13 @@ export function Configure({ g }: { g: Game }) {
           </span>
           <button className="primary" disabled={!s.valid || g.previewing} onClick={() => g.kickoff()}>
             <Icon name="play" size={18} />
-            {s.expedition ? t.expedition.start : s.tour ? t.startTour : t.start}
+            {s.grand
+              ? t.expedition.full
+              : s.expedition
+                ? t.expedition.start
+                : s.tour
+                  ? t.startTour
+                  : t.start}
           </button>
         </footer>
       </section>

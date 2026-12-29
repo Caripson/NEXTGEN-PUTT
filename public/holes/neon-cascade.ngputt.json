@@ -9,7 +9,7 @@
       "par": 6,
       "revision": 1,
       "conditions": {
-        "place": "singapore",
+        "place": "tokyo",
         "daylight": 0.13,
         "cycle": false,
         "wind": 7.8,
@@ -38,26 +38,26 @@
         {
           "id": "p2",
           "kind": "decor",
-          "x": -4.76,
+          "x": -3.91,
           "y": 5.38,
-          "z": -3,
-          "yaw": -36,
-          "decor": "lightTree",
-          "height": 4.82,
+          "z": -3.8,
+          "yaw": 37,
+          "decor": "neonSign",
+          "height": 4.13,
           "layer": "Scenery",
           "mount": "auto"
         },
         {
           "id": "p3",
           "kind": "decor",
-          "x": 4.76,
-          "y": 5.38,
-          "z": -3,
-          "yaw": 36,
-          "decor": "lightTree",
-          "height": 4.82,
+          "x": 4.2,
+          "y": 5.37,
+          "z": -6.550000000000001,
+          "yaw": -48,
+          "decor": "neonSign",
+          "height": 4.7,
           "layer": "Scenery",
-          "mount": "auto"
+          "color": "#08c4ff"
         },
         {
           "id": "p4",
@@ -110,12 +110,12 @@
         {
           "id": "p8",
           "kind": "decor",
-          "x": -11.67,
-          "y": 0.5,
-          "z": -18.2,
+          "x": -9.34,
+          "y": 3.77,
+          "z": -18.45,
           "yaw": -23,
-          "decor": "wheel",
-          "height": 11.8,
+          "decor": "radioTower",
+          "height": 11.91,
           "layer": "Scenery",
           "mount": "auto"
         },
@@ -350,7 +350,7 @@
           "y": 3.230000000000001,
           "z": -23.72,
           "yaw": -27,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 4.12,
           "layer": "Scenery",
           "mount": "auto"
@@ -362,7 +362,7 @@
           "y": 3.230000000000001,
           "z": -23.72,
           "yaw": 27,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 4.12,
           "layer": "Scenery",
           "mount": "auto"
@@ -629,7 +629,7 @@
           "y": 1.7100000000000006,
           "z": -17.31526297870148,
           "yaw": -178,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 4.6,
           "layer": "Scenery",
           "mount": "auto"
@@ -641,7 +641,7 @@
           "y": 1.7100000000000006,
           "z": -23.051055788394546,
           "yaw": -84,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 4.6,
           "layer": "Scenery",
           "mount": "auto"
@@ -712,7 +712,7 @@
           "y": 1.1200000000000006,
           "z": -9.332707570651225,
           "yaw": 155,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 3.77,
           "layer": "Scenery",
           "mount": "auto"
@@ -724,7 +724,7 @@
           "y": 1.1200000000000006,
           "z": -16.849614989670037,
           "yaw": -57,
-          "decor": "lightTree",
+          "decor": "neonSign",
           "height": 3.77,
           "layer": "Scenery",
           "mount": "auto"

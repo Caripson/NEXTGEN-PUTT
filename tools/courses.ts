@@ -376,6 +376,10 @@ writeFileSync(
   'public/examples/expedition.ngputt.json',
   writeCourse(envelope(challenges, 'Expedition')) + '\n',
 )
+writeFileSync(
+  'public/examples/grand-tour.ngputt.json',
+  writeCourse(envelope([...tour, ...challenges], 'Grand Tour')) + '\n',
+)
 for (const id of scenes)
   writeFileSync('public/examples/' + id + '.ngputt.json', writeCourse(envelope([example(id)])) + '\n')
 writeFileSync(

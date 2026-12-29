@@ -157,6 +157,85 @@
           "tick": 156
         }
       ]
+    },
+    {
+      "id": "sands-of-time",
+      "route": "Hourglass",
+      "shots": [
+        {
+          "yaw": -3.65,
+          "power": 1,
+          "tick": 262
+        },
+        {
+          "yaw": 105.65,
+          "power": 0.93,
+          "tick": 276
+        }
+      ]
+    },
+    {
+      "id": "cenote-dive",
+      "route": "Riverwalk",
+      "shots": [
+        {
+          "yaw": -4.1,
+          "power": 0.999,
+          "tick": 156
+        },
+        {
+          "yaw": 134.9,
+          "power": 0.82,
+          "tick": 156
+        },
+        {
+          "yaw": -139.4,
+          "power": 0.694,
+          "tick": 156
+        },
+        {
+          "yaw": -14.95,
+          "power": 0.184,
+          "tick": 156
+        }
+      ]
+    },
+    {
+      "id": "heather-loop",
+      "route": "The links",
+      "shots": [
+        {
+          "yaw": 3.65,
+          "power": 0.998,
+          "tick": 233
+        },
+        {
+          "yaw": 98.2,
+          "power": 1,
+          "tick": 229
+        },
+        {
+          "yaw": 3.95,
+          "power": 0.982,
+          "tick": 285
+        }
+      ]
+    },
+    {
+      "id": "sugarloaf",
+      "route": "Tidal gardens",
+      "shots": [
+        {
+          "yaw": 6.95,
+          "power": 1,
+          "tick": 240
+        },
+        {
+          "yaw": -17.25,
+          "power": 0.989,
+          "tick": 276
+        }
+      ]
     }
   ]
 }

@@ -32,7 +32,15 @@ export class Setup {
   ) {
     this.players = [participant(0, name)]
     if (!tour) this.players.push(participant(1, name, true))
-    this.mode = tour ? (this.expedition ? 'expedition' : 'nine') : custom ? 'custom' : 'one'
+    this.mode = tour
+      ? this.grand
+        ? 'all'
+        : this.expedition
+          ? 'expedition'
+          : 'nine'
+      : custom
+        ? 'custom'
+        : 'one'
     this.queue = custom ? [...custom] : []
     if (custom?.length) this.selected = this.includeSnapshot(custom[0])
   }
@@ -48,6 +56,9 @@ export class Setup {
   }
   get hole() {
     return this.courses[this.selected]
+  }
+  get grand() {
+    return this.tour && this.originals.length > tourPlaces.length
   }
   get expedition() {
     return this.tour && isExpedition(this.originals[0]?.id ?? '')

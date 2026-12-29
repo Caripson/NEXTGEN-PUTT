@@ -1605,7 +1605,7 @@ input[type='range'] {
 .menu-row.peaks > .icon:first-child {
   color: #ffd191;
 }
-.menu-row.peaks small {
+:is(.menu-row.peaks, .menu-row.players) small {
   display: inline-flex;
   align-items: center;
   padding: 3px 7px;
@@ -1620,7 +1620,7 @@ input[type='range'] {
   letter-spacing: 0.02em;
 }
 @media (orientation: portrait), (orientation: landscape) and (max-height: 455px) {
-  .menu-row.peaks small {
+  :is(.menu-row.peaks, .menu-row.players) small {
     display: none;
   }
   .home .menu-row.settings {
@@ -1646,6 +1646,7 @@ input[type='range'] {
 @media (max-height: 455px) and (orientation: landscape) {
   .home .menu-row.settings {
     font-size: 14px;
+    background: #041f384d;
   }
   .home .actions {
     margin-top: clamp(4px, 1.8vh, 10px);

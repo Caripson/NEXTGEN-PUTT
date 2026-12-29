@@ -6,6 +6,8 @@ import { inside, perimeterDistance } from './triangulate'
 export type Soil = 'moss' | 'rock' | 'sand'
 export function nativeSoil(place: Place): Soil {
   switch (place) {
+    case 'bagan':
+    case 'bled':
     case 'kyoto':
     case 'cenote':
     case 'highlands':
@@ -14,6 +16,9 @@ export function nativeSoil(place: Place): Soil {
     case 'singapore':
       return 'moss'
     case 'stockholm':
+    case 'tokyo':
+    case 'lofoten':
+    case 'waitomo':
     case 'vik':
     case 'wadi':
       return 'rock'

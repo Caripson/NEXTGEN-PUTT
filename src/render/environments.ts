@@ -21,6 +21,46 @@ interface Environment {
   windows?: boolean
 }
 export const environments: Record<Place, Environment> = {
+  bagan: {
+    load: async () => (await import('./bagan')).bagan,
+    palette: [0x5684ad, 0xffbb79, 0x353948, 0xd18a52, -0.27],
+    plants: ['frond', 'jungle'],
+    visibility: 0.92,
+  },
+  waitomo: {
+    load: async () => (await import('./waitomo')).waitomo,
+    palette: [0x070b1f, 0x12374b, 0x020e28, 0x086980, 0.15],
+    plants: ['spray'],
+    stone: 'schist',
+    visibility: 0.44,
+  },
+  bled: {
+    load: async () => (await import('./bled')).bled,
+    palette: [0x256bb8, 0xffedcd, 0x024b64, 0x26b09c, -0.68],
+    plants: ['spruce', 'marram', 'sakura'],
+    stone: 'schist',
+    visibility: 0.57,
+  },
+  lofoten: {
+    load: async () => (await import('./lofoten')).lofoten,
+    palette: [0x1d308c, 0x9ca7dc, 0x02143e, 0x3394b3, 0.64],
+    stone: 'schist',
+    storm: 0.24,
+    visibility: 0.97,
+  },
+  tokyo: {
+    load: async () => (await import('./tokyo')).tokyo,
+    palette: [0x281e68, 0xe64682, 0x181537, 0x535da7, -0.67],
+    windows: true,
+    visibility: 0.9,
+  },
+  rio: {
+    load: async () => (await import('./rio')).rio,
+    palette: [0x1173b2, 0xffe6af, 0x004b71, 0x23bece, 0.57],
+    stone: 'schist',
+    plants: ['bougainvillea', 'frond', 'jungle'],
+    visibility: 0.89,
+  },
   tylosand: {
     visibility: 0.59,
     load: async () => (await import('./tylosand')).tylosand,

@@ -63,5 +63,43 @@
     "caption": {
       "description": "Isolated real-world golf foley for a miniature golf game. Sound of a golf ball dropping into a golf hole with a hollow hard plastic cup liner. Three clear short separated takes. Each starts with a very light ticking against the lip and then the classic satisfying low hollow clonk-a-donk, followed by two or three much faster, quieter bounces as the hard ball rattles to rest inside the cup. Very close dry microphone next to the hole. First drop at 0.35 seconds, second drop at 2.45 seconds and third drop at 4.65 seconds. Quiet studio background, no people, no voice, no music and no scoring chime."
     }
+  },
+  "expedition": {
+    "caption": {
+      "description": "Five isolated natural environmental sound effects for a miniature golf world tour. Clean stereo location recordings heard from the green, presence and delicate air, realistic distance and spatial detail. Each self-contained cue starts and ends with a second of silence and has its own character. No music, speech, crowds, commentary, cutlery, notification sounds or continuous background."
+    },
+    "seconds": 50,
+    "sections": [
+      {
+        "start": 0,
+        "end": 10,
+        "label": "Hot air balloon",
+        "description": "Silence, then two brief breaths of propane burner from a hot air balloon drifting directly overhead outside, a subdued soft whoosh with the dry rustle of silk, then silence."
+      },
+      {
+        "start": 10,
+        "end": 20,
+        "label": "Glowworm grotto",
+        "description": "Silence, then four separate slow water droplets falling into a black glassy lake inside a very large limestone cave. Lovely hollow stereo plinks in the distance and a long crystalline natural cavern echo decaying to silence."
+      },
+      {
+        "start": 20,
+        "end": 30,
+        "label": "Alpine lake",
+        "description": "Silence then a single low, weathered bronze church bell in the distance across a still alpine lake, a single gentle strike, warm, solemn, complex, very long soft natural decay to silence. No rhythm."
+      },
+      {
+        "start": 30,
+        "end": 40,
+        "label": "Arctic harbour",
+        "description": "One low resonant groan from a slowly shifting sea ice floe, a few light crisp ice crackles and gentle seawater splashes in the gap around the floe. Peaceful and distant. Fade to silence."
+      },
+      {
+        "start": 40,
+        "end": 50,
+        "label": "Neon line",
+        "description": "From above a city at night, one distant elevated modern electric passenger train approaches from the left, gently clacking wheels on the rails, subtle electric whine and air rushing by, passes to the right, and disappears to silence. No announcement."
+      }
+    ]
   }
 }

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
+import { originals, expeditions } from '../src/course/catalog'
+import { places } from '../src/course/model'
 import { stance } from '../src/input/stance'
 import { Navigation, clear } from '../src/ai/navigation'
 import { compile, floorAt, R } from '../src/course/geometry'
@@ -31,13 +33,17 @@ function pathLength(h: (typeof holes)[number]) {
   const path = new Navigation(c).route(c.tee)
   return path.slice(1).reduce((sum, p, i) => sum + distance(path[i], p), 0)
 }
-test('Expedition consists of five distinct full-size editable courses with clear scenery', () => {
+test('Expedition consists of nine distinct full-size editable courses with clear scenery', () => {
   const bundle = readCourse(readFileSync('public/examples/expedition.ngputt.json', 'utf8'))
   assert.deepEqual(bundle.holes, holes)
-  assert.equal(holes.length, 5)
+  assert.equal(holes.length, 9)
+  assert.equal(places.length, 18)
+  assert.deepEqual(new Set(originals.map((o) => o.place)), new Set(places))
+  const all = readCourse(readFileSync('public/examples/grand-tour.ngputt.json', 'utf8'))
+  assert.deepEqual(all.holes, originalIds.map(original))
   assert.equal(
     holes.reduce((n, h) => n + h.par, 0),
-    27,
+    45,
   )
   const longest = Math.max(...tourPlaces.map((id) => pathLength(original(id))))
   for (const [i, h] of holes.entries()) {
@@ -45,6 +51,7 @@ test('Expedition consists of five distinct full-size editable courses with clear
     assert.equal(singleFlag(h), 10 + i)
     const c = compile(h)
     assert.deepEqual(validate(h, c), [], h.id)
+    assert.equal(Math.round(pathLength(h)), expeditions[expeditionIds[i]].metres)
     assert.ok(pathLength(h) > 2.5 * longest, h.id)
     assert.ok(h.parts.length >= 40)
     for (const p of h.parts.filter((p) => p.kind === 'decor'))
@@ -59,17 +66,17 @@ test('Expedition consists of five distinct full-size editable courses with clear
     })
   }
 })
-test('Local playlists, both competitions and the full 14 preserve the chosen order', () => {
+test('Local playlists, both competitions and the full 18 preserve the chosen order', () => {
   const all = originalIds.map(original)
   const local = new Setup(false, all, [], 'Player')
   local.mode = 'all'
-  assert.equal(local.par, 54)
+  assert.equal(local.par, 72)
   assert.deepEqual(local.sequence, all)
   local.mode = 'expedition'
   local.selected = 9
   assert.deepEqual(local.sequence, holes)
   local.selected = 13
-  assert.deepEqual(local.sequence, [holes[4], ...holes.slice(0, 4)])
+  assert.deepEqual(local.sequence, [...holes.slice(4), ...holes.slice(0, 4)])
   local.mode = 'nine'
   local.selected = 0
   assert.deepEqual(local.sequence, all.slice(0, 9))

@@ -52,6 +52,7 @@ export function pyramid(
 /** Batch identical materials across many editable obstacles. Keep roofs in a
  * separate layer so the player can read the hidden lane from above. */
 export class ObstacleArt {
+  constructor(private temple = false) {}
   private piers = new Art({
     round: 'ashlar',
     box: 'ashlar',
@@ -146,6 +147,38 @@ export class ObstacleArt {
         solid.put('round', place(b, 0, pierH / 2), r * 2, pierH, r * 2, color, a)
       if (cave) {
         grotto(p, s, detail, color, rnd, this.grottoWall, this.rock, this.moss, this.crystal)
+      } else if (egypt && this.temple) {
+        // The socket follows the same pair of contact cylinders. Keep the
+        // carved lotus entirely on their outer faces.
+        for (const dir of [-1, 1]) {
+          const q = (y: number) => at(s * x, y * h, dir * (z - r))
+          for (const y of [0.07, 0.12, 0.87, 0.91, 0.97]) {
+            this.trim.put(
+              'round',
+              q(y),
+              r * 2.013,
+              0.034 * h,
+              r * 2.013,
+              y === 0.91 ? '#852b19' : '#f6b134',
+            )
+          }
+          for (let k = 0; k < 8; k++) {
+            const l = (k * Math.PI) / 4
+            const pt = (a: number, b: number) =>
+              at(s * x + Math.sin(a) * r * b, h * 0.513 + Math.cos(a) * r * b, dir * (z + 0.006))
+            this.trim.quad(
+              pt(l, 0.062),
+              pt(l - 0.372, 0.394),
+              pt(l, 0.78),
+              pt(l + 0.372, 0.394),
+              '#ed8d19',
+              '#ffdc6b',
+            )
+          }
+          for (const y of [0.212, 0.766]) {
+            this.trim.put('round', q(y), 2.017 * r, 0.017 * h, 2.017 * r, '#ffb54b')
+          }
+        }
       } else if (egypt) {
         for (const dir of [-1, 1]) {
           // A back-cut tablet follows the rounded jamb. Its gilding stops
@@ -234,7 +267,45 @@ export class ObstacleArt {
         tint(color, 0.8),
         a,
       )
-    if (egypt) {
+    if (egypt && this.temple) {
+      const base = h + DECK
+      for (let j = 0; j < 3; j++) {
+        const w = span * (1.021 - 0.214 * j)
+        const y = base + j * 0.155
+        this.vault.put(
+          'box',
+          at(0, y + 0.069, 0),
+          w,
+          0.142,
+          1.87 * z * (1 - 0.21 * j),
+          tint(color, 0.81),
+          a,
+        )
+        this.top.put(
+          'box',
+          at(0, y + 0.142, 0),
+          w + 0.077,
+          0.046,
+          1.91 * z * (1 - 0.21 * j),
+          '#eea332',
+          a,
+        )
+        for (const side of [-1, 1])
+          for (const dir of [-1, 1]) {
+            this.top.put(
+              'cone',
+              at(side * w * 0.48, y + 0.238, dir * z * (0.89 - j * 0.19)),
+              0.089,
+              0.216,
+              0.089,
+              '#ffcf53',
+              a,
+            )
+          }
+      }
+      this.top.put('sphere', at(0, base + 0.541, 0), 0.52, 0.342, 0.52, '#ebb332')
+      this.top.put('cone', at(0, base + 0.837, 0), 0.338, 0.558, 0.338, '#ffd13c')
+    } else if (egypt) {
       pyramid(this.vault, this.top, at, a, h + DECK, span, z * 2, span * 0.343, color, 12)
       for (const end of [-1, 1]) {
         this.vault.put(

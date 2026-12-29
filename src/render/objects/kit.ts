@@ -26,6 +26,8 @@ export function batches(detail: boolean) {
     basalt: new Art('basalt'),
     court: new Art('garden'),
     ashlar: new Art('ashlar'),
+    flowstone: new Art('flowstone'),
+    autumn: new Foliage('spruce', detail ? 'high' : 'low', true),
     chamber: new Art('chamber'),
     pennants: new Pennants(),
     metal: new Art('alloy'),

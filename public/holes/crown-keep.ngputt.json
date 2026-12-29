@@ -9,7 +9,7 @@
       "par": 5,
       "revision": 1,
       "conditions": {
-        "place": "highlands",
+        "place": "bled",
         "daylight": 0.77,
         "cycle": false,
         "wind": 6.3,
@@ -18,8 +18,7 @@
         "vegetation": 1,
         "lights": 1,
         "turf": "#4e9760",
-        "border": "stone",
-        "weather": "mist"
+        "border": "stone"
       },
       "parts": [
         {
@@ -58,12 +57,12 @@
         {
           "id": "p4",
           "kind": "decor",
-          "x": -2.36,
+          "x": -2.74,
           "y": 0.52,
-          "z": -3.4499999999999997,
+          "z": -3.85,
           "yaw": 16,
-          "decor": "pine",
-          "height": 5.14,
+          "decor": "larch",
+          "height": 4.4,
           "layer": "Scenery",
           "mount": "auto"
         },
@@ -74,7 +73,7 @@
           "y": 0.52,
           "z": -3.35,
           "yaw": -26,
-          "decor": "birch",
+          "decor": "larch",
           "height": 4.76,
           "layer": "Scenery",
           "mount": "auto"
@@ -143,24 +142,24 @@
         {
           "id": "p11",
           "kind": "decor",
-          "x": 6.32,
+          "x": 7.79,
           "y": 0.24,
-          "z": -15.65,
-          "yaw": -27,
-          "decor": "castle",
-          "height": 7.27,
+          "z": -14.76,
+          "yaw": 33,
+          "decor": "chapel",
+          "height": 6.47,
           "layer": "Scenery",
           "mount": "auto"
         },
         {
           "id": "p12",
           "kind": "decor",
-          "x": 2.88,
+          "x": 2.98,
           "y": 0.52,
           "z": -9.25,
           "yaw": 18,
-          "decor": "tower",
-          "height": 5.3,
+          "decor": "larch",
+          "height": 3.22,
           "layer": "Scenery",
           "mount": "auto"
         },
@@ -307,24 +306,24 @@
         {
           "id": "p24",
           "kind": "decor",
-          "x": -12.90392716637619,
+          "x": -12.921721391498792,
           "y": 0.52,
-          "z": -10.974527275303528,
+          "z": -10.634993233486973,
           "yaw": -87,
-          "decor": "tower",
-          "height": 4.32,
+          "decor": "larch",
+          "height": 4.34,
           "layer": "Scenery",
           "mount": "auto"
         },
         {
           "id": "p25",
           "kind": "decor",
-          "x": -12.64434082341119,
+          "x": -12.626546598288588,
           "y": 0.52,
-          "z": -15.927729767686214,
+          "z": -16.267263809502772,
           "yaw": -87,
-          "decor": "tower",
-          "height": 4.32,
+          "decor": "larch",
+          "height": 4.34,
           "layer": "Scenery",
           "mount": "auto"
         },
@@ -424,7 +423,7 @@
           "y": 1.4500000000000002,
           "z": -28.041460748597046,
           "yaw": 19,
-          "decor": "pine",
+          "decor": "larch",
           "height": 4.62,
           "layer": "Scenery",
           "mount": "auto"
@@ -436,7 +435,7 @@
           "y": 1.4500000000000002,
           "z": -23.06021966480492,
           "yaw": 45,
-          "decor": "pine",
+          "decor": "larch",
           "height": 4.62,
           "layer": "Scenery",
           "mount": "auto"
@@ -658,7 +657,7 @@
           "y": 1.4500000000000002,
           "z": -33.556077414989375,
           "yaw": 44,
-          "decor": "birch",
+          "decor": "larch",
           "height": 4.78,
           "layer": "Scenery",
           "mount": "auto"
@@ -770,7 +769,7 @@
           "y": 0.7100000000000002,
           "z": -31.375608640753732,
           "yaw": 119,
-          "decor": "tower",
+          "decor": "larch",
           "height": 4.96,
           "layer": "Scenery",
           "mount": "auto"
@@ -782,7 +781,7 @@
           "y": 0.7100000000000002,
           "z": -24.133757465639533,
           "yaw": 119,
-          "decor": "tower",
+          "decor": "larch",
           "height": 4.96,
           "layer": "Scenery",
           "mount": "auto"
@@ -790,12 +789,12 @@
         {
           "id": "p58",
           "kind": "decor",
-          "x": 10.227713879403698,
+          "x": 10.448233077349737,
           "y": 0.7100000000000002,
-          "z": -25.010660602602368,
-          "yaw": 112,
-          "decor": "castle",
-          "height": 6.79,
+          "z": -22.933289359098396,
+          "yaw": 106,
+          "decor": "chapel",
+          "height": 7.23,
           "layer": "Scenery",
           "mount": "auto"
         },

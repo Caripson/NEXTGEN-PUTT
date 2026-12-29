@@ -9,6 +9,7 @@ import './expedition.css'
 
 export function Expedition({ t, game }: { t: WelcomeText; game: Language }) {
   const [index, show] = useState(0)
+  const [map, toggleMap] = useState(false)
   const id = expeditionIds[index]
   const info = expeditions[id]
   const e = game.expedition
@@ -27,6 +28,11 @@ export function Expedition({ t, game }: { t: WelcomeText; game: Language }) {
             <Icon name="play" size={18} />
             {e.start}
           </a>
+          <a className="voyage-grand" href={play + '?tour=grand-tour'}>
+            <Icon name="trophy" size={18} />
+            <strong>{e.full}</strong>
+            <span>Grand Tour · {t.par} 72</span>
+          </a>
           <a
             className="voyage-file"
             href={import.meta.env.BASE_URL + 'examples/expedition.ngputt.json'}
@@ -38,16 +44,20 @@ export function Expedition({ t, game }: { t: WelcomeText; game: Language }) {
           </a>
         </div>
         <div className="voyage-view">
-          <div className="voyage-window">
+          <div className={map ? 'voyage-window aerial' : 'voyage-window'}>
             <img
               loading="lazy"
               decoding="async"
-              key={id}
-              src={photo(id)}
-              alt={t.photo + ' · ' + location}
+              key={id + String(map)}
+              src={photo(id + (map ? '-plan' : ''))}
+              alt={(map ? e.courseMap : t.photo) + ' · ' + location}
               width={1536}
               height={912}
             />
+            <button type="button" className="voyage-view-switch" onClick={() => toggleMap(!map)}>
+              <Icon name={map ? 'play' : 'flag'} size={16} />
+              {map ? e.teeView : e.courseMap}
+            </button>
             <div className="voyage-pin" aria-live="polite" aria-atomic="true">
               <div>
                 <small>

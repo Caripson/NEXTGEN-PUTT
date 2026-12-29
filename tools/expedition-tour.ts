@@ -8,7 +8,7 @@ import { chromium, webkit, expect } from '@playwright/test'
 import { Navigation } from '../src/ai/navigation'
 import { plan } from '../src/ai/planner'
 import { compile } from '../src/course/geometry'
-import { expeditionIds, normalAngle } from '../src/course/model'
+import { expeditionIds, originalIds, normalAngle } from '../src/course/model'
 import { active, seedFor, type Round } from '../src/rules/match'
 import { simulate } from '../src/simulation/physics'
 import { paintedFrames } from '../tests/ball-frame'
@@ -21,7 +21,9 @@ const {
   HEIGHT = '640',
   DPR = '1',
 } = process.env
-const timeout = 135000
+const grand = process.env.TOUR === 'grand'
+const ids = grand ? originalIds : expeditionIds
+const timeout = 165000
 const viewport = { width: Number(WIDTH), height: Number(HEIGHT) }
 const browser =
   ENGINE === 'webkit'
@@ -49,7 +51,7 @@ const grip = page.locator('[data-ball-pull]')
 const heading = page.locator('.angle')
 const score = page.locator('.scoreboard tbody tr')
 const press = (key: string) => page.keyboard.press(key)
-const readAim = async () => parseFloat(await heading.innerText())
+const readAim = async () => parseFloat((await heading.innerText()).replace(',', '.'))
 async function snap(key: string) {
   await page.screenshot({ path: OUTPUT + '/' + key + '.jpg', quality: 90, scale: 'css', timeout })
 }
@@ -109,17 +111,17 @@ async function strike() {
 const report = []
 try {
   await mkdir(OUTPUT, { recursive: true })
-  await page.goto(new URL('play/?expedition', GAME_URL).href)
+  await page.goto(new URL(grand ? 'play/?tour=grand-tour' : 'play/?expedition', GAME_URL).href)
   await expect(page.locator('.setup-go .primary')).toBeEnabled({ timeout })
   await press('Enter')
   let total = 0
-  for (const [index, id] of expeditionIds.entries()) {
+  for (const [index, id] of ids.entries()) {
     await grip.waitFor()
     const first = await journal()
     assert.ok(first && first.index === index && first.stage === 'ready')
     assert.deepEqual(
       first.holes.map((h) => h.id),
-      expeditionIds,
+      ids,
     )
     assert.equal(active(first).strokes, 0)
     assert.equal(first.players.length, 1)
@@ -179,7 +181,7 @@ try {
     report.push({ id, seed: first.seed, strokes, shots })
     assert.deepEqual(problems, [])
     // The automatic scorecard advances to the next hole. It must leave the
-    // finished five-hole round open on the final card.
+    // final scorecard open on the final card.
   }
   assert.equal(await journal(), undefined)
   const sunk = report.filter((h) => h.shots.at(-1)?.outcome === 'sunk').length
@@ -194,7 +196,7 @@ try {
     problems,
   }
   await writeFile(OUTPUT + '/results.json', JSON.stringify(record, null, 2) + '\n')
-  console.log('Expedition', sunk, 'holed,', total, 'strokes')
+  console.log(grand ? 'Grand Tour' : 'Expedition', sunk, 'holed,', total, 'strokes')
 } catch (error) {
   await snap('failure').catch(() => undefined)
   if (problems.length) console.error(problems)

@@ -18,7 +18,7 @@ export function destination(r: Round): Destination | undefined {
   if (r.stage !== 'final' || r.holes.length !== 1 || r.mode === 'tour') return
   const id = r.holes[0].id
   // Each solo series loops within its own difficulty. A full local playlist
-  // uses the sequence branch above, including the continuous 14-hole round.
+  // uses the sequence branch above, including the continuous 18-hole round.
   if (isExpedition(id)) {
     const index = (expeditionIds.indexOf(id) + 1) % expeditionIds.length
     return {

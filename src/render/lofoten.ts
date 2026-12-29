@@ -1,0 +1,149 @@
+import * as T from 'three'
+import { offset, point, seeded } from '../course/model'
+import { WATER } from '../course/geometry'
+import { Art, place, tint } from './art'
+import { sceneryBounds } from './clearance'
+import { perimeter } from './coast'
+import { alps, Ensemble, lakePoint, LightField, tau } from './landscape'
+import type { Designer } from './types'
+
+/** A small open fishing boat with a low wheelhouse and navigation lights. */
+function skiff() {
+  const hull = new Art('paint'),
+    lamp = new Art(),
+    metal = new Art('alloy')
+  const rail = (u: number, v: number, side: number) =>
+    point(
+      u * 4.85 - 2.37,
+      0.82 * v - 0.28 + 0.317 * u ** 5,
+      side * (0.531 + v * 0.277) * (0.807 + 0.245 * Math.sin(u * Math.PI) - 0.804 * u ** 6),
+    )
+  for (let i = 0; i < 17; i++) {
+    const a = i / 17,
+      b = (i + 1) / 17
+    for (const s of [-1, 1]) {
+      hull.quad(rail(a, 0, s), rail(b, 0, s), rail(b, 1, s), rail(a, 1, s), '#24354e', '#285581')
+      metal.beam(rail(a, 1, s), rail(b, 1, s), 0.094, '#fff9e3')
+    }
+    hull.quad(rail(a, 0.91, -1), rail(b, 0.91, -1), rail(b, 0.91, 1), rail(a, 0.91, 1), '#533f32')
+  }
+  hull.quad(rail(0, 0, -1), rail(0, 0, 1), rail(0, 1, 1), rail(0, 1, -1), '#244260')
+  hull.put('box', point(0.674, 0.956), 1.16, 1.046, 1.032, '#eef5eb')
+  lamp.put('box', point(0.679, 1.28), 1.171, 0.31, 1.071, '#ffb740')
+  metal.put('box', point(0.688, 1.518), 1.41, 0.093, 1.196, '#9b2518')
+  metal.put('rod', point(0.372, 2.14), 0.076, 1.26, 0.076, '#706d65')
+  metal.put('box', point(0.37, 2.37), 0.082, 0.071, 1.14, '#93918a')
+  for (const s of [-1, 1]) {
+    lamp.put('orb', point(0.37, 2.443, s * 0.534), 0.124, 0.123, 0.121, s === 1 ? '#35ffa2' : '#ff382d')
+    for (let i = -1; i <= 1; i++)
+      metal.put('box', point(0.675 + i * 0.543, 1.293, s * 0.542), 0.065, 0.341, 0.066, '#253142')
+  }
+  const boat = new T.Group()
+  boat.add(hull.build(false), metal.build(false), lamp.build(false, false))
+  return boat
+}
+
+export const lofoten: Designer = (course, detail) => {
+  const group = new T.Group(),
+    b = sceneryBounds(course),
+    rnd = seeded(2754),
+    near = detail !== 'low'
+  const { minX, maxX, minZ, maxZ } = b,
+    cx = (minX + maxX) / 2,
+    cz = (minZ + maxZ) / 2
+  const harbour = new Ensemble(near),
+    snow = new Art(),
+    rock = new Art('schist'),
+    timber = new Art('teak')
+  const pools = new LightField()
+  group.add(alps(b, near, true, true), alps(b, near, true, false))
+  const village = (origin: ReturnType<typeof point>, angle: number, n: number) => {
+    const at = (x: number, y: number, d: number) => offset(origin, angle, d, x, y)
+    const a = (angle * Math.PI) / 180
+    timber.put('box', at(0, 0.786, -3.22), n * 5.45, 0.257, 1.61, '#61453e', a)
+    snow.put('box', at(0, 0.928, -3.22), n * 5.46, 0.063, 1.644, '#e1efff', a)
+    for (let i = 0; i < n; i++) {
+      const x = (i - (n - 1) / 2) * 5.38,
+        h = 3.74 + rnd() * 0.78
+      harbour.put('rorbu', at(x, 0.348, 0), h, angle, i === 2 ? '#e98e1e' : '#d52917', near && i < 3)
+      for (const s of [-1, 1]) {
+        timber.put('rod', at(x + 1.93 * s, 0.349, -3.73), 0.204, 1.87, 0.204, '#5c453f')
+        pools.add(at(x + 0.68 * s, 2.16, -2.36), '#ff8527', 3.76, tau * rnd())
+      }
+    }
+    // Open triangular racks for drying fish stand on their own pier.
+    const x = n * 2.7 + 3.51
+    timber.put('box', at(x, 0.62, 0), 6.49, 0.184, 4.61, '#624238', a)
+    for (let i = -2; i <= 2; i++) {
+      const u = x + i * 1.52
+      for (const sign of [-1, 1]) {
+        timber.beam(at(u, -0.43, sign * 1.74), at(u, 0.77, sign * 1.74), 0.18, '#5e3d2c')
+        timber.beam(at(u, 0.68, sign * 1.74), at(u, 3.54, -sign * 0.22), 0.113, '#9f6842')
+      }
+      timber.beam(at(u, 2.317, -0.782), at(u, 2.317, 0.782), 0.094, '#aa7856')
+    }
+    for (const side of [-1, 1])
+      for (let i = 0; i < 5; i++) {
+        const v = i * 0.286 + 0.23
+        timber.beam(
+          at(x - 3.13, 3.19 - 1.42 * v, side * v),
+          at(x + 3.13, 3.19 - 1.42 * v, side * v),
+          0.085,
+          '#bb8052',
+        )
+      }
+  }
+  village(lakePoint(cx - 4, minZ - 11), 4, near ? 5 : 3)
+  village(lakePoint(maxX + 10, cz), 86, 4)
+  village(lakePoint(cx + 3, maxZ + 11), 178, 4)
+  village(lakePoint(minX - 11, cz - 5), -79, 3)
+  for (let i = 0; i < (near ? 168 : 83); i++) {
+    const q = perimeter(b, rnd(), 13 + 5 * rnd())
+    const h = 0.87 + rnd() * 4.64,
+      w = 3.61 + rnd() * 4.31,
+      a = rnd() * tau
+    q.y = WATER - 0.38
+    rock.put('clod', q, w, h, w * 0.81, tint('#554f63', 0.79 + 0.454 * rnd()), a)
+    snow.put('clod', place(q, 0, h * 0.32), w * 0.923, h * 0.571, w * 0.777, '#d7eaff', a)
+  }
+  // Floes share a single parent. Their waterline drifts in time with the skiff.
+  const ice = new Ensemble(false)
+  for (let i = 0; i < (near ? 53 : 28); i++) {
+    const q = perimeter(b, rnd(), 2.12 + rnd() * 3.21)
+    q.y = WATER - 0.046
+    ice.put('iceberg', q, 0.37 + 1.34 * rnd(), rnd() * 360)
+  }
+  const floes = ice.build(),
+    boat = skiff()
+  group.add(
+    harbour.build(),
+    rock.build(false),
+    snow.build(false),
+    timber.build(false),
+    pools.build(),
+    floes,
+    boat,
+  )
+  return {
+    group,
+    update(t) {
+      const sec = t.reduced ? 0 : t.seconds
+      boat.position.set(
+        cx - 6.12 + 0.29 * Math.sin(sec * 0.749),
+        WATER + 0.093 + 0.091 * Math.sin(sec * 1.451),
+        minZ - 5.53 + 0.22 * Math.cos(sec * 0.66),
+      )
+      boat.rotation.set(
+        0.045 * Math.sin(sec * 1.51),
+        -0.342 + 0.072 * Math.cos(sec * 0.52),
+        0.023 * Math.cos(sec * 1.372),
+      )
+      floes.position.set(
+        0.378 * Math.cos(sec * 0.21),
+        0.061 * Math.sin(sec * 1.452),
+        0.232 * Math.sin(sec * 0.066),
+      )
+      pools.update(t)
+    },
+  }
+}

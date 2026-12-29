@@ -40,14 +40,18 @@ export const iso = ['se', 'se', 'is', 'nl', 'pt', 'jo', 'jp', 'sg', 'th']
 export function placeName(place: Place, names: Record<StudioPlace, string>) {
   return isTourPlace(place) ? cities[tourPlaces.indexOf(place)] : names[place]
 }
-// A course and its landscape are separate identities. Five Expedition
-// stops share the same nine-plus-three environment modules as Studio.
+// Each of the eighteen originals has a distinct landscape. Course Studio
+// can use any landscape independently of the course and play order.
 export const expeditions = {
-  'sun-vault': { name: 'Sun Vault', par: 5, place: 'giza', metres: 49 },
-  'jade-hollow': { name: 'Jade Hollow', par: 5, place: 'cenote', metres: 54 },
-  'crown-keep': { name: 'Crown Keep', par: 5, place: 'highlands', metres: 61 },
-  'aurora-pass': { name: 'Aurora Pass', par: 6, place: 'vik', metres: 76 },
-  'neon-cascade': { name: 'Neon Cascade', par: 6, place: 'singapore', metres: 67 },
+  'sun-vault': { name: 'Sun Vault', par: 5, place: 'bagan', metres: 49 },
+  'jade-hollow': { name: 'Jade Hollow', par: 5, place: 'waitomo', metres: 54 },
+  'crown-keep': { name: 'Crown Keep', par: 5, place: 'bled', metres: 61 },
+  'aurora-pass': { name: 'Aurora Pass', par: 6, place: 'lofoten', metres: 76 },
+  'neon-cascade': { name: 'Neon Cascade', par: 6, place: 'tokyo', metres: 67 },
+  'sands-of-time': { name: 'Sands of Time', par: 4, place: 'giza', metres: 52 },
+  'cenote-dive': { name: 'Cenote Dive', par: 4, place: 'cenote', metres: 63 },
+  'heather-loop': { name: 'Heather Loop', par: 5, place: 'highlands', metres: 66 },
+  sugarloaf: { name: 'Sugarloaf', par: 5, place: 'rio', metres: 71 },
 } as const satisfies Record<ExpeditionId, { name: string; par: number; place: Place; metres: number }>
 export const originals = originalIds.map((id, i) => ({
   id,

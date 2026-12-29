@@ -37,17 +37,22 @@ export function climate(place: Place): Mix {
     case 'giza':
     case 'wadi':
       return 'desert'
+    case 'bagan':
     case 'kyoto':
       return 'gardens'
+    case 'tokyo':
     case 'singapore':
       return 'city'
+    case 'lofoten':
     case 'stockholm':
       return 'harbor'
+    case 'bled':
     case 'highlands':
       return 'forest'
     case 'tylosand':
     case 'kinderdijk':
       return 'coast'
+    case 'waitomo':
     case 'vik':
       return 'cliffs'
     default:

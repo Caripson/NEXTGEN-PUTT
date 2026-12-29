@@ -123,3 +123,30 @@ export const lampshade = `
   outgoingLight=mix(outgoingLight,vec3(.223,.09,.024)+.146*lit*warmth,design*.91);
   #include <opaque_fragment>
 `
+
+/** A storm lantern for the fishing harbour and cave piers. */
+export function harbourLamp(model: Model, paper: Art): Lantern {
+  const { p, at, detail, wood, metal, h, solid, beam } = model
+  const iron = p.color ?? '#35465a'
+  solid(wood, 'round', 0, 0.176, 0, 0.178, 0.719, 0.178, '#653f2b')
+  const center = at(0, 0.733, 0)
+  solid(paper, 'round', 0, 0.733, 0, 0.217, 0.293, 0.217, '#ffe9b8')
+  for (const [y, w] of [
+    [0.452, 0.212],
+    [0.547, 0.301],
+    [0.585, 0.327],
+    [0.881, 0.321],
+    [0.965, 0.154],
+  ]) {
+    solid(metal, 'round', 0, y, 0, w, 0.04, w, iron)
+  }
+  solid(metal, 'cone', 0, 0.942, 0, 0.326, 0.116, 0.326, iron)
+  for (let i = 0; i < 4; i++) {
+    const a = 0.781 + (i * Math.PI) / 2,
+      x = 0.121 * Math.sin(a),
+      z = 0.121 * Math.cos(a)
+    beam(metal, at(x, 0.567, z), at(x, 0.891, z), 0.018, iron)
+  }
+  if (detail) for (const y of [0.651, 0.791]) solid(metal, 'round', 0, y, 0, 0.237, 0.01, 0.237, iron)
+  return { center, size: h * 1.98 }
+}

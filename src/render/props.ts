@@ -1,7 +1,7 @@
 import type { Course } from '../course/geometry'
 import { pondAt } from '../course/pond'
 import { gardenLamp } from './objects/gardenLamp'
-import { lantern, lampshade } from './objects/lantern'
+import { lantern, lampshade, harbourLamp } from './objects/lantern'
 import * as T from 'three'
 import { DEG, blend, clamp, offset, type Part, type Point } from '../course/model'
 import { objects, type Collection } from '../course/objects'
@@ -24,6 +24,7 @@ import { Mills } from './objects/mill'
 import { yacht } from './coast'
 import { plant } from './objects/plants'
 import { terrain } from './objects/terrain'
+import { landmark } from './objects/landmarks'
 import { architecture } from './objects/architecture'
 import { props } from './objects/details'
 import { seaside } from './objects/seaside'
@@ -226,7 +227,11 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, cours
         lights.push(gardenLamp(model, paper))
         break
       case 'lantern':
-        lights.push(lantern(model, paper))
+        lights.push(
+          course?.hole.conditions.place === 'lofoten' || course?.hole.conditions.place === 'waitomo'
+            ? harbourLamp(model, paper)
+            : lantern(model, paper),
+        )
         break
       case 'buoy':
         solid.put('cone', place(p, 0, h * 0.4), h * 0.55, h * 0.94, h * 0.55, p.color ?? '#ee513e', a)
@@ -283,7 +288,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, cours
         yacht(kit.painted, p, p.yaw, h * 0.873, p.color ?? '#d94932')
         break
       default:
-        if (p.decor) builders[objects[p.decor].group](model)
+        if (p.decor && !landmark(model, emissive)) builders[objects[p.decor].group](model)
     }
   }
   buildKit(group, kit)

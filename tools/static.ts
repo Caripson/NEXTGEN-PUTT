@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { songs } from '../src/audio/suite'
+import { songs, scenes as ambience } from '../src/audio/suite'
 import { gzipSync } from 'node:zlib'
 import { readCourse } from '../src/course/format'
 import { readRound, starterRounds } from '../src/course/rounds'
@@ -14,6 +14,7 @@ const base = process.env.BASE_PATH || '/'
 const dist = (name: string) => readFileSync('dist/' + name, 'utf8')
 for (const page of ['index.html', 'play/index.html']) {
   const html = dist(page)
+  assert.ok(html.includes('name="author" content="Johan Caripson"'), page)
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     assert.ok(m[1].startsWith(base), m[1])
     assert.ok(statSync('dist/' + m[1].slice(base.length)).isFile())
@@ -33,9 +34,16 @@ for (const [file, source] of Object.entries(samples.files as Record<string, { sh
   assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256, file)
 }
 const music = Object.keys(songs).map((name) => name + '.mp3')
+const cues = ['burner', 'cavern', 'lakebell', 'floe', 'viaduct'].map((id) => id + '.mp3')
 const delivered = readdirSync('dist/sound').filter((name) => !name.startsWith('.'))
-assert.deepEqual(delivered.sort(), [...Object.keys(samples.files), 'green.wav', ...music].sort())
-for (const name of [...music, 'green.wav']) {
+assert.deepEqual(
+  delivered.sort(),
+  [...Object.keys(samples.files), 'green.wav', ...music, ...cues].sort(),
+)
+for (const place of places)
+  for (const { file } of ambience[place])
+    assert.ok(delivered.includes(file + '.mp3'), place + ' ' + file)
+for (const name of [...music, ...cues, 'green.wav']) {
   const bytes = readFileSync('dist/sound/' + name)
   assert.ok(bytes.length >= 100000 && bytes.length < 2000000, name)
   assert.ok(bytes.equals(readFileSync('public/sound/' + name)), name)

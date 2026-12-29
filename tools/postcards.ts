@@ -67,6 +67,7 @@ try {
             ? ['card']
             : []
     if (places.some((name) => name === id)) cover.push('location')
+    if (isExpedition(id)) cover.push('aerial')
     for (const format of cover) {
       if (process.env.VARIANT && format !== process.env.VARIANT) continue
       const narrow = format === 'small',
@@ -115,7 +116,7 @@ try {
         (format === 'location' ? landscapes : card && !extra ? cards : out) +
         '/' +
         id +
-        (narrow ? '-small' : '') +
+        (narrow ? '-small' : format === 'aerial' ? '-plan' : '') +
         '.webp'
       writeFileSync(file, image)
       console.log(file, image.length)

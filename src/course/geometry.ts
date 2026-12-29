@@ -179,6 +179,18 @@ const key = (x: number, z: number) => Math.floor(x / CELL) + 512 * Math.floor(z 
 export function cellAt(course: Course, x: number, z: number) {
   return course.grid.get(key(x, z))
 }
+/** Faces whose grid cells meet an axis-aligned rectangle. The same face
+ * can touch several cells. Min/max queries need no allocation or dedup. */
+export function visitCells(c: Course, a: Point, b: Point, visit: (cell: Cell) => void) {
+  const maxX = Math.floor(Math.max(a.x, b.x) / CELL),
+    maxZ = Math.floor(Math.max(a.z, b.z) / CELL)
+  for (let z = Math.floor(Math.min(a.z, b.z) / CELL); z <= maxZ; z++) {
+    for (let x = Math.floor(Math.min(a.x, b.x) / CELL); x <= maxX; x++) {
+      const cell = c.grid.get(x + z * 512)
+      if (cell) visit(cell)
+    }
+  }
+}
 function include(course: Course, vertices: Point[], pad: number, add: (cell: Cell) => void) {
   const bb = course.bounds
   let x0 = Infinity,

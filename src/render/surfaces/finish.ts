@@ -48,6 +48,7 @@ export type Finish =
   | 'alloy'
   | 'city'
   | 'schist'
+  | 'alpine'
   | 'moor'
   | 'cascade'
   | 'quartz'
@@ -185,6 +186,22 @@ const finishes: Record<Finish, string> = {
     diffuseColor.rgb=mix(cliff*(1.-.531*shore),vec3(.79,.829,.87),frost*(1.-.76*stone)*.84);
     relief=.117*rock+.02*grit+.071*stone;
     sheen=.012+.084*shore;
+  `,
+  alpine: `
+    // Folded granite and wind-packed snow. The snow line is on the
+    // mountain mesh, then slope and small ledges break up its edge.
+    vec3 n=normalize(vNgNormal);
+    vec3 face=naturalRock(p*vec3(.73,.41,.69),w);
+    float rock=grayOf(face);
+    float gully=texture2D(ngWave,p.xz*.011+vec2(.079,.047)*p.y).g;
+    float ledge=abs(n.y)+.41*(rock-.43)+.39*(gully-.51);
+    float snowLine=smoothstep(.35,.68,ledge);
+    float snow=clamp(snowLine*.69+smoothstep(.15,.80,diffuseColor.g)*.43,0.,1.);
+    vec3 crag=diffuseColor.rgb*vec3(.51,.56,.63)*max(.23,.72+2.964*(rock-.53)+.611*(gully-.47));
+    vec3 cap=vec3(.91,.957,1.)*min(1.11,.86+.53*(rock-.56));
+    diffuseColor.rgb=mix(crag,cap,snow);
+    relief=.128*rock+.041*gully;
+    sheen=.022+.063*snow;
   `,
   schist: `
     vec3 surface=texture2D(ngSchist,uv*.472).rgb;

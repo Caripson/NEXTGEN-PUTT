@@ -2,7 +2,7 @@
 
 All game content, course designs, graphics, sound generators, tooling and documentation created for NEXTGEN PUTT are covered by the project MIT license. The distributions below retain their own licenses. Models, geometry, animation and lighting were created for the game. Original material maps were generated with OpenAI ImageGen and encoded as local WebP files. The welcome page and Studio use captures from the game renderer. All resources are packaged locally.
 
-Music, club and cup samples were created for this game with OpenAI Sound. Tidelines, Stone & Sky and Night Crossing are part of the project MIT release.
+Music, club and cup samples and five location effects were created for this game with OpenAI Sound. Tidelines, Stone & Sky, Night Crossing, the original stroke samples and the Expedition effects are part of the project MIT release. Their production notes and prompts are in [art/audio](https://github.com/Caripson/NEXTGEN-PUTT/tree/main/art/audio).
 
 ## CC0 assets
 

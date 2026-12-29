@@ -31,7 +31,7 @@ export function clearFoundation(c: Course, p: Part) {
 // editor must also remove the luminous strip, spill and planter on that side.
 export function terraces(c: Course) {
   const edges = new Map<Part, number[]>()
-  if (c.hole.conditions.place !== 'singapore') return edges
+  if (!['singapore', 'tokyo'].includes(c.hole.conditions.place)) return edges
   for (const { owner } of c.strips) {
     if (
       owner.kind !== 'straight' ||
@@ -71,6 +71,10 @@ export class SceneryCut {
         group !== 'buildings' &&
         group !== 'terrain' &&
         p.decor !== 'steamer' &&
+        p.decor !== 'rorbu' &&
+        p.decor !== 'neonSign' &&
+        p.decor !== 'skyTrain' &&
+        p.decor !== 'iceberg' &&
         p.decor !== 'hedge' &&
         p.decor !== 'fire'
       )

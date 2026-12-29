@@ -119,6 +119,7 @@ export function Home({
               <Icon name={icon} size={23} />
               {label}
               {icon === 'peaks' && <small aria-hidden="true">{t.expedition.badge}</small>}
+              {icon === 'players' && <small aria-hidden="true">1–18</small>}
               <Icon name="chevron" size={16} className="trailing" />
             </button>
           ))}

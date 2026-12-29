@@ -2,8 +2,8 @@ import { DEG, clamp, skies, type Panorama, type Place, type Conditions } from '.
 
 export function skyFor(place: Place, panorama?: Panorama): Panorama {
   if (panorama) return panorama
-  if (place === 'krabi' || place === 'vik') return 'rays'
-  if (place === 'giza' || place === 'wadi' || place === 'singapore') return 'glow'
+  if (['krabi', 'vik', 'lofoten', 'bagan'].includes(place)) return 'rays'
+  if (['giza', 'wadi', 'singapore', 'tokyo', 'waitomo'].includes(place)) return 'glow'
   return 'cumulus'
 }
 
@@ -15,7 +15,7 @@ export function daylightRig(c: Conditions, offset: number, aspect: number, day: 
   const heading = c.sky?.azimuth === undefined ? Math.atan(framed) : c.sky.azimuth * DEG
   const night = 1 - clamp((day - 0.17) / 0.33, 0, 1)
   const style = c.sky?.mode ?? 'local'
-  const mode = style === 'local' && c.place === 'vik' ? 'polar' : style
+  const mode = style === 'local' && (c.place === 'vik' || c.place === 'lofoten') ? 'polar' : style
   const moons = mode === 'local' ? 0 : night * night * (3 - 2 * night)
   const noon =
     skyFor(c.place, c.sky?.panorama) === 'cumulus' ? 0.55 * clamp((day - 0.57) / 0.42, 0, 1) ** 2 : 0

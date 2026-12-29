@@ -57,7 +57,7 @@ export class Atmosphere {
       hazeColor: { value: new T.Color() },
       veil: { value: 0 },
       storm: { value: environments[this.place].storm ?? 0 },
-      cavern: { value: this.place === 'cenote' ? 1 : 0 },
+      cavern: { value: this.place === 'cenote' || this.place === 'waitomo' ? 1 : 0 },
       visibility: { value: 0 },
       ngRefractBed: { value: false },
       ngRefract: { value: null as T.Texture | null },
@@ -266,6 +266,44 @@ export class Atmosphere {
       this.key.intensity *= effect === 'rain' ? 0.51 : 0.71
       this.key.color.lerp(new T.Color(0xd0e9fa), 0.5)
       this.hemi.color.lerp(new T.Color(0xd3e7ed), 0.63)
+    }
+    // Keep silhouettes separated along the much longer back nine. A
+    // high survey camera should always see the course below the weather.
+    switch (this.place) {
+      case 'bagan':
+        this.fog.color.set(0x744469).lerp(new T.Color(0xffc284), Math.min(1, day * 1.51))
+        this.fog.density = Math.min(0.0182, 0.255 / altitude)
+        this.key.color.lerp(new T.Color(0xffb066), 0.38)
+        break
+      case 'waitomo':
+        this.fog.density = Math.min(0.025, 0.32 / altitude)
+        this.fog.color.set(0x04112b).lerp(new T.Color(0x0d5364), day)
+        this.hemi.color.set(0x85e0ff)
+        this.hemi.groundColor.set(0x0981a5)
+        this.hemi.intensity = 0.92 + day * 0.89
+        this.key.color.set(0x99deff)
+        this.key.position.y += 19
+        this.key.intensity = 1.28 + day * 1.65
+        break
+      case 'bled':
+        this.fog.color.set(0x414362).lerp(new T.Color(0xc9dcec), day)
+        this.fog.density = Math.min(0.0092, 0.26 / altitude)
+        break
+      case 'lofoten':
+        this.fog.color.set(0x2d4372).lerp(new T.Color(0xb9def9), day)
+        this.fog.density = Math.min(effect === 'mist' ? 0.039 : 0.011, 0.24 / altitude)
+        this.key.color.set(0xb1d5ff)
+        this.key.intensity = 1.79 + day * 2.15
+        break
+      case 'tokyo':
+        this.fog.color.set(0x473b79).lerp(new T.Color(0xb7d2ef), day)
+        this.fog.density = Math.min(0.0145, 0.26 / altitude)
+        this.hemi.groundColor.set(0x893384)
+        break
+      case 'rio':
+        this.fog.color.set(0x3f416a).lerp(new T.Color(0xcbe4f3), day)
+        this.fog.density = Math.min(0.0117, 0.24 / altitude)
+        break
     }
     anchorShadow(this.key, focus)
     this.key.shadow.normalBias = time.detail === 'high' ? 0.0105 : 0.017

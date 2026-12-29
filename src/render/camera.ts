@@ -7,6 +7,7 @@ import {
   contains,
   floorAt,
   planeY,
+  visitCells,
   nearestOnWall,
   type Course,
 } from '../course/geometry'
@@ -162,6 +163,56 @@ function boom(c: Course, focus: Point, yaw: number, back: number, height: number
   if (limit < h && back > 0.51) return boom(c, focus, yaw, back * 0.72, Math.min(h * 0.72, limit))
   return offset(focus, yaw, -back, 0, Math.min(h, limit))
 }
+/**
+ * The desired boom can be clear while the damped camera cuts the inside
+ * of a turn. Clip the *actual* horizontal sightline against each overhead
+ * face in barycentric space. A plane is affine, so the two ends of the
+ * clipped segment bound the entire sightline, including very thin roofs.
+ */
+export function ceilingHeight(c: Course, focus: Point, eye: Point) {
+  let limit = eye.y
+  const dx = eye.x - focus.x,
+    dz = eye.z - focus.z
+  const clearance = 0.052
+  visitCells(c, focus, eye, (cell) => {
+    for (const f of cell.faces) {
+      // A playable deck on another level is also a ceiling. Never duck
+      // below the current playing surface when backing up a ramp.
+      if (!f.roof && Math.max(f.a.y, f.b.y, f.c.y) < focus.y + DECK + 0.18) continue
+      const x = focus.x - f.a.x,
+        z = focus.z - f.a.z
+      const u = x * f.ux + z * f.uz,
+        v = x * f.vx + z * f.vz
+      const du = dx * f.ux + dz * f.uz,
+        dv = dx * f.vx + dz * f.vz
+      let min = 0,
+        max = 1
+      // u,v,1-u-v must all remain nonnegative.
+      for (let i = 0; i < 3; i++) {
+        const start = i === 0 ? u : i === 1 ? v : 1 - u - v
+        const rate = i === 0 ? du : i === 1 ? dv : -du - dv
+        if (rate > 1e-10) min = Math.max(min, -start / rate)
+        else if (rate < -1e-10) max = Math.min(max, -start / rate)
+        else if (start < 0) {
+          max = -1
+          break
+        }
+      }
+      if (max < min || max <= 1e-6) continue
+      const rise = dx * f.dx + dz * f.dz
+      const ceiling = planeY(f, focus.x, focus.z) - DECK - focus.y
+      // Seen from above at its nearest edge, this is the approach to a
+      // downhill putt, not a ceiling. Preserve the boom over the crest.
+      const entry = ceiling + (rise - (eye.y - focus.y)) * min
+      if (!f.roof && entry < -DECK + 0.012) continue
+      if (ceiling + rise * min < (f.roof ? 0.087 : 0.18)) continue
+      const allowed =
+        focus.y + rise + (ceiling - clearance) / (ceiling >= clearance ? max : Math.max(min, 1e-6))
+      if (allowed > focus.y + 0.07) limit = Math.min(limit, allowed)
+    }
+  })
+  return limit
+}
 export class Rig {
   camera = new T.PerspectiveCamera(52, 1, 0.022, 265)
   private desired = new T.PerspectiveCamera()
@@ -296,21 +347,21 @@ export class Rig {
         if (wide < 1) fov = (2 * Math.atan(0.5 / (baseScale * wide))) / DEG
         const d = clamp(((1.665 - compact * 0.181) * wide) / zoom, 0.54, 4.7)
         // Keep both tiers of a rooftop drop readable below the HUD.
-        const climb = c.hole.conditions.place === 'singapore' ? 0.123 : 0.162
+        const climb = ['singapore', 'tokyo'].includes(c.hole.conditions.place) ? 0.123 : 0.162
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346)
         // At the castles, lighthouse and river banks, fit the full
         // skyline above the passage without sacrificing pull distance.
         const place = c.hole.conditions.place
         const horizon =
-          place === 'giza'
+          place === 'giza' || place === 'bagan' || place === 'rio'
             ? 0.298
-            : place === 'cenote'
+            : place === 'cenote' || place === 'waitomo'
               ? 0.347
-              : place === 'highlands'
+              : place === 'highlands' || place === 'bled' || place === 'lofoten'
                 ? 0.321
                 : place === 'tylosand'
                   ? 0.424
-                  : place === 'vik'
+                  : place === 'vik' || place === 'tokyo'
                     ? 0.399
                     : 0.52
         const eye = Math.min(horizon, 0.52 - compact * 0.123)
@@ -427,6 +478,17 @@ export class Rig {
     this.desired.lookAt(this.focus)
     cam.position.lerp(this.desired.position, k)
     cam.quaternion.slerp(this.desired.quaternion, k)
+    if ((mode === 'shot' && !frame.fly) || mode === 'cup') {
+      const d = distance(ball, cam.position)
+      if (d < 6.1 && d > 0.04) {
+        const y = ceilingHeight(c, ball, cam.position)
+        if (y < cam.position.y) {
+          // Counter-rotate so the ball stays at the same screen height.
+          cam.rotateX(Math.atan2(cam.position.y - ball.y, d) - Math.atan2(y - ball.y, d))
+          cam.position.y = y
+        }
+      }
+    }
     cam.fov += (fov - cam.fov) * k
     cam.aspect = aspect
     // Keep fine depth resolution by the cup. Once high above the entire

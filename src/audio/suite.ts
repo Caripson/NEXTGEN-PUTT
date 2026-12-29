@@ -10,11 +10,26 @@ export type Playlist = 'auto' | Song
 export const soundtracks = ['auto', ...Object.keys(songs)] as Playlist[]
 export function scoreFor(env: Pick<Conditions, 'place' | 'daylight'>): Song {
   if (env.daylight < 0.29 || env.place === 'singapore' || env.place === 'vik') return 'night-crossing'
-  if (['giza', 'wadi', 'cenote', 'highlands', 'kyoto'].includes(env.place)) return 'stone-and-sky'
+  if (['giza', 'wadi', 'cenote', 'highlands', 'kyoto', 'bagan', 'bled', 'waitomo'].includes(env.place))
+    return 'stone-and-sky'
   return 'tidelines'
 }
 export type Nature =
-  'coast' | 'spring' | 'stream' | 'grotto' | 'rain' | 'snow' | 'torrent' | 'songbird' | 'drop' | 'city'
+  | 'coast'
+  | 'spring'
+  | 'stream'
+  | 'grotto'
+  | 'rain'
+  | 'snow'
+  | 'torrent'
+  | 'songbird'
+  | 'drop'
+  | 'city'
+  | 'burner'
+  | 'cavern'
+  | 'lakebell'
+  | 'floe'
+  | 'viaduct'
 export interface Stem {
   file: Nature
   gain: number
@@ -24,6 +39,31 @@ export interface Stem {
   gap?: number
 }
 export const scenes: Record<Place, Stem[]> = {
+  bagan: [
+    { file: 'songbird', gain: 0.072, rate: 1.2, cutoff: 7900, gap: 17 },
+    { file: 'burner', gain: 0.24, rate: 1, cutoff: 6700, gap: 16 },
+  ],
+  waitomo: [
+    { file: 'grotto', gain: 0.21, rate: 0.72, cutoff: 1700 },
+    { file: 'cavern', gain: 0.36, rate: 1, cutoff: 9800, gap: 5 },
+  ],
+  bled: [
+    { file: 'stream', gain: 0.15, rate: 0.68, cutoff: 3100 },
+    { file: 'lakebell', gain: 0.16, rate: 1, cutoff: 6500, gap: 37 },
+  ],
+  lofoten: [
+    { file: 'snow', gain: 0.156, rate: 0.72, cutoff: 1900 },
+    { file: 'floe', gain: 0.22, rate: 1, cutoff: 8000, gap: 14 },
+  ],
+  tokyo: [
+    { file: 'city', gain: 0.16, rate: 0.9, cutoff: 1600 },
+    { file: 'viaduct', gain: 0.22, rate: 1, cutoff: 7900, gap: 13 },
+  ],
+  rio: [
+    { file: 'coast', gain: 0.232, rate: 0.76, cutoff: 4700 },
+    { file: 'city', gain: 0.07, rate: 1.3, cutoff: 1100, gap: 11 },
+    { file: 'songbird', gain: 0.088, rate: 1.21, cutoff: 8900, gap: 14 },
+  ],
   tylosand: [
     { file: 'coast', gain: 0.195, rate: 1.04, cutoff: 5600 },
     { file: 'songbird', gain: 0.082, rate: 1.014, cutoff: 8400, gap: 16 },

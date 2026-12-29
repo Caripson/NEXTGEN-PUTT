@@ -6,8 +6,7 @@ export const sv = {
   editScene: 'Redigera',
   playHere: 'Starta en match här',
   guide: 'Modulguide',
-  intro:
-    'Spela 14 hål från Tylösand till Singapore. Bygg egna banor och utmana vännerna på samma skärm.',
+  intro: 'Spela 18 hål från Tylösand till Rio. Bygg egna banor och utmana vännerna på samma skärm.',
   play: 'Starta spelet',
   how: 'Så spelar du',
   hole: 'Hål',
@@ -49,16 +48,16 @@ export const sv = {
   wide: 'Nästan! Finjustera siktet.',
   ace: 'I på ett! Prova en vallning också.',
   downloadRound: 'Hämta rundan',
-  challenge: 'Fem svåra hål · Par 27',
+  challenge: 'Nio svåra hål · Par 45',
   journey:
-    'Korsa en vallgrav, hoppa över ett vattenfall och spela på två våningar i norrsken. Varje hål har en spelväg på ungefär 49 till 76 meter.',
+    'Hoppa över vatten i Waitomos grottor, korsa bron under Lofotens norrsken och spela bland Rios toppar. Den andra nian har spelvägar på cirka 49–76 meter.',
   tryOne: 'Spela hålet',
   world: 'Världstour',
   worldInfo:
     'Spela nio hål i ordning, från svenska västkusten till den sista solstrimman i Thailand. Par 27.',
   match: 'Lokal match',
   matchInfo:
-    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj 1, 3, 5, 9 eller alla 14 hål, eller gör en egen spellista.',
+    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj 1, 3, 9 eller 18 hål eller gör en egen spellista.',
   beat: 'Slå det där!',
   beatInfo:
     'Öppna Repriser efter rundan. Välj ett slag och turas om att slå från samma läge i samma vind.',

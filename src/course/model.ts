@@ -39,6 +39,10 @@ export const expeditionIds = [
   'crown-keep',
   'aurora-pass',
   'neon-cascade',
+  'sands-of-time',
+  'cenote-dive',
+  'heather-loop',
+  'sugarloaf',
 ] as const
 export const originalIds = [...tourPlaces, ...expeditionIds] as const
 export type ExpeditionId = (typeof expeditionIds)[number]
@@ -46,7 +50,17 @@ export type OriginalId = (typeof originalIds)[number]
 export const isExpedition = (id: string): id is ExpeditionId => expeditionIds.some((key) => key === id)
 // A landscape can be used by any editable hole. Adding one does not extend
 // the competition, change a saved scorecard, or make up a file URL.
-export const studioPlaces = ['giza', 'cenote', 'highlands'] as const
+export const studioPlaces = [
+  'giza',
+  'cenote',
+  'highlands',
+  'bagan',
+  'waitomo',
+  'bled',
+  'lofoten',
+  'tokyo',
+  'rio',
+] as const
 export const places = [...tourPlaces, ...studioPlaces] as const
 export type StudioPlace = (typeof studioPlaces)[number]
 export type TourPlace = (typeof tourPlaces)[number]
@@ -205,9 +219,21 @@ export const envelope = (
   holes: Hole[],
   name = holes[0]?.name || 'Mini Golf World Tour',
 ): CourseFile => ({ format: 'ngputt', version: 1, name, holes })
+const solarHour: Partial<Record<Place, number>> = {
+  cenote: 0.42,
+  singapore: 0.1,
+  krabi: 0.53,
+  bagan: 0.49,
+  waitomo: 0.31,
+  bled: 0.8,
+  lofoten: 0.11,
+  tokyo: 0.1,
+  rio: 0.72,
+}
 export const defaults = (place: Place = 'krabi'): Conditions => ({
   place,
-  daylight: place === 'cenote' ? 0.42 : place === 'singapore' ? 0.1 : place === 'krabi' ? 0.53 : 0.87,
+  daylight: solarHour[place] ?? 0.87,
+  ...(place === 'lofoten' ? { sky: { mode: 'polar' as const, azimuth: 18, phase: 0.42 } } : {}),
   cycle: place === 'krabi',
   wind: 1.6,
   bearing: 68,

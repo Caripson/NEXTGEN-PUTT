@@ -112,7 +112,16 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
 }
 /** Draw only boundary fascias. Interior mesh edges never become bumpers. */
 function platform(c: Course, art: Art, detail: Detail, posts: Art, clearance: Course) {
-  const deck = ['krabi', 'stockholm', 'cenote', 'highlands'].includes(c.hole.conditions.place)
+  const deck = [
+    'krabi',
+    'stockholm',
+    'cenote',
+    'waitomo',
+    'bled',
+    'lofoten',
+    'rio',
+    'highlands',
+  ].includes(c.hole.conditions.place)
   const edges = new Map<string, [Point, Point]>()
   const key = (a: Point) => [a.x, a.y, a.z].map((v) => Math.round(v * 10000)).join(',')
   for (const f of c.faces) {
@@ -227,7 +236,7 @@ function platform(c: Course, art: Art, detail: Detail, posts: Art, clearance: Co
   pier(c, posts, detail, clearance)
 }
 function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
-  const obstacles = new ObstacleArt()
+  const obstacles = new ObstacleArt(c.hole.conditions.place === 'bagan')
   const arms: { base: T.Group; p: Part; drive?: (phase: number, time: SceneTime) => void }[] = []
   for (const raw of c.hole.parts) {
     const p = normalize(raw)

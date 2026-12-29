@@ -27,6 +27,7 @@ const vegetation = {
   birch: 'jungle',
   sakura: 'sakura',
   palm: 'frond',
+  larch: 'spruce',
   pine: 'spruce',
   bamboo: 'spray',
   flowers: 'bougainvillea',

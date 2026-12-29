@@ -17,6 +17,7 @@ export class Foliage {
   constructor(
     private species: Species,
     private detail: Detail,
+    private dyed = false,
   ) {}
   private bough(
     p: Point,
@@ -89,7 +90,7 @@ export class Foliage {
       )
     }
   }
-  fir(wood: Art, p: Point, h: number, far = false) {
+  fir(wood: Art, p: Point, h: number, far = false, colour: Paint = 0xe4faf3) {
     const rnd = this.rand
     const lean = (rnd() - 0.5) * 0.11
     const base = place(p, 0, -0.035 * h)
@@ -109,7 +110,7 @@ export class Foliage {
       const t = i / n,
         y = 0.138 + 0.827 * t
       const at = place(p, h * lean * y, h * y)
-      const color = tint(0xe4faf3, 0.98 + 0.4 * rnd() + 0.63 * t)
+      const color = tint(colour, 0.98 + 0.4 * rnd() + 0.63 * t)
       const scale = h * (0.293 - 0.18 * t) * (0.759 + 0.37 * rnd()) * (far ? 1.22 : 1)
       this.bough(
         at,
@@ -291,6 +292,7 @@ export class Foliage {
       alphaToCoverage: this.detail === 'high',
       alphaTest: this.species === 'marram' ? 0.271 : this.species === 'frond' ? 0.376 : 0.364,
     })
+    mat.userData.dyed = this.dyed
     mat.userData.species = this.species
     const mesh = new T.Mesh(geo, mat)
     mesh.castShadow =
@@ -328,7 +330,8 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
   mat.map = map
   const palm = mat.userData.species === 'frond'
   const bind = (m: T.Material, depth: boolean) => {
-    m.customProgramCacheKey = () => (depth ? 'ng-bough-z' : 'ng-bough') + (palm ? '-palm' : '')
+    m.customProgramCacheKey = () =>
+      (depth ? 'ng-bough-z' : 'ng-bough') + (palm ? '-palm' : '') + (mat.userData.dyed ? '-dyed' : '')
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, kit.uniforms)
       shader.vertexShader =
@@ -356,6 +359,17 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
             : ''
         }
       `,
+        )
+      // Preserve the silhouette and needle detail of the plant atlas,
+      // but replace summer chlorophyll with a true autumn pigment.
+      if (mat.userData.dyed && !depth)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `
+          vec4 sap=texture2D(map,vMapUv);
+          float value=dot(sap.rgb,vec3(.21,.72,.07));
+          diffuseColor*=vec4(vec3(clamp(.22+value*2.35,.17,1.3)),sap.a);
+        `,
         )
       if (palm) {
         // A coconut leaflet tears from its side towards the rib. Keep the
