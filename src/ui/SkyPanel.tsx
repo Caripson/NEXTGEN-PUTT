@@ -404,13 +404,14 @@ export function SkyPanel({ g }: { g: Game }) {
                 <label className="sky-select">
                   {t.effectLabel}
                   <select
-                    value={env.weather ?? 'clear'}
+                    value={env.weather ?? ''}
                     onChange={(e) => {
                       const effect = e.currentTarget.value as Weather
-                      studio.set({ weather: effect === 'clear' ? undefined : effect })
+                      studio.set({ weather: effect || undefined })
                       refresh()
                     }}
                   >
+                    <option value="">{t.localWeather}</option>
                     {weatherEffects.map((effect) => (
                       <option key={effect} value={effect}>
                         {t.effectsByName[effect]}

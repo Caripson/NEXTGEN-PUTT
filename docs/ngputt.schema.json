@@ -129,7 +129,9 @@
                   "rain",
                   "snow",
                   "petals",
-                  "fireflies"
+                  "fireflies",
+                  "dust",
+                  "spray"
                 ]
               },
               "sky": {

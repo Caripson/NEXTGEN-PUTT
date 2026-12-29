@@ -470,6 +470,7 @@ export class Game {
     this.prefs = { ...this.prefs, [key]: value }
     if (!savePreferences(this.prefs, key)) this.storageError = true
     if (key === 'language') document.documentElement.lang = this.prefs.language
+    if (key === 'reduced' || key === 'particles') this.stillBackdrop = undefined
     if (key === 'quality') {
       this.stillBackdrop = undefined
       this.world?.configure(this.prefs.quality)
@@ -1483,6 +1484,7 @@ export class Game {
       r = this.round,
       b = this.ball
     if (!c || !b || !this.world) return
+    this.world.particleMode = this.prefs.particles
     if (!this.stillMenu) this.stillBackdrop = undefined
     const env = c.hole.conditions
     if (this.playback) {

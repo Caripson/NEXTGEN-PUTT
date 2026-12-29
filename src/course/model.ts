@@ -172,7 +172,16 @@ export interface Part extends Point {
   mount?: (typeof mounts)[number]
   mirror?: boolean
 }
-export const weatherEffects = ['clear', 'mist', 'rain', 'snow', 'petals', 'fireflies'] as const
+export const weatherEffects = [
+  'clear',
+  'mist',
+  'rain',
+  'snow',
+  'petals',
+  'fireflies',
+  'dust',
+  'spray',
+] as const
 export type Weather = (typeof weatherEffects)[number]
 export const skies = ['local', 'moon', 'polar', 'meteor'] as const
 export type SkyMode = (typeof skies)[number]

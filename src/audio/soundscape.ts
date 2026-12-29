@@ -463,6 +463,8 @@ export class Soundscape {
       breeze = this.wind!,
       rollSound = this.roll!
     const rain = env.weather === 'rain'
+    const sand = env.weather === 'dust',
+      spray = env.weather === 'spray'
     const muffled = env.weather === 'snow' || env.weather === 'mist'
     fade(
       bed.filter.frequency,
@@ -476,8 +478,11 @@ export class Soundscape {
     )
     fade(bed.pan.pan, 0.24 * Math.cos(seconds * 0.43), now)
     fade(breeze.pan.pan, Math.sin((wind.bearing - yaw) * DEG) * 0.88, now)
-    fade(breeze.filter.frequency, 177 + 42 * wind.speed, now)
-    fade(breeze.level.gain, Math.min(0.216, 0.021 * wind.speed), now)
+    // A brighter hiss in spindrift, a lower gust with windblown grit.
+    const texture = sand ? 1.39 + 0.32 * wave : spray ? 2.36 + 0.93 * wave : 1
+    const lift = spray ? 0.029 + 0.045 * wave : sand ? 0.014 * wave : 0
+    fade(breeze.filter.frequency, (177 + 42 * wind.speed) * texture, now)
+    fade(breeze.level.gain, Math.min(0.216, lift + 0.021 * wind.speed), now)
     const speed = ball.ground ? clamp(speedOf(ball) / 8.8, 0, 1) : 0
     this.recordings?.update(
       env,

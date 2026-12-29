@@ -3,10 +3,12 @@ import type { ControlStyle } from '../input/controls'
 import { soundtracks, type Playlist } from '../audio/suite'
 import type { Assist } from '../input/guide'
 import type { Quality } from '../render/types'
+import type { ParticleMode } from '../render/particles/runtime'
 export interface Preferences {
   language: 'sv' | 'en'
   assist: Assist
   quality: Quality
+  particles: ParticleMode
   controls: ControlStyle
   side: 'left' | 'right'
   sensitivity: number
@@ -31,6 +33,7 @@ export function preferences(): Preferences {
     language: navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en',
     assist: 'line',
     quality: 'auto',
+    particles: 'auto',
     controls: 'pull',
     side: 'right',
     sensitivity: 1,
@@ -56,6 +59,7 @@ export function preferences(): Preferences {
       assist: ['off', 'line', 'bank'],
       soundtrack: [...soundtracks] as string[],
       quality: ['auto', 'low', 'medium', 'high'],
+      particles: ['auto', 'webgpu', 'webgl', 'off'],
       controls: ['set', 'pull', 'swing'],
       side: ['left', 'right'],
     }

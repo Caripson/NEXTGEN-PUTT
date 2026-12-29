@@ -30,7 +30,7 @@ import { MAX_PARTS } from '../course/format'
 import { plantingHeight, followSoil } from './planting'
 import { isScenery, objectTints } from '../course/objects'
 import { dimensions, Reshape, isDimension, type Dimension } from './reshape'
-import { dragEdge, hitEdge, projectEdges, type EdgeHandle } from './edges'
+import { adjustable, dragEdge, hitEdge, projectEdges, type EdgeHandle } from './edges'
 import { train } from '../course/beam'
 import { gauge, beamGauge, dimensionDrag } from './measure'
 import { PlanLayers } from './layers'
@@ -174,7 +174,8 @@ export class Studio {
    * next WebGL frame. Project the gizmo with the requested camera now.
    * Otherwise the first 3D frame moves it out from under the pointer. */
   private refreshHandle() {
-    if (!this.shapeKey || !this.area || !this.surface) return
+    const selected = this.d.selected
+    if (!this.area || !this.surface || (!this.shapeKey && (!selected || !adjustable(selected)))) return
     this.world.rig.update(this.d.course, this.view(0), 0, innerWidth, innerHeight)
     this.dirty = true
     this.draw()
@@ -500,7 +501,10 @@ export class Studio {
     ) {
       if (this.sketch?.data.ink && this.small) this.fit()
       else this.invalidate()
-    }
+    } else return
+    // CSS can switch from a side panel to a bottom drawer in one frame.
+    // Replace both the visible grips and their hit tests for that layout.
+    this.refreshHandle()
   }
   view(seconds: number, photo = false): CameraState {
     const s = this.survey

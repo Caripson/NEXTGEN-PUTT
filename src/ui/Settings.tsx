@@ -160,6 +160,19 @@ function Measurements({ g }: { g: Game }) {
     </>
   )
 }
+function WeatherStatus({ g }: { g: Game }) {
+  const runtime = g.world?.particles
+  const [state, set] = useState(runtime?.state ?? 'idle')
+  useEffect(() => {
+    const timer = window.setInterval(() => set(runtime?.state ?? 'idle'), 400)
+    return () => window.clearInterval(timer)
+  }, [runtime])
+  return (
+    <small data-engine={state} role="status">
+      {g.lang.particleStates[state]}
+    </small>
+  )
+}
 export function Settings({ g }: { g: Game }) {
   const [tab, setTab] = useState<'general' | 'controls' | 'sounds' | 'help' | 'credits'>(
     g.keyboardHelp ? 'help' : 'general',
@@ -191,7 +204,7 @@ export function Settings({ g }: { g: Game }) {
       </span>
     </label>
   )
-  function options<K extends 'language' | 'quality' | 'controls' | 'side' | 'assist'>(
+  function options<K extends 'language' | 'particles' | 'quality' | 'controls' | 'side' | 'assist'>(
     key: K,
     label: string,
     values: [Preferences[K], string][],
@@ -238,6 +251,16 @@ export function Settings({ g }: { g: Game }) {
                 ['high', t.high],
               ])}
               <small>{t.qualityChange}</small>
+              <details className="display-options">
+                <summary>{t.sceneOptions}</summary>
+                {options('particles', t.airEffects, [
+                  ['auto', t.auto],
+                  ['webgpu', 'WebGPU'],
+                  ['webgl', 'WebGL'],
+                  ['off', t.off],
+                ])}
+                <WeatherStatus g={g} />
+              </details>
               {toggle('reduced', t.reduced)}
               {toggle('shotEffects', t.shotEffects)}
               {toggle('ghosts', t.ghosts)}

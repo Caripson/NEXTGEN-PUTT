@@ -12,6 +12,9 @@ const handles = (page: Page) => page.locator('.edit-surface path[data-edge]')
 async function centre(page: Page, id: string) {
   const marker = page.locator('.edit-surface path[data-edge="' + id + '"]')
   await expect(marker).toHaveCount(1)
+  // Wait for the drawn handle, not just the resized CSS canvas. On a
+  // software renderer the observer and the new projection can be a frame apart.
+  await expect(marker).toBeInViewport({ ratio: 0.99 })
   return marker.evaluate((node) => {
     const box = node.getBoundingClientRect()
     const x = box.x + box.width * 0.5,

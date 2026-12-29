@@ -1,0 +1,193 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import * as T from 'three'
+import { compile, WATER } from '../src/course/geometry'
+import { defaults, part, point } from '../src/course/model'
+import { template } from '../src/editor/templates'
+import {
+  ParticleRuntime,
+  capacity,
+  stride,
+  particleSeeds,
+  type AirFrame,
+  type Stream,
+} from '../src/render/particles/runtime'
+import { rainCover, openSea } from '../src/render/particles/cover'
+import { localWeather, WeatherField } from '../src/render/weather'
+import { windAt } from '../src/simulation/world'
+
+const frame = (seconds = 0, mode = 1): AirFrame => ({
+  seconds,
+  mode,
+  count: 4,
+  meanX: 1,
+  meanZ: 0,
+  windX: 3,
+  windZ: -1,
+})
+const air = () => new Float32Array(4 * stride)
+
+test('The rain surface follows the highest real roof, bridge and ramp and leaves water clear', () => {
+  const h = template('drizzle', 'line')
+  h.parts.push({ ...part('bridge', 'upper', 0, -2, 2), length: 1.75 })
+  h.parts.push({ ...part('tunnel', 'tube', 0, -5), length: 1.4, height: 1.7 })
+  h.parts.push({ ...part('ramp', 'jump', 4, 0), length: 3, rise: 1.5 })
+  const c = compile(h)
+  const a = rainCover(c)
+  const at = (x: number, z: number) =>
+    a.data[Math.floor((z - a.z) * a.v * a.height) * a.width + Math.floor((x - a.x) * a.u * a.width)]
+  assert.equal(at(0, 0), 0)
+  assert.equal(at(0, -2.5), 2)
+  assert(Math.abs(at(0, -5.7) - 1.7) < 0.001)
+  assert(Math.abs(at(4, -2) - 1.5 * (2 / 3) ** 2) < 0.05)
+  assert.equal(at(2.2, -4), openSea)
+  assert(openSea < WATER)
+  assert(Math.max(a.width, a.height) <= 256)
+})
+
+test('Local effects respect an explicit clear sky, custom weather, reduced motion and a low budget', () => {
+  const env = defaults('krabi')
+  assert.equal(localWeather(env).name, 'spray')
+  assert.equal(localWeather({ ...env, weather: 'clear' }).name, 'clear')
+  for (const place of ['wadi', 'giza', 'bagan'] as const)
+    assert.equal(localWeather({ ...env, place }).name, 'dust')
+  const parent = new T.Group()
+  const field = new WeatherField(parent)
+  field.bind(compile(template('small', 'line')))
+  for (const weather of ['rain', 'snow', 'dust', 'spray'] as const) {
+    field.set({ ...env, weather })
+    const m = parent.children[0] as T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>
+    const update = (detail: 'low' | 'medium' | 'high', reduced = false) =>
+      field.update(
+        { seconds: 0, daylight: 0.8, tick: 0, wind: windAt(env, 2026, 0), detail, reduced },
+        new T.Vector3(),
+        point(),
+        point(0, 0, -12),
+        new T.Vector3(0, 1, 0),
+      )
+    update('high')
+    const count = m.geometry.instanceCount
+    assert(count <= capacity && count >= 1000)
+    assert.equal(m.material.uniforms.lag.value, -1)
+    update('low')
+    assert(m.geometry.instanceCount < count * 0.4)
+    update('medium', true)
+    assert(!m.visible)
+    update('medium')
+    assert(m.visible)
+    assert(m.geometry.instanceCount < count)
+  }
+  const events: string[] = []
+  const material = (parent.children[0] as T.Mesh<T.InstancedBufferGeometry, T.ShaderMaterial>).material
+  material.uniforms.cover.value.addEventListener('dispose', () => events.push('map'))
+  material.addEventListener('dispose', () => events.push('weather'))
+  field.dispose()
+  assert.deepEqual(events, ['map', 'weather'])
+  assert.equal(parent.children.length, 0)
+  assert.deepEqual(particleSeeds(12), particleSeeds(capacity).slice(0, 48))
+})
+
+test('Mapped particle memory is copied before unmap and old scenes, seeks and late submissions cannot overwrite a new display', async () => {
+  const reads: Parameters<Stream['send']>[1][] = []
+  let uploads = 0,
+    released = 0
+  const engine = new ParticleRuntime(async (safe) => {
+    assert(safe)
+    return {
+      send(_, read) {
+        reads.push(read)
+        return true
+      },
+      destroy() {
+        released++
+      },
+    }
+  })
+  const field = air()
+  const poll = (time: number, kind = 1) => engine.sample(frame(time, kind), field, () => uploads++)
+  engine.configure('auto', false, false)
+  assert.equal(poll(0), undefined)
+  await Promise.resolve()
+  poll(0)
+  poll(0.05)
+  assert.equal(reads.length, 2)
+  const map = air().fill(42)
+  reads[1](map)
+  map.fill(0)
+  reads[0](air().fill(1))
+  assert(Math.abs(poll(0.07)! - 0.02) < 1e-10)
+  assert.equal(field[0], 42)
+  poll(0.08)
+  assert.equal(uploads, 1)
+  assert.equal(poll(0.18), 0.13)
+  assert.equal(poll(0.19), undefined)
+  assert.equal(poll(0.11), undefined)
+  reads[2](air().fill(3))
+  assert.equal(poll(0.12), undefined)
+  reads[3](air().fill(4))
+  assert(poll(0.13)! >= 0)
+  assert.equal(field[0], 4)
+  assert.equal(poll(0.14, 6), undefined)
+  engine.reset()
+  reads[4](air().fill(5))
+  assert.equal(poll(0.15, 6), undefined)
+  assert.equal(field[0], 4)
+  engine.configure('webgl', false, false)
+  reads[5](air().fill(6))
+  assert.equal(poll(0.16, 6), undefined)
+  assert.equal(field[0], 4)
+  assert.equal(released, 1)
+  assert.equal(engine.state, 'webgl')
+  engine.dispose()
+  assert.equal(released, 1)
+})
+
+test('A denied, lost, slow or unneeded adapter never blocks WebGL or keeps a stale device alive', async () => {
+  let asks = 0,
+    released = 0,
+    lose = () => {}
+  const engine = new ParticleRuntime(async (safe, abort) => {
+    asks++
+    if (safe) return 'software'
+    lose = abort
+    return {
+      send: () => false,
+      destroy() {
+        released++
+      },
+    }
+  })
+  const output = air()
+  const step = () => engine.sample(frame(), output, () => assert.fail())
+  for (const choice of ['auto', 'webgpu', 'webgl', 'off'] as const) {
+    engine.configure(choice, true, false)
+    step()
+    engine.configure(choice, false, true)
+    step()
+  }
+  assert.equal(asks, 0)
+  engine.configure('auto', false, false)
+  step()
+  await Promise.resolve()
+  assert.equal(engine.state, 'software')
+  engine.configure('webgpu', false, false)
+  step()
+  engine.configure('off', false, false)
+  await Promise.resolve()
+  assert.equal(released, 1)
+  engine.configure('webgpu', false, false)
+  step()
+  await Promise.resolve()
+  lose()
+  assert.equal(String(engine.state), 'lost')
+  assert.equal(released, 2)
+  for (let i = 0; i < 60; i++) step()
+  assert.equal(asks, 3)
+  engine.configure('webgl', false, false)
+  engine.configure('webgpu', false, false)
+  step()
+  await Promise.resolve()
+  for (let i = 0; i < 60; i++) step()
+  assert.equal(String(engine.state), 'slow')
+  assert.equal(released, 3)
+})

@@ -442,10 +442,10 @@ function Environment({ g }: { g: Game }) {
       </div>
       <SelectField
         name={t.effectLabel}
-        options={weatherEffects}
-        labels={weatherEffects.map((key) => t.effectsByName[key])}
-        value={env.weather ?? 'clear'}
-        change={(weather) => d.conditions({ weather: weather === 'clear' ? undefined : weather })}
+        options={['', ...weatherEffects] as const}
+        labels={[t.localWeather, ...weatherEffects.map((key) => t.effectsByName[key])]}
+        value={env.weather ?? ''}
+        change={(weather) => d.conditions({ weather: weather || undefined })}
       />
       {env.weather && env.weather !== 'clear' && (
         <small className="weather-note">{t.weatherInfo}</small>

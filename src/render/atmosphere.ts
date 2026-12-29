@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
+import type { ParticleRuntime } from './particles/runtime'
 import { daylightRig } from '../course/sky'
 import { clamp, type Conditions, type Place, type Point, type Weather } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER, type SceneTime } from './types'
@@ -36,12 +37,14 @@ export class Atmosphere {
   private live?: Conditions
   private angle: number
   private weather: Weather = 'clear'
-  private field = new WeatherField(this.group)
+  private field: WeatherField
   constructor(
     c: Course,
     private maps: Materials,
     plan: ReturnType<typeof contact>,
+    particles?: ParticleRuntime,
   ) {
+    this.field = new WeatherField(this.group, particles)
     this.place = c.hole.conditions.place
     const [zenith, horizon, deep, shallow, angle] = environments[this.place].palette
     this.angle = angle
@@ -126,6 +129,7 @@ export class Atmosphere {
       this.uniforms.ngPlan.value = plan.ngPlan.value
     }
     this.site = c
+    this.field.bind(c)
     this.live = undefined
     this.ocean.clear()
     this.rim.clear(c)
@@ -372,6 +376,7 @@ export class Atmosphere {
     this.rim.dispose()
     this.ocean.dispose()
     this.deck.dispose()
+    this.field.dispose()
     disposeTree(this.group)
   }
 }

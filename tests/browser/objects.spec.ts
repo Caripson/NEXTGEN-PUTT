@@ -181,7 +181,17 @@ test('The landscape gallery stays legible when rotated. A new landscape and weat
   await expect(place).toHaveValue('cenote')
   await button(page, '3D').tap()
   const sky = page.getByLabel('Atmosphere', { exact: true })
-  for (const effect of ['rain', 'snow', 'petals', 'fireflies', 'mist', 'clear', 'rain']) {
+  for (const effect of [
+    'rain',
+    'snow',
+    'petals',
+    'fireflies',
+    'dust',
+    'spray',
+    'mist',
+    'clear',
+    'rain',
+  ]) {
     await sky.selectOption(effect)
     await expect(sky).toHaveValue(effect)
     await page.evaluate(

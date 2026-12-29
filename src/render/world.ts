@@ -16,6 +16,7 @@ import { finishTree } from './surfaces/finish'
 import { Lens } from './surfaces/lens'
 import { Materials } from './surfaces/library'
 import { Atmosphere } from './atmosphere'
+import { ParticleRuntime, type ParticleMode } from './particles/runtime'
 import { Placement, type Preview } from './placement'
 import { planGrid } from './grid'
 import { underPressure, CriticalFrames } from './intervals'
@@ -81,6 +82,8 @@ export class World {
   private materials = new Materials()
   private lens = new Lens()
   private air?: Atmosphere
+  readonly particles = new ParticleRuntime()
+  particleMode: ParticleMode = 'auto'
   private env?: Landscape
   private designer?: Designer
   private number = 1
@@ -245,7 +248,7 @@ export class World {
     this.course = course
     this.env = env
     this.field = field
-    this.air = new Atmosphere(course, this.materials, field.plan)
+    this.air = new Atmosphere(course, this.materials, field.plan, this.particles)
     this.scene.fog = this.air.fog
     this.scene.add(this.air.group, this.env.group, this.field.group)
     this.rig.reset()
@@ -374,6 +377,7 @@ export class World {
     const focus = this.rig.update(c, frame.view, delta, this.w, this.h, finish)
     this.materials.skybox.preview(t.ambience ?? c.hole.conditions, this.detail === 'high')
     const entry = frame.entry
+    this.particles.configure(this.particleMode, this.detail === 'low', t.reduced)
     this.air.impact(entry)
     this.air.update(t, this.camera, focus, frame.ball)
     const u = this.materials.uniforms
@@ -505,6 +509,7 @@ export class World {
     disposeTree(this.scene)
     this.lens.dispose()
     this.materials.dispose()
+    this.particles.dispose()
     this.renderer.dispose()
     // A soft return to the guide keeps the tab alive. Give its context
     // slot back immediately, even when the browser defers garbage collection.

@@ -111,7 +111,7 @@ export function projectEdges(source: Part, project: (p: Point) => XY, area: Area
     const outward = { x: dx / mag, y: dy / mag }
     // Small pieces keep a central move target. Pull the end grips out
     // on short leaders, leaving at least 44 CSS pixels between targets.
-    const extra = Math.max(0, 39 - span(base, project(g.fixed)) * 0.5)
+    const extra = Math.max(0, 44 - span(base, project(g.fixed)) * 0.5)
     const knob = { x: base.x + outward.x * extra, y: base.y + outward.y * extra }
     if (
       knob.x < area.left + 11 ||
