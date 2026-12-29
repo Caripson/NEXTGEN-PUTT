@@ -225,7 +225,7 @@ try {
         .click()
       await button(en.play + ' ' + originals[i].name).click()
       await power.fill('320')
-      const number = await page.locator('.course-title strong').textContent()
+      const number = await page.locator('.course-title > strong').textContent()
       if (number !== String(i + 1).padStart(2, '0')) throw Error('Wrong course for ' + place)
       scenarios.push(await steady(place + ' aim'))
       scenarios.push(await stroke(place + ' rolling'))

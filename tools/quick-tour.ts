@@ -222,9 +222,13 @@ try {
         )
       }
     }
-    await expect(page.locator('.finish header')).toContainText(strokeCount(sv, strokes), { timeout })
-    await expect(page.locator('.next-photo strong')).toHaveText(titles[next])
-    await expect(page.locator('.hold-next')).toBeEnabled()
+    // Check the card in a single paint window. Several sequential browser
+    // round trips may span its entire five-second lifetime on a busy runner.
+    await Promise.all([
+      expect(page.locator('.finish header')).toContainText(strokeCount(sv, strokes), { timeout }),
+      expect(page.locator('.next-photo strong')).toHaveText(titles[next], { timeout }),
+      expect(page.locator('.hold-next')).toBeEnabled({ timeout }),
+    ])
     await expect(page.locator('.cinema')).toHaveCount(0)
     assert.equal(await journal(), undefined)
     await snap('result-' + here)

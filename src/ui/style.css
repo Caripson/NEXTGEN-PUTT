@@ -764,7 +764,7 @@ input[type='range'] {
   .home {
     background:
       linear-gradient(160deg, #021b34b8, transparent 38%),
-      linear-gradient(0deg, #021c31 0%, #031e36f0 22%, #041f3921 40%, transparent 55%);
+      linear-gradient(0deg, #021c31 0%, #031e36f0 24%, #041f39a1 35%, transparent 48%);
   }
   .menu {
     inset: 0;

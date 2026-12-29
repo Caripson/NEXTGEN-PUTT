@@ -85,7 +85,20 @@ try {
     })
   }, DETAIL)
   await page.goto(new URL('play/', GAME_URL).href, { waitUntil: 'domcontentloaded' })
-  await page.getByRole('button', { name: en.match, exact: true }).click()
+  // Three shares one indexed sprite quad across ALL scenes. Its two buffers
+  // (80 bytes of position + UV and 12 bytes of indices) are created lazily.
+  // Show the real ball and cup sprites once so that a lighthouse moving into
+  // view cannot warm that global geometry on a random measured pass.
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button(en.quick).click()
+  await page.locator('[data-ball-pull]').waitFor()
+  await button(en.camera).click()
+  await page.evaluate(async () => {
+    for (let i = 0; i < 8; i++) await new Promise(requestAnimationFrame)
+  })
+  await button(en.pause).click()
+  await button(en.home).click()
+  await button(en.match).click()
   const choose = page.getByLabel(en.choose),
     start = page.getByRole('button', { name: en.start, exact: true })
   type Sample = { counts: Record<string, number>; carried: Record<string, number> }

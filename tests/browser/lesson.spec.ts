@@ -92,7 +92,7 @@ test('Follow the guide on a phone, turn the screen, keep the obstacle, export an
   expect(validate(h)).toEqual([])
   await tap('Playtest')
   await expect(strokes(page)).toHaveText('0')
-  await expect(page.locator('.course-title strong')).toHaveText('01')
+  await expect(page.locator('.course-title > strong')).toHaveText('01')
   await expect(page.locator('.course-title .location')).toContainText('Krabi')
   await capture('play')
   expect(errors).toEqual([])

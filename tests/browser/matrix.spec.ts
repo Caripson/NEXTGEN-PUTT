@@ -150,7 +150,7 @@ test('Keyboard aim, cancellable charge, single release, normal tab order and pau
     await expect(ring).toHaveCSS('outline-width', '3px')
     await page.keyboard.press(advance)
   }
-  for (const name of ['Sound', 'EN · Switch language to Swedish', 'Quick Play']) {
+  for (const name of ['Sound', 'EN · Switch language to Swedish', 'Cookie settings', 'Quick Play']) {
     await expect(button(page, name)).toBeFocused()
     await expect(page.locator('button:focus-visible')).toHaveCSS('outline-width', '3px')
     if (name !== 'Quick Play') await page.keyboard.press(advance)

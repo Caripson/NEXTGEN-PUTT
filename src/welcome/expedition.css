@@ -57,7 +57,7 @@
   align-items: end;
   padding: clamp(16px, 2.18vw, 41px);
   background:
-    linear-gradient(20deg, #031522e8, transparent 58%), linear-gradient(transparent 62%, #061d2a6b);
+    linear-gradient(20deg, #031522f5, transparent 69%), linear-gradient(transparent 48%, #061d2aa3);
   text-shadow: 0 1px 5px #061826;
 }
 .voyage-pin h3 {

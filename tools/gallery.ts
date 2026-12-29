@@ -157,8 +157,10 @@ try {
         .getByRole('button', { name: t.originals, exact: true })
         .click()
       await button(t.play + ' ' + original(subject).name).click()
-      await page.locator('.course-title strong').waitFor()
-      if ((await page.locator('.course-title strong').textContent()) !== String(i + 1).padStart(2, '0'))
+      await page.locator('.course-title > strong').waitFor()
+      if (
+        (await page.locator('.course-title > strong').textContent()) !== String(i + 1).padStart(2, '0')
+      )
         throw Error('Unexpected hole number in ' + id)
     } else {
       await button(t.match).click()
