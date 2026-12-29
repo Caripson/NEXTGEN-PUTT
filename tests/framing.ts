@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { readHud } from '../src/ui/hudLayout'
 import { compile, CUP, R, type Course } from '../src/course/geometry'
-import { tourPlaces, type Hole, type TourPlace } from '../src/course/model'
+import { originalIds, type Hole, type OriginalId } from '../src/course/model'
 import { startBall } from '../src/simulation/physics'
 import { playableArea, type HudGeometry } from '../src/render/framing'
 import { Rig, midPoint } from '../src/render/camera'
@@ -10,8 +10,8 @@ import { original } from './helpers'
 
 // The layout sweeps project thousands of views of each fixed original.
 // Never cache an imported or edited hole by name.
-const originals = new Map<TourPlace, Course>()
-function geometry(source: TourPlace | Hole) {
+const originals = new Map<OriginalId, Course>()
+function geometry(source: OriginalId | Hole) {
   if (typeof source !== 'string') return compile(source)
   let c = originals.get(source)
   if (!c) {
@@ -27,7 +27,7 @@ type Overlay = { left: number; right: number; top: number; bottom: number; group
  * outside the low camera needs a direction cue. Both inspection cameras must
  * show both markers directly. Test three extra CSS pixels around the controls. */
 export function obstructed(
-  source: TourPlace | Hole,
+  source: OriginalId | Hole,
   mode: 'shot' | 'overview' | 'top',
   hud: HudGeometry,
   liveOverlays?: Overlay[],
@@ -113,7 +113,7 @@ export async function tourSightlines(page: Page) {
     ...hud,
     boxes: [...hud.boxes, { group: 'side', left, right, top, bottom }],
   }
-  for (const id of tourPlaces) {
+  for (const id of originalIds) {
     issues.push(...obstructed(id, 'shot', shot))
     issues.push(...obstructed(id, 'overview', hud))
     issues.push(...obstructed(id, 'top', hud))

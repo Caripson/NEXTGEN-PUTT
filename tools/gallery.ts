@@ -2,7 +2,7 @@ import { returningProfile } from './test-profile'
 /** Capture live cameras in the built game. No test hooks in the game runtime. */
 import { mkdirSync, readFileSync } from 'node:fs'
 import { webkit, chromium } from '@playwright/test'
-import { tourPlaces, envelope, type Hole, type TourPlace } from '../src/course/model'
+import { originalIds, envelope, type Hole, type OriginalId } from '../src/course/model'
 import { readCourse, writeCourse } from '../src/course/format'
 import { validate } from '../src/course/validate'
 import { paintedFrames } from '../tests/ball-frame'
@@ -33,7 +33,7 @@ const {
   SIDE,
   TIPS,
 } = process.env
-const subjects = COURSE ? readCourse(readFileSync(COURSE, 'utf8')).holes : tourPlaces
+const subjects = COURSE ? readCourse(readFileSync(COURSE, 'utf8')).holes : originalIds
 const out = OUTPUT ?? (COURSE ? '.artifacts/course-gallery' : '.artifacts/gallery')
 const width = Number(WIDTH ?? 1120),
   height = Number(HEIGHT ?? 680)
@@ -108,7 +108,7 @@ async function capture(name: string) {
 }
 /** Project the real tee and cup with the same settled camera settings. Compare
  * with the measured HUD rectangles including the power bar on narrow phones. */
-async function inspect(id: TourPlace | Hole, mode: 'shot' | 'overview' | 'top') {
+async function inspect(id: OriginalId | Hole, mode: 'shot' | 'overview' | 'top') {
   const hud = await page.locator('.hud').evaluate(readHud)
   const extras = await page.locator('.pin-hint,.help').evaluateAll((nodes) =>
     nodes.map((el) => {

@@ -3,8 +3,8 @@ import { returningProfile } from './test-profile'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { cpus, platform, release, totalmem } from 'node:os'
 import { chromium, webkit } from '@playwright/test'
-import { tourPlaces } from '../src/course/model'
-import { titles } from '../src/course/catalog'
+import { originalIds, tourPlaces, expeditionIds } from '../src/course/model'
+import { originals } from '../src/course/catalog'
 import { en } from '../src/lang/en'
 import { dragProbe } from './drag'
 import { steeringProbe } from './steering'
@@ -215,13 +215,15 @@ try {
     await pic('aim')
     scenarios.push(await stroke(prefix + ' rolling'))
   } else if (TOUR) {
-    for (const [i, place] of tourPlaces.entries()) {
+    for (const [i, place] of originalIds.entries()) {
+      if (TOUR === 'expedition' && !expeditionIds.some((id) => id === place)) continue
+      if (TOUR === 'classic' && !tourPlaces.some((id) => id === place)) continue
       await button(en.studio).click()
       await page
         .locator('.library-tabs')
         .getByRole('button', { name: en.originals, exact: true })
         .click()
-      await button(en.play + ' ' + titles[i]).click()
+      await button(en.play + ' ' + originals[i].name).click()
       await power.fill('320')
       const number = await page.locator('.course-title strong').textContent()
       if (number !== String(i + 1).padStart(2, '0')) throw Error('Wrong course for ' + place)

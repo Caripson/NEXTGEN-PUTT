@@ -72,8 +72,12 @@ vec3 skyAtNight(vec3 ray,float angle,vec3 dusk,float mist){
   float stars=starlight(starUv,327.,.922,.054)+.538*starlight(starUv.yx,512.,.816,.072);
   result+=stars*height*vec3(1.,.953,1.);
   if(ngNight.x>1.5&&ngNight.x<2.5) {
-    vec3 glow=curtain(arc,time,wind.x,.091)+curtain(arc+vec2(.21,-.055),time,-wind.y,1.971)*.604;
-    result+=glow*smoothstep(.018,.121,ray.y)*(1.-smoothstep(.416,.919,ray.y));
+    // Give the second sheet a higher altitude. From a low tee the
+    // horizon can be hidden behind the overpass or the basalt pillars.
+    vec3 low=curtain(arc,time,wind.x,.091);
+    vec3 high=curtain(arc+vec2(.21,-.194),time,-wind.y,1.971);
+    vec3 glow=low*1.12+high*.91;
+    result+=glow*smoothstep(.018,.121,ray.y)*(1.-smoothstep(.531,.968,ray.y));
   } else if(ngNight.x>2.5) {
     float wake=meteorTrail(arc,time*.382,1.)+meteorTrail(arc,time*.291+.474,-1.);
     result+=vec3(.732,.896,1.)*wake*smoothstep(.024,.135,ray.y);
@@ -95,6 +99,9 @@ vec3 skyAtNight(vec3 ray,float angle,vec3 dusk,float mist){
     result=mix(result,moon,1.-smoothstep(radius-fw,radius+fw,d));
   }
   result+=.048*(clouds.g-.37);
-  return mix(result,dusk*.8,.79*mist);
+  // A low bank of snow or sea fog can veil the horizon while leaving
+  // gaps overhead. Keep both celestial and reflected views identical.
+  float bank=mix(.79,.194,smoothstep(.075,.385,ray.y));
+  return mix(result,dusk*.8,bank*mist);
 }
 `

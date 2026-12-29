@@ -6,7 +6,7 @@ import { Rig, midPoint } from '../src/render/camera'
 import { v3 } from '../src/render/art'
 import { compile, R } from '../src/course/geometry'
 import { projectPull } from '../src/render/ball'
-import { DEG, normalAngle, tourPlaces, type Point } from '../src/course/model'
+import { DEG, normalAngle, originalIds, type Point } from '../src/course/model'
 import { guideline } from '../src/input/guide'
 import { launch, startBall } from '../src/simulation/physics'
 import { lane, original } from './helpers'
@@ -52,8 +52,8 @@ test('A top-view player can pull away from the target or down. The axis stays fi
   assert.equal(b.move(189, 570), powerAt(60, b.reach))
   assert.equal(b.move(90, 570), powerAt(60, b.reach))
 })
-test('The handle follows the projected tee on nine holes in all three views, with room for a full pull', () => {
-  for (const id of tourPlaces) {
+test('The handle follows the projected tee on all fourteen holes in all three views, with room for a full pull', () => {
+  for (const id of originalIds) {
     const c = compile(original(id)),
       b = startBall(c)
     for (const [w, h] of [

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { webkit } from '@playwright/test'
-import { tourPlaces } from '../src/course/model'
+import { originalIds } from '../src/course/model'
 import { en } from '../src/lang/en'
 
 const {
@@ -92,7 +92,7 @@ try {
   const runs: Sample[][] = []
   for (let run = 0; run < 4; run++) {
     const rows: Sample[] = []
-    for (const [index, id] of tourPlaces.entries()) {
+    for (const [index, id] of originalIds.entries()) {
       await page.evaluate(() => Reflect.get(window, 'nextPreview')())
       await choose.selectOption(String(index))
       await start.and(page.locator(':enabled')).waitFor()
@@ -119,7 +119,7 @@ try {
         engine: 'WebKit ' + browser.version(),
         quality: DETAIL,
         viewport: [960, 600],
-        places: tourPlaces,
+        places: originalIds,
         runs,
       },
       null,
@@ -132,7 +132,7 @@ try {
   for (const run of runs.slice(2))
     for (const [i, row] of run.entries()) {
       for (const [kind, count] of Object.entries(row.carried))
-        assert(count <= runs[1][i].carried[kind], tourPlaces[i] + ' retained ' + kind + ' handles')
+        assert(count <= runs[1][i].carried[kind], originalIds[i] + ' retained ' + kind + ' handles')
     }
 } finally {
   await browser.close()

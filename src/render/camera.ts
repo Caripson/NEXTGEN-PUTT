@@ -295,8 +295,7 @@ export class Rig {
         const baseScale = 0.5 / Math.tan(fov * DEG * 0.5)
         if (wide < 1) fov = (2 * Math.atan(0.5 / (baseScale * wide))) / DEG
         const d = clamp(((1.665 - compact * 0.181) * wide) / zoom, 0.54, 4.7)
-        // Keep both tiers of a rooftop drop readable below the HUD. A
-        // steeper default obscures the flag with the player card on tablets.
+        // Keep both tiers of a rooftop drop readable below the HUD.
         const climb = c.hole.conditions.place === 'singapore' ? 0.123 : 0.162
         const drop = clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346)
         // At the castles, lighthouse and river banks, fit the full
@@ -315,12 +314,36 @@ export class Rig {
                     ? 0.399
                     : 0.52
         const eye = Math.min(horizon, 0.52 - compact * 0.123)
-        start = boom(c, ball, yaw, d, d * (Math.max(0.08, eye + frame.pitch) + drop))
+        shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : compact * 0.115 + 0.029)
+        shiftY -= Math.tan(0.229) * baseScale * (1 - wide)
+        let pitch = Math.max(0.08, eye + frame.pitch) + drop
+        // At long range the cup can be on the horizon behind the header.
+        // Set the greatest safe down angle for the straight-ahead view. The
+        // result is independent of yaw, keeping the camera stable when aiming.
+        if (!vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY && !frame.shotHeight) {
+          const depth = d + distance(ball, c.cup)
+          const maximum = 0.229 + Math.atan((0.5 - shiftY - area.header / h) / baseScale)
+          for (let i = 0; i < 3; i++) {
+            const elevation = Math.atan2(ball.y + d * pitch - c.cup.y, depth)
+            if (Math.atan(pitch) <= maximum + elevation) break
+            pitch = Math.max(0.16, Math.tan(maximum + elevation))
+          }
+        }
+        // On very high tees, raising the lens also increases its distance
+        // from the ball. Bound the slant range on portrait screens so the
+        // visible radius at the default zoom stays at least 2.35% of height.
+        const back =
+          vertical && !frame.shotHeight
+            ? d *
+              Math.min(
+                1,
+                (R * baseScale) / (1.665 * Math.hypot(1, eye + drop) * Math.cos(0.229) * 0.0235),
+              )
+            : d
+        start = boom(c, ball, yaw, back, back * pitch)
         // Preserve the projected ball position when walls force a much shorter boom.
         const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
-        shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : compact * 0.115 + 0.029)
-        shiftY -= Math.tan(0.229) * baseScale * (1 - wide)
         if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
           // Fitting the furthest direction (looking straight at the cup) keeps
           // the field of view independent of horizontal aiming. Preserve ball Y.

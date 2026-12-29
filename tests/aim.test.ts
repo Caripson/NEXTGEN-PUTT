@@ -5,7 +5,7 @@ import { aimMarks } from '../src/render/aim'
 import { meterSegments } from '../src/render/meter'
 import { Rig, midPoint } from '../src/render/camera'
 import { compile, type Course } from '../src/course/geometry'
-import { tourPlaces } from '../src/course/model'
+import { originalIds } from '../src/course/model'
 import { guideline } from '../src/input/guide'
 import { startBall } from '../src/simulation/physics'
 import { lane, original } from './helpers'
@@ -33,8 +33,8 @@ function setup(c: Course, width = 1180, height = 820, mode: 'shot' | 'top' | 'ov
   return { view, b }
 }
 
-test('A pull lights evenly spaced segments in every tour shot, in either orientation', () => {
-  for (const id of tourPlaces) {
+test('A pull lights evenly spaced segments on every original tee, in either orientation', () => {
+  for (const id of originalIds) {
     const c = compile(original(id))
     for (const [w, h] of [
       [320, 568],

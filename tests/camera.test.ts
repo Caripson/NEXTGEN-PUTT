@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { cellAt, compile, contains, DECK, planeY, R } from '../src/course/geometry'
-import { blend, distance, part, tourPlaces, point, type Point } from '../src/course/model'
+import {
+  blend,
+  distance,
+  part,
+  tourPlaces,
+  expeditionIds,
+  originalIds,
+  point,
+  type Point,
+} from '../src/course/model'
 import { Rig, cupView, midPoint, type CameraState } from '../src/render/camera'
 import { clearFoundation, groundShift, terraces } from '../src/render/clearance'
 import { v3 } from '../src/render/art'
@@ -15,6 +24,7 @@ import type { World } from '../src/render/world'
 import { playableArea, type HudGeometry } from '../src/render/framing'
 import { lane, original } from './helpers'
 import fixture from './fixtures/tour.json'
+import expedition from './fixtures/expedition.json'
 
 const state = (focus: Point, yaw = 0): CameraState => ({
   focus,
@@ -33,7 +43,7 @@ const views = [
   [820, 1180],
 ]
 test('Every original fits an overview and a straight down view, including the flag', () => {
-  for (const id of tourPlaces) {
+  for (const id of originalIds) {
     const c = compile(original(id))
     for (const [w, h] of views)
       for (const mode of ['overview', 'top'] as const) {
@@ -48,7 +58,7 @@ test('Every original fits an overview and a straight down view, including the fl
   }
 })
 test('Tall phone shots leave room to see the banks while keeping a finger-sized ball', () => {
-  for (const id of tourPlaces) {
+  for (const id of originalIds) {
     const c = compile(original(id)),
       rig = new Rig()
     const ball = startBall(c)
@@ -88,13 +98,20 @@ test('Charging freezes projection and camera pose. A low tunnel shortens the boo
 
 test('All saved routes keep the moving ball in shot through rebounds, inclines and crossings', () => {
   let samples = 0
-  for (const { route, index, shots } of fixture.routes) {
-    const c = compile(original(tourPlaces[index]))
+  const tours = [
+    ...fixture.routes.map((run) => ({ ...run, id: tourPlaces[run.index], seed: fixture.seed })),
+    ...expedition.routes.map((run) => {
+      const index = expeditionIds.findIndex((id) => id === run.id)
+      return { ...run, index, id: expeditionIds[index], seed: expedition.seed }
+    }),
+  ]
+  for (const { route, index, id, shots, seed } of tours) {
+    const c = compile(original(id))
     for (const [w, h] of views.slice(0, 2))
       for (const fps of [30, 60]) {
         let ball = startBall(c)
         for (const [stroke, command] of shots.entries()) {
-          const sim = launch(c, ball, command, shotSeed(fixture.seed, index, stroke))
+          const sim = launch(c, ball, command, shotSeed(seed, index, stroke))
           const rig = new Rig()
           let near = false
           while (sim.outcome === 'moving') {
@@ -123,7 +140,7 @@ test('All saved routes keep the moving ball in shot through rebounds, inclines a
         }
       }
   }
-  assert.ok(samples > 10000)
+  assert.ok(samples > 20000)
 })
 
 test('The edge indicator uses the current camera and disappears when the cup is in view', () => {
@@ -184,7 +201,7 @@ test('Narrow portrait framing keeps both markers clear of the HUD, including mir
       ),
     },
   ]) {
-    for (const id of tourPlaces)
+    for (const id of originalIds)
       for (const mode of ['shot', 'overview', 'top'] as const)
         assert.deepEqual(obstructed(id, mode, copy), [])
   }
@@ -202,7 +219,7 @@ test('A panel off the tee centre can still cover the ball on a short phone scree
   const dial = { left: 198.5, right: 374, top: 423, bottom: 599, group: 'side' as const }
   assert.ok(dial.left > centre.x + 3 && dial.top > centre.y + 3)
   assert.ok(obstructed('krabi', 'shot', { ...hud, boxes: [dial] }).some((m) => m.includes('shot ball')))
-  for (const id of tourPlaces) {
+  for (const id of originalIds) {
     for (const panel of [
       { ...dial, left: 225 },
       { ...dial, left: 16, right: 165 },
@@ -309,4 +326,37 @@ test('roof gardens and neon strips follow only closed, unobstructed terrace edge
   deck.walls = 3
   hole.parts.push(part('straight', 'under', deck.x, deck.z, 0, 50))
   assert.equal(rims(), undefined)
+})
+
+test('The long holes clear the wind panel, dial and fine aim on short screens', () => {
+  // Measured control boxes in a short landscape browser and in a phone
+  // with only 460 CSS pixels of available vertical space.
+  const layouts: HudGeometry[] = [
+    {
+      width: 540,
+      height: 320,
+      boxes: [
+        { left: 16, right: 198, top: 12, bottom: 65, group: 'header' },
+        { left: 419, right: 524, top: 62, bottom: 98, group: 'header' },
+        { left: 380, right: 524, top: 12, bottom: 56, group: 'header' },
+        { left: 179, right: 361, top: 264, bottom: 308, group: 'footer' },
+      ],
+    },
+    {
+      width: 320,
+      height: 460,
+      boxes: [
+        { left: 16, right: 176, top: 16, bottom: 72, group: 'header' },
+        { left: 16, right: 123, top: 83, bottom: 121, group: 'header' },
+        { left: 210, right: 304, top: 16, bottom: 60, group: 'header' },
+        { left: 260, right: 304, top: 70, bottom: 114, group: 'header' },
+        { left: 190, right: 304, top: 266, bottom: 444, group: 'side' },
+        { left: 16, right: 176, top: 396, bottom: 444, group: 'footer' },
+      ],
+    },
+  ]
+  for (const hud of layouts)
+    for (const id of originalIds)
+      for (const mode of ['shot', 'top', 'overview'] as const)
+        assert.deepEqual(obstructed(id, mode, hud), [])
 })

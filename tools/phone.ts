@@ -5,7 +5,7 @@ import { strict as assert } from 'node:assert'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { chromium, webkit, type Browser } from '@playwright/test'
-import { tourPlaces } from '../src/course/model'
+import { originalIds } from '../src/course/model'
 import { en } from '../src/lang/en'
 import { sv } from '../src/lang/sv'
 import { tourSightlines } from '../tests/framing'
@@ -258,7 +258,7 @@ try {
       console.log(result, issues.length, 'problems so far')
     }
   const layouts = results.reduce((n, r) => n + r.checked, 0)
-  const cameras = layouts * tourPlaces.length * 3
+  const cameras = layouts * originalIds.length * 3
   const report = {
     engine: ENGINE,
     version: browser.version(),
