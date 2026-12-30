@@ -2,10 +2,10 @@ import { expect, test, type Page } from '@playwright/test'
 import jsQR from 'jsqr'
 import { consentKey, settingsKey } from '../../src/storage/consent'
 
-async function player(page: Page, path: string, name: string, errors: string[]) {
+async function player(page: Page, path: string, name: string, errors: string[], reduced = true) {
   page.on('pageerror', (err) => errors.push(err.message))
   await page.addInitScript(
-    ({ consentKey, settingsKey }) => {
+    ({ consentKey, settingsKey, reduced }) => {
       localStorage.setItem(consentKey, JSON.stringify({ preferences: true, history: true }))
       localStorage.setItem(
         settingsKey,
@@ -13,7 +13,7 @@ async function player(page: Page, path: string, name: string, errors: string[]) 
           language: 'en',
           quality: 'low',
           resolution: '60',
-          reduced: true,
+          reduced,
           muted: true,
           tips: false,
           controls: 'set',
@@ -21,7 +21,7 @@ async function player(page: Page, path: string, name: string, errors: string[]) 
         }),
       )
     },
-    { consentKey, settingsKey },
+    { consentKey, settingsKey, reduced },
   )
   await page.goto(path, { waitUntil: 'domcontentloaded', timeout: 85000 })
   await expect(page.locator('.club-presence.connected')).toBeVisible()
@@ -60,7 +60,8 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
   baseURL,
 }) => {
   const errors: string[] = []
-  const friend = await browser.newPage({ viewport: { width: 390, height: 760 }, baseURL })
+  const phone = { width: 390, height: 760 }
+  const friend = await browser.newPage({ viewport: phone, baseURL })
   try {
     await player(page, './play/?online', 'Ari', errors)
     await button(page, 'Fox').click()
@@ -70,7 +71,8 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     expect(link).toBe(new URL('play/?room=' + code, baseURL).href)
     expect(await scan(page)).toBe(link)
     await expect(button(page, 'Start match')).toBeDisabled()
-    await player(friend, link, 'Tess', errors)
+    await friend.emulateMedia({ reducedMotion: 'no-preference' })
+    await player(friend, link, 'Tess', errors, false)
     await expect(friend.getByLabel('Room code')).toHaveValue(code)
     await button(friend, 'Frog').click()
     await button(friend, 'Join room').click()
@@ -79,23 +81,57 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     await expect(button(friend, 'Start match')).toHaveCount(0)
     await button(page, 'Start match').click()
     await expect(page.locator('.club-turn')).toContainText('Your turn')
-    await expect(friend.locator('.club-turn')).toContainText('Ari')
+    await expect(page.locator('.club-your-turn')).toHaveCSS('animation-name', 'none')
+    const turn = friend.locator('.club-turn')
+    await expect(turn).toContainText(/Waiting for\s*Ari/)
+    await expect(turn).toHaveCSS('animation-name', 'club-wait')
+    const announcement = friend.locator('.club-your-turn')
+    await expect(announcement).toHaveCount(0)
     await expect(friend.locator('.dial')).toHaveCount(0)
+    for (const viewport of [{ width: 320, height: 568 }, phone]) {
+      await friend.setViewportSize(viewport)
+      await expect(turn).toBeInViewport({ ratio: 1 })
+      const overlaps = await turn.evaluate((button) => {
+        const a = button.getBoundingClientRect()
+        return [...document.querySelectorAll('.hud-top > :not(.club-turn)')]
+          .filter((element) => {
+            const b = element.getBoundingClientRect()
+            return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+          })
+          .map((element) => element.getAttribute('aria-label') || element.className)
+      })
+      expect(overlaps, 'Turn button at ' + viewport.width + 'px').toEqual([])
+    }
     await page.getByRole('slider').fill('160')
     await page.locator('.dial button.primary').click()
-    await expect(friend.locator('.club-turn')).toContainText('Your turn')
-    await expect(page.locator('.club-turn')).toContainText('Tess')
+    await expect(turn).toContainText('Your turn')
+    await expect(turn).toHaveCSS('animation-name', 'none')
+    await expect(announcement).toHaveText('Your turn')
+    await expect(announcement).toHaveCSS('animation-name', 'club-announce')
+    await expect(announcement).toHaveCSS('pointer-events', 'none')
+    await expect(page.locator('.club-turn')).toContainText(/Waiting for\s*Tess/)
+    await expect(page.locator('.club-turn')).toHaveCSS('animation-name', 'none')
     await expect(page.locator('.dial')).toHaveCount(0)
     await friend.getByRole('slider').fill('130')
     await friend.locator('.dial button.primary').click()
     await expect(page.locator('.club-turn')).toContainText('Your turn')
-    await expect(friend.locator('.club-turn')).toContainText('Ari')
+    await expect(turn).toContainText(/Waiting for\s*Ari/)
+    await expect(announcement).toHaveCount(0)
     for (const client of [page, friend]) {
       await expect(client.getByTestId('strokes')).toHaveText('1')
       await noSave(client)
       await button(client, 'Live scores').click()
       await expect(client.locator('.club-result li span')).toHaveText(['1 stroke', '1 stroke'])
-      await client.keyboard.press('Escape')
+      const current = client.locator('.club-result [aria-current]')
+      await expect(current.locator('b')).toHaveText('Ari')
+      if (client === friend) {
+        await expect(current.locator('.putt-avatar')).toHaveCSS('animation-name', 'club-wait')
+        await expect(button(client, 'Resume')).toHaveCSS('position', 'static')
+        await button(client, 'Resume').click()
+      } else {
+        await expect(current.locator('em')).toHaveText('Your turn')
+        await client.keyboard.press('Escape')
+      }
     }
     await button(friend, 'Live scores').click()
     await button(friend, 'Leave match').click()

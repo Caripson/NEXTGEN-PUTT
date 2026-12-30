@@ -964,7 +964,7 @@ input[type='range'] {
   }
 }
 @media (max-width: 480px) and (orientation: portrait) {
-  .hud-top button:nth-last-child(2) {
+  .hud-top > button:nth-last-child(2) {
     position: absolute;
     top: 54px;
     right: 0;

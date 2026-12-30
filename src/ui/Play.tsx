@@ -156,6 +156,11 @@ export function Play({ g }: { g: Game }) {
       )}
       {g.canHit && (
         <>
+          {r.mode === 'online' && (
+            <div className="club-your-turn" key={r.serial} aria-hidden="true">
+              {t.online.turn}
+            </div>
+          )}
           {g.prefs.tips && !g.challenge && !charging && g.view.mode === 'shot' && (
             <div className="help glass">
               <Icon name="drag" />
