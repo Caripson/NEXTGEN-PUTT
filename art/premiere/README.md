@@ -21,10 +21,10 @@ The opening film runs for 9.6 seconds. The camera travels past a spinning, dimpl
 
 ## How the game starts
 
-1. **Enter the game** starts [native playback](../../src/premiere/film.ts) inside the click. The browser selects one local MP4 or WebM, wide or tall. The welcome page downloads no film on its own.
-2. [The same document](../../src/welcome/enter.ts) loads the game, Krabi's geometry and its environment concurrently. The course request is shared with the game. If sound is on, the menu score can begin decoding. The progress bar follows the course builder and display fence. The first ready frame remains under the movie. Skipping reveals that frame or the remaining load.
+1. **Enter the game** starts [native playback](../../src/premiere/film.ts) inside the click, using the player's mute and music settings. The browser selects one local MP4 or WebM, wide or tall. The welcome page downloads no film on its own.
+2. [The same document](../../src/welcome/enter.ts) loads the game, Krabi's geometry and its environment concurrently. The course request is shared with the game. If sound is on, the menu score can begin decoding. [Direct links](../../src/main.tsx), including invitations and Expedition, start the same movie muted while the requested screen loads. Press **M** or tap the sound button to hear the film. When a course loads, the progress bar follows the course builder and display fence. The first ready frame remains under the movie. Skipping reveals that frame or the remaining load.
 3. If the compatible sources fail, the player releases the screen. Leaving the tab pauses the movie. Escape, Enter, Space and the skip button end it. **P** pauses or resumes the film, **M** changes the movie sound and **C** toggles the music captions. Pausing the movie lets the course continue loading. The dialog supplies a screen-reader description of the camera movement, logo and credit in the selected language. The game resumes its own mix when the dialog closes.
-4. With [settings storage](../../docs/STORAGE.md) enabled, the browser remembers a start or explicit skip for one year. A direct game link, reduced motion or data saver bypasses the opening. **Settings → Credits → Watch intro** always lets a compatible browser play it again.
+4. With [settings storage](../../docs/STORAGE.md) enabled, the browser remembers a start or explicit skip for one year across both entry paths. Reduced motion or a browser data-saving request bypasses automatic playback. **Settings → Credits → Watch intro** always lets a compatible browser play it again.
 
 ## Verify the files
 

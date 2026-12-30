@@ -41,7 +41,8 @@ try {
           await new Promise(requestAnimationFrame)
           // The Studio surface is SVG and therefore has no offsetWidth.
           const box = document.querySelector(target)?.getBoundingClientRect()
-          if (!box?.width || !box.height) continue
+          if (!box?.width || !box.height || document.querySelector('dialog.first-flight[open]'))
+            continue
           if (!start) {
             start = performance.now()
             continue

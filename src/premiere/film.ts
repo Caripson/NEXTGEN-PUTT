@@ -1,11 +1,11 @@
 /** NEXTGEN PUTT · First Flight · Created by Johan Caripson.
- * Native playback starts in the click itself, independent of the WebGL context.
+ * Native playback starts independently of the WebGL context.
  * One local rendition is selected. An absent decoder must never block the game.
  */
 import { cutFor, display, movieOrder, qualityName, type FilmQuality } from './renditions'
 import { project } from './projection'
 import type { Language } from '../lang/en'
-import { rememberIntro } from '../storage/consent'
+import { introSeen, rememberIntro } from '../storage/consent'
 import type { Preferences } from '../storage/preferences'
 
 interface Projection {
@@ -35,6 +35,13 @@ function candidates(video: HTMLVideoElement, quality: FilmQuality) {
 }
 export function acceptsMovies() {
   return candidates(document.createElement('video'), 'auto').length > 0
+}
+
+export function screenEntry(t: Language, prefs: Preferences, source: 'play' | 'link') {
+  if (introSeen() || prefs.reduced || display().saveData) return
+  // A new document has no initiating gesture. Mute just the film so the
+  // browser can autoplay it without changing the player's audio settings.
+  screenTitle(t, source === 'link' ? { ...prefs, muted: true } : prefs, true)
 }
 
 export function screenTitle(
@@ -79,8 +86,10 @@ export function screenTitle(
   const badge = element(dialog, 'span', 'film-definition')
   let playback: ReturnType<typeof project> | undefined
   let paused = false
-  const pauseLabel = () => {
-    const name = paused ? t.film.resume : t.film.pause
+  const pauseLabel = (prompt = false) => {
+    const name = prompt ? t.film.watch : paused ? t.film.resume : t.film.pause
+    pause.textContent = prompt ? name : ''
+    pause.classList.toggle('film-start', prompt)
     pause.setAttribute('aria-label', name)
     pause.title = name + ' · P'
     pause.classList.toggle('held', paused)
@@ -200,6 +209,12 @@ export function screenTitle(
         badge.textContent = qualityName(file.size) + ' · ' + (file.format === 'mp4' ? 'MP4' : 'WebM')
       },
       muted: updateLabel,
+      blocked() {
+        paused = true
+        playback?.setPaused(true)
+        pauseLabel(true)
+        pause.focus({ preventScroll: true })
+      },
       done: end,
     })
   } catch {

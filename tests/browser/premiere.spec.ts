@@ -1,7 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
+import { introCookie } from '../../src/storage/consent'
 import { button, strokes } from './flows'
 
-async function open(page: Page, muted = false, reduced = false) {
+test.beforeEach(async ({ context }) => {
+  await context.clearCookies({ name: introCookie })
+})
+
+async function open(page: Page, muted = false, reduced = false, path = './') {
   const issues: string[] = [],
     requests: string[] = []
   page.on('pageerror', (err) => issues.push(err.message))
@@ -101,9 +106,11 @@ async function open(page: Page, muted = false, reduced = false) {
     },
     { muted, reduced },
   )
-  await page.goto('./', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('.launch .action')).toBeVisible()
-  expect(requests.filter((r) => /\/intro\/|\/holes\/|\/sound\//.test(r))).toEqual([])
+  await page.goto(path, { waitUntil: 'domcontentloaded' })
+  if (path === './') {
+    await expect(page.locator('.launch .action')).toBeVisible()
+    expect(requests.filter((r) => /\/intro\/|\/holes\/|\/sound\//.test(r))).toEqual([])
+  }
   return { issues, requests }
 }
 async function times(page: Page) {
@@ -131,6 +138,52 @@ async function times(page: Page) {
     }
   })
 }
+
+test('A direct Expedition premiere ends in setup and counts for subsequent Play and direct visits', async ({
+  page,
+}) => {
+  const { issues, requests } = await open(page, false, false, './play/?expedition')
+  await expect.poll(async () => (await times(page)).end).toBeDefined()
+  expect(await times(page)).toMatchObject({ modal: true, inert: true, muted: true, audio: 'false' })
+  await expect(button(page, 'Start Expedition')).toBeEnabled({ timeout: 90000 })
+  await expect(page.locator('.setup-go')).toContainText('9 holes · Par 45')
+  await expect(page.locator('#root')).not.toHaveAttribute('inert')
+  expect(await page.evaluate(() => document.cookie)).toContain(introCookie + '=1')
+  const films = () => requests.filter((r) => r.includes('/intro/'))
+  const first = films()
+  expect(first.length).toBeGreaterThan(0)
+  await page.goto('./')
+  await page.locator('.launch .action').click()
+  await expect(button(page, 'Quick Play')).toBeVisible({ timeout: 90000 })
+  await page.goto('./play/?tour=grand-tour')
+  await expect(page.locator('.setup-go')).toContainText('18 holes · Par 72', { timeout: 90000 })
+  expect(films()).toEqual(first)
+  expect(issues).toEqual([])
+})
+
+test('An invitation keeps its room code when even muted autoplay needs a tap', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLVideoElement.prototype.play
+    HTMLVideoElement.prototype.play = function () {
+      HTMLVideoElement.prototype.play = play
+      return Promise.reject(new DOMException('Gesture required', 'NotAllowedError'))
+    }
+  })
+  const { issues } = await open(page, false, false, './play/?room=ABC234')
+  const start = button(page, 'Watch intro')
+  await expect(start).toBeFocused()
+  expect(await page.evaluate(() => document.cookie)).not.toContain(introCookie)
+  await start.tap()
+  await expect.poll(async () => (await times(page)).playing).toBeDefined()
+  await page.keyboard.press('m')
+  await expect(button(page, 'Film sound')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('dialog.first-flight')).toHaveCount(0)
+  await expect(page.locator('#club-code')).toHaveValue('ABC234')
+  await expect(page.locator('#club-code')).toBeEditable()
+  expect(await page.evaluate(() => document.cookie)).toContain(introCookie + '=1')
+  expect(issues).toEqual([])
+})
 
 test('The premiere plays over real course loading, then the same tab plays and reloads without a second intro', async ({
   page,

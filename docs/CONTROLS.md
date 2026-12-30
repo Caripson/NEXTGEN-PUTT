@@ -2,7 +2,7 @@
 
 Choose the globe on the welcome page or the main menu to switch between Swedish and English. On the main menu, tap the speaker to mute. The audio context starts on user interaction. Settings also has separate sliders for effects, ambience and music, graphics presets, aim aids, reduced motion and credits.
 
-The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to go straight to the main menu. On the practice green, pull the ball down to charge and move sideways while holding it to change the angle. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
+The [welcome page](https://caripson.github.io/NEXTGEN-PUTT/) has a practice putt, course gallery and editable examples. Use [the direct link](https://caripson.github.io/NEXTGEN-PUTT/play/) to open the main menu. On the practice green, pull the ball down to charge and move sideways while holding it to change the angle. Drag back to the starting point to cancel. You can also use Aim, Power and Putt. The practice green runs the game solver in isolation and leaves your saved round alone. In [More holes made with Course Studio](https://caripson.github.io/NEXTGEN-PUTT/#bonus), tap a thumbnail for match setup, **Edit** for a new local copy or the download arrow for the original file.
 
 **Settings → Audio → Crowd cheers** controls the short celebration from the gallery. Lower the ambience slider to leave more room for the music. Wind, rain and waves ease back during a shot when the music is playing.
 
@@ -14,9 +14,11 @@ On [iPhone](https://support.apple.com/sv-se/guide/iphone/iphea86e5236/ios) or [i
 
 ## First Flight
 
-Select **Enter the game** or press Enter near the top of the welcome page. The 9.6 second opening film plays while the game prepares Krabi. Tap **Skip intro** or use Escape, Enter or Space to go on. P pauses or resumes the film. The game keeps loading while paused. M changes the sound of the film only. C toggles captions for the music. On the main menu, **Settings → Credits → Watch intro** replays it on demand. Pick Auto or a resolution there. Landscape has HD, Full HD, 1440p and 4K. Portrait has HD and Full HD. Both cuts have MP4 and WebM versions.
+On your first visit, select **Enter the game** or press Enter near the top of the welcome page. The 9.6-second opening film plays with your sound settings while Krabi loads. If you follow a direct link, including an invitation or [Expedition](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition), the same film starts muted while the game loads the requested screen. Tap the sound button or press **M** to turn on the film audio without changing your game settings.
 
-With **Cookie settings → My settings**, playing or skipping the movie stores a [one-year preference](STORAGE.md) on this browser. You can also enable that preference from the menu just after watching. Direct game links, reduced motion and a browser data-saving request bypass automatic playback. For a quiet first visit, set the device volume before entering. The menu plays *First Flight*. The automatic music setting selects a different piece in each of the 18 landscapes.
+If your browser blocks autoplay, tap **Watch intro** on the title screen. Tap **Skip intro** or use Escape, Enter or Space to go on. P pauses or resumes the film. The game keeps loading while paused. C toggles captions for the music. On the main menu, **Settings → Credits → Watch intro** replays it on demand. Pick Auto or a resolution there. Landscape has HD, Full HD, 1440p and 4K. Portrait has HD and Full HD. Both cuts have MP4 and WebM versions.
+
+With **Cookie settings → My settings**, your browser [remembers for one year](STORAGE.md) if you played or skipped the movie. This applies to both the welcome page and direct links. You can also enable that preference from the menu just after watching. Reduced motion and a browser data-saving request bypass automatic playback. For a quiet first visit, set the device volume before entering. The menu plays *First Flight*. The automatic music setting selects a different piece in each of the 18 landscapes.
 
 ## At the ball
 

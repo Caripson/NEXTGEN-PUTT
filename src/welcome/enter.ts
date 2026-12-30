@@ -2,8 +2,7 @@ import type { MouseEvent } from 'react'
 import type { Root } from 'react-dom/client'
 import type { Language } from '../lang/en'
 import { preferences } from '../storage/preferences'
-import { introSeen } from '../storage/consent'
-import { screenTitle, stopFilm } from '../premiere/film'
+import { screenEntry, stopFilm } from '../premiere/film'
 import { play } from './shared'
 import { fetchHole } from '../course/catalog'
 import '../premiere/film.css'
@@ -17,8 +16,6 @@ const entering = new WeakSet<Root>()
 export function enter(e: MouseEvent<HTMLAnchorElement>, t: Language, guide: Root) {
   if (e.defaultPrevented || e.button !== 0 || e.altKey || e.shiftKey || e.ctrlKey || e.metaKey) return
   const prefs = preferences()
-  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-  const allowMovie = !prefs.reduced && !connection?.saveData
   e.preventDefault()
   if (entering.has(guide) || !switchTab(play)) return
   entering.add(guide)
@@ -31,7 +28,7 @@ export function enter(e: MouseEvent<HTMLAnchorElement>, t: Language, guide: Root
   } catch {
     /* The game's next gesture can try again. */
   }
-  if (allowMovie && !introSeen()) screenTitle(t, prefs, true)
+  screenEntry(t, prefs, 'play')
   // Start only the first hole, in parallel with Three, React and the film.
   // Normal game startup observes these same promises, even on a slow connection.
   void fetchHole('krabi').catch(() => {})

@@ -26,7 +26,9 @@ Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en
 | **Mina inställningar**, valfritt | Introt har spelats upp eller hoppats över | Kakan `ngputt.intro.v1=1` i ett år |
 | **Spelhistorik**, valfritt | Senaste hålet och automatiska repriser | `last` i `matches` och ej stjärnmärkta poster i `replays` |
 
-Kakan innehåller samma värde för alla. Den gäller bara spelets sökväg, använder `SameSite=Lax` och markeras `Secure` vid HTTPS. Om du väljer **Bara nödvändiga** sparas inget filmval mellan sidladdningar. Du kan alltid se filmen under **Inställningar → Eftertexter → Visa introt**. Direktlänkar och minskad rörelse hoppar automatiskt över filmen.
+Kakan innehåller samma värde för alla. Den gäller bara spelets sökväg, använder `SameSite=Lax` och markeras `Secure` vid HTTPS. Oavsett om du startar eller hoppar över filmen gäller samma val för välkomstsidan och direktlänkar. Om du väljer **Bara nödvändiga** sparas inget filmval mellan sidladdningar.
+
+När du väljer **Starta spelet** följer introt dina ljudinställningar. Via en direktlänk, till exempel en inbjudan eller Expedition, börjar filmen utan ljud medan spelet laddar den valda vyn. Om webbläsaren blockerar uppspelningen kan du trycka på **Visa introt** på titelbilden. Tryck på **M** eller ljudknappen för att slå på filmljudet. Vid minskad rörelse eller om webbläsaren begär att spara data spelas filmen inte upp automatiskt. Du kan alltid se filmen under **Inställningar → Eftertexter → Visa introt**.
 
 Övriga nycklar med prefixet `ngputt.` finns i localStorage. Övriga poster finns i IndexedDB-databasen `nextgen-putt`. När en match är avslutad ersätts matchkopian med en avslutsmarkering så att ett avbrutet skrivförsök inte återupplivar rundan.
 

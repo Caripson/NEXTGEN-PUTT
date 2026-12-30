@@ -115,6 +115,7 @@ try {
   await mkdir(OUTPUT, { recursive: true })
   await page.goto(new URL(grand ? 'play/?tour=grand-tour' : 'play/?expedition', GAME_URL).href)
   await expect(page.locator('.setup-go .primary')).toBeEnabled({ timeout })
+  await expect(page.locator('dialog.first-flight')).toBeHidden({ timeout })
   await press('Enter')
   let total = 0
   for (const [index, id] of ids.entries()) {

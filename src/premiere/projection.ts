@@ -1,4 +1,4 @@
-/** Play one local file, on demand, in the initiating gesture. A decoder
+/** Play one local file, on demand or on first entry. A decoder
  * failure can move to another codec without replaying the opening bars.
  * After a long stall, try each supported HD fallback at most once.
  */
@@ -7,6 +7,7 @@ import { afterStall, type Rendition } from './renditions'
 interface Signals {
   source(file: Rendition): void
   muted(): void
+  blocked(): void
   done(): void
 }
 export function project(
@@ -19,6 +20,7 @@ export function project(
   let watchdog = 0
   let resume = false
   let pausedByUser = false
+  let prompted = false
   let position = 0
   let started = false
   let attempts = 0
@@ -64,12 +66,16 @@ export function project(
         next(false)
         return
       }
-      if (video.muted) return finish()
-      video.muted = true
-      events.muted()
-      void video.play().catch(() => {
-        if (!document.hidden && !pausedByUser && source === index) finish()
-      })
+      if (!video.muted) {
+        video.muted = true
+        events.muted()
+        return play()
+      }
+      // Some browsers require a tap even for silent inline video. Offer a
+      // single retry in a gesture, then release the game if still blocked.
+      if (prompted || started) return finish()
+      prompted = true
+      events.blocked()
     })
   }
   function next(stalled: boolean) {

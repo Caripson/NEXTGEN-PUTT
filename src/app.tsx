@@ -77,9 +77,9 @@ function App({ context, guide }: { context?: AudioContext; guide: () => void }) 
     return () => g.dispose()
   }, [g, context])
   useEffect(() => {
-    if (g.error) stopFilm()
+    if (g.error || g.linkError) stopFilm()
     else titleProgress(g.loading ? g.progress : 1)
-  }, [g, g.progress, g.loading, g.error])
+  }, [g, g.progress, g.loading, g.error, g.linkError])
   useEffect(() => {
     if (departing === undefined) return
     const handle = window.setTimeout(() => depart(undefined), 350)
