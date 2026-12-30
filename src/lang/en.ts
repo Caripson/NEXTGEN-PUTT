@@ -1207,7 +1207,7 @@ export const en = {
     tooClose: 'Move the cup away from the tee.',
     moving: 'Move the obstacle away from the tee.',
   },
-  fileHint: 'One hole or up to 27 in order · .ngputt.json · 2 MiB',
+  fileHint: 'A course file (.ngputt.json) can hold up to 27 holes. The file size limit is 2 MiB.',
   playlists: 'Playlists',
   courseLimit: 'The 240 part limit has been reached.',
   holeName: 'Hole name',

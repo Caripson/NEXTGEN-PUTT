@@ -1199,7 +1199,7 @@ export const sv: Language = {
     tooClose: 'Flytta koppen längre från starten.',
     moving: 'Flytta hindret längre från startplattan.',
   },
-  fileHint: 'Ett hål eller upp till 27 i ordning · .ngputt.json · 2 MiB',
+  fileHint: 'En banfil (.ngputt.json) får innehålla upp till 27 hål och vara högst 2 MiB stor.',
   playlists: 'Spellistor',
   courseLimit: 'Gränsen på 240 delar är nådd.',
   holeName: 'Hålets namn',

@@ -54,6 +54,8 @@ test('Full Studio library keeps long titles, thumbnails and all five actions usa
   test.setTimeout(240000)
   const issues = await begin(page)
   await button(page, 'Course Studio').tap()
+  await expect(page.locator('.library-panel')).not.toContainText('.ngputt.json')
+  await expect(button(page, 'Import')).toHaveAccessibleDescription(/\.ngputt\.json.*27 holes.*2 MiB/)
   const grid = page.locator('.library-grid')
   const tab = (label: string) =>
     page.locator('.library-tabs').getByRole('button', { name: label, exact: true })
