@@ -734,7 +734,8 @@ export const sv: Language = {
     spray: 'Havsstänk',
   },
   localWeather: 'Platsens väder',
-  weatherInfo: 'Effekten ändrar stämningen. Vind och underlag styr hur bollen rör sig.',
+  weatherInfo:
+    'Platsens väder ger varje miljö egna detaljer i luften. Vind och underlag styr bollens rörelse.',
   pickLocation: 'Välj miljö',
   studioLocations: {
     giza: 'Gizaoasen',
@@ -1285,7 +1286,7 @@ export const sv: Language = {
   airEffects: 'Väderpartiklar',
   particleStates: {
     off: 'Partiklarna är avstängda.',
-    idle: 'Startar när det finns regn, snö, damm eller havsstänk i bilden.',
+    idle: 'Lokala detaljer visas i WebGL. WebGPU kan starta vid regn, snö, damm eller havsstänk.',
     probing: 'Förbereder WebGPU…',
     active: 'WebGPU beräknar partiklarnas rörelser.',
     ready: 'WebGPU är redo för nästa vädereffekt.',

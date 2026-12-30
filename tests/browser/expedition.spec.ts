@@ -88,6 +88,11 @@ test('All eighteen or just the hard nine fit a phone and lead to the selected co
   await expect(pick.locator('option')).toHaveCount(9)
   await pick.selectOption('13')
   await expect(go).toBeEnabled({ timeout: 90000 })
+  await button(page, 'All 18').tap()
+  await expect(pick).toHaveValue('13')
+  await button(page, 'Hard nine').tap()
+  await expect(pick).toHaveValue('13')
+  await expect(go).toBeEnabled({ timeout: 90000 })
   await expect(page.locator('canvas#world')).toHaveAttribute('aria-label', 'Neon Cascade')
   for (const [width, height] of [
     [390, 844],

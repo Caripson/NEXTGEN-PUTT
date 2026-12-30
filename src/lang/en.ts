@@ -738,7 +738,8 @@ export const en = {
     spray: 'Sea spray',
   } as Record<Weather, string>,
   localWeather: 'Local weather',
-  weatherInfo: 'The effect changes the scene. Wind and surface determine how the ball moves.',
+  weatherInfo:
+    'Local weather adds airborne details unique to each place. Wind and surface affect the ball.',
   pickLocation: 'Choose scenery',
   studioLocations: {
     giza: 'Giza oasis',
@@ -1294,7 +1295,7 @@ export const en = {
   airEffects: 'Weather particles',
   particleStates: {
     off: 'Weather particles are off.',
-    idle: 'Starts when rain, snow, dust or sea spray enters the scene.',
+    idle: 'WebGL draws local details. WebGPU can start for rain, snow, dust or sea spray.',
     probing: 'Preparing WebGPU…',
     active: 'WebGPU is computing particle motion.',
     ready: 'WebGPU is ready for the next weather effect.',

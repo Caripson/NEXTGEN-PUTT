@@ -270,8 +270,8 @@ export function Configure({ g }: { g: Game }) {
               value={s.mode}
               change={(mode) => {
                 s.mode = mode
-                if (mode === 'expedition' || mode === 'all' || s.selected !== s.wrap(s.selected))
-                  void g.chooseHole(s.first)
+                // Keep a selected tee when it also belongs to this route.
+                if (s.selected !== s.wrap(s.selected)) void g.chooseHole(s.first)
                 g.changed()
               }}
             />
