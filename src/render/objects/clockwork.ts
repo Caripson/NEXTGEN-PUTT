@@ -20,17 +20,35 @@ interface Drive {
 function doubleDoor(p: Part, fine: boolean): Drive {
   const base = new T.Group()
   const panels = leaves(p, 0).map(({ radius: r }, index) => {
-    const a = new Art({ round: 'brass', box: 'teak', rod: 'brass' })
+    const a = new Art({ halfRound: 'brass', round: 'brass', box: 'teak', rod: 'brass' })
     const h = p.height!,
       s = p.length! * 0.5 - r,
       c = p.color ?? '#a6342b',
       sign = index ? 1 : -1
-    a.put('box', point(0, h * 0.5), 2 * s, h, 1.96 * r, c)
+    a.put('box', point(0, h * 0.5), 2 * s, h, 2 * r, c)
     for (const dir of [-1, 1]) {
       const x = dir * s
-      a.put('round', point(x, h * 0.5), 2 * r, h, 2 * r, dir === -sign ? gold : '#46272a')
-      for (const t of [0.079, 0.921]) {
-        a.put('round', point(x, h * t), 2 * r + 0.003, h * 0.08, 2 * r + 0.003, old)
+      const end = dir === -sign ? gold : '#46272a'
+      // Inlay the two bands instead of nesting cylinders. Even fully
+      // closed, the two noses only touch at the physical meeting point.
+      let bottom = 0
+      for (const [top, paint] of [
+        [0.039, end],
+        [0.119, old],
+        [0.881, end],
+        [0.961, old],
+        [1, end],
+      ] as const) {
+        a.put(
+          'halfRound',
+          point(x, (h * (bottom + top)) / 2),
+          2 * r,
+          h * (top - bottom),
+          2 * r,
+          paint,
+          dir < 0 ? Math.PI : 0,
+        )
+        bottom = top
       }
       a.put('box', point(0, h * (0.5 + 0.428 * dir)), 2 * s, h * 0.13, 2 * r + 0.004, '#4b322a')
       if (fine) {
@@ -38,8 +56,8 @@ function doubleDoor(p: Part, fine: boolean): Drive {
         for (let i = -2; i <= 2; i++)
           a.put(
             'box',
-            point(i * s * 0.356, h * 0.5, z),
-            s * 0.32,
+            point(i * s * 0.329, h * 0.5, z),
+            s * 0.306,
             0.71 * h,
             0.078 * r,
             tint(c, 0.87 + 0.08 * Math.abs(i)),
@@ -137,8 +155,8 @@ function regulator(p: Part, fine: boolean): Drive {
     for (const [t, length, col] of [
       [0.055, 0.11, iron],
       [0.127, 0.034, old],
-      [0.17, 0.055, gold],
-      [0.888, 0.09, old],
+      [0.171, 0.054, gold],
+      [0.882, 0.076, old],
       [0.94, 0.04, gold],
     ] as const)
       piers.put('round', point(x, t * h), 2 * r, length * h, 2 * r, col)

@@ -297,6 +297,7 @@ export class World {
       // The exact compiled preview is still on the GPU. Keep it and draw
       // the new viewpoint through the normal first-frame barrier.
       this.setTrace([])
+      this.air?.clearTracks()
       this.rig.reset()
       report?.(0.9)
       return
@@ -569,7 +570,7 @@ export class World {
     const entry = frame.entry
     this.particles.configure(this.particleMode, this.detail === 'low', t.reduced)
     this.air.impact(entry)
-    this.air.update(t, this.camera, focus, frame.ball)
+    this.air.update(t, this.camera, focus, frame.ball, frame.motion, frame.playbackRate !== undefined)
     const u = this.materials.uniforms
     if (entry?.active && !entry.sea) {
       u.ngPondEntry.value.set(entry.origin.x, entry.origin.z, entry.t, entry.force)
@@ -646,6 +647,7 @@ export class World {
         ? undefined
         : { power: frame.meter, camera: this.camera, height: this.h, grip: !!frame.pull },
       t.reduced ? 0 : t.seconds,
+      u.ngDeposit.value > 0 ? Math.min(1, u.ngAccumulation.value * 2) : 0,
     )
     const plan = frame.view.mode === 'edit'
     if (plan && frame.grid) {

@@ -195,7 +195,7 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, cours
         if (fineBlooms) {
           for (const s of [-1, 1]) {
             model.box(kit.wood, 0, 0.026, s * 0.517, 0.927, 0.058, 0.081, '#bd6c39')
-            model.box(kit.wood, s * 0.426, 0.026, 0, 0.076, 0.058, 0.984, '#c6753b')
+            model.box(kit.wood, s * 0.426, 0.026, 0, 0.076, 0.058, 2 * 0.517 - 0.081, '#c6753b')
             for (const v of [-1, 1]) {
               model.box(kit.metal, s * 0.413, -0.111, v * 0.48, 0.065, 0.201, 0.068, '#47372c')
               model.box(kit.metal, s * 0.413, -0.082, v * 0.512, 0.021, 0.022, 0.021, '#cf993d')

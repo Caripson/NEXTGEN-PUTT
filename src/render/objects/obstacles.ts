@@ -55,6 +55,7 @@ export class ObstacleArt {
   constructor(private temple = false) {}
   private piers = new Art({
     round: 'ashlar',
+    halfRound: 'ashlar',
     box: 'ashlar',
     block: 'rock',
     clod: 'rock',
@@ -107,11 +108,13 @@ export class ObstacleArt {
     } else if (p.kind === 'wedge') {
       const pts = vertices(p)
       const top = pts.map((q) => place(q, 0, p.height))
+      // The three brass studs stand just proud of the triangular plate.
+      const studH = p.height! + 0.005
       this.trim.tri(top[0], top[1], top[2], p.color ?? '#e7a74f')
       for (let i = 0; i < 3; i++) {
         const a = pts[i],
           b = pts[(i + 1) % 3]
-        this.trim.put('round', place(a, 0, p.height! / 2), 2 * curb, p.height!, 2 * curb, '#ffdd8e')
+        this.trim.put('round', place(a, 0, studH / 2), 2 * curb, studH, 2 * curb, '#ffdd8e')
         const edge = (t: number) => [place(a, 0, p.height! * t), place(b, 0, p.height! * t)] as const
         this.trim.quad(...edge(0), top[(i + 1) % 3], top[i], '#6c3e1b', '#ffc861')
         this.trim.beam(...edge(0.92), curb * 2, '#ffdd8e')
@@ -128,10 +131,15 @@ export class ObstacleArt {
     const color = p.color ?? (cave ? '#77695b' : egypt ? '#dfb56f' : '#a59587')
     const ornate = !cave && detail && this.ornateCount++ < 10
     const span = 2 * (x + r)
-    const pierH = h + DECK
+    // Keep the pier crowns clear of the overlapping flat lintel.
+    const pierH = h + DECK + (cave ? 0 : 0.005)
+    // Passage depth runs along local -Z. Only the outward halves are
+    // exposed, leaving a single top surface when plan view hides the roof.
+    const facing = (dir: number) => a - (dir * Math.PI) / 2
     const rnd = seeded(Math.round(p.width! * 210))
     for (const [i, s] of [-1, 1].entries()) {
-      const { a: left, b: right } = jambs[i]
+      const jamb = jambs[i]
+      const endAt = (dir: number, y: number) => place(dir < 0 ? jamb.a : jamb.b, 0, y)
       // Full contact face and rounded ends, following the two physics capsules.
       const solid = cave ? this.grottoWall : egypt ? this.limestone : this.piers
       solid.put(
@@ -143,23 +151,24 @@ export class ObstacleArt {
         tint(color, cave ? 0.48 : 0.93),
         a,
       )
-      for (const b of [left, right])
-        solid.put('round', place(b, 0, pierH / 2), r * 2, pierH, r * 2, color, a)
+      for (const dir of [-1, 1])
+        solid.put('halfRound', endAt(dir, pierH / 2), r * 2, pierH, r * 2, color, facing(dir))
       if (cave) {
         grotto(p, s, detail, color, rnd, this.grottoWall, this.rock, this.moss, this.crystal)
       } else if (egypt && this.temple) {
         // The socket follows the same pair of contact cylinders. Keep the
         // carved lotus entirely on their outer faces.
         for (const dir of [-1, 1]) {
-          const q = (y: number) => at(s * x, y * h, dir * (z - r))
+          const q = (y: number) => endAt(dir, y * h)
           for (const y of [0.07, 0.12, 0.87, 0.91, 0.97]) {
             this.trim.put(
-              'round',
+              'halfRound',
               q(y),
               r * 2.013,
               0.034 * h,
               r * 2.013,
               y === 0.91 ? '#852b19' : '#f6b134',
+              facing(dir),
             )
           }
           for (let k = 0; k < 8; k++) {
@@ -176,23 +185,23 @@ export class ObstacleArt {
             )
           }
           for (const y of [0.212, 0.766]) {
-            this.trim.put('round', q(y), 2.017 * r, 0.017 * h, 2.017 * r, '#ffb54b')
+            this.trim.put('halfRound', q(y), 2.017 * r, 0.017 * h, 2.017 * r, '#ffb54b', facing(dir))
           }
         }
       } else if (egypt) {
         for (const dir of [-1, 1]) {
           // A back-cut tablet follows the rounded jamb. Its gilding stops
           // well inside the contact edge on either side of the opening.
-          const q = (y: number) => at(s * x, y * h, dir * (z - r))
           for (const y of [0.049, 0.115, 0.867, 0.97]) {
             const w = r * (y < 0.08 ? 2.013 : 2.009)
             this.trim.put(
-              'round',
-              q(y),
+              'halfRound',
+              endAt(dir, y * h),
               w,
               h * (y === 0.97 ? 0.059 : 0.041),
               w,
               y > 0.94 || y < 0.09 ? '#fad380' : '#22545b',
+              facing(dir),
             )
           }
           this.limestone.put(
@@ -371,7 +380,7 @@ export function slidingGuard(p: Part) {
     r = sliderRadius
   art.put('box', point(0, h / 2), span, h, r * 2, p.color ?? '#c83235')
   for (const s of [-1, 1]) {
-    art.put('round', point(s * span * 0.5, h / 2), r * 2, h, r * 2, '#833430')
+    art.put('halfRound', point(s * span * 0.5, h / 2), r * 2, h, r * 2, '#833430', s < 0 ? Math.PI : 0)
     for (const k of [0.1, 0.89])
       art.put('round', point(s * span * 0.5, h * k), r * 2.018, 0.16 * h, r * 2.018, '#e1ac59')
     for (const x of [0.1, 0.28])

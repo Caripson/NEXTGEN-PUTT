@@ -137,7 +137,8 @@ export function architecture(m: Model) {
             if (detail) beam(metal, tip(u), eave(u), 0.004, '#7a8481')
             beam(wood, tip(u), tip(v), 0.014, '#a12e21', 'box')
           }
-          for (const x of detail ? [-0.32, -0.13, 0.13, 0.32] : [-0.32, 0.32])
+          // The next side supplies this side's right corner post.
+          for (const x of detail ? [-0.32, -0.13, 0.13] : [-0.32])
             beam(painted, q(x, 0.32, 0.024), q(x, 0.32, 0.143), 0.021, lacquer, 'box')
           if (detail)
             beam(painted, q(-0.385, 0.37, 0.075), q(0.385, 0.37, 0.075), 0.012, lacquer, 'box')

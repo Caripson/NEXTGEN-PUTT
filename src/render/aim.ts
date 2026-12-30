@@ -16,6 +16,7 @@ export function aimMarks() {
   const uniforms = {
     units: { value: -1 },
     breath: { value: 0.44 },
+    snow: { value: 0 },
     pixel: { value: 0 },
     soft: { value: new T.Color(powerBands[0].colour) },
     medium: { value: new T.Color(powerBands[1].colour) },
@@ -30,6 +31,7 @@ export function aimMarks() {
       attribute vec3 segment;
       uniform float units;
       uniform float pixel;
+      uniform float snow;
       varying vec2 local;
       varying vec3 info;
       varying vec2 lit;
@@ -39,7 +41,7 @@ export function aimMarks() {
         vec4 mv=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);
         lit=vec2(-1.,0.);
         if(units<0.){
-          float radius=max(mark.x,-mv.z*.0026);
+          float radius=max(mark.x,-mv.z*.0026)*(1.+.21*snow);
           float tilt=abs(viewMatrix[1].z);
           mv.xy+=vec2(1.,mix(.68,1.,tilt))*local*radius;
         }else{
@@ -62,6 +64,7 @@ export function aimMarks() {
       varying vec3 info;
       varying vec2 lit;
       uniform float breath;
+      uniform float snow;
       uniform vec3 soft;
       uniform vec3 medium;
       uniform vec3 hard;
@@ -80,6 +83,8 @@ export function aimMarks() {
         }
         float edge=min(.39,fwidth(d)*.74);
         float fade=meter>.5 ? mix(.18,.93,min(1.,fill*1.6)) : info.y*breath;
+        // A wider, darker rim keeps the white centre distinct from fresh snow.
+        fade=mix(fade,min(1.,fade*(meter>.5?1.64:1.9)),snow);
         if(info.z>1.5) fade=max(fade,.8);
         float opacity=(1.-smoothstep(.85-edge,.85+edge,d))*fade;
         vec3 hue=mix(vec3(.78,1.,.89),vec3(1.,.61,.14),step(.5,info.z));
@@ -88,13 +93,14 @@ export function aimMarks() {
           hue=mix(hue,tone,smoothstep(.0,.5,fill));
           hue=mix(hue,vec3(1.),lit.y*.16);
         }
-        float body=1.-smoothstep(.62-edge,.62+edge,d);
+        float inner=.62-.135*snow;
+        float body=1.-smoothstep(inner-edge,inner+edge,d);
         vec3 c=mix(vec3(.008,.025,.048),hue,body);
         if(info.z>1.5){
           float hole=1.-smoothstep(.33-edge,.33+edge,d);
           c=mix(c,vec3(.006,.156,.23),hole);
         }
-        gl_FragColor=vec4(c,opacity*(.56+.44*body));
+        gl_FragColor=vec4(c,opacity*mix(.56+.44*body,1.,snow));
         #include <colorspace_fragment>
       }`,
   })
@@ -112,7 +118,9 @@ export function aimMarks() {
     assist: Assist,
     meter?: MeterView & { power: number },
     seconds = 0,
+    snow = 0,
   ) {
+    uniforms.snow.value = snow
     uniforms.breath.value = 0.44 + 0.075 * Math.sin(seconds * 2.1)
     mesh.visible = assist !== 'off'
     if (!mesh.visible) return

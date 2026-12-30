@@ -27,9 +27,10 @@ import {
   type Point,
   type Trim,
 } from '../course/model'
-import { hasCustomBody, isRotating, slidePosition } from '../course/obstacles'
+import { hasCustomBody, isRotating, rotorRadius, slidePosition } from '../course/obstacles'
 import { isClockwork } from '../course/kinematics'
 import { clockworkModel } from './objects/clockwork'
+import { postSpan, railJoints, type Cuts } from './objects/moulding'
 import { ObstacleArt, slidingGuard } from './objects/obstacles'
 import { DT } from '../simulation/world'
 import { Art, markLayer, place, texture, tint, v3, type Paint } from './art'
@@ -77,6 +78,7 @@ function edging(
   rand: () => number,
   postsAt: Set<string>,
   site: Place,
+  cuts?: Cuts,
 ) {
   if (hasCustomBody(w.owner.kind) || w.owner.kind === 'pendulum') return
   if (w.owner.kind === 'gate' && w.a.y > w.owner.y) return
@@ -103,44 +105,68 @@ function edging(
   if (l < 1e-4) return
   const tall = h > 0.38
   const top = Math.min(0.027, 0.247 * h)
-  body.put(
+  body.board(
     high ? 'rail' : 'box',
-    place(center, 0, (h - top * 0.75 - 0.004) / 2),
+    place(center, 0, (h - top - 0.004) / 2),
     width,
-    h - top * 0.75 + 0.004,
-    l + 0.007,
+    h - top + 0.004,
+    l,
     tint(color, 0.94 + rand() * 0.1),
     az,
     ax,
+    cuts,
   )
-  body.put(
+  body.board(
     high ? 'lip' : 'box',
     place(center, 0, h - top * 0.5),
     width * 1.03,
     top,
-    l + 0.007,
+    l,
     tint(color, trim === 'brass' ? 1.32 : 1.41),
     az,
     ax,
+    cuts,
   )
   if (h > 0.075) {
-    beam(
-      Math.min(0.04, 0.21 * h),
+    // Recess the bands a little at exposed ends. The end grain and metal
+    // otherwise share a plane even when the sides are correctly offset.
+    const recess = Math.min(0.002, l * 0.05)
+    const start = cuts?.[0] ? 0 : recess
+    const end = cuts?.[1] ? 0 : recess
+    const band = l - start - end
+    const bandCenter = start === end ? center : blend(a, b, 0.5 + (start - end) / (2 * l))
+    body.board(
+      'box',
+      place(bandCenter, 0, Math.min(0.04, 0.21 * h)),
       width + 0.004,
       Math.min(0.028, 0.16 * h),
+      band,
       tint(color, 0.5),
-      l,
-      center,
-      body,
+      az,
+      ax,
+      cuts,
     )
     if (trim === 'wood' || trim === 'brass')
-      beam(h - Math.min(0.045, h * 0.43), width + 0.005, 0.0055, '#d69f5e', l, center, edges.brass)
+      edges.brass.board(
+        'box',
+        place(bandCenter, 0, h - Math.min(0.045, h * 0.43)),
+        width + 0.005,
+        0.0055,
+        band,
+        '#d69f5e',
+        az,
+        ax,
+        cuts,
+      )
   }
   if (tall && w.owner.kind === 'tunnel') beam(h * 0.54, width * 1.08, 0.18, '#724837')
   if (high && !tall && l > 0.56) {
     const n = Math.max(1, Math.round(l / 1.82))
+    const inset = (i: 0 | 1) => Math.min(l * 0.43, 0.046 + Math.abs(cuts?.[i] ?? 0) * width * 0.55)
+    const first = inset(0),
+      last = l - inset(1)
     for (let i = 0; i <= n; i++) {
-      const anchor = blend(a, b, 0.046 / l + ((1 - 0.092 / l) * i) / n)
+      const anchor = blend(a, b, (first + ((last - first) * i) / n) / l)
       // The strap wraps the rail. Its side develops a darker patina
       // while the cap catches the light on the polished brass.
       beam(h * 0.5, width * 1.065, h * 1.03, '#bc773c', 0.051, anchor, edges.brass)
@@ -161,7 +187,7 @@ function edging(
       art.put('round', place(anchor, 0, h + 0.012), 0.019, 0.009, 0.019, '#49362d')
     }
   }
-  if (l > 0.55 || tall) {
+  if (l > postSpan || tall) {
     for (const p of [a, b]) {
       const key = [p.x, p.y, p.z, width, h].map((v) => Math.round(v * 10000)).join(',')
       if (postsAt.has(key)) continue
@@ -334,21 +360,25 @@ function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
             -Math.cos(angle) * l + Math.sin(angle) * side,
             0,
           )
-        wheel.beam(point(), radial(h - 0.02, 0), 0.087, '#6b3328', 'box')
-        wheel.quad(
-          radial(0.16, -0.095),
-          radial(0.16, 0.098),
-          radial(h - 0.02, 0.102),
-          radial(h - 0.02, -0.102),
-          '#fff4d4',
-        )
-        wheel.quad(
-          radial(h - 0.26, -0.1),
-          radial(h - 0.26, 0.1),
-          radial(h - 0.17, 0.1),
-          radial(h - 0.17, -0.1),
-          p.color ?? '#dd4b38',
-        )
+        const tip = h - 0.02
+        wheel.beam(point(), radial(tip, 0), 0.087, '#6b3328', 'box')
+        // The stripe is part of the sail, sharing edges with both cream panels.
+        // Scale the pattern down for short gates in Course Studio.
+        const start = Math.min(0.16, tip * 0.5)
+        const scale = Math.min(1, (tip - start) / 0.32)
+        const edge = (r: number, side: number) => {
+          const inner = side < 0 ? 0.095 : 0.098
+          return radial(r, side * (inner + ((0.102 - inner) * (r - start)) / (tip - start)))
+        }
+        let from = start
+        for (const [to, paint] of [
+          [tip - 0.24 * scale, '#fff4d4'],
+          [tip - 0.15 * scale, p.color ?? '#dd4b38'],
+          [tip, '#fff4d4'],
+        ] as const) {
+          wheel.quad(edge(from, -1), edge(from, 1), edge(to, 1), edge(to, -1), paint)
+          from = to
+        }
         for (let j = 0; j < 6; j++) {
           const r = h * (0.26 + j * 0.128)
           wheel.beam(radial(r, -0.12), radial(r, 0.12), 0.018, '#ad723e')
@@ -365,25 +395,42 @@ function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
     if (isRotating(p.kind)) {
       const arm = new Art(),
         len = p.length!,
+        width = 2 * rotorRadius,
         h = p.height!
       if (p.kind === 'turnstile') {
-        arm.put('box', point(0, h / 2), len, h, 0.156, p.color ?? '#13727c')
+        arm.put('box', point(0, h / 2), len, h, width, p.color ?? '#13727c')
         for (const s of [-1, 1]) {
-          arm.put('rod', point((s * len) / 2, h / 2), 0.155, h, 0.155, '#177c84')
+          arm.put(
+            'halfRound',
+            point((s * len) / 2, h / 2),
+            width,
+            h,
+            width,
+            '#177c84',
+            s < 0 ? Math.PI : 0,
+          )
           arm.put('box', point(s * (len / 2 - 0.117), h / 2), 0.111, h + 0.008, 0.162, '#ffeabd')
         }
       }
       arm.put(
         'box',
         point(0, h / 2),
-        0.156,
+        width,
         h,
         len,
         p.kind === 'rotor' ? (p.color ?? '#eb5743') : '#d99b37',
       )
       arm.put('round', point(0, h / 2), 0.244, h * 1.3, 0.244, '#523c3e')
       for (const s of [-1, 1]) {
-        arm.put('rod', point(0, h / 2, (s * len) / 2), 0.155, h, 0.155, '#e34539')
+        arm.put(
+          'halfRound',
+          point(0, h / 2, (s * len) / 2),
+          width,
+          h,
+          width,
+          '#e34539',
+          (s * Math.PI) / 2,
+        )
         arm.put('box', point(0, h / 2, s * (len / 2 - 0.12)), 0.162, h + 0.008, 0.12, '#fff5db')
       }
       const base = arm.build()
@@ -435,9 +482,10 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   bead.position.y = 0.003
   hole.add(ring, base, bead)
   const pole = new Art()
+  const stripe = 0.229
   for (let j = 0; j < 9; j++) {
-    const length = j === 0 ? CUP_DEPTH + 0.039 : 0.23
-    const centre = 0.039 + 0.229 * j - length / 2
+    const length = j === 0 ? CUP_DEPTH + 0.039 : stripe
+    const centre = 0.039 + stripe * j - length / 2
     pole.put('rod', point(0, centre), 0.036, length, 0.036, j % 2 ? '#fff9e0' : '#21313e')
   }
   pole.put('orb', point(0, 1.916), 0.081, 0.081, 0.081, '#ffcc6d')
@@ -528,8 +576,9 @@ export function track(
     rubber: new Art('rubber'),
   }
   const postsAt = new Set<string>()
+  const joints = railJoints(c.walls)
   for (const w of c.walls)
-    edging(art, edges, w, detail !== 'low', rand, postsAt, c.hole.conditions.place)
+    edging(art, edges, w, detail !== 'low', rand, postsAt, c.hole.conditions.place, joints.get(w))
   for (const edge of Object.values(edges)) root.add(edge.build())
   // The posts terminate in the actual sea or a bank, even when a plan
   // draws the playable deck on a separate depth layer.

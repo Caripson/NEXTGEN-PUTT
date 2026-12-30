@@ -74,6 +74,7 @@ test('Each original loads its own air profile. Only one field is allocated, and 
     assert(!obj.visible)
     runtime.configure('webgl', false, false)
     update({ detail: 'low' })
+    if (info.name === 'rain') assert.ok(obj.visible, 'Keep the local Tokyo shower on low quality')
     assert(!obj.visible || geometry.instanceCount < count * 0.4)
     update()
     assert(obj.visible)

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { culm } from './objects/culm'
-import { moulding } from './objects/moulding'
+import { mitredBoards, moulding, type Cuts } from './objects/moulding'
 import type { Finish } from './surfaces/finish'
 import { blend, point, type Point } from '../course/model'
 export const v3 = (p: Point) => new T.Vector3(p.x, p.y, p.z)
@@ -26,6 +26,7 @@ type Form =
   | 'orb'
   | 'sphere'
   | 'hex'
+  | 'halfRound'
   | 'round'
 const shape = (kind: Form, count = 1) => {
   // Retain every placed object. Reduce tessellation only where hundreds of
@@ -60,6 +61,10 @@ const shape = (kind: Form, count = 1) => {
       return new T.CylinderGeometry(0.5, 0.5, 1, count < 60 ? 16 : 8)
     case 'round':
       return new T.CylinderGeometry(0.5, 0.5, 1, 24)
+    case 'halfRound':
+      // +X half of a vertical cylinder. Its diameter meets the end of a
+      // rectangular beam, so the two top faces never cover the same area.
+      return new T.CylinderGeometry(0.5, 0.5, 1, 16, 1, false, 0, Math.PI)
     case 'hex': {
       const col = new T.CylinderGeometry(0.483, 0.5, 1, 6).toNonIndexed()
       col.computeVertexNormals()
@@ -122,6 +127,7 @@ function irregular(rough: number, rounding: number, w = 13, h = 9) {
 interface Instance {
   transform: T.Matrix4
   color: T.Color
+  cuts?: Cuts
 }
 /** Small procedural modelling vocabulary. Each shape bucket is a single GPU draw. */
 export class Art {
@@ -135,6 +141,21 @@ export class Art {
     this.rotation.setFromEuler(this.angle.set(rx, -yaw, rz, 'YXZ'))
     this.add(kind, p, w, h, l, color, this.rotation)
   }
+  board(
+    kind: 'rail' | 'lip' | 'box',
+    p: Point,
+    w: number,
+    h: number,
+    l: number,
+    color: Paint,
+    yaw: number,
+    rx: number,
+    cuts?: Cuts,
+  ) {
+    this.rotation.setFromEuler(this.angle.set(rx, -yaw, 0, 'YXZ'))
+    const row = this.add(kind, p, w, h, l, color, this.rotation)
+    if (row && cuts) row.cuts = cuts
+  }
   private add(kind: Form, p: Point, w: number, h: number, l: number, color: Paint, q: T.Quaternion) {
     if (w < 1e-6 || h < 1e-6 || l < 1e-6) return
     let bucket = this.buckets.get(kind)
@@ -142,10 +163,12 @@ export class Art {
       bucket = []
       this.buckets.set(kind, bucket)
     }
-    bucket.push({
+    const row: Instance = {
       transform: new T.Matrix4().compose(v3(p), q, new T.Vector3(w, h, l)),
       color: tint(color),
-    })
+    }
+    bucket.push(row)
+    return row
   }
   beam(a: Point, b: Point, width: number, color: Paint, kind: Form = 'rod', depth = width) {
     const vector = v3(b).sub(v3(a)),
@@ -230,6 +253,18 @@ export class Art {
       return m
     }
     for (const [kind, bucket] of this.buckets) {
+      if ((kind === 'box' || kind === 'rail' || kind === 'lip') && bucket.some((row) => row.cuts)) {
+        const profile = shape(kind)
+        const mat = paint(kind).clone()
+        mat.vertexColors = true
+        mat.userData.stems = true
+        const mesh = new T.Mesh(mitredBoards(profile, bucket, mat.userData.finish === 'rail'), mat)
+        profile.dispose()
+        mesh.castShadow = cast
+        mesh.receiveShadow = cast
+        g.add(mesh)
+        continue
+      }
       const mesh = new T.InstancedMesh(shape(kind, bucket.length), paint(kind), bucket.length)
       bucket.forEach((v, i) => {
         mesh.setMatrixAt(i, v.transform)

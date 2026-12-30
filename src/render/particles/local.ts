@@ -75,3 +75,14 @@ export function airborne(env: Conditions) {
   }
   return { ...condition, pattern: envelope, speed: 0, drag: 0, radius: 0, habitat }
 }
+
+/** Match both the separate drift field and the plant fragments mixed
+ * into coastal spray. A weather override can replace either of them. */
+export function fallingPlant(env: Conditions) {
+  const { name, habitat } = airborne(env)
+  if (name === 'petals') return 'cherry'
+  if (env.weather || !env.vegetation) return
+  if (habitat === 'swash' || habitat === 'lagoon') return habitat
+  if (name === 'drift' && habitat !== 'seep' && habitat !== 'haze' && habitat in drift)
+    return habitat as Exclude<keyof typeof drift, 'seep' | 'haze'>
+}

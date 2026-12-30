@@ -43,7 +43,7 @@ function bits(c: Course, motion: Motion, style: Weather = 'snow') {
   return values
 }
 
-test('Snow shakes off only at the actual bank and matches the live shot after replay seeks', () => {
+test('Rail snow shakes off only at the actual bank and matches the live shot after replay seeks', () => {
   for (const yaw of [-53, 53]) {
     const { c, motion, hit, live } = record(rink(), yaw)
     const b = bits(c, motion)
@@ -58,7 +58,15 @@ test('Snow shakes off only at the actual bank and matches the live shot after re
           y > 0.14,
       ),
     )
-    assert.deepEqual(b, live)
+    // The rolling ball also sheds powder at the base of this flat lane.
+    // The higher rail burst and the complete contact batch both rewind.
+    assert.deepEqual(
+      b,
+      live.filter(([, , y]) => y > 0.14),
+    )
+    const replay: Parameters<Visit>[] = []
+    displace(c, motion, (...p) => replay.push(p))
+    assert.deepEqual(replay, live)
     for (const skip of [-11, -10.5, 37, 39, -13, 0]) {
       assert.deepEqual(bits(c, { ...motion, cursor: motion.cursor + skip }), skip === 0 ? b : [])
     }

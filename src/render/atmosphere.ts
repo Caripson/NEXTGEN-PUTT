@@ -3,6 +3,8 @@ import { weatherFor } from '../course/weather'
 import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
+import type { Motion } from '../replay/flight'
+import { SnowTracks } from './surfaces/tracks'
 import type { ParticleRuntime } from './particles/runtime'
 import { daylightRig } from '../course/sky'
 import { clamp, type Conditions, type Place, type Point, type Weather } from '../course/model'
@@ -41,6 +43,7 @@ export class Atmosphere {
   private angle: number
   private weather: Weather = 'clear'
   private field: WeatherField
+  private tracks?: SnowTracks
   constructor(
     c: Course,
     private maps: Materials,
@@ -129,6 +132,7 @@ export class Atmosphere {
   // A low green may have its cup bottom below the sea plane. Only compile a
   // cutout for that case, keeping early depth rejection on ordinary courses.
   setCup(c: Course, plan?: ReturnType<typeof contact>) {
+    if (c !== this.site) this.clearTracks()
     if (plan) {
       this.uniforms.ngContact.value = plan.ngContact.value
       this.uniforms.ngPlan.value = plan.ngPlan.value
@@ -182,6 +186,7 @@ export class Atmosphere {
     // Integrate the steady wind only. Multiplying an instantaneous gust
     // by the replay clock would make a late wave jump several metres.
     const theta = env.bearing * T.MathUtils.DEG2RAD
+    this.uniforms.ngSnowWind.value.set(Math.sin(theta), -Math.cos(theta))
     this.uniforms.current.value.set(Math.sin(theta), -Math.cos(theta)).multiplyScalar(env.wind)
     this.uniforms.veil.value =
       this.weather === 'mist' ? 1 : this.weather === 'snow' ? 0.91 : this.weather === 'rain' ? 0.83 : 0
@@ -198,7 +203,20 @@ export class Atmosphere {
     )
     this.field.set(env)
   }
-  update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3, ball: Point) {
+  clearTracks() {
+    this.tracks?.map.dispose()
+    this.tracks = undefined
+    this.uniforms.ngSnowMap.value = null
+    this.uniforms.ngSnowGrid.value.set(0, 0, 0, 0)
+  }
+  update(
+    time: SceneTime,
+    cam: T.PerspectiveCamera,
+    focus: T.Vector3,
+    ball: Point,
+    motion?: Motion,
+    replay = false,
+  ) {
     // Keep sea-level haze on the horizon. A camera lifted to inspect a small
     // green should still be able to distinguish rail, turf and sand from above.
     const altitude = Math.max(1, cam.position.y - focus.y)
@@ -218,6 +236,18 @@ export class Atmosphere {
     const day = (u.day.value = time.daylight)
     const env = time.ambience ?? this.site.hole.conditions
     this.setWeather(env)
+    u.ngRainRings.value =
+      time.reduced || time.particlesOff || time.plan || time.survey ? 0 : u.ngWet.value
+    if (this.weather === 'snow') {
+      // Use the round clock, including the original shot time in a replay.
+      u.ngAccumulation.value = time.reduced ? 0.55 : 1 - Math.exp(-Math.max(0, time.seconds) / 17)
+      if (motion && !this.tracks) this.tracks = new SnowTracks(this.site)
+      if (this.tracks) {
+        this.tracks.update(time.seconds, motion, replay)
+        u.ngSnowMap.value = this.tracks.map
+        u.ngSnowGrid.value.copy(this.tracks.grid)
+      }
+    } else if (this.tracks) this.clearTracks()
     if (time.reduced) u.wind.value.copy(u.current.value)
     else u.wind.value.set(time.wind.x, time.wind.z)
     this.localLevel = time.survey || time.plan ? undefined : nearestDeck(this.polish.decks, ball)
@@ -415,6 +445,7 @@ export class Atmosphere {
     if (!show) unbindDeck(this.uniforms)
   }
   dispose(pending?: PendingMaterials) {
+    this.clearTracks()
     unbindDeck(this.uniforms)
     this.rim.dispose()
     this.ocean.dispose()

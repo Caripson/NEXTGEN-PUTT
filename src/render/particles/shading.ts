@@ -7,6 +7,13 @@ export const sightline = `
       float u=clamp(dot(p-cameraPosition,ray)/max(.0001,dot(ray,ray)),0.,1.);
       return smoothstep(.19,.57,length(p-cameraPosition-u*ray));
     }
+    // The camera-relative field drifts over the distant landscape.
+    // Close to play, world-space leaves own the last metres to the
+    // ground. Fade the high layer well before it can vanish at our feet.
+    float highLeaves(vec3 p, vec3 focus){
+      float away=smoothstep(4.5,8.5,length(p.xz-focus.xz));
+      return mix(smoothstep(.57,2.13,p.y-focus.y),1.,away);
+    }
 `
 
 /** Geometry, depth, shading and sightline protection are identical for
@@ -266,6 +273,7 @@ export const weatherVertex = (petals: boolean) => `
         // Never paint precipitation below the highest bridge or tunnel.
         if(!rain)intensity*=smoothstep(ground,ground+.15,p.y);
       }
+      if(petal||litter) intensity*=highLeaves(p,centre);
       impact=0.;
       if(rain){
         float depth=ground-p.y;

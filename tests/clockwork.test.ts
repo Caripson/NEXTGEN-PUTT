@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { R, movingWalls } from '../src/course/geometry'
+import * as T from 'three'
+import { R, movingWalls, phaseAt } from '../src/course/geometry'
 import { leaves, orbit, pendulum, pendulumSurface } from '../src/course/kinematics'
-import { envelope, offset, part, point, type Point } from '../src/course/model'
+import { envelope, offset, part, point, type Part, type Point } from '../src/course/model'
 import { readCourse, writeCourse } from '../src/course/format'
 import { validate } from '../src/course/validate'
+import { v3 } from '../src/render/art'
+import { clockworkModel } from '../src/render/objects/clockwork'
+import { slidingGuard } from '../src/render/objects/obstacles'
 import { launch, simulate, startBall, step } from '../src/simulation/physics'
-import { lane } from './helpers'
+import { windAt } from '../src/simulation/world'
+import { lane, original } from './helpers'
 
 const delta = (a: number, b: number) => assert(Math.abs(a - b) < 1e-6, `${a} differs from ${b}`)
 function velocity(path: (phase: number) => Point, phase: number, speed: number, v: Point) {
@@ -26,6 +31,47 @@ test('Both independent leaves meet at zero and the clear width is exact half a r
     delta(l.velocity.x, -r.velocity.x)
     delta(l.velocity.z, -r.velocity.z)
   }
+})
+test('Rio shutters and slider have a single top surface across each rounded joint', () => {
+  function check(p: Part, base: T.Group) {
+    base.updateMatrixWorld(true)
+    for (const { a, b, height, radius } of movingWalls(p, 0, R)) {
+      for (const [end, other] of [
+        [a, b],
+        [b, a],
+      ]) {
+        const inward = v3(other).sub(v3(end)).normalize()
+        const across = new T.Vector3(-inward.z, 0, inward.x)
+        // Sample both sides of the joint, off the cap's radial triangle edges.
+        for (const t of [0.6, 0.08, -0.08, -0.96]) {
+          const origin = v3(end)
+            .addScaledVector(inward, t * radius)
+            .addScaledVector(across, 0.13 * radius)
+          origin.y += height + 1
+          const ray = new T.Raycaster(origin, new T.Vector3(0, -1, 0), 0, 1.00001)
+          const hits = ray.intersectObject(base)
+          assert.equal(hits.length, 1, `${p.kind} at ${t} radii inside the joint`)
+          delta(hits[0].point.y, end.y + height)
+        }
+      }
+    }
+  }
+  const rio = original('sugarloaf')
+  const doors = rio.parts.find((p) => p.kind === 'shutters')!
+  for (const detail of ['low', 'high'] as const) {
+    const model = clockworkModel(doors, detail === 'high')
+    model.drive(phaseAt(doors, 0), {
+      seconds: 0,
+      tick: 0,
+      wind: windAt(rio.conditions, 1, 0),
+      daylight: 1,
+      detail,
+      reduced: false,
+    })
+    check(doors, model.base)
+  }
+  const slider = part('slider', 'guard')
+  check(slider, slidingGuard(slider))
 })
 test('Orbit and pendulum velocities include orientation, direction and physical dimensions', () => {
   const o = { ...part('orbit', 'o', 0.72, -2, 0.33, -70), speed: -148, width: 3.64, length: 1.55 }

@@ -154,12 +154,13 @@ export class WeatherField {
       !t.plan &&
       !t.survey &&
       !t.reduced &&
+      !t.particlesOff &&
       this.runtime?.state !== 'off' &&
-      !(t.detail === 'low' && this.exposure < 1)
+      !(t.detail === 'low' && this.exposure < 1 && this.style !== 'rain')
     // Pausing particles does not take the roof off a tunnel or remove
     // the snow already resting on a rail. Plan mode keeps materials clear.
     const deposit = this.style === 'snow' ? 1 : this.style === 'dust' ? -this.exposure : 0
-    this.outside.ngDeposit.value = t.plan || t.detail === 'low' ? 0 : deposit
+    this.outside.ngDeposit.value = t.plan || (t.detail === 'low' && deposit < 0) ? 0 : deposit
     const shelter = this.style === 'rain' || this.outside.ngDeposit.value !== 0
     if (!obj.visible && !shelter) return
     if (!uniforms.ngRoof.value && this.site) {

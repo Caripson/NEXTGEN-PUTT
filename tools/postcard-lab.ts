@@ -78,7 +78,9 @@ export function shoot() {
     const approach = narrow ? 23 : 35.26
     if (garden) Object.assign(ball, offset(course.cup, approach, -1.2, 0, ball.y - course.tee.y))
     await world.load(course, isExpedition(id) ? singleFlag(source) : flagFor(env.place))
-    const seconds = id === 'krabi' ? 4.4 : id === 'neon-cascade' || id === 'tokyo' ? 2.54 : 2.9
+    // Let exposed powder build up before taking the winter photographs.
+    const seconds =
+      env.weather === 'snow' ? 19 : id === 'krabi' ? 4.4 : env.place === 'tokyo' ? 2.54 : 2.9
     const aerial = format === 'aerial'
     const survey =
       aerial ||

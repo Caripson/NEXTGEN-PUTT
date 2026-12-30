@@ -1,5 +1,7 @@
 import { panorama } from './panorama'
 import { nightSky } from './night'
+import { rainRings } from './rain'
+import { precipitation } from './settling'
 import { CUP } from '../../course/geometry'
 const fineNoise = `
 float hash(vec2 p){
@@ -76,6 +78,8 @@ void main(){
 }
 `
 export const oceanFragment = `
+${precipitation}
+${rainRings}
 uniform float time,day,reflecting,desert,storm,cavern,veil,visibility,shelter;
 uniform vec4 ngStrike;
 uniform vec3 ngBelow;
@@ -130,6 +134,12 @@ void main(){
     float ripple=dot(p,heading)*34.-time*(2.43+length(current)*.79)+8.*swell.g+4.*crossSea.g;
     float resolved=1.-smoothstep(.76,3.8,fwidth(ripple));
     slope+=heading*sin(ripple)*resolved*lee*(.027+.124*capillary.r);
+    float pixel=length(fwidth(p));
+    vec4 drops=vec4(0.);
+    if(ngRainRings>0. && pixel<.026){
+      drops=rainOnWater(p,time,pixel)*receivesWeather(world);
+      slope+=.54*drops.xy;
+    }
     // The impact lives in world space. Wave normals perturb both the actual
     // reflection and the light fallback, even while the shot clock is held.
     float strikeTime=ngStrike.z;
@@ -288,6 +298,7 @@ void main(){
       color=mix(color,vec3(.88,.996,1.)*(.51+.57*day),min(.91,froth));
     }
     color*=1.-.39*mask.b;
+    color+=vec3(.12,.21,.25)*(drops.z+1.4*drops.w);
     color+=vec3(.47,.185,.049)*ngLantern*mask.g*max(.01,.65+slope.y);
   }
   vec3 horizonTint=mix(horizon*(.44+.68*day),vec3(.153,.215,.347),ngNight.y);

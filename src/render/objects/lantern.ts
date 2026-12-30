@@ -43,7 +43,7 @@ export function lantern(model: Model, paper: Art): Lantern {
     for (const y of [0.602, 0.865]) bar(0, y, 0.354, 0.009, 0.175, bronze)
     if (detail) {
       for (const s of [-1, 1]) {
-        bar(s * 0.131, 0.736, 0.009, 0.351, 0.175, patina)
+        bar(s * 0.131, 0.736, 0.009, 0.351, 0.178, patina)
         const x = s * 0.127
         for (const y of [0.612, 0.855]) {
           const lift = y < 0.7 ? 1 : -1

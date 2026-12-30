@@ -13,7 +13,8 @@ import {
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
 import { patchWindow } from './clipping'
 import { lamps } from './practicals'
-import { edges, precipitation } from './settling'
+import { edges, precipitation, furrows } from './settling'
+import { rainRings } from './rain'
 import { polish } from './reflection'
 import { stripColour, terraces } from '../clearance'
 import { tint, v3 } from '../art'
@@ -50,6 +51,8 @@ const varying =
 const declarations = `
 ${ballContact}
 ${precipitation}
+${furrows}
+${rainRings}
 #ifdef NG_POLISH
 uniform sampler2D ngDeckMap;
 uniform mat4 ngDeckProjection;
@@ -114,6 +117,7 @@ const pigment = `
   float heightMM=0., gloss=.89, shimmer=0.;
   float fade=1.-smoothstep(3.,16.,d);
   float footprint=length(fwidth(p));
+  vec4 drops=vec4(0.);
   vec3 base=diffuseColor.rgb;
   if(mat<.5 || (mat>3.5 && mat<4.5)){
     float rough=step(3.5,mat);
@@ -252,6 +256,11 @@ const pigment = `
     gloss=.217;
     heightMM=(v+current.y-.5)*8.;
     shimmer=.186;
+    if(ngRainRings>0. && footprint<.026) {
+      drops=rainOnWater(p,ngClock,footprint)*receivesWeather(ngPos)*smoothstep(.002,.037,shore);
+      heightMM+=drops.z*1.31;
+      shimmer+=max(0.,drops.z)*.18;
+    }
     vec2 delta=p-ngPondEntry.xy;
     float t=ngPondEntry.z;
     // Signed distance to the impacted patch, including draped ponds on
@@ -334,7 +343,7 @@ const pigment = `
     #ifdef NG_POLISH
       // Millimetre-scale spreading raindrop rings on hard surfaces only.
       // A stable cell, clock and wind sample also reproduce them in replay.
-      if(absorbent>.5&&d<8.){
+      if(ngRainRings>0.&&absorbent>.5&&d<8.){
         vec2 cell=p*4.29;
         vec2 tile=floor(cell);
         float seed=grain(tile+17.);
@@ -553,6 +562,14 @@ export function ground(
         vec3 stripLight=ngStrip.x<ngStrip.y?ngLeftLED:ngRightLED;
         outgoingLight+=stripLight*spill*dropoff*(.067+1.23*diffuseColor.g);
         ${polish}
+        // A sky-facing rim stays visible under neon and on Low, where
+        // the additional sampled reflections are disabled.
+        if(mat>4.5 && ngRainRings>0.) {
+          float facing=dot(drops.xy,vec2(.31,-.42));
+          float crest=(drops.z+facing)*(.81+.39*ngDay)+1.4*drops.w;
+          outgoingLight+=vec3(.086,.203,.286)*max(0.,crest);
+          outgoingLight*=1.+.67*min(0.,crest);
+        }
         outgoingLight*=ballLight.x;
         #include <opaque_fragment>
       `,

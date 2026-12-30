@@ -54,6 +54,7 @@ export const driftVertex =
         float dh=mod(seed.y*high-rate*drift.x-base,high);
         p.y=base+dh+.091*flutter.x+.063*sin(spin*.29+phase);
         fade=smoothstep(.0,.32,dh)*(1.-smoothstep(high-.56,high,dh))*smoothstep(ground,ground+.22,p.y);
+        fade*=highLeaves(p,centre);
       }
       float dist=length(p-cameraPosition);
       fade*=smoothstep(steam?4.1:1.77,steam?6.4:3.58,dist);

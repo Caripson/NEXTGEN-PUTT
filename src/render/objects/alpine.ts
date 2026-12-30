@@ -125,7 +125,7 @@ export function rorbu(m: Model) {
       box(pane, -0.154, 0.427, end + side * 0.034, 0.093, 0.076, 0.006, room())
       box(wood, -0.101, 0.343, end + side * 0.036, 0.025, 0.009, 0.018, '#d5a35b')
       box(wood, 0.168, 0.321, end + side * 0.022, 0.212, 0.018, 0.062, trim)
-      box(snow, 0.168, 0.334, end + side * 0.039, 0.19, 0.012, 0.028, '#dfedfe')
+      box(snow, 0.168, 0.334, end + side * 0.041, 0.19, 0.012, 0.028, '#dfedfe')
       box(wood, 0, 0.716, end + side * 0.033, 0.008, 0.092, 0.008, trim)
       box(wood, side * 0.446, 0.596, 0, 0.025, 0.022, 1.076, '#252634')
       beam(
