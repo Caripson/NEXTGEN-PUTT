@@ -9,6 +9,7 @@ import {
   trace,
   type Clip,
 } from './replay/timeline'
+import { SnowHistory } from './replay/snow'
 import { Flight, afterglow } from './replay/flight'
 import { immerse, rippleTime, lossKey, replayImpact, landfall } from './replay/immersion'
 import { Archive } from './replay/archive'
@@ -114,6 +115,7 @@ export class Game {
   private flagNumber = 9
   private busy = 0
   private flight = new Flight()
+  private snow = new SnowHistory()
   private afterCup?: Clip
   private get showEffects() {
     return this.prefs.shotEffects && !this.prefs.reduced
@@ -1289,7 +1291,10 @@ export class Game {
     this.advanceFailed = false
     const r = structuredClone(saved)
     this.parentRound = structuredClone(this.store.regulation)
-    void this.archive.open().then(this.changed)
+    void this.archive.open().then(() => {
+      if (this.round === r) this.snow.resume(r, saved, this.archive)
+      this.changed()
+    })
     this.input?.cancel()
     this.opponent.cancel()
     this.round = r
@@ -1622,7 +1627,9 @@ export class Game {
   }
   private record(r: Round, s: Simulation) {
     this.afterCup = undefined
+    this.flight = new Flight()
     this.flight.write(0, s.ball)
+    this.snow.begin(r, this.flight)
     this.recording =
       r.mode === 'test' || r.mode === 'challenge' || r.mode === 'training'
         ? undefined
@@ -1880,6 +1887,7 @@ export class Game {
         {
           ball,
           playbackRate: this.playback.rate,
+          snow: this.snow.replay(this.playback, this.archive, r),
           time: { ...time, reduced },
           view: {
             ...neutral(),
@@ -1959,6 +1967,9 @@ export class Game {
       launch === undefined || ease === 1
         ? this.view.yaw
         : launch + normalAngle(this.view.yaw - launch) * ease * ease * (3 - 2 * ease)
+    const motion = this.sim
+      ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction, this.sim)
+      : undefined
     const frame: Frame = {
       time: {
         seconds,
@@ -1976,10 +1987,7 @@ export class Game {
         fly: this.fly / 1.95,
         area: r ? this.area : undefined,
         menuTop: this.menuTop,
-        chase:
-          this.prefs.chase && this.sim && mode === 'shot'
-            ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction)
-            : undefined,
+        chase: this.prefs.chase && mode === 'shot' ? motion : undefined,
         locked:
           !!this.input?.charge.active ||
           (launch !== undefined &&
@@ -1999,10 +2007,8 @@ export class Game {
           : undefined,
       style: r ? r.players[this.displayTurn] : classic,
       ball: interp,
-      motion:
-        this.sim && this.showEffects
-          ? this.flight.live(this.sim.outcome === 'moving', scored, this.fraction, this.sim)
-          : undefined,
+      motion: this.showEffects ? motion : undefined,
+      snow: r ? this.snow.live(r, motion?.cursor) : undefined,
       hidden: scored,
       entry:
         this.sim?.outcome === 'water' || (this.sim?.outcome === 'moving' && this.flight.impact)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import * as T from 'three'
-import { compile, DECK, WATER } from '../src/course/geometry'
+import { compile, DECK, floorAt, planeY, WATER } from '../src/course/geometry'
 import { readCourse, writeCourse } from '../src/course/format'
 import { baseWidth } from '../src/course/objects'
 import { envelope, part, point, type Part } from '../src/course/model'
@@ -10,6 +10,30 @@ import { dimensions, dimensionValue } from '../src/editor/reshape'
 import { Art, disposeTree } from '../src/render/art'
 import { banks, bankLimit, nativeSoil, type Root } from '../src/render/objects/banks'
 import { foundation } from '../src/render/objects/foundation'
+import { original } from './helpers'
+
+test('The two windsock piles under Aurora Pass stop inside the pier below the playable bridge', () => {
+  const c = compile(original('aurora-pass'))
+  const windsock = c.hole.parts.find((p) => p.decor === 'windsock' && p.x < 0)!
+  const art = new Art()
+  foundation(c, art, windsock, [])
+  const pier = art.build()
+  for (const x of [-4, -2.24]) {
+    const z = -9.85
+    const deck = floorAt(c, x, z)!
+    assert.equal(deck.owner.kind, 'bridge')
+    const y = planeY(deck, x, z)
+    const ray = new T.Raycaster(new T.Vector3(x, y + 1, z), new T.Vector3(0, -1, 0))
+    const hits = ray.intersectObject(pier)
+    assert.equal(hits.length, 2)
+    const [platform, pile] = hits
+    assert.ok(platform.object instanceof T.Mesh && platform.object.geometry instanceof T.BoxGeometry)
+    assert.ok(platform.point.y < y - 0.0005)
+    assert.ok(pile.point.y < platform.point.y - 0.01)
+    assert.ok(pile.point.y > platform.point.y - 0.15)
+  }
+  disposeTree(pier)
+})
 
 test('Shared moss banks rise between trees, have a wet edge and are independent of layer order', () => {
   const c = compile(emptyHole('Garden'))

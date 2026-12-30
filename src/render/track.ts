@@ -598,9 +598,13 @@ export function track(
       floorAt(c, p.x, p.z, p.y + 0.02)
     )
       continue
-    const width = (p.height ?? 0.7) * 0.247
+    const height = p.height ?? 0.7
+    const width = height * 0.247
+    // Both lamp posts extend below the mount. Seat the pile inside
+    // the post where its cap stays clear of neighbouring deck edges.
+    const top = p.y - Math.min(0.06, height * 0.1)
     const bottom = WATER - 0.1
-    bases.put('round', point(p.x, (bottom + p.y) / 2, p.z), width, p.y - bottom, width, '#513530')
+    bases.put('round', point(p.x, (bottom + top) / 2, p.z), width, top - bottom, width, '#513530')
   }
   const move = mechanics(c, art, root, detail)
   const objects = decor(

@@ -3,7 +3,7 @@ import { weatherFor } from '../course/weather'
 import * as T from 'three'
 import { CUP_DEPTH, WATER, type Course } from '../course/geometry'
 import { WeatherField } from './weather'
-import type { Motion } from '../replay/flight'
+import type { SnowFrame } from '../replay/snow'
 import { SnowTracks } from './surfaces/tracks'
 import type { ParticleRuntime } from './particles/runtime'
 import { daylightRig } from '../course/sky'
@@ -209,14 +209,7 @@ export class Atmosphere {
     this.uniforms.ngSnowMap.value = null
     this.uniforms.ngSnowGrid.value.set(0, 0, 0, 0)
   }
-  update(
-    time: SceneTime,
-    cam: T.PerspectiveCamera,
-    focus: T.Vector3,
-    ball: Point,
-    motion?: Motion,
-    replay = false,
-  ) {
+  update(time: SceneTime, cam: T.PerspectiveCamera, focus: T.Vector3, ball: Point, snow?: SnowFrame) {
     // Keep sea-level haze on the horizon. A camera lifted to inspect a small
     // green should still be able to distinguish rail, turf and sand from above.
     const altitude = Math.max(1, cam.position.y - focus.y)
@@ -241,12 +234,12 @@ export class Atmosphere {
     if (this.weather === 'snow') {
       // Use the round clock, including the original shot time in a replay.
       u.ngAccumulation.value = time.reduced ? 0.55 : 1 - Math.exp(-Math.max(0, time.seconds) / 17)
-      if (motion && !this.tracks) this.tracks = new SnowTracks(this.site)
-      if (this.tracks) {
-        this.tracks.update(time.seconds, motion, replay)
+      if (snow) {
+        this.tracks ??= new SnowTracks(this.site)
+        this.tracks.update(snow)
         u.ngSnowMap.value = this.tracks.map
         u.ngSnowGrid.value.copy(this.tracks.grid)
-      }
+      } else if (this.tracks) this.clearTracks()
     } else if (this.tracks) this.clearTracks()
     if (time.reduced) u.wind.value.copy(u.current.value)
     else u.wind.value.set(time.wind.x, time.wind.z)

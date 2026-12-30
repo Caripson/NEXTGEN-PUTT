@@ -7,6 +7,7 @@ import { distance, isTrack, type Point } from '../course/model'
 import { aimMarks } from './aim'
 import { shows } from './particles/festival'
 import { shotEffects } from './shot-effects'
+import type { SnowFrame } from '../replay/snow'
 import type { Motion } from '../replay/flight'
 import type { WaterEntry } from '../replay/immersion'
 import type { Assist } from '../input/guide'
@@ -76,6 +77,7 @@ export interface Frame {
   pull?: BallPull
   meter?: number
   motion?: Motion
+  snow?: SnowFrame
   playbackRate?: number
   entry?: WaterEntry
   preview?: () => Preview | undefined
@@ -570,7 +572,7 @@ export class World {
     const entry = frame.entry
     this.particles.configure(this.particleMode, this.detail === 'low', t.reduced)
     this.air.impact(entry)
-    this.air.update(t, this.camera, focus, frame.ball, frame.motion, frame.playbackRate !== undefined)
+    this.air.update(t, this.camera, focus, frame.ball, frame.snow)
     const u = this.materials.uniforms
     if (entry?.active && !entry.sea) {
       u.ngPondEntry.value.set(entry.origin.x, entry.origin.z, entry.t, entry.force)

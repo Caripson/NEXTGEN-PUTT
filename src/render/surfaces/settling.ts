@@ -1,6 +1,5 @@
 import { coverGLSL } from '../particles/cover'
-import { HZ } from '../../simulation/world'
-import { refillSeconds } from './tracks'
+import { CUP } from '../../course/geometry'
 
 /** The upper deck shelters the lower lane, including the trim. */
 export const precipitation = `
@@ -20,20 +19,9 @@ export const furrows = `
   uniform sampler2D ngSnowMap;
   uniform vec2 ngSnowWind;
   uniform vec4 ngSnowGrid;
-  float pressureAt(ivec2 cell) {
-    vec4 mark=texelFetch(ngSnowMap,cell,0);
-    float time=dot(mark.rgb,vec3(1.,256.,65536.))*(255./${HZ.toFixed(1)});
-    return mark.a*clamp(1.-(ngSnowGrid.w-time)/${refillSeconds.toFixed(1)},0.,1.);
-  }
   float furrow(vec2 p){
     if(ngSnowGrid.z<=0.)return 0.;
-    // Interpolate pressure *after* aging each sample. Filtering the
-    // timestamp itself produces a hard edge around old and new marks.
-    vec2 uv=clamp((p-ngSnowGrid.xy)*ngSnowGrid.z-.5,vec2(0.),vec2(textureSize(ngSnowMap,0)-2));
-    ivec2 c=ivec2(uv);
-    vec2 f=fract(uv);
-    return mix(mix(pressureAt(c),pressureAt(c+ivec2(1,0)),f.x),
-               mix(pressureAt(c+ivec2(0,1)),pressureAt(c+ivec2(1,1)),f.x),f.y);
+    return texture2D(ngSnowMap,(p-ngSnowGrid.xy)*ngSnowGrid.zw).r;
   }
 `
 
@@ -51,13 +39,16 @@ export const edges = `
     float bank=smoothstep(.02,.47,mask.r);
     float mass=ngAccumulation*.50+.34*bank+1.6*(frost-.5);
     float dusting=smoothstep(.015,.515,mass);
-    float keepClear=(mouth?smoothstep(.17,.37,r):1.)*smoothstep(.059,.14,band);
+    float keepClear=(mouth?smoothstep(${CUP},${CUP + 0.055},r):1.)*smoothstep(.059,.14,band);
     float loose=(.066+.21*ngAccumulation+.65*dusting)*keepClear*shelter;
     // Leave the hue of rough and sand readable through the snow.
     if(mat>2.5)loose*=.46;
-    float pressure=furrow(p)*(1.-smoothstep(.018,.074,footprint));
-    float cut=smoothstep(.24,.91,pressure);
-    float lip=smoothstep(.035,.36,pressure)*(1.-smoothstep(.36,.63,pressure));
+    // Keep the rut readable as the celebration camera pulls back. Soften
+    // contrast only once it approaches subpixel size, after shaping the cut.
+    float pressure=furrow(p);
+    float visibility=1.-smoothstep(.064,.18,footprint);
+    float cut=smoothstep(.24,.91,pressure)*visibility;
+    float lip=smoothstep(.035,.36,pressure)*(1.-smoothstep(.36,.63,pressure))*visibility;
     float amount=loose*(1.-cut*.91);
     float crystal=grain(floor(p*411.))-.5;
     crystal*=1.-smoothstep(.0012,.004,footprint);

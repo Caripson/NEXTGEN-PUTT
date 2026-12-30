@@ -1,15 +1,13 @@
 import * as T from 'three'
 import { floorAt, patchAt, planeY, R, type Course } from '../../course/geometry'
 import { clamp } from '../../course/model'
-import type { Motion, Positions } from '../../replay/flight'
-import { HZ } from '../../simulation/world'
+import type { Positions } from '../../replay/flight'
+import type { SnowFrame } from '../../replay/snow'
 import { covered } from '../particles/cover'
 
-export const refillSeconds = 26
-
-/** The topmost exposed deck is the only one that can hold snow. Store
- * contact time in RGB (elapsed ticks, little endian) and pressure in A.
- * Only the rows crossed since the last frame need to reach the GPU. */
+/** Red holds the deepest contact on this hole. Green backs up completed
+ * strokes, so a rewind can undo just the current shot, including crossings.
+ * Three's partial DataTexture uploads use RGBA rows. */
 export class SnowTracks {
   readonly map: T.DataTexture
   readonly grid: T.Vector4
@@ -17,23 +15,27 @@ export class SnowTracks {
   private readonly width: number
   private readonly height: number
   private readonly scale: number
-  private stroke?: Motion['contacts'] | Positions
+  private completed: Positions[] = []
+  private current?: Positions
   private last = 0
-  private clock = 0
-  private start = 0
-  private replay = false
-  private origin = 0
+  private touched: number[] = []
 
   constructor(private course: Course) {
     const { minX, minZ, maxX, maxZ } = course.bounds
     const w = maxX - minX + 0.5,
       h = maxZ - minZ + 0.5
     this.scale = Math.min(72, 1536 / Math.max(w, h))
-    this.grid = new T.Vector4(minX - 0.25, minZ - 0.25, this.scale, 0)
     this.width = Math.ceil(w * this.scale)
     this.height = Math.ceil(h * this.scale)
+    this.grid = new T.Vector4(
+      minX - 0.25,
+      minZ - 0.25,
+      this.scale / this.width,
+      this.scale / this.height,
+    )
     this.data = new Uint8Array(this.width * this.height * 4)
     this.map = new T.DataTexture(this.data, this.width, this.height)
+    this.map.magFilter = this.map.minFilter = T.LinearFilter
     this.map.needsUpdate = true
   }
 
@@ -53,7 +55,7 @@ export class SnowTracks {
     return { x: (x - this.grid.x) * this.scale - 0.5, z: (z - this.grid.y) * this.scale - 0.5 }
   }
 
-  private roll(ax: number, az: number, bx: number, bz: number, tick: number) {
+  private roll(ax: number, az: number, bx: number, bz: number) {
     // Stamp the swept segment. At full power a single tick can span
     // several texels, especially on fast downhill ice.
     const dx = bx - ax,
@@ -73,62 +75,63 @@ export class SnowTracks {
         const pressure = Math.round(255 * (1 - distanceSq / (reach * reach)))
         if (pressure <= 0) continue
         const i = (z * this.width + x) * 4
-        const previous = data[i] + data[i + 1] * 256 + data[i + 2] * 65536
-        if (pressure <= data[i + 3] * (1 - (tick - previous) / (refillSeconds * HZ))) continue
-        data[i] = tick
-        data[i + 1] = tick >> 8
-        data[i + 2] = tick >> 16
-        data[i + 3] = pressure
+        if (pressure <= data[i]) continue
+        if (data[i] === data[i + 1]) this.touched.push(i)
+        data[i] = pressure
         dirty = true
       }
       if (dirty) this.map.addUpdateRange((z * this.width + left) * 4, (right - left + 1) * 4)
     }
   }
 
-  update(seconds: number, motion?: Motion, replay = false) {
-    const stamp = Math.round(seconds * HZ)
-    const elapsed = replay ? Math.round(motion?.cursor ?? 0) : Math.ceil(motion?.cursor ?? 0)
-    const key = motion?.contacts ?? motion?.track
-    const end = motion
-      ? Math.floor(Math.min(motion.cursor, motion.track.impact?.frame ?? motion.track.length))
-      : 0
-    // Rebuild only elapsed samples on a backwards seek. Distinct live
-    // strokes can cross old ruts, but a replay contains just its own shot.
-    const reset =
-      seconds < this.clock ||
-      replay !== this.replay ||
-      (replay && key !== this.stroke) ||
-      (key === this.stroke && end < this.last) ||
-      stamp - this.origin >= 0x1000000
-    if (reset) {
-      this.data.fill(0)
-      this.map.clearUpdateRanges()
-      this.map.needsUpdate = true
-      this.stroke = undefined
-      this.last = 0
-      this.origin = stamp >= 0x1000000 ? stamp - elapsed : 0
-    }
-    this.clock = seconds
-    this.grid.w = (stamp - this.origin) / HZ
-    this.replay = replay
-    if (!motion) return
-    if (this.stroke !== key) {
-      this.stroke = key
-      this.last = 0
-      this.start = Math.max(0, stamp - this.origin - elapsed)
-    }
+  private draw(track: Positions, end: number) {
     if (end <= this.last) return
-    let a = this.contact(motion.track, this.last)
+    let a = this.contact(track, this.last)
     for (let i = this.last + 1; i <= end; i++) {
-      const b = this.contact(motion.track, i)
-      if (a && b) this.roll(a.x, a.z, b.x, b.z, this.start + i)
+      const b = this.contact(track, i)
+      if (a && b) this.roll(a.x, a.z, b.x, b.z)
       a = b
     }
     this.last = end
-    if (this.map.updateRanges.length) {
-      // Upload all cleared texels after a seek. A single upload is also
-      // cheaper than hundreds of row transfers on a large frame skip.
-      if (reset || this.map.updateRanges.length > 256) this.map.clearUpdateRanges()
+  }
+
+  update({ paths, cursor }: SnowFrame) {
+    const active = paths.length - 1
+    let rebuild = false
+    if (this.completed.length > active || this.completed.some((path, i) => path !== paths[i])) {
+      this.data.fill(0)
+      this.completed.length = this.touched.length = this.last = 0
+      this.current = undefined
+      rebuild = true
+    }
+    if (
+      this.current &&
+      (this.current !== paths[this.completed.length] ||
+        (this.completed.length === active && cursor < this.last))
+    ) {
+      // Rewind the current shot without retracing every earlier stroke.
+      for (const i of this.touched) this.data[i] = this.data[i + 1]
+      this.touched.length = this.last = 0
+      rebuild = true
+    }
+    for (let i = this.completed.length; i <= active; i++) {
+      const track = paths[i]
+      const end = track.impact?.frame ?? track.length
+      if (i === active) {
+        this.current = track
+        this.draw(track, Math.floor(Math.min(cursor, end)))
+      } else {
+        // A dropped display frame may have skipped the end of the last shot.
+        this.draw(track, Math.floor(end))
+        for (const k of this.touched) this.data[k + 1] = this.data[k]
+        this.touched.length = this.last = 0
+        this.completed.push(track)
+      }
+    }
+    if (rebuild || this.map.updateRanges.length) {
+      // A seek must upload cleared texels too. Large frame skips are
+      // cheaper as one upload than hundreds of individual row transfers.
+      if (rebuild || this.map.updateRanges.length > 256) this.map.clearUpdateRanges()
       this.map.needsUpdate = true
     }
   }
