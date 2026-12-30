@@ -1,7 +1,7 @@
 import { Points, Mesh, Plane, Vector3, type Object3D, type Material } from 'three'
 import { DECK, R, type Course } from '../course/geometry'
 import { designBounds, objects } from '../course/objects'
-import { DEG, LEFT, RIGHT, type Part, type Point } from '../course/model'
+import { DEG, LEFT, RIGHT, type Part, type Place, type Point } from '../course/model'
 
 export { groundShift } from '../course/shore'
 
@@ -19,6 +19,11 @@ export function clearFoundation(c: Course, p: Part) {
     return false
   }
   return true
+}
+
+// The LED and the light it casts onto the lane share a colour.
+export function stripColour(place: Place, side: number) {
+  return place === 'tokyo' ? (side < 0 ? '#62ffff' : '#fd649f') : '#65f6f7'
 }
 
 // A terrace light is attached to a physical rail. Opening a side in the

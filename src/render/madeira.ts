@@ -62,7 +62,7 @@ function villa(art: Art, p: Point, yaw: number, scale: number) {
 export const madeira: Designer = (course, detail) => {
   const group = new T.Group(),
     stone = new Art('schist'),
-    plots = new Art({ mesh: 'grass', bush: 'leaves', crown: 'leaves', stone: 'leaves', taper: 'bark' }),
+    plots = new Art({ mesh: 'grass', bush: 'leaves', crown: 'leaves', taper: 'bark' }),
     garden = new Art({
       box: 'schist',
       hex: 'rock',
@@ -114,21 +114,31 @@ export const madeira: Designer = (course, detail) => {
     for (let k = 0; k < n; k++) {
       const field = tint(k % 2 ? '#648c39' : '#879442', 0.81 + 0.41 * rnd())
       for (let j = 0; j < steps; j++) {
-        const side = trace(k, j, true),
-          next = trace(k, j + 1, true)
-        stone.quad(trace(k, j, false), trace(k, j + 1, false), next, side, '#6f5947', '#b2a488')
-        if (k === n - 1)
-          plots.tri(side, next, place(base, k * s * 0.49, k * 1.02 + 1, k * 0.169), field)
-        else plots.quad(side, next, trace(k + 1, j + 1, false), trace(k + 1, j, false), field)
+        // Interpolate the contour between plantings without changing their spacing.
+        const side = trace(k, j, true)
+        for (const t of [j, j + 0.5]) {
+          const start = t === j ? side : trace(k, t, true)
+          const next = trace(k, t + 0.5, true)
+          stone.quad(trace(k, t, false), trace(k, t + 0.5, false), next, start, '#6f5947', '#b2a488')
+          if (k === n - 1)
+            plots.tri(start, next, place(base, k * s * 0.49, k * 1.02 + 1, k * 0.169), field)
+          else plots.quad(start, next, trace(k + 1, t + 0.5, false), trace(k + 1, t, false), field)
+        }
         if (veg <= 0 || rnd() > (far ? 0.49 : 0.84) * veg) continue
         const r = 0.387 + rnd() * (far ? 1.68 : 0.916)
         const plant = place(side, 0, 0.033)
         const color = tint(['#537430', '#42602e', '#607b34', '#839238'][j % 4], 0.647 + rnd() * 0.43)
         const front = !far && k > 0 && (j < steps * 0.277 || j > steps * 0.75)
         const leaves = front ? spray : grove
-        plots.put(far || low ? 'stone' : 'bush', plant, r * 1.14, r * 0.714, r * 1.248, color, j)
+        plots.put('bush', plant, r * 1.14, r * 0.714, r * 1.248, color, j)
         if (front || !low)
-          leaves.crown(plant, j * 137.508, r * 0.753, front ? 2 : 1, k % 2 ? 0xb9d396 : 0xdbeca3)
+          leaves.crown(
+            plant,
+            j * 137.508,
+            r * (far ? 0.935 : 0.826),
+            front ? 2 : 1,
+            k % 2 ? 0xb9d396 : 0xdbeca3,
+          )
         if (!front) continue
         if (k % 2 && j % 4 === 0) {
           flowers.tuft(plant, r * 0.86, 3, k % 3 ? '#ffcba8' : '#ffb9cf')

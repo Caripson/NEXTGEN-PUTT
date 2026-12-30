@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { WATER } from '../course/geometry'
-import { offset, point, seeded, type Point } from '../course/model'
+import { blend, offset, point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
 import { Foliage } from './foliage'
 import { sceneryBounds } from './clearance'
@@ -9,6 +9,7 @@ import { Tulips } from './tulips'
 import { house } from './props'
 import type { Designer } from './types'
 import { Mills } from './objects/mill'
+import { Boughs } from './objects/boughs'
 
 const turf = -0.31
 
@@ -54,28 +55,52 @@ function bridge(oak: Art, a: number, b: number, z: number) {
   oak.put('box', p(0, 0.35), 5, 0.18, 2, wood)
 }
 
-function willow(bark: Art, foliage: Foliage, p: Point, h: number, rnd: () => number, far: boolean) {
+function willow(
+  stems: Boughs,
+  garden: Art,
+  foliage: Foliage,
+  p: Point,
+  h: number,
+  rnd: () => number,
+  near: boolean,
+  low: boolean,
+) {
+  const sparse = low || !near
   const top = place(p, (rnd() - 0.5) * 0.084 * h, 0.355 * h)
-  bark.beam(p, top, 0.111 * h, '#604335', 'taper')
-  const n = far ? 4 : 9
+  // The head of a pollarded willow swells where the shoots fan out.
+  const trunk = stems.grow(
+    [
+      [place(p, 0, -0.02 * h), 0.158 * h],
+      [place(blend(p, top, 0.49), -0.016 * h, 0, 0.024 * h), 0.087 * h],
+      [top, 0.117 * h],
+      [place(top, 0.009 * h, 0.061 * h), 0.074 * h],
+      [place(top, -0.017 * h, 0.26 * h), 0.008 * h],
+    ],
+    '#694738',
+    sparse ? 6 : 10,
+    sparse ? 1 : 3,
+  )
+  const n = sparse ? 4 : 9
   for (let k = 0; k < n; k++) {
     const a = 137.508 * k + 31
     const tip = offset(top, a, (0.054 + 0.098 * rnd()) * h, 0, (0.224 + 0.26 * rnd()) * h)
-    bark.beam(top, tip, 0.022 * h, '#594333', 'taper')
-    const r = (far ? 0.42 : 0.243) * h * (0.89 + 0.44 * rnd())
-    bark.put(
-      far ? 'stone' : 'bush',
-      tip,
-      r,
-      r * 1.59,
-      r,
-      tint('#698a39', 0.61 + rnd() * 0.55),
-      k,
-      k * 0.125,
+    const root = trunk(0.47 + 0.23 * (k / n))
+    stems.grow(
+      [
+        [root, 0.036 * h],
+        [offset(blend(root, tip, 0.45), a, 0.041 * h, 0.016 * h), 0.019 * h],
+        [tip, 0.004 * h],
+      ],
+      '#62422e',
+      sparse ? 4 : 6,
+      sparse ? 1 : 2,
     )
-    if (!far) {
+    const r = (near ? (low ? 0.31 : 0.243) : 0.42) * h * (0.89 + 0.44 * rnd())
+    garden.put('bush', tip, r, r * 1.59, r, tint('#698a39', 0.61 + rnd() * 0.55), k, k * 0.125)
+    if (near) {
       foliage.crown(tip, a, r * 0.884, 2, 0xb6d5aa)
       foliage.drape(offset(tip, a, r * 0.31), a, r * 0.894, 0.283 * h)
+      if (k % 2 === 0) foliage.drape(offset(tip, a + 37, r * 0.51), a + 37, r * 0.72, 0.381 * h)
     }
   }
 }
@@ -83,7 +108,8 @@ function willow(bark: Art, foliage: Foliage, p: Point, h: number, rnd: () => num
 export const kinderdijk: Designer = (course, detail) => {
   const group = new T.Group(),
     field = new Art({ box: 'teak', taper: 'masonry', rod: 'teak', round: 'teak', orb: 'rock' }),
-    garden = new Art({ box: 'grass', stone: 'leaves', bush: 'leaves', taper: 'bark' }),
+    garden = new Art({ box: 'grass', bush: 'leaves', taper: 'bark' }),
+    stems = new Boughs(),
     path = new Art({ box: 'sand', block: 'granite' }),
     bank = new Art('masonry'),
     reeds = new Meadow('rush', detail),
@@ -144,7 +170,7 @@ export const kinderdijk: Designer = (course, detail) => {
         for (let l = 0; l < (low ? 1 : 3); l++) {
           const q = offset(crown, l * 137.5 + i * 79, l * 0.072 * size, 0, (0.044 - l * 0.083) * size)
           garden.put(
-            'stone',
+            'bush',
             q,
             size * 0.381,
             size * (0.768 - l * 0.107),
@@ -200,7 +226,7 @@ export const kinderdijk: Designer = (course, detail) => {
       const col = (i + (side < 0 ? 2 : 0)) % 4
       for (let j = 0; j < 3; j++) {
         const z = (j - 1) * 12
-        flowers.row(garden, at(0.83 + i * 1.02, turf + 0.091, z), 11.26, col + j, veg, j === 1 && i < 2)
+        flowers.row(garden, at(0.83 + i * 1.02, turf + 0.091, z), 11.26, col + j, veg, i === 0)
       }
     }
     for (let j = 0; j < 15 * veg; j++) {
@@ -208,12 +234,14 @@ export const kinderdijk: Designer = (course, detail) => {
       if (Math.abs(mid + z - end) < 3) continue
       const near = Math.abs(z) < 18
       willow(
+        stems,
         garden,
         spray,
         at(near ? 0.255 : 1.425, turf - 0.086, z),
         1.935 + rng() * 1.96,
         rng,
-        low || !near,
+        near,
+        low,
       )
     }
     for (let i = 0; i < (low ? 21 : 44) * veg; i++) {
@@ -231,7 +259,7 @@ export const kinderdijk: Designer = (course, detail) => {
     for (let i = 0; i < 51 * veg; i++) {
       const h = 2.43 + 3.777 * rnd()
       garden.put(
-        'stone',
+        'bush',
         point(-62 + rnd() * 124, 0.35 * h, z - 5 + 2 * rnd()),
         0.68 * h,
         h,
@@ -244,6 +272,7 @@ export const kinderdijk: Designer = (course, detail) => {
   group.add(
     field.build(true),
     garden.build(true),
+    stems.build(),
     path.build(true),
     flowers.build(),
     spray.build(false),

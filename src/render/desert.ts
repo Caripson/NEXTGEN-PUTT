@@ -1,10 +1,11 @@
 import { canyonBed } from '../course/shore'
 import { type Course } from '../course/geometry'
-import { clamp, point, offset, seeded, type Point } from '../course/model'
+import { blend, clamp, point, offset, seeded, type Point } from '../course/model'
 import { landscapeGrid } from './coast'
 import { sceneryBounds } from './clearance'
 import { tint, place, Art } from './art'
 import { Meadow } from './reeds'
+import { Boughs } from './objects/boughs'
 import type { Detail } from './types'
 
 /** Outside the sheltered lane, the bed rises towards the eroded valley.
@@ -73,12 +74,23 @@ export function redDesert(c: Course, detail: Detail) {
 }
 
 /** Flat thorn canopies are built from crooked, progressively thinner limbs. */
-function acacia(art: Art, base: Point, h: number, rng: () => number, detail: Detail) {
-  const n = detail === 'low' ? 5 : 8
+function acacia(art: Art, stems: Boughs, base: Point, h: number, rng: () => number, detail: Detail) {
+  const low = detail === 'low'
+  const n = low ? 5 : 8
   const p = place(base, -0.045 * h, 0.206 * h, 0.034 * h)
   const trunk = place(p, 0.085 * h, 0.173 * h, -0.021 * h)
-  art.beam(place(base, 0, -0.139 * h), p, 0.081 * h, '#4e2c1e', 'taper')
-  art.beam(p, trunk, 0.067 * h, '#593824', 'taper')
+  const bole = stems.grow(
+    [
+      [place(base, 0, -0.139 * h), 0.121 * h],
+      [p, 0.067 * h],
+      [trunk, 0.058 * h],
+      [place(trunk, 0.013 * h, 0.178 * h, -0.021 * h), 0.03 * h],
+      [place(trunk, -0.042 * h, 0.396 * h), 0.005 * h],
+    ],
+    '#653b27',
+    low ? 6 : 10,
+    low ? 2 : 3,
+  )
   for (let i = 0; i < n; i++) {
     const a = 137.51 * i
     const radius = h * (0.154 + 0.586 * rng())
@@ -86,26 +98,44 @@ function acacia(art: Art, base: Point, h: number, rng: () => number, detail: Det
     const elbow = offset(joint, a, radius * 0.314, 0.063 * h, 0.064 * h)
     const head = offset(elbow, a, radius * 0.164, 0, h * (0.269 - (0.164 * radius) / h))
     const tone = tint('#77482d', 0.673 + rng() * 0.642)
-    art.beam(trunk, joint, 0.049 * h, tone, 'taper')
-    art.beam(joint, elbow, 0.033 * h, tone, 'taper')
-    art.beam(elbow, head, 0.021 * h, tone, 'taper')
+    const limb = stems.grow(
+      [
+        [bole(0.39 + 0.31 * (i / n)), 0.046 * h],
+        [joint, 0.031 * h],
+        [elbow, 0.017 * h],
+        [head, 0.003 * h],
+      ],
+      tone,
+      low ? 5 : 7,
+      low ? 2 : 3,
+    )
     const leaf = tint('#768345', 0.612 + rng() * 0.67)
     for (let j = 0; j < 7; j++) {
       const tilt = rng() - 0.5
       const top = offset(head, a + 136 * j, (0.041 + 0.171 * rng()) * h, 0, tilt * h * 0.081)
-      art.beam(elbow, top, 0.009 * h, tone, 'taper')
+      const split = limb(0.36 + 0.056 * j)
+      stems.grow(
+        [
+          [split, 0.013 * h],
+          [offset(blend(split, top, 0.61), a + 136 * j, 0.035 * h, tilt * 0.07 * h), 0.007 * h],
+          [top, 0.0015 * h],
+        ],
+        tone,
+        4,
+        low ? 1 : 2,
+      )
       art.put(
         'bush',
         top,
-        0.41 * h,
-        0.128 * h,
-        0.281 * h,
+        (0.37 + 0.21 * tilt) * h,
+        (0.116 - 0.047 * tilt) * h,
+        (0.263 + 0.04 * Math.sin(i + j)) * h,
         leaf.clone().multiplyScalar(0.85 + tilt * 0.23),
         a + j,
         0,
         tilt * 0.25,
       )
-      if (detail !== 'low')
+      if (!low)
         for (let k = 0; k < 4; k++) {
           const q = offset(top, k * 131.78, h * rng() * 0.172, 0, h * (rng() * 0.091 - 0.025))
           art.put(
@@ -126,7 +156,8 @@ function acacia(art: Art, base: Point, h: number, rng: () => number, detail: Det
 export function desertLife(c: Course, detail: Detail, y: (x: number, z: number) => number) {
   const { minX, maxX, minZ, maxZ } = sceneryBounds(c)
   const grass = new Meadow('marram', detail === 'high' ? 'medium' : 'low')
-  const shrubs = new Art({ taper: 'bark', bush: 'leaves', leaf: 'leaves' })
+  const shrubs = new Art('leaves')
+  const stems = new Boughs()
   const debris = new Art({ clod: 'sandstone', stone: 'sandstone' })
   const veg = c.hole.conditions.vegetation
   const rnd = seeded(68846)
@@ -138,7 +169,7 @@ export function desertLife(c: Course, detail: Detail, y: (x: number, z: number) 
       [maxX + 5.33, maxZ - 2.4, 2.68],
       [maxX + 3.6, minZ - 5.01, 2.35],
     ].slice(0, Math.round(veg * 5)))
-      acacia(shrubs, point(x, y(x, z) - 0.091, z), height, rnd, detail)
+      acacia(shrubs, stems, point(x, y(x, z) - 0.091, z), height, rnd, detail)
   const piles = detail === 'low' ? 42 : 82
   for (let i = 0; i < piles; i++) {
     const x = i % 4 < 2 ? minX - 1.37 - 4.9 * rnd() : maxX + 1.36 + 4.9 * rnd()
@@ -167,5 +198,5 @@ export function desertLife(c: Course, detail: Detail, y: (x: number, z: number) 
       )
     }
   }
-  return [grass.build(), shrubs.build(), debris.build()]
+  return [grass.build(), shrubs.build().add(stems.build()), debris.build()]
 }

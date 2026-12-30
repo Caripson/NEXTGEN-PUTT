@@ -19,6 +19,7 @@ import {
   normalAngle,
   offset,
   point,
+  type Place,
   type Point,
 } from '../course/model'
 import { WATER_LAYER, WORLD_LAYER, DECOR_LAYER } from './types'
@@ -33,6 +34,28 @@ import type { Motion } from '../replay/flight'
 // several hundred metres to fit the course between the panels.
 export const MAX_CAMERA_RANGE = 1200
 export const baseFov = (w: number, h: number) => (h > w ? 61 : 52)
+// Height / setback at address. A lower eye reveals the skyline above the
+// flag. The tilt calculation below keeps the ball at the same touch point.
+const sightline: Record<Place, number> = {
+  tylosand: 0.353,
+  stockholm: 0.403,
+  vik: 0.344,
+  kinderdijk: 0.395,
+  madeira: 0.404,
+  wadi: 0.382,
+  kyoto: 0.424,
+  singapore: 0.392,
+  krabi: 0.405,
+  bagan: 0.298,
+  waitomo: 0.328,
+  bled: 0.299,
+  lofoten: 0.284,
+  tokyo: 0.36,
+  giza: 0.298,
+  cenote: 0.315,
+  highlands: 0.298,
+  rio: 0.298,
+}
 export const studioAngle = (inspect: boolean, pitch = 0) =>
   inspect ? clamp(0.84 + pitch, 0.23, 1.54) : Math.PI / 2 - 0.00001
 
@@ -408,21 +431,7 @@ export class Rig {
         const drop =
           clamp((ball.y - R - c.cup.y - 0.4) * climb, 0, 0.346) *
           (0.12 + 0.88 * run * run * (3 - 2 * run))
-        // At the castles, lighthouse and river banks, fit the full
-        // skyline above the passage without sacrificing pull distance.
-        const horizon =
-          place === 'giza' || place === 'bagan' || place === 'rio'
-            ? 0.298
-            : place === 'cenote' || place === 'waitomo'
-              ? 0.347
-              : place === 'highlands' || place === 'bled' || place === 'lofoten'
-                ? 0.321
-                : place === 'tylosand'
-                  ? 0.424
-                  : place === 'vik' || place === 'tokyo'
-                    ? 0.399
-                    : 0.52
-        const eye = Math.min(horizon, 0.52 - compact * 0.123)
+        const eye = Math.min(sightline[place], 0.52 - compact * 0.123)
         shiftY = frame.offsetY ?? (vertical ? (h < 680 ? 0.146 : 0.088) : compact * 0.115 + 0.029)
         shiftY -= Math.tan(0.229) * baseScale * (1 - wide)
         let pitch = Math.max(0.08, eye + frame.pitch) + drop

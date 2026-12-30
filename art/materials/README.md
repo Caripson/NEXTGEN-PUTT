@@ -7,6 +7,7 @@ NEXTGEN PUTT uses original, locally packaged material maps created with the buil
 | Prompt | What it supplies | WebP width · quality |
 | --- | --- | --- |
 | [teak](teak.txt) | Grain on pier planks, rails, decking and timber | 1024 · 84 |
+| [sugi](sugi.txt) | Wiped lacquer on Japanese cedar in Kyoto | 1536 · 88 |
 | [turf](turf.txt) | Fibres on playing surfaces | 896 · 82 |
 | [karst](karst.txt) | Limestone and rock grain | 1024 · 79 |
 | [schist](schist.txt) | Mortared stone and dark masonry | 1024 · 79 |

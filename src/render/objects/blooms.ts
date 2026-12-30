@@ -72,27 +72,30 @@ export function flowerGeometry(fine: boolean) {
   }
   const lobes = fine ? 11 : 7
   for (let l = 0; l < lobes; l++) {
-    const a = (l * 360) / lobes
+    const a = (l * 360) / lobes + Math.sin(2.14 * l) * 5
     const first = weights.length,
-      rows = fine ? 6 : 3
-    const edge = 0.172 + 0.018 * Math.sin(49.52 * l)
-    const cup = 0.059 + 0.035 * Math.cos(l * 2.7)
+      rows = fine ? 7 : 3,
+      half = fine ? 2 : 1
+    const edge = 0.153 + 0.024 * Math.sin(49.52 * l)
+    const cup = 0.036 + 0.038 * Math.cos(l * 2.7)
     for (let i = 0; i <= rows; i++) {
       const t = i / rows
-      const width = 0.011 + 0.073 * Math.sin(t * Math.PI * 0.96) ** 0.57
-      for (let k = -1; k <= 1; k++) {
+      const width = 0.007 + 0.054 * Math.sin(t ** 1.36 * Math.PI * 0.986) ** 0.56
+      for (let col = -half; col <= half; col++) {
+        const k = col / half
         const slit = 1 - Math.abs(k)
-        const spread = 0.026 + t * edge - 0.012 * t ** 4 * slit
+        const spread = 0.03 + t * edge - 0.007 * t ** 4 * slit
         const y =
           cup * t -
-          0.028 * Math.sin(t * 6.28) +
-          0.018 * Math.cos(t * 9 + l) * t +
-          0.18 * width * (1 - slit)
-        const q = top(a, spread, width * k + 0.029 * t * t, y)
-        const shade = 0.14 + 1.21 * t + 0.154 * slit + 0.134 * Math.cos(1.7 * l)
-        vertex(q, tint('#fffaf8', shade), t < 0.22 ? 0.889 : 0.998 - 0.172 * t ** 5, k, t, 1)
+          0.014 * Math.sin(t * 6.28) +
+          0.022 * Math.cos(t * 5 + l) * t +
+          0.014 * k * t * Math.sin(l) +
+          0.27 * width * k * k
+        const q = top(a, spread, width * k + 0.017 * t * t, y)
+        const shade = 0.28 + 0.87 * t + 0.134 * slit + 0.116 * Math.cos(1.7 * l)
+        vertex(q, tint('#fffaf8', shade), 0.997 - 0.086 * t ** 4, k, t, 1)
       }
-      if (i) bridge(first, 3, i)
+      if (i) bridge(first, half * 2 + 1, i)
     }
   }
   const facets = fine ? 15 : 8
@@ -138,11 +141,11 @@ export class Flowers {
         a = yaw + 137.508 * i
       const base = offset(p, a, h * u * spread)
       const scale = h * (0.83 - 0.259 * u + 0.364 * (rnd() - 0.5))
-      const rgb = tint(color, 0.66 + rnd() * 0.55)
+      const rgb = tint(color, 0.61 + rnd() * 0.55).offsetHSL(0.016 * Math.sin(i * 7.26), -0.04 * u, 0)
       flower.position.set(base.x, base.y, base.z)
       flower.scale.setScalar(scale)
       flower.rotation.set(
-        0.017 + u * 0.238,
+        0.017 + u * 0.238 + 0.18 * Math.cos(4.5 * i),
         Math.PI - a * DEG + 0.38 * Math.sin(i * 12.23),
         (rnd() - 0.5) * 0.338,
         'YXZ',
@@ -188,7 +191,15 @@ export function flowerMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Ma
        vFloret=floret;
        if (floret.z>0. || position.y>.905){
          vec3 node=vec3(-.0616,1.,.071);
-         transformed=node+(position-node)*(.713+.156*sin(bloom.w*1.41));
+         float maturity=.5+.5*sin(bloom.w*1.41);
+         vec3 delta=(position-node)*(.452+.28*maturity);
+         // Closed flowers rise around the centre. The tips of the more
+         // mature blooms open and curl back. Keep the anthers in place.
+         if(floret.z>.5) {
+           delta.y+=(.059-.092*maturity)*floret.y*floret.y;
+           delta.xz*=.77+.28*maturity;
+         }
+         transformed=node+delta;
        }
        vec2 field=ngGust*inversesqrt(1.+.081*dot(ngGust,ngGust));
        float phase=ngClock*2.42+dot(instanceMatrix[3].xz,vec2(.73,.88))+bloom.w*.63;
@@ -208,7 +219,7 @@ export function flowerMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Ma
        `,
         )
         shader.fragmentShader =
-          'uniform float ngDay; varying vec3 vFloret;\n' +
+          'uniform float ngDay; uniform vec3 ngSun; varying vec3 vFloret;\n' +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -223,8 +234,12 @@ export function flowerMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Ma
            outgoingLight*=.79+.15*ribs*s+.08*thread*fade;
            outgoingLight+=vec3(.279,.36,.069)*ngDay*(.43*midline+.141*vein*(1.-side))*fade;
          }else if(vFloret.z>.5){
-           outgoingLight*=1.+.118*thread*fade+.12*midline;
-           outgoingLight+=vec3(1.,.43,.04)*ngDay*.188*(1.-smoothstep(0.,.39,v));
+           vec3 sunlight=mat3(viewMatrix)*ngSun;
+           float back=max(0.,-dot(sunlight,normal));
+           float veins=sin(37.*s+6.*s*v+.67*thread);
+           outgoingLight*=1.+.089*veins*fade+.087*midline;
+           outgoingLight+=diffuseColor.rgb*ngDay*back*vec3(.69,.46,.39)*(.45+.73*v);
+           outgoingLight+=vec3(.69,.191,.014)*ngDay*.134*(1.-smoothstep(0.,.39,v));
          }
          outgoingLight+=diffuseColor.rgb*(.045+.117*ngDay);
          #include <opaque_fragment>

@@ -90,3 +90,43 @@ test('The erosion field is local to the places that use it, with themed rock in 
     }
   }
 })
+
+test('Loose boulders stay embedded in the rendered cliff, including beneath an overhang', () => {
+  const centre = new T.Vector3(),
+    nearest = new T.Vector3()
+  const triangle = new T.Triangle(),
+    matrix = new T.Matrix4()
+  for (const shape of ['karst', 'mesa', 'crag'] as const) {
+    for (const detail of ['low', 'medium', 'high'] as const) {
+      const relief = new Relief(detail, shape === 'karst')
+      relief.peak(shape, point(17, WATER - 0.29, -7), 4.6, 13.4, seeded(172))
+      const group = relief.build('headwall')
+      const wall = group.children.find((o) => o instanceof T.Mesh)
+      assert(wall instanceof T.Mesh)
+      const { index, attributes } = wall.geometry
+      assert(index)
+      let checked = 0
+      group.traverse((o) => {
+        if (!(o instanceof T.InstancedMesh) || o.material.userData.finish !== 'rock') return
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, matrix)
+          centre.setFromMatrixPosition(matrix)
+          let distance = Infinity
+          for (let k = 0; k < index.count && distance > 1e-5; k += 3) {
+            triangle.a.fromBufferAttribute(attributes.position, index.getX(k))
+            triangle.b.fromBufferAttribute(attributes.position, index.getX(k + 1))
+            triangle.c.fromBufferAttribute(attributes.position, index.getX(k + 2))
+            distance = Math.min(
+              distance,
+              triangle.closestPointToPoint(centre, nearest).distanceTo(centre),
+            )
+          }
+          assert(distance < 1e-5, shape + ' ' + detail + ': offset ' + distance)
+          checked++
+        }
+      })
+      assert(checked > 0)
+      disposeTree(group)
+    }
+  }
+})

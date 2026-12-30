@@ -552,6 +552,7 @@ export class World {
     const finish = frame.motion?.cup
     const t = {
       ...frame.time,
+      particlesOff: this.particleMode === 'off',
       detail: this.detail,
       plan: frame.view.mode === 'edit',
       inspect: frame.view.mode === 'inspect',

@@ -324,14 +324,21 @@ function kyoto() {
   for (const s of [-1, 1])
     for (const pos of [-2.7, -8.6, z - 1.48])
       add('decor', s * 2.85, pos, 0, { decor: 'lantern', height: 1.17 }, -0.23)
-  save('kyoto', 'Bamboo Split', 3, {
-    wind: 1.29,
-    bearing: 102,
-    gust: 0.28,
-    turf: '#579e55',
-    border: 'wood',
-    daylight: 0.73,
-  })
+  save(
+    'kyoto',
+    'Bamboo Split',
+    3,
+    {
+      wind: 1.29,
+      bearing: 102,
+      gust: 0.28,
+      turf: '#579e55',
+      border: 'wood',
+      daylight: 0.73,
+      petalDrag: true,
+    },
+    2,
+  )
 }
 function singapore() {
   add('tee', 0, 0, -13, {}, 4.2)

@@ -3,9 +3,46 @@ import { point, seeded, type Point } from '../course/model'
 import { WATER } from '../course/geometry'
 import { Art, place, tint } from './art'
 import { perimeter } from './coast'
-import { sceneryBounds, terraces } from './clearance'
+import { sceneryBounds, stripColour, terraces } from './clearance'
 import { Ensemble, LightField, tau } from './landscape'
+import { farShore } from './skyline'
 import type { Designer } from './types'
+
+/** Tapered steel lattice, two illuminated observation decks and a radio mast. */
+function spire(steel: Art, lights: Art, halos: LightField, base: Point, height: number, fine: boolean) {
+  const bays = fine ? 16 : 9
+  const joint = (j: number, side: number) => {
+    const u = j / bays,
+      a = (side * tau) / 6 + u * 0.76
+    const r = 0.31 + 1.14 * (1 - u) ** 1.68
+    return place(base, Math.cos(a) * r, height * u * 0.815, Math.sin(a) * r)
+  }
+  for (let j = 0; j < bays; j++) {
+    for (let i = 0; i < 6; i++) {
+      const p = joint(j, i)
+      lights.beam(p, joint(j + 1, i), 0.081, i % 2 ? '#40c5ff' : '#a9dbff', 'box')
+      steel.beam(p, joint(j + 1, i + 1), 0.055, '#c2d3ff', 'box')
+      if (fine) lights.beam(p, joint(j + 1, i - 1), 0.036, '#7559ca', 'box')
+    }
+  }
+  for (const [f, width] of [
+    [0.643, 1.76],
+    [0.805, 1.26],
+  ]) {
+    const floor = place(base, 0, f * height)
+    steel.put('round', floor, width, 0.59, width, '#253252')
+    lights.put('round', place(floor, 0, -0.21), width + 0.07, 0.079, width + 0.07, '#629fff')
+    lights.put('round', place(floor, 0, 0.19), width + 0.15, 0.131, width + 0.15, '#ffde9e')
+    halos.add(place(floor, 0, 0.19, width * 0.54), '#ffc994', 2.24, f)
+  }
+  const tip = place(base, 0, height)
+  lights.beam(tip, place(base, 0, height * 0.815), 0.105, '#71a9ef', 'box')
+  for (let i = 0; i < 5; i++) {
+    const width = 0.26 + 0.05 * i
+    lights.put('rod', place(tip, 0, -0.52 * i), width, 0.093, width, i % 2 ? '#c1e3ff' : '#ff364f')
+  }
+  halos.add(tip, '#ff224b', 2.15)
+}
 
 /** Neon by the canal. Piers, overhead catenary and all six carriages
  * sample the same smooth railway curve behind the far bank. */
@@ -27,6 +64,15 @@ export const tokyo: Designer = (course, detail) => {
   const high = Math.max(0, course.bounds.maxY),
     railY = high + 1.24
   const broadcaster = point(course.tee.x + 10.7, WATER, minZ - 21)
+  farShore(b, skyline, lights, near, 'tokyo')
+  spire(
+    metal,
+    lights,
+    lanterns,
+    point(course.tee.x - 1.89, WATER, minZ - 10.2),
+    railY - WATER + 11.85,
+    near,
+  )
   const building = (o: Point, w: number, d: number, h: number, i: number, distant = false) => {
     const ink = tint(['#21364e', '#383459', '#294762', '#28314d', '#382c51'][i % 5], 0.7 + rnd())
     const colour = colors[i % colors.length]
@@ -131,7 +177,7 @@ export const tokyo: Designer = (course, detail) => {
     )
     for (const s of sides) {
       const strip = place(p, s * p.width! * 0.5, 0, -p.length! * 0.5)
-      lights.put('box', place(strip, 0, 0.14), 0.116, 0.024, p.length!, s < 0 ? '#62ffff' : '#fd649f')
+      lights.put('box', place(strip, 0, 0.14), 0.116, 0.024, p.length!, stripColour('tokyo', s))
       metal.put('box', place(strip, s * 0.096, -0.179), 0.236, 0.36, p.length!, '#223753')
       lights.put(
         'box',
@@ -198,6 +244,18 @@ export const tokyo: Designer = (course, detail) => {
       metal.beam(track(x, 0, -0.866), track(x, 2.4, -0.866), 0.103, '#524458')
       metal.beam(track(x, 2.33, -0.866), track(x, 2.33, 0.62), 0.073, '#524458')
       metal.beam(track(x, 2.267), track(x + 8, 2.267), 0.024, '#524458')
+      if (near) {
+        const cable = (j: number) => track(x + j, 2.38 + 0.016 * (j - 4) ** 2)
+        metal.beam(track(x, 2.33, -0.866), cable(0), 0.049, '#8892ab', 'box')
+        for (let i = 0; i < 8; i += 2) {
+          metal.beam(cable(i), cable(i + 2), 0.026, '#808395', 'box')
+          metal.beam(cable(i), track(x + i, 2.267), 0.019, '#60729a', 'box')
+        }
+      }
+      const lamp = track(x, 0.17, 0.938)
+      metal.put('box', lamp, 0.17, 0.41, 0.127, '#5d5363')
+      lights.put('box', place(lamp, 0, 0.064, 0.067), 0.117, 0.116, 0.05, '#ffa134')
+      lanterns.add(place(lamp, 0, 0.064, 0.14), '#ff7634', 1.31, x)
     }
   }
   const cars = Array.from({ length: near ? 6 : 4 }, (_, i) => {

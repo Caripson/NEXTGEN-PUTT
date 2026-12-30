@@ -72,6 +72,11 @@ export function shoot() {
     const course = compile(source)
     const ball = startBall(course)
     const env = course.hole.conditions
+    // Frame the approach through the torii in the playable shot camera.
+    // Keep the map and the Studio landscape preview on their normal cameras.
+    const garden = id === 'kyoto' && (format === 'wide' || narrow)
+    const approach = narrow ? 23 : 35.26
+    if (garden) Object.assign(ball, offset(course.cup, approach, -1.2, 0, ball.y - course.tee.y))
     await world.load(course, isExpedition(id) ? singleFlag(source) : flagFor(env.place))
     const seconds = id === 'krabi' ? 4.4 : id === 'neon-cascade' || id === 'tokyo' ? 2.54 : 2.9
     const aerial = format === 'aerial'
@@ -80,7 +85,9 @@ export function shoot() {
       (card && (isStarter || !isExample)) ||
       (extra?.parts.some((p) => p.kind === 'curve' && Math.abs(p.turn ?? 0) > 140) &&
         !extra.parts.some((p) => p.kind === 'ramp'))
-    fill.intensity = Math.max(0, 0.84 - env.daylight) * 3.42
+    // Dense foliage shades the Kyoto deck. Lift the small map enough
+    // to show the two routes even at thumbnail size.
+    fill.intensity = Math.max(0, (id === 'kyoto' ? 1.16 : 0.84) - env.daylight) * 3.42
     fill.visible = !!survey && !extra && fill.intensity > 0
     const frame = {
       time: {
@@ -91,9 +98,15 @@ export function shoot() {
         reduced: false,
       },
       view: {
-        mode: aerial ? ('top' as const) : survey && !extra ? ('preview' as const) : ('menu' as const),
-        yaw: 0,
-        zoom: 1,
+        mode: garden
+          ? ('shot' as const)
+          : aerial
+            ? ('top' as const)
+            : survey && !extra
+              ? ('preview' as const)
+              : ('menu' as const),
+        yaw: garden ? approach : 0,
+        zoom: garden ? 0.5 : 1,
         pitch: 0,
         focus: ball,
         locked: false,
@@ -110,6 +123,7 @@ export function shoot() {
     world.camera.clearViewOffset()
     world.rig.reset()
     world.rig.update = (c, v, delta, w, h) => {
+      if (garden) return usual(c, v, delta, w, h)
       if (aerial) {
         const { minX, maxX, minZ, maxZ } = c.bounds
         const yaw = maxZ - minZ > maxX - minX ? -90 : 0

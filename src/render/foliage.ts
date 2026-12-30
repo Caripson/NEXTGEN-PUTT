@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { offset, seeded, type Point } from '../course/model'
 import { Art, place, tint, type Paint } from './art'
+import { cherrySurface } from './objects/sakura'
 import type { Detail } from './types'
 import type { Materials, Species } from './surfaces/library'
 
@@ -30,8 +31,9 @@ export class Foliage {
     amplitude: number,
   ) {
     const first = this.positions.length / 3,
-      slender = this.species === 'spruce'
-    const across = 2,
+      slender = this.species === 'spruce',
+      cherry = this.species === 'sakura' && !this.dyed
+    const across = cherry && this.detail === 'high' ? 3 : 2,
       length = this.detail === 'high' && !slender ? 3 : 2
     const gust = this.rand() * 6.28,
       twist = this.rand() - 0.5
@@ -43,12 +45,13 @@ export class Foliage {
         belly = 4 * v * (1 - v)
       for (let j = 0; j <= across; j++) {
         const s = j / across - 0.5
+        const curl = cherry ? 0.064 * Math.sin(gust + 4 * v + s * 8) - 0.59 * s * s : 0
         const tip = offset(
           p,
           yaw,
           run * v + width * (twist * s * v * 0.24 + Math.abs(s) * 0.27),
           width * (s + v * v * sway),
-          rise * v + arch * belly + width * (twist * s * 0.39 - Math.abs(s) * 0.156),
+          rise * v + arch * belly + width * (twist * s * 0.39 - Math.abs(s) * 0.156 + curl),
         )
         this.positions.push(tip.x, tip.y, tip.z)
         this.uv.push(reflect ? 0.5 - s : 0.5 + s, v)
@@ -65,6 +68,7 @@ export class Foliage {
   }
   tuft(p: Point, size: number, count: number, paint: Paint = 0xffffff) {
     const grass = this.species === 'marram',
+      cherry = this.species === 'sakura' && !this.dyed,
       spray = this.species === 'spray'
     const n = Math.max(
       2,
@@ -76,7 +80,7 @@ export class Foliage {
       const root = offset(p, a, size * this.rand() * 0.14, 0, -0.055 * size)
       const scale = size * (0.72 + this.rand() * 0.46)
       const run = scale * (grass ? 0.06 + this.rand() * 0.17 : 0.22 + this.rand() * 0.55)
-      const h = scale * (grass ? 0.96 : 0.92 - (0.45 * run) / scale)
+      const h = scale * (grass ? 0.96 : 0.92 - ((cherry ? 0.569 : 0.45) * run) / scale)
       const color = tint(paint, 0.72 + this.rand() * 0.52)
       this.bough(
         root,
@@ -84,10 +88,34 @@ export class Foliage {
         run,
         h,
         scale * (0.86 + this.rand() * 0.232),
-        scale * (grass ? 0.042 : 0.163),
+        scale * (grass ? 0.042 : cherry ? 0.194 : 0.163),
         color,
         scale * (spray ? 0.134 : grass ? 0.159 : 0.071),
       )
+    }
+  }
+  /** A ten-spoke cup around a fixed calyx. The five pitches turn up at
+   * the petal seams. UVs outside the branch tile use the flower mask. */
+  blossom(p: Point, yaw: number, pitch: number, r: number, cup: number, colour: T.Color) {
+    const first = this.positions.length / 3
+    const gust = yaw * 0.073 + pitch * 4.1
+    this.positions.push(p.x, p.y, p.z)
+    this.colours.push(colour.r, colour.g, colour.b)
+    this.flex.push(gust, 0)
+    this.uv.push(2.5, 0.5)
+    const cs = Math.cos(pitch),
+      sn = Math.sin(pitch)
+    for (let k = 0; k < 10; k++) {
+      const t = (Math.PI * k) / 5
+      const x = Math.cos(t + gust),
+        y = Math.sin(t + gust)
+      const lift = cup + (k % 2 ? 0.19 : 0) + 0.11 * Math.sin(t * 3 + gust)
+      const q = offset(p, yaw, r * (lift * cs - y * sn), r * x, r * (lift * sn + y * cs))
+      this.positions.push(q.x, q.y, q.z)
+      this.colours.push(colour.r, colour.g, colour.b)
+      this.flex.push(gust, r * 0.16)
+      this.uv.push(2.5 + 0.5 * Math.cos(t), 0.5 + 0.5 * Math.sin(t))
+      this.indices.push(first, first + 1 + k, first + 1 + ((k + 1) % 10))
     }
   }
   fir(wood: Art, p: Point, h: number, far = false, colour: Paint = 0xe4faf3) {
@@ -295,8 +323,12 @@ export class Foliage {
     mat.userData.dyed = this.dyed
     mat.userData.species = this.species
     const mesh = new T.Mesh(geo, mat)
+    // On Medium retain the cut-out shadows of near overhanging branches.
+    // Far groves opt out explicitly when built.
     mesh.castShadow =
-      (this.detail === 'high' || (this.species === 'frond' && this.detail !== 'low')) && castShadow
+      castShadow &&
+      (this.detail === 'high' ||
+        (this.detail === 'medium' && ['spray', 'sakura', 'frond'].includes(this.species)))
     mesh.receiveShadow = castShadow
     // The alpha-tested foreground can mask the much denser distant canopy.
     mesh.renderOrder = castShadow ? -4 : -1
@@ -329,9 +361,13 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
   }
   mat.map = map
   const palm = mat.userData.species === 'frond'
+  const cherry = !mat.userData.dyed && mat.userData.species === 'sakura'
+  const blossom = mat.userData.species === 'sakura' || mat.userData.species === 'bougainvillea'
   const bind = (m: T.Material, depth: boolean) => {
     m.customProgramCacheKey = () =>
-      (depth ? 'ng-bough-z' : 'ng-bough') + (palm ? '-palm' : '') + (mat.userData.dyed ? '-dyed' : '')
+      (depth ? 'ng-bough-z' : 'ng-bough') +
+      (palm ? '-palm' : cherry ? '-sakura' : blossom ? '-bloom' : '') +
+      (mat.userData.dyed ? '-dyed' : '')
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, kit.uniforms)
       shader.vertexShader =
@@ -356,7 +392,14 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
           transformed.y+=flex.y*air*(.067*vane+edge*.15*flutter);
           transformed.xz+=flex.y*vec2(ngGust.y,-ngGust.x)*(.071*vane+edge*.076*flutter);
         `
-            : ''
+            : `
+          // A rolling gust curls the two sides at different times. The
+          // base stays pinned and the depth pass sees the same silhouette.
+          float drift=sin(ngClock*2.6+dot(position.xz,vec2(.73,.41))+uv.x*2.1);
+          float air=min(4.,length(ngGust));
+          transformed.y+=flex.y*air*(.064*drift+.044*wave);
+          transformed.xz+=flex.y*.055*drift*vec2(-ngGust.y,ngGust.x);
+        `
         }
       `,
         )
@@ -370,6 +413,11 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
           float value=dot(sap.rgb,vec3(.21,.72,.07));
           diffuseColor*=vec4(vec3(clamp(.22+value*2.35,.17,1.3)),sap.a);
         `,
+        )
+      if (cherry)
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          cherrySurface(depth),
         )
       if (palm) {
         // A coconut leaflet tears from its side towards the rib. Keep the
@@ -402,8 +450,34 @@ export function leafMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
             '#include <opaque_fragment>',
             `
         vec3 toSun=normalize(mat3(viewMatrix)*ngDisc);
-        float transmitted=pow(max(0.,dot(-normalize(vViewPosition),toSun)),3.);
-        outgoingLight+=diffuseColor.rgb*vec3(1.,.959,.719)*(.095+.661*transmitted)*(.42+.58*ngDay);
+        float transmitted=pow(max(0.,dot(-normalize(vViewPosition),toSun)),4.);
+        // Lambert's incident directional light already includes visibility
+        // from the shadow map. Light through a leaf must respect it too.
+        float light=0.;
+        #if NUM_DIR_LIGHTS > 0
+          light=clamp(directLight.color.r*.28,0.,1.45);
+        #endif
+        float thin=mix(.53,1.29,vMapUv.y)+.41*(1.-diffuseColor.a);
+        float through=thin*light*transmitted;
+        ${
+          cherry
+            ? `
+        vec3 pigment=diffuseColor.rgb;
+        float silk=smoothstep(.04,.67,pigment.r);
+        outgoingLight+=pigment*vec3(1.33,.97,.88)*(.277+.59*transmitted+through)*ngDay;
+        outgoingLight+=vec3(.39,.181,.076)*through*silk;
+        `
+            : blossom
+              ? `
+        vec3 pigment=diffuseColor.rgb;
+        outgoingLight+=pigment*vec3(1.46,.86,.92)*(.19+.58*transmitted+through)*ngDay;
+        outgoingLight+=vec3(.18,.05,.024)*through*pigment.r;
+        `
+              : `
+        outgoingLight+=diffuseColor.rgb*vec3(1.11,1.,.58)*(.071+.23*transmitted+1.31*through)*(.33+.67*ngDay);
+        outgoingLight+=vec3(.14,.099,.011)*through*smoothstep(.04,.31,diffuseColor.g);
+        `
+        }
         #include <opaque_fragment>
       `,
           )

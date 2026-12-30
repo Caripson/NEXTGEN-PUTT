@@ -134,6 +134,9 @@
                   "spray"
                 ]
               },
+              "petalDrag": {
+                "type": "boolean"
+              },
               "sky": {
                 "type": "object",
                 "properties": {

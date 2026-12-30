@@ -14,6 +14,7 @@ import {
   trims,
 } from '../course/model'
 import { normalize, WATER } from '../course/geometry'
+import { localWeather } from '../course/weather'
 import { isAnimal, canRoute, cruise } from '../course/fauna'
 import { MAX_PARTS } from '../course/format'
 import { pigments } from '../course/finishes'
@@ -447,9 +448,18 @@ function Environment({ g }: { g: Game }) {
         value={env.weather ?? ''}
         change={(weather) => d.conditions({ weather: weather || undefined })}
       />
-      {env.weather && env.weather !== 'clear' && (
+      {localWeather(env).name === 'petals' ? (
+        <div className="prop-field">
+          {t.petalDrag}
+          <Switch
+            name={t.petalDrag}
+            value={!!env.petalDrag}
+            change={(enabled) => d.conditions({ petalDrag: enabled || undefined })}
+          />
+        </div>
+      ) : env.weather && env.weather !== 'clear' ? (
         <small className="weather-note">{t.weatherInfo}</small>
-      )}
+      ) : null}
       <NumberField
         name={t.par}
         value={d.hole.par}

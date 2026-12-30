@@ -12,6 +12,9 @@ import { batches, local, buildKit } from './objects/kit'
 import { wildlife } from './objects/wildlife'
 import { plant } from './objects/plants'
 import { bamboo, boulder, clump } from './props'
+import { archedBamboo, drumBridge, overhang, pagoda, templeHills } from './kyoto-garden'
+import { fernFronds } from './objects/understory'
+import { lip, runout } from '../course/plunge'
 import type { Designer } from './types'
 
 export const kyoto: Designer = (course, detail) => {
@@ -39,11 +42,19 @@ export const kyoto: Designer = (course, detail) => {
     // Only the near branches need the high-resolution, animated cutout
     // shadow pass. Keep the distant canopy in a separate indexed buffer.
     branches = new Foliage('spray', detail),
+    shade = detail === 'medium' ? new Foliage('spray', 'high') : branches,
     canopy = new Foliage('spray', detail === 'high' ? 'medium' : detail),
     kit = batches(detail !== 'low'),
     rnd = seeded(497)
   const bounds = sceneryBounds(course)
   const { minX, maxX, minZ, maxZ } = bounds
+  const middle = (minX + maxX) / 2
+  const axis = (d: number) => middle + 0.102 * d + 0.21 * Math.sin(d * 0.65)
+  const span = (d: number) => 2.43 + 0.42 * Math.cos(d * 0.71 - 0.12)
+  const clearing = (p: Point, margin: number) => {
+    const d = minZ - p.z
+    return d > 0 && Math.abs(p.x - axis(d)) < Math.max(span(d), d * 0.195) + margin
+  }
   const veg = course.hole.conditions.vegetation,
     high = detail !== 'low'
   const toros: Lantern[] = []
@@ -60,6 +71,8 @@ export const kyoto: Designer = (course, detail) => {
     for (let i = 0; i < 34; i++) {
       const x = side < 0 ? minX - 2.25 - rnd() : maxX + 2.25 + rnd()
       const q = point(x, -0.97, minZ - 4 + i * 0.92)
+      // Leave the outlet open all the way to the lower pool.
+      if (side > 0 && i >= 5 && i <= 8) continue
       boulder(garden, q, 1.57 + rnd() * 1.25, rnd, '#6a665e')
       if (i % 9 === 2) toro(place(q, 0, 0.78))
       if (veg > 0) {
@@ -86,10 +99,72 @@ export const kyoto: Designer = (course, detail) => {
         canopy.tuft(place(top, 0, -0.55), 2.69, 3, 0x9aca83)
       }
     }
+    // At the crossover, bend an upper tier of leaves towards the lane
+    // without blocking the elevated green or the camera behind the ball.
+    if (veg && maxZ - minZ > 14 && course.bounds.maxY < 2.1) {
+      const root = point(side < 0 ? minX - 2.95 : maxX + 2.95, WATER, maxZ - 13.93 + side * 0.63)
+      const elbow = place(root, -side * 1.41, 4.21, 0.17)
+      const tip = place(elbow, -side * 3.79, 4.71, 1.52)
+      stalks.beam(root, elbow, 0.153, '#6d9049', 'cane')
+      stalks.beam(elbow, tip, 0.114, '#839748', 'cane')
+      for (let j = 0; j < 5; j++) {
+        const base = blend(elbow, tip, 0.21 + j * 0.159)
+        const end = place(base, -side * (1.97 - 0.26 * j), -0.25, 0.51 * Math.cos(j))
+        if (end.y < course.bounds.maxY + 2.3) continue
+        stalks.beam(base, end, 0.037, '#6d9049', 'taper')
+        shade.tuft(end, 1.98, 7, 0xb7d771)
+        shade.tuft(base, 1.91, 7, 0xace583)
+      }
+    }
   }
 
-  // The koi pond is enclosed by a shaded bank, not a strip of open sea.
-  // Place the next grove on the same rising profile as its roots.
+  const fall = point(maxX + 2.86, WATER, minZ + 2.14)
+  const yaw = 74
+  const ferns = veg ? kit.green : new Art('blade')
+  const addFall = (q: Point, height: number, id: string, yaw: number, fine: boolean) => {
+    const fixture = { ...part('decor', id, q.x, q.z, q.y, yaw), height, color: '#b8e4dc' }
+    // Both lips use the same mist and water sheet draw. Swap the tropical
+    // understory for native bamboo sprays and the mossy garden stone.
+    kit.fall.add({
+      ...local(kit, fixture, fine && !!veg),
+      stone: kit.court,
+      broadleaf: branches,
+      green: ferns,
+    })
+  }
+  const lower = 1.53,
+    upper = 0.93
+  addFall(fall, lower, 'lower-fall', yaw, detail === 'high')
+  const shelf = offset(fall, yaw, -0.064 * lower, 0.104, lip * lower)
+  addFall(offset(shelf, 112, runout * upper), upper, 'upper-fall', 112, false)
+  const waterline = seeded(808)
+  for (const s of [-1, 1]) {
+    const p = offset(fall, yaw, 0.77, s * 1.13, 0.84)
+    boulder(garden, p, 2.43, rnd, '#424137')
+    if (veg) branches.tuft(place(p, -0.61, 0.56), 1.04, 6, 0xbcdd8c)
+    for (let i = 0; i < 14; i += high ? 1 : 2) {
+      const size = 0.27 + 0.57 * waterline()
+      const k = i / 14
+      const q = offset(fall, yaw, -0.66 + k * 0.93, s * (0.63 + waterline() * 0.31), k * 1.98)
+      boulder(garden, q, size, waterline, '#444341')
+      if (veg && i % 3 === 1)
+        fernFronds(kit.leaves, place(q, -0.16, 0.11), 126 * i, size * 0.92, '#8abd4c', waterline, false)
+    }
+  }
+  if (veg) {
+    overhang(kit, place(fall, 0.3, 0.92, 1.61), high)
+    for (let i = 0; i < 11; i++) {
+      const p = place(fall, 1.4 + waterline() * 1.2, 0, waterline() * 4.41 - 2.4)
+      bamboo(forest, p, 7 + waterline() * 5.32, waterline, true, '#718741')
+      branches.tuft(place(p, 0, 0.79), 1.92, 6, 0xc0e889)
+    }
+  }
+  const shrine = place(fall, 1.75, 1.74, -2.36)
+  boulder(garden, place(shrine, 0, -1.34), 2.82, waterline, '#414544')
+  toro(shrine)
+
+  // Excavate a meandering channel through the central bank, leaving
+  // shallows under the bridge and an opening in the far ridge.
   const bank = (u: number, d: number) => {
     const p = perimeter(bounds, u, d)
     const hummock = Math.sin(p.x * 0.62 + p.z * 0.47) * Math.sin(p.x * 0.85 - p.z * 0.33)
@@ -102,12 +177,26 @@ export const kyoto: Designer = (course, detail) => {
       T.MathUtils.smoothstep(d, shore - 0.23, shore + 1.5) * (1.57 + 0.51 * hummock) +
       Math.max(0, d - 4.65) * T.MathUtils.smoothstep(d, 3.8, 14) * ridge +
       0.5 * Math.sin(p.x + p.z * 1.58) * Math.min(1, d / 8)
+    const depth = minZ - p.z
+    if (depth > 0) {
+      const x = Math.abs(p.x - axis(depth))
+      const w = span(depth)
+      const inner =
+        WATER - 0.58 + T.MathUtils.smoothstep(x, w - 0.6, w + 0.56) * (1.29 + hummock * 0.24)
+      const floor = T.MathUtils.lerp(
+        inner,
+        0.92 + 0.21 * hummock,
+        T.MathUtils.smoothstep(depth, 16, 29),
+      )
+      const slope = T.MathUtils.smoothstep(x, w + 0.04 * depth, w + 2.26 + 0.63 * depth)
+      p.y = T.MathUtils.lerp(floor, p.y, slope)
+    }
     return p
   }
   const hi = detail === 'high'
   const terrain = landscapeGrid(
-    hi ? 136 : high ? 100 : 64,
-    high ? 26 : 14,
+    hi ? 192 : high ? 144 : 96,
+    high ? 33 : 22,
     (u, v) => {
       const far = Math.max(0, (v - 0.79) / 0.21)
       const p = bank(u, 1.63 + v ** 1.7 * 23.4 + 1350 * far ** 4)
@@ -119,6 +208,11 @@ export const kyoto: Designer = (course, detail) => {
     'grove',
   )
   group.add(terrain)
+  const center = point(axis(15), WATER, minZ - 15)
+  drumBridge(cedar, garden, center, high)
+  const temple = point(axis(39) + 1.4, 0.78, minZ - 39)
+  pagoda(cedar, temple, high)
+  group.add(templeHills(temple, high))
   const groves = seeded(305)
   const shape = seeded(1917)
   const crown = (center: Point, size: number, hue: T.Color, turn: number) => {
@@ -140,11 +234,18 @@ export const kyoto: Designer = (course, detail) => {
       )
     }
   }
+  for (let i = 0; i < (high ? 71 : 38) * veg; i++) {
+    const x = 26 * (shape() - 0.5)
+    const h = 0.67 + shape() * 1.21 + Math.abs(x) * 0.11
+    const p = place(temple, x, 0.29, 2.45 + shape() * 4.05)
+    crown(p, h, tint('#445938', 0.71 + shape() * 0.54), shape())
+  }
   for (let i = 0; i < (hi ? 154 : high ? 116 : 80) * veg; i++) {
     const d = 4.45 + 17.5 * groves() ** 1.28
     const base = bank(groves(), d)
     const size = Math.min(d * 0.43 - 1.27, 0.786 + groves() * d * 0.287)
     const green = tint(i % 2 ? '#386e39' : '#46784d', 0.5 + 0.76 * groves())
+    if (clearing(base, size * 1.13 + 0.54)) continue
     crown(place(base, 0, size * 0.21), size, green, 5 * groves())
     if (high && d < 17.9) canopy.tuft(place(base, 0, size * 0.282), size * 1.34, 4, 0x89b89e)
     if (i % 2 === 0 || d < 9.92) continue
@@ -159,12 +260,14 @@ export const kyoto: Designer = (course, detail) => {
   for (let i = 0; i < spaces * veg; i++) {
     const edge = bank((i + 0.17 + shape() * 0.6) / Math.max(1, spaces * veg), 3.27 + 2.3 * shape())
     const h = 0.742 + 1.168 * shape()
+    if (clearing(edge, 0.27)) continue
     canopy.tuft(place(edge, 0, -h * 0.19), h, 6, i % 2 ? 0x9ec979 : 0x87aca2)
     if (high) canopy.tuft(place(edge, 0, -h * 0.091), h * 0.579, 5, 0xa9c892)
   }
   for (let i = 0; i < (high ? 185 : 89) * veg; i++) {
     const z = i % 3 === 0 ? maxZ + 3 + rnd() * 10.33 : minZ - 3 - rnd() * 9.45
     const p = point((minX + maxX) / 2 + (rnd() - 0.5) * (maxX - minX + 19), WATER, z)
+    if (clearing(p, 1.26)) continue
     const top = bamboo(forest, p, 5 + 11 * rnd(), rnd, true)
     if (i % 2 === 0) {
       const row = z < minZ && z >= minZ - 5.8 ? branches : canopy
@@ -192,8 +295,33 @@ export const kyoto: Designer = (course, detail) => {
     )
     lotus(garden, p, 0.143 + 0.1 * rnd(), i * 137.508, i % 3 === 0, hi)
   }
-  const gate = point((minX + maxX) / 2, -1, minZ - 2.75)
-  const paving = new Art('rock')
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 27; i++) {
+      const d = 3.38 + i * 0.61
+      const q = point(axis(d) + s * (span(d) + 0.13 + rnd() * 0.32), WATER - 0.107, minZ - d)
+      const w = 0.39 + 0.99 * rnd()
+      boulder(garden, q, w, rnd, '#534f44')
+      if (!veg) continue
+      canopy.tuft(place(q, s * 0.23, w * 0.31), 0.54 + rnd() * 0.49, 5, 0xa0c878)
+      if (i === 9 || i === 20) {
+        plant(
+          local(
+            kit,
+            {
+              ...part('decor', 'bridge-tree' + s + i, q.x + s * 0.61, q.z, -0.37),
+              decor: 'sakura',
+              height: 2.28 + rnd() * 0.67,
+              yaw: s * 31,
+            },
+            high,
+          ),
+        )
+      }
+    }
+  }
+  const gate = point(middle, -1, minZ - 2.75)
+  if (veg) archedBamboo(stalks, shade, gate)
+  const paving = new Art('garden')
   for (const s of [-1, 1]) {
     for (let i = 0; i < 15; i++) {
       const q = place(gate, s * (3.52 + i * 0.72), 0, rnd() * 2.38 - 1.6)
@@ -203,7 +331,7 @@ export const kyoto: Designer = (course, detail) => {
           local(
             kit,
             {
-              ...part('decor', 'arch' + s, q.x, q.z, -0.114),
+              ...part('decor', 'arch' + s, q.x + s * 0.32, q.z, -0.114),
               decor: 'sakura',
               height: 4.29,
               yaw: s * 14,
@@ -274,12 +402,14 @@ export const kyoto: Designer = (course, detail) => {
   group.add(bulbs.mesh, banks, paving.build(false), garden.build(), candle.build(false))
   buildKit(banks, kit)
   banks.add(canopy.build(false), forest.build(false), cedar.build(), branches.build(), grove)
+  if (shade !== branches) banks.add(shade.build())
   return {
     group,
     foreground: new SceneryCut(banks, []),
     update(t) {
       const glow = (t.ambience ?? course.hole.conditions).lights
-      bulbs.update(glow * (0.139 + Math.max(0, 0.74 - t.daylight) * 1.32), t.seconds, t.reduced)
+      bulbs.update(glow * (0.31 + Math.max(0, 0.74 - t.daylight) * 1.32), t.seconds, t.reduced)
+      kit.fall.update(t)
       swim(t)
     },
   }

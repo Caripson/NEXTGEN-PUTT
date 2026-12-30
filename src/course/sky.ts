@@ -2,7 +2,7 @@ import { DEG, clamp, skies, type Panorama, type Place, type Conditions } from '.
 
 export function skyFor(place: Place, panorama?: Panorama): Panorama {
   if (panorama) return panorama
-  if (['krabi', 'vik', 'lofoten', 'bagan'].includes(place)) return 'rays'
+  if (['krabi', 'vik', 'lofoten', 'bagan', 'kyoto'].includes(place)) return 'rays'
   if (['giza', 'wadi', 'singapore', 'tokyo', 'waitomo'].includes(place)) return 'glow'
   return 'cumulus'
 }
@@ -19,7 +19,10 @@ export function daylightRig(c: Conditions, offset: number, aspect: number, day: 
   const moons = mode === 'local' ? 0 : night * night * (3 - 2 * night)
   const noon =
     skyFor(c.place, c.sky?.panorama) === 'cumulus' ? 0.55 * clamp((day - 0.57) / 0.42, 0, 1) ** 2 : 0
-  const pitch = (day * day * 0.42 - 0.039) / Math.hypot(1, framed) + noon
+  // Keep the low garden sun in the small opening under the torii. An
+  // explicit sky still uses the full altitude range of the Studio clock.
+  const elevation = c.place === 'kyoto' && !c.sky ? 0.346 : 0.42
+  const pitch = (day * day * elevation - 0.039) / Math.hypot(1, framed) + noon
   const height = pitch * (1 - moons) + (0.113 + 0.074 * day) * moons
   const phase = c.sky?.phase ?? 0.5
   return {

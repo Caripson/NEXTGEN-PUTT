@@ -18,6 +18,10 @@ Each track compiles to height planes over triangles and finite rail segments. A 
 | Sand | 4.70 | 0.04 |
 | Rough | 2.55 | 0.105 |
 
+With `conditions.petalDrag` enabled and petals active, the [solver](../src/simulation/petals.ts) uses a fixed seed to place landing sites on exposed, level felt at least 0.72 m from the tee and 0.48 m from the cup. A settled petal adds up to 0.25 m/s² of rolling resistance at its centre. The extra resistance falls to zero at 34 mm. Only the strongest contact counts where petals overlap.
+
+Wind shapes the [flight](../src/render/particles/landings.ts). The simulation tick determines when each petal lands and lifts off. Reduced motion and disabled particles keep settled petals visible during play. [Regression tests](../tests/petal-drag.test.ts) check the contact timing, Worker result and recorded replay.
+
 Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Rolling angular velocity uses the local surface normal crossed with the tangent velocity, divided by the ball radius. It integrates into a unit quaternion used by live play and recorded highlights. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate has two posts, an overhead lintel and four radial blades clipped at the current sphere height. The blade speed at the contact changes the outgoing velocity.
 
 ## Drawing, timing and contact

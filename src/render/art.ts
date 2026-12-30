@@ -31,7 +31,7 @@ const shape = (kind: Form, count = 1) => {
   // Retain every placed object. Reduce tessellation only where hundreds of
   // decorative instances would otherwise dominate an entire mobile frame.
   if (count > 448) {
-    if (kind === 'crown' || kind === 'bush') return irregular(0.16, 0.71, 7, 5)
+    if (kind === 'crown' || kind === 'bush') return irregular(0.108, 0.91, 8, 5)
     if (kind === 'clod' || kind === 'block')
       return irregular(kind === 'clod' ? 0.113 : 0.05, kind === 'clod' ? 0.55 : 0.29, 8, 6)
     if (kind === 'orb') return new T.IcosahedronGeometry(0.5, 0)
@@ -47,9 +47,9 @@ const shape = (kind: Form, count = 1) => {
     case 'lip':
       return moulding(kind === 'lip')
     case 'bush':
-      return irregular(0.224, 0.84, 7, 5)
+      return count > 128 ? irregular(0.12, 0.92, 9, 6) : irregular(0.139, 0.91, 12, 8)
     case 'crown':
-      return irregular(0.18, 0.72)
+      return count > 128 ? irregular(0.13, 0.89, 12, 8) : irregular(0.145, 0.88, 16, 11)
     case 'clod':
       return irregular(0.123, 0.57)
     case 'block':
@@ -57,7 +57,7 @@ const shape = (kind: Form, count = 1) => {
     case 'box':
       return new T.BoxGeometry()
     case 'rod':
-      return new T.CylinderGeometry(0.5, 0.5, 1, 8)
+      return new T.CylinderGeometry(0.5, 0.5, 1, count < 60 ? 16 : 8)
     case 'round':
       return new T.CylinderGeometry(0.5, 0.5, 1, 24)
     case 'hex': {
@@ -69,7 +69,7 @@ const shape = (kind: Form, count = 1) => {
     case 'culm':
       return culm(kind === 'culm' && count <= 180)
     case 'taper':
-      return new T.CylinderGeometry(0.39, 0.5, 1, 8)
+      return new T.CylinderGeometry(0.39, 0.5, 1, count < 64 ? 16 : 8)
     case 'cone':
       return new T.ConeGeometry(0.5, 1, 8)
     case 'stone':
@@ -87,6 +87,9 @@ const shape = (kind: Form, count = 1) => {
 function irregular(rough: number, rounding: number, w = 13, h = 9) {
   const g = new T.SphereGeometry(0.5, w, h)
   const p = g.getAttribute('position')
+  // Keep the wavelengths of the lobes longer than the mesh spacing,
+  // particularly on the small shrubs in the distance.
+  const frequency = rounding > 0.8 ? Math.min(0.81, w / 17) : 1
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i),
       y = p.getY(i),
@@ -94,13 +97,26 @@ function irregular(rough: number, rounding: number, w = 13, h = 9) {
     const displacement =
       1 +
       rough *
-        (0.66 * Math.sin(x * 17 + y * 9) +
-          0.49 * Math.sin(y * 12 - z * 18) +
-          0.45 * Math.sin(z * 12 + x * 9))
+        (0.66 * Math.sin((x * 17 + y * 9) * frequency) +
+          0.49 * Math.sin((y * 12 - z * 18) * frequency) +
+          0.45 * Math.sin((z * 12 + x * 9) * frequency))
     const curve = (a: number) => Math.sign(a) * 0.5 * (2 * Math.abs(a)) ** rounding * displacement
     p.setXYZ(i, curve(x), curve(y), curve(z))
   }
   g.computeVertexNormals()
+  // SphereGeometry duplicates the longitude seam and both poles for UVs.
+  // Share the lighting across those splits after displacing the surface.
+  const normal = g.getAttribute('normal')
+  const average = new T.Vector3(),
+    v = new T.Vector3()
+  for (let row = 0; row <= h; row++) {
+    const first = row * (w + 1)
+    const step = row === 0 || row === h ? 1 : w
+    average.set(0, 0, 0)
+    for (let i = first; i <= first + w; i += step) average.add(v.fromBufferAttribute(normal, i))
+    average.normalize()
+    for (let i = first; i <= first + w; i += step) normal.setXYZ(i, average.x, average.y, average.z)
+  }
   return g
 }
 interface Instance {

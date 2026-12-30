@@ -47,10 +47,14 @@ void main(){
   float strength=smoothstep(.08,.36,day)*(1.-storm*.94);
   float nearSun=1.-smoothstep(.43,.88,day);
   float radius=mix(.013,.031,nearSun);
-  vec3 gold=mix(vec3(1.,.50,.165),vec3(.95,.88,.68),dayMix);
-  col+=gold*strength*(.26*exp(-3.52*d)+.64*exp(-13.5*d)+.88*exp(-36.*d));
+  float sunset=(1.-smoothstep(.085,.29,sun.y))*strength;
+  vec3 gold=mix(vec3(1.,.50,.165),vec3(.95,.88,.68),dayMix*(1.-sunset));
+  // Keep the solar disc hotter than the surrounding sky. Summing several
+  // lobes into an 8-bit target otherwise clips the entire cloud to white.
+  col*=mix(vec3(1.),vec3(.97,.73,.60),sunset*exp(-1.3*d));
+  col+=gold*strength*(.14*exp(-3.52*d)+.33*exp(-13.5*d)+.42*exp(-36.*d));
   col=mix(col,vec3(1.,.995,.866),strength*(1.-smoothstep(radius-.001,radius+.002,d)));
-  col+=vec3(1.,.77,.5)*exp(-23.*d)*strength*.38;
+  col+=vec3(1.,.77,.5)*exp(-35.*d)*strength*.14;
   if(storm>.01){
     float mass=smoothstep(.53,.94,density);
     vec3 slate=mix(vec3(.23,.275,.315),vec3(.78,.826,.85),mass);
@@ -72,7 +76,7 @@ void main(){
 }
 `
 export const oceanFragment = `
-uniform float time,day,reflecting,desert,storm,cavern,veil,visibility;
+uniform float time,day,reflecting,desert,storm,cavern,veil,visibility,shelter;
 uniform vec4 ngStrike;
 uniform vec3 ngBelow;
 uniform vec4 ngNight;
@@ -82,7 +86,7 @@ uniform vec3 hazeColor;
 uniform vec2 pocket;
 #endif
 uniform vec3 sun,deep,shallow,horizon;
-uniform vec2 wind;
+uniform vec2 wind,current;
 uniform sampler2D reflection,ngWave,ngContact,ngShoreMap,ngCliff,ngRefract;
 uniform vec4 ngShore;
 uniform vec4 ngPlan;
@@ -110,7 +114,10 @@ void main(){
     color*=.37+.73*day;
   } else {
     float speed=length(wind);
-    vec2 a=p+wind*.041*sin(.46*time);
+    // The lee shore suppresses the long swell. Short ripples continue to
+    // travel downwind, so a reflected lamp breaks into moving slivers.
+    float lee=shelter*(1.-.5*storm);
+    vec2 a=p-current*(.029*time+.041*sin(.46*time));
     vec4 tide=texture2D(ngWave,a*.011+time*vec2(.004,.003));
     vec2 swell=texture2D(ngWave,a*vec2(.055,.122)+vec2(.019,-.023)*time+.011*tide.xy).xy;
     vec2 crossSea=texture2D(ngWave,a*vec2(.152,.221)+vec2(-.031,.057)*time+.039*swell.yx).zw;
@@ -118,6 +125,11 @@ void main(){
     float amp=(.091+.017*min(speed,7.)+storm*.09)*(1.-.41*cavern);
     vec2 slope=(swell-.5)*vec2(.79,1.66)+(crossSea-.5)*1.12+(capillary-.5)*.81;
     slope+=(tide.xw-.5)*.84;
+    slope*=1.-.63*lee;
+    vec2 heading=current/max(.2,length(current));
+    float ripple=dot(p,heading)*34.-time*(2.43+length(current)*.79)+8.*swell.g+4.*crossSea.g;
+    float resolved=1.-smoothstep(.76,3.8,fwidth(ripple));
+    slope+=heading*sin(ripple)*resolved*lee*(.027+.124*capillary.r);
     // The impact lives in world space. Wave normals perturb both the actual
     // reflection and the light fallback, even while the shot clock is held.
     float strikeTime=ngStrike.z;
@@ -160,7 +172,7 @@ void main(){
     }
     if(reflecting>.5&&projectPos.w>.025){
       vec2 screen=projectPos.xy/projectPos.w*.5+.5;
-      vec2 shift=(slope+tilt*5.)*vec2(.047,.14)*(.82+amp*3.)*(1.-.53*smoothstep(8.,45.,dist));
+      vec2 shift=(slope+tilt*5.)*vec2(.029,.119)*(.82+amp*3.)*(1.-.57*smoothstep(8.,45.,dist));
       vec2 uv=screen+shift;
       vec2 edge=min(vec2(1.)-uv,uv);
       float visible=smoothstep(.0,.053,min(edge.x,edge.y));
@@ -174,11 +186,13 @@ void main(){
     float lagoon=clamp(.19+.28*tide.r-.25*fres+.41*mask.b,0.,.53);
     vec3 sunlit=mix(vec3(.83,.78,.94),vec3(.95,1.14,1.08),smoothstep(.06,.68,day));
     base=mix(base,base*sunlit+vec3(.0,.075,.061)*day,lagoon);
-    color=mix(base,reflected,.23+.69*fres);
+    float mirrorWeight=mix(.23+.69*fres,.37+.54*sqrt(fres),lee*reflecting);
+    color=mix(base,reflected,mirrorWeight);
     strength*=1.-ngNight.y;
-    color+=vec3(1.,.57,.183)*streak*strength*(.72+max(0.,slope.y)*.86);
+    float facets=smoothstep(.22,.6,capillary.r+.56*(crossSea.g-.5));
+    color+=vec3(1.,.52,.173)*streak*strength*(.23+.72*facets)*(1.-.27*lee);
     color+=vec3(.38,.57,.928)*ngNight.y*ngNight.w*(.423*streak+flash+.12*pow(max(0.,dot(ray,sun)),129.))*(1.-veil);
-    color+=vec3(1.,.84,.49)*strength*(flash*2.7+.3*pow(max(0.,dot(ray,sun)),140.));
+    color+=vec3(1.,.78,.44)*strength*facets*(flash*2.7+.34*pow(max(0.,dot(ray,sun)),140.));
     float glitter=pow(max(0.,dot(ray,sun)),376.);
     float spark=smoothstep(.04,.31,capillary.x*crossSea.y);
     color+=vec3(.96,.91,.67)*glitter*strength*.45*spark;
@@ -249,7 +263,7 @@ void main(){
       wake*=.57+.43*lace+.18*smoothstep(.12,.42,abs(foamBed.x-foamBed.y));
       color+=undertow*vec3(.039,.133,.079)*(.19+.81*day)*(1.-fres);
       color*=1.-.24*rim.x*limits;
-      color=mix(color,mix(vec3(.33,.4,.52),vec3(.9,.985,.965),day)*(.68+.56*foamBed.g),limits*min(.89,wake));
+      color=mix(color,mix(vec3(.33,.4,.52),vec3(.9,.985,.965),day)*(.68+.56*foamBed.g),limits*min(.89,wake)*(1.-.85*lee));
     }
     if(cavern>.5){
       vec2 caustic=p*.34+.13*slope;

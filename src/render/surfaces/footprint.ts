@@ -4,6 +4,7 @@ import { finishOf, outline } from '../../course/contour'
 import { R, type Course } from '../../course/geometry'
 import type { Point } from '../../course/model'
 import { area } from '../../course/triangulate'
+import { terraces } from '../clearance'
 
 /** One auxiliary mirror per hole, even for an imported course with many
  * painted pools and decks. Prefer water over timber, then the largest flat
@@ -13,7 +14,10 @@ export function reflectingSurface(c: Course, wet = weatherFor(c.hole.conditions)
   const flat = new Set<number>()
   // A thin film on short pile only needs a reflection pass in the
   // presence of bright neon. Dry felt, rough and sand stay diffuse.
-  const neon = wet && c.hole.parts.some((p) => p.kind === 'decor' && p.decor === 'neonSign')
+  const neon =
+    wet &&
+    (c.hole.parts.some((p) => p.kind === 'decor' && p.decor === 'neonSign') ||
+      [...terraces(c).values()].some((sides) => sides.length))
   const add = (y: number, weight: number) => {
     const plane = Math.round(y * 100) / 100
     weights.set(plane, (weights.get(plane) ?? 0) + weight)

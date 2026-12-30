@@ -210,6 +210,28 @@ test('The landscape gallery stays legible when rotated. A new landscape and weat
   expect(issues).toEqual([])
 })
 
+test('Kyoto keeps the petal setting through weather changes, undo and export', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const issues = await begin(page)
+  await page.goto('./play/?studio=kyoto')
+  await button(page, 'Environment').tap()
+  const toggle = page.getByRole('switch', { name: 'Petals slow the ball' })
+  const weather = page.getByLabel('Atmosphere', { exact: true })
+  await expect(toggle).toBeChecked()
+  await toggle.tap()
+  await expect(toggle).not.toBeChecked()
+  await button(page, 'Undo').tap()
+  await expect(toggle).toBeChecked()
+  await weather.selectOption('clear')
+  await expect(toggle).toHaveCount(0)
+  await weather.selectOption('petals')
+  await expect(toggle).toBeChecked()
+  const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Export').tap()])
+  const h = readCourse(await readFile(await download.path(), 'utf8')).holes[0]
+  expect(h.conditions).toMatchObject({ place: 'kyoto', weather: 'petals', petalDrag: true })
+  expect(issues).toEqual([])
+})
+
 test('Paint a grove with a single undo. Hide scenery on the plan then inspect and export it', async ({
   page,
 }, info) => {

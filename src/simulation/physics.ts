@@ -23,6 +23,7 @@ import { pendulumSurface } from '../course/kinematics'
 import { DEG, clamp, point, type Part, type Point, type Surface, type Trim } from '../course/model'
 import { isRotating, slideVelocity } from '../course/obstacles'
 import { DT, HZ, windAt } from './world'
+import { petalResistance } from './petals'
 
 /** One command for the keyboard, touch, CPU and deterministic recovery. */
 export interface Shot {
@@ -394,6 +395,7 @@ function integrate(c: Course, s: Simulation, dt: number, wx: number, wz: number,
         // almost balances the surface. Blend into the existing breakaway
         // friction at low speed. On level ground preserve the measured roll.
         let roll = resistance
+        if (c.hole.conditions.petalDrag && b.surface === 'felt') roll += petalResistance(c, b, s.tick)
         if (v < 0.58 && (dx || dz)) {
           const load = Math.min(1, (g * g * (dx * dx + dz * dz)) / (resistance * resistance))
           const fade = 1 - v / 0.58

@@ -15,6 +15,7 @@ export interface SceneTime {
   daylight: number
   detail: Detail
   reduced: boolean
+  particlesOff?: boolean
   survey?: boolean
   inspect?: boolean
   plan?: boolean

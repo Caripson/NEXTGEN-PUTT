@@ -59,6 +59,14 @@ Välj **Platsens väder** i byggaren för att få den lokala rörelsen. Välj **
 | Singapore | Dis över takens kanter | Högländerna | Ljungblommor i sidvind |
 | Krabi | Solbelyst stänk och enstaka blad | Rio | Gula ipêblommor |
 
+### Körsbärsblom i Kyoto
+
+Från sista greenen i [Bamboo Split](https://caripson.github.io/NEXTGEN-PUTT/play/?match=kyoto) syns den välvda bron genom porten. Vrid kameran längs sargen för att se ljuset följa ådringen i det lackade cederträet. På **Mellan** och **Hög** kan du också se solstrålar mellan grenarna när **Volymetriska ljusstrålar** är på.
+
+I den uppdaterade banan kan ett kronblad som lagt sig på den plana filten bromsa bollen lite. Vid utslaget och närmast koppen är filten fri. Samma blad påverkar slaget även i en repris. Om du stänger av väderpartiklarna syns fortfarande bladen som ligger på filten.
+
+I Course Studio väljer du **Kronblad bromsar bollen** under **Ljus och vind**. Funktionen kräver att det faller kronblad på platsen. Inställningen är av i äldre banfiler.
+
 ### Vattenfall och berg
 
 [![Vattenfallet vid Cenote Dive](screens/1.3/falls.jpg)](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=cenote-dive)

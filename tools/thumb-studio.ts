@@ -75,7 +75,8 @@ export async function thumbnails(sets: boolean, ids: readonly (Example | Tool)[]
       {
         tick: 62,
         wind: windAt(env, 0, 120),
-        seconds: 1,
+        // Catch the tail on its return stroke so the two fins are distinct.
+        seconds: key === 'koi' ? 0.63 : 1,
         daylight: 0.53,
         detail: 'high',
         reduced: false,
@@ -124,12 +125,15 @@ export async function thumbnails(sets: boolean, ids: readonly (Example | Tool)[]
     render()
     // Fit the visible silhouette, including fronds and overhangs.
     const pixels = ctx.getImageData(0, 0, 240, 160).data
+    // Thin tips are translucent in the first, zoomed-out pass. Include
+    // the reeds, fins, lighthouse finial and wisps of flame in the frame.
+    const threshold = key === 'reeds' ? 4 : ['koi', 'tower', 'fire'].includes(key) ? 18 : 104
     let minX = 240,
       minY = 160,
       maxX = 0,
       maxY = 0
     for (let i = 3; i < pixels.length; i += 4)
-      if (pixels[i] > 104) {
+      if (pixels[i] > threshold) {
         const x = (i >> 2) % 240,
           y = Math.floor(i / 960)
         minX = Math.min(minX, x)

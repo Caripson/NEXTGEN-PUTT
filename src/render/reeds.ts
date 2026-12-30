@@ -182,21 +182,33 @@ export class Meadow {
 }
 
 export function reedMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Materials) {
+  const tulip = mat.userData.tulip
   const bind = (m: T.Material, depth: boolean) => {
-    m.customProgramCacheKey = () => (depth ? 'ng-reed-z' : 'ng-reed')
+    m.customProgramCacheKey = () => (tulip ? 'ng-tulip' : 'ng-reed') + (depth ? '-z' : '')
     m.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, kit.uniforms)
       shader.vertexShader =
+        (tulip ? '#define NG_TULIP\n' : '') +
         `
         attribute vec2 blade;
         uniform vec2 ngGust;
         uniform float ngClock;
+        #ifdef NG_TULIP
+          attribute vec2 petal;
+          varying vec2 vPetal;
+        #endif
       ` +
         shader.vertexShader.replace(
           '#include <begin_vertex>',
           `
         #include <begin_vertex>
         vec3 root=instanceMatrix[3].xyz;
+        #ifdef NG_TULIP
+          // A stable variation in opening, from a tight bud to a flared cup.
+          float opening=sin(dot(root.xz,vec2(48.76,35.81)));
+          transformed.xz+=(position.xz-vec2(.013,0.))*petal.y*petal.y*.31*opening;
+          vPetal=petal;
+        #endif
         vec3 localWind=vec3(ngGust.x,0.,ngGust.y)*mat3(instanceMatrix);
         float speed=length(ngGust);
         localWind/=max(length(localWind),.001);
@@ -207,6 +219,7 @@ export function reedMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
         )
       if (!depth)
         shader.fragmentShader =
+          (tulip ? '#define NG_TULIP\nvarying vec2 vPetal;\n' : '') +
           'uniform vec3 ngDisc;uniform float ngDay;\n' +
           shader.fragmentShader.replace(
             '#include <opaque_fragment>',
@@ -214,6 +227,14 @@ export function reedMaterial(mesh: T.Mesh, mat: T.MeshLambertMaterial, kit: Mate
         vec3 back=normalize(mat3(viewMatrix)*ngDisc);
         float rim=pow(max(0.,dot(-normalize(vViewPosition),back)),3.);
         outgoingLight+=vec3(1.,.945,.684)*diffuseColor.rgb*(.148+.56*rim)*(.26+.74*ngDay);
+        #ifdef NG_TULIP
+          // Fine radial streaks disappear before they alias in distant rows.
+          float vein=4.2*vPetal.x+.16*sin(4.3*vPetal.y);
+          float resolved=1.-smoothstep(.19,.62,fwidth(vein));
+          float silk=cos(6.283*vein)*resolved*smoothstep(.04,.44,vPetal.y);
+          outgoingLight*=1.+.115*silk;
+          outgoingLight+=diffuseColor.rgb*vec3(.24,.119,.052)*vPetal.y*vPetal.y*rim;
+        #endif
         #include <opaque_fragment>
       `,
           )

@@ -1,11 +1,13 @@
 import * as T from 'three'
-import { terraces, sceneryBounds } from './clearance'
+import { terraces, sceneryBounds, stripColour } from './clearance'
 import { WATER } from '../course/geometry'
 import { point, seeded, type Point } from '../course/model'
 import { Art, place, tint } from './art'
 import { ObservationWheels } from './objects/wheel'
 import { lightTree } from './objects/lightTree'
 import { viaduct } from './traffic'
+import { farShore } from './skyline'
+import { LightField } from './landscape'
 import { ginger } from './botany'
 import { halos, type Lantern } from './objects/lamps'
 import { clump } from './props'
@@ -19,11 +21,14 @@ export const singapore: Designer = (course, detail) => {
     lights = new Art(),
     roof = new Art({ bush: 'leaves', box: 'alloy', mesh: 'leaves', clod: 'leaves', crown: 'leaves' }),
     rnd = seeded(70023)
-  const { minX, maxX, minZ, maxZ } = sceneryBounds(course)
+  const bounds = sceneryBounds(course)
+  const { minX, maxX, minZ, maxZ } = bounds
   const cx = (minX + maxX) / 2,
     cz = (minZ + maxZ) / 2
   const veg = course.hole.conditions.vegetation
   const high = detail !== 'low'
+  const glints = new LightField()
+  farShore(bounds, salon, lights, high, 'singapore')
   function tower(p: Point, h: number, w: number, d: number, close = false) {
     const dark = tint(
       ['#1a2954', '#343668', '#332b52', '#1a4460'][Math.floor(rnd() * 4)],
@@ -45,7 +50,7 @@ export const singapore: Designer = (course, detail) => {
         for (let k = 0; k < 8 * veg; k++) {
           const q = place(p, w * 0.67 * (k % 2 ? 1 : -1), 0.749, d * (k / 7 - 0.5))
           city.put('taper', place(q, 0, 0.28), 0.093, 0.762, 0.093, rib)
-          roof.put('stone', place(q, 0, 0.718), 0.863, 0.713, 0.784, '#2d6d5f')
+          roof.put('bush', place(q, 0, 0.718), 0.863, 0.713, 0.784, '#2d6d5f')
         }
     }
     if (!close && style === 1) {
@@ -147,29 +152,67 @@ export const singapore: Designer = (course, detail) => {
       )
     }
   }
+  // The cantilever and its planted promenade sit just above the luminous
+  // tree crowns when seen from the opening terrace.
   const bay = point(cx + 3.49, WATER, minZ - 21)
+  const height = 8.18
   for (const s of [-1, 0, 1]) {
     const p = place(bay, s * 5.1)
-    tower(p, 11.67, 3.84, 4.71, true)
+    tower(p, height, 3.65, 4.71, true)
     for (let j = 0; j < 21; j++) {
-      const o = place(p, 0, 0.592 + j * 0.565, 2.411 - 0.058 * j)
-      city.put('box', o, 4.03, 0.115, 1.31, '#706d83')
+      const o = place(p, 0, ((j + 0.74) * height) / 21, 2.136 + 0.83 * (1 - j / 21) ** 2)
+      city.put('box', o, 3.78, 0.079, 1.03, '#706d83')
       lights.put(
         'box',
-        place(o, 0, 0.065, 0.63),
-        3.93,
-        0.038,
+        place(o, 0, 0.061, 0.49),
+        3.71,
+        0.034,
         0.06,
-        tint('#e0b288', 0.43 + 0.58 * rnd()),
+        tint('#ffbf8b', 0.39 + 0.74 * rnd()),
       )
     }
-    city.put('box', place(p, 0, 5.82, -2.14), 4.09, 12.4, 0.62, '#9b95ad', 0, 0.12)
+    for (const k of [-1, 1]) {
+      const top = place(p, k * 1.86, height, 2.67)
+      const base = place(p, k * 1.86, 0, 3.46)
+      city.beam(base, top, 0.128, '#bbc5d5', 'box')
+      lights.beam(place(base, 0, 0, 0.068), place(top, 0, 0, 0.068), 0.046, '#ffe2b4', 'box')
+    }
+    city.put('box', place(p, 0, height * 0.5, -2.14), 3.93, height, 0.62, '#9b95ad', 0, 0.12)
   }
-  city.put('orb', place(bay, 0.86, 12.49), 21.43, 2.26, 6.34, '#6d6c95')
-  lights.put('orb', place(bay, 0.86, 12.94), 20.31, 1.32, 6.17, '#ffc079')
-  city.put('box', place(bay, 0.46, 13.43), 14.79, 0.58, 4.45, '#224856')
+  const promenade = place(bay, 0.86, height + 0.86)
+  const bays = high ? 46 : 23
+  const lip = (i: number, s: number) => {
+    const u = (2 * i) / bays - 1
+    return place(promenade, 10.74 * u, 0.48 * u ** 4, s * (3.16 - 2.62 * u ** 4))
+  }
+  const hull = (q: Point) => {
+    const u = (q.x - promenade.x) / 10.74
+    return place(q, -0.83 * u ** 5, -0.91 + 0.52 * u ** 8, (bay.z - q.z) * 0.24)
+  }
+  for (let i = 0; i < bays; i++) {
+    const a = lip(i, -1),
+      b = lip(i, 1),
+      c = lip(i + 1, 1),
+      d = lip(i + 1, -1)
+    city.quad(a, b, c, d, '#64848b')
+    city.quad(hull(b), hull(a), hull(d), hull(c), '#3a364b')
+    if (i === 0) city.quad(a, b, hull(b), hull(a), '#e4a46a')
+    if (i === bays - 1) city.quad(c, d, hull(d), hull(c), '#e4a46a')
+    for (const [q, r] of [
+      [a, d],
+      [b, c],
+    ]) {
+      city.quad(hull(q), hull(r), r, q, '#474253', '#9c8983')
+      lights.beam(q, r, 0.081, '#ffd48a', 'box')
+      lights.beam(hull(q), hull(r), 0.064, '#f68646', 'box')
+      if (high && i % 2 === 0) {
+        city.beam(q, hull(q), 0.043, '#f6d8b8')
+        glints.add(place(q, 0, 0.068), '#e89b41', 0.82, i)
+      }
+    }
+  }
   for (let i = 0; i < 49 * veg; i++) {
-    const p = place(bay, rnd() * 14.76 - 6.57, 13.89, rnd() * 4.2 - 2.1)
+    const p = place(promenade, rnd() * 14.76 - 7.38, 0.09, rnd() * 4.2 - 2.1)
     roof.put(
       'clod',
       p,
@@ -182,9 +225,7 @@ export const singapore: Designer = (course, detail) => {
   }
   for (const s of [-1, 1]) {
     for (let j = 0; j < 28; j++) {
-      const x = -9 + j * 0.722
-      const w = 2.61 - 0.013 * x * x
-      const at = place(bay, x, 13.06, w * s)
+      const at = place(lip(((j + 1) / 29) * bays, s), 0, 0, -0.14 * s)
       city.beam(at, place(at, 0, 0.41), 0.061, '#d7ad8a')
       lights.put('orb', place(at, 0, 0.414), 0.102, 0.092, 0.102, '#ffc067')
     }
@@ -201,7 +242,7 @@ export const singapore: Designer = (course, detail) => {
     )
     for (const s of sides) {
       const q = place(p, p.width! * 0.5 * s, 0, -p.length! * 0.5)
-      lights.put('box', place(q, 0, 0.14), 0.12, 0.032, p.length!, '#65f6f7')
+      lights.put('box', place(q, 0, 0.14), 0.12, 0.032, p.length!, stripColour('singapore', s))
       roof.put('box', place(q, s * 0.31, -0.23), 0.57, 0.49, p.length!, '#313b60')
       for (let j = 0; j < 11 * veg; j++) {
         const pos = place(q, s * 0.357, 0.004, p.length! * (j / 11 - 0.476))
@@ -286,14 +327,41 @@ export const singapore: Designer = (course, detail) => {
   esplanade(park, 13.7, 5.63)
   wheels.add(city, place(park, 0, 0.675), -12, 6.2, high, '#64d6ff', 2.36)
   esplanade(garden, 14.61, 4.76)
-  for (const [x, z, height, accent] of [
+  const trees = [
     [-5.26, -0.83, 3.98, '#a666fb'],
     [-2.7, 0.74, 2.69, '#d94eff'],
     [0.26, -0.61, 4.87, '#f46eb2'],
     [3.25, 1.08, 3.25, '#88cdff'],
     [5.82, -0.98, 3.91, '#b075ff'],
-  ] as const)
+  ] as const
+  for (const [x, z, height, accent] of trees) {
     lightTree(city, lights, place(garden, x, 0.675, z), height, x * 24, high, accent)
+    glints.add(place(garden, x, 0.675 + height * 0.73, z + height * 0.16), tint(accent, 0.46), 2.56, x)
+  }
+  // The skywalk joins the observation balconies on the three taller trees.
+  for (const i of [0, 2]) {
+    const [x, z, h] = trees[i]
+    const [x1, z1, h1] = trees[i + 2]
+    const walk = (u: number) =>
+      place(
+        garden,
+        x + (x1 - x) * u,
+        0.675 + 0.64 * (h + (h1 - h) * u) - 0.61 * u * (1 - u),
+        z + (z1 - z) * u + 2.4 * u * (1 - u),
+      )
+    for (let j = 0; j < 12; j++) {
+      const a = walk(j / 12),
+        b = walk((j + 1) / 12)
+      city.beam(a, b, 0.07, '#b07568', 'box', 0.28)
+      for (const side of [-0.14, 0.14]) {
+        const led = place(a, 0, 0.124, side)
+        if (high) city.beam(place(a, 0, 0, side), led, 0.026, '#b68451', 'box')
+        lights.beam(led, place(b, 0, 0.124, side), 0.04, '#ffb467', 'box')
+      }
+    }
+  }
+  const glow = glints.build()
+  group.add(glow)
   const traffic = viaduct(city, lights, cx, minZ - 9.17, high)
   const lanterns = lamps.length ? halos(lamps) : undefined
   if (lanterns) group.add(lanterns.mesh)
@@ -304,6 +372,8 @@ export const singapore: Designer = (course, detail) => {
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
       const value = (1.17 - 0.835 * t.daylight) * (t.ambience ?? course.hole.conditions).lights
+      glow.visible = value > 0.05 && t.daylight < 0.65
+      glints.update(t)
       lanterns?.update(value, sec, t.reduced)
       traffic.update(sec, value)
       wheels.update(sec, value)

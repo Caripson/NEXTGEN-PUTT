@@ -1,9 +1,9 @@
-import { Float32BufferAttribute, type InstancedBufferGeometry } from 'three'
+import { Float32BufferAttribute, type BufferGeometry } from 'three'
 
 /** One cupped cherry blossom petal. A darker, folded midrib runs from the
  * narrow base to the notch between the two lobes. Coordinates are in metres.
  * The two halves share the midrib. They turn together as the petal falls. */
-export function petalShape(g: InstancedBufferGeometry) {
+export function petalShape(g: BufferGeometry) {
   const pos: number[] = []
   const ix: number[] = []
   const rows = [

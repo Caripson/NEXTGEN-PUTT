@@ -1,3 +1,4 @@
+import { geraniumLeaf, pelargonium } from './pelargonium'
 import { DEG, offset, seeded, type Point } from '../../course/model'
 import { tint, type Art, type Paint } from '../art'
 import type { Batches } from './kit'
@@ -146,9 +147,16 @@ export function house(
     for (let j = 0; j < 3; j++) {
       const z = (j - 1) * 0.443
       box(0.52 * s, 0.42, z, 0.02, 0.276, 0.251, trim)
-      box(0.534 * s, 0.42, z, 0.016, 0.224, 0.195, '#22313c', 0, finishes?.pane)
-      box(0.548 * s, 0.42, z, 0.013, 0.229, 0.011, trim)
-      for (const y of [0.382, 0.458]) box(0.548 * s, y, z, 0.012, 0.01, 0.198, trim)
+      if (finishes) {
+        box(0.532 * s, 0.42, z, 0.006, 0.243, 0.211, '#44352a')
+        for (const k of [-1, 1]) {
+          box(0.544 * s, 0.42 + k * 0.119, z, 0.023, 0.013, 0.222, trim)
+          box(0.542 * s, 0.42, z + k * 0.0995, 0.019, 0.231, 0.008, '#c7bba1')
+        }
+      }
+      box(0.535 * s, 0.42, z, 0.008, 0.224, 0.195, '#22313c', 0, finishes?.pane)
+      box(0.548 * s, 0.42, z, 0.021, 0.229, 0.009, trim)
+      for (const y of [0.382, 0.458]) box(0.546 * s, y, z, 0.018, 0.009, 0.198, trim)
       box(0.548 * s, 0.289, z, 0.079, 0.022, 0.28, trim)
       if (!finishes) continue
       box(0.534 * s, 0.56, z, 0.06, 0.016, 0.27, trim, -s * 0.094)
@@ -165,38 +173,27 @@ export function house(
         const length = 0.017 + rnd() * 0.034
         const level = 0.267 + 0.039 * rnd()
         const leaf = (x: number, y: number, a: number) =>
-          finishes.green.put(
-            'leaf',
+          geraniumLeaf(
+            finishes.green,
             at(x * s, y, z + v),
-            0.048 * size,
-            0.009 * size,
+            yaw + s * flip * 90 + rnd() * 112 - 56,
+            a - 0.17,
             length * size,
-            tint('#75a439', 0.41 + rnd() * 0.96),
-            rnd() * 4.1,
-            a,
-            s * (rnd() - 0.47),
+            0.036 * size,
+            tint('#70a143', 0.37 + 0.9 * rnd()),
           )
         leaf(0.582 + rnd() * 0.037, level, rnd() * 0.72)
         leaf(0.614 + rnd() * 0.019, level - 0.027, -rnd() * 1.2)
-        if (n % 4) continue
-        const paint = n % 3 === 1 ? '#fff8cd' : j % 2 ? '#f9364f' : '#ff5341'
-        for (let l = 0; l < 10; l++) {
-          const a = l * 2.39
-          const head = at(
-            s * (0.614 + 0.011 * Math.cos(a)),
-            level + 0.017 + 0.0036 * l,
-            z + v + 0.014 * Math.sin(a),
-          )
-          art.put(
-            'leaf',
-            head,
-            0.021 * size,
-            0.015 * size,
-            0.018 * size,
-            tint(paint, 0.77 + 0.74 * rnd()),
-            a,
-          )
-        }
+        if (n % 3) continue
+        const paint = (n / 3 + j) % 4 === 1 ? '#fff8cd' : j % 2 ? '#fb2949' : '#ff3729'
+        pelargonium(
+          finishes.green,
+          at(s * 0.587, 0.251, z + v),
+          at(s * (0.596 + 0.038 * rnd()), level + 0.023, z + v),
+          size,
+          paint,
+          rnd() * 360,
+        )
       }
     }
   }

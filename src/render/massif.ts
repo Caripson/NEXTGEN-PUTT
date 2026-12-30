@@ -1,4 +1,4 @@
-/** Jagged ranges for Lofoten, the Julian Alps and the Inner Hebrides.
+/** Mountain ranges for Lofoten, the Julian Alps and the Inner Hebrides.
  * Heights, gullies and broad, baked valley shade come from one periodic
  * surface per distance band. Every view is free to orbit the course.
  * NEXTGEN PUTT · Created by Johan Caripson */
@@ -44,6 +44,14 @@ const outlines = {
   ],
 }
 
+/** A cardinal spline keeps the tangent continuous across crest samples,
+ * including the seam. The smaller rock channels use less overshoot. */
+function spline(a: number, b: number, c: number, d: number, t: number, tension: number) {
+  const left = tension * (c - a)
+  const right = tension * (d - b)
+  return b + t * (left + t * (3 * (c - b) - 2 * left - right + t * (left + right - 2 * (c - b))))
+}
+
 /** A two-dimensional noise lattice on a cylinder. The second coordinate
  * follows the water divide. No random calls in the per-vertex path. */
 function relief(seed: number) {
@@ -58,17 +66,25 @@ function relief(seed: number) {
     const v = y - j,
       t = x - a
     const blend = v * v * (3 - 2 * v)
-    return (
-      (cell(a, j) * (1 - t) + cell(b, j) * t) * (1 - blend) +
-      (cell(a, j + 1) * (1 - t) + cell(b, j + 1) * t) * blend
-    )
+    const l = a ? a - 1 : n - 1
+    const r = b + 1 === n ? 0 : b + 1
+    const along = (i: number) => cell(i, j) * (1 - blend) + cell(i, j + 1) * blend
+    return spline(along(l), along(a), along(b), along(r), t, 0.41)
   }
 }
 function spine(heights: number[], u: number) {
   const t = (u - Math.floor(u)) * heights.length
   const i = Math.floor(t),
     a = t - i
-  return heights[i] * (1 - a) + heights[(i + 1) % heights.length] * a
+  const n = heights.length
+  return spline(
+    heights[(i + n - 1) % n],
+    heights[i],
+    heights[(i + 1) % n],
+    heights[(i + 2) % n],
+    a,
+    0.48,
+  )
 }
 
 export function massif(bounds: Bounds, detail: boolean, place: Range, far: boolean) {
@@ -78,8 +94,10 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
     layer = far ? 1 : 0
   const shape = outlines[place][layer]
   const noise = relief(8603 + code * 713 + 169 * layer)
-  const n = glen ? (detail ? 472 : 268) : detail ? (far ? 532 : 748) : far ? 243 : 332
-  const rows = glen ? (detail ? 24 : 12) : detail ? (far ? 29 : 38) : far ? 13 : 18
+  // Spend more of each grid along the visible skyline rather than
+  // behind the summit. Keep each band's triangle budget unchanged.
+  const n = glen ? (detail ? 472 : 268) : detail ? (far ? 642 : 812) : far ? 286 : 351
+  const rows = glen ? (detail ? 24 : 12) : detail ? (far ? 24 : 35) : far ? 11 : 17
   const high = glen ? (far ? 26.1 : 12.98) : north ? (far ? 46.7 : 31.6) : far ? 42.6 : 22.7
   const width = far ? 66 : glen ? 28 : 39
   const cx = (bounds.maxX + bounds.minX) / 2,
@@ -88,7 +106,7 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
   const rx = (bounds.maxX - bounds.minX) * Math.SQRT1_2
   const rz = (bounds.maxZ - bounds.minZ) * Math.SQRT1_2
   const offset = far ? (glen ? 32 : 43) : glen ? 10.7 : north ? 15.7 : 14.8
-  const sharp = glen ? 0.83 : north ? 1.174 : 1.226
+  const sharp = glen ? 0.79 : north ? 1.071 : 1.065
   const cols = Array.from({ length: n }, (_, i) => {
     const u = i === 0 ? 0 : 1 - i / n
     const a = 2 * Math.PI * u
@@ -107,7 +125,9 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
       const below = crest - v
       const bend = noise(centre, 15.8 + 3 * v, 24)
       const flow = centre + below * slip + 0.0036 * bend + 0.0012 * noise(centre, -19.2 + 6 * v, 57)
-      const distance = Math.abs(below) / (below > 0 ? crest : 1 - crest)
+      const path = below / (below > 0 ? crest : 1 - crest)
+      const cap = glen ? 0.17 : 0.087
+      const distance = (Math.sqrt(path * path + cap * cap) - cap) / (Math.sqrt(1 + cap * cap) - cap)
       const side = 1 - distance
       const face = spine(shape, flow)
       const band = noise(flow, v * 2.7 + 6.2, 46)
@@ -137,7 +157,7 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
         crags * (0.18 + 0.82 * side)
       const buttress = 0.46 + 0.21 * noise(flow, 2.98, 15)
       const saddle = clamp(1 - Math.abs(below - 0.116 - 0.141 * bend) / buttress, 0, 1)
-      const range = face * (1 - distance * (glen ? 0.896 : 1.22))
+      const range = face * (1 - distance * (glen ? 0.963 : 1.26))
       const ridge = Math.max(range, face * 0.43 * saddle + 0.09 * shoulder, 0)
       const shapeHeight = (glen ? 0.59 : 0.23) * face * side + (glen ? 0.41 : 0.77) * ridge
       const toe = clamp(5.3 * side, 0, 1)
@@ -156,6 +176,22 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
   const normal = geometry.getAttribute('normal')
   const pos = geometry.getAttribute('position'),
     color = geometry.getAttribute('color')
+  // Remove single-cell spikes at the sampling limit. Never move a
+  // vertex sideways, which would narrow the waterway on a custom hole.
+  const line = new Float32Array(n)
+  for (let j = 1; j < rows; j++) {
+    const base = j * (n + 1)
+    for (let i = 0; i < n; i++) line[i] = color.getX(base + i)
+    for (let i = 0; i <= n; i++) {
+      const h =
+        0.44 * line[i % n] +
+        0.22 * (line[(i + 1) % n] + line[(i + n - 1) % n]) +
+        0.06 * (line[(i + 2) % n] + line[(i + n - 2) % n])
+      color.setX(base + i, h)
+      pos.setY(base + i, WATER - 1.42 + high * h)
+    }
+  }
+  geometry.computeVertexNormals()
   // Shade narrow gullies even when the sun is behind the ridge. Slopes
   // are compared on opposite sides, so a planar incline stays neutral.
   const spacing = (2 * Math.PI * (offset + width * 0.5 + (rx + rz) * 0.5)) / n

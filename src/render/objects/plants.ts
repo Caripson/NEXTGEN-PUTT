@@ -1,53 +1,108 @@
-import { blend, offset } from '../../course/model'
+import { blend, offset, seeded } from '../../course/model'
 import { place, tint, type Art } from '../art'
 import { agave, fernFronds, shoots } from './understory'
 import type { Model } from './kit'
+import { floweringSpur } from './sakura'
 
 export function deciduous(art: Art, m: Model) {
-  const { at, rnd, h, p, detail, beam } = m
+  const { at, rnd, h, p, detail, boughs } = m
   const blossom = p.decor === 'sakura',
     birch = p.decor === 'birch'
-  const wood = birch ? '#ede8d3' : blossom ? '#542f2b' : '#714428'
+  const wood = birch ? '#ede8d3' : blossom ? '#643e31' : '#714428'
   const palette = p.color ?? (birch ? '#89a544' : blossom ? '#ff9bb5' : '#829039')
   const spread = birch ? 0.23 : blossom ? 0.49 : 0.66
-  const ankle = at(0.028, 0.22, 0),
-    fork = at(-0.032, birch ? 0.42 : 0.49, 0.04)
-  const b = birch ? 0.035 : 0.078
-  beam(art, at(0, -0.078, 0), ankle, b, wood, 'taper')
-  beam(art, ankle, fork, b * 0.819, wood, 'taper')
-  if (birch)
-    for (let i = 0; i < 16; i++) {
-      const q = blend(ankle, i < 8 ? at(0, 0, 0) : fork, (i % 8) * 0.121)
-      art.put(
-        'rod',
-        q,
-        b * h * (i < 8 ? 1.02 : 0.858),
-        h * (0.003 + rnd() * 0.006),
-        b * h * (i < 8 ? 1.01 : 0.85),
-        '#61493f',
-        0,
-        rnd() * 0.29,
+  const b = h * (birch ? 0.035 : 0.078)
+  const lean = (rnd() - 0.5) * (birch ? 0.07 : 0.15)
+  const trunk = boughs.grow(
+    [
+      [at(0, -0.078, 0), b * 1.72],
+      [at(0, 0.053, 0), b * 1.05],
+      [at(0.014 + lean * 0.46, 0.24, -0.01), b * 0.86],
+      [at(lean, 0.37, 0.02), b * 0.78],
+      [at(lean - 0.025, 0.51, 0.04), b * 0.53],
+      [at(0.047, birch ? 0.83 : 0.71, 0.023), b * 0.08],
+    ],
+    wood,
+    detail ? 11 : 7,
+    birch ? (detail ? 9 : 4) : detail ? 3 : 2,
+    birch,
+  )
+  if (detail && !birch)
+    for (let i = 0; i < 5; i++) {
+      const yaw = p.yaw + i * 137.5
+      boughs.grow(
+        [
+          [trunk(0.28), b * 0.54],
+          [offset(p, yaw, b * 0.62, 0, b * 0.16), b * 0.39],
+          [offset(p, yaw, b * 1.48, b * 0.12, -b * 0.16), b * 0.085],
+        ],
+        wood,
+        5,
+        2,
       )
     }
+  // Derive the blossom pattern from the same tree seed even when moved in Studio.
+  const blooms = seeded(Math.round(lean * 1e7))
   const branches = detail ? 13 : 8
   for (let i = 0; i < branches; i++) {
     const u = i / branches,
       yaw = p.yaw + i * 137.5
-    const root = i % 3 ? fork : blend(ankle, fork, 0.27 + u * 0.48)
+    const root = trunk(0.48 + 0.39 * u + 0.034 * rnd())
     const reach = spread * h * (0.27 + 0.79 * Math.sqrt(1 - u)) * (0.81 + 0.21 * rnd())
     const tip = offset(
       at(0, (birch ? 0.46 : blossom ? 0.56 : 0.78) + (birch ? 0.48 : blossom ? 0.31 : 0.136) * u, 0),
       yaw,
       reach,
     )
-    const joint = place(blend(root, tip, 0.61), 0, -h * (0.012 + rnd() * 0.076))
-    beam(art, root, joint, b * (0.26 + 0.26 * rnd()), wood, 'taper')
-    beam(art, joint, tip, b * 0.262, wood, 'taper')
+    const joint = offset(
+      blend(root, tip, 0.59),
+      yaw,
+      0,
+      h * (rnd() - 0.5) * 0.074,
+      -h * (0.012 + rnd() * 0.056),
+    )
+    const w = b * (0.48 - 0.28 * u) * (0.85 + 0.28 * rnd())
+    const limb = boughs.grow(
+      [
+        [root, w * 1.18],
+        [place(blend(root, joint, 0.45), 0, 0.021 * h), w * 0.74],
+        [joint, w * 0.51],
+        [tip, w * 0.095],
+      ],
+      wood,
+      detail ? 6 : 5,
+      detail ? 2 : 1,
+    )
+    if (detail && i % 3 !== 2) {
+      const turn = yaw + (i % 2 ? 49 : -57)
+      const end = offset(joint, turn, reach * 0.46, 0, (rnd() * 0.154 - 0.022) * h)
+      boughs.grow(
+        [
+          [limb(0.55), w * 0.32],
+          [offset(blend(joint, end, 0.42), turn, 0, 0.015 * h, -0.012 * h), w * 0.196],
+          [end, w * 0.034],
+        ],
+        wood,
+        4,
+        2,
+      )
+      if (blossom) {
+        m.sakura.tuft(place(end, 0, -0.029 * h), 0.136 * h, 3, p.color ?? 0xffc7ce)
+        if (h > 3 && i < 5) {
+          const spur = offset(end, turn + 37, 0.31 + blooms() * 0.21, 0, -0.05 - blooms() * 0.24)
+          floweringSpur(m, end, spur, 0.043, blooms, p.color)
+        }
+      } else m.broadleaf.crown(end, turn, h * 0.126, 2, palette)
+    }
     if (blossom) {
+      if (detail && h > 3 && i < 3) {
+        const spur = offset(tip, yaw - 51, 0.32 + blooms() * 0.22, 0, -0.13 - blooms() * 0.2)
+        floweringSpur(m, limb(0.86), spur, 0.046, blooms, p.color)
+      }
       m.sakura.tuft(
-        place(tip, 0, -0.071 * h),
-        h * (0.27 + 0.11 * rnd()),
-        detail ? 7 : 4,
+        place(tip, 0, -0.029 * h),
+        h * (0.247 + 0.116 * rnd()),
+        detail ? 6 : 4,
         p.color ?? 0xffdbe5,
       )
       continue

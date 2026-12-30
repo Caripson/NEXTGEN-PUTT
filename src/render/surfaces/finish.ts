@@ -1,3 +1,5 @@
+import { glazing } from './glazing'
+import { joinery, lacquer, rail, woodMap } from './timber'
 import { gneiss, headwall, mesa, mountains, strata } from './mountains'
 import { riverInput, riverMotion, riverVaryings, whiteWater } from './whitewater'
 import * as T from 'three'
@@ -70,7 +72,7 @@ const vary = 'varying vec3 ngWorld,vNgNormal,vNgLocal;\n'
 const declarations = `
 ${panorama}
 uniform sampler2D ngFacade,ngSchist,ngTeak,ngCliff,ngLeaves,ngGrass,ngWave;
-uniform float ngDay, ngClock, ngLights,ngWet;
+uniform float ngDay, ngClock, ngLights,ngWet,ngMoisture;
 uniform vec3 ngSun, ngDisc;
 uniform vec2 ngGust;
 float grayOf(vec3 c){return dot(c,vec3(.265,.641,.094));}
@@ -89,10 +91,11 @@ const finishes: Record<Finish, string> = {
     float patches=weather.x-.5;
     float wear=max(.06,1.+2.06*(rock-.553)+.32*patches);
     float tide=1.-smoothstep(-.96,-.54,p.y+.13*patches);
-    diffuseColor.rgb*=wear*mix(vec3(1.),surface/max(.065,rock),.31)*(1.-.52*tide);
+    float wash=smoothstep(.39,.73,weather.b+.48*(.54-rock))*ngMoisture;
+    diffuseColor.rgb*=wear*mix(vec3(1.),surface/max(.065,rock),.31)*(1.-.52*tide-.19*wash);
     diffuseColor.rgb*=.91+.22*dn.y;
     relief=mix(.014,.081,smoothstep(3.,16.,length(vViewPosition)))*rock;
-    sheen=.014+.052*tide;
+    sheen=.019+.19*tide+.13*wash;
   `,
   skerry: `
     // Fine-grained feldspar, ribbons of quartz and a darker splash zone.
@@ -277,7 +280,7 @@ const finishes: Record<Finish, string> = {
     float stepKey=randomOf(vec2(floor(row),14.7));
     float size=2.57+stepKey*1.528;
     float lengthways=uv.x*size;
-    #ifdef USE_INSTANCING
+    #ifdef NG_INSTANCE
       if(vNgFacet.z<0. && w.y<.51){
         float arc=.5+atan(vNgFacet.x,vNgFacet.y)/6.283185;
         float slices=max(4.,floor(size*3.14159*(-vNgFacet.z)+.5));
@@ -321,20 +324,26 @@ const finishes: Record<Finish, string> = {
     sheen=.008;
   `,
   garden: `
-    // Mottled granite. Lichen catches on the sky-facing stone and
-    // shadowed, damp sides without changing the carved silhouette.
-    float slab=grayOf(naturalRock(p*1.079,w));
-    float speck=grayOf(texture2D(ngCliff,uv*3.44).rgb);
-    vec3 grain=texture2D(ngWave,uv*.47).rgb;
-    float scale=clamp(.918+(speck-.549)*1.915+(slab-.52)*1.386+.52*(grain.g-.51),.264,1.617);
-    float rain=smoothstep(.351,.692,grain.b*.6+slab*.21+speck*.196);
-    float cover=smoothstep(.427,.791,dn.y*.38+rain*.438+.371*grain.r);
-    float turf=texture2D(ngGrass,uv*1.882).g;
-    vec3 lichen=mix(vec3(.046,.068,.017),vec3(.269,.337,.095),turf);
-    diffuseColor.rgb=mix(diffuseColor.rgb,lichen,cover*.891)*scale;
-    diffuseColor.rgb*=.79+.15*dn.y;
-    relief=.0034*speck+.0079*slab+.006*cover*turf;
-    sheen=.017;
+    // Keep the moss boundary continuous over a curved boulder. Pools of
+    // water show between the clumps and glisten on the exposed granite.
+    float slab=grayOf(naturalRock(p*.716,w));
+    vec2 bank=p.xz+vec2(.51,-.85)*p.y;
+    float speck=grayOf(texture2D(ngCliff,bank*2.7).rgb);
+    vec3 grain=texture2D(ngWave,bank*.127).rgb;
+    vec3 streaks=texture2D(ngWave,(p.xz+vec2(.17,.24)*p.y)*.71).rgb;
+    float turf=texture2D(ngGrass,bank*1.56).g;
+    float shore=1.-smoothstep(-.85,-.37,p.y+.24*(grain.r-.5)+.22*(slab-.54));
+    float runoff=grain.g+.62*(streaks.b-.5)+.43*(.56-slab);
+    float moisture=max(shore,ngMoisture*(.34+.66*smoothstep(.29,.64,runoff)));
+    float growth=.91*(grain.r-.5)+.51*(streaks.g-.5)+.72*(slab-.54)+.73*(turf-.46);
+    float cover=smoothstep(.54,.71,.76*dn.y+growth+.07*moisture)*(1.-shore);
+    float tips=clamp(.41+3.26*(turf-.48)+1.08*(grain.b-.5)+.66*(streaks.g-.5),.0,1.);
+    vec3 velvet=mix(vec3(.017,.044,.008),vec3(.24,.349,.036),tips);
+    float scale=clamp(.99+(speck-.549)*2.19+(slab-.52)*2.46+.76*(grain.g-.51),.18,1.91);
+    vec3 granite=diffuseColor.rgb*scale*(1.-.51*moisture)*vec3(.91,.97,1.12);
+    diffuseColor.rgb=mix(granite,velvet*(.51+.71*scale),cover)*(.87+.16*dn.y);
+    relief=.0031*speck+.017*slab+.003*streaks.g+cover*(.007+.012*turf);
+    sheen=.024+.79*moisture*(1.-.98*cover);
   `,
   moss: `
     vec3 surface=naturalRock(p*.59,w);
@@ -445,13 +454,13 @@ const finishes: Record<Finish, string> = {
     float ridge=(1.-smoothstep(.004,.015+fw,abs(seam-.007)))*fade;
     float crease=(1.-smoothstep(.005,.017+fw,abs(seam+.021)))*fade;
     float groove=1.-smoothstep(.09,.31,abs(a+.182*sin(floor(t)*3.15)));
-    float shade=1.+1.06*(fibre.r-.55)+.65*(grain-.47)-.18*groove;
-    vec3 shaft=mix(diffuseColor.rgb*vec3(.69,.75,.86),diffuseColor.rgb*vec3(1.14,1.26,.94),smoothstep(.05,.46,h));
+    float shade=1.+1.48*(fibre.r-.55)+.84*(grain-.47)-.24*groove;
+    vec3 shaft=mix(diffuseColor.rgb*vec3(.46,.64,.65),diffuseColor.rgb*vec3(.97,1.2,.86),smoothstep(.05,.46,h));
     diffuseColor.rgb=mix(shaft,vec3(.036,.024,.009),crease*.889);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.54,.29),ridge*.75)*max(.191,shade);
     diffuseColor.rgb*=1.-.33*(1.-smoothstep(.0,.109,abs(seam+.049)))*fade;
     relief=.0016*fibre.x+.0018*grain+.0031*ridge-.0012*crease-.0012*groove;
-    sheen=.116+.103*ridge;
+    sheen=.11+.14*ridge+.19*ngMoisture*grain;
   `,
   reed: `
     float hue=texture2D(ngTeak,vec2(p.y*.476,(p.x+p.z)*2.1)).r;
@@ -466,14 +475,16 @@ const finishes: Record<Finish, string> = {
     totalEmissiveRadiance+=vec3(1.,.51,.165)*(.49+.84*(1.-ngDay))*ngLights;
   `,
   bark: `
-    vec2 coords=vec2(uv.x+p.y*.052,p.y)*vec2(.45,1.1);
-    float grain=grayOf(texture2D(ngTeak,coords).rgb);
-    float split=grayOf(texture2D(ngCliff,uv*.48).rgb);
-    float line=fract(p.y*8.+grain*.22);
-    float v=(grain-.41)*1.8+(split-.45)*.94;
-    diffuseColor.rgb*=max(.12,.75+v+.14*line);
-    relief=.006*(v+line);
-    sheen=.014;
+    // Follow the axis of each branch, even where it bends horizontally.
+    vec2 axis=vec2(vNgLocal.y,dot(vNgLocal.xz,vec2(.87,1.16)));
+    float split=grayOf(texture2D(ngCliff,axis.yx*vec2(2.84,.85)).rgb);
+    vec3 grain=texture2D(ngTeak,axis*vec2(.63,1.91)+vec2(.0,.064)*split).rgb;
+    float ridge=clamp(2.7*(grayOf(grain)-.43)+1.98*(split-.53),-.73,.89);
+    vec3 bark=diffuseColor.rgb*(.91+ridge);
+    float moss=smoothstep(.3,.81,dn.y+.61*ridge)*ngMoisture;
+    diffuseColor.rgb=mix(bark,vec3(.059,.088,.017)*(.73+.91*ridge),moss*.71);
+    relief=.0053*ridge+.004*moss;
+    sheen=.036+.12*ngMoisture*(1.-moss);
   `,
   grass: `
     float v=texture2D(ngGrass,p.xz*.53).g;
@@ -482,13 +493,15 @@ const finishes: Record<Finish, string> = {
     relief=.008*v; sheen=.008;
   `,
   brass: `
-    vec2 streaks=vec2(vNgLocal.z,abs(vNgNormal.y)>.75?vNgLocal.x:vNgLocal.y);
-    float v=grayOf(texture2D(ngTeak,streaks*vec2(.31,2.24)).rgb);
-    float grime=texture2D(ngWave,uv*.41).y;
+    vec2 streaks=vec2(vNgLocal.z,vNgLocal.y+.86*vNgLocal.x);
+    float v=grayOf(texture2D(ngTeak,streaks*vec2(.31,3.54)).rgb);
+    vec3 wear=texture2D(ngWave,(p.xz+vec2(.41,.89)*p.y)*.86).rgb;
     float bright=smoothstep(.22,.91,abs(dn.y));
-    diffuseColor.rgb*=max(.25,.55+.346*bright+.49*v+.28*(grime-.5));
-    relief=.00048*v;
-    sheen=.47+.12*v;
+    float oxide=smoothstep(.56,.82,wear.g+.53*(.47-v))*(1.-.77*bright)*ngMoisture;
+    vec3 metal=diffuseColor.rgb*max(.24,.38+.39*bright+.81*v+.53*(wear.b-.5));
+    diffuseColor.rgb=mix(metal,metal*vec3(.21,.6,.79),oxide);
+    relief=.00083*v+.00024*wear.b;
+    sheen=(.48+.38*v)*(1.-.86*oxide);
   `,
   rubber: `
     float t=vNgLocal.y*102.;
@@ -501,23 +514,15 @@ const finishes: Record<Finish, string> = {
   granite: `
     float quartz=grayOf(naturalRock(p*1.21,w));
     float speck=texture2D(ngWave,uv*1.04).z;
-    float grain=1.56*(quartz-.51)+.39*(speck-.5);
-    diffuseColor.rgb*=max(.13,.96+grain);
-    relief=.0023*grain;
-    sheen=.077+.06*abs(dn.y);
+    float grain=1.65*(quartz-.51)+.49*(speck-.5);
+    float flake=smoothstep(.71,.91,speck+.39*grain);
+    float damp=ngMoisture*smoothstep(.22,.74,.46-grain+.22*dn.y);
+    diffuseColor.rgb*=max(.13,.96+grain)*(1.-.33*damp);
+    diffuseColor.rgb+=vec3(.087,.084,.076)*flake;
+    relief=.0026*grain+.00085*flake;
+    sheen=.069+.07*abs(dn.y)+.22*damp+.26*flake;
   `,
-  rail: `
-    vec2 coords=vec2(vNgLocal.z,abs(vNgNormal.y)>.75?vNgLocal.x:vNgLocal.y);
-    vec3 wood=texture2D(ngTeak,coords*vec2(.69,1.42)+vNgLocal.yy*.017).rgb;
-    float grain=grayOf(wood);
-    float stone=grayOf(texture2D(ngCliff,uv*.73).rgb);
-    bool timber=diffuseColor.r>diffuseColor.g*1.72;
-    float variation=timber?2.16*(grain-.405):.78*(stone-.53);
-    float damp=mix(.63,1.,smoothstep(-.02,.16,p.y));
-    diffuseColor.rgb*=max(.12,.78+variation)*damp;
-    relief=.0016*variation;
-    sheen=timber?.121:.103;
-  `,
+  rail,
   alloy: `
     float brushed=grayOf(texture2D(ngTeak,uv*vec2(.32,1.)).rgb);
     diffuseColor.rgb*=.69+.45*brushed;
@@ -536,13 +541,7 @@ const finishes: Record<Finish, string> = {
     relief=.0023*grain+.004*barnacle*damp;
     sheen=.065+.24*damp;
   `,
-  teak: `
-    vec3 wood=texture2D(ngTeak,uv*vec2(.7,1.19)).rgb;
-    float grain=grayOf(wood);
-    diffuseColor.rgb*=max(.14,.87+1.92*(grain-.42));
-    relief=.002*grain;
-    sheen=.086;
-  `,
+  teak: joinery,
   paint: `
     vec2 grainUV=abs(vNgNormal.y)>.85?vNgLocal.xz:vNgLocal.zy+vNgLocal.xy*vec2(.7,.1);
     vec3 weather=texture2D(ngTeak,grainUV*vec2(.71,1.18)).rgb;
@@ -632,41 +631,15 @@ const finishes: Record<Finish, string> = {
       sheen=.31;
     }
   `,
-  pane: `
-    // The silvering along the top of the reflected sky moves as the
-    // viewer swings around the jetty. A second shorter ray looks
-    // through the pane into the dark, warm room behind it.
-    vec3 incoming=normalize(p-cameraPosition);
-    float rake=clamp(abs(dot(incoming,dn)),.01,1.);
-    vec3 reflected=reflect(incoming,dn);
-    float bearing=atan(reflected.z,reflected.x);
-    vec3 weather=ngSkyDisplay(ngRadiance(reflected,ngDisc,2.1));
-    float trees=texture2D(ngWave,vec2(bearing*1.18,.5+reflected.y*.38)).x;
-    float air=smoothstep(-.12,.041,reflected.y-.20*(trees-.35));
-    vec3 horizon=mix(vec3(.015,.048,.045),vec3(.24,.56,.98),air);
-    vec3 reflectionSky=horizon*(.74+.89*weather)+vec3(.4,.3,.2)*exp(-17.*abs(reflected.y-.05))*air;
-    vec2 parallax=uv+vec2(dot(incoming,cross(dn,vec3(0.,1.,0.))),incoming.y)*.112/max(.32,rake);
-    float upright=texture2D(ngTeak,parallax.yx*vec2(.65,1.52)).g;
-    float room=smoothstep(.31,.58,upright);
-    float fresnel=.229+.51*pow(1.-rake,3.);
-    vec3 lantern=vec3(.79,.324,.117)*(.57+.291*room+.327*sin(parallax.y*2.7));
-    // Warm-tinted cabin windows have a lamp below eye level and curtains
-    // set behind the glass. Keep cool office glazing on its own cycle.
-    float cabin=smoothstep(.18,.4,diffuseColor.r-diffuseColor.b);
-    float curtain=.79+.13*cos(parallax.x*38.+4.*upright)+.12*sin(14.*parallax.x);
-    float lamp=clamp(1.09-vNgLocal.y*.84,.57,1.58)*curtain;
-    lantern=mix(lantern,vec3(1.,.452,.129)*lamp*(.31+.79*diffuseColor.r),cabin);
-    diffuseColor.rgb*=.24+.24*room;
-    totalEmissiveRadiance+=(.14+.83*ngDay)*fresnel*reflectionSky+lantern*(1.-smoothstep(.13,.74,ngDay))*ngLights*.65;
-    sheen=.19;
-  `,
+  pane: glazing,
   glass: `
     vec3 incoming=normalize(p-cameraPosition);
     vec3 reflected=reflect(incoming,dn);
     vec3 mirror=ngSkyDisplay(ngRadiance(reflected,ngDisc,1.8));
     float rim=1.-abs(dot(incoming,dn));
     vec3 hue=mix(vec3(.047,.065,.11),vec3(.49,.74,.98),smoothstep(-.16,.183,reflected.y));
-    diffuseColor.rgb=diffuseColor.rgb*.61+.38*(.49+rim)*hue*mirror*ngDay;
+    diffuseColor.rgb*=.42;
+    totalEmissiveRadiance+=(.124+.63*rim*rim)*hue*mirror*ngDay;
     sheen=.51;
   `,
   cloth: `
@@ -843,6 +816,20 @@ const finishes: Record<Finish, string> = {
   `,
 }
 const eroded = new Set<Finish>(['massif', 'karst', 'gneiss', 'headwall', 'mesa'])
+const trim = new Set<Finish>(['rail', 'brass', 'granite', 'rubber'])
+const polished = new Set<Finish>(['rail', 'brass', 'teak', 'garden', 'granite'])
+// Instance dimensions are constant along a beam. Orient the wood grain
+// once per vertex and sample a different part of the board on each post.
+const timber = `
+  if(beamSize.y>=max(beamSize.x,beamSize.z)){
+    vNgLocal.xy=vec2(vNgLocal.y,vNgLocal.x+.74*vNgLocal.z);
+  }else if(beamSize.x>=beamSize.z){
+    vNgLocal.y+=.74*vNgLocal.z;
+  }else{
+    vNgLocal.xy=vec2(vNgLocal.z,vNgLocal.y+.74*vNgLocal.x);
+  }
+  vNgLocal.xy+=instanceMatrix[3].xz*vec2(.31,.77);
+`
 const shading = `
   vec3 p=ngWorld;
   vec3 dn=normalize(vNgNormal);
@@ -850,6 +837,10 @@ const shading = `
   w/=max(.001,w.x+w.y+w.z);
   vec2 uv=w.y>.52?p.xz:(w.z>w.x?p.xy:p.zy);
   float relief=0.,sheen=.0;
+  float rainFilm=ngWet;
+  #ifdef NG_TRIM
+    if(ngWet>0.) rainFilm*=receivesWeather(p);
+  #endif
 `
 const bump = `
   vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition);
@@ -859,8 +850,8 @@ const bump = `
   normal=normalize(normal-sign(det)*dif/max(.0000001,abs(det)));
 `
 const radiance = `
-  sheen+=ngWet*(.08+.17*max(0.,dn.y));
-  outgoingLight*=1.-.13*ngWet;
+  sheen+=rainFilm*(.08+.17*max(0.,dn.y));
+  outgoingLight*=1.-.13*rainFilm;
   vec3 wn=inverseTransformDirection(normal,viewMatrix);
   vec3 viewDir=normalize(cameraPosition-p);
   vec3 ray=reflect(-viewDir,wn);
@@ -870,10 +861,27 @@ const radiance = `
   vec3 warmth=mix(vec3(.97,.42,.13),vec3(1.,.92,.74),ngDay);
   float shine=max(0.,dot(ray,ngSun));
   float flare=pow(max(0.,-dot(ngDisc,viewDir)),14.);
-  outgoingLight+=sheen*((.027+.55*fres)*sky*(.52+.47*ray.y)
-    +warmth*pow(shine,54.)*smoothstep(.0,.034,specSignal));
+  #ifdef NG_POLISHED
+    // A rough reflection of the current panorama and a directional glint.
+    // Only the sky is visible in shade. The sun follows the shadow atlas.
+    float sunlight=smoothstep(.018,.28,specSignal/max(.015,grayOf(diffuseColor.rgb)));
+    float exposure=smoothstep(.0,.57,ngDay)*(1.-.73*rainFilm);
+    vec3 reflected=ngRadiance(ray,ngDisc,mix(4.7,2.1,clamp(sheen,.0,1.)));
+    vec3 clouds=reflected/(.97+.54*reflected);
+    vec3 ambient=mix(.18*sky,clouds*warmth,smoothstep(-.06,.14,ray.y)*exposure);
+    vec3 specular=ambient*(.086+.69*fres)*(.42+.74*sunlight);
+    float light=pow(shine,48.)+.62*pow(shine,214.);
+    light+=1.36*pow(max(0.,dot(ray,ngDisc)),137.);
+    outgoingLight+=sheen*(specular+warmth*light*sunlight*exposure);
+    #ifdef NG_WOOD
+      ${lacquer}
+    #endif
+  #else
+    outgoingLight+=sheen*((.027+.55*fres)*sky*(.52+.47*ray.y)
+      +warmth*pow(shine,54.)*smoothstep(.0,.034,specSignal));
+  #endif
   float path=1.-exp(-.009*length(cameraPosition-p));
-  outgoingLight+=warmth*flare*path*smoothstep(.18,.41,ngDay)*.462;
+  outgoingLight+=warmth*flare*path*smoothstep(.18,.41,ngDay)*.157;
 `
 export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
   const done = new Set<T.Material>()
@@ -930,6 +938,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
     done.add(mat)
     const footprint = mat.userData.footprint
     const bulbs = mat.userData.bulbs
+    const stems = !!mat.userData.stems
+    // Three supplies USE_INSTANCING only in the vertex program. The
+    // fragment stage also needs to know when local beam UVs are available.
+    const instanced = o instanceof T.InstancedMesh && (finish === 'teak' || finish === 'ashlar')
     const numbered = !!mat.userData.numbered
     if (!numbered && detail === 'low' && (finish === 'cloth' || finish === 'paint')) return
     if (finish === 'city' && !kit.uniforms.ngFacade.value) void kit.glass().catch(() => {})
@@ -938,6 +950,8 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
       finish +
       '-' +
       detail +
+      (stems ? '-stems' : '') +
+      (instanced ? '-instance' : '') +
       (numbered ? '-flag' : '') +
       (footprint ? '-bank' : '') +
       (bulbs ? '-lit' : '')
@@ -957,10 +971,11 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         )
       const falling = finish === 'cascade' ? riverVaryings : ''
       const facade =
-        finish === 'city' || finish === 'ashlar' || finish === 'pilothouse'
+        finish === 'city' || finish === 'ashlar' || finish === 'pilothouse' || finish === 'pane'
           ? 'varying vec3 vNgFacet;\n'
           : ''
       shader.vertexShader =
+        (stems ? 'attribute vec3 ngStem;\n' : '') +
         (falling ? riverInput + falling : '') +
         facade +
         vary +
@@ -971,11 +986,16 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         #include <project_vertex>
         vNgNormal=inverseTransformDirection(transformedNormal,viewMatrix);
         ngWorld=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz+cameraPosition;
-        vNgLocal=position;
+        vNgLocal=${stems ? 'ngStem' : 'position'};
+        ${finish === 'pane' ? 'vNgFacet=vec3(0.);' : ''}
         ${finish === 'pilothouse' ? 'vNgFacet=(vec4(cameraPosition-modelMatrix[3].xyz,0.)*modelMatrix).xyz;' : ''}
         #ifdef USE_INSTANCING
-          vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+          vec3 beamSize=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+          vNgLocal=position*beamSize;
+          ${finish === 'teak' ? timber : ''}
+          ${finish === 'rail' ? 'vNgLocal.yz+=instanceMatrix[3].xz*vec2(.17,.53);' : ''}
           ${finish === 'firestone' || finish === 'cinders' || finish === 'bamboo' ? 'vNgLocal=position;' : ''}
+          ${finish === 'pane' ? 'vNgFacet=vec3(abs(normal.x)>.5?position.z*normal.x:-position.x*normal.z,position.y,dot(instanceMatrix[3].xz,vec2(.837,.613)));' : ''}
           ${finish === 'ashlar' ? 'vNgFacet=vec3(position.xz,length(position.xz));if(vNgFacet.z<.54)vNgFacet.z=-length(instanceMatrix[0].xyz);' : ''}
           ${finish === 'city' ? 'vNgFacet=vec3(abs(normal.z)>.62?vNgLocal.x:vNgLocal.z,vNgLocal.y,length(instanceMatrix[1].xyz));' : ''}
         #endif
@@ -1017,8 +1037,12 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         totalEmissiveRadiance+=vec3(.69,.255,.057)*shade.g*(1.-ngDay)*ngLights*.28;
       `
         : ''
+      const exposed = detail !== 'low' && trim.has(finish)
       shader.fragmentShader =
-        (detail !== 'low' && finish === 'rail' ? precipitation : '') +
+        (instanced ? '#define NG_INSTANCE\n' : '') +
+        (finish === 'rail' || finish === 'teak' ? '#define NG_WOOD\n' + woodMap : '') +
+        (detail !== 'low' && polished.has(finish) ? '#define NG_POLISHED\n' : '') +
+        (exposed ? '#define NG_TRIM\n' + precipitation : '') +
         (footprint ? 'uniform sampler2D ngContact;uniform vec4 ngPlan;\n' : '') +
         falling +
         facade +
@@ -1034,7 +1058,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
               finishes[finish] +
               strand +
               shade +
-              (detail !== 'low' && finish === 'rail' ? caps : ''),
+              (exposed ? caps : ''),
           )
           .replace(
             '#include <normal_fragment_maps>',

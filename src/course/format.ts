@@ -160,6 +160,7 @@ const conditions = object(
   {
     ...baseConditions,
     weather: options(weatherEffects),
+    petalDrag: bool,
     sky: object(
       {
         mode: options(skies),

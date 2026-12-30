@@ -745,6 +745,7 @@ export const en = {
     spray: 'Sea spray',
   } as Record<Weather, string>,
   localWeather: 'Local weather',
+  petalDrag: 'Petals slow the ball',
   weatherInfo:
     'Local weather adds airborne details unique to each place. Wind and surface affect the ball.',
   pickLocation: 'Choose scenery',
@@ -906,7 +907,7 @@ export const en = {
     'Wait for a blade to pass the gate or take the side lane.',
     'Keep to the banked turn. The outer strip eats speed.',
     'Thread two banks through the gap or play wide around the sand.',
-    'The upper lane crosses above a safer approach.',
+    'Take the lower lane for shelter. Fallen petals slow the ball a little.',
     'Use the terraces for control or line up the diagonal drop.',
     'Carry the gap from the ramp or follow the curved pier to the right.',
   ],

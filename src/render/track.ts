@@ -23,6 +23,7 @@ import {
   point,
   seeded,
   type Part,
+  type Place,
   type Point,
   type Trim,
 } from '../course/model'
@@ -42,13 +43,41 @@ import type { Materials } from './surfaces/library'
 import { contact } from './surfaces/contact'
 import { ground } from './surfaces/ground'
 import { makePile } from './surfaces/pile'
+import { petalLandings } from './particles/landings'
 const trims: Record<Trim, string> = {
   wood: '#945631',
   brass: '#e39d3f',
   stone: '#a49284',
   rubber: '#255971',
 }
-function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number, postsAt: Set<string>) {
+// Cut stone takes its colour from the local rock, including the end posts.
+const masonry: Partial<Record<Place, string>> = {
+  tylosand: '#ab9681',
+  stockholm: '#968585',
+  vik: '#565665',
+  kinderdijk: '#917262',
+  madeira: '#837d77',
+  wadi: '#b57453',
+  kyoto: '#7d8277',
+  krabi: '#a59678',
+  bagan: '#ac674c',
+  waitomo: '#6f7984',
+  bled: '#958d83',
+  lofoten: '#778491',
+  giza: '#cb9e65',
+  cenote: '#928975',
+  highlands: '#817c75',
+  rio: '#978678',
+}
+function edging(
+  art: Art,
+  edges: Record<Trim, Art>,
+  w: Wall,
+  high: boolean,
+  rand: () => number,
+  postsAt: Set<string>,
+  site: Place,
+) {
   if (hasCustomBody(w.owner.kind) || w.owner.kind === 'pendulum') return
   if (w.owner.kind === 'gate' && w.a.y > w.owner.y) return
   const { a, b, radius: r, height: h, trim } = w
@@ -58,7 +87,8 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number,
   const yaw = direction(a, b),
     az = yaw * DEG
   const ax = Math.atan2(b.y - a.y, distance(a, b))
-  const color = trims[trim]
+  const color = trim === 'stone' ? (masonry[site] ?? trims.stone) : trims[trim]
+  const body = edges[trim]
   const beam = (
     y: number,
     wide: number,
@@ -66,9 +96,9 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number,
     paint: Paint,
     len = Math.max(0.001, l - 0.004),
     at = center,
-    side = 0,
+    batch = art,
   ) => {
-    art.put('box', offset(at, yaw, 0, side, y), wide, depth, len, paint, az, ax)
+    batch.put('box', place(at, 0, y), wide, depth, len, paint, az, ax)
   }
   if (l < 1e-4) return
   const tall = h > 0.38
@@ -94,16 +124,40 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number,
     ax,
   )
   if (h > 0.075) {
-    beam(Math.min(0.04, 0.21 * h), width + 0.003, Math.min(0.028, 0.16 * h), tint(color, 0.44))
-    beam(h - Math.min(0.045, h * 0.43), width + 0.0035, 0.009, trim === 'wood' ? '#edb573' : '#f3d09a')
+    beam(
+      Math.min(0.04, 0.21 * h),
+      width + 0.004,
+      Math.min(0.028, 0.16 * h),
+      tint(color, 0.5),
+      l,
+      center,
+      body,
+    )
+    if (trim === 'wood' || trim === 'brass')
+      beam(h - Math.min(0.045, h * 0.43), width + 0.005, 0.0055, '#d69f5e', l, center, edges.brass)
   }
   if (tall && w.owner.kind === 'tunnel') beam(h * 0.54, width * 1.08, 0.18, '#724837')
   if (high && !tall && l > 0.56) {
     const n = Math.max(1, Math.round(l / 1.82))
     for (let i = 0; i <= n; i++) {
       const anchor = blend(a, b, 0.046 / l + ((1 - 0.092 / l) * i) / n)
-      beam(h * 0.5, width * 1.065, h * 1.03, i === 0 || i === n ? '#673e32' : '#86552d', 0.051, anchor)
-      beam(h + 0.004, width * 1.04, 0.01, '#dc9c53', 0.034, anchor)
+      // The strap wraps the rail. Its side develops a darker patina
+      // while the cap catches the light on the polished brass.
+      beam(h * 0.5, width * 1.065, h * 1.03, '#bc773c', 0.051, anchor, edges.brass)
+      edges.brass.put(
+        'lip',
+        place(anchor, 0, h + 0.004),
+        width * 1.096,
+        0.013,
+        0.049,
+        '#eab457',
+        az,
+        ax,
+      )
+      for (const sign of [-1, 1]) {
+        const boss = offset(anchor, yaw, 0, sign * width * 0.535, h * 0.69)
+        art.put('round', boss, 0.015, 0.006, 0.015, '#ecbe72', az, 0, Math.PI / 2)
+      }
       art.put('round', place(anchor, 0, h + 0.012), 0.019, 0.009, 0.019, '#49362d')
     }
   }
@@ -112,7 +166,7 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number,
       const key = [p.x, p.y, p.z, width, h].map((v) => Math.round(v * 10000)).join(',')
       if (postsAt.has(key)) continue
       postsAt.add(key)
-      art.put('rod', place(p, 0, (h - 0.0025) * 0.5), width, h + 0.0075, width, color)
+      body.put('rod', place(p, 0, (h - 0.0025) * 0.5), width, h + 0.0075, width, color)
     }
   }
 }
@@ -474,7 +528,8 @@ export function track(
     rubber: new Art('rubber'),
   }
   const postsAt = new Set<string>()
-  for (const w of c.walls) edging(art, edges[w.trim], w, detail !== 'low', rand, postsAt)
+  for (const w of c.walls)
+    edging(art, edges, w, detail !== 'low', rand, postsAt, c.hole.conditions.place)
   for (const edge of Object.values(edges)) root.add(edge.build())
   // The posts terminate in the actual sea or a bank, even when a plan
   // draws the playable deck on a separate depth layer.
@@ -507,6 +562,7 @@ export function track(
   )
   const drawFlag = c.hole.parts.some((p) => p.kind === 'cup') ? flag(c, root, holeNumber) : undefined
   const plan = contact(c, detail)
+  const petals = surrounding ? undefined : petalLandings(root, c)
   let aiming: Part | undefined
   const shore = banks(surrounding ?? c, roots, detail, islands(c))
   shore.traverse((node) => {
@@ -554,6 +610,7 @@ export function track(
         )
       }
       move(t)
+      petals?.(t)
       objects.group.visible = !t.hideScenery
       if (objects.group.visible) objects.update(t, (t.ambience ?? c.hole.conditions).lights)
       drawFlag?.(t, hidePole)

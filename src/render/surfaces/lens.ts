@@ -4,6 +4,7 @@ import type { Detail } from '../types'
 import type { Course } from '../../course/geometry'
 import { aerialShader, focusShader, focusLimit } from './aerial'
 import { shutterShader } from './shutter'
+import { environments } from '../environments'
 
 /**
  * All passes read this frame only. No temporal history to smear the ball, leak a
@@ -78,7 +79,7 @@ void main(){
   // A low sun can light the mist beyond a headland. Only unoccluded sky
   // contributes. Its position follows the real projection, including roll.
   float sun=length((vUV-sunlight.xy)*vec2(pixel.y/pixel.x,1.));
-  float corona=sunlight.z*exp(-sun*12.)*step(125.,-p.z);
+  float corona=sunlight.z*exp(-sun*19.)*step(125.,-p.z);
   vec3 bloom=light*(.48*glare)+vec3(1.,.684,.293)*corona;
   gl_FragColor=vec4(bloom,shelter(p));
 }
@@ -167,15 +168,20 @@ void main() {
   float y=luma(colour);
   vec3 shade=mix(vec3(.868,.994,1.103),vec3(.959,1.008,1.075),daylight);
   colour*=mix(shade,vec3(1.054,1.02,.985),smoothstep(.012,.43,y));
-  colour=colour*(.834+1.23*colour)/(.995+1.038*colour);
-  colour+=bloom*mix(.36,.165,daylight)*(1.-.72*min(1.,y));
+  // A soft toe with a neutral point at mid-grey. Tighten daylight
+  // contrast without losing the markings on dark city greens.
+  float toe=mix(.83,.56,smoothstep(.08,.58,daylight));
+  colour*=mix(toe,1.12,smoothstep(.0,.40,y));
+  colour=mix(vec3(luma(colour)),colour,1.072);
+  colour=max(colour,vec3(0.));
+  colour+=bloom*mix(.36,.185,daylight)*(1.-.72*min(1.,y));
   // Compress only the shoulder. Highlights keep their colour on wood and sky.
   vec3 bright=max(vec3(.0),colour-vec3(.79));
   colour+=bright/(1.+bright*3.48)-bright;
   vec2 at=vUV*2.-1.;
   float optical=dot(at,at);
   colour*=1.-.095*smoothstep(.22,1.86,optical);
-  colour+=vec3(.00089,.00121,.0018);
+  colour+=vec3(.00048,.00068,.00102);
   gl_FragColor=vec4(max(colour,vec3(0.)),1.);
   #include <colorspace_fragment>
   gl_FragColor.rgb+=.004*(dither(gl_FragCoord.xy)-.5);
@@ -395,21 +401,12 @@ export class Lens {
               ? 1.1
               : weather === 'rain' || weather === 'snow'
                 ? 0.1
-                : place === 'kyoto'
-                  ? 1.26
-                  : place === 'cenote' || place === 'waitomo'
-                    ? 1.135
-                    : place === 'krabi'
-                      ? 0.75
-                      : place === 'vik'
-                        ? 0.12
-                        : dust
-                          ? 0.74
-                          : 0.27
+                : environments[place].climate.shafts
       const strength = moisture * T.MathUtils.smoothstep(this.data.daylight.value, 0.13, 0.43)
       if (place === 'cenote' || place === 'waitomo') air.value.set(0.216, 0.826, 0.947, strength)
       else if (dust) air.value.set(1, 0.644, 0.33, strength)
       else if (weather === 'spray') air.value.set(0.82, 0.931, 1, strength)
+      else if (place === 'kyoto' || place === 'krabi') air.value.set(1, 0.555, 0.221, strength)
       else air.value.set(1, 0.823, 0.564, strength)
     } else air.value.w = 0
 

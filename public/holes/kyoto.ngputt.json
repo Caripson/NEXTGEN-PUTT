@@ -5,7 +5,7 @@
   "holes": [
     {
       "id": "kyoto",
-      "revision": 1,
+      "revision": 2,
       "name": "Bamboo Split",
       "par": 3,
       "conditions": {
@@ -18,7 +18,8 @@
         "vegetation": 1,
         "lights": 1,
         "turf": "#579e55",
-        "border": "wood"
+        "border": "wood",
+        "petalDrag": true
       },
       "parts": [
         {

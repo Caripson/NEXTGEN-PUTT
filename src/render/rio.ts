@@ -59,7 +59,10 @@ function headland(
   const mesh = landscapeGrid(
     near ? 169 : 91,
     near ? 51 : 26,
-    (u, v) => {
+    (u, t) => {
+      // Resolve the small radius near the cable station where the
+      // formerly uniform height rows left a flat cap on the dome.
+      const v = 1 - (1 - t) ** 1.64
       const a = tau * u,
         wet = channel(a, v)
       const stripe =

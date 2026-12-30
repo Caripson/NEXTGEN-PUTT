@@ -5,6 +5,7 @@ import { SeaLight } from './caustics'
 import { Skybox } from './skybox'
 import { type Part, type Panorama, type Place } from '../../course/model'
 import teak from '../maps/teak.webp'
+import sugi from '../maps/sugi.webp'
 import turf from '../maps/turf.webp'
 import erosion from '../maps/erosion.png'
 import karst from '../maps/karst.webp'
@@ -35,7 +36,7 @@ const vegetation = {
   bamboo: 'spray',
   flowers: 'bougainvillea',
 } as const
-const urls = { erosion, teak, turf, karst, canopy, strata, schist, facade, ...flora }
+const urls = { erosion, teak, sugi, turf, karst, canopy, strata, schist, facade, ...flora }
 type MapName = keyof typeof urls
 
 /** One owner per renderer, shared between scenes. GPU textures are passed as
@@ -60,11 +61,14 @@ export class Materials {
     ngDeckProjection: { value: new T.Matrix4() },
     ngDeck: { value: new T.Vector3() },
     ngTeak: { value: null as T.Texture | null },
+    ngTimber: { value: null as T.Texture | null },
+    ngCedar: { value: 0 },
     ngErosion: { value: null as T.Texture | null },
     ngSchist: { value: null as T.Texture | null },
     ngFacade: { value: null as T.Texture | null },
     ngLights: { value: 1 },
     ngWet: { value: 0 },
+    ngMoisture: { value: 0 },
     ...weatherUniforms(),
     ngPondEntry: { value: new T.Vector4(0, 0, -1, 0) },
     ngPondHeight: { value: new T.Vector3() },
@@ -98,7 +102,7 @@ export class Materials {
           if (this.closed) map.dispose()
           return map
         }
-        map.anisotropy = name === 'teak' || name === 'turf' ? 6 : 2
+        map.anisotropy = name === 'teak' || name === 'sugi' || name === 'turf' ? 6 : 2
         // The shaders use raw pigment ratios and apply their own sRGB transfer.
         map.wrapS = T.MirroredRepeatWrapping
         map.wrapT = T.MirroredRepeatWrapping
@@ -132,6 +136,7 @@ export class Materials {
       [site.stone === 'strata' ? 'strata' : 'karst', u.ngCliff],
       ['canopy', u.ngLeaves],
     ]
+    if (place === 'kyoto') bindings.push(['sugi', u.ngTimber])
     if (site.ridges) bindings.push(['erosion', u.ngErosion])
     if (site.stone === 'schist') bindings.push(['schist', u.ngSchist])
     if (site.windows || parts.some((p) => p.decor === 'skyscraper'))
@@ -159,10 +164,13 @@ export class Materials {
     ])
     return () => {
       sky()
+      u.ngCedar.value = place === 'kyoto' ? 1 : 0
+      u.ngMoisture.value = site.climate.moisture
       // Keep the decoded sources for back/forward navigation. Release the GL
       // storage for stone, facades and foliage used only by the previous hole.
       // Shared maps keep their handles all the way through a round.
       for (const previous of [
+        u.ngTimber.value,
         u.ngCliff.value,
         u.ngErosion.value,
         u.ngSchist.value,
@@ -182,6 +190,7 @@ export class Materials {
         slot.value = maps[i]
         if (name in flora) this.leaves.set(name as Species, maps[i])
       })
+      if (place !== 'kyoto') u.ngTimber.value = u.ngTeak.value
     }
   }
   /** Only the bindings of the visible place. Cached maps from another
@@ -192,6 +201,7 @@ export class Materials {
       u.ngSky.value,
       u.ngGrass.value,
       u.ngTeak.value,
+      u.ngCedar.value ? u.ngTimber.value : null,
       u.ngCliff.value,
       u.ngLeaves.value,
       u.ngErosion.value,

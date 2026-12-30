@@ -56,11 +56,26 @@ const sections: Record<Formation, Row[]> = {
     [1, 0.003],
   ],
 }
+/** Monotone cubic interpolation rounds the shelf transitions without
+ * overshooting a narrow tidal notch. Set the slope to zero at a ledge. */
 function profile(line: Row[], at: number) {
+  const slope = (i: number) => (line[i][1] - line[i - 1][1]) / (line[i][0] - line[i - 1][0])
+  const tangent = (i: number) => {
+    if (i === 0) return slope(1)
+    if (i === line.length - 1) return slope(i)
+    const a = slope(i),
+      b = slope(i + 1)
+    return a * b > 0 ? (2 * a * b) / (a + b) : 0
+  }
   for (let i = 1; i < line.length; i++) {
     const [u, a] = line[i - 1],
       [v, b] = line[i]
-    if (at <= v) return mix(a, b, (at - u) / (v - u))
+    if (at <= v) {
+      const t = (at - u) / (v - u)
+      return (
+        mix(a, b, t * t * (3 - 2 * t)) + (v - u) * t * (1 - t) * mix(tangent(i - 1), -tangent(i), t)
+      )
+    }
   }
   return 0.001
 }
@@ -138,13 +153,19 @@ export class Relief {
         0.927,
       )
     }
-    const contour = (a: number, v: number, extra: number) => {
+    // Sample the sea notch and the crown more closely than the long
+    // wall in between, keeping the original mesh and draw budgets.
+    const levels = Array.from({ length: m + 1 }, (_, i) => {
+      const t = i / m
+      return t + 0.59 * t * (1 - t) * (2 * t - 1)
+    })
+    const detail = clamp((n - 12) / 39, 0, 1)
+    const contour = (a: number, v: number, extra: number, width: number) => {
       const u = Math.min(v, 0.999999)
       const wave = cap(u, a)
       const flutes =
         Math.sin(8 * a + a2 - u * 1.44) * 0.078 +
-        Math.sin(17 * a + a0) * 0.05 +
-        Math.sin(24 * a + u * 1.6 + a2) * 0.032
+        detail * (Math.sin(17 * a + a0) * 0.05 + Math.sin(24 * a + u * 1.6 + a2) * 0.032)
       const layer = ochre
         ? (far ? 0.408 : 1) *
           (0.043 * Math.sin(42 * u + a2 + wave * 2.7) + 0.023 * Math.cos(101 * u + a0))
@@ -173,8 +194,9 @@ export class Relief {
           : type === 'crag'
             ? 0.117 * Math.sin(3 * a + a0) - 0.127 * fissure
             : 0
-      const radius = profile(base, u) * r * Math.max(0.18, f + shoulder)
-      const t = 1 - Math.max(0, u - 0.88) * 8.29
+      const radius = width * Math.max(0.18, f + shoulder)
+      const falloff = clamp((1 - u) / 0.214, 0, 1)
+      const t = falloff * falloff * (3 - 2 * falloff)
       const y =
         u *
         h *
@@ -196,11 +218,12 @@ export class Relief {
     }
     const first = this.positions.length / 3
     for (let i = 0; i <= m; i++) {
-      const v = i / m
+      const v = levels[i]
+      const width = r * profile(base, v)
       for (let j = 0; j < n; j++) {
         const a = (2 * Math.PI * j) / n
         const hot = (rnd() - 0.5) * 0.084
-        const q = contour(a, v, hot)
+        const q = contour(a, v, hot * 0.46, width)
         const rock = ochre ? '#c76239' : tropical ? '#938c7e' : type === 'crag' ? '#77797b' : '#918371'
         const soil = ochre ? '#cb7544' : tropical ? '#264e33' : '#345136'
         const band =
@@ -231,35 +254,32 @@ export class Relief {
     )
     for (let j = 0; j < n; j++) this.indices.push(top - n + j, top, top - n + ((j + 1) % n))
 
-    if (!far)
-      for (let i = 0; i < Math.ceil(n * 0.39); i++) {
-        const u = rnd() * 0.12,
-          q = contour(i * 137.5 * DEG, u, rnd() * 0.083)
-        const size = r * ((tropical ? 0.049 : 0.07) + (tropical ? 0.149 : 0.28) * rnd())
-        this.talus.put(
-          this.detail === 'high' ? 'clod' : 'stone',
-          q,
-          size,
-          size * (0.54 + 0.86 * rnd()),
-          size * 1.13,
-          tint(ochre ? '#a4462b' : '#646158', 0.54 + 0.91 * rnd()),
-          rnd() * 5,
-          rnd(),
-          rnd(),
-        )
+    // Fair adjacent sections before sampling the vegetation. A weighted
+    // one-ring average removes isolated tips but keeps the broad flutes.
+    const raw = this.positions.slice(3 * first, 3 * top)
+    for (let i = 1; i < m; i++)
+      for (let j = 0; j < n; j++) {
+        const k = 3 * (i * n + j)
+        const l = j ? k - 3 : k + 3 * (n - 1)
+        const right = j + 1 < n ? k + 3 : k - 3 * (n - 1)
+        for (let d = 0; d < 3; d++) {
+          this.positions[first * 3 + k + d] =
+            0.42 * raw[k + d] +
+            0.16 * (raw[l + d] + raw[right + d]) +
+            0.13 * (raw[k + d - 3 * n] + raw[k + d + 3 * n])
+        }
       }
 
-    if (!vegetation) return
     // Interpolate the actual two triangles of a cliff cell. Sampling the
     // analytic contour again would leave some roots hanging in mid-air at a
     // different mesh resolution, especially at the undercut of the rock.
     const anchorAt = (a: number, v: number) => {
-      const x = ((a / (Math.PI * 2)) % 1) * n,
-        y = Math.min(m - 0.00001, v * m)
+      const x = ((a / (Math.PI * 2)) % 1) * n
+      let i = 0
+      while (i + 1 < m && levels[i + 1] < v) i++
       const j = Math.floor(x),
-        i = Math.floor(y),
         u = x - j,
-        t = y - i
+        t = (v - levels[i]) / (levels[i + 1] - levels[i])
       const vertex = (xx: number, yy: number) => {
         const k = (first + (i + yy) * n + ((j + xx) % n)) * 3
         return point(this.positions[k], this.positions[k + 1], this.positions[k + 2])
@@ -276,6 +296,24 @@ export class Relief {
         root.z * k + b.z * l + d.z * r,
       )
     }
+    if (!far)
+      for (let i = 0; i < Math.ceil(n * 0.39); i++) {
+        const u = rnd() * 0.12,
+          q = anchorAt((i * 137.5 + 6 * rnd()) * DEG, u)
+        const size = r * ((tropical ? 0.049 : 0.07) + (tropical ? 0.149 : 0.28) * rnd())
+        this.talus.put(
+          this.detail === 'high' ? 'clod' : 'stone',
+          q,
+          size,
+          size * (0.54 + 0.86 * rnd()),
+          size * 1.13,
+          tint(ochre ? '#a4462b' : '#646158', 0.54 + 0.91 * rnd()),
+          rnd() * 5,
+          rnd(),
+          rnd(),
+        )
+      }
+    if (!vegetation) return
     const count = Math.floor(vegetation * (far ? 60 : 289) * budget)
     for (let i = 0; i < count; i++) {
       const a = i * 137.508 * DEG
@@ -310,13 +348,13 @@ export class Relief {
             width,
             Math.min(width * (0.75 + 1.09 * rnd()), q.y - p.y - 0.32),
           )
-        if (i % 3 === 0)
+        if (i % 6 === 0)
           this.copses.put(
-            'stone',
+            'bush',
             anchor,
-            width * 1.41,
-            width * 0.91,
-            width * 1.14,
+            width * 1.52,
+            width * 0.93,
+            width * 1.22,
             tint(color, 0.792),
             a,
           )
@@ -330,7 +368,7 @@ export class Relief {
         continue
       }
       this.copses.put(
-        far || this.detail === 'low' ? 'stone' : 'bush',
+        'bush',
         q,
         spread * 1.54,
         spread,

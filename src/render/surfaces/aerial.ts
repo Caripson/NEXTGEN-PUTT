@@ -52,7 +52,7 @@ float visibility(vec3 p){
   float edge=min(.5-abs(.5-p.x),.5-abs(.5-p.y));
   float bound=smoothstep(.002,.106,edge);
   float limit=unpackRGBAToDepth(texture2D(shadowAtlas,clamp(p.xy,.001,.999)));
-  return mix(.52,smoothstep(-.00055,.00013,limit-p.z),bound);
+  return mix(.32,smoothstep(-.00055,.00013,limit-p.z),bound);
 }
 // The shadow camera follows the ball. Density lives in world space so
 // light stays between the same trees when the player aims or orbits.
@@ -64,19 +64,26 @@ float mediumAt(vec3 p) {
 }
 // A directional source past the shadow map. Sample openings in front
 // of the projected disc. This also catches thin palm tips against the sky.
-float distant(vec2 path,float jitter){
+float distant(vec2 path,float radius,float jitter){
   float aperture=0.;
+  float canopy=0.;
   float total=0.;
+  // Sample an angular neighbourhood of the sun. A branch occupies the
+  // same part of this aperture along a ray, independent of receiver depth.
+  vec2 reach=path*min(.94,.127/max(.001,radius));
   for(int j=0;j<SUN_STEPS;j++){
-    float s=(float(j)+jitter)/float(SUN_STEPS);
-    vec2 uv=vUV+path*s;
+    float s=(float(j)+.5+.32*(jitter-.5))/float(SUN_STEPS);
+    vec2 uv=sunlight.xy-reach*(.035+.965*s*s);
     if(any(lessThan(uv,vec2(.0)))||any(greaterThan(uv,vec2(1.))))break;
-    float opening=smoothstep(95.,155.,metres(uv));
-    float weight=1.-.49*s;
-    aperture+=weight*opening;
+    float d=metres(uv);
+    float weight=.29+.71*smoothstep(.09,.47,s);
+    aperture+=weight*smoothstep(115.,175.,d);
+    canopy+=weight*smoothstep(9.,37.,d);
     total+=weight;
   }
-  return aperture/max(total,1.);
+  float sky=aperture/max(total,1.);
+  float clear=canopy/max(total,1.);
+  return smoothstep(.064,.41,sky)*(.12+.88*smoothstep(.57,.98,clear));
 }
 vec3 haze(vec3 surface){
   if(air.w<.001)return vec3(0.);
@@ -88,7 +95,7 @@ vec3 haze(vec3 surface){
   // highlights on the cup rim and the white ball keep their contrast.
   float g=.58;
   float phase=(1.-g*g)*pow(max(.165,1.+g*g-2.*g*facing),-1.5);
-  float energy=.095+.404*phase;
+  float energy=.038+.195*phase;
   float span=min(22.,lengthMetres)*.989;
   vec3 base=viewToLight[3].xyz;
   vec3 stepRay=mat3(viewToLight)*ray*span/float(AIR_STEPS);
@@ -102,7 +109,7 @@ vec3 haze(vec3 surface){
   float transmission=1.;
   for(int j=0;j<AIR_STEPS;j++){
     float s=float(j)+offset;
-    float extinction=.059*stride*mediumAt(origin+travel*s);
+    float extinction=.046*stride*mediumAt(origin+travel*s);
     float absorbed=1.-exp(-extinction);
     float weight=transmission*absorbed;
     beam+=weight*visibility(base+stepRay*s);
@@ -111,12 +118,24 @@ vec3 haze(vec3 surface){
   vec2 path=sunlight.xy-vUV;
   float radius=length(path*vec2(pixel.y/pixel.x,1.));
   if(sunlight.z>.0&&radius<.81&&lengthMetres>3.){
-    float mask=distant(path,offset);
-    scatter=sunlight.z*exp(-radius*3.48)*mask*smoothstep(3.,10.,lengthMetres);
-    scatter*=smoothstep(.0,.065,radius)*(1.-smoothstep(.6,.81,radius));
+    float mask=distant(path,radius,offset);
+    float border=min(min(sunlight.x,sunlight.y),min(1.-sunlight.x,1.-sunlight.y));
+    scatter=sunlight.z*exp(-radius*3.64)*mask*smoothstep(3.,8.,lengthMetres);
+    // Diffraction at the aperture only appears around the visible disc.
+    if(radius<.125){
+      vec2 axis=path*vec2(pixel.y/pixel.x,1.);
+      float spikes=pow(abs(cos(7.*atan(axis.y,axis.x+.000001)+.35)),46.);
+      float disc=smoothstep(118.,174.,metres(sunlight.xy));
+      scatter+=disc*spikes*exp(-radius*26.)*(1.-smoothstep(.07,.125,radius))*3.;
+    }
+    scatter*=smoothstep(-.025,.04,border)*(1.-smoothstep(.54,.81,radius));
   }
   float depth=smoothstep(1.6,5.9,lengthMetres);
-  return air.rgb*air.w*depth*(energy*beam+.61*scatter);
+  // Thin shafts can be quite bright. Suppress the diffuse floor between
+  // them so the air doesn't turn a dark trunk or the green milky grey.
+  float lit=beam/max(.001,1.-transmission);
+  beam*=.23+.98*smoothstep(.18,.95,lit);
+  return air.rgb*air.w*depth*(energy*beam+1.76*scatter);
 }
 `
 
@@ -128,7 +147,7 @@ vec3 scenery(vec3 source, float d){
       // A soft aperture on distant highlights. Reject foreground samples
       // at a discontinuity, so a flagpole never bleeds into the sky.
       float blur=smoothstep(sharp,sharp+36.,d);
-      float radius=(.0006+.00315*blur);
+      float radius=(.00046+.00129*blur);
       // Leave point sources as pinpricks at night, even in a low shot.
       radius*=mix(.348,1.,smoothstep(.15,.55,daylight));
       vec2 axis=vec2(.8846,.4664);

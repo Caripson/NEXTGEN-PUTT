@@ -90,20 +90,21 @@ export const cenote: Designer = (course, detail) => {
     // level rectangle keeps even a diagonal course clear of the cave walls.
     const rx = dx + 4.4,
       rz = dz + 4.4
-    const box = Math.min(rx / Math.max(0.0001, Math.abs(x)), rz / Math.max(0.0001, Math.abs(z)))
+    const box = (2 / ((x / rx) ** 4 + (z / rz) ** 4)) ** 0.25
     const ellipse = Math.SQRT2 / Math.hypot(x / rx, z / rz)
     const limit = T.MathUtils.lerp(box, ellipse, 0.55 + 0.26 * Math.cos(3 * a + 0.48))
-    const scallop = 0.42 * Math.sin(22 * v + wave * 0.6) + 0.174 * Math.cos(95 * v + 1.3 * wave)
+    const fold = wave + 1.16 * Math.sin(8 * a + 3.61 * v)
+    const scallop = 0.42 * Math.sin(19 * v + fold) + 0.17 * Math.cos(46 * v + 2.13 * fold)
     const rim = Math.max(0, v - 0.66) / 0.34
     const radius = limit + wave + scallop + 2.56 * Math.sin(Math.PI * v) - 1.96 * rim + pad
     const y = WATER - 1.6 + v * (h + 2.9) + v ** 4 * wave * 1.62
     return point(cx + x * radius, y, cz + z * radius)
   }
-  const slices = high ? 282 : near ? 185 : 112
+  const slices = high ? 448 : near ? 288 : 152
   group.add(
     landscapeGrid(
       slices,
-      high ? 67 : near ? 48 : 32,
+      high ? 39 : near ? 28 : 23,
       (u, v) => {
         const a = u * Math.PI * 2
         const c =
@@ -118,14 +119,14 @@ export const cenote: Designer = (course, detail) => {
   group.add(
     landscapeGrid(
       slices,
-      high ? 24 : 14,
+      high ? 16 : near ? 11 : 10,
       (u, v) => {
         const pad = 38 * v ** 1.43 + 1300 * v ** 9
         const p = wall(u * 2 * Math.PI, 1, pad)
-        const crown = Math.sin(0.29 * p.x - 0.33 * p.z) + 0.68 * Math.cos(p.z * 0.41 + 0.14 * p.x)
+        const crown = Math.sin(0.21 * p.x - 0.27 * p.z) + 0.68 * Math.cos(p.z * 0.31 + 0.14 * p.x)
         const ridge = Math.sin(p.x * 0.081 + p.z * 0.035) * Math.cos(0.05 * p.z)
         const rim = T.MathUtils.smoothstep(pad, 0, 5.6)
-        p.y += rim * (1.3 + crown * 2.71 + ridge * 4)
+        p.y += rim * (0.28 + crown * 1.78 + ridge * 3.41)
         const lift = 0.57 + 0.128 * crown + 0.13 * ridge
         const colour = tint('#69816a', 0.77).lerp(tint('#3f773e', lift), rim * Math.min(1, veg))
         return [p, colour]
@@ -134,6 +135,16 @@ export const cenote: Designer = (course, detail) => {
     ),
   )
   const n = high ? 183 : near ? 132 : 80
+  // Ledges around the skylight retain a broken silhouette against the sky.
+  // Both the upright sprays and trailing leaves start on the cave lip.
+  const rim = seeded(5201)
+  for (let i = 0; i < n * veg; i++) {
+    const a = i * 2.399963
+    const edge = wall(a, 1)
+    const span = 0.73 + rim() ** 2 * 1.95
+    leaves.tuft(place(edge, 0, -0.17), span, 4, 0xb6e78b)
+    if (near && i % 3 === 0) leaves.drape(edge, 180 + a / DEG, span, span * 0.94)
+  }
   for (let i = 0; i < n; i++) {
     const a = i * 2.399963
     const q = wall(a, 0.107, -0.512)

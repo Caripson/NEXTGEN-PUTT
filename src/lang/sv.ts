@@ -741,6 +741,7 @@ export const sv: Language = {
     spray: 'Havsstänk',
   },
   localWeather: 'Platsens väder',
+  petalDrag: 'Kronblad bromsar bollen',
   weatherInfo:
     'Platsens väder ger varje miljö egna detaljer i luften. Vind och underlag styr bollens rörelse.',
   pickLocation: 'Välj miljö',
@@ -899,7 +900,7 @@ export const sv: Language = {
     'Vänta tills en vinge passerat porten eller ta sidorännan.',
     'Följ doseringen. Den yttre remsan bromsar bollen.',
     'Valla två gånger genom passagen eller gå runt sanden.',
-    'Den övre rännan korsar den säkrare vägen mot koppen.',
+    'Den nedre vägen ger mer lä. Kronblad på filten bromsar bollen lite.',
     'Ta terrasserna för kontroll eller sikta mot diagonalen.',
     'Hoppa från rampen eller följ den böjda bryggan åt höger.',
   ],

@@ -15,7 +15,7 @@ import { patchWindow } from './clipping'
 import { lamps } from './practicals'
 import { edges, precipitation } from './settling'
 import { polish } from './reflection'
-import { terraces } from '../clearance'
+import { stripColour, terraces } from '../clearance'
 import { tint, v3 } from '../art'
 import type { Detail } from '../types'
 import type { contact } from './contact'
@@ -55,8 +55,9 @@ uniform sampler2D ngDeckMap;
 uniform mat4 ngDeckProjection;
 uniform vec3 ngDeck;
 #endif
-uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
-uniform vec3 ngCup,ngTee,ngTeeBasis;
+uniform sampler2D ngTimber,ngGrass,ngWave,ngCliff,ngContact;
+uniform float ngCedar;
+uniform vec3 ngCup,ngTee,ngTeeBasis,ngLeftLED,ngRightLED;
 uniform vec2 ngGust;
 uniform vec4 ngPlan,ngPondEntry,ngSalute;
 uniform vec3 ngColours[4];
@@ -146,10 +147,11 @@ const pigment = `
     // Alternating direction of the pile, with small changes of nap and
     // colour. The second sample is oblique to avoid a visible repeating grid.
     float stripe=smoothstep(-.23,.23,sin(3.21*p.y+1.93*p.x+.127*patchTone));
-    float value=.864+patchTone*.47+stripe*.158+fields.r*.181;
+    float value=.857+patchTone*.47+stripe*.117+fields.r*.181;
     value*=max(.15,1.+blade*1.84+(grass.r-.28)*.62+tip*.69);
     base*=vec3(.943,.864,.82)*value;
-    base*=1.-smoothstep(.334,.791,base.g)*.324;
+    base*=1.-smoothstep(.294,.771,base.g)*.355;
+    base*=mix(vec3(1.),vec3(.88,.947,1.04),smoothstep(.53,.96,ngDay));
     base*=vec3(1.018+(grass.r-.28)*.87+tip*.29,1.,.945+.172*strand);
     base=mix(base,base*vec3(1.13,.91,.72),rough*.82);
     float fibre=max(.06,.68+strand*.67);
@@ -169,7 +171,8 @@ const pigment = `
     float seed=noise1(no+754.);
     vec2 scale=vec2(.72,1.21);
     vec2 tex=uv*scale+vec2(seed*1.17,seed*4.85);
-    vec3 wood=textureGrad(ngTeak,tex,dFdx(uv)*scale,dFdy(uv)*scale).rgb;
+    vec3 wood=textureGrad(ngTimber,tex,dFdx(uv)*scale,dFdy(uv)*scale).rgb;
+    wood*=mix(vec3(1.),vec3(1.13,1.67,2.13),ngCedar);
     float value=intensity(wood);
     float seam=min(v,1.-v);
     float aa=clamp(fwidth(board)*.58,.0001,.24);
@@ -493,6 +496,8 @@ export function ground(
       ngTee: { value: tee ? v3(tee) : new T.Vector3(300, 0, 0) },
       ngTeeBasis: { value: new T.Vector3(Math.cos(c.tee.yaw * DEG), Math.sin(c.tee.yaw * DEG), span) },
       ngCup: { value: cup ? v3(cup) : new T.Vector3(300, 0, 0) },
+      ngLeftLED: { value: tint(stripColour(c.hole.conditions.place, -1)) },
+      ngRightLED: { value: tint(stripColour(c.hole.conditions.place, 1)) },
     })
     shader.vertexShader =
       'attribute vec3 terrain;attribute vec4 edge;attribute vec2 strip;' +
@@ -544,8 +549,9 @@ export function ground(
         ${localLights ? 'outgoingLight+=ngPractical(ngPos,N,diffuseColor.rgb);' : ''}
         float led=min(ngStrip.x,ngStrip.y);
         float spill=ngLights*(.09+.91*(1.-ngDay))*max(0.,1.0-exp(-led*32.));
-        float dropoff=.871*exp(-led*8.6)+.129*exp(-led*2.8);
-        outgoingLight+=vec3(.058,1.,1.33)*spill*dropoff*(.041+1.12*diffuseColor.g);
+        float dropoff=.711*exp(-led*7.9)+.289*exp(-led*2.53);
+        vec3 stripLight=ngStrip.x<ngStrip.y?ngLeftLED:ngRightLED;
+        outgoingLight+=stripLight*spill*dropoff*(.067+1.23*diffuseColor.g);
         ${polish}
         outgoingLight*=ballLight.x;
         #include <opaque_fragment>

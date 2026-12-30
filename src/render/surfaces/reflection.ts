@@ -123,18 +123,31 @@ export const polish = `
     float timber=step(.5,mat)*(1.-step(1.5,mat));
     float layer=1.-smoothstep(.012,.173,abs(ngDeck.x-ngPos.y));
     float hard=step(.5,mat)*(1.-step(2.5,mat));
-    // On wet short pile the reflection is a broken sheen, never a mirror.
-    float dew=rainFilm*(1.-step(.5,mat))*smoothstep(.041,.136,shimmer);
+    // Rain fills low spots between the tufts. The wet footprint stays
+    // fixed on the current roof while fine wavelets move across the film.
+    float dew=rainFilm*(1.-step(.5,mat))*smoothstep(.066,.103,band)*smoothstep(.14,.29,r);
+    float pooling=0.;
+    vec2 wavelets=vec2(0.);
+    if(dew*layer>.0 && ngDeck.y>.0){
+      vec3 hollows=texture2D(ngWave,p*vec2(.064,.094)).rgb;
+      float ridges=texture2D(ngWave,p*.49+hollows.xy*.046).b;
+      float level=.54*hollows.r+.46*hollows.b+.27*(ridges-.5);
+      pooling=smoothstep(.408,.613,level+.27*(shimmer-.09));
+      vec2 gust=ngClock*ngGust*.011;
+      wavelets=texture2D(ngWave,p*.81-gust+.064*hollows.gb).rg-.5;
+    }
     float coat=max(liquid,max(timber*.66,rainFilm*hard*clamp(shimmer*2.9,0.,1.)));
-    coat=max(coat,.134*dew);
+    coat=max(coat,dew*(.231+.68*pooling));
     if (ngDeck.y>0. && layer*coat>.003){
       vec4 clip=ngDeckProjection*vec4(ngPos.x,ngDeck.x,ngPos.z,1.);
       vec2 uv=clip.xy/max(.016,clip.w)*.5+.5;
       vec2 ripple=viewMatrix[0].xz*N.x+viewMatrix[2].xz*N.z;
+      ripple=mix(ripple,.29*ripple+wavelets*vec2(.17,.57),dew);
       uv+=clamp(ripple,vec2(-.3),vec2(.3))*mix(.045,.146,liquid);
       vec2 margin=min(uv,vec2(1.)-uv);
       float valid=smoothstep(.002,.063,min(margin.x,margin.y))*smoothstep(.021,.34,clip.w);
-      float blur=mix(1.19+min(2.,d*.29),.72,liquid)+clamp(dew*4.,0.,3.);
+      float blur=mix(1.19+min(2.,d*.29),.72,liquid);
+      blur=mix(blur,3.54-2.23*pooling,dew);
       vec2 offset=ngDeck.yz*blur;
       vec3 mirror=.274*texture2D(ngDeckMap,uv).rgb;
       mirror+=.213*(texture2D(ngDeckMap,uv+offset*vec2(.36,1.)).rgb+texture2D(ngDeckMap,uv-offset*vec2(.36,1.)).rgb);
@@ -144,6 +157,15 @@ export const polish = `
       float opacity=(.172+glancing*.904)*min(1.,coat*1.35)*film*layer*valid;
       opacity*=mix(varnish,.67,rainFilm*(1.-liquid));
       vec3 coating=mirror*mix(vec3(1.,.876,.726),vec3(.867,.965,1.),liquid);
+      if(dew>.0) {
+        // Retain the fibres in patches of sky. Bright signs leave a
+        // longer, more saturated return even on rough, waterlogged felt.
+        float neon=smoothstep(.1,.77,max(mirror.r,max(mirror.g,mirror.b)));
+        float fleck=clamp(.6+5.1*shimmer,.41,1.31);
+        coating=mirror*vec3(.97,.98,1.04)*(1.+neon);
+        opacity*=fleck*(.85+.46*neon);
+        outgoingLight*=1.-.18*dew*pooling*layer*valid;
+      }
       outgoingLight=mix(outgoingLight,coating,clamp(opacity,.0,.76));
     }
   #endif

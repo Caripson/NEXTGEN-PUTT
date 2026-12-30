@@ -342,7 +342,8 @@ export function decor(parts: Part[], detail: boolean, lampMap?: T.Texture, cours
   return {
     group,
     update(t: SceneTime, brightness = 1) {
-      const amount = clamp((0.81 - t.daylight) * 2.22 * brightness, 0, 1.55)
+      const shade = course?.hole.conditions.place === 'kyoto' ? 0.2 : 0
+      const amount = clamp((0.81 + shade - t.daylight) * 2.22 * brightness, 0, 1.55)
       illuminated.value = amount
       glows?.update(amount, t.seconds, t.reduced)
       kit.fall.update(t)

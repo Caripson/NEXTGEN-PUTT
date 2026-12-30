@@ -40,9 +40,16 @@ export function clump(
 
 /** Overlapping sheaths leave angled scars along the trunk. Join the full
  * circumference between scars so there are no cracks at oblique angles. */
-function palmBark(wood: Art, h: number, yaw: number, centre: (u: number) => Point, rnd: Random) {
-  const n = 39,
-    sides = 12
+function palmBark(
+  wood: Art,
+  h: number,
+  yaw: number,
+  centre: (u: number) => Point,
+  rnd: Random,
+  detail: boolean,
+) {
+  const n = detail ? 39 : 19,
+    sides = detail ? 16 : 8
   const loop = (t: number, swell: number, step: number) => {
     const at = centre(t)
     const radius = h * (0.0243 - 0.0084 * t + 0.017 * Math.exp(-32 * t) + 0.0027 * t ** 8)
@@ -58,10 +65,10 @@ function palmBark(wood: Art, h: number, yaw: number, centre: (u: number) => Poin
   for (let i = 1; i <= n; i++) {
     const t = i / n
     const light = 0.71 + 0.532 * rnd()
-    const irregular = (rnd() - 0.5) * 0.24
+    const irregular = detail ? (rnd() - 0.5) * 0.24 : Math.sin(i * 3.87) * 0.12
     const scuff = loop(t + irregular / n, 1.059, i)
     const edge = loop(t + (0.178 + irregular) / n, 0.974, i)
-    const base = i > n - 5 ? '#826234' : '#9a8169'
+    const base = i > n * 0.87 ? '#826234' : '#9a8169'
     for (let j = 0; j < sides; j++) {
       const k = (j + 1) % sides
       const shade =
@@ -72,7 +79,7 @@ function palmBark(wood: Art, h: number, yaw: number, centre: (u: number) => Poin
       wood.quad(scuff[j], scuff[k], edge[k], edge[j], tint(base, shade * 0.92), scar)
       if (i === n) {
         wood.tri(edge[j], edge[k], centre(1.02), scar)
-        const foot = offset(edge[j], yaw + j * 30, h * 0.028, 0, h * 0.031)
+        const foot = offset(edge[j], yaw + (j * 360) / sides, h * 0.028, 0, h * 0.031)
         wood.tri(foot, last[j], edge[k], tint('#948745', shade), scar, top)
       }
     }
@@ -92,7 +99,7 @@ export function palm(
 ) {
   const centre = (u: number) =>
     offset(p, yaw, h * (0.38 * u - 0.21 * u * u), h * 0.042 * Math.sin(u * 4), u * h)
-  if (detail && stem) palmBark(stem, h, yaw, centre, rnd)
+  if (stem) palmBark(stem, h, yaw, centre, rnd, detail)
   else {
     const rings = detail ? 39 : 19
     for (let i = 0; i < rings; i++) {
@@ -230,6 +237,53 @@ export function lotus(art: Art, p: Point, radius: number, yaw: number, flower: b
     const tip = offset(p, a, l, 0, h)
     const waist = offset(p, a, l * 0.549, 0, h * 0.314)
     const middle = outer ? '#ffeae3' : '#fff1c3'
+    if (fine) {
+      // The centre fold rises more slowly than the two curled lips.
+      // Short inner petals enclose the ring of stamens.
+      const blade = (i: number, side: number) => {
+        const t = i / 5,
+          spread = Math.sin(t * Math.PI) ** 0.72
+        const run = 0.07 * radius * (1 - t) + l * t
+        const lift = 0.022 * radius * (1 - t) + h * (t ** 1.8 + 0.122 * spread * side * side)
+        return offset(p, a, run, w * spread * (side + 0.13 * Math.cos(j + t * 4)), lift)
+      }
+      const cream = tint(middle),
+        edge = tint(outer ? '#f5699b' : '#faae8f')
+      const colour = (i: number, side: number) =>
+        cream.clone().lerp(edge, Math.min(1, 0.52 * Math.abs(side) + Math.abs(i - 2) * 0.24))
+      for (const sign of [-1, 1])
+        for (let i = 0; i < 5; i++) {
+          const next = i + 1
+          if (i > 0)
+            art.tri(
+              blade(i, 0),
+              blade(i, sign),
+              blade(next, 0),
+              colour(i, 0),
+              colour(i, sign),
+              colour(next, 0),
+            )
+          if (next < 5)
+            art.tri(
+              blade(next, 0),
+              blade(i, sign),
+              blade(next, sign),
+              colour(next, 0),
+              colour(i, sign),
+              colour(next, sign),
+            )
+        }
+      const stamen = offset(p, a, 0.116 * radius, 0, 0.312 * radius)
+      art.tri(
+        stamen,
+        offset(stamen, a, 0, 0.023 * radius),
+        offset(stamen, a, 0.093 * radius, 0, 0.23 * radius),
+        '#c46e18',
+        '#e48123',
+        '#ffeb69',
+      )
+      continue
+    }
     for (const sign of [-1, 1]) {
       const side = offset(waist, a, 0.02 * l, w * sign, 0.122 * h)
       art.tri(foot, waist, side, '#c7446a', middle, '#f993b1')

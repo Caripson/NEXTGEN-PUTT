@@ -101,8 +101,10 @@ export function coastline(
   phase = 0,
 ) {
   return landscapeGrid(
-    near ? 437 : 219,
-    near ? 22 : 12,
+    // Narrow gullies run along the slope. Put most of the samples
+    // across them to avoid triangular teeth on the skyline.
+    near ? 796 : 328,
+    near ? 12 : 8,
     (u, v) => {
       const a = tau * u + phase
       const spine =
@@ -111,12 +113,13 @@ export function coastline(
         0.13 * Math.cos(a * 17 + 2.03) +
         0.1 * Math.sin(a * 24 + v) +
         0.047 * Math.sin(61 * a + 0.41 * Math.cos(17 * a))
-      const valley = Math.abs(Math.sin(26 * a + 0.896 * Math.sin(13 * a) + v * 2.9))
+      const groove = Math.sin(26 * a + 0.896 * Math.sin(13 * a) + v * 2.9)
+      const valley = Math.sqrt(0.047 + groove * groove)
       const ripple =
         0.031 * Math.sin(57 * a + v * 5) +
-        0.024 * Math.sin(139 * a + v * 7) +
-        0.023 * Math.cos(117 * a + 3.11 * Math.sin(12 * a) - v * 13.8) -
-        0.084 * valley
+        0.013 * Math.sin(94 * a + v * 7) +
+        0.015 * Math.cos(82 * a + 3.11 * Math.sin(12 * a) - v * 9.8) -
+        0.079 * valley
       const d = reach + v * 29 + Math.sin(7 * a) * 2.1 + Math.cos(19 * a + v * 3)
       const p = perimeter(b, u, d)
       const f = Math.max(0, Math.sin(v * Math.PI)) ** 1.18

@@ -63,7 +63,7 @@ export function waveRoom(c: Course) {
 }
 
 export const oceanVertex = `
-uniform float time,desert,storm,cavern,room;
+uniform float time,desert,storm,cavern,room,shelter;
 uniform vec2 wind;
 uniform mat4 reflectionProject;
 varying vec3 world;
@@ -74,6 +74,7 @@ void main(){
   vec2 p=wp.xz;
   float weight=1.-smoothstep(8.,29.,length(p-cameraPosition.xz));
   float amp=weight*(1.-desert)*room*(1.-cavern*.68)*(.63+storm*.48+.048*min(8.,length(wind)));
+  amp*=1.-.73*shelter*(1.-.5*storm);
   vec3 phase=vec3(dot(p,vec2(.55,1.58)),dot(p,vec2(1.47,-1.34)),dot(p,vec2(-.76,3.81)));
   phase+=vec3(.98,-1.392,1.76)*time;
   vec3 coefficient=amp*vec3(.016,.008,.0052);

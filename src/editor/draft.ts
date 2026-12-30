@@ -44,6 +44,7 @@ import {
 } from '../course/model'
 import { nextLie, simulate, startBall, type Shot } from '../simulation/physics'
 import { shotSeed } from '../simulation/world'
+import { physicalPetals } from '../simulation/petals'
 import { validate } from '../course/validate'
 
 export interface Proof {
@@ -109,7 +110,13 @@ export function emptyHole(name: string): Hole {
 }
 /** Include everything that changes play. Cosmetic edits and a title change preserve proof. */
 export function signature(hole: Hole) {
-  const conditions = { ...hole.conditions, turf: undefined, vegetation: undefined, lights: undefined }
+  const conditions = {
+    ...hole.conditions,
+    turf: undefined,
+    vegetation: undefined,
+    lights: undefined,
+    petalDrag: physicalPetals(hole.conditions) || undefined,
+  }
   return JSON.stringify([
     conditions,
     hole.parts

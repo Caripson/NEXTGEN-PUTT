@@ -199,6 +199,8 @@ export interface Sky {
 export interface Conditions {
   sky?: Sky
   weather?: Weather
+  /** Opt in to physical blossom on exposed felt. Legacy holes keep their roll. */
+  petalDrag?: boolean
   place: Place
   daylight: number
   cycle: boolean

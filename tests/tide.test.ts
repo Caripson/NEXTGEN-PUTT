@@ -283,3 +283,16 @@ test('Tokyo rain selects the wet terrace below a jump while a dry or ordinary fe
   assert.equal(dry.decks.size, 0)
   assert.equal(nearestDeck(dry.decks, c.tee), undefined)
 })
+
+test('Singapore rain reflects the built-in terrace lights only while illuminated rails are present', () => {
+  const h = original('singapore')
+  const c = compile(h)
+  assert(reflectingSurface(c, false).extent.isEmpty())
+  const wet = reflectingSurface(c, true)
+  assert.equal(nearestDeck(wet.decks, c.tee), c.tee.y)
+  assert.equal(nearestDeck(wet.decks, c.cup), c.cup.y)
+  for (const p of h.parts) if (p.kind === 'straight') p.walls = 0
+  const open = reflectingSurface(compile(h), true)
+  assert(open.extent.isEmpty())
+  assert.equal(open.decks.size, 0)
+})

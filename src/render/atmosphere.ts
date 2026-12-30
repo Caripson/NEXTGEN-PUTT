@@ -66,6 +66,7 @@ export class Atmosphere {
       storm: { value: environments[this.place].storm ?? 0 },
       cavern: { value: this.place === 'cenote' || this.place === 'waitomo' ? 1 : 0 },
       visibility: { value: 0 },
+      shelter: { value: environments[this.place].climate.shelter },
       ngRefractBed: { value: false },
       ngStrike: { value: new T.Vector4(0, 0, -1, 0) },
       ngBelow: { value: new T.Vector3() },
@@ -73,6 +74,7 @@ export class Atmosphere {
       time: { value: 0 },
       day: { value: 0.6 },
       wind: { value: new T.Vector2() },
+      current: { value: new T.Vector2() },
       pocket: { value: new T.Vector2() },
       reflection: { value: this.ocean.map },
       reflecting: { value: 0 },
@@ -177,6 +179,10 @@ export class Atmosphere {
     )
       return
     this.weather = local
+    // Integrate the steady wind only. Multiplying an instantaneous gust
+    // by the replay clock would make a late wave jump several metres.
+    const theta = env.bearing * T.MathUtils.DEG2RAD
+    this.uniforms.current.value.set(Math.sin(theta), -Math.cos(theta)).multiplyScalar(env.wind)
     this.uniforms.veil.value =
       this.weather === 'mist' ? 1 : this.weather === 'snow' ? 0.91 : this.weather === 'rain' ? 0.83 : 0
     this.uniforms.ngWet.value = this.weather === 'rain' ? 1 : 0
@@ -209,10 +215,11 @@ export class Atmosphere {
     }
     const u = this.uniforms
     u.time.value = time.reduced ? 0 : time.seconds
-    u.wind.value.set(time.wind.x, time.wind.z)
     const day = (u.day.value = time.daylight)
     const env = time.ambience ?? this.site.hole.conditions
     this.setWeather(env)
+    if (time.reduced) u.wind.value.copy(u.current.value)
+    else u.wind.value.set(time.wind.x, time.wind.z)
     this.localLevel = time.survey || time.plan ? undefined : nearestDeck(this.polish.decks, ball)
     const rig = daylightRig(env, this.angle, cam.aspect, day)
     const sun = u.sun.value.set(rig.x, rig.y, rig.z).normalize()
@@ -235,7 +242,9 @@ export class Atmosphere {
     this.key.intensity = (1.14 + day * 2.99) * (this.place === 'vik' ? 0.682 : 1)
     this.key.target.position.copy(focus)
     this.key.position.copy(this.key.target.position).addScaledVector(sun, 31)
-    this.key.position.y += 9.25 + day * 8.6
+    // Keep a minimum elevation so that even a setting sun lights the
+    // horizontal green. Grazing light rakes across the garden and rails.
+    this.key.position.y += this.place === 'kyoto' ? 8.95 : 9.25 + day * 8.6
     this.fog.color
       .set(0x694e80)
       .lerp(new T.Color(0xffbd8c), clamp(day * 1.75, 0, 1))
@@ -269,9 +278,17 @@ export class Atmosphere {
       this.key.intensity = 1.48 + day * 2
     }
     if (this.place === 'kyoto') {
-      this.fog.density = Math.min(0.022, 0.195 / altitude)
-      this.fog.color.set(0x526279).lerp(new T.Color(0xc5d7bd), day)
-      this.hemi.groundColor.lerp(new T.Color(0x719870), 0.39)
+      this.fog.density = Math.min(0.0136, 0.204 / altitude)
+      this.fog.color.set(0x514565).lerp(new T.Color(0xffc399), Math.min(1, day * 1.24))
+      this.hemi.groundColor.lerp(new T.Color(0x527761), 0.54)
+      this.key.color.lerp(new T.Color(0xffcc88), day)
+    } else if (this.place === 'krabi') {
+      this.fog.color.set(0x735277).lerp(new T.Color(0xffc987), Math.min(1, 1.7 * day))
+      this.fog.density = Math.min(0.0071, 0.225 / altitude)
+    } else if (this.place === 'stockholm' || this.place === 'tylosand') {
+      this.hemi.color.lerp(new T.Color(0x9accff), 0.32 * day)
+    } else if (this.place === 'madeira' || this.place === 'kinderdijk') {
+      this.key.color.lerp(new T.Color(0xffefd0), day)
     }
     if (rig.moons > 0 && this.place !== 'cenote') {
       // Keep the ball readable on a moonless night. The key moves with
@@ -332,6 +349,12 @@ export class Atmosphere {
       this.fog.color.lerp(new T.Color(0xf4af68), 0.2 + 0.22 * day)
       this.fog.density = Math.max(this.fog.density, Math.min(0.0225, 0.297 / altitude))
     }
+    const { key, fill } = environments[this.place].climate
+    // A shadowless renderer needs more diffuse light on vertical faces.
+    // Leave night skies and lamps legible when the local clock advances.
+    const contrast = (time.detail === 'low' ? 0.47 : 1) * (0.62 + 0.38 * day)
+    this.hemi.intensity *= 1 + (fill - 1) * contrast
+    this.key.intensity *= 1 + (key - 1) * contrast
     anchorShadow(this.key, focus)
     this.key.shadow.normalBias = time.detail === 'high' ? 0.0105 : 0.017
     this.uniforms.hazeColor.value.copy(this.fog.color).convertLinearToSRGB()
@@ -364,8 +387,7 @@ export class Atmosphere {
     // traffic. Once the eye settles reuse the same projection a little
     // longer. Waves, fish, bobbing hulls and refraction still update live.
     const pond = this.place === 'kyoto'
-    const seaSize =
-      environments[this.place].dry || detail === 'low' ? 0 : high ? (pond ? 640 : 784) : 384
+    const seaSize = environments[this.place].dry || detail === 'low' ? 0 : high ? 784 : 384
     const quiet = (pond || this.place === 'lofoten') && this.ocean.still(cam)
     const period = (high ? 2 : 4) + (quiet ? 2 : 0)
     const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % period === 0)

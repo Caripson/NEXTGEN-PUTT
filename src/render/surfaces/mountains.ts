@@ -16,8 +16,9 @@ export const mountains = `
     float key=floor(diffuseColor.b*6.+.5);
     float distant=mod(key,2.);
     float scotland=step(3.5,key), arctic=1.-step(1.5,key);
-    vec3 plane=normalize(cross(dFdx(p),dFdy(p)));
-    float up=clamp(.693*dn.y+.307*abs(plane.y),0.,1.);
+    // Follow the smooth, shared vertex normals so a sheet of snow
+    // continues across a triangle edge on a distant slope.
+    float up=clamp(dn.y,0.,1.);
 
     // Turns and reverse breaks are continuous across all three planes.
     // Avoid a hard UV switch or the repeated vertical bands of a cliff map.
@@ -32,12 +33,12 @@ export const mountains = `
     float shade=clamp(.88+1.79*groove+1.48*breakage+.86*(exposure-.5)+.68*grit.b,.17,1.73);
     vec2 pitch=bed.gb-.5;
     float windward=dot(dn,vec3(.78,.15,-.59));
-    float ledge=up-.69*pitch.y+.36*layer.g-.18+.099*windward+.171*grit.r;
+    float ledge=up-.77*pitch.y+.45*layer.g-.235+.113*windward+.241*grit.r;
     float shelf=clamp(ledge,0.,1.);
     float cover=altitude*.496+.536*shelf-.367*(exposure-.5)
             -.136*groove+.288*breakage+.13*warp.g+.116*grit.g;
     float equilibrium=.697-.159*arctic-.057*distant+.308*scotland;
-    float melt=clamp(.153*fwidth(cover),.018,.059);
+    float melt=clamp(.36*fwidth(cover),.023,.073);
     float snow=smoothstep(equilibrium-melt,equilibrium+melt,cover);
     snow*=smoothstep(.057,.253,altitude+.154*arctic+.14*warp.r);
     float line=smoothstep(.22,.435,altitude+.079*warp.r+.123*grit.b);
@@ -99,8 +100,7 @@ export const headwall = `
     vec3 bed=faults(q*vec3(.062,.04,.067),w);
     vec3 crack=faults((q+bed.r*.815)*vec3(.209,.187,.241),w);
     vec3 chips=faults(p.zxy*vec3(.39,.481,.611),w.zxy)-.5;
-    vec3 facet=normalize(cross(dFdx(p),dFdy(p)));
-    float ledge=.74*dn.y+.26*facet.y+.42*(crack.g-.5);
+    float ledge=dn.y+.47*(crack.g-.5);
     float strip=q.y+.041*q.x-.117*q.z+.76*bed.r;
     float layer=sin(strip*1.791)+.417*sin(strip*4.493+.412*crack.r);
     float darkness=.737+1.696*(bed.r-.5)+1.672*(crack.r-.5)+.812*chips.g+.171*layer;
