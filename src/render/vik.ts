@@ -5,7 +5,7 @@ import * as T from 'three'
 import { Windsocks } from './objects/windsock'
 import { Relief } from './relief'
 import { Breakers, landscapeGrid } from './coast'
-import { SceneryCut, groundShift, sceneryBounds } from './clearance'
+import { MarkerVisibility, groundShift, sceneryBounds } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { point, offset, seeded, clamp, type Point } from '../course/model'
 import { Art, place, tint } from './art'
@@ -157,17 +157,43 @@ export const vik: Designer = (course, detail) => {
       }
     }
   }
-  const vanes = new Windsocks()
-  const stands = new Art({ hex: 'basalt', rod: 'alloy' })
-  for (let i = 0; i < 4; i++) {
-    const q = point(minX - 0.197, WATER - 0.035, -3.42 - i * 2.88)
-    stands.put('hex', place(q, 0, 0.147), 0.58, 0.72, 0.58, tint('#323848', 0.95 + 0.13 * i))
-    stands.put('rod', place(q, 0, 0.524), 0.235, 0.06, 0.235, '#594e35')
-    vanes.add(stands, place(q, 0, 0.5), 2.49 - 0.049 * i)
-  }
-  const flags = stands.build()
-  flags.add(vanes.build())
+  // The posts occupy separate basalt shelves. Let each piece of fabric
+  // respond to the same wind at its own phase rather than cloning a wave.
+  const foreground = new MarkerVisibility()
+  const vanes = [
+    [-0.16, -3.78, 2.12],
+    [-0.106, -6.24, 2.06],
+    [-0.829, -9.69, 1.82],
+    [-0.094, -13.09, 2.28],
+  ].map(([dx, z, h], i) => {
+    const anchor = point(minX + dx, WATER - 0.035, z)
+    const at = place(anchor, 0, 0.5)
+    const posts = new Art({ hex: 'basalt', rod: 'alloy', orb: 'alloy' })
+    posts.put(
+      'hex',
+      place(anchor, 0, 0.147),
+      0.58,
+      0.72,
+      0.58,
+      tint('#323848', 0.95 + 0.13 * i),
+      0.57 * i,
+    )
+    posts.put('rod', place(anchor, 0, 0.524), 0.235, 0.06, 0.235, '#594e35')
+    const cloth = new Windsocks()
+    cloth.add(posts, at, h, '#e5441e')
+    const assembly = new T.Group()
+    const base = new T.Mesh(posts.rigidGeometry(), new T.MeshLambertMaterial({ vertexColors: true }))
+    base.material.userData.finish = 'alloy'
+    base.castShadow = base.receiveShadow = true
+    assembly.add(base)
+    assembly.add(cloth.build())
+    assembly.name = 'Vík windsock ' + (i + 1)
+    group.add(assembly)
+    const tail = foreground.add(assembly, at, h)
+    return { cloth, at, h, tail }
+  })
   const foam = mist.build()
+  foam.material.opacity = 0.82
   const birds = gulls(point(-0.618, 4.168, minZ - 6.264), 9.998, 3.17, sparse ? 3 : 7)
   group.add(
     ridge.build('headwall'),
@@ -176,18 +202,20 @@ export const vik: Designer = (course, detail) => {
     land.build(false),
     near.build(),
     foam,
-    flags,
     birds.flock,
   )
   return {
     group,
-    foreground: new SceneryCut(flags, []),
+    foreground,
     update(t) {
-      const sec = t.reduced ? 0 : t.seconds
-      vanes.update(t)
+      for (const { cloth, at, h, tail } of vanes) {
+        cloth.update(t)
+        const drift = (0.55 * h) / Math.max(4.7, t.wind.speed)
+        tail.x = at.x + t.wind.x * drift
+        tail.z = at.z + t.wind.z * drift
+        tail.y = at.y + h * (0.896 - 0.33 * (1 - Math.min(1, t.wind.speed / 4.7)))
+      }
       birds.update(t)
-      foam.position.z = 0.42 * Math.sin(sec * 2.08)
-      foam.position.y = 0.028 * Math.sin(sec * 3.79)
     },
   }
 }

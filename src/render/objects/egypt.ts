@@ -30,9 +30,11 @@ function inlay(art: Art, at: Panel) {
 /** Sun, heron, rippling water and a lotus. Original motifs, no typeface. */
 export function cartouche(art: Art, at: Panel, detailed: boolean) {
   const { band, disc, feather } = inlay(art, at)
+  // Butt the upright borders into the horizontal gilt bars. Crossing
+  // two different paints at the same depth made their corners sparkle.
   for (const s of [-1, 1]) {
-    band(0.87 * s, 0.035, 0.92 * s, 0.96, umber)
-    if (detailed) band(0.785 * s, 0.038, 0.823 * s, 0.958, gold)
+    band(0.87 * s, 0.084, 0.91 * s, 0.935, umber)
+    if (detailed) band(0.785 * s, 0.084, 0.823 * s, 0.935, gold)
   }
   for (const [y, c] of [
     [0.016, red],

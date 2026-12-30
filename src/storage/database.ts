@@ -56,8 +56,8 @@ export class Database {
         const result = run(tx.objectStore(name))
         tx.oncomplete = () => resolve(result.result)
         tx.onerror = tx.onabort = () => resolve(this.unavailable())
-        // Our transactions each issue a single request. Start the commit
-        // before navigation can interrupt delivery of the success event.
+        // All requests are queued synchronously. Start the commit before
+        // navigation can interrupt delivery of the success event.
         if (mode === 'readwrite') tx.commit?.()
       } catch {
         resolve(this.unavailable())
@@ -81,11 +81,23 @@ export class Database {
     }
     return structuredClone(map.get(id)) as T | undefined
   }
-  async put<T extends { id: string }>(name: Collection, data: T) {
+  async put<T extends { id: string }>(name: Collection, data: T, replaces: string[] = []) {
     const snapshot = structuredClone(data)
+    const cache = this.cache.get(name)!
     this.deleted.delete(name + snapshot.id)
-    this.cache.get(name)!.set(snapshot.id, snapshot)
-    const result = await this.request(name, 'readwrite', (s) => s.put(snapshot))
+    cache.set(snapshot.id, snapshot)
+    for (const id of replaces)
+      if (id !== snapshot.id) {
+        this.deleted.add(name + id)
+        cache.delete(id)
+      }
+    // Replace a group of recordings atomically. If the compact record
+    // cannot be saved, the originals survive on disk.
+    const result = await this.request(name, 'readwrite', (s) => {
+      const saved = s.put(snapshot)
+      for (const id of replaces) if (id !== snapshot.id) s.delete(id)
+      return saved
+    })
     return result !== null
   }
   async forgetAutomatic() {

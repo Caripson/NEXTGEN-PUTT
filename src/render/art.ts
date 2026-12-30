@@ -39,6 +39,9 @@ const shape = (kind: Form, count = 1) => {
     if (kind === 'taper' || kind === 'rod')
       return new T.CylinderGeometry(kind === 'taper' ? 0.39 : 0.5, 0.5, 1, 6)
   }
+  // Dense fields of shoreline boulders and small firepit stones can keep
+  // their irregular silhouette with fewer subdivisions.
+  if (kind === 'clod' && count > 96) return irregular(0.123, 0.57, 10, 7)
   switch (kind) {
     case 'rail':
     case 'lip':

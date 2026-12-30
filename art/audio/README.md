@@ -6,7 +6,7 @@ All runtime audio is local. The [Soundscape](../../src/audio/soundscape.ts) open
 
 Each of the 18 landscapes has a unique instrumental score. The main menu plays First Flight. In **Settings → Audio**, leave the selection on **By location** or choose any one of the nineteen tracks. Only the current track is fetched. At a course change an old request is cancelled and its decoded buffer is released after the short fade. Automated build checks verify that the MP3 files differ.
 
-The music and foley in [public/sound](../../public/sound) are released under this project's MIT license. The compressed masters and the short uncompressed impact bank are the canonical sources for clean builds. The [Sound prompts](cues.json) describe the original OpenAI Sound recordings. Integrated loudness and true peak below are measured after MP3 encoding using FFmpeg's EBU R128 meter. The in-game mix also ducks during strokes.
+The original music and foley in [public/sound](../../public/sound) are released under the [GNU GPL version 3 only](../../LICENSE). The twelve SFXMint effects listed below remain CC0. The compressed masters and the short uncompressed impact bank are the canonical sources for clean builds. The [Sound prompts](cues.json) describe the original OpenAI Sound recordings. Integrated loudness and true peak below are measured after MP3 encoding using FFmpeg's EBU R128 meter. The in-game mix also ducks during strokes.
 
 | Landscape | Score | Seconds | LUFS | dBTP |
 | --- | --- | ---: | ---: | ---: |

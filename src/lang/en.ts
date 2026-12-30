@@ -1,5 +1,12 @@
+import { onlineEn } from './online'
 import type { Kind, Decoration, StudioPlace, Weather } from '../course/model'
 export const en = {
+  online: onlineEn,
+  slowLoad: 'This is taking longer than usual. You can keep waiting or restart.',
+  firstFrame: 'Drawing the first frame',
+  restoring: 'Restoring graphics',
+  onlineInterrupted:
+    'WebGL 2 was interrupted. Wait for graphics to return. Reloading will disconnect you from online play.',
   privacy: {
     short: 'Cookies',
     manage: 'Cookie settings',
@@ -13,13 +20,13 @@ export const en = {
       'This game uses local storage and IndexedDB. One optional cookie remembers the intro. There is no tracking.',
     required: 'Always available',
     essentials:
-      'Your choice here, a language you select, ongoing rounds, your own courses and playlists, pinned tools and favourite replays stay on this device.',
+      'Your choice here, a language you select, local rounds, your own courses and playlists, pinned tools and favourite replays stay on this device.',
     preferences: 'My settings',
     preferenceInfo:
       'Save graphics, audio, controls, help and recent Studio tools. A cookie remembers for one year if you watched or skipped the intro.',
     history: 'Play history',
     historyInfo:
-      'Remember the last hole and keep recent shots for Replays and Beat That Shot. Automatic replays share a 12 MiB limit with favourites.',
+      'Remember the last hole and save match replays with player names, including online nicknames. Replays and favourites share 12 MiB.',
     duration:
       'You can change this here at any time. Turning an option off clears its saved data. You can still use it in this tab. The browser keeps essential data until you replace or remove it.',
     save: 'Save choices',
@@ -765,6 +772,25 @@ export const en = {
   followCam: 'Follow camera',
   cupCam: 'Cup camera',
   highlights: 'Last round',
+  reels: {
+    latest: 'Latest',
+    matches: 'Matches',
+    complete: 'Watch full match',
+    fromHole: 'Play from this hole',
+    recorded: 'Play recorded shots',
+    partial: 'Partial recording',
+    previous: 'Previous shot',
+    next: 'Next shot',
+    shot: 'Shot',
+    shots: 'shots',
+    single: 'shot',
+    hole: 'hole',
+    holes: 'holes',
+    playoff: 'Playoff',
+    online: 'Online',
+    empty: 'Play a round to see your matches here.',
+    unavailable: 'This recording could not be restored. Choose another shot.',
+  },
   favorite: 'Favourite',
   favorites: 'Favourites',
   shotOfRound: 'Shot of the round',
@@ -1275,7 +1301,9 @@ export const en = {
     'In local play, take one stroke each. The lowest score on a hole plays first on the next. Computer players use the same surfaces, wind and moving obstacles as you.',
     'Open Course Studio, pick a template, place a part on a connection point and playtest. Finish the hole to verify your design. Export a copy before clearing browser storage.',
   ],
-  creditsBody: 'Game, courses, art and sound design · MIT License · 2026',
+  creditsBody: 'Game, courses, art and sound design © 2026 Johan Caripson',
+  licenseTerms: 'You can share and modify the game under GNU GPL version 3. It comes without warranty.',
+  sourceCode: 'Source code',
   thirdParty: 'Third-party notices',
   measure: 'Measure frame times',
   measureHelp:

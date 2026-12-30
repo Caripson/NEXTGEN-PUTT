@@ -1,4 +1,4 @@
-import { Points, Mesh, Plane, Vector3, type Object3D } from 'three'
+import { Points, Mesh, Plane, Vector3, type Object3D, type Material } from 'three'
 import { DECK, R, type Course } from '../course/geometry'
 import { designBounds, objects } from '../course/objects'
 import { DEG, LEFT, RIGHT, type Part, type Point } from '../course/model'
@@ -114,5 +114,75 @@ export class SceneryCut {
       gap = Math.max(gap, x * n.x + z * n.z + half + R)
     }
     this.plane.constant = -(n.x * ball.x + n.y * ball.y + n.z * ball.z) - gap
+  }
+}
+
+/** Narrow freestanding objects should never be sliced in half by the
+ * foreground plane. Fade the entire assembly only when it crosses the
+ * line to the ball. The depth pass for shadows still sees the model. */
+export class MarkerVisibility {
+  private markers: {
+    head: Point
+    tail: Point
+    materials: Material[]
+  }[] = []
+  add(root: Object3D, at: Point, height: number) {
+    const materials = new Set<Material>()
+    root.traverse((node) => {
+      if (!(node instanceof Mesh)) return
+      for (const m of Array.isArray(node.material) ? node.material : [node.material]) {
+        m.transparent = true
+        m.forceSinglePass = true
+        materials.add(m)
+      }
+    })
+    const head = { ...at, y: at.y + height * 0.896 }
+    const tail = { ...head }
+    this.markers.push({ head, tail, materials: [...materials] })
+    return tail
+  }
+  private opacity(materials: Material[], amount: number) {
+    for (const m of materials) {
+      m.opacity = amount
+      m.depthWrite = amount > 0.97
+      m.colorWrite = amount > 0
+    }
+  }
+  off() {
+    for (const marker of this.markers) this.opacity(marker.materials, 1)
+  }
+  follow(eye: Point, ball: Point) {
+    const dx = ball.x - eye.x,
+      dy = ball.y - eye.y,
+      dz = ball.z - eye.z
+    const horizontal = dx * dx + dz * dz
+    const span = horizontal + dy * dy
+    const gap = (x: number, y: number, z: number, pole = false) => {
+      x -= eye.x
+      y -= eye.y
+      z -= eye.z
+      const u = Math.max(
+        0,
+        Math.min(
+          1,
+          (x * dx + z * dz + (pole ? 0 : y * dy)) / Math.max(0.000001, pole ? horizontal : span),
+        ),
+      )
+      return Math.hypot(x - u * dx, z - u * dz, pole ? Math.min(0, y - u * dy) : y - u * dy)
+    }
+    for (const { head, tail, materials } of this.markers) {
+      let separation = gap(head.x, head.y, head.z, true)
+      for (let i = 0; i <= 4; i++) {
+        const f = i * 0.25
+        const d = gap(
+          head.x + (tail.x - head.x) * f,
+          head.y + (tail.y - head.y) * f,
+          head.z + (tail.z - head.z) * f,
+        )
+        separation = Math.min(separation, d - 0.155)
+      }
+      const t = Math.max(0, Math.min(1, (separation - 0.16) / 0.49))
+      this.opacity(materials, t * t * (3 - 2 * t))
+    }
   }
 }

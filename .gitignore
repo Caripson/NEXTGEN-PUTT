@@ -8,3 +8,6 @@ coverage/
 *.log
 .DS_Store
 .env*
+!.env.example
+.dev.vars*
+.wrangler/

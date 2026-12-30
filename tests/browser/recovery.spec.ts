@@ -50,6 +50,65 @@ test('Clear recovery message and a functioning retry when WebGL 2 is unavailable
   await expect(button(page, 'Quick Play')).toBeVisible()
 })
 
+test('A stalled course offers a one-launch Low retry and remembers the intended hole', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Keep the first request pending without creating a real failed HTTP
+    // response on navigation. Let the reload fetch the real course.
+    if (new URL(location.href).searchParams.has('graphics')) return
+    localStorage.setItem(
+      'ngputt.preferences.v1',
+      JSON.stringify({ language: 'en', quality: 'auto', reduced: true }),
+    )
+    const fetch = window.fetch
+    window.fetch = function (url, options) {
+      if (String(url).includes('vik.ngputt.json')) return new Promise<Response>(() => {})
+      return fetch.call(window, url, options)
+    }
+  })
+  await page.goto('./play/?match=vik', { waitUntil: 'domcontentloaded' })
+  await button(page, 'Restart on Low graphics').click()
+  await expect(page.locator('.setup-go button')).toBeEnabled({ timeout: 115000 })
+  await expect(page.locator('.setup')).toContainText('Black Sand')
+  expect(new URL(page.url()).searchParams.has('graphics')).toBe(false)
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('ngputt.preferences.v1')!).quality),
+  ).toBe('auto')
+})
+
+test('A driver that never signals parallel shader completion still reaches setup', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'ngputt.preferences.v1',
+      JSON.stringify({ language: 'en', quality: 'low', reduced: true }),
+    )
+    // Only withhold the optional, non-blocking status flag. The browser
+    // still compiles, links and draws every real program.
+    const gl = WebGL2RenderingContext.prototype
+    const query = gl.getProgramParameter,
+      extension = gl.getExtension
+    const status = 0x91b1
+    gl.getExtension = new Proxy(extension, {
+      apply(target, self, args) {
+        const found = Reflect.apply(target, self, args)
+        return args[0] === 'KHR_parallel_shader_compile'
+          ? (found ?? { COMPLETION_STATUS_KHR: status })
+          : found
+      },
+    })
+    gl.getProgramParameter = function (program, key) {
+      if (key !== status) return query.call(this, program, key)
+      Reflect.set(window, 'checkedProgram', true)
+      return false
+    }
+  })
+  await page.goto('./play/?match=vik', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.setup-go button')).toBeEnabled({ timeout: 130000 })
+  await expect(page.locator('.setup')).toContainText('Black Sand')
+  expect(await page.evaluate(() => Reflect.get(window, 'checkedProgram'))).toBe(true)
+})
+
 test('Background during charge cancels and pauses. A restored rendering context allows play', async ({
   page,
 }) => {

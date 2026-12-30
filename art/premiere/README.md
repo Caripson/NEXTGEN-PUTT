@@ -57,4 +57,4 @@ c++ -std=c++17 -O3 -ffast-math -pthread art/premiere/first-flight.cpp -o .artifa
 - [first-flight.cpp](first-flight.cpp) renders the scene, particles, glow, grade and grain.
 - [fanfare.flac](fanfare.flac) preserves the finished opening cue, taken from the first 9.6 seconds of the [First Flight session](../audio/) before loop processing. It has a 10 ms fade-in, a 560 ms fade-out starting at 8.95 s and a 4.4 dB gain reduction. It is the lossless input to both encoders.
 
-The project-created film, music, lettering and renderer are available under the [MIT licence](../../LICENSE).
+The project-created film, music, lettering and renderer are available under the [GNU GPL version 3 only](../../LICENSE).

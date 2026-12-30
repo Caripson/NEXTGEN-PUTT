@@ -157,13 +157,27 @@ export const rio: Designer = (course, detail) => {
     group.add(mesh)
     return mesh
   })
+  // Give each apartment block a plot. Overlapping ground-floor strips
+  // previously produced a single flickering shelf of glass around the bay.
+  const plots: { p: Point; w: number }[] = []
   for (let i = 0; i < (near ? 122 : 84); i++) {
-    const p = perimeter(b, rnd(), 18 + rnd() * 14)
+    const along = rnd(),
+      depth = 18 + rnd() * 14
+    let p = perimeter(b, along, depth)
     if (p.z < minZ && Math.abs(p.x - cx) < 27) continue
     const w = 2.51 + rnd() * 3.43,
       h = 3.87 + rnd() ** 1.5 * 12
-    city.put('box', place(p, 0, h / 2 - 0.75), w, h + 1.65, w, tint('#ffeed8', 0.651 + rnd() * 0.366))
+    const tone = tint('#ffeed8', 0.651 + rnd() * 0.366)
     const row = 0.653 + rnd() * 0.33
+    const occupied = () =>
+      plots.some(
+        (other) =>
+          Math.max(Math.abs(p.x - other.p.x), Math.abs(p.z - other.p.z)) < (other.w + w) * 0.5 + 0.45,
+      )
+    for (let k = 1; k <= 5 && occupied(); k++) p = perimeter(b, along, depth + 4.41 * k)
+    if (occupied()) continue
+    plots.push({ p, w })
+    city.put('box', place(p, 0, h / 2 - 0.75), w, h + 1.65, w, tone)
     for (let y = 1.3; y < h; y += row)
       facades.put('box', place(p, 0, y), w + 0.111, 0.43, w + 0.151, i % 2 ? '#307991' : '#3e677c')
   }
@@ -210,6 +224,7 @@ export const rio: Designer = (course, detail) => {
   }
   const birds = gulls(point(cx, 8.52, minZ - 6.86), 13.11, 4.92, near ? 7 : 4)
   const sail = boats.build(false)
+  sail.userData.drifting = true
   group.add(
     coast.build(false),
     city.build(false),
@@ -231,7 +246,7 @@ export const rio: Designer = (course, detail) => {
         tram.position.set(q.x, q.y, q.z)
         tram.rotation.z = t.reduced ? 0 : 0.039 * Math.sin(sec + i)
       }
-      sail.position.y = 0.054 * Math.sin(sec * 1.79)
+      sail.position.y = -0.023 + 0.019 * Math.sin(sec * 1.79)
       birds.update(t)
     },
   }

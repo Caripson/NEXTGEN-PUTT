@@ -1,12 +1,19 @@
 export const sv = {
   title: 'NEXTGEN PUTT · Minigolf i 3D',
   skip: 'Hoppa till guiden',
-  nav: ['Så spelar du', 'Expedition', 'Bygg bana', 'Utveckla'],
+  nav: ['Så spelar du', 'Online', 'Expedition', 'Bygg bana', 'Utveckla'],
   menu: 'Meny',
   editScene: 'Redigera',
   playHere: 'Starta en match här',
   guide: 'Modulguide',
-  intro: 'Spela 18 hål från Tylösand till Rio. Bygg egna banor och utmana vännerna på samma skärm.',
+  intro: 'Spela 18 hål från Tylösand till Rio. Bygg en bana eller möt vänner online.',
+  onlineTitle: 'Olika skärmar, samma green.',
+  onlineIntro:
+    'Välj ett smeknamn och en av tio avatarer. Turas om att putta och följ varje slag direkt på din skärm.',
+  onlineFriends:
+    'Välj ett hål och bjud in vänner med rumskod, länk eller QR-kod. Du startar när alla är med.',
+  onlineDuel:
+    'Se hur många som väntar och träna medan du köar. När en motståndare ansluter ser du ett meddelande och matchen startar automatiskt.',
   play: 'Starta spelet',
   how: 'Så spelar du',
   hole: 'Hål',
@@ -60,7 +67,7 @@ export const sv = {
     'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj 1, 3, 9 eller 18 hål eller gör en egen spellista.',
   beat: 'Slå det där!',
   beatInfo:
-    'Öppna Repriser efter rundan. Välj ett slag och turas om att slå från samma läge i samma vind.',
+    'Se hela matchen under Repriser eller välj ett slag och turas om att slå från samma läge i samma vind.',
   studio: 'Course Studio',
   studioTitle: 'Bygg ditt första hål',
   studioIntro:
@@ -95,7 +102,7 @@ export const sv = {
   available: 'delar',
   storage:
     'Hål och rundor sparas lokalt i din webbläsare. En delningslänk innehåller en kopia av banan. Använd Exportera för en säkerhetskopia.',
-  open: 'Öppen källkod · MIT',
+  open: 'Öppen källkod · GPLv3',
   devTitle: 'Bygg vidare på spelet',
   devIntro:
     'Du kan börja med en banfil eller ändra koden. Fysik, regler, 3D och gränssnitt är separata moduler. Övningsgreenen här på sidan använder samma bollfysik som spelet och datorspelarna.',

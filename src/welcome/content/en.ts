@@ -2,13 +2,19 @@ import type { WelcomeText } from './sv'
 export const en: WelcomeText = {
   title: 'NEXTGEN PUTT · 3D mini golf',
   skip: 'Skip to the guide',
-  nav: ['How to play', 'Expedition', 'Course Studio', 'Develop'],
+  nav: ['How to play', 'Online', 'Expedition', 'Course Studio', 'Develop'],
   menu: 'Menu',
   editScene: 'Edit',
   playHere: 'Set up a match here',
   guide: 'Module guide',
-  intro:
-    'Play 18 holes from Tylösand to Rio. Build a hole and challenge your friends on the same screen.',
+  intro: 'Play 18 holes from Tylösand to Rio. Build a hole or play friends online.',
+  onlineTitle: 'Different screens, one green.',
+  onlineIntro:
+    'Pick a nickname and one of ten avatars. Take turns putting and watch every shot live on your own screen.',
+  onlineFriends:
+    'Pick a hole and invite friends with a room code, link or QR code. Start when everyone is in.',
+  onlineDuel:
+    'See how many players are waiting and practise while you queue. When an opponent joins, you’ll see a message and the match starts automatically.',
   play: 'Enter the game',
   how: 'How to play',
   hole: 'Hole',
@@ -62,7 +68,7 @@ export const en: WelcomeText = {
     'Mix up to eight players on one device, including computers with six difficulty levels. Play 1, 3, 9 or all 18 holes, or make a playlist.',
   beat: 'Beat That Shot',
   beatInfo:
-    'Open Replays after your round. Pick a shot and take turns trying to beat it from the same spot in the same wind.',
+    'Watch the full match in Replays or pick a shot and take turns trying to beat it from the same spot in the same wind.',
   studio: 'Course Studio',
   studioTitle: 'Build your first hole',
   studioIntro:
@@ -96,7 +102,7 @@ export const en: WelcomeText = {
   available: 'pieces',
   storage:
     'Holes and rounds are stored locally in your browser. A shared link carries a copy of the course. Choose Export to keep a backup.',
-  open: 'Open source · MIT',
+  open: 'Open source · GPLv3',
   devTitle: 'Extend the game',
   devIntro:
     'Start with a course file or change the code. Physics, rules, 3D and interface live in separate modules. This page’s practice green uses the same ball simulation as the game and its computer players.',

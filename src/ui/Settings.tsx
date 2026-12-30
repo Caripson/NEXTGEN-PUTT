@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from 'react'
+import { license, source } from '../license'
 import { songs, scoreFor, concert, theme, type Playlist } from '../audio/suite'
 import { placeName, originals } from '../course/catalog'
 import { ScreenMode, HomeScreenHelp } from './ScreenMode'
@@ -397,18 +398,27 @@ export function Settings({ g }: { g: Game }) {
               <h2>Created by Johan Caripson</h2>
               <p>{t.tagline}</p>
               <small>{t.creditsBody}</small>
+              <small>{t.licenseTerms}</small>
               <small>{t.artAttribution}</small>
               <small>NEXTGEN PUTT 1.3 · Three.js · React</small>
+              <div className="credits-links">
+                <a className="notice-link" href={license} target="_blank" rel="license noreferrer">
+                  GPLv3
+                </a>
+                <a className="notice-link" href={source} target="_blank" rel="noreferrer">
+                  {t.sourceCode}
+                </a>
+                <a
+                  className="notice-link"
+                  href={import.meta.env.BASE_URL + 'THIRD_PARTY_NOTICES.md'}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t.thirdParty}
+                </a>
+              </div>
               <Premiere g={g} />
               <Donate t={t} />
-              <a
-                className="notice-link"
-                href={import.meta.env.BASE_URL + 'THIRD_PARTY_NOTICES.md'}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t.thirdParty}
-              </a>
             </div>
           )}
         </div>

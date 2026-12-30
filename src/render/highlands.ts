@@ -113,7 +113,15 @@ export const highlands: Designer = (course, detail) => {
   yacht(boat, point(), 90, 3.92, '#a43e2d')
   const sail = boat.build(false)
   sail.userData.shutter = true
-  const jetty = point(minX - 2.75, WATER + 0.044, minZ - 6.57)
+  sail.userData.drifting = true
+  const jetty = point(minX - 2.75, WATER - 0.046, minZ - 6.57)
+  const wash = new Breakers()
+  for (const s of [-1, 1]) {
+    wash.patch(-0.53, s * 0.407, 1.3 * s, 2.067, 0.234)
+    wash.patch(0.94, s * 0.289, -9 * s, 1.413, 0.232)
+  }
+  const wake = wash.build()
+  wake.material.opacity = 0.54
   group.add(
     rocks.build(),
     keep.build(),
@@ -122,6 +130,7 @@ export const highlands: Designer = (course, detail) => {
     pines.build(),
     grass.build(),
     sail,
+    wake,
     lamp,
   )
   buildKit(group, seaKit)
@@ -136,10 +145,16 @@ export const highlands: Designer = (course, detail) => {
         (t.ambience ?? course.hole.conditions).lights
       sail.position.set(
         jetty.x + Math.sin(sec * 0.089) * (1.32 + dx * 0.126),
-        jetty.y + 0.059 * Math.sin(sec * 1.16),
+        jetty.y + 0.016 * Math.sin(sec * 0.98) + 0.008 * Math.cos(sec * 1.392),
         jetty.z,
       )
-      sail.rotation.set(0.053 * Math.sin(sec * 1.62), 0.1, Math.sin(sec * 0.9) * 0.026)
+      sail.rotation.set(
+        0.031 * Math.sin(sec * 1.62),
+        0.1 + 0.023 * Math.sin(sec * 0.437),
+        Math.sin(sec * 0.9) * 0.013,
+      )
+      wake.position.set(sail.position.x, 0, sail.position.z)
+      wake.rotation.y = sail.rotation.y
     },
   }
 }

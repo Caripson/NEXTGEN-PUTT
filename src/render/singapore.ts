@@ -65,8 +65,16 @@ export const singapore: Designer = (course, detail) => {
       }
       for (const r of [-1, 1]) {
         city.put('box', place(base, x, 0, r * (d * 0.5 - 0.044)), 0.2, h, 0.205, rib)
-        if (style === 2 || style === 3)
-          lights.put('box', place(base, x, 0, r * (d * 0.5 + 0.068)), 0.033, h, 0.027, neon)
+        if (style === 2 || style === 3) {
+          const z = r * (d * 0.5 + 0.081)
+          lights.quad(
+            place(p, x - 0.0165, 0, z),
+            place(p, x + 0.0165, 0, z),
+            place(p, x + 0.0165, h, z),
+            place(p, x - 0.0165, h, z),
+            neon,
+          )
+        }
       }
       if (high)
         for (let i = 1; i < 5; i++) {
@@ -300,7 +308,8 @@ export const singapore: Designer = (course, detail) => {
       traffic.update(sec, value)
       wheels.update(sec, value)
       bright.traverse((o) => {
-        if (o instanceof T.InstancedMesh) o.material.color.setScalar(value)
+        if (o instanceof T.Mesh && o.material instanceof T.MeshBasicMaterial)
+          o.material.color.setScalar(value)
       })
     },
   }

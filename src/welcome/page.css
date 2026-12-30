@@ -1761,3 +1761,92 @@ footer a:hover {
     transform: scale(1.24);
   }
 }
+
+.multiplayer-guide {
+  padding-block: var(--space);
+  background: var(--mist);
+}
+.multiplayer-guide > .wrap {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  align-items: center;
+  gap: clamp(36px, 6.6vw, 112px);
+}
+.multiplayer-guide h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 23px 0 6px;
+}
+.multiplayer-guide h3 .icon {
+  color: #11665f;
+}
+.multiplayer-guide .action {
+  margin-top: 27px;
+}
+.online-photo {
+  overflow: hidden;
+  border-radius: clamp(20px, 2.4vw, 36px);
+  display: grid;
+  place-items: end center;
+  aspect-ratio: 1.08;
+  box-shadow: 0 12px 38px #12303c1f;
+  position: relative;
+  isolation: isolate;
+}
+.online-photo img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.online-photo > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 7%;
+  padding: 7px;
+  border: 1px solid #e6ffff66;
+  border-radius: 90px;
+  background: #061f32e8;
+  color: var(--paper);
+  font-size: clamp(18px, 2.1vw, 27px);
+  box-shadow: 0 5px 20px #02152456;
+}
+.online-photo b {
+  transform: skew(-10deg);
+  letter-spacing: -0.04em;
+}
+.online-photo .putt-avatar {
+  width: clamp(55px, 6.2vw, 90px);
+  height: auto;
+}
+@media (min-width: 721px) and (max-width: 1120px) {
+  .mast.wrap {
+    gap: clamp(9px, 1.65vw, 20px);
+  }
+  .mast.wrap nav {
+    gap: clamp(10px, 1.65vw, 19px);
+  }
+  .mast.wrap nav a {
+    font-size: clamp(12.5px, 1.48vw, 15px);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 840px) {
+  .multiplayer-guide > .wrap {
+    grid-template-columns: 1fr;
+    max-width: 650px;
+    gap: 32px;
+  }
+  .online-photo {
+    aspect-ratio: 1.66;
+  }
+  .online-photo > div {
+    margin-bottom: 4%;
+    gap: 8px;
+    padding: 5px;
+  }
+}

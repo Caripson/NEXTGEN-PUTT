@@ -74,6 +74,7 @@ export async function fetchHole(id: OriginalId): Promise<Hole> {
 async function downloadHole(id: OriginalId): Promise<Hole> {
   const response = await fetch(import.meta.env.BASE_URL + 'holes/' + id + '.ngputt.json', {
     cache: 'no-cache',
+    signal: AbortSignal.timeout(30000),
   })
   if (!response.ok) throw new Error('Unable to load ' + id)
   const course = readCourse(await response.text()).holes[0]

@@ -54,7 +54,9 @@ export function stupa(m: Model, light: Art) {
           s * (0.37 - j * 0.019),
           0.015 * j + 0.105,
           c * (0.37 - j * 0.019),
-          0.12,
+          // Keep the steps inside the doorposts, whose outside edges
+          // used to coincide with the side walls of the staircase.
+          0.088,
           0.02,
           0.03,
           '#e2945b',

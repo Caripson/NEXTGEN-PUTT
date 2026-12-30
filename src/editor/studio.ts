@@ -1,4 +1,4 @@
-/** NEXTGEN PUTT · Course Studio · Created by Johan Caripson · MIT */
+/** NEXTGEN PUTT · Course Studio · Created by Johan Caripson · GPL-3.0-only */
 import { Vector3 } from 'three'
 import { ToolShelf } from '../storage/toolShelf'
 export { ToolShelf }

@@ -172,7 +172,9 @@ export const kinderdijk: Designer = (course, detail) => {
     const walls = ['#855444', '#b66c4e', '#6b4c37', '#9b6445', '#885442']
     for (let i = 0; i < 5; i++) {
       const z = 14.46 - i * 14.117 + (side > 0 ? -10.27 : 0) + mills() * 0.891
-      const p = at(8.13 + mills() * 0.664, turf, z)
+      // Sink the flat foot of each masonry tower into the pasture. A base
+      // exactly flush with the grass fights it in the mirror and top view.
+      const p = at(8.13 + mills() * 0.664, turf - 0.018, z)
       const j = wings.count
       const h = 5.56 + mills() * 1.89
       const yaw = side * (15 + 31 * mills())
@@ -186,8 +188,8 @@ export const kinderdijk: Designer = (course, detail) => {
         -0.27 - 0.032 * (j % 4),
         j * 0.62 + 0.172,
       )
-      const door = offset(p, yaw, -0.304 * h, 0, 0.043)
-      const footway = offset(p, yaw, -0.37 * h, 0, 0.026)
+      const door = offset(p, yaw, -0.304 * h, 0, 0.069)
+      const footway = offset(p, yaw, -0.37 * h, 0, 0.044)
       path.put('box', door, 0.17 * h, 0.086, 0.093 * h, '#977f63', (yaw * Math.PI) / 180)
       const from = at(5.22, turf + 0.015, footway.z - mid)
       path.beam(from, point(footway.x, from.y, from.z), 0.034, '#b59a6b', 'box', 0.963)

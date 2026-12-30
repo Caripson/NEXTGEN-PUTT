@@ -44,6 +44,10 @@ function Preview({ g }: { g: Game }) {
               </option>
             ))}
           </select>
+          <span className="selected-hole" aria-hidden="true">
+            {s.selected < s.originals.length ? String(n + 1).padStart(2, '0') + ' · ' : ''}
+            {h.name}
+          </span>
           <Icon name="down" size={18} />
         </label>
         <button

@@ -21,6 +21,18 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   page.on('pageerror', (err) => problems.push(err.message))
   await page.goto('./')
   await expect(page.getByRole('heading', { name: 'NEXTGEN PUTT', exact: true })).toBeVisible()
+  await expect(page.locator('footer a[rel="license"]')).toHaveText('GPLv3')
+  await expect(page.locator('footer a[rel="license"]')).toHaveAttribute(
+    'href',
+    /\/NEXTGEN-PUTT\/blob\/(main|[a-f0-9]{40})\/LICENSE$/,
+  )
+  const online = page.locator('#multiplayer')
+  await expect(online.getByRole('link', { name: 'Play online' })).toHaveAttribute(
+    'href',
+    /play\/\?online$/,
+  )
+  await expect(online).toContainText('QR code')
+  await expect(online).toContainText('practise while you queue')
   await expect(page.locator('.tour-photo')).toContainText('Krabi, Thailand')
   await expect(page.locator('.tour-photo')).toHaveAccessibleName(
     /Krabi, Thailand.*09.*Last Light.*Par 4/,
@@ -38,6 +50,12 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
   await expect(page.locator('.tour-photo')).toContainText('Singapore')
   await button(page, 'EN · Switch language to Swedish').click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sv')
+  await expect(online.getByRole('link', { name: 'Spela online' })).toHaveAttribute(
+    'href',
+    /play\/\?online$/,
+  )
+  await expect(online).toContainText('rumskod')
+  await expect(online).toContainText('träna medan du köar')
   await expect(page.locator('.tour-remix')).toHaveAccessibleName('Bygg om · Skyline Drop')
   await page.locator('.launch .text-link').click()
   await expect(page).toHaveURL(/#play$/)

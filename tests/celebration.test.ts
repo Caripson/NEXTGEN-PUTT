@@ -11,6 +11,7 @@ import { bursts, shows } from '../src/render/particles/festival'
 import { wake } from '../src/render/wake'
 import { kyoto } from '../src/render/kyoto'
 import { vik } from '../src/render/vik'
+import { MarkerVisibility, SceneryCut } from '../src/render/clearance'
 import { disposeTree } from '../src/render/art'
 
 test('Each location has a distinct three-shell choreography with its own colour, using one instance buffer', () => {
@@ -117,6 +118,35 @@ test('The portrait orbit can look through nearby Kyoto groves and Vík windsocks
       scene = design(c, 'low')
     const cut = scene.foreground
     assert(cut)
+    if (id === 'vik') {
+      assert(cut instanceof MarkerVisibility)
+      const markers = scene.group.children.filter((m) => m.name.startsWith('Vík windsock'))
+      assert.equal(markers.length, 4)
+      // A camera peering through the nearest post should lose the whole
+      // assembly from the colour pass, never half a sleeve or its shadow.
+      const inspect = (index: number, visible: boolean) => {
+        let count = 0
+        markers[index].traverse((obj) => {
+          if (!(obj instanceof Mesh)) return
+          assert(!obj.material.clippingPlanes)
+          assert.equal(obj.material.colorWrite, visible)
+          assert.equal(obj.material.depthWrite, visible)
+          assert.equal(obj.material.opacity, visible ? 1 : 0)
+          if (obj.castShadow) count++
+        })
+        assert(count > 1)
+      }
+      cut.follow(point(-4.4, 0.74, -3.78), point(0, 0.1, -3.78))
+      inspect(0, false)
+      inspect(1, true)
+      cut.follow(point(-4.4, 0.74, -2.14), point(0, 0.1, -2.14))
+      inspect(0, true)
+      cut.off()
+      for (let i = 0; i < 4; i++) inspect(i, true)
+      disposeTree(scene.group)
+      continue
+    }
+    assert(cut instanceof SceneryCut)
     const p = new Vector3(c.cup.x, c.cup.y, c.cup.z)
     const eye = p.clone().add(new Vector3(7, 3, 3))
     cut.follow(eye, p, -1.65)

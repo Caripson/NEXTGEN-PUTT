@@ -17,7 +17,7 @@ export interface Player extends Style {
   name: string
   cpu?: Level
 }
-export type Mode = 'quick' | 'tour' | 'local' | 'test' | 'challenge' | 'playoff'
+export type Mode = 'online' | 'training' | 'quick' | 'tour' | 'local' | 'test' | 'challenge' | 'playoff'
 export interface Score {
   strokes: number
   max: boolean
@@ -103,6 +103,7 @@ export function createRound(
 function readyTurn(r: Round) {
   r.tick = 0
   const pass =
+    r.mode !== 'online' &&
     !current(r).cpu &&
     r.lastHuman >= 0 &&
     r.lastHuman !== r.turn &&

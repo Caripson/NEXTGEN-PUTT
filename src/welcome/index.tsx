@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { navigation } from '../input/navigation'
+import { license, source } from '../license'
 import { observeChoice } from '../storage/consent'
 import { preferences, savePreferences } from '../storage/preferences'
 import { sv as gameSv } from '../lang/sv'
@@ -14,10 +15,11 @@ import { Donate } from '../ui/Donate'
 import { Privacy } from '../ui/Privacy'
 import { BonusHoles } from './BonusHoles'
 import { Develop } from './Develop'
+import { Multiplayer } from './Multiplayer'
 import { Expedition } from './Expedition'
 import { Invitation, Mark } from './Invitation'
 import { Practice } from './Practice'
-import { photo, play, repo } from './shared'
+import { photo, play } from './shared'
 import { enter } from './enter'
 import guideStyles from './page.css?inline'
 
@@ -210,6 +212,7 @@ function Welcome({ guide }: { guide: ReturnType<typeof createRoot> }) {
           </div>
           <Modes t={t} />
         </section>
+        <Multiplayer t={t} game={game} />
         <Expedition t={t} game={game} />
         <Workshop lang={lang} t={t} game={game} />
         <Develop t={t} />
@@ -227,8 +230,10 @@ function Welcome({ guide }: { guide: ReturnType<typeof createRoot> }) {
           <a href={play}>{t.direct}</a>
           <Donate t={game} />
           <Privacy t={game} place="footer" />
-          <a href={repo}>GitHub</a>
-          <a href={repo + '/blob/main/LICENSE'}>MIT</a>
+          <a href={source}>GitHub</a>
+          <a href={license} rel="license">
+            GPLv3
+          </a>
           <a href="#start" aria-label={t.top} title={t.top} className="to-top">
             <Icon name="up" />
           </a>

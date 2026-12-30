@@ -43,6 +43,7 @@ export function Score({ g }: { g: Game }) {
   const winner = first.map((i) => r.players[i].name).join(' · ')
   const [regulation, setRegulation] = useState(false)
   const board = regulation && g.parentRound ? g.parentRound : r
+  const reel = last && g.matchReel
   // Keep the totals and names on screen even in a 27-hole playlist. Centre the
   // first page on the current hole and retain the inspected hole on rotation.
   const table = useRef<HTMLDivElement>(null)
@@ -272,6 +273,12 @@ export function Score({ g }: { g: Game }) {
                     {t.editCopy}
                   </button>
                 </>
+              )}
+              {reel && (
+                <button className="secondary" onClick={() => void g.watchMatch(reel)}>
+                  <Icon name="play" size={18} />
+                  {reel.complete ? t.reels.complete : t.reels.recorded}
+                </button>
               )}
               {g.best && (
                 <button className="secondary" onClick={() => void g.watch(g.best!)}>

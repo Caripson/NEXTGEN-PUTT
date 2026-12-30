@@ -1,7 +1,8 @@
 import { landfall, localEvents, type Impact } from './immersion'
 import { phaseAt, type Course } from '../course/geometry'
 import { clamp, distance, mix, point, surfaces, type Hole, type Point } from '../course/model'
-import { active, createRound, current, type Player, type Round } from '../rules/match'
+import { active, createRound, current, type Mode, type Player, type Round } from '../rules/match'
+import { linger, type Reel } from './reels'
 import {
   atRest,
   nextLie,
@@ -19,6 +20,9 @@ export interface Clip {
   id: string
   roundId: string
   serial: number
+  mode?: Mode
+  holeIndex?: number
+  completed?: boolean
   recorded: number
   hole: Hole
   flag: number
@@ -55,6 +59,8 @@ export class Recorder {
       id: r.id + '-' + p.serial,
       roundId: r.id,
       serial: p.serial,
+      mode: r.mode,
+      holeIndex: r.index,
       hole: structuredClone(c.hole),
       flag,
       player: { ...current(r) },
@@ -175,6 +181,7 @@ export class Playback {
   constructor(
     readonly clip: Clip,
     readonly instant = false,
+    readonly sequence?: { reel: Reel; index: number },
   ) {
     if (instant) this.seek(Math.max(0, clip.length - HZ * 2.35))
     else if (highlight(clip).length > 4) this.camera = 'shot'
@@ -184,6 +191,13 @@ export class Playback {
   }
   get coast() {
     return this.hold
+  }
+  get next() {
+    const sequence = this.sequence
+    return sequence && sequence.index + 1 < sequence.reel.clips.length ? sequence.index + 1 : undefined
+  }
+  get advanceTo() {
+    return !this.paused && this.done && this.hold >= linger ? this.next : undefined
   }
   get state() {
     return sample(this.clip, this.cursor)

@@ -3,7 +3,7 @@
   "description": "Mini Golf World Tour & Course Studio",
   "version": "1.3.0",
   "private": true,
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "author": "Johan Caripson",
   "repository": "github:Caripson/NEXTGEN-PUTT",
   "type": "module",
@@ -15,13 +15,13 @@
     "icons": "tsx tools/app-icons.ts",
     "test:film": "tsx tools/audit-film.ts",
     "test:premiere": "tsx tools/screening.ts",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json",
-    "lint": "eslint src tests tools",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.core.json && tsc -p worker/tsconfig.json",
+    "lint": "eslint src tests tools worker",
     "test": "tsx --test tests/*.test.ts",
     "build": "npm run typecheck && tsx tools/notices.ts && vite build && tsx tools/static.ts",
     "preview": "vite preview --host 127.0.0.1",
     "test:browser": "playwright test",
-    "format": "prettier --write src tests tools",
+    "format": "prettier --write src tests tools worker",
     "courses": "tsx tools/courses.ts",
     "benchmark": "tsx tools/benchmark.ts",
     "notices": "tsx tools/notices.ts --write",
@@ -44,14 +44,22 @@
     "previews": "tsx tools/previews.ts",
     "postcards": "tsx tools/postcards.ts",
     "holecheck": "tsx tools/holecheck.ts",
-    "test:builder": "tsx tools/build-trials.ts"
+    "test:builder": "tsx tools/build-trials.ts",
+    "online:dev": "wrangler dev --local --ip 127.0.0.1 --port 8787",
+    "online:check": "wrangler deploy --dry-run --outdir .artifacts/worker",
+    "online:secrets": "node tools/online-secrets.mjs",
+    "online:deploy": "node --env-file-if-exists=.env tools/online-deploy.mjs",
+    "test:online": "playwright test -c playwright.online.config.ts",
+    "test:worker": "tsx --test tests/online/*.test.ts"
   },
   "dependencies": {
     "react": "19.2.9",
     "react-dom": "19.2.9",
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261227.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.56.1",
     "@types/node": "22.20.8",
@@ -60,10 +68,12 @@
     "@types/three": "0.180.0",
     "@vitejs/plugin-react": "5.2.0",
     "eslint": "10.17.0",
+    "jsqr": "1.4.0",
     "prettier": "3.10.3",
     "tsx": "4.23.16",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
-    "vite": "7.3.8"
+    "vite": "7.3.8",
+    "wrangler": "4.172.1"
   }
 }

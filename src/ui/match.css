@@ -65,6 +65,53 @@
   right: 5px;
   pointer-events: none;
 }
+.selected-hole {
+  display: none;
+}
+/* A native select can clip the end of the name into its disclosure
+   arrow. Keep the system picker, with a wrapping label above it. */
+@media (max-width: 780px), (max-height: 550px) {
+  .preview-select .select-course select {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+  }
+  .preview-select .select-course select:focus-visible + .selected-hole {
+    outline: 3px solid #ffe085;
+    border-radius: 6px;
+  }
+  .preview-select .selected-hole {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 740;
+    line-height: 1.16;
+    padding: 6px 19px 6px 0;
+  }
+  .preview-select .select-course {
+    min-height: 44px;
+  }
+  .preview-select .select-course .icon {
+    right: 0;
+  }
+  .preview-select .round {
+    flex: none;
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) and (max-width: 727px) {
+  .preview-select .selected-hole {
+    padding-right: 0;
+    font-size: 13px;
+  }
+}
 select option,
 select optgroup {
   background: #12384e;
@@ -845,8 +892,10 @@ tbody tr.leading {
     display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
-    justify-content: center;
+    justify-content: safe center;
     align-items: stretch;
+    min-height: 0;
+    overflow: auto;
     width: 100%;
     gap: 6px;
   }
@@ -857,6 +906,31 @@ tbody tr.leading {
     min-height: 44px;
     white-space: normal;
     line-height: 1.15;
+  }
+}
+
+/* A finished match can have six actions. Keep full-size tap targets
+   when the browser toolbars leave less room than a single column. */
+@media (min-width: 470px) and (max-height: 350px) and (orientation: landscape) {
+  .panel.scoreboard.complete:has(.score-actions > :nth-child(5)) {
+    grid-template-columns: minmax(0, 1fr) clamp(186px, 45%, 324px);
+  }
+  .scoreboard.complete .score-actions:has(> :nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: safe center;
+  }
+  .scoreboard.complete .score-actions .next-hole:not(:only-child) {
+    grid-column: auto;
+    min-width: 0;
+  }
+  .scoreboard.complete .score-actions > :last-child:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 705px) and (max-height: 350px) and (orientation: landscape) {
+  .scoreboard.complete .score-actions button .icon {
+    display: none;
   }
 }
 

@@ -199,7 +199,8 @@ export class RoundStore {
     if (this.history()) void this.db.put<Last>('matches', { id: 'last', hole })
   }
   save(r: Round, regulation?: Round) {
-    if (r.mode === 'test' || r.mode === 'challenge') return
+    if (r.mode === 'test' || r.mode === 'challenge' || r.mode === 'online' || r.mode === 'training')
+      return
     const id = r.mode === 'quick' ? 'quick' : 'group'
     const entry: Journal = {
       id,

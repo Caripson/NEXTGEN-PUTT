@@ -1,3 +1,4 @@
+import { deckBoundary, exposedDeck } from './surfaces/deck'
 import * as T from 'three'
 import { lightPlan } from './surfaces/practicals'
 import { SceneryCut } from './clearance'
@@ -25,7 +26,7 @@ import {
   type Point,
   type Trim,
 } from '../course/model'
-import { isPassage, hasCustomBody, isRotating, slidePosition } from '../course/obstacles'
+import { hasCustomBody, isRotating, slidePosition } from '../course/obstacles'
 import { isClockwork } from '../course/kinematics'
 import { clockworkModel } from './objects/clockwork'
 import { ObstacleArt, slidingGuard } from './objects/obstacles'
@@ -47,7 +48,7 @@ const trims: Record<Trim, string> = {
   stone: '#a49284',
   rubber: '#255971',
 }
-function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number) {
+function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number, postsAt: Set<string>) {
   if (hasCustomBody(w.owner.kind) || w.owner.kind === 'pendulum') return
   if (w.owner.kind === 'gate' && w.a.y > w.owner.y) return
   const { a, b, radius: r, height: h, trim } = w
@@ -63,7 +64,7 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
     wide: number,
     depth: number,
     paint: Paint,
-    len = l + 0.007,
+    len = Math.max(0.001, l - 0.004),
     at = center,
     side = 0,
   ) => {
@@ -74,9 +75,9 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
   const top = Math.min(0.027, 0.247 * h)
   body.put(
     high ? 'rail' : 'box',
-    place(center, 0, (h - top * 0.75) / 2),
+    place(center, 0, (h - top * 0.75 - 0.004) / 2),
     width,
-    h - top * 0.75,
+    h - top * 0.75 + 0.004,
     l + 0.007,
     tint(color, 0.94 + rand() * 0.1),
     az,
@@ -93,8 +94,8 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
     ax,
   )
   if (h > 0.075) {
-    beam(Math.min(0.04, 0.21 * h), width * 1.013, Math.min(0.028, 0.16 * h), tint(color, 0.44))
-    beam(h - Math.min(0.045, h * 0.43), width * 1.025, 0.009, trim === 'wood' ? '#edb573' : '#f3d09a')
+    beam(Math.min(0.04, 0.21 * h), width + 0.003, Math.min(0.028, 0.16 * h), tint(color, 0.44))
+    beam(h - Math.min(0.045, h * 0.43), width + 0.0035, 0.009, trim === 'wood' ? '#edb573' : '#f3d09a')
   }
   if (tall && w.owner.kind === 'tunnel') beam(h * 0.54, width * 1.08, 0.18, '#724837')
   if (high && !tall && l > 0.56) {
@@ -107,7 +108,12 @@ function edging(art: Art, body: Art, w: Wall, high: boolean, rand: () => number)
     }
   }
   if (l > 0.55 || tall) {
-    for (const p of [a, b]) art.put('rod', place(p, 0, h * 0.5), width, h, width, color)
+    for (const p of [a, b]) {
+      const key = [p.x, p.y, p.z, width, h].map((v) => Math.round(v * 10000)).join(',')
+      if (postsAt.has(key)) continue
+      postsAt.add(key)
+      art.put('rod', place(p, 0, (h - 0.0025) * 0.5), width, h + 0.0075, width, color)
+    }
   }
 }
 /** Draw only boundary fascias. Interior mesh edges never become bumpers. */
@@ -122,36 +128,25 @@ function platform(c: Course, art: Art, detail: Detail, posts: Art, clearance: Co
     'rio',
     'highlands',
   ].includes(c.hole.conditions.place)
-  const edges = new Map<string, [Point, Point]>()
-  const key = (a: Point) => [a.x, a.y, a.z].map((v) => Math.round(v * 10000)).join(',')
-  for (const f of c.faces) {
-    if (f.roof && isPassage(f.owner.kind)) continue
-    // Close the soffit at the exact underside used for airborne contacts.
-    // The playing side already contains the real cup cutout.
-    const bottom = (p: Point) => place(p, 0, -DECK)
-    art.tri(bottom(f.c), bottom(f.b), bottom(f.a), deck ? '#663a28' : '#797475')
-    for (const [a, b] of [
-      [f.a, f.b],
-      [f.b, f.c],
-      [f.c, f.a],
-    ]) {
-      const k = [key(a), key(b)].sort().join('/')
-      if (edges.has(k)) edges.delete(k)
-      else edges.set(k, [a, b])
-    }
-  }
-  for (const [a, b] of edges.values()) {
-    const down = (p: Point, n: number) => place(p, 0, -n)
-    art.quad(
-      a,
-      b,
-      down(b, DECK),
-      down(a, DECK),
-      deck ? '#a9613b' : '#b4a58c',
-      deck ? '#442e2f' : '#69606a',
-    )
-    art.quad(down(a, 0.029), down(b, 0.029), down(b, 0.039), down(a, 0.039), '#dda965')
-    art.quad(down(a, 0.112), down(b, 0.112), down(b, 0.127), down(a, 0.127), '#463237')
+  const visible = exposedDeck(c)
+  const edges = deckBoundary(visible)
+  const down = (p: Point, n = DECK) => place(p, 0, -n)
+  for (const { a, b, c } of visible) art.tri(down(c), down(b), down(a), deck ? '#663a28' : '#797475')
+  // Adjacent bands form one continuous fascia. Drawing stripes on top
+  // of a coplanar quad caused z-fighting along every edge of the deck.
+  const outer = deck ? '#a9613b' : '#b4a58c'
+  const lower = deck ? '#442e2f' : '#69606a'
+  const paint = (depth: number) => tint(outer).lerp(tint(lower), depth / DECK)
+  const bands = [
+    [0, 0.029, outer, paint(0.029)],
+    [0.029, 0.039, '#dda965', '#dda965'],
+    [0.039, 0.112, paint(0.039), paint(0.112)],
+    [0.112, 0.127, '#463237', '#463237'],
+    [0.127, DECK, paint(0.127), lower],
+  ] as const
+  for (const [a, b] of edges) {
+    for (const [start, end, upper, lower] of bands)
+      art.quad(down(a, start), down(b, start), down(b, end), down(a, end), upper, lower)
   }
   // Painted stripes follow the exact faceted deck, including the last ramp lip.
   for (const { owner, sections } of c.strips) {
@@ -234,6 +229,7 @@ function platform(c: Course, art: Art, detail: Detail, posts: Art, clearance: Co
   if (!deck) return
   edgeBoards(c, art, detail)
   pier(c, posts, detail, clearance)
+  return visible
 }
 function mechanics(c: Course, art: Art, root: T.Group, detail: Detail) {
   const obstacles = new ObstacleArt(c.hole.conditions.place === 'bagan')
@@ -429,8 +425,10 @@ function flag(c: Course, root: T.Group, holeNumber: number) {
   const rest = attr.array.slice()
   return (time: SceneTime, hidePole: boolean) => {
     assembly.visible = !hidePole
-    const t = time.reduced ? 0 : time.seconds * (3 + time.wind.speed)
     const wind = time.wind
+    // Keep a continuous wave during gusts, even late in a round.
+    const mean = c.hole.conditions.wind
+    const t = time.reduced ? 0 : time.seconds * (3 + mean) + 0.28 * (wind.speed - mean)
     banner.rotation.y = Math.atan2(-wind.z, wind.x)
     const lift = 0.105 / (1 + wind.speed)
     for (let i = 0; i < attr.count; i++) {
@@ -475,12 +473,13 @@ export function track(
     stone: new Art('granite'),
     rubber: new Art('rubber'),
   }
-  for (const w of c.walls) edging(art, edges[w.trim], w, detail !== 'low', rand)
+  const postsAt = new Set<string>()
+  for (const w of c.walls) edging(art, edges[w.trim], w, detail !== 'low', rand, postsAt)
   for (const edge of Object.values(edges)) root.add(edge.build())
   // The posts terminate in the actual sea or a bank, even when a plan
   // draws the playable deck on a separate depth layer.
   const posts = new Art({ rod: 'pile', box: 'teak', hex: 'alloy' })
-  platform(c, art, detail, posts, surrounding ?? c)
+  const faces = platform(c, art, detail, posts, surrounding ?? c)
   const supports = posts.build()
   markLayer(supports, WORLD_LAYER)
   root.add(supports)
@@ -522,7 +521,7 @@ export function track(
   // Keep author-made islands in the same depth pass as dunes and the sea.
   // Trees and buildings retain the inspection layer's foreground treatment.
   markLayer(shore, WORLD_LAYER)
-  root.add(ground(c, detail, maps, plan, surrounding), art.build(), objects.group)
+  root.add(ground(c, detail, maps, plan, surrounding, faces), art.build(), objects.group)
   root.traverse((node) => {
     // The sea and a painted pool have separate depth passes in survey
     // and inspection. Each shoal must render with its own water plane.

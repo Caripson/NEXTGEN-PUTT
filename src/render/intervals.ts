@@ -126,11 +126,13 @@ export class AutoFrames {
   private late = 0
   private busy = 0
   private fast = 0
+  private recoverAfter = 2
 
   reset() {
     this.stalls.reset()
     this.pending = undefined
     this.busy = this.fast = 0
+    this.recoverAfter = 2
     this.clearWindow()
   }
   private clearWindow() {
@@ -147,15 +149,19 @@ export class AutoFrames {
       const slow = underPressure(ms, this.steady30, this.samples)
       const busy = ms > 21.8 && this.late >= 17 && this.steady30 < 45
       this.busy = busy ? this.busy + 1 : 0
-      this.fast = ms < 17.5 ? this.fast + 1 : 0
+      this.fast = ms < 17.5 && this.late <= 2 ? this.fast + 1 : 0
       if (slow && this.pending !== 'emergency') this.pending = 'lower'
       else if (this.busy >= 2 && !this.pending) this.pending = 'trim'
-      else if (this.fast >= 2 && !locked && !this.pending) this.pending = 'recover'
+      else if (this.fast >= this.recoverAfter && !locked && !this.pending) this.pending = 'recover'
       this.clearWindow()
     }
     if (locked || !this.pending) return
     const action = this.pending
     this.reset()
+    // After lowering the resolution, demand several seconds of sustained
+    // headroom before allocating a larger buffer. A view close to the
+    // performance boundary otherwise keeps oscillating in sharpness.
+    if (action !== 'recover') this.recoverAfter = 7
     return action
   }
 }

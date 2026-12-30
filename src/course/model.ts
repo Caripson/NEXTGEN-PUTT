@@ -349,7 +349,7 @@ export const isTrack = (p: Part) =>
   p.kind !== 'tee' && p.kind !== 'cup' && (trackTools as readonly Kind[]).includes(p.kind)
 export const isArc = (p: Part) => p.kind === 'curve' || p.kind === 'bank'
 export const newId = () =>
-  globalThis.crypto?.randomUUID?.() ??
+  (typeof crypto !== 'undefined' ? crypto.randomUUID?.() : undefined) ??
   'h' + Date.now().toString(36) + Math.random().toString(36).slice(2)
 export function seeded(seed: number) {
   return () => {

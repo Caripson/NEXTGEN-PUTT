@@ -1,4 +1,4 @@
-// NEXTGEN PUTT · Created by Johan Caripson · MIT
+// NEXTGEN PUTT · Created by Johan Caripson · GPL-3.0-only
 // Shared geometry for the First Flight title film. Right-handed, +Y up, camera on +Z.
 #pragma once
 #include <algorithm>

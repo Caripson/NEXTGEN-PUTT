@@ -1,5 +1,5 @@
 import type { Model } from './kit'
-import { tint, type Art } from '../art'
+import { tint, type Paint, type Art } from '../art'
 
 /** Four tapering piers curve into the broadcast mast. The crossed ties
  * and the two public observation decks follow the same profile. */
@@ -20,9 +20,11 @@ export function tower(m: Model, light: Art) {
     [0.719, 0.012],
     [0.779, 0.009],
   ]
-  const section = (i: number, side: number, s: number) => {
+  const section = (i: number, side: number, s: number, inset = 0) => {
     const [y, r] = levels[i]
-    return side < 2 ? at((side * 2 - 1) * r, y, s * r) : at(s * r, y, (side * 2 - 5) * r)
+    return side < 2
+      ? at((side * 2 - 1) * (r - inset), y, s * r)
+      : at(s * r, y, (side * 2 - 5) * (r - inset))
   }
   for (let i = 1; i < levels.length; i++) {
     const paint = i === 4 || i === 7 ? white : red,
@@ -49,7 +51,16 @@ export function tower(m: Model, light: Art) {
         }
       beam(metal, section(i, side, -1), hi, w, paint, 'box')
       beam(light, lo, hi, w * 0.51, i === 7 ? white : '#ff6d36', 'box')
-      beam(metal, section(i - 1, side, 1), section(i, side, -1), w * 0.57, paint, 'box')
+      // Bolt the unlit brace to the inside of the frame. The two
+      // diagonals cross at different depths even on the narrow spire.
+      beam(
+        metal,
+        section(i - 1, side, 1, 0.8 * w),
+        section(i, side, -1, 0.8 * w),
+        w * 0.57,
+        paint,
+        'box',
+      )
     }
   }
   for (const [y, w] of [
@@ -180,11 +191,31 @@ export function neonSign(m: Model, light: Art) {
       : p.color || (p.height !== undefined && p.height >= 4.5)
         ? panels[Math.floor(m.rnd() * panels.length)]
         : tokyo
-  box(metal, 0, 0.465, 0, 0.078, 0.93, 0.078, '#34445c')
+  box(metal, 0, 0.105, 0, 0.078, 0.21, 0.078, '#34445c')
   box(metal, 0, 0.598, 0, 0.337, 0.802, 0.073, '#381e36')
   for (const s of [-1, 1]) {
-    box(light, 0.154 * s, 0.598, 0, 0.009, 0.762, 0.082, paint)
-    box(light, 0, 0.598 + 0.38 * s, 0, 0.311, 0.009, 0.082, paint)
+    const bar = (x: number, y: number, w: number, h: number, color: Paint) => {
+      const z = -0.041 * s
+      light.quad(
+        at(x - w, y - h, z),
+        at(x + w, y - h, z),
+        at(x + w, y + h, z),
+        at(x - w, y + h, z),
+        color,
+      )
+    }
+    for (const edge of [-1, 1]) {
+      bar(0.154 * edge, 0.598, 0.0045, 0.3755, paint)
+      bar(0, 0.598 + 0.38 * edge, 0.1585, 0.0045, paint)
+    }
+    for (let i = -2; i <= 2; i++)
+      bar(
+        i * 0.05,
+        0.315,
+        0.0115,
+        panel === tokyo ? 0.021 : 0.008 + 0.011 * (3 - Math.abs(i)),
+        tint(paint, 1.43),
+      )
     for (const [j, glyph] of panel.entries()) {
       const point = (x: number, y: number) =>
         at(s * x * 0.0216, 0.823 - 0.287 * j + y * 0.0216, -0.047 * s)
@@ -192,17 +223,6 @@ export function neonSign(m: Model, light: Art) {
         beam(light, point(x, y), point(a, b), 0.015, j === 0 ? '#fff5de' : tint(paint, 1.7), 'box')
     }
   }
-  for (let i = -2; i <= 2; i++)
-    box(
-      light,
-      i * 0.05,
-      0.315,
-      0,
-      0.023,
-      panel === tokyo ? 0.042 : 0.016 + 0.022 * (3 - Math.abs(i)),
-      0.082,
-      tint(paint, 1.43),
-    )
 }
 
 export function train(m: Model, light: Art) {

@@ -34,6 +34,7 @@ import {
   type SceneTime,
 } from './types'
 
+import { FrameQueue, isolatedFrame, loadingFrame, loadWithin, softwareRenderer } from './loading'
 import { environments } from './environments'
 
 // The expensive procedural horizon depends on the lanes, elevations and
@@ -67,6 +68,7 @@ export interface Frame {
   ghosts: Ghost[]
   guide: Assist
   aim: number
+  waitingTurn?: number
   hidden?: boolean
   hidePole?: boolean
   grid?: boolean
@@ -104,6 +106,10 @@ export class World {
   private serial = 0
   private w = 1
   private h = 1
+  private readonly software: boolean
+  private readonly singleDevice: boolean
+  private readonly queue?: FrameQueue
+  private restingView?: string
   private quality: Quality = 'auto'
   private resolution: Resolution = '100'
   private detail: Detail = 'medium'
@@ -130,7 +136,11 @@ export class World {
       powerPreference: 'high-performance',
       stencil: false,
     })
-    this.particles = new ParticleRuntime(undefined, avoidDualDevice(this.renderer.getContext()))
+    const gl = this.renderer.getContext()
+    this.software = softwareRenderer(gl)
+    if (this.software && 'fenceSync' in gl) this.queue = new FrameQueue(gl)
+    this.singleDevice = avoidDualDevice(gl)
+    this.particles = new ParticleRuntime(undefined, this.singleDevice)
     this.renderer.setClearColor(0x0b2538)
     this.renderer.shadowMap.type = T.PCFSoftShadowMap
     this.renderer.info.autoReset = false
@@ -210,14 +220,18 @@ export class World {
     this.widthChanged = true
     this.resize()
   }
+  private autoDetail(): Detail {
+    // Auto normally responds to measured frame times. There are no samples
+    // before the very first frame, when software GL pays the highest cost.
+    return this.software
+      ? 'low'
+      : automaticDetail(innerWidth, innerHeight, navigator.hardwareConcurrency)
+  }
   configure(choice: Quality, resolution: Resolution = this.resolution) {
     this.resolution = resolution
     this.quality = choice
-    this.detailLevel(
-      choice === 'auto'
-        ? automaticDetail(innerWidth, innerHeight, navigator.hardwareConcurrency)
-        : choice,
-    )
+    this.lens.direct = (choice === 'auto' || choice === 'low') && this.software
+    this.detailLevel(choice === 'auto' ? this.autoDetail() : choice)
     const ratio = window.devicePixelRatio || 1
     this.dpr =
       this.detail === 'high'
@@ -225,11 +239,56 @@ export class World {
         : this.detail === 'medium'
           ? Math.min(1.25, ratio)
           : Math.min(1, ratio) * 0.83
+    if (choice === 'auto' && this.software) this.dpr = Math.min(this.dpr, 0.76)
     this.smoothTime = 16.7
     this.loadMonitor.reset()
     this.headroom.reset()
     this.widthChanged = true
     this.resize()
+  }
+  cancelLoad() {
+    this.serial++
+  }
+  graphicsLost() {
+    this.restingView = undefined
+    this.queue?.clear()
+    this.particles.interrupt()
+  }
+  private async upload(interrupted: () => boolean, report?: (n: number) => void) {
+    const maps = this.materials.boundMaps
+    for (const [i, map] of maps.entries()) {
+      if (interrupted()) return
+      this.renderer.initTexture(map)
+      report?.((i + 1) / maps.length)
+      await loadingFrame()
+    }
+  }
+  async restoreGraphics(report: (n: number) => void, interrupted: () => boolean) {
+    this.air?.invalidateMaps()
+    this.shutter.reset()
+    this.loadMonitor.reset()
+    this.headroom.reset()
+    if (this.quality === 'auto') {
+      // Re-create smaller targets on the first frame back. Keep the
+      // physics state and let Auto recover after sustained smooth play.
+      this.dpr = Math.min(this.dpr, 0.76)
+      this.lighten('low')
+    }
+    if (!this.course || interrupted()) return
+    // Three re-creates the context, but all texture and program caches
+    // are cold. Refill them in batches just as for a new course.
+    report(0)
+    await loadingFrame()
+    await this.upload(interrupted, (n) => report(0.25 * n))
+    if (interrupted()) return
+    await this.lens.prepare(
+      this.renderer,
+      this.scene,
+      this.camera,
+      (n) => report(0.25 + 0.65 * n),
+      interrupted,
+    )
+    await loadingFrame()
   }
   async load(course: Course, number: number, report?: (n: number) => void, duringFilm?: () => boolean) {
     const serial = ++this.serial
@@ -242,44 +301,37 @@ export class World {
       return
     }
     const nextDetail =
-      this.quality === 'auto'
-        ? this.headroom.next(
-            this.detail,
-            automaticDetail(innerWidth, innerHeight, navigator.hardwareConcurrency),
-          )
-        : this.detail
+      this.quality === 'auto' ? this.headroom.next(this.detail, this.autoDetail()) : this.detail
     report?.(0.12)
-    const [design, bind] = await Promise.all([
-      environments[course.hole.conditions.place].load(),
-      this.materials.prepare(
-        course.hole.conditions.place,
-        (n) => {
-          if (serial === this.serial) report?.(0.12 + 0.24 * n)
-        },
-        course.hole.parts,
-        course.hole.conditions.sky?.panorama,
-        nextDetail === 'high',
-      ),
-    ])
+    const [design, bind] = await loadWithin(
+      Promise.all([
+        environments[course.hole.conditions.place].load(),
+        this.materials.prepare(
+          course.hole.conditions.place,
+          (n) => {
+            if (serial === this.serial) report?.(0.12 + 0.24 * n)
+          },
+          course.hole.parts,
+          course.hole.conditions.sky?.panorama,
+          nextDetail === 'high',
+        ),
+      ]),
+    )
     if (serial !== this.serial) return
     if (report) {
       report(0.38)
-      await new Promise(requestAnimationFrame)
+      await loadingFrame()
       if (serial !== this.serial) return
     }
     bind()
-    // A native film may cover the canvas on the first visit. Use its frames
-    // to upload individual maps instead of blocking the first draw on all of
-    // them at once. Skipping the film resumes the normal direct path.
-    if (duringFilm?.()) {
-      const maps = this.materials.boundMaps
-      for (const [i, map] of maps.entries()) {
-        this.renderer.initTexture(map)
-        report?.(0.38 + 0.16 * ((i + 1) / maps.length))
-        await new Promise(requestAnimationFrame)
-        if (serial !== this.serial) return
-        if (!duringFilm()) break
-      }
+    // Queue texture uploads before the first draw, including direct entry
+    // and skipped films. A silent preview change keeps its fast path.
+    if (report || duringFilm?.()) {
+      await this.upload(
+        () => serial !== this.serial,
+        (n) => report?.(0.38 + 0.16 * n),
+      )
+      if (serial !== this.serial) return
     }
     if (this.quality === 'auto' && (nextDetail !== this.detail || nextDetail !== this.builtDetail))
       this.detailLevel(nextDetail, true)
@@ -288,7 +340,7 @@ export class World {
     const field = track(course, this.detail, number, this.materials)
     if (report) {
       report(0.61)
-      await new Promise(requestAnimationFrame)
+      await loadingFrame()
       if (serial !== this.serial) {
         field.plan.ngContact.value.dispose()
         disposeTree(field.group)
@@ -309,32 +361,47 @@ export class World {
     this.scene.fog = this.air.fog
     this.scene.add(this.air.group, this.env.group, this.field.group)
     this.rig.reset()
-    if (duringFilm?.()) {
-      report?.(0.78)
-      await new Promise(requestAnimationFrame)
+    if (report || duringFilm?.()) {
+      report?.(0.72)
+      await loadingFrame()
       if (serial !== this.serial) return
-      if (duringFilm()) {
-        await this.lens.prepare(this.renderer, this.scene, this.camera, this.detail)
-        if (serial !== this.serial) return
-      }
+      await this.lens.prepare(
+        this.renderer,
+        this.scene,
+        this.camera,
+        (n) => {
+          if (serial === this.serial) report?.(0.72 + n * 0.17)
+        },
+        () => serial !== this.serial,
+      )
+      if (serial !== this.serial) return
+      // Allow the browser to paint progress *before* submitting the first
+      // scene. Waiting only after render left 61% (76% in Setup) on screen.
+      report?.(0.9)
+      await loadingFrame()
     }
-    report?.(0.9)
-    if (duringFilm?.()) await new Promise(requestAnimationFrame)
+  }
+  firstFrame(draw: () => boolean) {
+    const submit = async () => {
+      if (draw()) await this.presented()
+    }
+    return this.singleDevice ? isolatedFrame(submit) : submit()
   }
   /** A finished scene graph can still be several frames ahead of the GPU.
    * Give the browser a paint opportunity and observe the fence without
    * blocking the UI thread. Bound polling even if the driver stalls. */
-  async presented() {
+  private async presented() {
     const gl = this.renderer.getContext()
     if (!('fenceSync' in gl)) {
-      await new Promise(requestAnimationFrame)
+      await loadingFrame()
       return
     }
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     try {
       gl.flush()
-      for (let frame = 0; frame < 32; frame++) {
-        await new Promise(requestAnimationFrame)
+      const until = performance.now() + 1800
+      for (let frame = 0; frame < 32 && performance.now() < until; frame++) {
+        await loadingFrame()
         if (!fence || gl.isContextLost() || gl.clientWaitSync(fence, 0, 0) !== gl.TIMEOUT_EXPIRED) break
       }
     } finally {
@@ -434,8 +501,37 @@ export class World {
     }
   }
   draw(frame: Frame, delta: number, observed = delta) {
+    // On CPU rendering don't keep resubmitting an unchanged view of a
+    // stationary opponent. Only reduced motion on a static course can
+    // reuse a frame. Moving gates, input, shots and replays stay live.
+    let resting: string | undefined
+    if (
+      this.software &&
+      frame.waitingTurn !== undefined &&
+      frame.time.reduced &&
+      !this.course?.movers.length
+    ) {
+      const { mode, yaw, pitch, zoom } = frame.view
+      resting = [
+        frame.waitingTurn,
+        mode,
+        yaw,
+        pitch,
+        zoom,
+        this.canvas.clientWidth,
+        this.canvas.clientHeight,
+      ].join('/')
+      if (observed > 0 && !this.widthChanged && resting === this.restingView) return true
+    }
+    // Direct submissions (the opening view, restored view or a photo)
+    // must always complete in the calling task.
+    const queue = observed > 0 ? this.queue : undefined
+    if (queue && !queue.ready(performance.now())) return false
     try {
       this.drawScene(frame, delta, observed)
+      this.restingView = resting
+      queue?.submitted(performance.now())
+      return true
     } finally {
       this.pending.release()
     }
@@ -599,14 +695,7 @@ export class World {
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     const lens =
       !plan &&
-      this.lens.begin(
-        r,
-        camera,
-        this.detail,
-        u.ngDisc.value,
-        t.daylight,
-        this.builtDetail !== this.detail,
-      )
+      this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight, this.quality === 'auto')
     if (!t.survey && !t.inspect) {
       r.render(this.scene, camera)
       let velocity: T.Texture | null = null
@@ -655,6 +744,7 @@ export class World {
   }
   dispose() {
     this.serial++
+    this.queue?.clear()
     this.clearStage()
     disposeTree(this.scene)
     this.lens.dispose()

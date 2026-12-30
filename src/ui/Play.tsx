@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { OnlineTurn } from './OnlineTurn'
 import { NextHole } from './NextHole'
 import { BallGrip } from './BallGrip'
 import { playableArea } from '../render/framing'
@@ -66,6 +67,7 @@ export function Play({ g }: { g: Game }) {
       }
     >
       <div className="hud-top">
+        {g.online && <OnlineTurn g={g} />}
         <div className="course-title glass">
           <strong>{String(g.number).padStart(2, '0')}</strong>
           <div>
@@ -251,7 +253,8 @@ export function Pause({ g }: { g: Game }) {
   return (
     <main className="shade">
       <section className="panel compact">
-        <h1>{t.paused}</h1>
+        <h1>{g.round?.mode === 'online' ? t.online.title : t.paused}</h1>
+        {g.round?.mode === 'online' && <p>{t.online.paused}</p>}
         {g.round && (
           <div className="paused-player">
             <MiniBall player={g.round.players[g.displayTurn]} />
@@ -265,6 +268,12 @@ export function Pause({ g }: { g: Game }) {
           <Icon name="play" />
           {t.continue}
         </button>
+        {g.online && (
+          <button className="secondary" onClick={() => g.online?.leave()}>
+            <Icon name="back" />
+            {g.online.queued ? t.online.cancel : t.online.leaveGame}
+          </button>
+        )}
         {g.round?.mode === 'test' && (
           <button className="secondary" onClick={() => g.returnToEditor()}>
             <Icon name="studio" />

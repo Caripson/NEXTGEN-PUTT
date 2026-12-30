@@ -134,10 +134,7 @@ export class Atmosphere {
     this.site = c
     this.field.bind(c)
     this.live = undefined
-    this.ocean.clear()
-    this.rim.clear(c)
-    this.deck.clear()
-    unbindDeck(this.uniforms)
+    this.invalidateMaps()
     this.uniforms.room.value = waveRoom(c)
     this.uniforms.reflecting.value = 0
     this.setWeather(c.hole.conditions)
@@ -340,6 +337,14 @@ export class Atmosphere {
     this.uniforms.hazeColor.value.copy(this.fog.color).convertLinearToSRGB()
     this.field.update(time, focus, ball, this.site.cup, sun)
   }
+  /** Render targets lose their contents on a context reset. The camera
+   * can be stationary when it returns, so invalidate the cached views. */
+  invalidateMaps() {
+    this.ocean.clear()
+    this.rim.clear(this.site)
+    this.deck.clear()
+    unbindDeck(this.uniforms)
+  }
   reflect(
     renderer: T.WebGLRenderer,
     scene: T.Scene,
@@ -355,13 +360,14 @@ export class Atmosphere {
     unbindDeck(this.uniforms)
     // Alternate the sea and deck passes to keep the expensive frames apart.
     const index = this.frame++
-    // The enclosed pond has no passing boats. Once the eye settles the
-    // bamboo and sky can reuse their projection for two additional frames.
-    // Wind ripples, moving fish and refraction are shaded on every frame.
+    // Neither the enclosed pond nor the moored fishing harbour has fast
+    // traffic. Once the eye settles reuse the same projection a little
+    // longer. Waves, fish, bobbing hulls and refraction still update live.
     const pond = this.place === 'kyoto'
     const seaSize =
       environments[this.place].dry || detail === 'low' ? 0 : high ? (pond ? 640 : 784) : 384
-    const period = (high ? 2 : 4) + (pond && this.ocean.still(cam) ? 2 : 0)
+    const quiet = (pond || this.place === 'lofoten') && this.ocean.still(cam)
+    const period = (high ? 2 : 4) + (quiet ? 2 : 0)
     const sea = this.ocean.render(renderer, scene, cam, this.sky, seaSize, index % period === 0)
     this.uniforms.reflecting.value = sea ? 1 : 0
     const { pool, wet, decks } = this.polish

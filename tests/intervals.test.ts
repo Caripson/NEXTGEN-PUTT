@@ -252,3 +252,18 @@ test('Paired gaps are bounded, sustained low frame rates still advance, and diag
   assert.equal(p.advance(0), 0)
   assert.equal(p.advance(0.35), 0.35)
 })
+
+test('Auto waits for sustained headroom after a downgrade and forgets the delay for a new scene', () => {
+  const monitor = new AutoFrames()
+  const window = (ms: number) => {
+    for (let i = 0; i < 47; i++) assert.equal(monitor.observe(ms / 1000, false), undefined)
+    return monitor.observe(ms / 1000, false)
+  }
+  assert.equal(window(38), 'lower')
+  for (let i = 0; i < 6; i++) assert.equal(window(16), undefined)
+  assert.equal(window(16), 'recover')
+  assert.equal(window(40), 'lower')
+  monitor.reset()
+  assert.equal(window(16), undefined)
+  assert.equal(window(16), 'recover')
+})

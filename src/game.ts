@@ -1,8 +1,11 @@
-/** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · MIT */
+/** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · GPL-3.0-only */
+import { Online } from './online/client'
+import { golfer, installState, type MatchState, type Table, type Update } from './online/protocol'
 import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
 import { Flight, afterglow } from './replay/flight'
 import { immerse, rippleTime, lossKey, replayImpact, landfall } from './replay/immersion'
 import { Archive } from './replay/archive'
+import { initialShelf, type Reel } from './replay/reels'
 import { observeChoice, historyAllowed, preferencesAllowed } from './storage/consent'
 import { Soundscape } from './audio/soundscape'
 import { isShowing } from './premiere/film'
@@ -68,6 +71,7 @@ import { preferences, savePreferences, type Preferences } from './storage/prefer
 
 export type Screen =
   | 'home'
+  | 'online'
   | 'game'
   | 'pause'
   | 'settings'
@@ -112,6 +116,8 @@ export class Game {
   private serial = 0
   private setupSequence = 0
   private lost = false
+  private recovery = 0
+  restoring?: number
   private closed = false
   world?: World
   intervals?: FrameIntervals
@@ -143,6 +149,8 @@ export class Game {
   })
   audio = new Soundscape()
   archive = new Archive(this.db, historyAllowed)
+  replayShelf = initialShelf()
+  replayUnavailable = false
   playback?: Playback
   private recording?: Recorder
   private resumeAfterReplay?: Round
@@ -201,10 +209,12 @@ export class Game {
     this.revision++
     for (const fn of this.listeners) fn()
   }
-  restartLow() {
-    const url = new URL(location.href)
-    url.searchParams.set('graphics', 'low')
-    location.replace(url.href)
+  private openingURL?: string
+  retry(low = false) {
+    const url = new URL(this.openingURL ?? location.href)
+    if (low) url.searchParams.set('graphics', 'low')
+    if (url.href === location.href) location.reload()
+    else location.replace(url.href)
   }
   get interrupted() {
     return this.lost
@@ -214,7 +224,8 @@ export class Game {
   }
   get number() {
     if (this.challenge) return this.challenge.flag
-    if (this.round?.mode === 'tour') return singleFlag(this.round.holes[this.round.index])
+    if (this.round && ['tour', 'online', 'training'].includes(this.round.mode))
+      return singleFlag(this.round.holes[this.round.index])
     if (this.round && this.round.mode !== 'quick' && this.round.mode !== 'test')
       return this.round.index + 1
     return this.course ? singleFlag(this.course.hole) : 9
@@ -233,6 +244,10 @@ export class Game {
       !this.flying &&
       this.screen === 'game' &&
       this.round?.stage === 'ready' &&
+      (this.round.mode !== 'online' ||
+        (this.online?.canPlay === true &&
+          this.round.serial === this.online.table?.match?.serial &&
+          this.round.turn === this.online.table.you)) &&
       !current(this.round).cpu &&
       this.busy <= 0 &&
       !this.sim
@@ -283,6 +298,58 @@ export class Game {
   get power() {
     return this.prefs.controls === 'set' ? this.dial : (this.input?.charge.effective ?? 0)
   }
+  private suspend() {
+    if (!this.online) return this.pause()
+    // Neither a focus change nor a graphics reset can pause the other
+    // players. Drop unfinished input, keep the table and let frame()
+    // wait for visibility and a working canvas. An explicit Pause stays.
+    this.last = 0
+    this.presentation.reset()
+    this.intervals?.interrupt()
+    if (document.hidden || this.lost) this.audio.quiet()
+  }
+  private graphicsLost() {
+    this.recovery++
+    this.restoring = undefined
+    this.lost = true
+    this.world?.graphicsLost()
+    this.input?.cancel()
+    this.suspend()
+    this.error = this.lang.interrupted
+    this.changed()
+  }
+  private async restoreGraphics() {
+    if (this.closed || !this.world || !this.lost) return
+    const world = this.world
+    const course = this.course
+    const recovery = ++this.recovery
+    const replaced = () => this.closed || recovery !== this.recovery
+    const interrupted = () => replaced() || !course || course !== this.course || this.loading
+    this.stillBackdrop = undefined
+    try {
+      await world.restoreGraphics((n) => {
+        this.restoring = n
+        this.changed()
+      }, interrupted)
+      if (!interrupted()) {
+        await world.firstFrame(() => {
+          if (interrupted()) return false
+          this.render(0, true)
+          return true
+        })
+      }
+    } catch {
+      if (!replaced()) this.graphicsLost()
+      return
+    }
+    if (replaced()) return
+    this.restoring = undefined
+    this.lost = false
+    this.last = 0
+    if (this.error === this.lang.interrupted) this.error = ''
+    this.signalReady()
+    this.changed()
+  }
   init(canvas: HTMLCanvasElement, context?: AudioContext) {
     this.closed = false
     // A one-launch recovery also works before IndexedDB and WebGL exist,
@@ -306,11 +373,7 @@ export class Game {
     canvas.addEventListener('webglcontextlost', (e) => {
       if (this.closed) return
       e.preventDefault()
-      this.lost = true
-      this.world?.particles.interrupt()
-      this.pause()
-      this.error = this.lang.interrupted
-      this.changed()
+      this.graphicsLost()
     })
     // During a driver reset the browser can announce restoration before GL can answer
     // capability queries. Wait for a healthy context before Three rebuilds its resources.
@@ -326,19 +389,11 @@ export class Game {
         )
           return
         e.stopImmediatePropagation()
-        this.lost = true
-        this.pause()
-        this.error = this.lang.interrupted
-        this.changed()
+        this.graphicsLost()
       },
       { capture: true },
     )
-    canvas.addEventListener('webglcontextrestored', () => {
-      this.lost = false
-      this.stillBackdrop = undefined
-      this.error = ''
-      this.changed()
-    })
+    canvas.addEventListener('webglcontextrestored', () => void this.restoreGraphics())
     this.input = new Controls(canvas, {
       canHit: () => this.canHit,
       stance: () => this.aim,
@@ -347,7 +402,7 @@ export class Game {
       outside: () => this.escape(),
       reset: () => this.resetView(),
       cycle: () => this.cycle(),
-      suspend: () => this.pause(),
+      suspend: () => this.suspend(),
       resize: () => {
         this.stillBackdrop = undefined
         this.world?.resize()
@@ -380,7 +435,10 @@ export class Game {
     this.raf = requestAnimationFrame(this.frame)
     void this.store.open().then(this.changed)
     window.addEventListener('hashchange', this.receiveLink)
-    void this.welcomeShortcut()
+    this.openingURL = location.href
+    void this.welcomeShortcut().then(() => {
+      if (!this.error) this.openingURL = undefined
+    })
   }
   private receiveLink = () => {
     // Following another fragment in the same tab should work from the
@@ -418,7 +476,7 @@ export class Game {
       }
       return
     }
-    const keys = ['studio', 'replays', 'match', 'tour', 'expedition'] as const
+    const keys = ['room', 'online', 'studio', 'replays', 'match', 'tour', 'expedition'] as const
     const action = keys.find((key) => url.searchParams.has(key))
     if (!action) return this.home()
     const value = url.searchParams.get(action)
@@ -426,6 +484,8 @@ export class Game {
     for (const key of [...keys, 'tool']) url.searchParams.delete(key)
     history.replaceState(history.state, '', url.pathname + url.search + url.hash)
     try {
+      if (action === 'online' || action === 'room')
+        return this.openOnline(action === 'room' ? (value ?? '') : '')
       if (action === 'tour' && value === 'grand-tour') return await this.configure('grand')
       if (action === 'expedition' || (action === 'tour' && value === 'expedition'))
         return await this.configure('expedition')
@@ -487,6 +547,9 @@ export class Game {
     }
   }
   dispose() {
+    this.onlineGeneration++
+    this.online?.dispose()
+    this.online = undefined
     window.removeEventListener('hashchange', this.receiveLink)
     this.opponent.dispose()
     this.releaseChoice?.()
@@ -553,11 +616,14 @@ export class Game {
       isShowing,
     )
     if (this.closed || course !== this.course) return
-    enter?.()
-    this.render(0, true)
-    this.progress = 0.96
-    this.changed()
-    await this.world!.presented()
+    await this.world!.firstFrame(() => {
+      if (this.closed || course !== this.course) return false
+      enter?.()
+      this.render(0, true)
+      this.progress = 0.96
+      this.changed()
+      return true
+    })
     if (this.closed || course !== this.course) return
     this.last = 0
     this.progress = 1
@@ -582,7 +648,158 @@ export class Game {
       await this.home()
     }
   }
+  // Profiles last for this visit. Online play never uses the two local save slots.
+  private profile = { name: '', avatar: 0 }
+  online?: Online
+  private onlineMatch?: string
+  private authoritative?: MatchState
+  private onlineGeneration = 0
+  onlineStarting = false
+
+  openOnline(code = '') {
+    this.online?.dispose()
+    this.screen = 'online'
+    this.loading = false
+    this.online = new Online(this.profile, code, this.onlineUpdate)
+    void this.online.connect()
+  }
+  private clearOnlineRound() {
+    this.onlineGeneration++
+    this.onlineStarting = false
+    this.onlineMatch = undefined
+    this.authoritative = undefined
+    this.input?.cancel()
+    this.audio.endSalute()
+    this.resetReplay()
+    this.sim = undefined
+    this.previous = undefined
+    this.afterCup = undefined
+    this.releaseYaw = undefined
+    this.toast = ''
+    this.toastTime = this.busy = this.fly = 0
+    this.round = undefined
+    this.countDown = false
+    this.clock.reset()
+    this.world?.rig.reset()
+    if (this.loading) {
+      this.course = undefined
+      this.world?.cancelLoad()
+      this.loading = false
+    }
+    this.screen = 'online'
+  }
+  private onlineUpdate = (event?: Update) => {
+    const net = this.online
+    if (!net) return
+    const table = net.table
+    if (event?.type === 'closed') {
+      // Finished rooms expire after a few minutes. The local recording
+      // remains playable and Close can take the viewer back to the lobby.
+      if (this.playback && this.resumeAfterReplay?.mode === 'online') {
+        this.resumeAfterReplay = undefined
+        this.round = undefined
+      } else this.clearOnlineRound()
+    } else if (table?.match && this.onlineMatch !== table.match.id) {
+      // A server match interrupts any practice state, including a held
+      // pointer, a ball in flight, a pause, settings or the practice result.
+      this.clearOnlineRound()
+      this.onlineMatch = table.match.id
+      void this.enterOnline(table)
+    } else if (event?.type === 'table') this.signalReady()
+    if (!net.active && this.round?.mode === 'online') this.input?.cancel()
+    this.changed()
+  }
+  private signalReady() {
+    const table = this.online?.table
+    if (
+      this.online?.active &&
+      table?.match &&
+      !this.lost &&
+      !this.onlineStarting &&
+      this.round?.mode === 'online' &&
+      this.round.id === table.match.id &&
+      !table.players[table.you].ready
+    )
+      this.online.ready(table.match.id)
+  }
+  practiceOnline() {
+    if (!this.online?.queued || this.loading || this.onlineStarting) return
+    void this.enterOnline()
+  }
+  private async enterOnline(table?: Table) {
+    const net = this.online!
+    const generation = ++this.onlineGeneration
+    const state = table?.match
+    const id = table?.hole ?? 'krabi'
+    this.onlineStarting = true
+    this.progress = 0
+    this.loading = true
+    this.changed()
+    try {
+      const [hole] = await Promise.all([
+        fetchHole(id),
+        state ? new Promise<void>((resolve) => window.setTimeout(resolve, 1800)) : undefined,
+      ])
+      if (generation !== this.onlineGeneration) return
+      const players = table ? table.players.map(golfer) : [golfer(net.profile, 0)]
+      await this.start(state ? 'online' : 'training', [hole], players, state?.seed, state)
+      if (generation !== this.onlineGeneration) return
+      this.onlineStarting = false
+      this.signalReady()
+      this.changed()
+    } catch {
+      if (generation !== this.onlineGeneration) return
+      this.clearOnlineRound()
+      net.leave('load')
+      this.changed()
+    }
+  }
+  /** Animate each acknowledged stroke in order. A reconnect may skip entire
+   * animations. In that case recover the latest server lie directly. */
+  private syncOnlineRound() {
+    const net = this.online
+    const r = this.round
+    const state = net?.table?.match
+    if (
+      !net ||
+      !state ||
+      !r ||
+      r.mode !== 'online' ||
+      this.sim ||
+      this.onlineStarting ||
+      this.screen !== 'game' ||
+      state.id !== r.id
+    )
+      return
+    while (net.shots.length && net.shots[0].table.match!.serial <= r.serial) net.shots.shift()
+    const next = net.shots[0]
+    if (next && next.table.match!.serial === r.serial + 1 && r.stage === 'ready') {
+      net.shots.shift()
+      this.authoritative = next.table.match
+      r.tick = next.shot.tick
+      this.issue(next.shot)
+      return
+    }
+    if (
+      state.serial !== r.serial ||
+      state.turn !== r.turn ||
+      state.stage !== r.stage ||
+      state.seats.some((seat, i) => seat.done !== r.seats[i].done)
+    ) {
+      net.shots = []
+      this.input?.cancel()
+      installState(r, state)
+      this.clock.reset()
+      this.world?.rig.reset()
+      this.resetView()
+    }
+  }
   async home() {
+    if (this.online) {
+      this.online.dispose()
+      this.online = undefined
+      this.clearOnlineRound()
+    }
     this.arrangement = undefined
     this.pickingHole = undefined
     this.invitation = undefined
@@ -631,6 +848,7 @@ export class Game {
     }
   }
   private resetReplay() {
+    this.replayUnavailable = false
     this.playback = undefined
     this.recording = undefined
     this.challenge = undefined
@@ -639,6 +857,7 @@ export class Game {
   }
   async openReplays() {
     await this.archive.open()
+    this.replayShelf = initialShelf()
     this.screen = 'replays'
     this.changed()
   }
@@ -646,20 +865,70 @@ export class Game {
     const r = this.parentRound ?? this.round
     return r ? this.archive.best(r.id) : undefined
   }
-  async watch(clip: Clip, instant = false) {
-    if (!instant && this.screen !== 'replays' && this.round?.stage !== 'final') return
+  get matchReel() {
+    const r = this.parentRound ?? this.round
+    return r && this.archive.match(r.id)
+  }
+  watchMatch(reel: Reel, index = 0) {
+    if (this.loading || !reel.clips[index]) return
+    return this.watch(reel.clips[index], false, { reel, index })
+  }
+  skipTo(index: number, restart = false) {
+    const player = this.playback
+    if (this.loading || this.screen !== 'watch' || !player?.sequence) return
+    const { reel } = player.sequence
+    if (!reel.clips[index]) return
+    return this.watch(reel.clips[index], false, { reel, index }, restart)
+  }
+  recordingFor(item: Clip) {
+    const clip = this.archive.playable(item)
+    this.replayUnavailable = !clip
+    if (!clip) {
+      if (this.playback) this.playback.paused = true
+      this.changed()
+    }
+    return clip
+  }
+  async watch(item: Clip, instant = false, sequence?: Playback['sequence'], restart = false) {
+    const previous = this.playback
+    const advancing = sequence && previous?.sequence?.reel === sequence.reel
+    const clip = this.recordingFor(item)
+    if (!clip) return
+    if (!instant && !advancing && this.screen !== 'replays' && this.round?.stage !== 'final') return
     this.input?.cancel()
-    if (!instant) {
+    if (!instant && !advancing) {
       this.countDown = false
       this.resumeAfterReplay = this.round
     }
+    this.audio.endSalute()
     const enter = () => {
-      this.playback = new Playback(clip, instant)
+      const current = new Playback(clip, instant, sequence)
+      if (advancing && previous) {
+        current.paused = !restart && previous.paused
+        current.slow = previous.slow
+        current.camera = previous.camera
+      }
+      this.playback = current
       this.screen = 'watch'
       this.world?.rig.reset()
       this.last = 0
     }
-    if (!instant) return this.setCourse(clip.hole, { flag: clip.flag, enter })
+    if (
+      !instant &&
+      (!advancing ||
+        !this.course ||
+        this.flagNumber !== clip.flag ||
+        !sameHole(this.course.hole, clip.hole))
+    ) {
+      this.progress = 0
+      try {
+        return await this.setCourse(clip.hole, { flag: clip.flag, preview: this.course, enter })
+      } catch {
+        this.error = this.lang.loadError
+        this.changed()
+        return
+      }
+    }
     enter()
     this.changed()
   }
@@ -678,7 +947,9 @@ export class Game {
       const r = (this.round = this.resumeAfterReplay)
       this.resetReplay()
       this.screen = 'game'
-      await this.setCourse(r.holes[r.index])
+      await this.setCourse(r.holes[r.index], { preview: this.course })
+    } else if (this.online) {
+      this.clearOnlineRound()
     } else {
       this.resetReplay()
       await this.home()
@@ -688,14 +959,20 @@ export class Game {
     this.world?.rig.reset()
     this.changed()
   }
-  async beat(clip: Clip) {
-    if (this.playback?.instant || (this.round && this.round.stage !== 'final')) return
+  async beat(item: Clip) {
+    if (this.online || this.playback?.instant || (this.round && this.round.stage !== 'final')) return
+    const clip = this.recordingFor(item)
+    if (!clip) return
     this.countDown = false
     if (!this.playback) this.resumeAfterReplay = this.round
     this.playback = undefined
     this.challenge = clip
     this.attempts = []
-    await this.setCourse(clip.hole, { flag: clip.flag, enter: () => this.retryChallenge() })
+    await this.setCourse(clip.hole, {
+      flag: clip.flag,
+      preview: this.course,
+      enter: () => this.retryChallenge(),
+    })
   }
   retryChallenge() {
     if (!this.challenge || !this.course) return
@@ -1115,6 +1392,7 @@ export class Game {
     holes: Hole[],
     players: Player[],
     seed = Math.floor(Math.random() * 4294967296),
+    match?: MatchState,
   ) {
     this.setupSequence++
     this.countDown = false
@@ -1132,8 +1410,10 @@ export class Game {
     const enter = () => {
       this.setup = undefined
       this.round = createRound(mode, holes, players, this.course!, seed)
+      if (match) installState(this.round, match)
       this.screen = 'game'
-      if (mode !== 'test' && mode !== 'challenge') this.store.remember(holes[0])
+      if (mode !== 'test' && mode !== 'challenge' && mode !== 'online' && mode !== 'training')
+        this.store.remember(holes[0])
       this.persist()
       this.clock.reset()
       this.toast = ''
@@ -1141,13 +1421,16 @@ export class Game {
       this.resetView()
       this.intro()
     }
-    if (this.course?.hole !== holes[0] || numbered || this.flagNumber !== flag)
+    if (this.course?.hole !== holes[0] || numbered || this.flagNumber !== flag || this.onlineStarting)
       return this.setCourse(holes[0], {
         flag,
         enter,
         // The library supplies a fresh clone even if the exact same
         // original is still on the GPU behind the menu.
-        preview: ['setup', 'library', 'home'].includes(this.screen) ? this.course : undefined,
+        preview:
+          this.onlineStarting || ['setup', 'library', 'home'].includes(this.screen)
+            ? this.course
+            : undefined,
       })
     // Quick Play on the visible tee keeps its continuous camera transition.
     enter()
@@ -1205,6 +1488,7 @@ export class Game {
     }
     if (
       this.screen === 'replays' ||
+      this.screen === 'online' ||
       (this.screen === 'invitation' && !this.loading && !this.invitation?.accepting)
     ) {
       void this.home()
@@ -1295,7 +1579,12 @@ export class Game {
       this.world?.renderer.getContext().isContextLost()
     )
       return
-    this.issue({ power, yaw: steer ? normalAngle(this.aim + steer) : this.aim, tick: this.round.tick })
+    const shot = { power, yaw: steer ? normalAngle(this.aim + steer) : this.aim, tick: this.round.tick }
+    if (this.round.mode === 'online') {
+      this.online?.request({ type: 'shoot', match: this.round.id, serial: this.round.serial, shot })
+      return
+    }
+    this.issue(shot)
   }
   private issue(shot: Shot) {
     const r = this.round
@@ -1316,7 +1605,12 @@ export class Game {
       this.testTrail = [{ x: s.ball.x, y: s.ball.y, z: s.ball.z }]
     }
     this.previous = undefined
-    if (this.prefs.tips && !current(r).cpu) this.option('tips', false)
+    if (
+      this.prefs.tips &&
+      !current(r).cpu &&
+      (r.mode !== 'online' || r.turn === this.online?.table?.you)
+    )
+      this.option('tips', false)
     this.toast = ''
     this.changed()
   }
@@ -1324,7 +1618,7 @@ export class Game {
     this.afterCup = undefined
     this.flight.write(0, s.ball)
     this.recording =
-      r.mode === 'test' || r.mode === 'challenge'
+      r.mode === 'test' || r.mode === 'challenge' || r.mode === 'training'
         ? undefined
         : new Recorder(this.course!, r, s, this.number)
     this.soundIndex = 0
@@ -1351,10 +1645,25 @@ export class Game {
     if (!settle(r, s, this.serial)) return
     // A resumed legacy stroke may still carry an unsafe pre-shot lie.
     if (s.outcome === 'water' || s.outcome === 'fault' || s.relief) recoverWaitingBalls(r, this.course!)
+    if (r.mode === 'online' && this.authoritative) {
+      installState(r, this.authoritative)
+      this.authoritative = undefined
+    }
     this.countDown = !!destination(r)?.automatic && this.prefs.autoNext
     this.persist()
     if (clip) {
-      if (r.mode === 'playoff' && this.parentRound) clip.roundId = this.parentRound.id
+      clip.completed = r.stage === 'final'
+      if (r.mode === 'playoff' && this.parentRound) {
+        clip.roundId = this.parentRound.id
+        const last = this.archive.match(clip.roundId)?.clips.at(-1)
+        // Each sudden-death round starts with its own local serial.
+        // Append it after regulation play in the parent's recording.
+        clip.serial = Math.max(this.parentRound.serial, last?.serial ?? 0) + 1
+        clip.holeIndex = Math.max(
+          this.parentRound.holes.length,
+          (last?.holeIndex ?? -1) + Number(r.serial === 1),
+        )
+      }
       this.archive.add(clip)
     }
     if (r.mode === 'challenge' && this.challenge) {
@@ -1401,6 +1710,7 @@ export class Game {
     this.toastTime = sameTurn ? 1.96 : this.busy
     if (
       clip &&
+      r.mode !== 'online' &&
       s.outcome === 'sunk' &&
       this.prefs.autoReplay &&
       !this.prefs.reduced &&
@@ -1419,6 +1729,10 @@ export class Game {
   private advance = (): void | false => {
     if (this.screen !== 'game' || !this.round || !this.course) return
     const r = this.round
+    // Keep scenery in flight during a flyover, a computer's planning
+    // pause and the end of a shot. Only tick (wind, obstacles and ball)
+    // needs to wait. The recorded shot still starts at this scene time.
+    if (r.stage === 'ready' || r.stage === 'moving' || this.busy > 0) r.seconds += DT
     if (this.flying && r.stage === 'ready') {
       this.fly = Math.max(0, this.fly - DT)
       if (!this.flying) {
@@ -1480,8 +1794,8 @@ export class Game {
       }
     }
     if (r.mode === 'challenge' && r.stage === 'ready') return
-    r.seconds += DT
     if (r.stage === 'ready') {
+      if (r.mode === 'online' && this.online?.pending) return
       r.tick++
       return
     }
@@ -1525,6 +1839,7 @@ export class Game {
   private get stillMenu() {
     return (
       this.screen === 'library' ||
+      this.screen === 'online' ||
       this.screen === 'settings' ||
       this.screen === 'pause' ||
       this.screen === 'replays'
@@ -1607,6 +1922,10 @@ export class Game {
       return
     }
     const seconds = r?.seconds ?? this.previewTime
+    const sunTime =
+      r?.mode === 'challenge' && this.challenge
+        ? this.challenge.seconds + (this.sim?.age ?? 0) * DT
+        : seconds
     const clock = this.sim?.tick ?? r?.tick ?? this.previewTime / DT
     const interp =
       this.previous && this.sim?.outcome === 'moving'
@@ -1638,7 +1957,7 @@ export class Game {
         seconds,
         tick: clock,
         wind: this.wind,
-        daylight: r ? daylightAt(env, seconds) : env.daylight,
+        daylight: r ? daylightAt(env, sunTime) : env.daylight,
         reduced: this.prefs.reduced,
       },
       view: {
@@ -1662,6 +1981,15 @@ export class Game {
             distance(r.pending.from, interp) < 0.25),
         reduced: this.prefs.reduced,
       },
+      waitingTurn:
+        r?.mode === 'online' &&
+        r.stage === 'ready' &&
+        !this.sim &&
+        !this.flying &&
+        r.turn !== this.online?.table?.you &&
+        this.screen === 'game'
+          ? r.serial
+          : undefined,
       style: r ? r.players[this.displayTurn] : classic,
       ball: interp,
       motion:
@@ -1758,8 +2086,7 @@ export class Game {
       this.menuMusic,
     )
     if (drawWorld) {
-      this.world.draw(frame, dt, observed)
-      if (this.stillMenu) this.stillBackdrop = c
+      if (this.world.draw(frame, dt, observed) && this.stillMenu) this.stillBackdrop = c
     }
     if (this.canHit && this.input?.grip) this.input.placeBall(this.world.handle(interp, frame.aim))
     if (this.screen === 'studio') this.studio?.draw()
@@ -1769,7 +2096,9 @@ export class Game {
     this.raf = requestAnimationFrame(this.frame)
     const elapsed = this.last ? Math.min(1, Math.max(0, (now - this.last) / 1000)) : 0
     this.last = now
-    if (this.error || this.lost || document.hidden || this.loading) {
+    const waitingForPlayers =
+      this.round?.mode === 'online' && this.online?.table?.players.some((p) => !p.left && !p.ready)
+    if (this.error || this.lost || document.hidden || this.loading || waitingForPlayers) {
       this.presentation.reset()
       this.intervals?.interrupt()
       if (this.error || this.lost) this.audio.quiet()
@@ -1825,7 +2154,13 @@ export class Game {
         void this.closeWatch()
         return
       }
+      const next = this.playback.advanceTo
+      if (next !== undefined) {
+        void this.skipTo(next)
+        return
+      }
     }
+    if (this.round?.mode === 'online') this.syncOnlineRound()
     if (this.screen === 'game') {
       const fast = this.round?.players[this.displayTurn].cpu && this.opponent.fast
       this.fraction = this.clock.advance(dt * (fast ? 4 : 1), this.advance)

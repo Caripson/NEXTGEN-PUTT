@@ -1,4 +1,4 @@
-/** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · MIT */
+/** NEXTGEN PUTT · Putting physics · Created by Johan Caripson · GPL-3.0-only */
 import { inSweep } from '../course/sweep'
 import { underfoot } from '../course/contour'
 import {

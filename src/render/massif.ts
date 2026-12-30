@@ -181,5 +181,9 @@ export function massif(bounds: Bounds, detail: boolean, place: Range, far: boole
     normal.setXYZ(i + n, a.x, a.y, a.z)
   }
   mesh.receiveShadow = false
+  // The rock shader samples several layers of snow and ledges. Render
+  // the ridges behind the opaque buildings, then the outer horizon,
+  // so covered pixels fail the depth test in both the view and its mirror.
+  mesh.renderOrder = far ? 62 : 61
   return mesh
 }

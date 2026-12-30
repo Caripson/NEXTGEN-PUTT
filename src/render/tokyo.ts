@@ -36,9 +36,17 @@ export const tokyo: Designer = (course, detail) => {
     // with an independent plant room, ducts and warning lights on the roof.
     if (distant) {
       metal.put('box', roof, w + 0.082, 0.168, d + 0.082, '#2a344b')
+      // One luminous face per side of the cornice. At a hundred metres
+      // the undersides of thin boxes competed with the dark parapet.
       for (const s of [-1, 1]) {
-        lights.put('box', place(roof, 0, 0.011, s * (d / 2 + 0.055)), w + 0.11, 0.124, 0.063, colour)
-        lights.put('box', place(roof, s * (w / 2 + 0.055), 0.011), 0.062, 0.124, d + 0.12, colour)
+        const x = s * (w / 2 + 0.074)
+        const z = s * (d / 2 + 0.074)
+        const a = place(roof, x, -0.051, z)
+        const b = place(roof, x, -0.051, -z)
+        const c = place(roof, -x, -0.051, z)
+        const top = place(a, 0, 0.124)
+        lights.quad(a, b, place(b, 0, 0.124), top, colour)
+        lights.quad(c, a, top, place(c, 0, 0.124), colour)
       }
       if (i % 4) {
         const scale = 0.17 + 0.045 * (i % 3)

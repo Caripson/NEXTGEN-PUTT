@@ -2,9 +2,17 @@
 
 Öppna **Kakor** på välkomstsidan, i huvudmenyn eller under Inställningar. **Bara nödvändiga** och **Tillåt alla** är likvärdiga val. Under **Välj vad som sparas** kan du slå på två val oberoende av varandra. Väljer du **Bestäm senare** är båda avstängda.
 
-Spelet använder webbläsarens localStorage och IndexedDB. Med ditt godkännande använder spelet också en kaka för introduktionsfilmen. Spelet gör inga analysanrop och skickar inga slag eller spelnamn till en server. Filerna för spelet hämtas från webbplatsen där det körs. Den som driver webbplatsen hanterar vanliga HTTP-anrop. Länkar till GitHub och PayPal öppnar en annan webbplats när du följer dem. Betalning sker helt hos PayPal.
+Spelet använder webbläsarens localStorage och IndexedDB. Med ditt godkännande använder spelet också en kaka för introduktionsfilmen. Spelet gör inga analysanrop. Vid lokalt spel stannar slag och spelnamn i webbläsaren. Filerna för spelet hämtas från webbplatsen där det körs. Den som driver webbplatsen hanterar vanliga HTTP-anrop. Länkar till GitHub och PayPal öppnar en annan webbplats när du följer dem. Betalning sker helt hos PayPal.
 
 Spelet läser tillgänglig information om grafikdrivrutinen lokalt för att välja hur vädret ska beräknas. Uppgiften sparas aldrig och skickas aldrig vidare. Om du väljer **Exportera bildtider** får du en fil på din egen enhet.
+
+## Spela online
+
+När du öppnar [online](ONLINE.md) ansluter spelet till en Cloudflare Worker. Den räknar anslutna spelare och spelare i kön. När du går med i kön eller ett rum skickas ditt smeknamn och din valda figur. I en match delar du också slag, bollägen och resultat med de andra spelarna. Använd ett smeknamn och dela bara rumskoden, länken eller QR-koden med dem du vill bjuda in. QR-koden skapas på din enhet.
+
+Servern håller kön och rummen medan ni spelar. Inaktiva rum rensas efter 15 minuter och slutresultat efter tre minuter vid nästa städning. En plats reserveras i 45 sekunder efter ett avbrott. Webbläsarens nyckel för återanslutning finns bara i flikens minne. Träning och onlinematcher fyller inga lokala sparplatser.
+
+Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en onlinematch kan ses igen i fliken. Spelarna kan spara egna och andras slag med smeknamn på sin enhet via **Spelhistorik** eller genom att markera en favorit. Varken inbjudan eller nyckeln för återanslutning ingår i reprisen.
 
 ## Vad som kan sparas
 
@@ -20,7 +28,9 @@ Spelet läser tillgänglig information om grafikdrivrutinen lokalt för att väl
 
 Kakan innehåller samma värde för alla. Den gäller bara spelets sökväg, använder `SameSite=Lax` och markeras `Secure` vid HTTPS. Om du väljer **Bara nödvändiga** sparas inget filmval mellan sidladdningar. Du kan alltid se filmen under **Inställningar → Eftertexter → Visa introt**. Direktlänkar och minskad rörelse hoppar automatiskt över filmen.
 
-Övriga nycklar med prefixet `ngputt.` finns i localStorage. Övriga poster finns i IndexedDB-databasen `nextgen-putt`. Reprisarkivet har en gemensam gräns på 12 MiB och gallrar vid 160 klipp. Automatiska repriser lämnar plats åt favoriter och rundans höjdpunkter. När en match är avslutad ersätts matchkopian med en avslutsmarkering så att ett avbrutet skrivförsök inte återupplivar rundan.
+Övriga nycklar med prefixet `ngputt.` finns i localStorage. Övriga poster finns i IndexedDB-databasen `nextgen-putt`. När en match är avslutad ersätts matchkopian med en avslutsmarkering så att ett avbrutet skrivförsök inte återupplivar rundan.
+
+Reprisarkivet delar på 12 MiB. Vid 160 poster eller fullt arkiv kan flera slag på samma hål få dela en bankopia. Spelet sparar bolläge, tid, slag, vindens startvärde och en kontrollsumma för den inspelade rörelsen. När du öppnar ett sådant slag beräknar spelet rörelsen igen och kontrollerar att den stämmer innan reprisen visas. Favoriter behåller hela inspelningen. Om arkivet ändå blir fullt gallras automatiska repriser. Äldre eller ofullständiga inspelningar visas som delar av matcher.
 
 ## Ändra ett beslut
 

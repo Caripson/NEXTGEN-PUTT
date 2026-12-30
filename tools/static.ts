@@ -13,10 +13,15 @@ import { validate } from '../src/course/validate'
 import { showcase } from './showcase'
 const base = process.env.BASE_PATH || '/'
 const dist = (name: string) => readFileSync('dist/' + name, 'utf8')
+const copyright = '2026 Johan Caripson, GPLv3'
+assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).license, 'GPL-3.0-only')
+assert.match(dist('LICENSE'), /^\s*GNU GENERAL PUBLIC LICENSE\s+Version 3, 29 June 2007/)
+assert(readFileSync('art/premiere/fanfare.flac').includes(copyright))
 const release = JSON.parse(dist('version.json')).version
 assert.match(release, /^[a-f0-9]{16}$/)
 for (const page of ['index.html', 'play/index.html']) {
   const html = dist(page)
+  assert.ok(html.includes('rel="license" href="' + base + 'LICENSE"'), page)
   assert.ok(html.slice(0, 1000).includes('<meta charset="UTF-8"'))
   assert.ok(html.includes('name="ng-build" content="' + release + '"'))
   assert.ok(html.includes('"' + base + 'version.json"'))
@@ -34,7 +39,7 @@ for (const page of ['index.html', 'play/index.html']) {
   const entry = html.match(/<script\b[^>]*\bsrc="([^"]+)"/)?.[1]
   assert(entry && entry.startsWith(base) && entry.endsWith('.js'), page)
   assert.ok(
-    dist(entry.slice(base.length)).includes('NEXTGEN PUTT · Created by Johan Caripson · MIT'),
+    dist(entry.slice(base.length)).includes('NEXTGEN PUTT · Created by Johan Caripson · GPL-3.0-only'),
     page,
   )
   for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -80,6 +85,7 @@ assert.deepEqual(
 )
 for (const { file: movie, dims, max } of movies) {
   const b = readFileSync('dist/intro/' + movie)
+  assert(b.includes(copyright), movie)
   assert(b.equals(readFileSync('public/intro/' + movie)), movie)
   assert(b.length > 200000 && b.length < max, movie)
   if (movie.endsWith('.mp4')) {
@@ -119,6 +125,7 @@ for (const place of places)
     assert.ok(delivered.includes(file + '.mp3'), place + ' ' + file)
 for (const name of [...music, ...cues, 'green.wav', ...celebration]) {
   const bytes = readFileSync('dist/sound/' + name)
+  if (music.includes(name)) assert(bytes.includes(copyright), name)
   assert.ok(
     bytes.length >= (celebration.includes(name) ? 20000 : 100000) && bytes.length < 2000000,
     name,

@@ -132,6 +132,11 @@ export function Home({
               <Icon name="chevron" size={16} className="trailing" />
             </button>
           )}
+          <button className="online-entry" onClick={() => g.openOnline()}>
+            <Icon name="globe" size={22} />
+            {t.online.title}
+            <Icon name="arrow" className="trailing" size={19} />
+          </button>
           {actions.map(([label, icon, go]) => (
             <button key={icon} className={'menu-row ' + icon} onClick={go}>
               <Icon name={icon} size={23} />

@@ -15,7 +15,7 @@ jobs:
   build:
     # The locked Playwright shell and its native packages target Ubuntu 24.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 25
     permissions:
       contents: read
       pages: read
@@ -35,6 +35,13 @@ jobs:
       - run: npm run check
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run smoke
+      - run: npm run test:online -- --project=chromium
+      - name: Deploy and verify multiplayer
+        if: github.repository == 'Caripson/NEXTGEN-PUTT' && github.ref == 'refs/heads/main'
+        run: npm run online:deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: ./dist

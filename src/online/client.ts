@@ -1,0 +1,213 @@
+import {
+  allReady,
+  cleanCode,
+  readProfile,
+  validCode,
+  type Command,
+  type Exit,
+  type Failure,
+  type Profile,
+  type Table,
+  type Update,
+} from './protocol'
+import type { OriginalId } from '../course/model'
+
+async function address() {
+  // A local preview and dev server use the same local Wrangler instance.
+  if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname))
+    return 'ws://127.0.0.1:8787/v1/play'
+  const response = await fetch(import.meta.env.BASE_URL + 'online.json', {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(8000),
+    redirect: 'error',
+  })
+  if (!response.ok) throw Error('Missing multiplayer configuration')
+  const { origin } = await response.json()
+  const url = new URL(origin)
+  if (url.protocol !== 'https:' || url.origin !== origin)
+    throw Error('Invalid multiplayer configuration')
+  return 'wss://' + url.host + '/v1/play'
+}
+export function invite(code: string) {
+  const url = new URL(import.meta.env.BASE_URL + 'play/', location.origin)
+  url.searchParams.set('room', code)
+  return url.href
+}
+type Status = 'connecting' | 'connected' | 'reconnecting' | 'offline'
+type Notice = Exclude<Exit, 'left'> | Failure | 'load' | 'stopped'
+
+/** One live socket per visit to Online. The bearer token never enters a URL,
+ * shared storage, lobby update, scorecard, QR code or local replay. */
+export class Online {
+  status: Status = 'connecting'
+  notice?: Notice
+  code = ''
+  hole: OriginalId = 'tylosand'
+  online = 0
+  waiting = 0
+  pending = false
+  queued = false
+  table?: Table
+  shots: Extract<Update, { type: 'stroke' }>[] = []
+  private ws?: Worker
+  private token?: string
+  private retry?: number
+  private failures = 0
+  private stopped = false
+  private exitNotice?: Notice
+  private generation = 0
+  constructor(
+    readonly profile: Profile,
+    code: string,
+    private notify: (event?: Update) => void,
+  ) {
+    this.code = cleanCode(code).slice(0, 12)
+    if (code && !validCode(this.code)) this.notice = 'missing'
+  }
+  get active() {
+    return this.status === 'connected'
+  }
+  get canPlay() {
+    const t = this.table
+    return (
+      this.active &&
+      !this.pending &&
+      !this.shots.length &&
+      t?.match?.stage === 'ready' &&
+      t.match.turn === t.you &&
+      allReady(t.players)
+    )
+  }
+  private clear() {
+    clearTimeout(this.retry)
+    this.generation++
+    const ws = this.ws
+    this.ws = undefined
+    ws?.postMessage({ type: 'dispose' })
+  }
+  async connect() {
+    this.clear()
+    if (this.stopped) return
+    const generation = this.generation
+    this.status = this.token ? 'reconnecting' : 'connecting'
+    this.notify()
+    try {
+      const url = await address()
+      if (this.generation !== generation) return
+      const ws = (this.ws = new Worker(new URL('./socket.ts', import.meta.url), { type: 'module' }))
+      ws.onmessage = ({ data }: MessageEvent<Update | 'disconnected'>) => {
+        if (this.ws !== ws) return
+        if (data === 'disconnected') this.lost()
+        else this.receive(data)
+      }
+      ws.onerror = () => {
+        if (this.ws === ws) this.lost()
+      }
+      ws.postMessage({
+        type: 'open',
+        url,
+        hello: { type: 'hello', token: this.token, code: this.table?.code },
+      })
+    } catch {
+      if (generation === this.generation) this.lost()
+    }
+  }
+  private lost() {
+    this.clear()
+    this.pending = false
+    if (this.stopped) return
+    if (this.token && this.failures < 7) {
+      this.status = 'reconnecting'
+      const backoff = Math.min(7000, 500 * 2 ** this.failures++) + Math.random() * 350
+      this.retry = window.setTimeout(() => void this.connect(), backoff)
+    } else this.status = 'offline'
+    this.notify()
+  }
+  private receive(event: Update) {
+    switch (event.type) {
+      case 'hello':
+        this.failures = 0
+        this.status = 'connected'
+        this.token = event.token
+        if (this.queued && !this.table && !event.resumed)
+          this.request({ type: 'queue', profile: this.profile })
+        break
+      case 'pong':
+        return
+      case 'presence':
+        this.online = event.online
+        this.waiting = event.waiting
+        break
+      case 'queued':
+        this.queued = true
+        this.pending = false
+        break
+      case 'stroke':
+      case 'table':
+        this.pending = false
+        this.queued = false
+        this.notice = undefined
+        this.table = event.table
+        if (event.type === 'stroke') this.shots.push(event)
+        break
+      case 'closed':
+        this.reset()
+        this.notice = event.reason === 'left' ? this.exitNotice : event.reason
+        this.exitNotice = undefined
+        break
+      case 'error':
+        this.pending = false
+        this.notice = event.reason
+        break
+    }
+    this.notify(event)
+  }
+  private reset() {
+    this.queued = this.pending = false
+    this.shots = []
+    this.table = undefined
+    this.code = ''
+  }
+  private send(cmd: Command) {
+    if (!this.ws) return false
+    this.ws.postMessage(cmd)
+    return true
+  }
+  request(cmd: Command) {
+    if (!this.active || this.pending) return
+    this.notice = undefined
+    if ('profile' in cmd) {
+      const p = readProfile(cmd.profile)
+      if (!p) {
+        this.notice = 'profile'
+        this.notify()
+        return
+      }
+      Object.assign(this.profile, p)
+    }
+    if (this.send(cmd)) this.pending = true
+    else this.lost()
+    this.notify()
+  }
+  leave(notice?: Notice) {
+    this.exitNotice = this.notice = notice
+    if (this.active && this.send({ type: 'leave' })) {
+      this.pending = true
+      this.notify()
+      return
+    }
+    this.reset()
+    this.token = undefined
+    this.exitNotice = undefined
+    this.notify({ type: 'closed', reason: 'left' })
+    void this.connect()
+  }
+  ready(id: string) {
+    this.send({ type: 'ready', match: id })
+  }
+  dispose() {
+    this.stopped = true
+    if (this.table || this.queued || this.pending) this.send({ type: 'leave' })
+    this.clear()
+  }
+}

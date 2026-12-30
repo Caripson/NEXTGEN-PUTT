@@ -563,8 +563,10 @@ test('Seabirds bank along the path and both moving wings remain attached in a re
   assert.notDeepEqual(first, pose(3))
   assert.deepEqual(first, pose(0))
   assert.deepEqual(pose(9, true), pose(3, true))
+  assert.equal(flock.visible, false)
   for (let i = 0; i < 38; i++) {
     pose(i * 0.59)
+    assert.equal(flock.visible, true)
     for (let n = 0; n < 6; n++) {
       const [torso, r, l, wr, wl] = batches.map((m) => {
         const mat = new T.Matrix4()
@@ -586,6 +588,57 @@ test('Seabirds bank along the path and both moving wings remain attached in a re
     }
   }
   disposeTree(flock)
+})
+
+test('Every coastal gull keeps flying through turns, trims its wings and clears its neighbours', () => {
+  const matrix = new T.Matrix4(),
+    position = new T.Vector3(),
+    heading = new T.Vector3(),
+    tangent = new T.Vector3()
+  const wind = windAt(defaults(), 51, 0)
+  for (const [rx, rz, count] of [
+    [12.71, 5.384, 6],
+    [9.998, 3.17, 7],
+    [6, 3.12, 5],
+    [24.315, 3.12, 5],
+    [13.11, 4.92, 7],
+  ]) {
+    const { flock, update } = gulls(point(), rx, rz, count)
+    const [body, wing] = flock.children as T.InstancedMesh[]
+    const prev = Array.from({ length: count }, () => new T.Vector3())
+    const min = prev.map(() => 1),
+      max = prev.map(() => -1)
+    for (let frame = 0; frame < 60 * 30; frame++) {
+      update({
+        seconds: frame / 30,
+        tick: frame * 4,
+        wind,
+        detail: 'high',
+        daylight: 0.5,
+        reduced: false,
+      })
+      for (let i = 0; i < count; i++) {
+        body.getMatrixAt(i, matrix)
+        position.setFromMatrixPosition(matrix)
+        if (frame) {
+          tangent.subVectors(position, prev[i])
+          assert(tangent.length() * 30 > 2)
+          assert(tangent.normalize().dot(heading.set(0, 0, -1).transformDirection(matrix)) > 0.99)
+        }
+        for (let j = 0; j < i; j++) assert(position.distanceTo(prev[j]) > 1.4)
+        prev[i].copy(position)
+        wing.getMatrixAt(i, matrix)
+        min[i] = Math.min(min[i], matrix.elements[1])
+        max[i] = Math.max(max[i], matrix.elements[1])
+        if (frame % 30 === 29) {
+          assert(max[i] - min[i] > 0.06)
+          min[i] = 1
+          max[i] = -1
+        }
+      }
+    }
+    disposeTree(flock)
+  }
 })
 
 import { sockProfile } from '../src/render/objects/windsock'

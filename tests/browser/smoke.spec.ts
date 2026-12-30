@@ -84,3 +84,53 @@ test('Pages smoke covers paths, fresh load, reload, sound activation, worker and
   for (const url of [...requests, ...workers]) expect(url.startsWith(baseURL!), url).toBe(true)
   expect(errors).toEqual([])
 })
+
+test('Aurora Pass progresses through first draw and links all programs, including offscreen boats', async ({
+  page,
+}) => {
+  test.setTimeout(240000)
+  const issues: string[] = []
+  page.on('pageerror', (e) => issues.push(e.message))
+  page.on('console', (m) => {
+    if (m.type() === 'error' || /INVALID_OPERATION|Shader Error/.test(m.text())) issues.push(m.text())
+  })
+  await page.setViewportSize({ width: 710, height: 440 })
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'ngputt.preferences.v1',
+      JSON.stringify({ language: 'en', quality: 'low', reduced: true }),
+    )
+    // Query only after the stage has loaded. A premature LINK_STATUS query
+    // forces a synchronous link and masks a stalled parallel compilation.
+    const programs = new Map<WebGLProgram, WebGL2RenderingContext>()
+    const gl = WebGL2RenderingContext.prototype
+    const link = gl.linkProgram
+    gl.linkProgram = function (program) {
+      programs.set(program, this)
+      link.call(this, program)
+    }
+    let progress = 0
+    new MutationObserver(() => {
+      const bar = document.querySelector('progress')
+      if (bar) progress = Math.max(progress, bar.position)
+    }).observe(document, { attributes: true, childList: true, subtree: true })
+    Reflect.set(window, 'checkStage', () => {
+      let linked = 0
+      const failed: string[] = []
+      for (const [program, ctx] of programs) {
+        if (!ctx.isProgram(program)) continue
+        if (ctx.getProgramParameter(program, ctx.LINK_STATUS)) linked++
+        else failed.push(ctx.getProgramInfoLog(program) || 'Failed program')
+      }
+      return { linked, failed, progress }
+    })
+  })
+  await page.goto('./play/?match=aurora-pass', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('.setup-go button')).toBeEnabled({ timeout: 180000 })
+  await expect(page.locator('.setup')).toContainText('Aurora Pass')
+  const result = await page.evaluate(() => Reflect.get(window, 'checkStage')())
+  expect(result.progress).toBeGreaterThan(0.8)
+  expect(result.linked).toBeGreaterThan(0)
+  expect(result.failed).toEqual([])
+  expect(issues).toEqual([])
+})

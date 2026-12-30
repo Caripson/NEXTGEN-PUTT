@@ -3,7 +3,16 @@ import { test } from 'node:test'
 import { compile, phaseAt } from '../src/course/geometry'
 import { active, commit, createRound, seedFor, settle } from '../src/rules/match'
 import { Archive, MAX_ARCHIVE_BYTES } from '../src/replay/archive'
-import { Playback, Recorder, challengeRound, highlight, sample, trace } from '../src/replay/timeline'
+import { summaries, unpack, type PackedHole } from '../src/replay/packed'
+import {
+  Playback,
+  Recorder,
+  challengeRound,
+  highlight,
+  sample,
+  trace,
+  type Clip,
+} from '../src/replay/timeline'
 import { step } from '../src/simulation/physics'
 import { DT, daylightAt, windAt } from '../src/simulation/world'
 import { Database } from '../src/storage/database'
@@ -99,4 +108,126 @@ test('Favourites and the best recent shot survive eviction in a bounded archive 
   assert.equal(archive.best(ace.roundId), ace)
   assert.ok(archive.bytes <= MAX_ARCHIVE_BYTES)
   assert.ok(failed)
+})
+
+test('match reels group by hole and committed order, retaining incomplete and legacy matches', async () => {
+  const { clip } = record()
+  const archive = new Archive(new Database(() => {}))
+  await archive.open()
+  const shots = [1, 2, 3, 4].map((serial) => ({
+    ...clip,
+    id: 'round-' + serial,
+    roundId: 'round',
+    serial,
+    recorded: clip.recorded + 10 - serial,
+    holeIndex: serial <= 2 ? 0 : 1,
+    completed: serial === 4,
+  }))
+  archive.add({ ...clip, id: 'legacy', roundId: 'legacy', holeIndex: undefined })
+  for (const shot of [shots[3], shots[0], shots[2]]) archive.add(shot)
+  assert.equal(archive.matches[0].complete, false)
+  archive.add(shots[1])
+  const [whole, older] = archive.matches
+  assert.ok(whole.complete)
+  assert.deepEqual(
+    whole.clips.map((c) => c.serial),
+    [1, 2, 3, 4],
+  )
+  assert.deepEqual(
+    whole.chapters.map((c) => c.clips.map((v) => v.serial)),
+    [
+      [1, 2],
+      [3, 4],
+    ],
+  )
+  assert.equal(older.complete, false)
+  const p = new Playback(shots[0], false, { reel: whole, index: 0 })
+  p.seek(shots[0].length)
+  p.advance(0.35, () => {})
+  assert.equal(p.advanceTo, undefined)
+  p.paused = true
+  p.advance(2, () => {})
+  assert.equal(p.advanceTo, undefined)
+  p.paused = false
+  p.advance(0.5, () => {})
+  assert.equal(p.advanceTo, 1)
+  p.seek(0)
+  assert.equal(p.advanceTo, undefined)
+  const last = new Playback(shots[3], false, { reel: whole, index: 3 })
+  last.seek(shots[3].length)
+  last.advance(2, () => {})
+  assert.equal(last.advanceTo, undefined)
+})
+
+test('a long match keeps its first shot through compaction, reload, starring and un-starring', async () => {
+  const { clip } = record()
+  const db = new Database(() => {})
+  const archive = new Archive(db)
+  await archive.open()
+  const count = 216
+  for (let serial = 1; serial <= count; serial++)
+    archive.add({
+      ...clip,
+      id: 'long-' + serial,
+      roundId: 'long',
+      serial,
+      holeIndex: Math.floor((serial - 1) / 12),
+      completed: serial === count,
+      recorded: clip.recorded + serial,
+    })
+  assert.ok(archive.bytes <= MAX_ARCHIVE_BYTES)
+  assert.ok(archive.matches[0].complete)
+  const rows = await db.all<Clip | PackedHole>('replays')
+  assert.ok(rows.length <= 160)
+  const packed = rows.find((item): item is PackedHole => 'kind' in item)!
+  assert.ok(packed.shots.length > 0)
+  const restored = new Archive(db)
+  await restored.open()
+  const [match] = restored.matches
+  assert.ok(match.complete)
+  assert.equal(match.clips.length, count)
+  assert.equal(match.chapters.length, 18)
+  const first = match.clips[0]
+  assert.equal(first.data.length, 0)
+  assert.deepEqual(restored.playable(first)?.data, clip.data)
+  const summary = summaries(packed)[0]
+  assert.deepEqual(unpack(packed, summary)?.data, clip.data)
+  packed.shots[0].samples++
+  assert.equal(unpack(packed, summary), undefined)
+  assert.ok(restored.favorite(first))
+  const stars = new Archive(db)
+  await stars.open()
+  assert.equal(stars.favorites.length, 1)
+  assert.deepEqual(stars.favorites[0].data, clip.data)
+  assert.equal(stars.matches[0].clips.length, count)
+  assert.ok(stars.favorite(stars.favorites[0]))
+  const again = new Archive(db)
+  await again.open()
+  assert.ok(again.matches[0].complete)
+  assert.equal(again.favorites.length, 0)
+  assert.deepEqual(again.playable(again.matches[0].clips[0])?.data, clip.data)
+})
+
+test('without history even a large match stays in the tab apart from an explicit star', async () => {
+  const { clip } = record()
+  const db = new Database(() => {})
+  const archive = new Archive(db, () => false)
+  await archive.open()
+  for (let serial = 1; serial <= 165; serial++)
+    archive.add({
+      ...clip,
+      id: 'private-' + serial,
+      roundId: 'private',
+      serial,
+      completed: serial === 165,
+      holeIndex: Math.floor((serial - 1) / 32),
+    })
+  const [match] = archive.matches
+  assert.ok(match.complete)
+  assert.equal((await db.all('replays')).length, 0)
+  assert.ok(archive.favorite(match.clips[0]))
+  const stored = await db.all<Clip>('replays')
+  assert.equal(stored.length, 1)
+  assert.equal(stored[0].favorite, true)
+  assert.deepEqual(stored[0].data, clip.data)
 })

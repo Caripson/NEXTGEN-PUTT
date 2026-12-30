@@ -10,7 +10,7 @@ const release: Plugin = {
   name: 'ngputt-distribution',
   apply: 'build',
   generateBundle(_, bundle) {
-    const licensed = new Set(['react', 'react-dom', 'scheduler', 'three', 'vite'])
+    const licensed = new Set(['react', 'react-dom', 'scheduler', 'three', 'vite', 'uqr'])
     for (const entry of Object.values(bundle)) {
       if (entry.type !== 'chunk') continue
       for (const module of Object.keys(entry.modules)) {
@@ -29,7 +29,11 @@ const release: Plugin = {
 
 export default defineConfig({
   base: process.env.BASE_PATH || '/',
-  define: { __STUDIO_EXPORTS__: JSON.stringify(exportsFromStudio.map(({ info }) => info)) },
+  define: {
+    __STUDIO_EXPORTS__: JSON.stringify(exportsFromStudio.map(({ info }) => info)),
+    __SOURCE_REF__: JSON.stringify(process.env.GITHUB_SHA?.match(/^[a-f0-9]{40}$/)?.[0] ?? 'main'),
+  },
+  optimizeDeps: { include: ['uqr'] },
   plugins: [react(), release, buildVersion()],
   server: { watch: { ignored: ['**/.artifacts/**'] } },
   // Preserve entry signatures and upstream licence notices during minification.
@@ -40,8 +44,9 @@ export default defineConfig({
       input: { welcome: 'index.html', play: 'play/index.html' },
       output: {
         banner: (chunk) =>
-          chunk.isEntry ? '/*! NEXTGEN PUTT · Created by Johan Caripson · MIT */' : '',
+          chunk.isEntry ? '/*! NEXTGEN PUTT · Created by Johan Caripson · GPL-3.0-only */' : '',
         manualChunks(id) {
+          if (id.includes('/node_modules/uqr/')) return 'qr'
           if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('/node_modules/')) return 'react'
         },

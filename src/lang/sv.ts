@@ -1,6 +1,13 @@
+import { onlineSv } from './online'
 import type { Kind, Decoration } from '../course/model'
 import type { Language } from './en'
 export const sv: Language = {
+  online: onlineSv,
+  slowLoad: 'Det tar längre tid än vanligt. Du kan vänta kvar eller ladda om.',
+  firstFrame: 'Ritar den första bilden',
+  restoring: 'Återställer grafiken',
+  onlineInterrupted:
+    'WebGL 2 avbröts. Vänta medan grafiken återställs. Om du laddar om lämnar du onlineläget.',
   privacy: {
     short: 'Kakor',
     manage: 'Inställningar för kakor',
@@ -14,13 +21,13 @@ export const sv: Language = {
       'Spelet använder lokal lagring och IndexedDB. En valfri kaka minns introt. Ingen spårning sker.',
     required: 'Alltid tillgängligt',
     essentials:
-      'Ditt val här, språket du väljer, pågående rundor, egna banor och spellistor, fästa verktyg och favoritrepriser sparas på enheten.',
+      'Ditt val här, språket du väljer, lokala rundor, egna banor och spellistor, fästa verktyg och favoritrepriser sparas på enheten.',
     preferences: 'Mina inställningar',
     preferenceInfo:
       'Spara grafik, ljud, styrning, hjälp och senaste verktygen i Course Studio. En kaka minns i ett år om du sett eller hoppat över introt.',
     history: 'Spelhistorik',
     historyInfo:
-      'Kom ihåg senaste hålet och spara slag till Repriser och Slå det där! Automatiska repriser och favoriter delar på 12 MiB.',
+      'Kom ihåg senaste hålet och spara matchrepriser med spelarnamn, även smeknamn online. Repriser och favoriter delar på 12 MiB.',
     duration:
       'Du kan ändra dig här när som helst. Väljer du bort något raderas de sparade uppgifterna för det valet. Du kan fortsätta använda dem i fliken. Övriga uppgifter finns kvar tills du ersätter eller tar bort dem.',
     save: 'Spara mina val',
@@ -761,6 +768,25 @@ export const sv: Language = {
   followCam: 'Följkamera',
   cupCam: 'Koppkamera',
   highlights: 'Senaste rundan',
+  reels: {
+    latest: 'Senaste',
+    matches: 'Matcher',
+    complete: 'Spela hela matchen',
+    fromHole: 'Spela från det här hålet',
+    recorded: 'Spela inspelade slag',
+    partial: 'Del av matchen',
+    previous: 'Föregående slag',
+    next: 'Nästa slag',
+    shot: 'Slag',
+    shots: 'slag',
+    single: 'slag',
+    hole: 'hål',
+    holes: 'hål',
+    playoff: 'Särspel',
+    online: 'Online',
+    empty: 'Spela en runda så hittar du dina matcher här.',
+    unavailable: 'Inspelningen kunde inte återställas. Välj ett annat slag.',
+  },
   favorite: 'Favorit',
   favorites: 'Favoriter',
   shotOfRound: 'Rundans slag',
@@ -1266,7 +1292,9 @@ export const sv: Language = {
     'I en lokal match slår ni ett slag var. Den som hade lägst resultat på hålet börjar nästa. Datorn spelar med samma underlag, vind och rörliga hinder som du.',
     'Öppna Bygg bana, välj en mall och placera en del vid en fästpunkt. Provspela hålet till kopp för att verifiera det. Exportera en kopia innan du rensar webbläsaren.',
   ],
-  creditsBody: 'Spel, banor, grafik och ljuddesign · MIT-licens · 2026',
+  creditsBody: 'Spel, banor, grafik och ljuddesign © 2026 Johan Caripson',
+  licenseTerms: 'Du får dela och ändra spelet enligt GNU GPL version 3. Spelet ges ut utan garantier.',
+  sourceCode: 'Källkod',
   thirdParty: 'Tredjepartslicenser',
   measure: 'Mät bildtid',
   measureHelp:

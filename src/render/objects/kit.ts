@@ -4,6 +4,7 @@ import { Art, type Paint } from '../art'
 import { Foliage } from '../foliage'
 import { Pennants } from './pennant'
 import { Cascades } from './cascade'
+import { Glacier } from './ice'
 import { Relief } from '../relief'
 
 /** One shared set of instance batches per course, not a draw call per brick. */
@@ -35,6 +36,8 @@ export function batches(detail: boolean) {
     stem: new Art('bark'),
     filament: new Art('filament'),
     crystal: new Art('quartz'),
+    ice: new Glacier(),
+    snow: new Art('snow'),
     glass: new Art('glass'),
     pane: new Art('pane'),
     siding: new Art('siding'),

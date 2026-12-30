@@ -72,6 +72,7 @@ export const weatherVertex = (petals: boolean) => `
       // grains without a second draw. A Studio weather override wins.
       bool litter=(swash||lagoon) && seed.w<(swash?.158:.084)*canopy;
       bool cloudlet=dust&&seed.w>(smoke?.744:redSand?.829:dune?.907:.884);
+      bool spindrift=surf && seed.w>=.703;
       float clock=seconds;
       float phase=seed.w*6.283185;
       float size=.62+seed.w*.76;
@@ -208,6 +209,24 @@ export const weatherVertex = (petals: boolean) => `
         height*=lift;
         vel.y*=lift;
       }
+      if(spindrift){
+        // Airborne brine stays aloft after the ballistic drops have fallen.
+        // Decouple height and lifetime from the seed's world X coordinate.
+        float r=fract(seed.y*13.486+seed.w*6.43+seed.z*17.27);
+        float span=2.21+1.93*r;
+        float age=fract(seed.y+clock/span);
+        vec2 source=seed.xz*20.;
+        float eddy=clock*1.35+dot(source,vec2(.73,.92))+phase;
+        vec2 curl=vec2(sin(eddy),cos(eddy*.713+phase));
+        float sail=.29+.21*seed.z;
+        anchor=source+mean*age*span*sail+(gust-mean)*(.136*age)+curl*(.173+.27*age);
+        float rise=sin(3.141593*age);
+        height=.136+rise*(.676+1.264*r)+.146*curl.y+.28*age;
+        vel=vec3(gust.x*sail,.64*cos(3.141593*age),gust.y*sail);
+        intensity=smoothstep(.02,.24,age)*(1.-smoothstep(.59,.98,age));
+        intensity*=.62+.38*sin(eddy*.52+phase);
+        size=(.52+.71*age)*(.78+.46*seed.y);
+      }
       if(litter){
         vec2 shift=vec2(1.61*sin(clock*.81+seed.z*21.), cos(clock*.98+seed.x*48.));
         anchor=seed.xz*20.+shift*.32+(mean*clock+.31*(gust-mean))*(swash?.571:.196);
@@ -224,7 +243,16 @@ export const weatherVertex = (petals: boolean) => `
       }else if(salt) {
         p.y=seaHeight+height;
         // The pier shelters its own footprint, also on the lower lane.
-        intensity*=(1.-step(-32.,top))*smoothstep(.0,lagoon?.24:.45,height);
+        if(spindrift){
+          // A moving tuft can clear a low pier. A soft contact prevents
+          // an abrupt rectangular cut as its centre crosses the edge.
+          float cover=step(-32.,topAt(p.xz+vec2(.37,.19)))+
+            step(-32.,topAt(p.xz-vec2(.37,.19)))+
+            step(-32.,topAt(p.xz+vec2(.12,-.36)))+
+            step(-32.,topAt(p.xz-vec2(.12,-.36)));
+          intensity*=smoothstep(.01,.36,height)*(1.-.221*cover);
+          intensity*=mix(.39,1.,smoothstep(.0,.63,p.y-ground));
+        }else intensity*=(1.-step(-32.,top))*smoothstep(.0,lagoon?.24:.45,height);
       }else if(dust||glow){
         // Keep the field in world space. A camera following a jumping
         // ball must never pull the suspended dust up with it.
@@ -282,7 +310,7 @@ export const weatherVertex = (petals: boolean) => `
           pigment=vec4(tint,(.29+.32*seed.w)*opacity*light);
         }
       }else if(snow){
-        float flake=(.0085+.021*seed.x)*size;
+        float flake=(.0069+.017*seed.x)*size;
         float tilt=clock*(.7+seed.w*2.)+phase;
         float thin=pattern==7.? .517+.461*abs(cos(tilt)):1.;
         view.xy+=mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*(coord*vec2(1.,thin))*flake;
@@ -313,16 +341,22 @@ export const weatherVertex = (petals: boolean) => `
         // A soft veil of atomised water between the sharper beads.
         float mist=step(lagoon?.776:swash?.937:surf?.703:.84,seed.w);
         float bead=(.005+.009*seed.y)*(surf?1.181:swash?.872:lagoon?.717:1.);
-        float radius=mix(bead,surf?.377:lagoon?.246:.217,mist);
-        vec2 veil=surf?vec2(1.12,.54):swash?vec2(1.17,.391):lagoon?vec2(1.13,.91):vec2(1.);
-        view.xy+=coord*size*radius*scale*mix(vec2(1.),veil,mist);
-        view.xy+=(mat3(viewMatrix)*vec3(gust.x,.0,gust.y)).xy*coord.x*mist*(surf?.032:.01);
+        float radius=mix(bead,surf?.54:lagoon?.246:.217,mist);
+        vec2 breeze=(mat3(viewMatrix)*vec3(gust.x,.0,gust.y)).xy;
+        float speed=length(breeze);
+        float swirl=sin(clock*.938+seed.x*29.+seed.z*13.);
+        float turn=atan(breeze.y,breeze.x+.0001)+.247*swirl;
+        float stretch=1.+min(1.21,.074*speed);
+        vec2 scaleAir=vec2(stretch,(.89+.31*seed.y)/sqrt(stretch));
+        vec2 cloud=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*(scaleAir*coord);
+        view.xy+=mix(coord,cloud,mist)*size*radius*scale;
+        if(spindrift)impact=2.+swirl+seed.y*3.;
         view.xy+=(mat3(viewMatrix)*vel).xy*coord.y*.005;
         float wavelet=sin(dot(p.xz,vec2(.89,.51))+clock*1.52);
         float crest=swash?.086+.914*smoothstep(-.156,.781,wavelet):.57+.43*wavelet;
         vec3 sky=surf?vec3(.473,.69,.79):vec3(.627,.821,.881);
         vec3 sunTip=mix(sky,lagoon?vec3(.996,.811,.53):daylight*1.08,.281+.572*backlit);
-        pigment=vec4(sunTip,opacity*mix(.569,lagoon?.107:surf?.189:.153,mist)*light*crest);
+        pigment=vec4(sunTip,opacity*mix(.569,lagoon?.107:surf?.127:.153,mist)*light*crest);
       }else{
         view.xy+=coord*size*(pattern==9.?.136:.177);
         float pulse=max(0.,sin(clock*2.15+phase*4.))*max(.36,cos(clock*.59+phase));
@@ -365,8 +399,11 @@ export const weatherFragment = `
         }else alpha=(1.-abs(coord.x))*(1.-coord.y*coord.y);
       }
       else if(effect<2.5){
-        float arm=pattern==7.?.598+.291*abs(cos(3.*atan(coord.y,coord.x))):1.;
-        alpha=1.-smoothstep(.26,arm,r);
+        // A soft translucent edge, with the six folds resolved only
+        // when there are enough pixels for them. Avoid twinkling stars.
+        float detail=1.-smoothstep(.095,.28,fwidth(r));
+        float folds=pattern==7.? .076*detail*cos(6.*atan(coord.y,coord.x)):0.;
+        alpha=(1.-smoothstep(.116,.91+folds,r))*(.96-.19*r);
       }
       else if(effect<3.5)alpha=1.;
       else if(effect<4.5)alpha=.416*pow(max(0.,1.-r),2.6)+.82*(1.-smoothstep(.051,.155,r));
@@ -375,6 +412,13 @@ export const weatherFragment = `
         float offset=coord.x+.109*coord.y*coord.y;
         alpha=1.-smoothstep(width-.158,width+.104,abs(offset));
         alpha*=.91+.084*sign(offset);
+      }else if(effect>5.5 && pattern==5. && impact>0.){
+        // Feather all four sides after distorting the cloud. The interior
+        // can billow out without ever exposing the edge of its quad.
+        float billow=sin(coord.x*5.8+impact)*cos(3.*coord.y+impact*1.6);
+        float fibre=sin(7.*coord.y+3.7*coord.x+impact*3.);
+        vec2 puff=coord+vec2(.093*fibre,.169*billow);
+        alpha=exp(-3.74*dot(puff,puff))*(.86+.14*fibre)*(1.-smoothstep(.65,.997,r));
       }else alpha=exp(-3.9*r*r)*(1.-smoothstep(.75,1.,r));
       gl_FragColor=vec4(pigment.rgb,alpha*pigment.a);
     }`

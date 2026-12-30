@@ -1,4 +1,4 @@
-import { isPassage } from '../../course/obstacles'
+import { exposedDeck } from './deck'
 import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
 import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from '../../course/geometry'
@@ -83,9 +83,14 @@ const pigment = `
   float d=distance(ngPos,cameraPosition);
   float heightMM=0., gloss=.89, shimmer=0.;
   float fade=1.-smoothstep(3.,16.,d);
+  float footprint=length(fwidth(p));
   vec3 base=diffuseColor.rgb;
   if(mat<.5 || (mat>3.5 && mat<4.5)){
     float rough=step(3.5,mat);
+    // A long shallow view can put many fibres into one pixel even near
+    // the camera. Filter their relief as well as the mipmapped pigment.
+    float thread=1.-smoothstep(.004,.024,footprint);
+    fade*=thread;
     vec3 grass=texture2D(ngGrass,p*mix(1.13,.53,rough)).rgb;
     vec3 fields=texture2D(ngWave,p*.039).rgb-.5;
     float patchTone=fields.b;
@@ -101,7 +106,7 @@ const pigment = `
       vec3 root=textureGrad(ngGrass,weave-delta,dFdx(weave),dFdy(weave)).rgb;
       float rim=smoothstep(.33,.61,nap.g+nap.r*.14);
       float depth=(root.g-.49)*.41+.36*(nap.g-root.g);
-      float range=1.-smoothstep(1.7,6.6,d);
+      float range=(1.-smoothstep(1.7,6.6,d))*thread;
       nap=mix(nap,root,range*.58*(1.-rim));
       nap.g+=depth*range*.72;
     #endif
@@ -195,7 +200,7 @@ const pigment = `
     gloss=.584+.143*graininess+.107*bevel;
     shimmer=.048*(1.-groove);
   } else if (mat>4.5) {
-    vec2 flow=ngClock*min(1.7,.76+.084*length(ngGust))*vec2(.056,-.045)+ngGust*.011;
+    vec2 flow=ngClock*vec2(.052,-.043)+ngGust*.014;
     vec4 ripple=texture2D(ngWave,p*.68+flow);
     vec4 current=texture2D(ngWave,p*.36+ngClock*vec2(-.031,.022));
     float v=ripple.g+ripple.a-1.;
@@ -341,6 +346,7 @@ export function ground(
   maps: Materials,
   plan: ReturnType<typeof contact>,
   surrounding?: Course,
+  panels = exposedDeck(c),
 ) {
   const pos: number[] = [],
     colors: number[] = [],
@@ -386,11 +392,10 @@ export function ground(
     colors.push(color.r, color.g, color.b)
     types.push(channel[mat], Math.cos(yaw * DEG), Math.sin(yaw * DEG))
   }
-  for (const f of c.faces) {
-    if (f.roof && isPassage(f.owner.kind)) continue
+  for (const { face: f, a, b, c: d } of panels) {
     const mat = f.roof ? 'stone' : f.surface
     const color = tint(groundColour(c, f))
-    for (const p of [f.a, f.b, f.c]) push(p, color, mat, f.owner)
+    for (const p of [a, b, d]) push(p, color, mat, f.owner)
   }
   for (const raw of c.hole.parts)
     if (isPatch(raw)) {

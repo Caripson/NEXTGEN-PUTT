@@ -38,7 +38,7 @@ const name = 'NEXTGEN-PUTT-' + (lesson ? lesson.file + '-' : '') + 'sv'
 const clock = (tick: number) => new Date((tick * 1000) / 30).toISOString().slice(11, 23)
 let transcript = 'WEBVTT\n'
 const frames: string[] = []
-let metadata = `;FFMETADATA1\ntitle=NEXTGEN PUTT · ${lesson?.title ?? 'Spela och bygg'}\nartist=Johan Caripson\ncopyright=2026 Johan Caripson · MIT\n`
+let metadata = `;FFMETADATA1\ntitle=NEXTGEN PUTT · ${lesson?.title ?? 'Spela och bygg'}\nartist=Johan Caripson\ncopyright=2026 Johan Caripson, GPLv3\n`
 for (const [i, title] of chapters.entries()) {
   const part = String(i + 1).padStart(2, '0')
   if (lesson ? part !== only : i >= 6) continue

@@ -1,3 +1,4 @@
+import { loadingFrame } from '../loading'
 import * as T from 'three'
 import type { Detail } from '../types'
 import type { Course } from '../../course/geometry'
@@ -228,6 +229,10 @@ export class Lens {
   private dimensions = new T.Vector2()
   private lastTarget: T.WebGLRenderTarget | null = null
   enabled = true
+  // The framebuffer selects a different output shader for every material.
+  // Choose it with the graphics settings, never while adapting the raster
+  // scale during play. Switching at a particular DPR can stall a whole putt.
+  direct = false
   constructor() {
     this.triangle.geometry.setAttribute(
       'position',
@@ -237,17 +242,56 @@ export class Lens {
   }
   /** Compile for the same linear render target as begin(). Restore the
    * target synchronously, before waiting for a parallel compilation. */
-  prepare(r: T.WebGLRenderer, scene: T.Scene, camera: T.PerspectiveCamera, detail: Detail) {
-    const previous = r.getRenderTarget()
-    try {
-      if (this.active(r, detail)) r.setRenderTarget(this.frame)
-      return r.compileAsync(scene, camera)
-    } finally {
-      r.setRenderTarget(previous)
+  async prepare(
+    r: T.WebGLRenderer,
+    scene: T.Scene,
+    camera: T.PerspectiveCamera,
+    report: (fraction: number) => void,
+    cancelled: () => boolean,
+  ) {
+    const gl = r.getContext()
+    const parallel = gl.getExtension('KHR_parallel_shader_compile')
+    // Keep driver submissions short. In particular, two players can be
+    // compiling their first views at the same time. Use the actual scene
+    // for lights/fog, without reparenting any of its objects.
+    const models: T.Object3D[] = []
+    scene.traverse((o) => {
+      if (o instanceof T.Mesh || o instanceof T.Points || o instanceof T.Line || o instanceof T.Sprite)
+        models.push(o)
+    })
+    const batch = new T.Group()
+    const limit = 16
+    const until = performance.now() + 12000
+    const pending = new Set<WebGLProgram>()
+    for (let i = 0; i < models.length; i += limit) {
+      if (cancelled() || gl.isContextLost()) return
+      const previous = r.getRenderTarget()
+      const first = r.info.programs?.length ?? 0
+      try {
+        if (this.enabled && !this.direct) r.setRenderTarget(this.frame)
+        batch.children = models.slice(i, i + limit)
+        r.compile(batch, camera, scene)
+      } finally {
+        r.setRenderTarget(previous)
+      }
+      gl.flush()
+      const last = i + limit >= models.length
+      if (parallel) {
+        // Poll only newly submitted programs. Three's compileAsync has
+        // no timeout. A stalled status flag must never hold up a level.
+        for (const p of r.info.programs?.slice(first) ?? []) pending.add(p.program as WebGLProgram)
+        const deadline = last ? until : Math.min(until, performance.now() + 240)
+        while (pending.size && performance.now() < deadline) {
+          if (cancelled() || gl.isContextLost()) return
+          for (const program of pending)
+            if (gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) pending.delete(program)
+          if (pending.size) await loadingFrame()
+        }
+      }
+      if (cancelled() || gl.isContextLost()) return
+      report(Math.min(1, (i + limit) / models.length))
+      if (!last) await loadingFrame()
     }
-  }
-  private active(r: T.WebGLRenderer, detail: Detail) {
-    return this.enabled && !(detail === 'low' && r.getPixelRatio() < 0.8)
   }
   begin(
     r: T.WebGLRenderer,
@@ -255,20 +299,16 @@ export class Lens {
     detail: Detail,
     light: T.Vector3,
     day: number,
-    retainTarget = false,
+    automatic = false,
   ) {
-    // On Low, one pass handles edge coverage and the colour curve. At
-    // Auto's emergency resolution leave the whole buffer free for play.
-    // Switching the linear target to the display changes the output
-    // shader in every material. During an adaptive step retain the
-    // current target, with just the colour and edge resolve left on Low.
-    if (!this.enabled || (!retainTarget && !this.active(r, detail))) return false
+    // On Low one inexpensive pass still resolves edge coverage on hardware.
+    if (!this.enabled || this.direct) return false
     const { x: width, y: height } = r.getDrawingBufferSize(this.dimensions)
     if (width < 2 || height < 2) return false
-    // Resolve sub-pixel foliage and flag edges on 1x screens. Bound this
-    // independently of DPR so a Retina display never pays for a second upscale.
+    // Reserve supersampling at 1x for explicit High. In Auto a small
+    // return to native scale must not suddenly double the pixel count.
     const extra =
-      detail === 'high' && r.getPixelRatio() === 1
+      !automatic && detail === 'high' && r.getPixelRatio() === 1
         ? Math.max(1, Math.min(1.5, Math.sqrt(2_360_000 / (width * height))))
         : 1
     const w = Math.round(width * extra),

@@ -2,7 +2,7 @@
 
 ## Pigment and sky maps
 
-NEXTGEN PUTT uses original, locally packaged material maps created with the built-in OpenAI ImageGen tool. This folder contains the final prompts. Each name below links to the text used to generate that material. The [shipped WebP files](../../src/render/maps/) are the source assets for the game. A clean checkout builds without any generation service, private files or keys. These materials and the project models, shaders and captures are provided under the [project MIT licence](../../LICENSE).
+NEXTGEN PUTT uses original, locally packaged material maps created with the built-in OpenAI ImageGen tool. This folder contains the final prompts. Each name below links to the text used to generate that material. The [shipped WebP files](../../src/render/maps/) are the source assets for the game. A clean checkout builds without any generation service, private files or keys. These materials and the project models, shaders and captures are provided under the [GNU GPL version 3 only](../../LICENSE).
 
 | Prompt | What it supplies | WebP width · quality |
 | --- | --- | --- |
@@ -48,6 +48,6 @@ npm run postcards
 
 ## Terrain data
 
-[erosion.png](../../src/render/maps/erosion.png) is a 384 × 384 linear data texture under MIT. Run `npm run art:erosion` on Node 22 to regenerate it. The [TypeScript generator](../../tools/erosion.ts) creates two crossing fault families on a periodic lattice, adds six octaves of smaller fractures and stores height in red and its two finite differences in green and blue. No photographs, credentials or encoder downloads are required. The checked-in PNG is used directly in a build.
+[erosion.png](../../src/render/maps/erosion.png) is a 384 × 384 linear data texture under the [GNU GPL version 3 only](../../LICENSE). Run `npm run art:erosion` on Node 22 to regenerate it. The [TypeScript generator](../../tools/erosion.ts) creates two crossing fault families on a periodic lattice, adds six octaves of smaller fractures and stores height in red and its two finite differences in green and blue. No photographs, credentials or encoder downloads are required. The checked-in PNG is used directly in a build.
 
 [The mountain mesh](../../src/render/massif.ts) holds altitude, local exposure and a material key, independent of the detail setting. The [surface code](../../src/render/surfaces/mountains.ts) uses the derivatives and the slope of each face to break up snow and the vegetation line. Changes to a backdrop leave simulation and shot conditions untouched.

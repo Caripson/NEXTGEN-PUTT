@@ -87,7 +87,7 @@ for (const [id, bpm, bars, overlap, gain, start = 0] of scores) {
     '-metadata',
     'album=NEXTGEN PUTT',
     '-metadata',
-    'copyright=2026 Johan Caripson · MIT',
+    'copyright=2026 Johan Caripson, GPLv3',
     track,
   )
   console.log(id, frames / 48000, statSync(track).size)

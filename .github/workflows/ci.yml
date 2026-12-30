@@ -22,4 +22,14 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run holecheck -- public/examples/temple.ngputt.json --seed 1 --shot 1.04 0.49 0
+      - run: npm run online:check
+      - name: Check multiplayer protocol on loopback
+        run: |
+          node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8787 &
+          worker=$!
+          trap 'kill "$worker" || true' EXIT
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8787/health
+          npm run test:worker
+        env:
+          WRANGLER_SEND_METRICS: 'false'
       - run: npm run build

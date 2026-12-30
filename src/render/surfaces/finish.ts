@@ -40,6 +40,7 @@ export type Finish =
   | 'hedge'
   | 'grove'
   | 'glass'
+  | 'pilothouse'
   | 'pane'
   | 'siding'
   | 'masonry'
@@ -58,6 +59,8 @@ export type Finish =
   | 'alpine'
   | 'moor'
   | 'cascade'
+  | 'ice'
+  | 'snow'
   | 'quartz'
   | 'filament'
   | 'flowstone'
@@ -215,14 +218,27 @@ const finishes: Record<Finish, string> = {
     vec3 face=naturalRock(p*vec3(.73,.41,.69),w);
     float rock=grayOf(face);
     float gully=texture2D(ngWave,p.xz*.011+vec2(.079,.047)*p.y).g;
-    float ledge=abs(n.y)+.41*(rock-.43)+.39*(gully-.51);
-    float snowLine=smoothstep(.35,.68,ledge);
-    float snow=clamp(snowLine*.69+smoothstep(.15,.80,diffuseColor.g)*.43,0.,1.);
+    float ledge=max(0.,n.y)+.58*(rock-.49)+.45*(gully-.51);
+    float height=smoothstep(-.83,-.24,p.y+.13*(gully-.5));
+    float snow=height*smoothstep(.25,.68,ledge);
     vec3 crag=diffuseColor.rgb*vec3(.51,.56,.63)*max(.23,.72+2.964*(rock-.53)+.611*(gully-.47));
     vec3 cap=vec3(.91,.957,1.)*min(1.11,.86+.53*(rock-.56));
     diffuseColor.rgb=mix(crag,cap,snow);
-    relief=.128*rock+.041*gully;
+    relief=(.061-.035*snow)*rock+.021*gully;
     sheen=.022+.063*snow;
+  `,
+  snow: `
+    // Wind-packed snow curls over the ridge and eaves. Blue light scatters
+    // into the overhang while upward surfaces collect fresh powder.
+    vec2 patchUv=uv*vec2(.397,.562)+p.y*.083;
+    vec3 crust=texture2D(ngWave,patchUv).rgb;
+    float powder=grayOf(texture2D(ngCliff,uv*1.83).rgb);
+    float ridge=texture2D(ngWave,uv*vec2(.699,1.98)+crust.gb*.046).g;
+    float cover=smoothstep(.13,.74,dn.y+.32*(ridge-.47));
+    diffuseColor.rgb*=mix(vec3(.481,.61,.794),vec3(.994,1.,1.),cover);
+    diffuseColor.rgb*=.934+.266*(powder-.5)+.252*(ridge-.5)+.41*(crust.g-.45);
+    relief=.006*powder+.008*ridge+.012*crust.r;
+    sheen=.047+.033*crust.r;
   `,
   schist: `
     vec3 surface=texture2D(ngSchist,uv*.472).rgb;
@@ -556,12 +572,65 @@ const finishes: Record<Finish, string> = {
     float patches=texture2D(ngWave,uv*.83).z-.5;
     float foot=smoothstep(-.40,.26,vNgLocal.y);
     float damp=smoothstep(.32,.54,-vNgLocal.y+patches*.21);
-    float width=length(vNgLocal.xz);
-    float seam=1.-smoothstep(.004,.012,width);
+    // Both side and gable boards run vertically. Integrate their narrow
+    // seams across the pixel footprint before they reach the horizon.
+    float boards=6.57*(vNgLocal.x+vNgLocal.z);
+    float fw=max(.006,fwidth(boards)*.52);
+    float plank=abs(fract(boards)-.5);
+    float fadeBoard=(1.-smoothstep(.15,.58,fw))*(1.-w.y);
+    float seam=(1.-smoothstep(.016-fw,.026+fw,plank))*fadeBoard;
+    float bevel=(1.-smoothstep(.026,.084+fw,plank))*fadeBoard;
+    float shadeBoard=fadeBoard*(randomOf(vec2(floor(boards),1.72))-.5);
     float lift=.79+.61*(grain-.28)+.32*patches+.10*foot;
-    diffuseColor.rgb*=max(.15,lift-.43*damp-.063*seam);
-    relief=.0023*grain+.0013*patches;
+    diffuseColor.rgb*=max(.15,lift-.43*damp-.57*seam+.086*bevel+.174*shadeBoard);
+    relief=.0023*grain+.0013*patches-.004*seam-.002*bevel;
     sheen=.039;
+  `,
+  pilothouse: `
+    // The open gunwale ends at .842, the first window starts at .983.
+    // All triangles stay on one side, including while the hull rolls.
+    vec3 local=vNgLocal;
+    vec2 plumb=vec2(local.x+.76*local.z,local.y);
+    vec3 rain=texture2D(ngWave,plumb*vec2(1.47,.37)).rgb;
+    if(local.y<.91){
+      // Salt and paint stay on the boat as the contact line moves.
+      float grain=grayOf(texture2D(ngTeak,plumb*vec2(1.06,2.37)).rgb);
+      float edge=p.y-(${WATER.toFixed(3)})+.038*(rain.b-.5);
+      float soaked=1.-smoothstep(-.014,.102,edge);
+      float salt=1.-smoothstep(.0,.073,abs(local.y-.097+.068*(rain.r-.5)));
+      float runoff=smoothstep(.57,.84,rain.x)*smoothstep(.12,.48,local.y);
+      diffuseColor.rgb*=.93+.49*(grain-.4)+.32*(rain.r-.5)-.21*soaked-.26*runoff;
+      diffuseColor.rgb+=vec3(.019,.022,.021)*(salt+.55*runoff);
+      relief=.0016*grain+.0011*rain.y;
+      sheen=.119+.23*soaked;
+    }else{
+      vec3 incoming=normalize(p-cameraPosition);
+      float rake=clamp(abs(dot(incoming,dn)),.01,1.);
+      vec3 reflected=reflect(incoming,dn);
+      vec3 weather=ngSkyDisplay(ngRadiance(reflected,ngDisc,2.1));
+      // Intersect a second ray in the moving boat's frame with the
+      // inside of the cabin. The far windows and their mullions move
+      // behind the nearer frames as the eye passes the bow.
+      vec3 ray=local-vNgFacet;
+      vec3 centre=vec3(.348,1.247,0.);
+      vec3 extents=vec3(.774,.293,.628);
+      vec3 exitAt=(extents-sign(ray)*(local-centre))/max(abs(ray),vec3(.0001));
+      vec3 here=local+ray*min(exitAt.x,min(exitAt.y,exitAt.z))-centre;
+      float lateral=exitAt.x<exitAt.z?here.z:here.x;
+      float slat=abs(fract(lateral*2.35)-.5);
+      float fp=max(.01,fwidth(lateral)*2.35);
+      float shadow=(1.-smoothstep(.017-fp,.045+fp,slat))*(1.-smoothstep(.09,.47,fp));
+      float openPane=(1.-smoothstep(.176,.207,abs(here.y)))*(1.-shadow);
+      float chart=exp(-4.3*abs(here.y+.224)-.84*abs(here.x-.39));
+      float frost=smoothstep(.57,.83,rain.r)*.15+.04*rain.y;
+      float fresnel=.14+.74*pow(1.-rake,3.);
+      vec3 horizon=mix(vec3(.018,.04,.063),vec3(.29,.447,.64),smoothstep(-.16,.33,reflected.y));
+      vec3 glow=vec3(.89,.38,.096)*(.053+.44*chart+.33*openPane)*ngLights;
+      vec3 cabin=mix(glow,vec3(.21,.32,.5)*(.24+.71*openPane),ngDay);
+      totalEmissiveRadiance+=mix(cabin,horizon*(.34+weather*1.03),fresnel+frost*.32);
+      diffuseColor.rgb*=.107+frost;
+      sheen=.31;
+    }
   `,
   pane: `
     // The silvering along the top of the reflected sky moves as the
@@ -581,6 +650,12 @@ const finishes: Record<Finish, string> = {
     float room=smoothstep(.31,.58,upright);
     float fresnel=.229+.51*pow(1.-rake,3.);
     vec3 lantern=vec3(.79,.324,.117)*(.57+.291*room+.327*sin(parallax.y*2.7));
+    // Warm-tinted cabin windows have a lamp below eye level and curtains
+    // set behind the glass. Keep cool office glazing on its own cycle.
+    float cabin=smoothstep(.18,.4,diffuseColor.r-diffuseColor.b);
+    float curtain=.79+.13*cos(parallax.x*38.+4.*upright)+.12*sin(14.*parallax.x);
+    float lamp=clamp(1.09-vNgLocal.y*.84,.57,1.58)*curtain;
+    lantern=mix(lantern,vec3(1.,.452,.129)*lamp*(.31+.79*diffuseColor.r),cabin);
     diffuseColor.rgb*=.24+.24*room;
     totalEmissiveRadiance+=(.14+.83*ngDay)*fresnel*reflectionSky+lantern*(1.-smoothstep(.13,.74,ngDay))*ngLights*.65;
     sheen=.19;
@@ -603,6 +678,51 @@ const finishes: Record<Finish, string> = {
     totalEmissiveRadiance+=diffuseColor.rgb*ngLights*(3.28-ngDay);
     diffuseColor.rgb*=.41;
     sheen=.204;
+  `,
+  ice: `
+    // Compressed blue at the waterline, air bubbles and fine fractures
+    // under opaque snow. Keep the texture locked to each drifting floe.
+    vec3 localIce=vNgLocal;
+    vec2 icePlane=vec2(dot(localIce.xz,vec2(.84,-.54)),localIce.y+dot(localIce.xz,vec2(.15,.16)));
+    vec4 vein=texture2D(ngWave,icePlane*vec2(.133,.216));
+    vec4 etch=texture2D(ngWave,localIce.xz*.431+localIce.y*vec2(.18,-.34));
+    float bubbles=texture2D(ngGrass,icePlane*1.09+localIce.xz*.54).g;
+    float chips=grayOf(naturalRock(localIce*vec3(.89,.64,.92),w));
+    float scar=grayOf(naturalRock(localIce*vec3(.26,.64,.29)+.3,w));
+    float steep=1.-smoothstep(.42,.925,dn.y);
+    float cut=abs(vein.b+.21*etch.r+.18*scar-.699);
+    float fault=(1.-smoothstep(.013,.029+fwidth(cut),cut))*.42*smoothstep(.44,.8,vein.g);
+    float bed=icePlane.y+.095*vein.r+.021*etch.g+.027*scar;
+    float ridge=sin(38.*bed+1.6*sin(bed*12.61));
+    float bands=ridge*.104*steep*(1.-smoothstep(.038,.106,fwidth(bed)));
+    // Long fractures shear through several layers. Fade the thin light
+    // return once the footprint of a pixel is broader than the fracture.
+    float split=icePlane.x+.31*icePlane.y+.089*vein.g+.037*etch.b+.045*scar;
+    float seam=abs(fract(split*1.89)-.5);
+    float width=fwidth(split);
+    float crack=(1.-smoothstep(.0,.017+.61*width,seam))*(1.-smoothstep(.008,.045,width));
+    float fissure=crack*smoothstep(.24,.68,vein.r+.34*(scar-.5));
+    float water=1.-smoothstep(-.024,.171,p.y-(${WATER.toFixed(3)})+.038*(etch.g-.5));
+    float wet=max(water,steep*.76);
+    vec3 frost=mix(vec3(.71,.848,.97),vec3(1.),smoothstep(.25,.68,etch.b));
+    float grain=.946*(chips-.54)+.76*(scar-.56)+.25*(bubbles-.45);
+    diffuseColor.rgb*=frost*max(.24,.91+.19*vein.a+grain+bands);
+    float powder=smoothstep(.263,.769,dn.y+.74*(chips-.5)+.19*(etch.b-.5));
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.938,.973,1.)*(.698+.55*chips),powder*.72);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.075,.315,.46),fissure*.78);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.92,.978),fault);
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.33,.56,.68),water*.75);
+    vec3 eye=normalize(cameraPosition-p);
+    float back=pow(max(0.,-dot(eye,ngSun)),3.);
+    float soft=(.5+.5*max(0.,dot(dn,ngSun)));
+    // Diffuse sky transmitted through the thinner calved edges, never
+    // the self-lit quartz used in the glowworm cave.
+    float glancing=pow(1.-clamp(abs(dot(eye,dn)),.01,.99),3.);
+    totalEmissiveRadiance+=vec3(.009,.058,.081)*(.31+.76*soft+back)*wet*(1.-water*.64);
+    totalEmissiveRadiance+=vec3(.071,.23,.248)*wet*glancing*(.69+.38*vein.r);
+    totalEmissiveRadiance+=vec3(.046,.075,.091)*powder*(.67+.4*etch.y);
+    relief=.004*vein.r+.002*etch.a+.00076*bubbles+.0012*fault+.00086*bands+.008*scar+.003*chips-.0016*fissure;
+    sheen=.048+.27*wet;
   `,
   quartz: `
     // View-dependent internal reflection and fine inclusions. The shared
@@ -783,7 +903,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
           float d=length(vec2(vFoamUv.x,vFoamUv.y+.29*sin(t+swirl.y*4.)+.4*(swirl.b-.5)));
           float alpha=(1.-smoothstep(.21,1.,d))*(.21+smoothstep(.26,.64,swirl.x*.45+drizzle.r*.55));
           outgoingLight=mix(vec3(.145,.245,.31),vec3(.923,.997,1.),ngDay*.91+.081)*(.74+.57*drizzle.g);
-          diffuseColor.a*=min(.94,alpha);
+          // The apparent edge moves inside a fixed quad. Suppress every
+          // border after displacement, including the downwind edge.
+          float feather=1.-smoothstep(.646,.998,max(abs(vFoamUv.x),abs(vFoamUv.y)));
+          diffuseColor.a*=min(.94,alpha)*feather;
           #include <opaque_fragment>
         `,
           )
@@ -833,7 +956,10 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
            totalEmissiveRadiance*=ink;`,
         )
       const falling = finish === 'cascade' ? riverVaryings : ''
-      const facade = finish === 'city' || finish === 'ashlar' ? 'varying vec3 vNgFacet;\n' : ''
+      const facade =
+        finish === 'city' || finish === 'ashlar' || finish === 'pilothouse'
+          ? 'varying vec3 vNgFacet;\n'
+          : ''
       shader.vertexShader =
         (falling ? riverInput + falling : '') +
         facade +
@@ -846,6 +972,7 @@ export function finishTree(group: T.Object3D, kit: Materials, detail: Detail) {
         vNgNormal=inverseTransformDirection(transformedNormal,viewMatrix);
         ngWorld=(vec4(mvPosition.xyz,0.)*viewMatrix).xyz+cameraPosition;
         vNgLocal=position;
+        ${finish === 'pilothouse' ? 'vNgFacet=(vec4(cameraPosition-modelMatrix[3].xyz,0.)*modelMatrix).xyz;' : ''}
         #ifdef USE_INSTANCING
           vNgLocal=position*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
           ${finish === 'firestone' || finish === 'cinders' || finish === 'bamboo' ? 'vNgLocal=position;' : ''}

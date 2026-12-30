@@ -38,7 +38,7 @@ function tower(art: Art, p: Point, glass: Art, detailed: boolean) {
   for (const x of [-1, 0, 1])
     for (const s of [-1, 1]) {
       art.put('box', at(1.04 * x, 3.91, s), 0.08, 0.85, 0.08, white)
-      art.put('box', at(1.04 * s, 3.91, x), 0.08, 0.85, 0.08, white)
+      if (x === 0) art.put('box', at(1.04 * s, 3.91, x), 0.08, 0.85, 0.08, white)
     }
   if (detailed) {
     // Weatherboard cladding, sills, fascias and cabin slats.
@@ -61,9 +61,9 @@ function tower(art: Art, p: Point, glass: Art, detailed: boolean) {
   art.put('box', at(0, 4.35, 0), 2.64, 0.18, 2.46, red, 0, 0, 0.055)
   art.put('box', at(0, 4.46, 0), 2.9, 0.082, 2.64, white, 0, 0, 0.055)
   art.put('box', at(0, 3.05, 1.01), 0.68, 0.22, 0.07, red)
-  art.put('box', at(0, 3.05, 1.01), 0.22, 0.68, 0.07, red)
+  for (const sign of [-1, 1]) art.put('box', at(0, 3.05 + sign * 0.225, 1.01), 0.22, 0.23, 0.07, red)
   art.beam(at(-1, 4, 0), at(-1, 6.41, 0), 0.049, white)
-  art.quad(at(-1, 6.35, 0), at(0.3, 6.17, 0.12), at(0.27, 5.64, 0.12), at(-1, 5.8, 0), '#ffaa28')
+  art.quad(at(-1, 6.08, 0), at(0.3, 5.93, 0.12), at(0.27, 5.64, 0.12), at(-1, 5.8, 0), '#ffaa28')
   art.quad(at(-1, 6.35, 0), at(0.3, 6.17, 0.12), at(0.3, 5.93, 0.12), at(-1, 6.08, 0), red)
   for (const sign of [-1, 1])
     art.beam(
@@ -73,8 +73,10 @@ function tower(art: Art, p: Point, glass: Art, detailed: boolean) {
       white,
       'box',
     )
+  // The deck is the landing. Fit the first tread a full rise below
+  // the platform and follow the two stringers down to the sand.
   for (let i = 0; i < 9; i++)
-    art.put('box', at(0.65, 2.27 - i * 0.263, 1.58 + 0.21 * i), 0.94, 0.118, 0.24, '#c79669')
+    art.put('box', at(0.65, 2.078 - i * 0.255, 1.73 + 0.199 * i), 0.94, 0.094, 0.216, '#c79669')
 }
 
 export const tylosand: Designer = (course, detail) => {
@@ -82,7 +84,6 @@ export const tylosand: Designer = (course, detail) => {
     buildings = new Art({ rod: 'alloy', mesh: 'cloth', box: 'paint', taper: 'bark' }),
     detailArt = new Art({ mesh: 'cloth', box: 'teak' }),
     trees = new Foliage('spruce', detail),
-    boats = new Art({ mesh: 'cloth' }),
     surf = new Breakers(),
     kit = batches(detail !== 'low'),
     rnd = seeded(901)
@@ -222,16 +223,46 @@ export const tylosand: Designer = (course, detail) => {
       start = tip
     }
   }
-  for (let i = 0; i < 9; i++) {
-    const p = point(-34 + i * 9.56 + 4 * rnd(), WATER, edge - 21 - rnd() * 41)
-    yacht(
-      boats,
-      p,
-      i % 3 ? -64 + 22 * rnd() : 71,
-      2.1 + 2.49 * rnd(),
-      ['#c64f3b', '#3a6496', '#fff4d6'][i % 3],
+  // Independent reaches at different distances from the beach. Keep each
+  // hull and its sails in one draw and turn the bow with the tangent.
+  const fleet = (
+    [
+      [-39, 43, 3.6, 0.58, '#fff1c8'],
+      [-19, 72, 3.1, 3.9, '#365775'],
+      [-6.8, 29, 3.64, 0.83, '#b34b34'],
+      [14, 58, 4.9, 2.59, '#f4ecd8'],
+      [39, 87, 4.4, 3.32, '#fdedcf'],
+    ] as const
+  ).map(([x, depth, length, phase, colour], i) => {
+    const art = new Art()
+    yacht(art, point(0, 0, 0), 0, length, colour)
+    const boat = new T.Mesh(
+      art.rigidGeometry(),
+      new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
     )
-  }
+    boat.material.userData.finish = 'cloth'
+    boat.userData.drifting = true
+    group.add(boat)
+    const span = 22 + i * 2
+    const centre = (minX + maxX) * 0.5 + x - span * Math.sin(phase)
+    return (sec: number) => {
+      const course = phase + sec * (0.012 + 0.0015 * i)
+      const swell = (1.16 + 0.079 * i) * sec + 3.26 * phase
+      const s = Math.sin(course),
+        c = Math.cos(course)
+      boat.position.set(
+        centre + span * s,
+        WATER - 0.018 + 0.023 * Math.sin(swell),
+        edge - depth + 4.2 * c,
+      )
+      boat.rotation.set(
+        0.014 * Math.sin(swell + 1.04),
+        -Math.atan2(span * c, 4.2 * s),
+        -0.034 + 0.036 * Math.cos(swell * 0.81),
+        'YXZ',
+      )
+    }
+  })
   const shift = groundShift(course, -0.34)
   surf.shore(beach.geometry, WATER - shift, seeded(962))
   // Parallel wind rows break only near the open, seaward beach.
@@ -245,15 +276,12 @@ export const tylosand: Designer = (course, detail) => {
   buildKit(land, kit)
   land.add(trees.build(false), grass.build(), beach, buildings.build(), detailArt.build())
   land.position.y = shift
-  const marina = boats.build(false)
-  marina.userData.drifting = true
-  group.add(land, foam, marina, birds.flock)
+  group.add(land, foam, birds.flock)
   return {
     group,
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
-      marina.position.y = 0.044 * Math.sin(sec * 1.01)
-      marina.position.x = 5 * Math.sin(sec * 0.038)
+      for (const sail of fleet) sail(sec)
       foam.position.z = 0.42 * Math.sin(sec * 1.14)
       birds.update(t)
     },

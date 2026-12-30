@@ -1,4 +1,4 @@
-import { tint, type Art, type Paint } from '../art'
+import { tint, type Art } from '../art'
 import type { Model } from './kit'
 
 /** Layered flowstone grows in rings, with the same vertical grooves
@@ -90,38 +90,6 @@ export function glowArch(m: Model, light: Art) {
     solid(m.flowstone, 'stone', 0.58 * side, 0.085, 0, 0.42, 0.36, 0.56, '#465874')
 }
 
-/** Interrupted blue fracture bands wrap around a pitched, snow-capped slab. */
-export function iceberg(m: Model) {
-  const { at, p, rnd, detail, stone, crystal } = m
-  const ice = p.color ?? '#91ddff'
-  const n = detail ? 15 : 9
-  const rims = Array.from({ length: n }, (_, i) => {
-    const a = (i * 2 * Math.PI) / n,
-      r = 0.61 + rnd() * 0.23
-    const x = r * Math.cos(a),
-      z = r * Math.sin(a) * 0.81
-    const y = 0.29 + 0.22 * Math.cos(a + 1) + 0.075 * rnd()
-    return [
-      at(x * 0.82, -0.27, z * 0.9),
-      at(x, y * 0.44, z),
-      at(x * 0.956, y * 0.89, z * 0.974),
-      at(0.9 * x, y, 0.9 * z),
-      at(x * 0.46 + 0.16, y * 0.69 + 0.36, z * 0.49),
-    ]
-  })
-  const crest = at(0.23, 1, -0.154)
-  for (const [i, ring] of rims.entries()) {
-    const b = rims[(i + 1) % n]
-    const paints: Paint[] = [tint(ice, 0.2), ice, '#defafa', '#e4faff']
-    for (let j = 0; j < 4; j++)
-      (j < 2 ? crystal : stone).quad(
-        ring[j],
-        b[j],
-        b[j + 1],
-        ring[j + 1],
-        tint(paints[j], 0.84 + 0.19 * rnd()),
-        tint(paints[j], 1.22),
-      )
-    stone.tri(ring[4], b[4], crest, '#def6ff', '#a3e6f4', '#fffef9')
-  }
+export function iceberg({ ice, at, rnd, p, detail }: Model) {
+  ice.add(at, rnd, p.color ?? '#91ddff', detail, p.mirror)
 }

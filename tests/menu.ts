@@ -4,7 +4,9 @@ export function menuLines() {
   const failures: string[] = []
   const home = document.querySelector('.home .actions')
   if (!home) return ['Missing main menu']
-  for (const entry of home.querySelectorAll<HTMLButtonElement>('.menu-row:not(.resume),.quick')) {
+  for (const entry of home.querySelectorAll<HTMLButtonElement>(
+    '.menu-row:not(.resume),.quick,.online-entry',
+  )) {
     const name = entry.textContent?.trim() ?? ''
     if (entry.querySelector('small')) failures.push('Extra label in ' + name)
     const r = entry.getBoundingClientRect()
@@ -27,7 +29,7 @@ export function menuLines() {
     }
     if (lines.size !== 1) failures.push(name + ' uses ' + lines.size + ' lines')
   }
-  if (home.querySelectorAll('.menu-row:not(.resume)').length !== 6)
+  if (home.querySelectorAll('.menu-row:not(.resume),.online-entry').length !== 7)
     failures.push('Unexpected number of main menu options')
   return failures
 }

@@ -93,8 +93,29 @@ test('Graphics changes, audio samples, mute, help, credits and local preferences
   await expect(page.locator('.instructions')).toContainText('Escape')
   await button(page, 'Credits').tap()
   await expect(page.locator('.credits-page')).toContainText('Created by Johan Caripson')
+  const credits = page.locator('.credits-page')
+  await expect(credits).toContainText('GNU GPL version 3')
+  await expect(credits.getByRole('link', { name: 'GPLv3' })).toHaveAttribute(
+    'href',
+    /\/NEXTGEN-PUTT\/blob\/(main|[a-f0-9]{40})\/LICENSE$/,
+  )
+  await expect(credits.getByRole('link', { name: 'Source code' })).toHaveAttribute(
+    'href',
+    /\/NEXTGEN-PUTT\/tree\/(main|[a-f0-9]{40})$/,
+  )
   await page.screenshot({ path: info.outputPath('credits.jpg'), quality: 80 })
+  await page.setViewportSize({ width: 568, height: 272 })
+  const tabs = page.locator('.settings-panel .tabs')
+  await expect(tabs.locator('button')).toHaveCount(5)
+  await expect
+    .poll(() =>
+      tabs.evaluate(
+        (el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1,
+      ),
+    )
+    .toBe(true)
   await button(page, 'Close').tap()
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.reload()
   await button(page, 'Quick Play').tap()
   const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('ngputt.preferences.v1')!))

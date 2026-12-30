@@ -113,50 +113,124 @@ export class Breakers {
   }
 }
 
-/** Race yachts in the roadstead. Sails are sewn from curved panels and
- * the orientation, rig and dimensions change for each individual hull. */
+/** A small sloop. Loft the hull around a curved keel, then attach both
+ * sails to the very same mast, boom and forestay used for the rigging.
+ * Keep the whole fleet in the existing shape batches. */
 export function yacht(art: Art, p: Point, yaw: number, len: number, accent: string) {
   const at = (x: number, y: number, z = 0) => offset(p, yaw, x * len, z * len, y * len)
-  const sail = (v: number, u: number, s: number) => {
-    const top = s < 0 ? 0.85 : 1.04
-    const x = (s < 0 ? -0.49 : 0.32) * u * (1 - v)
+  const box = (
+    x: number,
+    y: number,
+    z: number,
+    length: number,
+    height: number,
+    width: number,
+    colour: string,
+  ) => art.put('box', at(x, y, z), width * len, height * len, length * len, colour, yaw * DEG)
+  const cream = '#f7f3e5',
+    navy = '#163958',
+    steel = '#bbc3c2',
+    oak = '#ae7744',
+    tar = '#343943'
+  const deck = (u: number) => 0.067 + 0.04 * u ** 4 + 0.013 * (1 - u) ** 3
+  const lines = [
+    // height below gunwale, beam fraction, paint above this chine
+    [0.185, 0.032, '#6e2921'],
+    [0.092, 0.781, '#a84131'],
+    [0.068, 0.92, navy],
+    [0.047, 0.974, cream],
+    [0.021, 1, accent],
+    [0.014, 1.008, cream],
+    [0.007, 1.01, tar],
+    [0, 1, oak],
+  ] as const
+  const hull = (u: number, side: number, row: number) => {
+    const [below, beam] = lines[row]
+    const w = (0.104 + 0.034 * Math.sin(3.43 * u)) * (1 - u ** 2.62)
+    const drop = below * (0.71 + 0.29 * Math.sin(Math.PI * u))
     return at(
-      x - 0.074,
-      0.118 + top * v + u * 0.026,
-      Math.sin(Math.PI * u) * (0.098 - v * 0.074) + x * 0.19,
+      u - 0.5 + drop * (0.26 * (1 - u) ** 4 - 0.76 * u ** 5),
+      deck(u) - drop,
+      side * (w * beam + 0.001),
     )
   }
+  const last = lines.length - 1
+  for (let i = 0; i < 13; i++) {
+    const a = i / 13,
+      b = (i + 1) / 13
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < last; j++) {
+        art.quad(hull(a, s, j), hull(b, s, j), hull(b, s, j + 1), hull(a, s, j + 1), lines[j][2])
+      }
+      art.quad(
+        hull(a, s, last),
+        hull(b, s, last),
+        at(b - 0.5, deck(b) + 0.003),
+        at(a - 0.5, deck(a) + 0.003),
+        oak,
+        '#d7af71',
+      )
+    }
+    art.quad(hull(a, -1, 0), hull(a, 1, 0), hull(b, 1, 0), hull(b, -1, 0), tar)
+  }
+  for (const u of [0, 1])
+    for (let j = 0; j < last; j++)
+      art.quad(
+        hull(u, -1, j),
+        hull(u, 1, j),
+        hull(u, 1, j + 1),
+        hull(u, -1, j + 1),
+        u === 1 ? cream : lines[j][2],
+      )
+
+  // Coachroof, smoke-coloured ports, a recessed cockpit and coamings.
+  box(-0.015, 0.082, 0, 0.298, 0.05, 0.164, cream)
+  box(-0.021, 0.12, 0, 0.254, 0.032, 0.138, cream)
+  box(-0.021, 0.139, 0, 0.267, 0.009, 0.149, '#f8f6e5')
+  box(0.109, 0.12, 0, 0.009, 0.02, 0.119, '#314651')
+  box(-0.302, 0.078, 0, 0.228, 0.011, 0.158, tar)
   for (const s of [-1, 1]) {
-    for (let j = 0; j < 7; j++) {
-      const a = j / 7,
-        b = (j + 1) / 7
-      const side = (t: number, u: number) =>
-        at(
-          t - 0.5,
-          0.071 - u * 0.144 + 0.039 * t * t,
-          (1 - u * 0.34) * s * (0.121 * Math.sin(t * 2.88 + 0.264)),
-        )
-      art.quad(side(a, 1), side(b, 1), side(b, 0), side(a, 0), '#365870', '#fff4d8')
-      art.quad(side(a, 0), side(b, 0), at(b - 0.5, 0.07), at(a - 0.5, 0.07), '#af845c')
-      const c = s === 1 ? '#fffff8' : accent
-      for (let i = 0; i < 5; i++) {
-        const l = i / 5,
-          r = (i + 1) / 5
-        art.quad(
-          sail(a, l, s),
-          sail(b, l, s),
-          sail(b, r, s),
-          sail(a, r, s),
-          j === 1 ? tint(c, 0.79) : c,
-        )
+    for (let k = 0; k < 3; k++) box(0.064 - k * 0.084, 0.118, s * 0.07, 0.069, 0.018, 0.006, '#294351')
+    box(-0.308, 0.086, s * 0.083, 0.239, 0.027, 0.014, cream)
+    box(-0.312, 0.09, s * 0.052, 0.213, 0.015, 0.045, oak)
+    art.beam(hull(0.512, s, last), at(0.026, 0.65), 0.0029 * len, steel)
+  }
+  const foot = at(0.026, 0.171),
+    clew = at(-0.449, 0.191, 0.107),
+    head = at(0.026, 1.176)
+  const tack = at(0.47, deck(0.97)),
+    jib = at(0.087, 0.179, 0.067),
+    tip = at(0.026, 1.071)
+  const top = at(0.026, 1.23)
+  art.beam(at(0.026, 0.11), top, 0.012 * len, steel)
+  art.beam(foot, clew, 0.014 * len, '#675146')
+  art.beam(tip, tack, 0.0031 * len, tar)
+  art.beam(head, hull(0, -1, last), 0.0031 * len, tar)
+  art.beam(clew, at(-0.383, 0.094, 0.084), 0.0031 * len, tar)
+  art.tri(top, at(0.026, 1.19), at(-0.094, 1.207, 0.034), accent)
+  const cloth = (root: Point, end: Point, peak: Point, main: boolean) => {
+    const panel = (v: number, u: number) => {
+      const q = blend(blend(root, end, u), peak, v)
+      // Camber peaks just behind the luff. It vanishes on all sewn edges.
+      const bow =
+        Math.sin(Math.PI * u) * (0.042 + 0.047 * Math.sin(Math.PI * v)) * (1 - v) * Math.min(1, v * 5)
+      return offset(q, yaw, 0, bow * len)
+    }
+    const shade = main ? accent : cream
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9,
+        b = (i + 1) / 9
+      const colour = i === 1 || i === 7 ? (main ? cream : accent) : tint(shade, i % 2 ? 1 : 0.926)
+      for (let j = 0; j < 6; j++) {
+        const l = j / 6,
+          r = (j + 1) / 6
+        if (i === 8) art.tri(panel(a, l), peak, panel(a, r), colour)
+        else art.quad(panel(a, l), panel(b, l), panel(b, r), panel(a, r), colour)
       }
     }
-    art.beam(at(-0.074, 1.19), at(0.49 * s, 0.1), 0.0032 * len, '#595760')
   }
-  art.put('block', at(0, 0.086), 0.11 * len, 0.09 * len, 0.31 * len, '#e1ddc6', (yaw * Math.PI) / 180)
-  art.beam(p, at(-0.074, 1.23), 0.012 * len, '#484042')
-  art.beam(at(-0.04, 0.114), at(-0.53, 0.145, -0.067), 0.013 * len, '#735340')
-  art.tri(at(-0.074, 1.237), at(-0.074, 1.177), at(-0.238, 1.213), accent)
+  cloth(foot, clew, head, true)
+  cloth(tack, jib, tip, false)
 }
 
 /** A continuous apron around the author's buildable area. Allocate the same

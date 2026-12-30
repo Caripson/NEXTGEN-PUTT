@@ -10,7 +10,7 @@ encode () {
   ffmpeg -y -hide_banner -loglevel warning -nostdin -threads 1 -filter_threads 1 \
     -framerate 25 -i "$dir/%04d.ppm" -i art/premiere/fanfare.flac \
     -map 0:v:0 -map 1:a:0 -metadata title="NEXTGEN PUTT · First Flight" \
-    -metadata artist="Johan Caripson" -metadata copyright="2026 Johan Caripson · MIT" \
+    -metadata artist="Johan Caripson" -metadata copyright="2026 Johan Caripson, GPLv3" \
     -vf "scale=$size:-2:flags=lanczos:out_color_matrix=bt709,format=yuv420p" \
     -colorspace bt709 -color_trc bt709 -color_primaries bt709 -g 50 -t 9.6 -threads 2 "$@"
 }

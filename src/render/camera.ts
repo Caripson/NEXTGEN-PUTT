@@ -36,6 +36,14 @@ export const baseFov = (w: number, h: number) => (h > w ? 61 : 52)
 export const studioAngle = (inspect: boolean, pitch = 0) =>
   inspect ? clamp(0.84 + pitch, 0.23, 1.54) : Math.PI / 2 - 0.00001
 
+// Keep the first centimetres of the frustum for genuine close-ups. Using a
+// 22 mm near plane at all ranges quantises a 24-bit depth buffer to almost
+// 7 mm at 50 m, more than the relief of the inlays on a distant green.
+function nearPlane(eye: T.Vector3, focus: Point, highest: number) {
+  const clearance = Math.hypot(eye.x - focus.x, eye.y - focus.y, eye.z - focus.z)
+  return clamp(Math.min(clearance * 0.16, Math.max(0.12, (eye.y - highest - 3) * 0.1)), 0.022, 16)
+}
+
 export type CameraMode = 'menu' | 'preview' | 'shot' | 'overview' | 'top' | 'cup' | 'edit' | 'inspect'
 export interface CameraState {
   mode: CameraMode
@@ -552,9 +560,7 @@ export class Rig {
     }
     cam.fov += (fov - cam.fov) * k
     cam.aspect = aspect
-    // Keep fine depth resolution by the cup. Once high above the entire
-    // course, scale both clipping planes before setViewOffset projects it.
-    cam.near = clamp((cam.position.y - c.bounds.maxY - 60) * 0.02, 0.022, 16)
+    cam.near = nearPlane(cam.position, ball, c.bounds.maxY)
     cam.far = Math.max(265, cam.position.distanceTo(this.focus) * 3)
     this.shifted.lerp(new T.Vector2(shiftX, shiftY), k)
     cam.setViewOffset(w, h, this.shifted.x * w, this.shifted.y * h, w, h)
@@ -566,7 +572,7 @@ export class Rig {
       if (screen.z >= 1 || screen.z < 0 || cam.position.distanceTo(v3(ball)) < 0.32) {
         cam.position.copy(this.desired.position)
         cam.quaternion.copy(this.desired.quaternion)
-        cam.near = 0.022
+        cam.near = nearPlane(cam.position, ball, c.bounds.maxY)
         cam.far = 265
         cam.updateProjectionMatrix()
         cam.updateMatrixWorld()

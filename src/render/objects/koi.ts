@@ -156,7 +156,7 @@ void main(){
   float depth=(.234+.044*cos(seconds*1.32+seed))*size;
   world.y-=depth;
   vec3 view=normalize(cameraPosition-world);
-  vec2 slopeUV=world.xz+seconds*(wind*.015+vec2(.13,-.34));
+  vec2 slopeUV=world.xz+seconds*vec2(.13,-.34)+wind*.019;
   vec2 ripple=.027*sin(vec2(dot(slopeUV,vec2(4.,8.)),dot(slopeUV,vec2(9.,-4.))))+.022*cos(13.2*slopeUV.yx);
   // Project the submerged animal onto the opaque water sheet along the
   // refracted ray, preserving just enough depth ordering for fins and eyes.
