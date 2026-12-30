@@ -1,4 +1,5 @@
 /** Offline key art. Capture the playable scene before any UI is composited. */
+import { HemisphereLight } from 'three'
 import { starterShapes, template, type Starter } from '../src/editor/templates'
 import { midPoint } from '../src/render/camera'
 import { World } from '../src/render/world'
@@ -48,6 +49,10 @@ export function shoot() {
   canvas.style.cssText = 'display:block;width:100vw;height:100vh'
   const world = new World(canvas, 'high')
   const usual = world.rig.update.bind(world.rig)
+  // Soft fill for the playing surface in small maps. The survey draws the
+  // green on layer 0 after the landscape, leaving water and scenery untouched.
+  const fill = new HemisphereLight(0xfff9ec, 0x86cfff, 0)
+  world.scene.add(fill)
   return async function capture(id: string, format: Format, extra?: Hole) {
     const narrow = format === 'small',
       card = format === 'card',
@@ -75,6 +80,8 @@ export function shoot() {
       (card && (isStarter || !isExample)) ||
       (extra?.parts.some((p) => p.kind === 'curve' && Math.abs(p.turn ?? 0) > 140) &&
         !extra.parts.some((p) => p.kind === 'ramp'))
+    fill.intensity = Math.max(0, 0.84 - env.daylight) * 3.42
+    fill.visible = !!survey && !extra && fill.intensity > 0
     const frame = {
       time: {
         tick: seconds * 120,

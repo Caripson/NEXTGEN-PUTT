@@ -205,6 +205,10 @@ try {
       await hideText()
       assert.deepEqual(await page.evaluate(menuLines), [], language + ' ' + width + '×' + height)
       await check('menu', menu)
+      // A returning player can have a bright custom course behind these
+      // controls. Keep the actual gradients and replace only the 3D layer.
+      await page.addStyleTag({ content: 'main.home{background-color:white!important}' })
+      await check('menu-white', menu)
       await page.close()
       console.log(language, width, height, 'measured', log.length)
     }

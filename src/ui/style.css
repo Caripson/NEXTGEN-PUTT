@@ -156,7 +156,7 @@ select:focus-visible,
     linear-gradient(
       90deg,
       rgba(3, 25, 42, 0.95) 0%,
-      rgba(5, 30, 47, 0.81) 20%,
+      rgba(5, 30, 47, 0.81) max(20%, var(--gutter) + 150px),
       rgba(4, 26, 43, 0.43) 34%,
       rgba(6, 28, 44, 0.03) 56%,
       transparent 86%
@@ -321,7 +321,7 @@ select:focus-visible,
   pointer-events: none;
   position: absolute;
   inset: -60px -110px;
-  background: radial-gradient(ellipse closest-side, #041e32a6 0%, #041e3278 46%, transparent 100%);
+  background: radial-gradient(ellipse closest-side, #041e32b5 0%, #041e3299 50%, transparent 100%);
 }
 .spot b {
   max-width: min(40vw, 500px);
@@ -728,8 +728,23 @@ input[type='range'] {
   }
 }
 @media (max-height: 455px) and (orientation: landscape) {
+  .home {
+    /* The second column reaches the middle of short landscape screens. */
+    --menu-width: clamp(266px, 43%, 355px);
+    --shade-edge: calc(var(--gutter) + var(--menu-width) - 8px);
+    background:
+      linear-gradient(
+        90deg,
+        #03192af2,
+        #051e2fc5 calc(var(--shade-edge) - 96px),
+        #041a2ba3 var(--shade-edge),
+        #061c2c08 calc(var(--shade-edge) + 18%),
+        transparent 90%
+      ),
+      linear-gradient(0deg, #00192859, transparent 23%);
+  }
   .menu {
-    width: clamp(266px, 43%, 355px);
+    width: var(--menu-width);
     transform: translateY(-54%);
   }
   .brand {
@@ -812,7 +827,7 @@ input[type='range'] {
   .home {
     background:
       linear-gradient(160deg, #021b34b8, transparent 38%),
-      linear-gradient(0deg, #021c31 0%, #031e36f0 24%, #041f39a1 35%, transparent 48%);
+      linear-gradient(0deg, #021c31 0%, #031e36f0 24%, #041f39a8 max(35%, 185px), transparent 48%);
   }
   .menu {
     inset: 0;
@@ -1789,7 +1804,6 @@ input[type='range'] {
 @media (max-height: 455px) and (orientation: landscape) {
   .home .menu-row.settings {
     font-size: 14px;
-    background: #041f384d;
   }
   .home .actions {
     margin-top: clamp(4px, 1.8vh, 10px);
