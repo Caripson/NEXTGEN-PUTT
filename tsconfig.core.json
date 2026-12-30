@@ -9,6 +9,8 @@
     "src/ai/worker.ts",
     "src/ai/navigation.ts",
     "src/replay/timeline.ts",
+    "src/replay/flight.ts",
+    "src/replay/immersion.ts",
     "src/input/pull.ts",
     "src/input/stance.ts",
     "src/editor/draft.ts",
