@@ -1,0 +1,106 @@
+[
+  {
+    "file": "NEXTGEN-PUTT-kanter-sv.mp4",
+    "v": "h264",
+    "a": "aac",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 27.267,
+    "rate": "30/1",
+    "captions": 7,
+    "end": 27.266
+  },
+  {
+    "file": "NEXTGEN-PUTT-kanter-sv.webm",
+    "v": "vp9",
+    "a": "opus",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 27.274,
+    "rate": "30/1",
+    "captions": 7,
+    "end": 27.266
+  },
+  {
+    "file": "NEXTGEN-PUTT-pendel-sv.mp4",
+    "v": "h264",
+    "a": "aac",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 23.8,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 23.8
+  },
+  {
+    "file": "NEXTGEN-PUTT-pendel-sv.webm",
+    "v": "vp9",
+    "a": "opus",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 23.808,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 23.8
+  },
+  {
+    "file": "NEXTGEN-PUTT-sikta-sv.mp4",
+    "v": "h264",
+    "a": "aac",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 20.733333,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 20.733
+  },
+  {
+    "file": "NEXTGEN-PUTT-sikta-sv.webm",
+    "v": "vp9",
+    "a": "opus",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 20.741,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 20.733
+  },
+  {
+    "file": "NEXTGEN-PUTT-vader-sv.mp4",
+    "v": "h264",
+    "a": "aac",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 29.767,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 29.766
+  },
+  {
+    "file": "NEXTGEN-PUTT-vader-sv.webm",
+    "v": "vp9",
+    "a": "opus",
+    "screen": [
+      1280,
+      720
+    ],
+    "seconds": 29.774,
+    "rate": "30/1",
+    "captions": 8,
+    "end": 29.766
+  }
+]

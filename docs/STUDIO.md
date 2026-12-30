@@ -23,6 +23,12 @@ På telefon kan du [jämföra Pyramid och Pyramidport](screens/1.2/catalogue-sea
 
 När ett provspel går i kopp sparar spelet slag, tidpunkter och slumpfrö lokalt. Editorn spelar igenom kommandona med samma fysik innan du får märket **Verifierad**. Ändrar du banans form eller vind behöver du provspela igen. Ett utkast kan alltid sparas och exporteras.
 
+## Dra i kanten
+
+[Öppna en kopia av Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=krabi). Markera raksträckan på bryggan. Dra i det turkosa handtaget på kortsidan för att förlänga den, eller i långsidan för att göra bryggan bredare. Motstående kant står kvar. Läs av längden i meter medan du drar. **Ångra** tar tillbaka hela draget på en gång. Handtagen fungerar också i 3D.
+
+Tryck **W** eller välj **Ljus och vind**. Under **Ljus → Atmosfär** kan du byta från **Platsens väder** till exempelvis **Regn**. Välj **Klart väder** för att ta bort en lokal effekt. Jämför med **Före**, prova att vrida vinden och välj **Tillämpa ljus och vind** för att spara i kopian. I planvyn får du fri sikt för att placera delarna. I bollvyn kan du se hur regn träffar den översta banan på en bro.
+
 ## Två meter i Krabi från tom bana
 
 Det räcker att placera två delar för att få ett spelbart hål.
@@ -94,6 +100,16 @@ I **Ljus och vind → HDRI-himmel** finns **Sommarmoln**, **Solstrålar** och **
 Dekor har inga kollisioner. Välj en fysisk del under **Hinder** när du vill påverka slaget. Du kan kombinera en dekoration med en sarg eller studspelare. Kontrollera alltid i 3D att bollen har en läsbar väg till koppen. Gränsen är 240 delar per hål.
 
 När ett provspel är verifierat finns frö och kommandon under **Kontroll → Exakta slag för holecheck**. [Modulguiden](EXTENDING.md) visar hur du upprepar provet med källkoden utan att starta 3D-vyn.
+
+### Placera ett vattenfall
+
+Öppna [Cenote Dive](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=cenote-dive) för att se hur ett färdigt fall är byggt. Vill du prova på en egen bana väljer du **Landskap → Vattenfall** i biblioteket. Placera det i öppet vatten bredvid en green och växla till 3D.
+
+[![Ett vattenfall placerat i Krabi](screens/1.3/falls-studio.jpg)](screens/1.3/falls-studio.jpg)
+
+- Vrid delen så att vattnet rinner mot bassängen. Skala om den och titta på var strålarna träffar vattenytan. Större fall kastar ut vattnet längre.
+- Under **Ljus och vind** kan du prova sidvind. Titta på de tunnaste slöjorna och stänket längst ner.
+- Vattenfallet är dekor. För att skapa ett vattenhinder på själva banan väljer du **Vatten**.
 
 ### Tre delar att provspela
 

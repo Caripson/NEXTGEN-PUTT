@@ -1,0 +1,722 @@
+{
+  "engine": "chromium",
+  "version": "141.0.7390.37",
+  "rate": 44100,
+  "rows": [
+    {
+      "place": "tylosand",
+      "wind": 1.18,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "coast",
+        "songbird",
+        "morning-rye"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -37.21,
+        "ambient": -43.77,
+        "lead": 6.56
+      },
+      "focus": {
+        "music": -34.19,
+        "ambient": -46.89,
+        "lead": 12.7
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.26
+      },
+      "mix": {
+        "rms": -33.88,
+        "peak": -9.7
+      }
+    },
+    {
+      "place": "stockholm",
+      "wind": 2.05,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "coast",
+        "red-boathouse"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -37.05,
+        "ambient": -43.49,
+        "lead": 6.44
+      },
+      "focus": {
+        "music": -34.72,
+        "ambient": -43.97,
+        "lead": 9.25
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.23
+      },
+      "mix": {
+        "rms": -33.24,
+        "peak": -10.07
+      }
+    },
+    {
+      "place": "vik",
+      "wind": 9.6,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "snow",
+        "black-tide"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.18,
+        "ambient": -42.15,
+        "lead": 8.97
+      },
+      "focus": {
+        "music": -35.1,
+        "ambient": -46.02,
+        "lead": 10.92
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.32
+      },
+      "mix": {
+        "rms": -33.45,
+        "peak": -9.56
+      }
+    },
+    {
+      "place": "kinderdijk",
+      "wind": 4.26,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "spring",
+        "songbird",
+        "wind-wheel"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -35.06,
+        "ambient": -49.81,
+        "lead": 14.75
+      },
+      "focus": {
+        "music": -35.9,
+        "ambient": -54.65,
+        "lead": 18.75
+      },
+      "finish": {
+        "rms": -34.09,
+        "peak": -10.27
+      },
+      "mix": {
+        "rms": -32.87,
+        "peak": -9.16
+      }
+    },
+    {
+      "place": "madeira",
+      "wind": 3.46,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "torrent",
+        "veranda"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -34.79,
+        "ambient": -46.54,
+        "lead": 11.75
+      },
+      "focus": {
+        "music": -37.48,
+        "ambient": -47.88,
+        "lead": 10.4
+      },
+      "finish": {
+        "rms": -34.09,
+        "peak": -10.36
+      },
+      "mix": {
+        "rms": -33.82,
+        "peak": -9.62
+      }
+    },
+    {
+      "place": "wadi",
+      "wind": 3.5,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "snow",
+        "stone-and-sky"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -42.44,
+        "ambient": -46.99,
+        "lead": 4.55
+      },
+      "focus": {
+        "music": -43.78,
+        "ambient": -51.52,
+        "lead": 7.74
+      },
+      "finish": {
+        "rms": -34.04,
+        "peak": -10.14
+      },
+      "mix": {
+        "rms": -37.38,
+        "peak": -9.71
+      }
+    },
+    {
+      "place": "kyoto",
+      "wind": 1.29,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "stream",
+        "paper-lanterns"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -34.94,
+        "ambient": -45.49,
+        "lead": 10.55
+      },
+      "focus": {
+        "music": -36.09,
+        "ambient": -45.98,
+        "lead": 9.89
+      },
+      "finish": {
+        "rms": -34.1,
+        "peak": -10.27
+      },
+      "mix": {
+        "rms": -33.07,
+        "peak": -9.76
+      }
+    },
+    {
+      "place": "singapore",
+      "wind": 4.6,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "city",
+        "night-crossing"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -31.22,
+        "ambient": -49.99,
+        "lead": 18.77
+      },
+      "focus": {
+        "music": -33.21,
+        "ambient": -50.82,
+        "lead": 17.61
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.27
+      },
+      "mix": {
+        "rms": -31.55,
+        "peak": -9.09
+      }
+    },
+    {
+      "place": "krabi",
+      "wind": 1.7,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "coast",
+        "songbird",
+        "tidelines"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.29,
+        "ambient": -43.26,
+        "lead": 9.97
+      },
+      "focus": {
+        "music": -35.42,
+        "ambient": -49.19,
+        "lead": 13.77
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.23
+      },
+      "mix": {
+        "rms": -32.06,
+        "peak": -9.51
+      }
+    },
+    {
+      "place": "bagan",
+      "wind": 3.9,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "songbird",
+        "burner",
+        "gold-leaf"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -38.03,
+        "ambient": -42.26,
+        "lead": 4.23
+      },
+      "focus": {
+        "music": -35.95,
+        "ambient": -45.31,
+        "lead": 9.36
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.23
+      },
+      "mix": {
+        "rms": -32.77,
+        "peak": -8.9
+      }
+    },
+    {
+      "place": "waitomo",
+      "wind": 5.8,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "grotto",
+        "cavern",
+        "constellation"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -31.98,
+        "ambient": -41.77,
+        "lead": 9.79
+      },
+      "focus": {
+        "music": -38.97,
+        "ambient": -43.92,
+        "lead": 4.95
+      },
+      "finish": {
+        "rms": -34.04,
+        "peak": -10.37
+      },
+      "mix": {
+        "rms": -32.81,
+        "peak": -9.57
+      }
+    },
+    {
+      "place": "bled",
+      "wind": 6.3,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "stream",
+        "lakebell",
+        "pletna"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.35,
+        "ambient": -42.15,
+        "lead": 8.8
+      },
+      "focus": {
+        "music": -36.73,
+        "ambient": -48.24,
+        "lead": 11.51
+      },
+      "finish": {
+        "rms": -34.11,
+        "peak": -10.27
+      },
+      "mix": {
+        "rms": -33.29,
+        "peak": -9.87
+      }
+    },
+    {
+      "place": "lofoten",
+      "wind": 8.45,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "snow",
+        "floe",
+        "polar-silk"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -37.82,
+        "ambient": -43.67,
+        "lead": 5.85
+      },
+      "focus": {
+        "music": -38.3,
+        "ambient": -50.46,
+        "lead": 12.16
+      },
+      "finish": {
+        "rms": -34.1,
+        "peak": -10.14
+      },
+      "mix": {
+        "rms": -34.76,
+        "peak": -9.87
+      }
+    },
+    {
+      "place": "tokyo",
+      "wind": 7.8,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "city",
+        "viaduct",
+        "rain",
+        "night-local"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.49,
+        "ambient": -44.59,
+        "lead": 11.1
+      },
+      "focus": {
+        "music": -35.68,
+        "ambient": -42.56,
+        "lead": 6.88
+      },
+      "finish": {
+        "rms": -34.1,
+        "peak": -10.37
+      },
+      "mix": {
+        "rms": -32.76,
+        "peak": -10.31
+      }
+    },
+    {
+      "place": "giza",
+      "wind": 4.7,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "snow",
+        "meridian"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.26,
+        "ambient": -44.87,
+        "lead": 11.61
+      },
+      "focus": {
+        "music": -37,
+        "ambient": -55.85,
+        "lead": 18.85
+      },
+      "finish": {
+        "rms": -34.09,
+        "peak": -10.17
+      },
+      "mix": {
+        "rms": -33.79,
+        "peak": -10.14
+      }
+    },
+    {
+      "place": "cenote",
+      "wind": 5.1,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "grotto",
+        "drop",
+        "blue-well"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -35.95,
+        "ambient": -43.17,
+        "lead": 7.22
+      },
+      "focus": {
+        "music": -35.55,
+        "ambient": -44.24,
+        "lead": 8.69
+      },
+      "finish": {
+        "rms": -34.05,
+        "peak": -10.21
+      },
+      "mix": {
+        "rms": -33.52,
+        "peak": -10.03
+      }
+    },
+    {
+      "place": "highlands",
+      "wind": 9.16,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "snow",
+        "songbird",
+        "heather-and-rain"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.94,
+        "ambient": -42.43,
+        "lead": 8.49
+      },
+      "focus": {
+        "music": -36.42,
+        "ambient": -48.66,
+        "lead": 12.24
+      },
+      "finish": {
+        "rms": -34.09,
+        "peak": -10.17
+      },
+      "mix": {
+        "rms": -34.12,
+        "peak": -9.75
+      }
+    },
+    {
+      "place": "rio",
+      "wind": 7.85,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "gallery",
+        "coast",
+        "city",
+        "songbird",
+        "last-tram"
+      ],
+      "voices": [
+        "gallery",
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -31.8,
+        "ambient": -44.29,
+        "lead": 12.49
+      },
+      "focus": {
+        "music": -37.19,
+        "ambient": -43.93,
+        "lead": 6.74
+      },
+      "finish": {
+        "rms": -34.1,
+        "peak": -10.14
+      },
+      "mix": {
+        "rms": -32.8,
+        "peak": -10.49
+      }
+    }
+  ]
+}

@@ -243,7 +243,22 @@ Skapa en plats oberoende av hålens tävlingsordning. [Giza](../src/render/giza.
 1. Lägg till ett id i `studioPlaces` i [model.ts](../src/course/model.ts). Ange `studioLocations` på båda språken och en vinkel i `vistas` i [bildverktyget](../tools/postcard-lab.ts).
 2. Skriv en `Designer` i en egen fil under `src/render`. Funktionen tar en kompilerad bana och detaljnivå, och lämnar en grupp och `update(time)`. Håll spelytor fria med hjälp av [clearance.ts](../src/render/clearance.ts). Återanvänd material, geometrigrupper och texturer. Animera med `time.wind`, `time.seconds` och `time.daylight` samt respektera `time.reduced`.
 3. Registrera en dynamisk import, himmel, vatten och lokala material i [environments.ts](../src/render/environments.ts). Lägg till ett eget ljudlandskap i [soundscape.ts](../src/audio/soundscape.ts). Knyt inte nya platser till ordningen i `tourPlaces`.
-4. Kör `npm run courses` och `ONLY=platsens_id npm run postcards`. Testa motljus, mörker, alla väder, båda skärmorienteringarna, flera kameror och många byten av miljö. Kontrollera att bilderna och ljuden för övriga platser fortfarande fungerar.
+4. Välj luftens detaljer för den nya platsen i [local.ts](../src/render/particles/local.ts). Ange färger och tre former för firandet i [festival.ts](../src/render/particles/festival.ts). Prova mottagningen av ett missat slag vid stranden. [shore.ts](../src/course/shore.ts) delar höjdprofilen med landskapet. [immersion.ts](../src/replay/immersion.ts) avgör om ett slag ska visas och höras som en träff i mark eller vatten.
+5. Kör `npm run courses` och `ONLY=platsens_id npm run postcards`. Testa motljus, mörker, alla väder, båda skärmorienteringarna, flera kameror och många byten av miljö. Kontrollera att bilderna och ljuden för övriga platser fortfarande fungerar.
+
+Använd [Kyoto](../src/render/kyoto.ts) som exempel på en tät skog. Där kan den cirklande kameran hamna inne i ett träd i stående läge. Gruppen `foreground` håller lövverket ur vägen i spelkameran och lämnar reflektionen och skuggan intakta. Låt marken vara kvar under bollen.
+
+För berg finns tre delar att ändra var för sig. [massif.ts](../src/render/massif.ts) ger åsarna deras silhuetter. [mountains.ts](../src/render/surfaces/mountains.ts) placerar bland annat snö, mossa och skiktad sten på sluttningarna. Ändrar du höjdfältet i [generatorn](../tools/erosion.ts) kan du bygga om den lokala texturen med `npm run art:erosion`.
+
+### Väder, ljus och små händelser under ett slag
+
+Prova först en befintlig effekt i [Course Studio](GRAPHICS-1.3.md). På så sätt kan du jämföra två miljöer med samma bana, vind och boll. För en ny effekt går det att följa regnet från vädervalet till ringen på bryggan.
+
+1. [Vädervalet](../src/course/weather.ts) ger miljön ett lokalt väder när banfilen utelämnar fältet. Ett uttryckligt val i Studio går före standardvärdet, även vid klar himmel. Ett nytt sparbart värde behöver språkfiler, importkontroll och schema.
+2. [Weather](../src/render/weather.ts) bestämmer vilka partiklar som ska synas. [Höjdkartan](../src/render/particles/cover.ts) och [ytmaterialet](../src/render/surfaces/settling.ts) använder samma trianglar som bollen. Prova alltid en öppen yta, en backe och två banor över varandra.
+3. [WebGPU](../src/render/particles/weather-gpu.ts) kör [rörelseberäkningen](../src/render/particles/kernel.ts) när enheten är tillgänglig. [WebGL](../src/render/particles/shading.ts) ritar partiklarna och kan själv räkna ut deras rörelse. Använd samma frö, vind och tid i båda fallen. Spelet måste kunna starta innan ett beräkningsresultat är klart. Vid en fördröjning hör `sampleGust` till den senast uppladdade partikelgruppen och `gust` till bilden som visas. Lägg till nya vädertyper i [jämförelsen](../tools/weather-parity.ts) och kör `npm run test:weather`. Kontrollera även den första synliga bilden när en partikel börjar om.
+4. En kort effekt kan använda inspelad data direkt. [Vallningen](../src/render/particles/bank.ts) söker i slagets befintliga händelser och kontrollerar att det fanns en synlig sarg i rätt höjd vid träffen. [Stänk vid markkontakt](../src/render/particles/contact.ts) läser bollens bana vid 120 Hz. Båda använder samma [ritanrop](../src/render/particles/fragments.ts). Sök bakåt i reprisen för att kontrollera att effekten går att upprepa.
+5. [Bildtidsmätaren](../src/render/intervals.ts) är skild från fysiken. Kontrollera även Låg, Av och Minskad rörelse. Använd [testerna för vallning](../tests/bank.test.ts) och [webbläsarproven](../tests/browser/particles.spec.ts) som utgångspunkt.
 
 ## 3. Kontrollera och lämna ett bidrag
 

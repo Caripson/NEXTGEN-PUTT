@@ -1,0 +1,218 @@
+{
+  "browser": "Chromium 141.0.7390.37",
+  "mode": "SwiftShader WebGL 2 and WebGPU with matched and delayed particle samples",
+  "windSeed": 1914,
+  "hz": 120,
+  "particles": 4096,
+  "times": [
+    0,
+    2.4,
+    8,
+    19.5,
+    31.25
+  ],
+  "measurements": [
+    {
+      "name": "rain",
+      "maxMetres": 7.62939453125e-06,
+      "maxMetresPerSecond": 2.980232238769531e-07,
+      "maxBrightness": 0
+    },
+    {
+      "name": "snow",
+      "maxMetres": 7.62939453125e-06,
+      "maxMetresPerSecond": 2.7418136596679688e-06,
+      "maxBrightness": 0
+    },
+    {
+      "name": "dust",
+      "maxMetres": 4.34582856501536e-06,
+      "maxMetresPerSecond": 3.5697223746452074e-06,
+      "maxBrightness": 2.562999725341797e-06
+    },
+    {
+      "name": "spray",
+      "maxMetres": 4.264961199760036e-06,
+      "maxMetresPerSecond": 7.996802249550068e-07,
+      "maxBrightness": 0
+    }
+  ],
+  "delays": [
+    {
+      "course": "neon-cascade",
+      "ticks": 2,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.0037326820358427634,
+      "p95": 0.005209416077307748,
+      "max": 0.005239735261723555,
+      "overOneCm": 0
+    },
+    {
+      "course": "neon-cascade",
+      "ticks": 6,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.011856062531919943,
+      "p95": 0.015908728449674933,
+      "max": 0.01602944926018447,
+      "overOneCm": 15604
+    },
+    {
+      "course": "neon-cascade",
+      "ticks": 12,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.02251294623577614,
+      "p95": 0.032490302208490536,
+      "max": 0.03282551984323263,
+      "overOneCm": 16384
+    },
+    {
+      "course": "neon-cascade",
+      "ticks": 16,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.03145116083777098,
+      "p95": 0.043794123032469046,
+      "max": 0.0443134839538648,
+      "overOneCm": 16384
+    },
+    {
+      "course": "aurora-pass",
+      "ticks": 2,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.0036558964081372736,
+      "p95": 0.005235582209340073,
+      "max": 0.005385404268954136,
+      "overOneCm": 0
+    },
+    {
+      "course": "aurora-pass",
+      "ticks": 6,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.011379404711030784,
+      "p95": 0.01620883499944289,
+      "max": 0.01664238848714298,
+      "overOneCm": 13880
+    },
+    {
+      "course": "aurora-pass",
+      "ticks": 12,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.02365511737442159,
+      "p95": 0.033931787929306845,
+      "max": 0.03673734813939819,
+      "overOneCm": 16384
+    },
+    {
+      "course": "aurora-pass",
+      "ticks": 16,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.03239969017558163,
+      "p95": 0.046737238164377984,
+      "max": 0.05287452914003488,
+      "overOneCm": 17243
+    },
+    {
+      "course": "wadi",
+      "ticks": 2,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.0010179971910407968,
+      "p95": 0.0016459668316498282,
+      "max": 0.002006861651406471,
+      "overOneCm": 0
+    },
+    {
+      "course": "wadi",
+      "ticks": 6,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.0032146535113044927,
+      "p95": 0.005215634377129769,
+      "max": 0.006806685460099022,
+      "overOneCm": 0
+    },
+    {
+      "course": "wadi",
+      "ticks": 12,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.006871275124343252,
+      "p95": 0.011807105713803832,
+      "max": 0.015939604442931708,
+      "overOneCm": 2529
+    },
+    {
+      "course": "wadi",
+      "ticks": 16,
+      "samples": 20480,
+      "missed": 0,
+      "extra": 0,
+      "median": 0.009692689713500673,
+      "p95": 0.017221881813861906,
+      "max": 0.02328254320743941,
+      "overOneCm": 9557
+    },
+    {
+      "course": "krabi",
+      "ticks": 2,
+      "samples": 8318,
+      "missed": 159,
+      "extra": 0,
+      "median": 0.0007905239730035392,
+      "p95": 0.0023117753921932274,
+      "max": 0.0034894886146344217,
+      "overOneCm": 0
+    },
+    {
+      "course": "krabi",
+      "ticks": 6,
+      "samples": 8007,
+      "missed": 441,
+      "extra": 0,
+      "median": 0.002583624117761263,
+      "p95": 0.007011190972998938,
+      "max": 0.010944064988763618,
+      "overOneCm": 23
+    },
+    {
+      "course": "krabi",
+      "ticks": 12,
+      "samples": 7560,
+      "missed": 945,
+      "extra": 0,
+      "median": 0.005790306493901594,
+      "p95": 0.014493460207318691,
+      "max": 0.022628162994218676,
+      "overOneCm": 1664
+    },
+    {
+      "course": "krabi",
+      "ticks": 16,
+      "samples": 7227,
+      "missed": 1267,
+      "extra": 0,
+      "median": 0.008197307594687824,
+      "p95": 0.019858205099726394,
+      "max": 0.030405544910480982,
+      "overOneCm": 2879
+    }
+  ]
+}

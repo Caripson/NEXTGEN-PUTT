@@ -1,0 +1,45 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "rate": 44100,
+  "rows": [
+    {
+      "place": "krabi",
+      "wind": 1.7,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "firework",
+        "shower",
+        "coast",
+        "songbird",
+        "tidelines"
+      ],
+      "voices": [
+        "firework",
+        "firework",
+        "firework",
+        "shower"
+      ],
+      "idle": {
+        "music": -33.29,
+        "ambient": -43.26,
+        "lead": 9.97
+      },
+      "focus": {
+        "music": -35.42,
+        "ambient": -49.19,
+        "lead": 13.77
+      },
+      "finish": {
+        "rms": -35.27,
+        "peak": -10.57
+      },
+      "mix": {
+        "rms": -32.24,
+        "peak": -9.82
+      }
+    }
+  ]
+}

@@ -1,0 +1,542 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "rate": 44100,
+  "rows": [
+    {
+      "place": "tylosand",
+      "wind": 1.18,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "coast",
+        "songbird",
+        "morning-rye"
+      ],
+      "idle": {
+        "music": -37.21,
+        "ambient": -38.91,
+        "lead": 1.7
+      },
+      "focus": {
+        "music": -39.48,
+        "ambient": -41.34,
+        "lead": 1.86
+      },
+      "finish": {
+        "rms": -40.16,
+        "peak": -15.45
+      },
+      "mix": {
+        "rms": -35.37,
+        "peak": -11.45
+      }
+    },
+    {
+      "place": "stockholm",
+      "wind": 2.05,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "coast",
+        "red-boathouse"
+      ],
+      "idle": {
+        "music": -37.05,
+        "ambient": -39.62,
+        "lead": 2.57
+      },
+      "focus": {
+        "music": -40.04,
+        "ambient": -38.85,
+        "lead": -1.19
+      },
+      "finish": {
+        "rms": -40.15,
+        "peak": -15.55
+      },
+      "mix": {
+        "rms": -34.76,
+        "peak": -11.32
+      }
+    },
+    {
+      "place": "vik",
+      "wind": 9.6,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "snow",
+        "black-tide"
+      ],
+      "idle": {
+        "music": -33.18,
+        "ambient": -33.03,
+        "lead": -0.15
+      },
+      "focus": {
+        "music": -40.43,
+        "ambient": -35.28,
+        "lead": -5.15
+      },
+      "finish": {
+        "rms": -40.19,
+        "peak": -15.64
+      },
+      "mix": {
+        "rms": -32.03,
+        "peak": -11.48
+      }
+    },
+    {
+      "place": "kinderdijk",
+      "wind": 4.26,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "spring",
+        "songbird",
+        "wind-wheel"
+      ],
+      "idle": {
+        "music": -35.06,
+        "ambient": -44.52,
+        "lead": 9.46
+      },
+      "focus": {
+        "music": -41.23,
+        "ambient": -47.85,
+        "lead": 6.62
+      },
+      "finish": {
+        "rms": -40.06,
+        "peak": -15.64
+      },
+      "mix": {
+        "rms": -34.56,
+        "peak": -12.2
+      }
+    },
+    {
+      "place": "madeira",
+      "wind": 3.46,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "torrent",
+        "veranda"
+      ],
+      "idle": {
+        "music": -34.79,
+        "ambient": -41.9,
+        "lead": 7.11
+      },
+      "focus": {
+        "music": -42.81,
+        "ambient": -42.28,
+        "lead": -0.53
+      },
+      "finish": {
+        "rms": -40.1,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -35.17,
+        "peak": -11.42
+      }
+    },
+    {
+      "place": "wadi",
+      "wind": 3.5,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "snow",
+        "stone-and-sky"
+      ],
+      "idle": {
+        "music": -42.44,
+        "ambient": -40.19,
+        "lead": -2.25
+      },
+      "focus": {
+        "music": -49.11,
+        "ambient": -42.81,
+        "lead": -6.3
+      },
+      "finish": {
+        "rms": -39.86,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -38.88,
+        "peak": -11.64
+      }
+    },
+    {
+      "place": "kyoto",
+      "wind": 1.29,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "stream",
+        "paper-lanterns"
+      ],
+      "idle": {
+        "music": -34.94,
+        "ambient": -41.41,
+        "lead": 6.47
+      },
+      "focus": {
+        "music": -41.42,
+        "ambient": -40.66,
+        "lead": -0.76
+      },
+      "finish": {
+        "rms": -40.14,
+        "peak": -15.49
+      },
+      "mix": {
+        "rms": -34.43,
+        "peak": -11.95
+      }
+    },
+    {
+      "place": "singapore",
+      "wind": 4.6,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "city",
+        "night-crossing"
+      ],
+      "idle": {
+        "music": -31.22,
+        "ambient": -44.25,
+        "lead": 13.03
+      },
+      "focus": {
+        "music": -38.52,
+        "ambient": -44.73,
+        "lead": 6.21
+      },
+      "finish": {
+        "rms": -40.1,
+        "peak": -15.6
+      },
+      "mix": {
+        "rms": -33.05,
+        "peak": -11.55
+      }
+    },
+    {
+      "place": "krabi",
+      "wind": 1.7,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "coast",
+        "songbird",
+        "tidelines"
+      ],
+      "idle": {
+        "music": -33.29,
+        "ambient": -38.52,
+        "lead": 5.23
+      },
+      "focus": {
+        "music": -40.75,
+        "ambient": -43.35,
+        "lead": 2.6
+      },
+      "finish": {
+        "rms": -40.15,
+        "peak": -15.55
+      },
+      "mix": {
+        "rms": -33.32,
+        "peak": -12.1
+      }
+    },
+    {
+      "place": "bagan",
+      "wind": 3.9,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "songbird",
+        "burner",
+        "gold-leaf"
+      ],
+      "idle": {
+        "music": -38.03,
+        "ambient": -38.11,
+        "lead": 0.08
+      },
+      "focus": {
+        "music": -41.26,
+        "ambient": -39.97,
+        "lead": -1.29
+      },
+      "finish": {
+        "rms": -40.15,
+        "peak": -15.55
+      },
+      "mix": {
+        "rms": -34.29,
+        "peak": -12.25
+      }
+    },
+    {
+      "place": "waitomo",
+      "wind": 5.8,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "grotto",
+        "cavern",
+        "constellation"
+      ],
+      "idle": {
+        "music": -31.98,
+        "ambient": -37.43,
+        "lead": 5.45
+      },
+      "focus": {
+        "music": -44.27,
+        "ambient": -38.57,
+        "lead": -5.7
+      },
+      "finish": {
+        "rms": -39.92,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -33.09,
+        "peak": -12.05
+      }
+    },
+    {
+      "place": "bled",
+      "wind": 6.3,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "stream",
+        "lakebell",
+        "pletna"
+      ],
+      "idle": {
+        "music": -33.35,
+        "ambient": -37.57,
+        "lead": 4.22
+      },
+      "focus": {
+        "music": -42.04,
+        "ambient": -42.01,
+        "lead": -0.03
+      },
+      "finish": {
+        "rms": -40.1,
+        "peak": -15.6
+      },
+      "mix": {
+        "rms": -34.3,
+        "peak": -11.23
+      }
+    },
+    {
+      "place": "lofoten",
+      "wind": 8.45,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "snow",
+        "floe",
+        "polar-silk"
+      ],
+      "idle": {
+        "music": -37.82,
+        "ambient": -37.65,
+        "lead": -0.17
+      },
+      "focus": {
+        "music": -43.61,
+        "ambient": -42.59,
+        "lead": -1.02
+      },
+      "finish": {
+        "rms": -40.09,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -35.1,
+        "peak": -11.99
+      }
+    },
+    {
+      "place": "tokyo",
+      "wind": 7.8,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "city",
+        "viaduct",
+        "rain",
+        "night-local"
+      ],
+      "idle": {
+        "music": -33.49,
+        "ambient": -35.44,
+        "lead": 1.95
+      },
+      "focus": {
+        "music": -40.98,
+        "ambient": -35.06,
+        "lead": -5.92
+      },
+      "finish": {
+        "rms": -40.15,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -31.99,
+        "peak": -11.69
+      }
+    },
+    {
+      "place": "giza",
+      "wind": 4.7,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "snow",
+        "meridian"
+      ],
+      "idle": {
+        "music": -33.26,
+        "ambient": -39.75,
+        "lead": 6.49
+      },
+      "focus": {
+        "music": -42.31,
+        "ambient": -47.51,
+        "lead": 5.2
+      },
+      "finish": {
+        "rms": -40.08,
+        "peak": -15.64
+      },
+      "mix": {
+        "rms": -34.94,
+        "peak": -11.84
+      }
+    },
+    {
+      "place": "cenote",
+      "wind": 5.1,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "grotto",
+        "drop",
+        "blue-well"
+      ],
+      "idle": {
+        "music": -35.95,
+        "ambient": -38.8,
+        "lead": 2.85
+      },
+      "focus": {
+        "music": -40.87,
+        "ambient": -38.82,
+        "lead": -2.05
+      },
+      "finish": {
+        "rms": -39.95,
+        "peak": -15.57
+      },
+      "mix": {
+        "rms": -34.24,
+        "peak": -11.3
+      }
+    },
+    {
+      "place": "highlands",
+      "wind": 9.16,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "snow",
+        "songbird",
+        "heather-and-rain"
+      ],
+      "idle": {
+        "music": -33.94,
+        "ambient": -36.6,
+        "lead": 2.66
+      },
+      "focus": {
+        "music": -41.75,
+        "ambient": -41.25,
+        "lead": -0.5
+      },
+      "finish": {
+        "rms": -40.08,
+        "peak": -15.64
+      },
+      "mix": {
+        "rms": -34.38,
+        "peak": -11.69
+      }
+    },
+    {
+      "place": "rio",
+      "wind": 7.85,
+      "files": [
+        "green",
+        "sand",
+        "plunge",
+        "coast",
+        "city",
+        "songbird",
+        "last-tram"
+      ],
+      "idle": {
+        "music": -31.8,
+        "ambient": -38.13,
+        "lead": 6.33
+      },
+      "focus": {
+        "music": -42.48,
+        "ambient": -38.15,
+        "lead": -4.33
+      },
+      "finish": {
+        "rms": -40.09,
+        "peak": -15.59
+      },
+      "mix": {
+        "rms": -33.22,
+        "peak": -10.98
+      }
+    }
+  ]
+}

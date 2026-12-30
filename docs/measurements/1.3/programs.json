@@ -1,0 +1,373 @@
+{
+  "engine": "WebKit 26.0 on macOS 13.7.8",
+  "quality": "Medium, 980 x 566",
+  "scenario": "Instrumented development render, no automatic animation. Eight edits moving the Krabi cup alternately by +0.10 or -0.10 m. Eight hole switches in a separate session.",
+  "clock": "Monotonic page clock including two draws and readPixels(1 x 1) to finish GPU work. Milliseconds. Course data compiled before starting the timer. Course switch includes starting a new quick round.",
+  "programs": "Created and deleted WebGL programs observed between samples. Totals refer to WebGLRenderer.info.programs at each boundary.",
+  "baseline": {
+    "revision": "b130010fe31b09ccea5de2e2b247ae982a3cbfb5",
+    "studio": [
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 231,
+        "draw": 608,
+        "total": 839
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 80,
+        "draw": 557,
+        "total": 637
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 108,
+        "draw": 721,
+        "total": 829
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 85,
+        "draw": 750,
+        "total": 835
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 43,
+        "draw": 607,
+        "total": 650
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 44,
+        "draw": 597,
+        "total": 641
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 40,
+        "draw": 654,
+        "total": 694
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 21,
+        "released": 21,
+        "after": 26,
+        "calls": 48,
+        "build": 38,
+        "draw": 689,
+        "total": 727
+      }
+    ],
+    "play": [
+      {
+        "name": "sun-vault",
+        "before": 50,
+        "made": 55,
+        "released": 39,
+        "after": 66,
+        "calls": 165,
+        "build": 2222,
+        "draw": 30,
+        "total": 2252
+      },
+      {
+        "name": "crown-keep",
+        "before": 66,
+        "made": 69,
+        "released": 55,
+        "after": 80,
+        "calls": 194,
+        "build": 3129,
+        "draw": 30,
+        "total": 3159
+      },
+      {
+        "name": "krabi",
+        "before": 80,
+        "made": 39,
+        "released": 68,
+        "after": 51,
+        "calls": 98,
+        "build": 2285,
+        "draw": 26,
+        "total": 2311
+      },
+      {
+        "name": "tylosand",
+        "before": 51,
+        "made": 34,
+        "released": 39,
+        "after": 46,
+        "calls": 91,
+        "build": 1945,
+        "draw": 102,
+        "total": 2047
+      },
+      {
+        "name": "sun-vault",
+        "before": 46,
+        "made": 55,
+        "released": 34,
+        "after": 67,
+        "calls": 165,
+        "build": 3272,
+        "draw": 45,
+        "total": 3317
+      },
+      {
+        "name": "crown-keep",
+        "before": 67,
+        "made": 70,
+        "released": 55,
+        "after": 82,
+        "calls": 196,
+        "build": 2826,
+        "draw": 150,
+        "total": 2976
+      },
+      {
+        "name": "krabi",
+        "before": 82,
+        "made": 39,
+        "released": 70,
+        "after": 51,
+        "calls": 98,
+        "build": 1660,
+        "draw": 22,
+        "total": 1682
+      },
+      {
+        "name": "tylosand",
+        "before": 51,
+        "made": 34,
+        "released": 39,
+        "after": 46,
+        "calls": 91,
+        "build": 1272,
+        "draw": 205,
+        "total": 1477
+      }
+    ]
+  },
+  "candidate": {
+    "revision": "6a4cb0889619e2e8d19a9276039811a814e52791",
+    "studio": [
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 1,
+        "released": 1,
+        "after": 26,
+        "calls": 48,
+        "build": 221,
+        "draw": 153,
+        "total": 374
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 151,
+        "draw": 126,
+        "total": 277
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 100,
+        "draw": 109,
+        "total": 209
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 240,
+        "draw": 47,
+        "total": 287
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 146,
+        "draw": 176,
+        "total": 322
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 46,
+        "draw": 85,
+        "total": 131
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 84,
+        "draw": 124,
+        "total": 208
+      },
+      {
+        "name": "krabi",
+        "before": 26,
+        "made": 0,
+        "released": 0,
+        "after": 26,
+        "calls": 48,
+        "build": 71,
+        "draw": 71,
+        "total": 142
+      }
+    ],
+    "play": [
+      {
+        "name": "sun-vault",
+        "before": 50,
+        "made": 32,
+        "released": 16,
+        "after": 66,
+        "calls": 165,
+        "build": 1725,
+        "draw": 38,
+        "total": 1763
+      },
+      {
+        "name": "crown-keep",
+        "before": 66,
+        "made": 33,
+        "released": 19,
+        "after": 80,
+        "calls": 194,
+        "build": 1943,
+        "draw": 55,
+        "total": 1998
+      },
+      {
+        "name": "krabi",
+        "before": 80,
+        "made": 20,
+        "released": 49,
+        "after": 51,
+        "calls": 98,
+        "build": 1279,
+        "draw": 37,
+        "total": 1316
+      },
+      {
+        "name": "tylosand",
+        "before": 51,
+        "made": 18,
+        "released": 23,
+        "after": 46,
+        "calls": 91,
+        "build": 828,
+        "draw": 146,
+        "total": 974
+      },
+      {
+        "name": "sun-vault",
+        "before": 46,
+        "made": 37,
+        "released": 16,
+        "after": 67,
+        "calls": 165,
+        "build": 1795,
+        "draw": 166,
+        "total": 1961
+      },
+      {
+        "name": "crown-keep",
+        "before": 67,
+        "made": 34,
+        "released": 19,
+        "after": 82,
+        "calls": 196,
+        "build": 1747,
+        "draw": 158,
+        "total": 1905
+      },
+      {
+        "name": "krabi",
+        "before": 82,
+        "made": 20,
+        "released": 51,
+        "after": 51,
+        "calls": 98,
+        "build": 1170,
+        "draw": 43,
+        "total": 1213
+      },
+      {
+        "name": "tylosand",
+        "before": 51,
+        "made": 18,
+        "released": 23,
+        "after": 46,
+        "calls": 91,
+        "build": 946,
+        "draw": 108,
+        "total": 1054
+      }
+    ]
+  }
+}

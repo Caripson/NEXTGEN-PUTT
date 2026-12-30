@@ -1,0 +1,52 @@
+{
+  "engine": "webkit",
+  "version": "26.0",
+  "metadata": {
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+    "screen": [
+      960,
+      540
+    ],
+    "viewport": [
+      960,
+      540
+    ],
+    "density": 1
+  },
+  "graphics": "no game",
+  "captured": false,
+  "unit": "ms",
+  "frameCallbacks": 230,
+  "stalls": 0,
+  "blocks": [
+    135
+  ],
+  "stages": [],
+  "gaps": [
+    {
+      "at": 4704,
+      "interval": 135,
+      "media": 3850,
+      "advance": 50,
+      "presented": 1
+    }
+  ],
+  "click": 319,
+  "removed": 0,
+  "media": "wide-1080.mp4",
+  "width": 1920,
+  "height": 1080,
+  "playing": 436,
+  "firstFrame": 50,
+  "lastFrame": 9567,
+  "lastPresented": 238,
+  "end": 10471,
+  "totalFrames": 102,
+  "droppedFrames": 97,
+  "corruptFrames": 0,
+  "krabiRequested": null,
+  "files": [
+    "wide-1080.mp4"
+  ],
+  "problems": []
+}

@@ -1,0 +1,177 @@
+{
+  "engine": "WebKit 26.0",
+  "viewport": [
+    960,
+    540
+  ],
+  "dpr": 1,
+  "renderGame": false,
+  "muted": true,
+  "unit": "ms",
+  "blocks": "callback intervals above 110 ms",
+  "rows": [
+    {
+      "file": "wide-2160.mp4",
+      "run": 1,
+      "cpuLimit": [
+        88,
+        86
+      ],
+      "frameCallbacks": 150,
+      "stalls": 0,
+      "blocks": [
+        133,
+        3551
+      ],
+      "lastPresented": 152,
+      "totalFrames": 201,
+      "droppedFrames": 192,
+      "playing": 501,
+      "end": 10507
+    },
+    {
+      "file": "wide-2160.webm",
+      "run": 2,
+      "cpuLimit": [
+        86,
+        86
+      ],
+      "frameCallbacks": 239,
+      "stalls": 0,
+      "blocks": [],
+      "lastPresented": 240,
+      "totalFrames": 240,
+      "droppedFrames": 0,
+      "playing": 266,
+      "end": 10317
+    },
+    {
+      "file": "wide-2160.webm",
+      "run": 3,
+      "cpuLimit": [
+        75,
+        75
+      ],
+      "frameCallbacks": 235,
+      "stalls": 0,
+      "blocks": [
+        158
+      ],
+      "lastPresented": 240,
+      "totalFrames": 240,
+      "droppedFrames": 0,
+      "playing": 255,
+      "end": 10304
+    },
+    {
+      "file": "wide-2160.mp4",
+      "run": 4,
+      "cpuLimit": [
+        75,
+        83
+      ],
+      "frameCallbacks": 239,
+      "stalls": 0,
+      "blocks": [],
+      "lastPresented": 239,
+      "totalFrames": 240,
+      "droppedFrames": 238,
+      "playing": 556,
+      "end": 10608
+    },
+    {
+      "file": "wide-2160.mp4",
+      "run": 5,
+      "cpuLimit": [
+        83,
+        80
+      ],
+      "frameCallbacks": 239,
+      "stalls": 0,
+      "blocks": [],
+      "lastPresented": 239,
+      "totalFrames": 240,
+      "droppedFrames": 238,
+      "playing": 538,
+      "end": 10592
+    },
+    {
+      "file": "wide-2160.webm",
+      "run": 6,
+      "cpuLimit": [
+        80,
+        77
+      ],
+      "frameCallbacks": 201,
+      "stalls": 0,
+      "blocks": [
+        115,
+        117,
+        151,
+        116,
+        115,
+        200,
+        117,
+        152,
+        117,
+        115,
+        135,
+        133,
+        115,
+        132
+      ],
+      "lastPresented": 203,
+      "totalFrames": 198,
+      "droppedFrames": 0,
+      "playing": 228,
+      "end": 10279
+    },
+    {
+      "file": "wide-2160.webm",
+      "run": 7,
+      "cpuLimit": [
+        77,
+        80
+      ],
+      "frameCallbacks": 160,
+      "stalls": 0,
+      "blocks": [
+        170,
+        116,
+        1545,
+        134,
+        117,
+        167,
+        185,
+        166,
+        134,
+        149,
+        183,
+        134,
+        168,
+        152
+      ],
+      "lastPresented": 189,
+      "totalFrames": 185,
+      "droppedFrames": 0,
+      "playing": 4085,
+      "end": 14132
+    },
+    {
+      "file": "wide-2160.mp4",
+      "run": 8,
+      "cpuLimit": [
+        80,
+        86
+      ],
+      "frameCallbacks": 238,
+      "stalls": 0,
+      "blocks": [],
+      "lastPresented": 239,
+      "totalFrames": 195,
+      "droppedFrames": 188,
+      "playing": 501,
+      "end": 10553
+    }
+  ]
+}

@@ -64,11 +64,15 @@ Add rail bits to set `walls`. Left is 1, right 2, entrance 4 and exit 8. For exa
 
 Choose any of the [18 landscapes](../src/course/model.ts) in `conditions.place`. The original nine use their IDs. The second nine use `bagan`, `waitomo`, `bled`, `lofoten`, `tokyo`, `giza`, `cenote`, `highlands` and `rio` in playing order. Landscape, hole ID and playlist position are independent. Wind is in m/s, bearing follows yaw, and gust scales the seeded variation. Daylight and gust are fractions from 0 to 1. Cycle enables changing light. Vegetation and lights range from 0 to 2. Colours are opaque six-digit hex values.
 
-The optional `conditions.weather` field accepts `clear`, `mist`, `rain`, `snow`, `petals` or `fireflies`. Its default is `clear`, which uses the location's own sky. These effects change rendering and ambience, while the actual wind and playing surface control the shot. Reduced motion suppresses moving particles.
+The optional `conditions.weather` field accepts `clear`, `mist`, `rain`, `snow`, `petals`, `fireflies`, `dust` and `spray`. Omit it for [local weather](../src/course/weather.ts). That gives Tokyo a light shower, Giza, Bagan and Wadi Rum windblown dust, and Krabi, Tylösand and Vík sea spray. Kyoto sheds petals if vegetation is enabled. Choose `clear` explicitly to disable the local effect. Weather changes the light, surface appearance and soundscape. Wind and surface material determine ball movement. Reduced motion suppresses the moving particles. GPU preferences are local to the person playing the file. The [airborne details](../src/render/particles/local.ts) and [celebration colours](../src/render/particles/festival.ts) follow the place. These cosmetic choices add no required fields.
 
 Use optional `conditions.sky` with `mode` set to `local`, `moon`, `polar` or `meteor`. The optional `azimuth` sets the bearing from −180 to 180 degrees. Omit it to use the local composition. Lunar `phase` runs from 0 to 1 with a full moon at 0.5. Select a local HDR sky with `panorama` set to `cumulus`, `rays` or `glow`. Omit it for the default sky of the chosen place. This field never accepts a URL. Wind and its bearing remain separate.
 
 The twelve additional scenery keys are `stupa`, `balloon`, `glowArch`, `stalagmite`, `chapel`, `larch`, `rorbu`, `iceberg`, `radioTower`, `neonSign`, `skyTrain` and `cableCar`. They are standard `decor` parts. Only the editor chooses an initial clearance for aerial vehicles. Their saved Y coordinate is absolute. Each brush stroke exports ordinary editable objects.
+
+A `waterfall` uses the part's position, height, rotation and mirror flag. Its [outlet](../src/course/plunge.ts) can lower an automatically generated bank at the plunge pool. It never cuts a playable lane. To put water across a lane, place a separate `water` part.
+
+[Dry ground](../src/course/shore.ts) below the lowest playing surface determines contact sound, particles and visible stopping height for an out-of-bounds shot. The one-stroke penalty and return position are identical for land and water. Decorative banks do not enter collision or path planning. A `sand` patch painted on a playable surface remains in play.
 
 ### Drawn surfaces
 

@@ -1,0 +1,406 @@
+{
+  "build": "98ee8db1cfba1f70",
+  "site": "https://caripson.github.io/NEXTGEN-PUTT/",
+  "engine": "webkit",
+  "version": "26.0",
+  "viewport": {
+    "width": 960,
+    "height": 640
+  },
+  "input": "keyboard",
+  "total": 46,
+  "sunk": 18,
+  "report": [
+    {
+      "id": "tylosand",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.56,
+          "yaw": -0.4500000000000455,
+          "tick": 296,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "stockholm",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.919,
+          "yaw": 20.191488000001073,
+          "tick": 321,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "vik",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.559,
+          "yaw": -3.9000000000010004,
+          "tick": 271,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "kinderdijk",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.586,
+          "yaw": 1.5000000000002274,
+          "tick": 529,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "madeira",
+      "seed": 3803515969,
+      "strokes": 2,
+      "shots": [
+        {
+          "power": 0.813,
+          "yaw": 7.200000000001637,
+          "tick": 484,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.242,
+          "yaw": 12.730148536059005,
+          "tick": 104,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "wadi",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.741,
+          "yaw": -3.250000000000682,
+          "tick": 249,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "kyoto",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.94,
+          "yaw": -16.899999999999864,
+          "tick": 217,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "singapore",
+      "seed": 3803515969,
+      "strokes": 2,
+      "shots": [
+        {
+          "power": 0.946,
+          "yaw": -166.49298399999947,
+          "tick": 698,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.193,
+          "yaw": 107.89382945575312,
+          "tick": 179,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "krabi",
+      "seed": 3803515969,
+      "strokes": 1,
+      "shots": [
+        {
+          "power": 0.805,
+          "yaw": -1.0000000000002274,
+          "tick": 422,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "sun-vault",
+      "seed": 3803515969,
+      "strokes": 4,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 2.2000000000005002,
+          "tick": 1006,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.94,
+          "yaw": 87.40888525113178,
+          "tick": 944,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.948,
+          "yaw": 33.66459292247646,
+          "tick": 787,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.231,
+          "yaw": 41.5237074827412,
+          "tick": 197,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "jade-hollow",
+      "seed": 3803515969,
+      "strokes": 3,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": -3.7500000000009095,
+          "tick": 840,
+          "outcome": "stopped"
+        },
+        {
+          "power": 1,
+          "yaw": 17.730652989442888,
+          "tick": 650,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.245,
+          "yaw": 102.22996400980112,
+          "tick": 127,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "crown-keep",
+      "seed": 3803515969,
+      "strokes": 3,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 0.14999999999986358,
+          "tick": 831,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.607,
+          "yaw": 2.138235699865618,
+          "tick": 640,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.798,
+          "yaw": 36.7469338000617,
+          "tick": 723,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "aurora-pass",
+      "seed": 3803515969,
+      "strokes": 5,
+      "shots": [
+        {
+          "power": 0.944,
+          "yaw": 6.050000000001319,
+          "tick": 947,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.753,
+          "yaw": 68.1906246024455,
+          "tick": 809,
+          "outcome": "stopped"
+        },
+        {
+          "power": 1,
+          "yaw": 100.26357817390226,
+          "tick": 722,
+          "outcome": "stopped"
+        },
+        {
+          "power": 1,
+          "yaw": -128.10384079349916,
+          "tick": 747,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.264,
+          "yaw": -8.212807937556818,
+          "tick": 141,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "neon-cascade",
+      "seed": 3803515969,
+      "strokes": 5,
+      "shots": [
+        {
+          "power": 0.996,
+          "yaw": 11.185232000000951,
+          "tick": 758,
+          "outcome": "water"
+        },
+        {
+          "power": 0.963,
+          "yaw": 11.475656000001209,
+          "tick": 782,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.94,
+          "yaw": 99.84104918038815,
+          "tick": 590,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.248,
+          "yaw": 75.93348351846407,
+          "tick": 163,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "sands-of-time",
+      "seed": 3803515969,
+      "strokes": 3,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": 1.4500000000002728,
+          "tick": 354,
+          "outcome": "stopped"
+        },
+        {
+          "power": 1,
+          "yaw": 1.0630081845229142,
+          "tick": 304,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.48,
+          "yaw": 166.19902320337906,
+          "tick": 94,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "cenote-dive",
+      "seed": 3803515969,
+      "strokes": 2,
+      "shots": [
+        {
+          "power": 1,
+          "yaw": -5.850000000001273,
+          "tick": 416,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.541,
+          "yaw": 161.52086313612244,
+          "tick": 196,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "heather-loop",
+      "seed": 3803515969,
+      "strokes": 4,
+      "shots": [
+        {
+          "power": 0.995,
+          "yaw": 2.5500000000006366,
+          "tick": 775,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.998,
+          "yaw": 94.39314777815866,
+          "tick": 807,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.292,
+          "yaw": -56.4197696142549,
+          "tick": 654,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.482,
+          "yaw": -114.28687617743958,
+          "tick": 258,
+          "outcome": "sunk"
+        }
+      ]
+    },
+    {
+      "id": "sugarloaf",
+      "seed": 3803515969,
+      "strokes": 6,
+      "shots": [
+        {
+          "power": 0.83,
+          "yaw": 24.507632000000967,
+          "tick": 837,
+          "outcome": "water"
+        },
+        {
+          "power": 0.7,
+          "yaw": 18.434768000000986,
+          "tick": 880,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.387,
+          "yaw": -41.68367535623497,
+          "tick": 368,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.979,
+          "yaw": 15.30720012260872,
+          "tick": 638,
+          "outcome": "stopped"
+        },
+        {
+          "power": 0.258,
+          "yaw": -55.054737393030585,
+          "tick": 155,
+          "outcome": "sunk"
+        }
+      ]
+    }
+  ],
+  "problems": []
+}

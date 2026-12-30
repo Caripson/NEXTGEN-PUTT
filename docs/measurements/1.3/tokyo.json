@@ -1,0 +1,66 @@
+{
+  "scope": "Production game /NEXTGEN-PUTT/play/?studio=neon-cascade. Open Playtest. Captured before starting the next course. Isolated Chromium on SwiftShader, 660 x 404, Medium at 100%, explicitly selected WebGPU, muted.",
+  "clock": "Synthetic 60 Hz. Milliseconds for time, seconds for lag. Software diagnostic only. No timing claims.",
+  "method": "Observe Transfer buffers with GPUBuffer.mapAsync. Record gust, sampleGust, effect and lag on the instanced rain draw. No synchronous GPU readback.",
+  "version": "425f1d6a6cd81c2c",
+  "adapter": "swiftshader",
+  "completedTransfers": 2,
+  "samples": [
+    {
+      "time": 1100.9999999999993,
+      "count": 2000,
+      "lag": 0.06666666666666687,
+      "gust": [
+        -6.298305124260298,
+        -3.252669222528591
+      ],
+      "previous": [
+        -6.536621762998224,
+        -3.3381600957926394
+      ],
+      "mode": 1
+    },
+    {
+      "time": 1117.666666666666,
+      "count": 2000,
+      "lag": 0.08333333333333359,
+      "gust": [
+        -6.237967826707449,
+        -3.2304328262441953
+      ],
+      "previous": [
+        -6.536621762998224,
+        -3.3381600957926394
+      ],
+      "mode": 1
+    },
+    {
+      "time": 1134.3333333333328,
+      "count": 2000,
+      "lag": 0.10000000000000031,
+      "gust": [
+        -6.177508969266895,
+        -3.2079407385577126
+      ],
+      "previous": [
+        -6.536621762998224,
+        -3.3381600957926394
+      ],
+      "mode": 1
+    },
+    {
+      "time": 1150.9999999999995,
+      "count": 2000,
+      "lag": 0.06666666666666687,
+      "gust": [
+        -6.117020666832965,
+        -3.1852395217576106
+      ],
+      "previous": [
+        -6.358429354191844,
+        -3.2746042624819456
+      ],
+      "mode": 1
+    }
+  ]
+}

@@ -2,7 +2,9 @@
 
 [Bygg med guiden](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=learn) · [Snabbbygge](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=build) · [Öppna hela byggaren](https://caripson.github.io/NEXTGEN-PUTT/play/?studio) · [Alla exempelfiler](STUDIO.md#exempelfiler)
 
-[Hämta genomgången på svenska för version 1.2](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sv.mp4). Den tysta filmen visar sex steg i spelet. De två nya filmerna nedan visar styrningen i 1.3. Den vita ringen följer pekaren och blir korallröd när du trycker. Du kan pausa vid ett moment och göra samma sak i byggaren.
+[Hämta genomgången på svenska för version 1.2](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.2.0/NEXTGEN-PUTT-sv.mp4). Den tysta filmen visar sex steg i spelet. Den vita ringen följer pekaren och blir korallröd när du trycker. Du kan pausa vid ett moment och göra samma sak i byggaren.
+
+De fyra korta lektionerna för 1.3 visar hur du [siktar och laddar](#sikta-och-ladda-i-samma-drag), [tajmar pendeln](#tajma-slaget-med-pendeln), [väljer kamera och väder](#kamera-ljus-och-väder) och [drar i banans kanter](#dra-i-banans-kanter). Alla fyra har ljud och svensk textning.
 
 | Tid | Prova själv |
 | --- | --- |
@@ -15,7 +17,7 @@
 
 ## Sikta och ladda i samma drag
 
-**Krabi på 19 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.vtt)
+**Krabi på 21 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-sikta-sv.vtt)
 
 1. Välj **Snabbspel**. Dra i sidled på banan tills du ser målet.
 2. Sätt ett finger på bollen eller håll musknappen nere. Dra bakåt. Den främre bollen visar startplatsen. Den andra följer handen. De svaga märkena framför bollen blir pilar som tänds i takt med att kraften ökar. I en utzoomad vy kan du läsa av ringen runt bollen.
@@ -52,13 +54,21 @@ En rotor kan slå till bollen medan den rullar. Om bollen stannar där en rörli
 
 ## Följ bollen
 
-Spåret visar var bollen just har varit, även när den vallar eller flyger över vattnet. När bollen faller i tänds ljuset i koppen. Vill du spela utan effekter, stäng av **Inställningar → Spel → Bollspår och ljus vid koppen**. Du kan också välja minskad rörelse.
+Små ljuspartiklar dröjer sig kvar där bollen har varit. När den går i drar sig kameran tillbaka i en båge och visar tre fyrverkerier. Tryck på pilen eller **Enter** för att gå vidare direkt. Du kan stänga av **Inställningar → Spel → Bollspår, plask och fyrverkerier** eller välja **Minskad rörelse**.
 
 | Över vattnet | I koppen |
 | --- | --- |
-| [![Ett kort turkost spår över hoppet i Krabi](screens/1.3/flight.jpg)](screens/1.3/flight.jpg) | [![Guldfärgade gnistor runt hålet](screens/1.3/sink.jpg)](screens/1.3/sink.jpg) |
+| [![Svaga ljuspunkter över hoppet i Krabi](screens/1.3/flight.jpg)](screens/1.3/flight.jpg) | [![Tre fyrverkerier över greenen](screens/1.3/sink.jpg)](screens/1.3/sink.jpg) |
 
 I Snabbspel går spelet automatiskt vidare efter fem sekunder. Tryck **Stanna kvar** om du vill se reprisen, spela samma hål igen eller göra en egen kopia.
+
+## Kamera, ljus och väder
+
+**Fyra miljöer på 30 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-vader-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-vader-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-vader-sv.vtt)
+
+Se regn i Tokyo, snö på Lofoten och damm i Wadi Rum. I Krabi blir hoppet för kort och bollen sjunker i vattnet. Du får ett pliktslag och spelar från samma plats igen.
+
+Välj **Inställningar → Spel → Grafik**. **Auto** anpassar bilden. Prova **Mellan** eller **Låg** om det hackar. För att behålla detaljerna kan du också öppna **Kamera, ljus och väder** och sänka **3D-upplösning** till **70 %**. [Så fungerar grafiken och partikelvalen](GRAPHICS-1.3.md).
 
 ## Första hålet med fingret
 
@@ -72,6 +82,19 @@ I Snabbspel går spelet automatiskt vidare efter fem sekunder. Tryck **Stanna kv
 | [![Start, sväng och kopp](screens/1.2/lesson-path.jpg)](screens/1.2/lesson-path.jpg) | [![Palmer på ön](screens/1.2/lesson-coast.jpg)](screens/1.2/lesson-coast.jpg) | [![Ön med en grotta](screens/1.2/lesson-cave.jpg)](screens/1.2/lesson-cave.jpg) |
 
 Om du hellre börjar med en bro kan du välja **Snabbbygge → Överfart**. Prova den i 3D och följ banan från bron ner under den. Ändra längd, bredd, hinder och miljö. Hålet sparas i **Mina banor** när du öppnar det i editorn eller provspelar. Varje del går att ändra.
+
+## Dra i banans kanter
+
+**Bygg om Krabi på 27 sekunder** · [MP4](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-kanter-sv.mp4) · [WebM](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-kanter-sv.webm) · [Svensk text](https://github.com/Caripson/NEXTGEN-PUTT/releases/download/v1.3.0/NEXTGEN-PUTT-kanter-sv.vtt)
+
+1. Öppna [en egen kopia av Krabi](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=krabi). Välj **Lager**, skriv **rak** i sökfältet och tryck på siktet vid **Raksträcka #2**.
+2. Välj **Egenskaper**. Dra i det övre turkosa handtaget. Följ längden på linjalen och släpp vid önskat mått. Om länken är på följer anslutna delar med.
+3. Dra vänsterkanten utåt för att bredda bryggan. Högerkanten ligger kvar. Välj **Ångra** en gång för att bara ångra bredden.
+4. Växla till **3D** och prova att dra i den närmaste kanten. Välj **Provspela** och sedan **Tillbaka till editorn**.
+
+| Längd i planvyn | Bredd med fast högerkant | Från sidan |
+| --- | --- | --- |
+| [![Linjalen visar den nya längden](screens/1.3/edge.jpg)](screens/1.3/edge.jpg) | [![Bredda bryggan till 3,20 meter](screens/1.3/edge-width.jpg)](screens/1.3/edge-width.jpg) | [![Bryggans kant flyttas i 3D](screens/1.3/edge-3d.jpg)](screens/1.3/edge-3d.jpg) |
 
 ## Från en linje till en bana
 

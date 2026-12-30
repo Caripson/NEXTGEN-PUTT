@@ -13,6 +13,7 @@ import { validateSave } from '../src/storage/rounds'
 import log from '../docs/measurements/1.3/grand-tour.json'
 import afterDrop from './fixtures/rio-drop.json'
 import live from '../docs/measurements/1.3/live-tour.json'
+import release from '../docs/measurements/1.3/final-score.json'
 
 // Preserve the historical WebKit recording. Its 36th stroke stopped inside
 // the Rio turnstile. Only after the new free drop do we switch to three
@@ -23,6 +24,7 @@ const courses = holes.map(compile)
 function replay(record: typeof log, hz: number, interrupt: boolean, patch?: typeof afterDrop) {
   let round = createRound('tour', holes, [participant(0, 'Test')], courses[0], record.report[0].seed)
   const trace = []
+  const penalties: string[] = []
   const drops: { id: string; stroke: number }[] = []
   const clock = new StepClock()
   for (const [index, course] of courses.entries()) {
@@ -32,6 +34,7 @@ function replay(record: typeof log, hz: number, interrupt: boolean, patch?: type
     assert.equal(hole.seed, round.seed)
     const commands = [...hole.shots]
     for (const { yaw, power, tick, outcome } of commands) {
+      const before = structuredClone(round.seats[0])
       round.tick = tick
       const first = commit(round, course, { yaw, power, tick })
       assert.ok(first)
@@ -56,6 +59,11 @@ function replay(record: typeof log, hz: number, interrupt: boolean, patch?: type
       assert.ok(settle(round, sim, serial))
       assert.ok(!settle(round, sim, serial))
       const seat = round.seats[0]
+      if (sim.outcome === 'water') {
+        penalties.push(hole.id)
+        assert.deepEqual(seat.ball, before.ball)
+        assert.equal(seat.strokes, Math.min(8, before.strokes + 2))
+      }
       if (sim.relief) {
         drops.push({ id: hole.id, stroke: seat.strokes })
         assert.ok(inSweep(course, sim.ball, 0.003))
@@ -88,7 +96,7 @@ function replay(record: typeof log, hz: number, interrupt: boolean, patch?: type
   assert.equal(total(round, 0), record.total)
   assert.equal(round.stage, 'final')
   assert.ok(validateSave(round, true))
-  return { trace, drops }
+  return { trace, drops, penalties }
 }
 test('Grand Tour with free relief in Rio keeps identical stops, lies, spin, events and scores on reload at 30/60/120 Hz', () => {
   const reference = replay(log, 120, false, afterDrop)
@@ -102,4 +110,12 @@ test('Unedited keyboard round on Pages retains the same free drops, events and s
   const reference = replay(live, 120, false)
   assert.deepEqual(reference.drops, [{ id: 'sun-vault', stroke: 1 }])
   for (const hz of [30, 60, 120]) assert.deepEqual(replay(live, hz, true), reference)
+})
+
+test('Tokyo and Rio restore the previous lie and charge just one penalty each in the released Pages round', () => {
+  const reference = replay(release, 120, false)
+  assert.deepEqual(reference.penalties, ['neon-cascade', 'sugarloaf'])
+  assert.equal(reference.trace.length, 44)
+  assert.equal(release.total, 46)
+  for (const hz of [30, 60, 120]) assert.deepEqual(replay(release, hz, true), reference)
 })

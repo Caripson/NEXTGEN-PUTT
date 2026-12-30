@@ -1,0 +1,198 @@
+{
+  "renderer": "WebKit 26.0, High. Test capture in development. Visible canvas 1032 x 596, vector buffer 1548 x 894.",
+  "clock": "Kinderdijk, seeded round 26559926. Gate speed 205 deg/s. Ball and camera focus shifted to z = -4.8 m. Start at t = 1 s, move forward by 0.0167 s. Hold the frame, then disable object blur at the same time.",
+  "metric": "Ink counts nonzero mask samples. Fast counts estimated displacements above 2 vector-buffer pixels. Max is measured in that buffer, rows from the bottom. For frames with no motion the pass is skipped.",
+  "samples": [
+    {
+      "name": "first",
+      "enabled": true,
+      "width": 1548,
+      "height": 894,
+      "candidates": 6,
+      "moving": 0,
+      "ink": 0,
+      "fast": 0,
+      "max": 0,
+      "top": 894,
+      "bottom": 0,
+      "calls": 152,
+      "screen": true
+    },
+    {
+      "name": "moving",
+      "enabled": true,
+      "width": 1548,
+      "height": 894,
+      "candidates": 6,
+      "moving": 6,
+      "ink": 64947,
+      "fast": 43159,
+      "max": 10.797328237919334,
+      "top": 578,
+      "bottom": 893,
+      "calls": 106,
+      "screen": true
+    },
+    {
+      "name": "still",
+      "enabled": true,
+      "width": 1548,
+      "height": 894,
+      "candidates": 6,
+      "moving": 0,
+      "ink": 0,
+      "fast": 0,
+      "max": 0,
+      "top": 894,
+      "bottom": 0,
+      "calls": 152,
+      "screen": true
+    },
+    {
+      "name": "disabled",
+      "enabled": false,
+      "width": 1548,
+      "height": 894,
+      "candidates": 0,
+      "moving": 0,
+      "ink": 0,
+      "fast": 0,
+      "max": 0,
+      "top": 894,
+      "bottom": 0,
+      "calls": 100,
+      "screen": true
+    }
+  ],
+  "culling": {
+    "metric": "Prior A/B test in WebKit. Fixed game camera at the tee, tick 354 then 356. Submitted moving objects and mask samples above 0.63 vector-buffer pixels, same threshold for both builds.",
+    "holes": [
+      {
+        "course": "tylosand",
+        "before": 8,
+        "after": 5,
+        "beforeMask": 204,
+        "afterMask": 204
+      },
+      {
+        "course": "stockholm",
+        "before": 7,
+        "after": 7,
+        "beforeMask": 20443,
+        "afterMask": 20443
+      },
+      {
+        "course": "vik",
+        "before": 5,
+        "after": 5,
+        "beforeMask": 334,
+        "afterMask": 334
+      },
+      {
+        "course": "kinderdijk",
+        "before": 6,
+        "after": 6,
+        "beforeMask": 11351,
+        "afterMask": 11351
+      },
+      {
+        "course": "madeira",
+        "before": 0,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "wadi",
+        "before": 0,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "kyoto",
+        "before": 0,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "singapore",
+        "before": 2,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "krabi",
+        "before": 12,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "sun-vault",
+        "before": 6,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "jade-hollow",
+        "before": 0,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "crown-keep",
+        "before": 5,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "aurora-pass",
+        "before": 8,
+        "after": 2,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "neon-cascade",
+        "before": 32,
+        "after": 25,
+        "beforeMask": 6577,
+        "afterMask": 6577
+      },
+      {
+        "course": "sands-of-time",
+        "before": 3,
+        "after": 2,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "cenote-dive",
+        "before": 0,
+        "after": 0,
+        "beforeMask": 0,
+        "afterMask": 0
+      },
+      {
+        "course": "heather-loop",
+        "before": 10,
+        "after": 7,
+        "beforeMask": 13,
+        "afterMask": 13
+      },
+      {
+        "course": "sugarloaf",
+        "before": 24,
+        "after": 22,
+        "beforeMask": 6522,
+        "afterMask": 6522
+      }
+    ]
+  }
+}

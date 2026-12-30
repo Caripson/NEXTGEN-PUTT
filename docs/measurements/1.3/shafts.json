@@ -1,0 +1,139 @@
+{
+  "renderer": "WebKit 26.0, High, 1032 x 596",
+  "clock": "Quick round, tee, fixed wind seed 26559926, tick 354, camera reset. WebGL RGBA readback before UI. Repeat = off to off. On = off to on.",
+  "metric": "Greatest absolute RGB channel change in 8 bit units per pixel. Counts for >=2 (visible), >=8 (large), and maximum and mean over all pixels.",
+  "samples": [
+    {
+      "place": "krabi",
+      "name": "repeat",
+      "visible": 1,
+      "large": 0,
+      "max": 3,
+      "total": 615072,
+      "mean": 0.00010893033661099838,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "krabi",
+      "name": "on",
+      "visible": 326666,
+      "large": 268328,
+      "max": 88,
+      "total": 615072,
+      "mean": 10.177722282919722,
+      "gl": 0,
+      "air": 0.75
+    },
+    {
+      "place": "wadi",
+      "name": "repeat",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "wadi",
+      "name": "on",
+      "visible": 309842,
+      "large": 232870,
+      "max": 67,
+      "total": 615072,
+      "mean": 9.850757309713334,
+      "gl": 0,
+      "air": 0.74
+    },
+    {
+      "place": "kyoto",
+      "name": "repeat",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "kyoto",
+      "name": "on",
+      "visible": 331057,
+      "large": 251589,
+      "max": 67,
+      "total": 615072,
+      "mean": 9.477693668383539,
+      "gl": 0,
+      "air": 1.26
+    },
+    {
+      "place": "jade-hollow",
+      "name": "repeat",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "jade-hollow",
+      "name": "on",
+      "visible": 306959,
+      "large": 115539,
+      "max": 46,
+      "total": 615072,
+      "mean": 4.850767064668852,
+      "gl": 0,
+      "air": 0.73548
+    },
+    {
+      "place": "cenote-dive",
+      "name": "repeat",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "cenote-dive",
+      "name": "on",
+      "visible": 318023,
+      "large": 218141,
+      "max": 32,
+      "total": 615072,
+      "mean": 5.506844727121377,
+      "gl": 0,
+      "air": 1.135
+    },
+    {
+      "place": "aurora-pass",
+      "name": "repeat",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    },
+    {
+      "place": "aurora-pass",
+      "name": "on",
+      "visible": 0,
+      "large": 0,
+      "max": 0,
+      "total": 615072,
+      "mean": 0,
+      "gl": 0,
+      "air": 0
+    }
+  ]
+}

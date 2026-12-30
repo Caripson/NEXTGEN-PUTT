@@ -1,0 +1,38 @@
+{
+  "browser": "Chromium 141.0.7390.37",
+  "mode": "SwiftShader WebGL 2 and WebGPU at matching field times",
+  "particles": 4096,
+  "times": [
+    0,
+    2.4,
+    8,
+    19.5,
+    31.25
+  ],
+  "measurements": [
+    {
+      "name": "rain",
+      "maxMetres": 0.00000762939453125,
+      "maxMetresPerSecond": 2.980232238769531e-7,
+      "maxBrightness": 0
+    },
+    {
+      "name": "snow",
+      "maxMetres": 0.00000762939453125,
+      "maxMetresPerSecond": 0.0000027418136596679688,
+      "maxBrightness": 0
+    },
+    {
+      "name": "dust",
+      "maxMetres": 0.00000434582856501536,
+      "maxMetresPerSecond": 0.0000035697223746452074,
+      "maxBrightness": 0.000002562999725341797
+    },
+    {
+      "name": "spray",
+      "maxMetres": 0.000004264961199760036,
+      "maxMetresPerSecond": 7.996802249550068e-7,
+      "maxBrightness": 0
+    }
+  ]
+}

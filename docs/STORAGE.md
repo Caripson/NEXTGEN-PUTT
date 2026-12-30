@@ -4,6 +4,8 @@
 
 Spelet använder webbläsarens localStorage och IndexedDB. Med ditt godkännande använder spelet också en kaka för introduktionsfilmen. Spelet gör inga analysanrop och skickar inga slag eller spelnamn till en server. Filerna för spelet hämtas från webbplatsen där det körs. Den som driver webbplatsen hanterar vanliga HTTP-anrop. Länkar till GitHub och PayPal öppnar en annan webbplats när du följer dem. Betalning sker helt hos PayPal.
 
+Spelet läser tillgänglig information om grafikdrivrutinen lokalt för att välja hur vädret ska beräknas. Uppgiften sparas aldrig och skickas aldrig vidare. Om du väljer **Exportera bildtider** får du en fil på din egen enhet.
+
 ## Vad som kan sparas
 
 | Funktion | Innehåll | Lagring |

@@ -1,0 +1,1010 @@
+[
+  {
+    "id": "tylosand",
+    "name": "Air · swash",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 969,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          115,
+          23,
+          3,
+          57
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          278,
+          88,
+          8,
+          50
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          273,
+          103,
+          18,
+          86
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stockholm",
+    "name": "Air · birch",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 103,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          56,
+          41,
+          29,
+          113
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          93,
+          44,
+          9,
+          102
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          31,
+          29,
+          15,
+          105
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "vik",
+    "name": "Air · spindrift",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 2246,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          39300,
+          19146,
+          1182,
+          81
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          29020,
+          6106,
+          588,
+          57
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          24021,
+          9137,
+          69,
+          61
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kinderdijk",
+    "name": "Air · down",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 145,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          217,
+          107,
+          27,
+          92
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          134,
+          74,
+          28,
+          124
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          126,
+          81,
+          39,
+          106
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "madeira",
+    "name": "Air · bracts",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 89,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          310,
+          236,
+          168,
+          164
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          16,
+          12,
+          7,
+          94
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          249,
+          197,
+          141,
+          139
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wadi",
+    "name": "Air · ochre",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 1345,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          21414,
+          6563,
+          403,
+          52
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          4606,
+          23,
+          0,
+          13
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          24796,
+          1635,
+          0,
+          18
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kyoto",
+    "name": "Air · cherry",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 215,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          167,
+          134,
+          96,
+          134
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          63,
+          48,
+          36,
+          139
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          31,
+          21,
+          15,
+          133
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "singapore",
+    "name": "Air · haze",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 44,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          22645,
+          4122,
+          0,
+          25
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          35035,
+          6034,
+          0,
+          18
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          24454,
+          5506,
+          0,
+          25
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "krabi",
+    "name": "Air · lagoon",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 1048,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          233,
+          28,
+          2,
+          44
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          2411,
+          54,
+          7,
+          41
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          582,
+          105,
+          28,
+          63
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sun-vault",
+    "name": "Air · incense",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 1345,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          45658,
+          8817,
+          0,
+          24
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          39822,
+          8994,
+          1,
+          33
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          70519,
+          13987,
+          0,
+          25
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jade-hollow",
+    "name": "Air · seep",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 128,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          47,
+          27,
+          13,
+          103
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          36,
+          17,
+          0,
+          25
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          13,
+          9,
+          4,
+          68
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crown-keep",
+    "name": "Air · maple",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 142,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          805,
+          566,
+          251,
+          146
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          605,
+          482,
+          321,
+          150
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          154,
+          68,
+          32,
+          119
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "aurora-pass",
+    "name": "Air · flurry",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 1880,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          3267,
+          1253,
+          802,
+          214
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          4202,
+          1462,
+          1010,
+          220
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          4161,
+          1428,
+          980,
+          209
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "neon-cascade",
+    "name": "Air · shower",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 3031,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          5739,
+          3500,
+          1214,
+          120
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          5116,
+          3191,
+          1200,
+          131
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          5801,
+          3946,
+          1511,
+          126
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sands-of-time",
+    "name": "Air · khamsin",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 1345,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          5357,
+          120,
+          0,
+          17
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          177,
+          10,
+          0,
+          19
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          3799,
+          32,
+          0,
+          19
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cenote-dive",
+    "name": "Air · fireflies",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 224,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          14492,
+          6550,
+          1982,
+          178
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          12472,
+          4717,
+          679,
+          155
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          15903,
+          5328,
+          1111,
+          171
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "heather-loop",
+    "name": "Air · heather",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 161,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          123,
+          51,
+          16,
+          84
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          125,
+          58,
+          24,
+          101
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          189,
+          90,
+          20,
+          74
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sugarloaf",
+    "name": "Air · ipe",
+    "detail": "high",
+    "width": 980,
+    "height": 596,
+    "count": 85,
+    "visible": true,
+    "metrics": [
+      {
+        "seconds": 2.95,
+        "changed": [
+          126,
+          84,
+          30,
+          102
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 6.12,
+        "changed": [
+          206,
+          155,
+          91,
+          126
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "seconds": 10.5,
+        "changed": [
+          254,
+          192,
+          118,
+          140
+        ],
+        "repeat": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+]

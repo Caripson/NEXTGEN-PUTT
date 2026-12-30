@@ -1,0 +1,1479 @@
+{
+  "engine": "WebKit 26.0",
+  "quality": "high",
+  "animation": "fixed frame",
+  "viewport": [
+    960,
+    600
+  ],
+  "places": [
+    "tylosand",
+    "stockholm",
+    "vik",
+    "kinderdijk",
+    "madeira",
+    "wadi",
+    "kyoto",
+    "singapore",
+    "krabi",
+    "sun-vault",
+    "jade-hollow",
+    "crown-keep",
+    "aurora-pass",
+    "neon-cascade",
+    "sands-of-time",
+    "cenote-dive",
+    "heather-loop",
+    "sugarloaf"
+  ],
+  "runs": [
+    [
+      {
+        "counts": {
+          "Buffer": 284,
+          "Texture": 27,
+          "Program": 44,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 115
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 24,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 9
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 50,
+          "Shader": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 2,
+          "VertexArray": 183
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 32,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 9
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 187,
+          "Texture": 24,
+          "Program": 40,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 87
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 28,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 9
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 312,
+          "Texture": 25,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 127
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 28,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 259,
+          "Texture": 28,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 114
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 37,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 191,
+          "Texture": 25,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 7,
+          "Renderbuffer": 1,
+          "VertexArray": 63
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 28,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 279,
+          "Texture": 28,
+          "Program": 53,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 128
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 17,
+          "Program": 19,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 211,
+          "Texture": 26,
+          "Program": 38,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 91
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 19,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 287,
+          "Texture": 29,
+          "Program": 54,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 125
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 21,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 449,
+          "Texture": 28,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 199
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 35,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 189
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 40,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 635,
+          "Texture": 30,
+          "Program": 89,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 276
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 45,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 437,
+          "Texture": 29,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 190
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 332,
+          "Texture": 27,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 134
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 381,
+          "Texture": 28,
+          "Program": 66,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 183
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 32,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 429,
+          "Texture": 28,
+          "Program": 74,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 201
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 42,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 585,
+          "Texture": 30,
+          "Program": 82,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 259
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 475,
+          "Texture": 30,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 208
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      }
+    ],
+    [
+      {
+        "counts": {
+          "Buffer": 284,
+          "Texture": 26,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 116
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 52,
+          "Shader": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 2,
+          "VertexArray": 184
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 34,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 187,
+          "Texture": 24,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 87
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 312,
+          "Texture": 25,
+          "Program": 47,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 127
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 259,
+          "Texture": 28,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 114
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 38,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 191,
+          "Texture": 25,
+          "Program": 40,
+          "Shader": 0,
+          "Framebuffer": 7,
+          "Renderbuffer": 1,
+          "VertexArray": 63
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 279,
+          "Texture": 28,
+          "Program": 54,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 128
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 17,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 211,
+          "Texture": 26,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 91
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 287,
+          "Texture": 29,
+          "Program": 55,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 125
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 22,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 449,
+          "Texture": 28,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 199
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 36,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 189
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 635,
+          "Texture": 30,
+          "Program": 89,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 276
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 45,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 437,
+          "Texture": 29,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 190
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 332,
+          "Texture": 27,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 134
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 381,
+          "Texture": 28,
+          "Program": 66,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 183
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 32,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 429,
+          "Texture": 28,
+          "Program": 74,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 201
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 42,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 585,
+          "Texture": 30,
+          "Program": 82,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 259
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 475,
+          "Texture": 30,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 208
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      }
+    ],
+    [
+      {
+        "counts": {
+          "Buffer": 284,
+          "Texture": 26,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 116
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 52,
+          "Shader": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 2,
+          "VertexArray": 184
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 34,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 187,
+          "Texture": 24,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 87
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 312,
+          "Texture": 25,
+          "Program": 47,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 127
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 259,
+          "Texture": 28,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 114
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 38,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 191,
+          "Texture": 25,
+          "Program": 40,
+          "Shader": 0,
+          "Framebuffer": 7,
+          "Renderbuffer": 1,
+          "VertexArray": 63
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 279,
+          "Texture": 28,
+          "Program": 54,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 128
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 17,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 211,
+          "Texture": 26,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 91
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 287,
+          "Texture": 29,
+          "Program": 55,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 125
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 22,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 449,
+          "Texture": 28,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 199
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 36,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 189
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 635,
+          "Texture": 30,
+          "Program": 89,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 276
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 45,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 437,
+          "Texture": 29,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 190
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 332,
+          "Texture": 27,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 134
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 381,
+          "Texture": 28,
+          "Program": 66,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 183
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 32,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 429,
+          "Texture": 28,
+          "Program": 74,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 201
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 42,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 585,
+          "Texture": 30,
+          "Program": 82,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 259
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 475,
+          "Texture": 30,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 208
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      }
+    ],
+    [
+      {
+        "counts": {
+          "Buffer": 284,
+          "Texture": 26,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 116
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 52,
+          "Shader": 0,
+          "Framebuffer": 9,
+          "Renderbuffer": 2,
+          "VertexArray": 184
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 34,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 187,
+          "Texture": 24,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 87
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 30,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 312,
+          "Texture": 25,
+          "Program": 47,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 127
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 259,
+          "Texture": 28,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 114
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 38,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 191,
+          "Texture": 25,
+          "Program": 40,
+          "Shader": 0,
+          "Framebuffer": 7,
+          "Renderbuffer": 1,
+          "VertexArray": 63
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 29,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 279,
+          "Texture": 28,
+          "Program": 54,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 128
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 17,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 211,
+          "Texture": 26,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 91
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 20,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 287,
+          "Texture": 29,
+          "Program": 55,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 125
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 22,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 449,
+          "Texture": 28,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 199
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 36,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 405,
+          "Texture": 26,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 189
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 41,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 635,
+          "Texture": 30,
+          "Program": 89,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 276
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 45,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 437,
+          "Texture": 29,
+          "Program": 70,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 190
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 332,
+          "Texture": 27,
+          "Program": 48,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 134
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 18,
+          "Program": 39,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 381,
+          "Texture": 28,
+          "Program": 66,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 183
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 19,
+          "Program": 32,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 429,
+          "Texture": 28,
+          "Program": 74,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 201
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 42,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 585,
+          "Texture": 30,
+          "Program": 82,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 259
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 20,
+          "Program": 49,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      },
+      {
+        "counts": {
+          "Buffer": 475,
+          "Texture": 30,
+          "Program": 69,
+          "Shader": 0,
+          "Framebuffer": 8,
+          "Renderbuffer": 1,
+          "VertexArray": 208
+        },
+        "carried": {
+          "Buffer": 18,
+          "Texture": 21,
+          "Program": 46,
+          "Shader": 0,
+          "Framebuffer": 6,
+          "Renderbuffer": 0,
+          "VertexArray": 10
+        }
+      }
+    ]
+  ]
+}

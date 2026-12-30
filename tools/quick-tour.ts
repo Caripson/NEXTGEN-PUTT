@@ -13,7 +13,7 @@ import { titles } from '../src/course/catalog'
 import { strokeCount } from '../src/lang/counts'
 import { sv } from '../src/lang/sv'
 import { active, seedFor, type Round } from '../src/rules/match'
-import { simulate } from '../src/simulation/physics'
+import { nextLie, simulate } from '../src/simulation/physics'
 import { deadZone, exponent } from '../src/input/pull'
 
 const {
@@ -80,6 +80,15 @@ async function dragTo(yaw: number, power: number) {
       { timeout: 15000 },
     )
     .toBeLessThan(0.25)
+  // The target angle updates immediately. The shot camera turns smoothly
+  // towards it and the player can start pulling during that turn. For this
+  // test a vertical pull must start from a settled, straight-ahead view.
+  await expect
+    .poll(
+      () => grip.evaluate((el) => Math.abs(parseFloat(el.style.getPropertyValue('--shot-heading')))),
+      { timeout: 15000 },
+    )
+    .toBeLessThan(0.002)
   await grip.hover({ timeout })
   const box = await grip.boundingBox()
   assert.ok(box && box.width >= 44 && box.height >= 44)
@@ -116,8 +125,8 @@ async function dragTo(yaw: number, power: number) {
   }
   const angle = await heading()
   if (STEER === '1') {
-    assert.ok(Math.abs(normalAngle(angle - from)) > 2)
-    assert.ok(Math.abs(normalAngle(angle - yaw)) < 0.32)
+    assert.ok(Math.abs(normalAngle(angle - from)) > 2, `Steering from ${from}° to ${angle}°`)
+    assert.ok(Math.abs(normalAngle(angle - yaw)) < 0.32, `Aiming at ${yaw}°, read ${angle}°`)
   }
   const displayed = parseFloat(visible.replace(',', '.'))
   assert.ok(Math.abs(displayed / 100 - power) < 0.035, visible + ' instead of ' + power)
@@ -212,7 +221,7 @@ try {
         await grip.waitFor()
         const after = await journal()
         assert.ok(after && after.id === r.id && active(after).strokes === strokes)
-        const dest = result.outcome === 'water' ? p.from : result.ball
+        const dest = result.outcome === 'water' ? p.from : nextLie(result)
         assert.ok(
           Math.hypot(
             active(after).ball.x - dest.x,

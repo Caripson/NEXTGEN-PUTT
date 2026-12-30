@@ -2,7 +2,11 @@
 
 **[Starta Expedition](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition)** · [Hela rundan med 18 hål](https://caripson.github.io/NEXTGEN-PUTT/play/?tour=grand-tour) · [Bläddra mellan utslagen](https://caripson.github.io/NEXTGEN-PUTT/#expedition) · [Bygg om rundan](https://caripson.github.io/NEXTGEN-PUTT/play/?studio=expedition)
 
-Spela själv eller lägg till vänner och datorer på startskärmen. Välj **Lokal match → Alla 18** om ni vill kombinera [Världstour](TOUR.md) och Expedition på ett scorekort med par 72. De nio hålen i tabellen är numrerade efter den långa rundan. Startar ni direkt i Bagan är det första hålet.
+Spela själv eller lägg till vänner och datorer på startskärmen. Välj **Lokal match → Alla 18** om ni vill kombinera [Världstour](TOUR.md) och Expedition på ett scorekort med par 72. Välj var ni vill starta i förhandsvisningen.
+
+**Börja på hål 16.** Välj *Cenote Dive* och tryck **Starta Expedition**. Då spelar ni 16, 17 och 18 följt av 10–15. Hålnumret på flaggan och scorekortet följer banan. Siffran 1/9 på scorekortet visar hur långt ni har kommit i er runda.
+
+[![Hål 16 valt som start i Expedition. Välj bana nere till vänster och lägg till spelare till höger.](screens/1.3/choose-16.jpg)](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition)
 
 | Hål | Spelväg | Par | Att läsa före slaget |
 | --- | ---: | ---: | --- |

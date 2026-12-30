@@ -40,6 +40,12 @@ On slopes below 0.58 m/s the rolling model blends towards static resistance. The
 
 A water surface or off-course fall costs the stroke plus one penalty. After 18 simulated seconds, three consecutive seconds of very little displacement or a numerical fault, return the ball to its pre-shot location without a penalty stroke. A stopped ball is inert until the next command. The presentation flag lifts from the cup at close range and has no collision.
 
+### Landfall at the edge
+
+A `sand` surface on the lane uses its own rolling resistance. A ball on an out-of-play beach has already missed the lane. [Shore profiles](../src/course/shore.ts) supply the rendered dunes, beach and island heights. [Landfall](../src/replay/immersion.ts) records the first downward crossing of dry ground under the lowest playing surface, with a frame index and impact energy. From that instant the view and the recording use the dry event, a short drift of grit and the material-specific rest height. An authored pond still takes precedence.
+
+For reproducible scores the simulation continues to its loss plane. Its internal `water` outcome covers all out-of-play falls. The live sound, wake, penalty label and stored clip use the earlier dry event when present. This keeps plant and island edits out of pathfinding and shot timing. The [tests](../tests/shore.test.ts) compare an unchanged putt with and without a shore below it and check the line of sight over the deck.
+
 ### Free relief from moving obstacles
 
 The course compiler stores the maximum reach of each moving part. Courses with four or more movers also index these bounds in 1.5 m cells. An impulse that displaces the ball resumes the scan over the remaining obstacles in file order. The broad phase never changes the steps per second or the order of contacts. [The comparison on a dense course](../tests/relief.test.ts) checks complete shots and safe positions against the same geometry with the index disabled.
