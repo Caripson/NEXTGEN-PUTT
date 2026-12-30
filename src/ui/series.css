@@ -1,0 +1,497 @@
+.club-segments {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #041a2c;
+  border-radius: 14px;
+  border: 1px solid #acd9e733;
+}
+.club-segments button {
+  transition-property: filter;
+  flex: 1;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--muted);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.club-segments button[aria-pressed='true'] {
+  background: #a7efdb;
+  color: #053042;
+  font-weight: 780;
+}
+.club-friends > .club-segments {
+  margin: 14px 0 -6px;
+}
+.club-itinerary {
+  align-self: center;
+  font-size: 14px;
+  color: var(--sea);
+}
+.course-title > strong.club-hole {
+  font-size: clamp(11px, 3.4vw, 15px);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  min-width: 3em;
+}
+.club-result.panel.club-series {
+  width: min(488px, 100%);
+  padding: clamp(16px, 4vw, 24px);
+  gap: 14px;
+  border: 1px solid #b2f6f342;
+  background: linear-gradient(147deg, #10394dfc, #061f32fc 78%);
+  box-shadow: 0 16px 70px #00142180;
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+  animation: club-card-in 0.24s ease-out;
+}
+@keyframes club-card-in {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+}
+.club-series > * {
+  flex-shrink: 0;
+  min-width: 0;
+}
+.club-series .primary,
+.club-series .secondary {
+  min-height: 48px;
+  padding: 7px 12px;
+}
+.club-series .club-label {
+  margin: 0;
+  letter-spacing: 0.075em;
+  font-size: 12px;
+  font-weight: 780;
+}
+.club-card-head,
+.club-card-note,
+.club-card-note strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.club-card-head,
+.club-card-note {
+  justify-content: space-between;
+}
+.club-card-head h2 {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.club-card-head .club-segments {
+  margin-block: -5px;
+}
+.club-card-head .club-segments button {
+  min-width: 60px;
+  font-size: 13px;
+}
+.club-card-scores table {
+  table-layout: fixed;
+  width: 100%;
+  margin: 12px 0 8px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 14px;
+  text-align: center;
+  background: #051d31aa;
+}
+.club-card-scores :is(th, td) {
+  padding: 6px 0;
+  line-height: 1.24;
+  border-bottom: 1px solid #bfe6f515;
+  font-weight: 600;
+}
+.club-card-scores th:first-child {
+  text-align: left;
+  padding-inline: 9px 3px;
+  width: 25%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.club-card-scores th i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--sea);
+  margin-right: 4px;
+}
+.club-card-scores :is(th, td):last-child {
+  width: 10%;
+  background: #b6ede412;
+  font-weight: 800;
+}
+.club-card-scores thead {
+  color: var(--muted);
+  font-size: 12px;
+}
+.club-card-scores thead tr:first-child {
+  background: #ffffff0f;
+  color: var(--sea);
+}
+.club-card-scores [data-current] {
+  background: #90fff41f;
+}
+.club-card-scores tbody [data-leader] {
+  color: #ffda8b;
+}
+.club-card-scores tbody [data-left] {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+.club-card-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.club-card-note strong {
+  min-width: 0;
+  gap: 4px;
+  color: #ffda8b;
+}
+.club-card-note span {
+  flex: none;
+}
+.club-card-note bdi {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.club-series ol {
+  margin-top: -6px;
+}
+.club-series li {
+  padding-block: 5px;
+  min-height: 44px;
+}
+.club-series ol:has(li:nth-child(5)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+}
+.club-series ol:has(li:nth-child(5)) li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 9px;
+  min-height: 48px;
+}
+.club-series ol:has(li:nth-child(5)) :is(b, span) {
+  font-size: 14px;
+  margin-left: 0;
+}
+.club-series ol:has(li:nth-child(5)) span {
+  font-size: 12px;
+}
+.club-series ol:has(li:nth-child(5)) .putt-avatar {
+  grid-row: span 2;
+}
+.club-series ol:has(li:nth-child(5)) em {
+  display: none;
+}
+@media (max-width: 480px), (max-height: 600px) {
+  .club-result.panel.club-series {
+    gap: 11px;
+    padding: 15px;
+    border-radius: 19px;
+  }
+  .club-card-scores table {
+    font-size: 13px;
+  }
+  .club-card-scores :is(th, td) {
+    padding-block: 5px;
+  }
+  .club-card-head .club-segments button {
+    min-width: 55px;
+  }
+}
+@media (max-width: 365px) {
+  .club-result.panel.club-series {
+    padding: 12px;
+    gap: 9px;
+  }
+  .club-card-scores table,
+  .club-card-note {
+    font-size: 12px;
+  }
+  .club-card-scores th:first-child {
+    padding-left: 5px;
+  }
+  .club-series ol:has(li:nth-child(5)) .putt-avatar {
+    width: 28px;
+  }
+}
+.club-summary h1 {
+  margin-top: 6px;
+  font-size: clamp(26px, 6vw, 33px);
+  animation: club-won 0.48s cubic-bezier(0.15, 0.83, 0.3, 1.3);
+}
+.club-summary h1 bdi,
+.club-series li[data-winner] span {
+  color: #ffda8b;
+}
+.club-series li[data-winner] .putt-avatar {
+  outline: 2px solid #ffda8b;
+}
+@keyframes club-won {
+  from {
+    opacity: 0;
+    transform: translateY(9px) scale(0.92);
+  }
+}
+.club-reaction-switch {
+  gap: 7px;
+  color: var(--muted);
+  padding: 2px 6px;
+  font-size: 13px;
+}
+.club-cheers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.club-cheer-message {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 23px;
+}
+.club-cheer-message bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-cheers i {
+  display: inline-block;
+  font-size: 19px;
+  line-height: 1;
+  font-style: normal;
+}
+.club-celebrate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: #ffe294;
+  animation: club-won 0.4s ease-out;
+}
+.club-cheer-choices {
+  display: flex;
+  gap: 6px;
+}
+.club-cheer-choices button {
+  background: #34868930;
+  border: 1px solid #a6e2de42;
+  color: var(--ink);
+  padding: 0 12px;
+  gap: 6px;
+  font-weight: 660;
+  font-size: 14px;
+}
+.club-cheer-choices [aria-pressed='true']:disabled {
+  opacity: 1;
+  color: #aff5db;
+  border-color: #9fffd2a8;
+}
+.club-celebrate i,
+.club-cheer-choices [aria-pressed='true'] i {
+  animation: club-clap 0.36s ease-in-out 3;
+  transform-origin: 60% 75%;
+}
+@keyframes club-clap {
+  0%,
+  100% {
+    transform: rotate(0) scale(1);
+  }
+  45% {
+    transform: rotate(-20deg) scale(1.48);
+  }
+  75% {
+    transform: rotate(9deg) scale(1.06);
+  }
+}
+.club-cheers:has(.club-cheer-choices) .club-reaction-switch span {
+  display: none;
+}
+.club-cheers:has(.club-cheer-choices) .club-reaction-switch {
+  border-radius: 50%;
+  background: #ffffff0d;
+}
+.club-next-tee,
+.club-rematch {
+  display: grid;
+  gap: 10px;
+}
+.club-next-tee .next-photo {
+  min-height: 104px;
+}
+.club-next-tee .next-photo img {
+  animation: club-approach 7s ease-out both;
+}
+@keyframes club-approach {
+  from {
+    transform: scale(1.12);
+  }
+}
+.club-next-tee .primary b {
+  margin-left: -7px;
+  white-space: nowrap;
+}
+.club-rematch {
+  padding-top: 14px;
+  border-top: 1px solid #bfe6f522;
+}
+.club-rematch h2 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.club-rematch [role='status']:empty {
+  display: none;
+}
+.club-rematch p {
+  overflow-wrap: anywhere;
+  animation: club-card-in 0.2s ease-out;
+}
+.club-rematch p b,
+.club-waiting bdi {
+  color: var(--ink);
+}
+.club-series p.club-waiting {
+  padding: 10px 4px;
+  color: #ffda8b;
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.club-result-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.club-result-actions button {
+  flex: auto;
+  min-height: 44px;
+  padding-inline: 8px;
+  font-size: 14px;
+  gap: 7px;
+}
+.club-result-actions .club-exit {
+  color: var(--muted);
+}
+@media (max-width: 380px) {
+  .club-cheer-choices button {
+    padding-inline: 6px;
+    gap: 5px;
+    font-size: 13px;
+  }
+}
+.club-center .club-card-scores {
+  width: 100%;
+}
+.club-center .club-card-scores h2 {
+  font-size: 20px;
+}
+.club-card-close {
+  padding: 0;
+  border-radius: 50%;
+  background: #e7fbff14;
+}
+.club-card-head h2 {
+  margin-right: auto;
+}
+.club-live h1 span {
+  min-width: 0;
+  flex: 1;
+  text-align: right;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--sea);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.club-live li[aria-current] b {
+  color: var(--sea);
+}
+.club-live [data-status='waitingFor'] li[aria-current] b,
+.club-live:has([data-status='waitingFor']) h1 span {
+  color: #ffda8b;
+}
+@media (max-width: 365px) {
+  .club-card-head {
+    gap: 5px;
+  }
+  .club-card-head h2 {
+    font-size: 19px;
+  }
+  .club-card-head .club-segments button {
+    min-width: 46px;
+    padding-inline: 5px;
+  }
+  .club-result-actions .club-exit {
+    white-space: nowrap;
+  }
+}
+.club-result-board,
+.club-result-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+@media (orientation: landscape) and (min-width: 680px) and (max-height: 840px) {
+  .club-result.panel.club-finish {
+    display: grid;
+    width: min(870px, 100%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    column-gap: 22px;
+  }
+  .club-result-controls {
+    gap: 8px;
+  }
+  .club-result-controls .club-rematch {
+    gap: 7px;
+    padding-top: 8px;
+  }
+  .club-result-controls .club-rematch h2 {
+    font-size: 18px;
+  }
+  .club-result.panel.club-live {
+    display: grid;
+    width: min(870px, 100%);
+    grid-template-columns: minmax(0, 1.18fr) repeat(2, minmax(0, 0.5fr));
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    column-gap: 14px;
+  }
+  .club-live .club-card-scores {
+    grid-area: 1 / 1 / span 3;
+  }
+  .club-live .club-label,
+  .club-live ol {
+    grid-column: 2 / span 2;
+  }
+  .club-live ol:has(li:nth-child(5)) li {
+    min-height: 43px;
+  }
+  .club-live .primary,
+  .club-live .secondary {
+    align-self: stretch;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  .club-live .club-card-scores :is(th, td) {
+    padding-block: 4px;
+  }
+}

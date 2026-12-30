@@ -13,7 +13,8 @@ import {
   type Profile,
   type Update,
 } from '../src/online/protocol'
-import { begin, play, table, withdraw, type Room } from './round'
+import { itinerary, validLength } from '../src/online/series'
+import { begin, play, resetConsent, respond, table, withdraw, type Room } from './round'
 
 interface Env {
   CLUB: DurableObjectNamespace<Clubhouse>
@@ -52,6 +53,7 @@ interface Session {
   count: number
   code?: string
   queue?: Profile
+  rounds?: boolean
 }
 const roomKey = (code: string) => 'room:' + code
 const seatKey = (token: string) => 'seat:' + token
@@ -134,10 +136,10 @@ export class Clubhouse extends DurableObject<Env> {
   }
   private leaveRoom(room: Room, index: number) {
     this.kv.delete(seatKey(room.members[index].token))
+    const playing = room.match?.stage === 'ready' || room.series?.next !== undefined
     withdraw(room, index)
     const remaining = room.members.filter((p) => !p.left).length
-    if (!remaining || (remaining === 1 && room.match?.stage === 'ready'))
-      this.closeRoom(room, 'opponent')
+    if (!remaining || (remaining === 1 && playing)) this.closeRoom(room, 'opponent')
     else this.save(room)
   }
   private disconnect(ws: WebSocket) {
@@ -149,6 +151,7 @@ export class Clubhouse extends DurableObject<Env> {
       const member = room?.members.find((p) => p.token === s.token && !p.left)
       if (room && member) {
         member.away = Date.now()
+        resetConsent(room, member)
         this.save(room)
       }
     }
@@ -171,7 +174,8 @@ export class Clubhouse extends DurableObject<Env> {
       }
     }
     for (const [, room] of this.kv.list<Room>({ prefix: 'room:' })) {
-      if (now - room.updated > (room.match?.stage === 'final' ? finalLimit : idleLimit)) {
+      const finished = room.match?.stage === 'final' && !room.series?.next
+      if (now - room.updated > (finished ? finalLimit : idleLimit)) {
         this.closeRoom(room, 'expired')
         continue
       }
@@ -216,6 +220,7 @@ export class Clubhouse extends DurableObject<Env> {
       if (!s.joined) {
         if (cmd.type !== 'hello') return fail('invalid')
         s.joined = true
+        s.rounds = cmd.rounds === true
         const token = typeof cmd.token === 'string' && cmd.token.length === 36 ? cmd.token : undefined
         const code = cmd.code ?? (token && this.kv.get<string>(seatKey(token)))
         const saved = token && validCode(code) ? this.kv.get<Room>(roomKey(code)) : undefined
@@ -231,6 +236,8 @@ export class Clubhouse extends DurableObject<Env> {
         }
         if (saved && member && (!member.away || now - member.away <= retryWindow)) {
           delete member.away
+          resetConsent(saved, member)
+          member.rounds = s.rounds
           s.token = member.token
           s.code = saved.code
           this.send(ws, { type: 'hello', token: s.token, resumed: true })
@@ -259,7 +266,10 @@ export class Clubhouse extends DurableObject<Env> {
         if (cmd.type === 'start') {
           if (room.match || index !== 0 || room.kind !== 'private') return fail('host')
           if (room.members.length < 2 || room.members.some((p) => p.away)) return fail('waiting')
-          begin(room)
+          begin(
+            room,
+            room.members.every((p) => p.rounds),
+          )
         } else if (cmd.type === 'ready' && room.match && cmd.match === room.match.id) {
           if (room.members[index].ready) return
           room.members[index].ready = true
@@ -269,6 +279,8 @@ export class Clubhouse extends DurableObject<Env> {
           room.updated = now
           this.save(room, shot)
           return
+        } else if (cmd.type === 'next' || cmd.type === 'rematch' || cmd.type === 'react') {
+          if (!respond(room, index, cmd)) return fail('invalid')
         } else return fail('invalid')
         room.updated = now
         this.save(room)
@@ -278,11 +290,12 @@ export class Clubhouse extends DurableObject<Env> {
         return fail('invalid')
       const profile = readProfile(cmd.profile)
       if (!profile) return fail('profile')
-      const member = { ...profile, token: s.token, ready: false }
+      const member = { ...profile, token: s.token, ready: false, rounds: s.rounds }
       if (cmd.type === 'join') {
         const found = validCode(cmd.code) && this.kv.get<Room>(roomKey(cmd.code))
         if (!found || found.kind !== 'private') return fail('missing')
         if (found.match) return fail('started')
+        if (found.length && found.length > 1 && !s.rounds) return fail('invalid')
         if (found.members.length >= seatsPerRoom) return fail('full')
         found.members.push(member)
         found.updated = now
@@ -290,7 +303,11 @@ export class Clubhouse extends DurableObject<Env> {
         this.save(found)
       } else {
         const isRandom = cmd.type === 'queue'
-        if (cmd.type === 'create' && !validCourse(cmd.hole)) return fail('invalid')
+        if (cmd.type === 'create') {
+          if (!validCourse(cmd.hole)) return fail('invalid')
+          if (cmd.length !== undefined && (!validLength(cmd.length) || (!s.rounds && cmd.length > 1)))
+            return fail('invalid')
+        }
         const other = isRandom
           ? [...this.sessions].find(
               ([peer, p]) =>
@@ -305,18 +322,25 @@ export class Clubhouse extends DurableObject<Env> {
         }
         let code = randomCode()
         while (this.kv.get(roomKey(code))) code = randomCode()
+        const length = cmd.type === 'create' ? (cmd.length ?? 1) : 1
         const created: Room = {
           code,
           kind: isRandom ? 'random' : 'private',
+          length,
           hole:
-            cmd.type === 'queue' ? tourPlaces[Math.floor(Math.random() * tourPlaces.length)] : cmd.hole,
+            cmd.type === 'queue'
+              ? tourPlaces[Math.floor(Math.random() * tourPlaces.length)]
+              : length === 1
+                ? cmd.hole
+                : itinerary(length)[0],
           members: [member],
           updated: now,
         }
         if (other) {
           const [peer, waiting] = other
           created.members.unshift({ ...waiting.queue!, token: waiting.token, ready: false })
-          begin(created)
+          // A tab opened before this feature cannot acknowledge a new tee.
+          begin(created, !!s.rounds && !!waiting.rounds)
           this.assign(waiting, code)
           peer.serializeAttachment(waiting)
         }

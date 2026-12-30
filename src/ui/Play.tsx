@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
-import { OnlineTurn } from './OnlineTurn'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { OnlineScores, OnlineTurn } from './OnlineTurn'
 import { NextHole } from './NextHole'
 import { BallGrip } from './BallGrip'
 import { playableArea } from '../render/framing'
@@ -21,6 +21,8 @@ export function Play({ g }: { g: Game }) {
     p = r.players[g.displayTurn],
     w = g.wind
   const hud = useRef<HTMLElement>(null)
+  const [scores, showScores] = useState(false)
+  const series = g.online?.table?.series
   const ready = g.canHit
   useLayoutEffect(() => {
     const node = hud.current
@@ -67,9 +69,19 @@ export function Play({ g }: { g: Game }) {
       }
     >
       <div className="hud-top">
-        {g.online && <OnlineTurn g={g} />}
+        {g.online && <OnlineTurn g={g} open={() => showScores(true)} />}
         <div className="course-title glass">
-          <strong>{String(g.number).padStart(2, '0')}</strong>
+          {series && series.index >= series.holes.length ? (
+            <strong title={t.playoff}>
+              <Icon name="trophy" size={18} />
+            </strong>
+          ) : series && series.holes.length > 1 ? (
+            <strong className="club-hole">
+              {series.index + 1}/{series.holes.length}
+            </strong>
+          ) : (
+            <strong>{String(g.number).padStart(2, '0')}</strong>
+          )}
           <div>
             <b>{c.hole.name}</b>
             <span>
@@ -114,6 +126,7 @@ export function Play({ g }: { g: Game }) {
           <Icon name="pause" />
         </button>
       </div>
+      {scores && g.online?.table && <OnlineScores g={g} close={() => showScores(false)} />}
       <div className="player on-course-name" role="status">
         <b>{p.name}</b>
       </div>
@@ -255,6 +268,7 @@ export function Play({ g }: { g: Game }) {
 }
 export function Pause({ g }: { g: Game }) {
   const t = g.lang
+  const [scores, showScores] = useState(false)
   return (
     <main className="shade">
       <section className="panel compact">
@@ -273,6 +287,13 @@ export function Pause({ g }: { g: Game }) {
           <Icon name="play" />
           {t.continue}
         </button>
+        {g.online?.table && (
+          <button className="secondary" aria-haspopup="dialog" onClick={() => showScores(true)}>
+            <Icon name="list" />
+            {t.score}
+          </button>
+        )}
+        {scores && g.online?.table && <OnlineScores g={g} close={() => showScores(false)} />}
         {g.online && (
           <button className="secondary" onClick={() => g.online?.leave()}>
             <Icon name="back" />

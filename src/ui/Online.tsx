@@ -8,7 +8,10 @@ import { strokeCount } from '../lang/counts'
 import { Icon } from './Icon'
 import { Avatar } from './Avatar'
 import { LanguageButton } from './LanguageButton'
+import { OnlineCard, holesText, teeText } from './OnlineCard'
+import { LengthOptions, ReactionSwitch, SeriesResult } from './OnlineSeries'
 import './online.css'
+import './series.css'
 
 function Status({ g }: { g: Game }) {
   const n = g.online!,
@@ -117,6 +120,7 @@ function PlayerSetup({ g }: { g: Game }) {
         <Icon name="lock" size={15} />
         {t.privacy}
       </p>
+      <ReactionSwitch g={g} />
     </section>
   )
 }
@@ -189,25 +193,42 @@ function Choices({ g }: { g: Game }) {
           <Icon name="players" />
           {t.friends} <small>2–{seatsPerRoom}</small>
         </h2>
+        <LengthOptions
+          g={g}
+          value={n.length}
+          choose={(length) => {
+            n.length = length
+            g.changed()
+          }}
+        />
         <div className="club-create">
-          <select
-            aria-label={t.hole}
-            value={n.hole}
-            onChange={(e) => {
-              n.hole = originals[e.target.selectedIndex].id
-              g.changed()
-            }}
-          >
-            {originals.map((h) => (
-              <option key={h.id} value={h.id}>
-                {placeName(h.place, g.lang.studioLocations)} · {h.name}
-              </option>
-            ))}
-          </select>
+          {n.length === 1 ? (
+            <select
+              aria-label={t.hole}
+              value={n.hole}
+              onChange={(e) => {
+                n.hole = originals[e.target.selectedIndex].id
+                g.changed()
+              }}
+            >
+              {originals.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {placeName(h.place, g.lang.studioLocations)} · {h.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <strong className="club-itinerary">
+              {g.lang.tour}
+              {n.length === 18 && ' + ' + g.lang.expedition.name}
+            </strong>
+          )}
           <button
             className="secondary"
             disabled={disabled}
-            onClick={() => n.request({ type: 'create', profile: n.profile, hole: n.hole })}
+            onClick={() =>
+              n.request({ type: 'create', profile: n.profile, hole: n.hole, length: n.length })
+            }
           >
             <Icon name="plus" size={16} />
             {t.create}
@@ -314,7 +335,12 @@ function Room({ g, table }: { g: Game; table: Table }) {
         <div className="club-round">
           <Icon name="flag" />
           <div>
-            <h2>{h.name}</h2>
+            <h2>
+              {holesText(g.lang, table.length ?? 1)} ·{' '}
+              {table.length === 1 || !table.length
+                ? h.name
+                : g.lang.tour + (table.length === 18 ? ' + ' + g.lang.expedition.name : '')}
+            </h2>
             <p>
               {placeName(h.place, g.lang.studioLocations)} · Par {h.par}
             </p>
@@ -337,6 +363,7 @@ function Room({ g, table }: { g: Game; table: Table }) {
             </li>
           ))}
         </ol>
+        <p>{table.players.length > 2 ? t.groupRules : t.duelRules}</p>
         {table.you === 0 ? (
           <>
             {table.players.length < 2 && <p>{t.inviteWait}</p>}
@@ -370,16 +397,29 @@ function Starting({ g, table }: { g: Game; table: Table }) {
         <Icon name="flag" size={17} />
         {originals.find((h) => h.id === table.hole)?.name}
       </div>
-      <h1>{table.kind === 'random' ? t.found : t.starting}</h1>
-      <div className="club-duel">
-        {table.players.map((p, i) => (
-          <div key={i}>
-            <Avatar id={p.avatar} size={table.players.length > 3 ? 48 : 78} />
-            <b>{p.name}</b>
-            <small>{!p.connected ? t.away : p.ready ? '✓' : i === table.you ? t.you : '…'}</small>
-          </div>
-        ))}
-      </div>
+      <h1>
+        {table.series && (table.series.index || table.series.game > 1 || table.series.holes.length > 1)
+          ? teeText(g.lang, table.series)
+          : table.kind === 'random'
+            ? t.found
+            : t.starting}
+      </h1>
+      {table.series?.index === 0 && table.series.holes.length > 1 ? (
+        <OnlineCard g={g} />
+      ) : (
+        <div className="club-duel">
+          {table.players.map(
+            (p, i) =>
+              !p.left && (
+                <div key={i}>
+                  <Avatar id={p.avatar} size={table.players.length > 3 ? 48 : 78} />
+                  <b>{p.name}</b>
+                  <small>{!p.connected ? t.away : p.ready ? '✓' : i === table.you ? t.you : '…'}</small>
+                </div>
+              ),
+          )}
+        </div>
+      )}
       {g.onlineStarting ? (
         <>
           <progress aria-label={g.lang.loading} value={g.progress} max={1} />
@@ -390,6 +430,7 @@ function Starting({ g, table }: { g: Game; table: Table }) {
       ) : (
         <p>{t.others}</p>
       )}
+      <p>{t.scoreHint}</p>
     </section>
   )
 }
@@ -460,6 +501,12 @@ export function OnlineResult({ g }: { g: Game }) {
     r = g.round!,
     net = g.online!,
     table = net.table
+  if (table?.series)
+    return (
+      <SeriesResult key={r.id} g={g}>
+        <Status g={g} />
+      </SeriesResult>
+    )
   const reel = table && g.matchReel
   const rows = r.seats
     .map((seat, i) => ({ i, seat, player: table?.players[i] }))

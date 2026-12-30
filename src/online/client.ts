@@ -11,6 +11,7 @@ import {
   type Update,
 } from './protocol'
 import type { OriginalId } from '../course/model'
+import type { MatchLength, ResultAction } from './series'
 
 async function address() {
   // A local preview and dev server use the same local Wrangler instance.
@@ -43,6 +44,8 @@ export class Online {
   notice?: Notice
   code = ''
   hole: OriginalId = 'tylosand'
+  length: MatchLength = 1
+  reactions = true
   online = 0
   waiting = 0
   pending = false
@@ -55,6 +58,7 @@ export class Online {
   private failures = 0
   private stopped = false
   private exitNotice?: Notice
+  private reply?: ResultAction
   private generation = 0
   constructor(
     readonly profile: Profile,
@@ -106,7 +110,7 @@ export class Online {
       ws.postMessage({
         type: 'open',
         url,
-        hello: { type: 'hello', token: this.token, code: this.table?.code },
+        hello: { type: 'hello', token: this.token, code: this.table?.code, rounds: true },
       })
     } catch {
       if (generation === this.generation) this.lost()
@@ -114,6 +118,7 @@ export class Online {
   }
   private lost() {
     this.clear()
+    this.reply = undefined
     this.pending = false
     if (this.stopped) return
     if (this.token && this.failures < 7) {
@@ -143,19 +148,34 @@ export class Online {
         this.pending = false
         break
       case 'stroke':
-      case 'table':
-        this.pending = false
+      case 'table': {
+        // An opponent's reaction can arrive before our own response.
+        // Don't enable replay or send the same reply twice in that gap.
+        const { table } = event
+        const mine = table.series?.replies[table.you]
+        if (
+          this.reply &&
+          (this.reply.match !== table.match?.id ||
+            (this.reply.type === 'next' && mine?.next) ||
+            (this.reply.type === 'react' && mine?.reaction) ||
+            (this.reply.type === 'rematch' && mine?.length === this.reply.length))
+        )
+          this.reply = undefined
+        this.pending = !!this.reply
         this.queued = false
         this.notice = undefined
+        if (this.table?.match?.id !== event.table.match?.id) this.shots = []
         this.table = event.table
         if (event.type === 'stroke') this.shots.push(event)
         break
+      }
       case 'closed':
         this.reset()
         this.notice = event.reason === 'left' ? this.exitNotice : event.reason
         this.exitNotice = undefined
         break
       case 'error':
+        this.reply = undefined
         this.pending = false
         this.notice = event.reason
         break
@@ -163,6 +183,7 @@ export class Online {
     this.notify(event)
   }
   private reset() {
+    this.reply = undefined
     this.queued = this.pending = false
     this.shots = []
     this.table = undefined
@@ -185,8 +206,10 @@ export class Online {
       }
       Object.assign(this.profile, p)
     }
-    if (this.send(cmd)) this.pending = true
-    else this.lost()
+    if (this.send(cmd)) {
+      if (cmd.type === 'next' || cmd.type === 'react' || cmd.type === 'rematch') this.reply = cmd
+      this.pending = true
+    } else this.lost()
     this.notify()
   }
   leave(notice?: Notice) {

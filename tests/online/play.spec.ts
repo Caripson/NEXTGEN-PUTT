@@ -2,15 +2,22 @@ import { expect, test, type Page } from '@playwright/test'
 import jsQR from 'jsqr'
 import { consentKey, settingsKey } from '../../src/storage/consent'
 
-async function player(page: Page, path: string, name: string, errors: string[], reduced = true) {
+async function player(
+  page: Page,
+  path: string,
+  name: string,
+  errors: string[],
+  reduced = true,
+  language: 'en' | 'sv' = 'en',
+) {
   page.on('pageerror', (err) => errors.push(err.message))
   await page.addInitScript(
-    ({ consentKey, settingsKey, reduced }) => {
+    ({ consentKey, settingsKey, reduced, language }) => {
       localStorage.setItem(consentKey, JSON.stringify({ preferences: true, history: true }))
       localStorage.setItem(
         settingsKey,
         JSON.stringify({
-          language: 'en',
+          language,
           quality: 'low',
           resolution: '60',
           reduced,
@@ -21,12 +28,12 @@ async function player(page: Page, path: string, name: string, errors: string[], 
         }),
       )
     },
-    { consentKey, settingsKey, reduced },
+    { consentKey, settingsKey, reduced, language },
   )
   await page.goto(path, { waitUntil: 'domcontentloaded', timeout: 85000 })
   await expect(page.locator('.club-presence.connected')).toBeVisible()
   await expect(page.locator('.club-avatars button')).toHaveCount(10)
-  await page.getByLabel('Display name').fill(name)
+  await page.getByLabel(language === 'sv' ? 'Spelarnamn' : 'Display name').fill(name)
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 function localQueue(baseURL?: string) {
@@ -142,7 +149,7 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
   }
 })
 
-test('a typed code leads to the same final score after one friend leaves', async ({
+test('a private duel records the result, plays it back and requires both players to accept nine holes', async ({
   page,
   browser,
   baseURL,
@@ -173,33 +180,157 @@ test('a typed code leads to the same final score after one friend leaves', async
       await expect(page.locator('.club-turn')).toContainText('Your turn')
       await expect(friend.locator('.club-turn')).toContainText('Liv')
     }
-    // Two straight putts through the centre of Tylösand's capture range.
-    for (const client of [page, friend]) {
+    // Liv holes out. Noah takes one short putt and then finishes.
+    for (const [client, power] of [
+      [page, 630],
+      [friend, 20],
+      [friend, 630],
+    ] as const) {
       await expect(client.locator('.club-turn')).toContainText('Your turn')
       await client.evaluate(() => window.dispatchEvent(new Event('blur')))
       await expect(client.locator('.club-turn')).toContainText('Your turn')
-      await client.getByRole('slider').fill('630')
+      await client.getByRole('slider').fill(String(power))
       await client.locator('.dial button.primary').click()
+      if (power === 20) await expect(client.getByTestId('strokes')).toHaveText('1')
     }
     for (const client of [page, friend]) {
-      await expect(client.locator('.club-result h1')).toHaveText('Tie')
-      await expect(client.locator('.club-result li span')).toHaveText(['1 stroke', '1 stroke'])
-      await expect(button(client, 'Watch full match')).toBeVisible()
+      await expect(client.locator('.club-result h1')).toHaveText('Liv wins')
+      await expect(client.locator('.club-result li span')).toHaveText(['1 stroke', '2 strokes'])
+      await expect(button(client, 'Watch replay')).toBeVisible()
       await noSave(client)
     }
-    // Both shots were acknowledged before the local viewer starts.
-    // Watching the match must not change the live table or the result.
-    await button(page, 'Watch full match').click()
-    await expect(page.locator('.watch-title')).toContainText('Shot 2 / 2')
+    await expect(button(friend, '9 holes')).toHaveCount(0)
+    await expect(button(page, 'Congrats!')).toHaveCount(0)
+    await button(friend, 'Congrats!').click()
+    await expect(page.locator('.club-celebrate')).toContainText('Congrats!')
+    await expect(button(friend, 'Applause')).toBeDisabled()
+    await button(friend, 'Hide reactions').click()
+    await button(page, 'Applause').click()
+    await expect(friend.locator('.club-celebrate')).toHaveCount(0)
+    await button(friend, 'Show reactions').click()
+    await expect(friend.locator('.club-celebrate')).toContainText('applauds')
+    // The local replay never changes either player's vote.
+    await button(page, 'Watch replay').click()
+    await expect(page.locator('.watch-title')).toContainText('Shot 3 / 3')
     await expect(page.locator('.watch-title b')).toHaveText('Noah')
     await expect(button(page, 'Play again')).toBeVisible()
     await button(page, 'Close').click()
-    await expect(page.locator('.club-result h1')).toHaveText('Tie')
-    await expect(page.locator('.club-result li span')).toHaveText(['1 stroke', '1 stroke'])
-    await button(page, 'Back to online lobby').click()
+    await expect(page.locator('.club-result h1')).toHaveText('Liv wins')
+    await button(page, '9 holes').click()
+    await expect(button(friend, 'Yes, play 9 holes')).toHaveCount(0)
+    await button(page, 'Yes, play 9 holes').click()
+    await expect(button(friend, 'Yes, play 9 holes')).toBeVisible()
+    await expect(button(page, 'Watch replay')).toBeDisabled()
+    await button(friend, 'Yes, play 9 holes').click()
+    await expect(friend.locator('.club-turn')).toContainText('Your turn')
+    await expect(page.locator('.club-turn')).toContainText('Noah')
+    await expect(page.locator('.course-title b')).toHaveText('The Bank Shot')
+    await expect(page.locator('.club-hole')).toHaveText('1/9')
+    await button(page, 'Scorecard').click()
+    await expect(page.getByRole('table').locator('tbody td:last-child')).toHaveText(['–', '–'])
+    await expect(page.locator('.club-result li span')).toHaveText(['0 strokes', '0 strokes'])
+    await expect(page.locator('.club-cheers')).toHaveCount(0)
+    await button(page, 'Leave match').click()
     await expect(button(page, 'Create room')).toBeEnabled()
-    await expect(friend.locator('.club-result h1')).toHaveText('Tie')
-    await button(friend, 'Back to online lobby').click()
+    await expect(friend.getByRole('alert')).toContainText('other player left')
+    expect(errors).toEqual([])
+  } finally {
+    await friend.close()
+  }
+})
+
+test('a bilingual private tie automatically opens a new playoff without a rematch vote', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const friend = await browser.newPage({ baseURL, viewport: { width: 390, height: 760 } })
+  const errors: string[] = []
+  try {
+    await player(page, './play/?online', 'Liv', errors)
+    await button(page, 'Create room').click()
+    await player(
+      friend,
+      await page.getByLabel('Invitation link').inputValue(),
+      'Erik',
+      errors,
+      true,
+      'sv',
+    )
+    await button(friend, 'Gå med').click()
+    await button(page, 'Start match').click()
+    for (const client of [page, friend]) {
+      await expect(client.locator('.club-turn')).toHaveAttribute('data-status', 'turn')
+      await client.getByRole('slider').fill('630')
+      await client.locator('.dial button.primary').click()
+    }
+    await expect(page.locator('.club-result h1')).toHaveText('Tie')
+    await expect(friend.locator('.club-result h1')).toHaveText('Oavgjort')
+    await expect(page.locator('.next-photo')).toContainText('Playoff 1')
+    await expect(friend.locator('.next-photo')).toContainText('Särspel 1')
+    await expect(friend.locator('.club-rematch')).toHaveCount(0)
+    // Do not touch the continue button on either device.
+    await expect(friend.locator('.club-turn')).toContainText('Din tur')
+    await expect(page.locator('.club-turn')).toContainText('Waiting for')
+    for (const client of [page, friend]) {
+      await expect(client.locator('.course-title b')).toHaveText('The Bank Shot')
+      await expect(client.getByTestId('strokes')).toHaveText('0')
+    }
+    await button(page, 'Live scores').click()
+    await button(page, 'Leave match').click()
+    await expect(button(friend, 'Skapa rum')).toBeEnabled()
+    expect(errors).toEqual([])
+  } finally {
+    await friend.close()
+  }
+})
+
+test('an eighteen-hole room shares its length, scores and both halves of the card on a phone', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const friend = await browser.newPage({ baseURL, viewport: { width: 320, height: 568 } })
+  const errors: string[] = []
+  try {
+    const longName = 'MaximilianRosendal'
+    await player(page, './play/?online', longName, errors)
+    await button(page, '18 holes').click()
+    await expect(page.getByLabel('Choose a hole')).toHaveCount(0)
+    await button(page, 'Create room').click()
+    await player(friend, await page.getByLabel('Invitation link').inputValue(), 'Alex', errors)
+    await button(friend, 'Join room').click()
+    for (const client of [page, friend])
+      await expect(client.locator('.club-round')).toContainText('18 holes')
+    await button(page, 'Start match').click()
+    await expect(friend.locator('.club-turn')).toHaveAttribute('data-status', 'waitingFor')
+    await button(friend, 'Scorecard').click()
+    await button(friend, '10–18').click()
+    const nameCell = friend.getByRole('rowheader', { name: longName })
+    await expect(nameCell).toHaveCSS('overflow', 'hidden')
+    await expect(nameCell).toHaveCSS('text-overflow', 'ellipsis')
+    await expect(nameCell).toHaveAttribute('title', longName)
+    await expect(friend.locator('thead th').nth(1)).toHaveText('10')
+    await expect(button(friend, 'Close')).toBeInViewport({ ratio: 1 })
+    await page.getByRole('slider').fill('630')
+    await page.locator('.dial button.primary').click()
+    await expect(friend.locator('.club-result li[aria-current] b')).toHaveText('Alex')
+    await button(friend, 'Close').click()
+    await friend.getByRole('slider').fill('630')
+    await friend.locator('.dial button.primary').click()
+    await expect(page.locator('.club-series table tbody td:last-child')).toHaveText(['1', '1'])
+    await expect(friend.locator('.club-series table tbody td:last-child')).toHaveText(['1', '1'])
+    await expect(page.locator('.next-photo')).toContainText('Hole 2/18')
+    await expect(friend.locator('.club-turn')).toHaveAttribute('data-status', 'turn')
+    await button(friend, 'Pause').click()
+    await button(friend, 'Scorecard').click()
+    await expect(friend.locator('.club-card-note')).toContainText('After 1 hole')
+    await button(friend, 'Close').click()
+    await button(friend, 'Resume').click()
+    await expect(page.locator('.club-hole')).toHaveText('2/18')
+    await button(page, 'Scorecard').click()
+    await expect(page.locator('.club-live table tbody td:first-of-type')).toHaveText(['1', '1'])
+    await button(page, 'Leave match').click()
     await expect(button(friend, 'Create room')).toBeEnabled()
     expect(errors).toEqual([])
   } finally {

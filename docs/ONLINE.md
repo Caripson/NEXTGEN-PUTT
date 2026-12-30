@@ -2,10 +2,23 @@
 
 Välj [Spela online](https://caripson.github.io/NEXTGEN-PUTT/play/?online). Ange ett smeknamn på högst 18 tecken och välj en av tio figurer. Siffran online räknar anslutna spelare, inklusive dig. Kön visar hur många som just nu söker en motspelare.
 
-- **Privat rum** har plats för två till åtta personer. Värden väljer ett av de 18 originalhålen. Dela koden med sex tecken, länken eller QR-koden med dem som ska spela. En länk fyller i rumskoden. Varje besökare väljer själv när hen vill gå med. Värden startar matchen. Om värden lämnar före start tar nästa person över.
+- **Privat rum** har plats för två till åtta personer. Värden väljer ett valfritt originalhål, Världstouren med nio hål eller alla 18 hål med Expedition. Dela koden med sex tecken, länken eller QR-koden med dem som ska spela. En länk fyller i rumskoden. Varje besökare väljer själv när hen vill gå med. Alla ser matchlängden innan värden startar. Om värden lämnar före start tar nästa person över.
 - **Slumpad 1 mot 1** väljer ett av de nio hålen i Världstouren. Du kan träna i Krabi under tiden. När någon ansluter visas ett meddelande och träningen avbryts, även under ett slag eller en paus. Alla startar matchen på noll slag.
-- Ni spelar ett hål och turas om. Öppna spelarnamnet för att se ställningen eller lämna matchen. Vid ett kort nätavbrott försöker den öppna fliken återansluta i samma rum. Vänta kvar i fliken. En omladdning förlorar platsens nyckel.
-- På resultatskärmen kan du se matchen igen. Repriserna finns också i huvudmenyn under **Repriser → Matcher**. En spelare som har varit frånkopplad kan sakna enstaka slag. Då visas **Spela inspelade slag**. Reprisen påverkar varken resultatet eller andras skärmar.
+
+## Under rundan
+
+Tryck på spelarnamnet när du vill se ställningen. Du kan också välja **Scorekort** i pausmenyn. Under en längre runda syns slag per hål, par och totalen för de hål alla har spelat klart. Växla mellan **1–9** och **10–18** för att läsa hela kortet. Slagen på det pågående hålet visas för sig. Kortet stannar på din skärm medan andra spelar.
+
+Efter varje hål ser alla resultatet och nästa bana. Nedräkningen börjar på varje enhet när det sista slaget har visats. Välj **Nästa hål** för att hoppa över din egen nedräkning. Startspelaren växlar mellan hålen. Lägst antal slag sammanlagt vinner.
+
+- **Två spelare** avgör en oavgjord match med särspel på en ny bana. Ni spelar ett extra hål i taget tills någon vinner. Det gäller både privata och slumpade dueller. Vid en lång runda blir det särspel först om totalerna är lika efter sista hålet.
+- **Returmatch** i en duell kräver två ja till samma längd. I ett privat rum väljer värden längden. I en slumpmatch kan båda föreslå 1, 9 eller 18 hål. Om ni valt olika kan någon tacka ja till den andras förslag. Nästa match börjar på en ny bana med nollställda poäng. **Nej tack** tar dig till lobbyn.
+- **Reaktioner** visas bara på duellens resultatskärm. Varje spelare kan skicka en tyst applåd per hål eller gratulera vinnaren efter matchen. Det finns ingen fritextchatt. Använd **Dölj reaktioner** i lobbyn eller ögonknappen vid resultatet för att dölja dem under besöket.
+- **Tre till åtta spelare** kan dela segern. Om någon lämnar kan gruppen fortsätta så länge minst två är kvar. Spelformen bestäms när matchen startar.
+
+Vid ett kort nätavbrott försöker den öppna fliken återansluta i samma rum. Vänta kvar i fliken. En omladdning förlorar platsens nyckel. Efter ett avbrott måste ni bekräfta en eventuell returmatch på nytt.
+
+På slutresultatet kan du se matchen igen. Repriserna finns också i huvudmenyn under **Repriser → Matcher**. En spelare som har varit frånkopplad kan sakna enstaka slag. Då visas **Spela inspelade slag**. Reprisen påverkar varken resultatet eller andras skärmar.
 
 ## Utveckla lokalt
 

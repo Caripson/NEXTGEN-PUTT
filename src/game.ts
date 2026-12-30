@@ -230,8 +230,13 @@ export class Game {
   get lang() {
     return this.prefs.language === 'sv' ? sv : en
   }
+  private get onlineFlag() {
+    const series = this.online?.table?.series
+    if (series && series.holes.length > 1 && series.index < series.holes.length) return series.index + 1
+  }
   get number() {
     if (this.challenge) return this.challenge.flag
+    if (this.round?.mode === 'online' && this.onlineFlag) return this.onlineFlag
     if (this.round && ['tour', 'online', 'training'].includes(this.round.mode))
       return singleFlag(this.round.holes[this.round.index])
     if (this.round && this.round.mode !== 'quick' && this.round.mode !== 'test')
@@ -746,7 +751,9 @@ export class Game {
     try {
       const [hole] = await Promise.all([
         fetchHole(id),
-        state ? new Promise<void>((resolve) => window.setTimeout(resolve, 1800)) : undefined,
+        state && !table?.series?.index
+          ? new Promise<void>((resolve) => window.setTimeout(resolve, 1800))
+          : undefined,
       ])
       if (generation !== this.onlineGeneration) return
       const players = table ? table.players.map(golfer) : [golfer(net.profile, 0)]
@@ -875,7 +882,9 @@ export class Game {
   }
   get matchReel() {
     const r = this.parentRound ?? this.round
-    return r && this.archive.match(r.id)
+    if (!r) return
+    const series = r.mode === 'online' ? this.online?.table?.series : undefined
+    return this.archive.match(series?.id ?? r.id)
   }
   watchMatch(reel: Reel, index = 0) {
     if (this.loading || !reel.clips[index]) return
@@ -1417,7 +1426,9 @@ export class Game {
     this.previous = undefined
     this.world?.setTrace([])
     const numbered = ['local', 'tour', 'playoff'].includes(mode)
-    const flag = numbered && mode !== 'tour' ? 1 : singleFlag(holes[0])
+    const flag =
+      (mode === 'online' ? this.onlineFlag : undefined) ??
+      (numbered && mode !== 'tour' ? 1 : singleFlag(holes[0]))
     const enter = () => {
       this.setup = undefined
       this.round = createRound(mode, holes, players, this.course!, seed)
@@ -1666,6 +1677,16 @@ export class Game {
     this.persist()
     if (clip) {
       clip.completed = r.stage === 'final'
+      const series = r.mode === 'online' ? this.online?.table?.series : undefined
+      if (series) {
+        // Shot numbering starts over at each tee on the wire, but the
+        // archive plays a round (including its playoffs) as a single reel.
+        clip.roundId = series.id
+        clip.serial += series.offset
+        clip.holeIndex = series.index
+        if (series.index >= series.holes.length) clip.mode = 'playoff'
+        clip.completed = clip.completed && !series.next
+      }
       if (r.mode === 'playoff' && this.parentRound) {
         clip.roundId = this.parentRound.id
         const last = this.archive.match(clip.roundId)?.clips.at(-1)

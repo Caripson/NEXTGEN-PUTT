@@ -10,7 +10,7 @@ Spelet läser tillgänglig information om grafikdrivrutinen lokalt för att väl
 
 När du öppnar [online](ONLINE.md) ansluter spelet till en Cloudflare Worker. Den räknar anslutna spelare och spelare i kön. När du går med i kön eller ett rum skickas ditt smeknamn och din valda figur. I en match delar du också slag, bollägen och resultat med de andra spelarna. Använd ett smeknamn och dela bara rumskoden, länken eller QR-koden med dem du vill bjuda in. QR-koden skapas på din enhet.
 
-Servern håller kön och rummen medan ni spelar. Inaktiva rum rensas efter 15 minuter och slutresultat efter tre minuter vid nästa städning. En plats reserveras i 45 sekunder efter ett avbrott. Webbläsarens nyckel för återanslutning finns bara i flikens minne. Träning och onlinematcher fyller inga lokala sparplatser.
+Servern håller kön och rummen medan ni spelar. Matchlängd, scorekort och eventuella reaktioner och svar på en returmatch delas inom rummet. Reaktioner och svar rensas när nästa hål eller match börjar. Inaktiva rum rensas efter 15 minuter och slutresultat efter tre minuter vid nästa städning. En plats reserveras i 45 sekunder efter ett avbrott. Webbläsarens nyckel för återanslutning finns bara i flikens minne. Träning och onlinematcher fyller inga lokala sparplatser.
 
 Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en onlinematch kan ses igen i fliken. Spelarna kan spara egna och andras slag med smeknamn på sin enhet via **Spelhistorik** eller genom att markera en favorit. Varken inbjudan eller nyckeln för återanslutning ingår i reprisen.
 

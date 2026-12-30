@@ -6,6 +6,7 @@
     "src/simulation/*.ts",
     "src/rules/*.ts",
     "src/online/protocol.ts",
+    "src/online/series.ts",
     "src/online/socket.ts",
     "src/ai/planner.ts",
     "src/ai/worker.ts",

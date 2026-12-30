@@ -11,7 +11,7 @@ class Peer {
   inbox: Update[] = []
   wake?: () => void
   token = ''
-  async open(resume?: { token: string; code?: string }) {
+  async open(resume?: { token: string; code?: string }, rounds = true) {
     this.ws.onmessage = ({ data }) => {
       this.inbox.push(JSON.parse(data))
       this.wake?.()
@@ -20,7 +20,7 @@ class Peer {
       this.ws.onopen = () => ok()
       this.ws.onerror = () => fail(new Error('Start the local worker before running this test'))
     })
-    this.send({ type: 'hello', ...resume })
+    this.send({ type: 'hello', rounds, ...resume })
     this.token = (await this.next('hello')).token
     return this
   }
@@ -218,4 +218,139 @@ test('eight seats, host transfer and a room that closes to late arrivals', async
   assert.equal((await peers[8].next('error')).reason, 'started')
   for (const peer of peers.slice(1, 7)) peer.send({ type: 'leave' })
   assert.equal((await peers[7].next('closed')).reason, 'opponent')
+})
+
+async function ready(players: Peer[], match: string) {
+  for (const p of players) p.send({ type: 'ready', match })
+  for (const p of players)
+    await p.next('table', (e) => e.table.match?.id === match && e.table.players.every((p) => p.ready))
+}
+
+async function shoot(players: Peer[], match: string, seat: number, serial: number, power: number) {
+  players[seat].send({ type: 'shoot', match, serial, shot: { yaw: 0, power, tick: 60 } })
+  const updates = await Promise.all(players.map((p) => p.next('stroke')))
+  const { table } = updates[0]
+  assert.equal(table.match!.serial, serial + 1)
+  for (const other of updates.slice(1)) {
+    assert.deepEqual(other.table.match, table.match)
+    assert.deepEqual(other.table.series, table.series)
+  }
+  return table
+}
+
+test('two queued players tie, acknowledge the score independently and rotate on a new tee', async (t) => {
+  const a = await new Peer().open(),
+    b = await new Peer().open()
+  t.after(() => {
+    a.close()
+    b.close()
+  })
+  a.send({ type: 'queue', profile: ari })
+  await a.next('queued')
+  b.send({ type: 'queue', profile: tess })
+  let { table } = await a.next('table')
+  const match = table.match!.id
+  assert.equal(table.series?.id, match)
+  assert.equal(table.series?.holes.length, 1)
+  await ready([a, b], match)
+  const react = { type: 'react', match, reaction: 'applause' } as const
+  b.send(react)
+  assert.equal((await b.next('error')).reason, 'invalid')
+  for (let serial = 0; serial < 16; serial++)
+    table = await shoot([a, b], match, serial % 2, serial, 0.001)
+  assert.equal(table.match!.stage, 'final')
+  assert.notEqual(table.hole, table.series!.next)
+  assert.equal(table.series!.scores.length, 1)
+  assert.equal(table.series!.winner, undefined)
+  const next = table.series!.next!
+  b.send(react)
+  await a.next('table', (e) => e.table.series?.replies[1].reaction === 'applause')
+  b.send(react)
+  assert.equal((await b.next('error')).reason, 'invalid')
+  const advance = { type: 'next', match } as const
+  a.send(advance)
+  await b.next('table', (e) => e.table.series?.replies[0].next === true && e.table.match?.id === match)
+  b.send(advance)
+  const tee = (await a.next('table', (e) => e.table.series?.index === 1)).table
+  assert.equal(tee.hole, next)
+  assert.equal(tee.match!.turn, 1)
+  assert.equal(tee.match!.serial, 0)
+  assert.equal(tee.series!.offset, 16)
+  assert(tee.players.every((p) => !p.ready))
+  assert.deepEqual(tee.series!.replies, [{}, {}])
+  a.send(advance)
+  assert.equal((await a.next('error')).reason, 'invalid')
+  a.send({ type: 'leave' })
+  await b.next('closed')
+})
+
+test('host consent is reset by reconnects and a departed guest cannot accept a rematch', async (t) => {
+  const a = await new Peer().open(),
+    b = await new Peer().open()
+  t.after(() => {
+    a.close()
+    b.close()
+  })
+  a.send({ type: 'create', hole: 'tylosand', profile: ari, length: 1 })
+  const { code } = (await a.next('table')).table
+  b.send({ type: 'join', code, profile: tess })
+  await b.next('table')
+  a.send({ type: 'start' })
+  const match = (await a.next('table', (e) => !!e.table.match)).table.match!.id
+  await ready([a, b], match)
+  await shoot([a, b], match, 0, 0, 0.63)
+  await shoot([a, b], match, 1, 1, 0.02)
+  const final = await shoot([a, b], match, 1, 2, 0.63)
+  assert.equal(final.series!.winner, 0)
+  const offer = { type: 'rematch', match, length: 18 } as const
+  b.send(offer)
+  assert.equal((await b.next('error')).reason, 'invalid')
+  a.send(offer)
+  await b.next('table', (e) => e.table.series?.replies[0].length === 18)
+  const back = await new Peer().open({ token: b.token, code })
+  t.after(() => back.close())
+  const resumed = (await back.next('table')).table
+  assert.deepEqual(resumed.match, final.match)
+  assert.deepEqual(resumed.series!.replies, [{}, {}])
+  back.send(offer)
+  assert.equal((await back.next('error')).reason, 'invalid')
+  a.send(offer)
+  await back.next('table', (e) => e.table.series?.replies[0].length === 18)
+  back.send({ type: 'leave' })
+  const ended = (await a.next('table', (e) => !!e.table.players[1].departed)).table
+  assert.equal(ended.series!.winner, 0)
+  back.send(offer)
+  assert.equal((await back.next('error')).reason, 'invalid')
+  a.send({ type: 'leave' })
+  await a.next('closed')
+})
+
+test('private lengths are validated, and a legacy tab cannot strand a multi-hole room', async (t) => {
+  const host = await new Peer().open(),
+    legacy = await new Peer().open(undefined, false)
+  t.after(() => {
+    host.close()
+    legacy.close()
+  })
+  const create = { type: 'create', profile: ari, hole: 'sun-vault' } as const
+  host.send({ ...create, length: 7 } as unknown as Command)
+  assert.equal((await host.next('error')).reason, 'invalid')
+  host.send({ ...create, length: 9 })
+  const { table } = await host.next('table')
+  assert.equal(table.hole, 'tylosand')
+  assert.equal(table.length, 9)
+  legacy.send({ type: 'join', profile: tess, code: table.code })
+  assert.equal((await legacy.next('error')).reason, 'invalid')
+  host.send({ type: 'leave' })
+  await host.next('closed')
+  host.send(create)
+  const { code } = (await host.next('table')).table
+  legacy.send({ type: 'join', profile: tess, code })
+  await legacy.next('table')
+  host.send({ type: 'start' })
+  const old = (await host.next('table', (e) => !!e.table.match)).table
+  assert.equal(old.hole, create.hole)
+  assert.equal(old.series, undefined)
+  host.send({ type: 'leave' })
+  await legacy.next('closed')
 })

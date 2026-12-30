@@ -3,6 +3,7 @@ import { colors, patterns } from '../rules/styles'
 import type { Round, Seat } from '../rules/match'
 import type { Shot } from '../simulation/physics'
 import { HZ } from '../simulation/world'
+import type { MatchLength, ResultAction, Series } from './series'
 
 export const avatarCount = 10
 export const seatsPerRoom = 8
@@ -82,6 +83,7 @@ export interface Member extends Profile {
   connected: boolean
   ready: boolean
   left: boolean
+  departed?: boolean
 }
 export interface Table {
   code: string
@@ -90,16 +92,19 @@ export interface Table {
   players: Member[]
   you: number
   match?: MatchState
+  length?: MatchLength
+  series?: Series
 }
 
 export type Command =
-  | { type: 'hello'; token?: string; code?: string }
+  | { type: 'hello'; token?: string; code?: string; rounds?: boolean }
   | { type: 'ping' | 'leave' | 'start' }
   | { type: 'queue'; profile: Profile }
-  | { type: 'create'; profile: Profile; hole: OriginalId }
+  | { type: 'create'; profile: Profile; hole: OriginalId; length?: MatchLength }
   | { type: 'join'; profile: Profile; code: string }
   | { type: 'ready'; match: string }
   | { type: 'shoot'; match: string; serial: number; shot: Shot }
+  | ResultAction
 export type Failure =
   'profile' | 'missing' | 'full' | 'started' | 'host' | 'waiting' | 'turn' | 'invalid' | 'busy'
 export type Exit = 'left' | 'expired' | 'opponent' | 'notFound'
