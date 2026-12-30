@@ -7,10 +7,12 @@ import { type Point, point } from '../course/model'
 import { afterglow, shells } from '../replay/flight'
 import type { CupOrbit } from './cup-orbit'
 
-const pearl = '#ffefa6',
-  gold = '#ffa343',
-  pink = '#ff5065',
-  ice = '#56f2ff'
+import { shows, burstVelocity, type Display } from './particles/festival'
+// Indices into a four-colour venue palette, reseated without GPU uploads.
+const pearl = 3,
+  gold = 2,
+  pink = 1,
+  ice = 0
 const star = 0,
   ember = 1,
   glow = 2,
@@ -23,8 +25,7 @@ function stars() {
     shape: number[] = [],
     tints: number[] = [],
     tail: number[] = []
-  const colour = new T.Color(),
-    centre = point(),
+  const centre = point(),
     still = point()
   let seed = 19071965
   function toss() {
@@ -40,15 +41,16 @@ function stars() {
     r: number,
     life: number,
     type: number,
-    ink: string,
+    ink: number,
     alpha: number,
     delay = 0,
+    angle = 0,
+    speedScale = 0,
   ) {
     birth.push(p.x, p.y, p.z, time)
     speed.push(v.x, v.y, v.z, drag)
     shape.push(r, life, gravity, type)
-    colour.set(ink)
-    tints.push(colour.r, colour.g, colour.b, alpha)
+    tints.push(ink, angle, speedScale, alpha)
     tail.push(delay, toss())
   }
   // Two grazing waves of light spill over the lip before the rising stars.
@@ -135,6 +137,9 @@ function stars() {
         shimmer ? diamond : star,
         colour,
         1,
+        0,
+        a,
+        power,
       )
       const length = core ? 3 : crown ? 9 : 6
       for (let j = 1; j <= length; j++) {
@@ -152,6 +157,8 @@ function stars() {
           j > 3 ? gold : colour,
           0.91 - 0.65 * f,
           lag,
+          a,
+          power,
         )
       }
     }
@@ -172,7 +179,13 @@ function stars() {
 }
 
 export function fireworks() {
-  const uniforms = { clock: { value: 0 }, pixel: { value: 0 }, sizeFactor: { value: 1 } }
+  const uniforms = {
+    palette: { value: shows.krabi.lights },
+    formation: { value: shows.krabi.form },
+    clock: { value: 0 },
+    pixel: { value: 0 },
+    sizeFactor: { value: 1 },
+  }
   const mat = new T.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -182,6 +195,7 @@ export function fireworks() {
       uniform float clock;
       uniform float pixel;
       uniform float sizeFactor;
+      uniform vec3 palette[4],formation;
       attribute vec4 birth;
       attribute vec4 velocity;
       attribute vec4 shape;
@@ -196,16 +210,19 @@ export function fireworks() {
         float kind=shape.w;
         stage=vec2(kind,age);
         q=position.xy;
-        tint=ink;
+        tint=vec4(palette[int(ink.x)],ink.w);
         if(age<0.||age>=1.){
           gl_Position=vec4(2.,2.,2.,1.);
           return;
         }
         float drag=velocity.w;
+        float gravity=shape.z;
+        vec3 origin=velocity.xyz;
+        ${burstVelocity}
         float fade=exp(-drag*t);
         float flight=drag>.001?(1.-fade)/drag:t;
-        vec3 p=birth.xyz+velocity.xyz*flight;
-        p.y-=.5*shape.z*t*t;
+        vec3 p=birth.xyz+origin*flight;
+        p.y-=.5*gravity*t*t;
         vec4 mv=modelViewMatrix*vec4(p,1.);
         float px=-mv.z*pixel;
         float r=shape.x*sizeFactor;
@@ -217,7 +234,7 @@ export function fireworks() {
           mv.xy+=q*r*(.64+.79*age);
           tint.a*=1.-smoothstep(.0,1.,age);
         }else{
-          vec3 dt=velocity.xyz*fade-vec3(0.,shape.z*t,0.);
+          vec3 dt=origin*fade-vec3(0.,gravity*t,0.);
           vec3 vel=(modelViewMatrix*vec4(dt,0.)).xyz;
           vec2 dir=vel.xy-mv.xy*vel.z/min(-.01,mv.z);
           float extent=length(dir);
@@ -274,6 +291,7 @@ export function fireworks() {
     camera: T.PerspectiveCamera,
     height: number,
     orbit?: CupOrbit,
+    show: Display = shows.krabi,
   ) {
     mesh.visible = time !== undefined && time >= 0 && time < afterglow
     if (!mesh.visible) return
@@ -281,6 +299,8 @@ export function fireworks() {
     mesh.rotation.y = orbit?.fireAngle ?? 0
     const scale = orbit?.scale ?? 1
     mesh.scale.setScalar(scale)
+    uniforms.palette.value = show.lights
+    uniforms.formation.value = show.form
     uniforms.sizeFactor.value = scale
     uniforms.clock.value = time!
     uniforms.pixel.value = 2 / (height * camera.projectionMatrix.elements[5])

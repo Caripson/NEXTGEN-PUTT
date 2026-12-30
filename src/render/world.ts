@@ -5,6 +5,7 @@ import { sceneryBounds } from './clearance'
 import { tidalPalm } from './props'
 import { distance, isTrack, type Point } from '../course/model'
 import { aimMarks } from './aim'
+import { shows } from './particles/festival'
 import { shotEffects } from './shot-effects'
 import type { Motion } from '../replay/flight'
 import type { WaterEntry } from '../replay/immersion'
@@ -461,9 +462,10 @@ export class World {
         finish === undefined &&
         (['preview', 'overview', 'top'].includes(frame.view.mode) || !!frame.view.fly),
     }
-    const view = frame.entry?.dry
-      ? { ...frame.view, focus: frame.entry.centre, chase: undefined }
-      : frame.view
+    const view =
+      frame.entry?.dry && frame.view.mode === 'shot'
+        ? { ...frame.view, focus: frame.entry.centre, chase: undefined }
+        : frame.view
     const focus = this.rig.update(c, view, delta, this.w, this.h, finish)
     this.materials.skybox.preview(t.ambience ?? c.hole.conditions, this.detail === 'high')
     const entry = frame.entry
@@ -475,7 +477,9 @@ export class World {
       u.ngPondEntry.value.set(entry.origin.x, entry.origin.z, entry.t, entry.force)
       u.ngPondHeight.value.set(entry.origin.y, entry.dx, entry.dz)
     } else u.ngPondEntry.value.z = -1
+    const show = shows[(t.ambience ?? c.hole.conditions).place]
     if (finish !== undefined && this.rig.finale) {
+      u.ngColours.value = show.lights
       const orbit = this.rig.finale
       u.ngSalute.value.set(finish, Math.cos(orbit.fireAngle), -Math.sin(orbit.fireAngle), orbit.scale)
     } else u.ngSalute.value.x = -1
@@ -564,11 +568,20 @@ export class World {
       camera = this.camera
     r.info.reset()
     this.field.cut.off()
+    this.env.foreground?.off()
     // Keep camera-facing sparks out of the planar reflection pass.
     this.effects.group.visible = false
     if (!plan) this.air.reflect(r, this.scene, camera, this.detail)
-    if (!t.survey && (finish !== undefined || frame.view.mode === 'shot' || frame.view.mode === 'cup'))
-      this.field.cut.follow(camera.position, finish !== undefined ? c.cup : frame.ball)
+    if (
+      !t.survey &&
+      (finish !== undefined || frame.view.mode === 'shot' || frame.view.mode === 'cup')
+    ) {
+      const subject = finish !== undefined ? c.cup : entry?.dry ? entry.centre : frame.ball
+      this.field.cut.follow(camera.position, subject)
+      // Only clear the tall foreground. Preserve the last 1.65 m beside the
+      // subject, the terrain, shadows and the uncut planar reflection.
+      this.env.foreground?.follow(camera.position, subject, -1.65)
+    }
     this.effects.update(
       frame.motion,
       frame.ball,
@@ -580,6 +593,8 @@ export class World {
       entry,
       this.detail === 'low' || t.survey || t.reduced || this.particleMode === 'off' ? undefined : c,
       t.daylight,
+      show,
+      u.ngGust.value,
     )
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
     const lens =

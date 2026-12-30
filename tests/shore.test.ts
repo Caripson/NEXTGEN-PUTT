@@ -4,7 +4,9 @@ import { lane, original } from './helpers'
 import { compile, R, WATER, type Course } from '../src/course/geometry'
 import { part, type Place, type Part } from '../src/course/model'
 import { dryGround, oasis, copacabana } from '../src/course/shore'
-import { Flight } from '../src/replay/flight'
+import { Flight, tail, trailTicks } from '../src/replay/flight'
+import { Rig } from '../src/render/camera'
+import { v3 } from '../src/render/art'
 import { immerse, rippleTime, landfall, localEvents } from '../src/replay/immersion'
 import { Recorder } from '../src/replay/timeline'
 import { commit, createRound, settle } from '../src/rules/match'
@@ -148,4 +150,76 @@ test('The editor can add a sandy palm bank to a replay without changing the raw 
     assert.deepEqual(immerse(beach, clip, t), immerse(beach, flight, t))
   flight.write(0, startBall(beach))
   assert(!flight.impact)
+})
+
+test('The visible wake stops at first sand contact even when hidden loss ticks remain', () => {
+  const { s, f } = launch(shore('wadi'), 0.41)
+  const contact = f.impact!
+  assert(contact.frame < f.length)
+  const points: number[][] = []
+  const visit = (x: number, y: number, z: number, life: number, tick: number) =>
+    points.push([x, y, z, life, tick])
+  tail(f.live(false, false, 1), s.ball, visit)
+  const { x, y, z } = contact.event
+  assert.deepEqual(points[0].slice(0, 3), [x, y, z])
+  assert(points.every((p) => p[4] <= contact.frame))
+  assert(points[0][3] < 1)
+  f.coast = trailTicks / 120
+  const n = points.length
+  tail(f.live(false, false, 1), s.ball, visit)
+  assert.equal(points.length, n)
+})
+
+test('A chase off an open side looks over the edge of the lane at both the beach and the water', () => {
+  for (const place of ['wadi', 'tylosand', 'vik', 'krabi'] as const) {
+    for (const power of [0.28, 0.41, 0.52, 0.79]) {
+      const c = shore(place)
+      const { s, f } = launch(c, power)
+      assert.equal(s.outcome, 'water', place)
+      const impact = f.impact?.frame ?? f.length
+      const next = immerse(c, f, 0)
+      for (const [width, height] of [
+        [390, 844],
+        [1280, 720],
+      ]) {
+        const rig = new Rig()
+        for (let i = 0; i < impact + 27; i += 2) {
+          const j = i * 3
+          const focus =
+            i >= impact
+              ? next.dry
+                ? next.centre
+                : s.ball
+              : { x: f.data[j], y: f.data[j + 1], z: f.data[j + 2] }
+          rig.update(
+            c,
+            {
+              focus,
+              mode: 'shot',
+              pitch: 0,
+              zoom: 1,
+              yaw: 90,
+              locked: false,
+              reduced: false,
+              seconds: i / 120,
+            },
+            1 / 60,
+            width,
+            height,
+          )
+          if (i < impact) continue
+          const camera = rig.camera
+          const p = v3(focus).project(camera)
+          const label = [place, width, power, i].join(' ')
+          assert(camera.position.y > 0, label + ' below the board')
+          assert(Math.abs(p.x) < 0.8 && Math.abs(p.y) < 0.8 && Math.abs(p.z) < 1, label + ' framing')
+          const d = focus.x - camera.position.x
+          if (camera.position.x < 2 && focus.x > 2) {
+            const atLip = focus.y + ((camera.position.y - focus.y) * (focus.x - 2)) / d
+            assert(atLip > 0, label + ' obstructed by the deck ' + atLip)
+          }
+        }
+      }
+    }
+  }
 })

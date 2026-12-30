@@ -6,6 +6,7 @@ import * as T from 'three'
 import type { Point } from '../course/model'
 import type { Motion } from '../replay/flight'
 import type { CupOrbit } from './cup-orbit'
+import { shows } from './particles/festival'
 import { fireworks } from './fireworks'
 import { wake } from './wake'
 import { splash } from './splash'
@@ -32,10 +33,12 @@ export function shotEffects() {
     entry?: WaterEntry,
     course?: Course,
     daylight = 1,
+    show = shows[course?.hole.conditions.place ?? 'krabi'],
+    wind?: T.Vector2,
   ) {
-    trail.update(motion, head, camera, colour, height)
-    spark.update(motion?.cup, cup, camera, height, orbit)
-    drops.update(entry, camera, height)
+    trail.update(motion, head, camera, colour, height, show)
+    spark.update(motion?.cup, cup, camera, height, orbit, show)
+    drops.update(entry, camera, height, wind)
     debris.update(motion, course, daylight, camera, height)
     group.visible =
       trail.mesh.visible || spark.mesh.visible || drops.mesh.visible || debris.mesh.visible

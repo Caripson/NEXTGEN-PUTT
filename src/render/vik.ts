@@ -5,7 +5,7 @@ import * as T from 'three'
 import { Windsocks } from './objects/windsock'
 import { Relief } from './relief'
 import { Breakers, landscapeGrid } from './coast'
-import { groundShift, sceneryBounds } from './clearance'
+import { SceneryCut, groundShift, sceneryBounds } from './clearance'
 import { WATER, floorAt } from '../course/geometry'
 import { point, offset, seeded, clamp, type Point } from '../course/model'
 import { Art, place, tint } from './art'
@@ -93,10 +93,15 @@ export const vik: Designer = (course, detail) => {
     )
     ridge.peak('crag', base, 12.41 + rnd() * 4.45, 12 + rnd() * 18, rnd, 0, i % 3 !== 0)
   }
+  const shift = groundShift(course, -0.233)
+  const banks = [maxZ + 2, minZ - 1.49].map((z, i) => ({ z, sample: ashBeach(z, i, shift) }))
+  const sandAt = (p: Point) =>
+    Math.max(...banks.map(({ z, sample }) => sample(0.5 + p.x / 24, 0.5 + (p.z - z) / 13).y))
   for (const s of [-1, 1]) {
     for (let i = 0; i < (sparse ? 45 : 109); i++) {
       const origin = point((s < 0 ? minX : maxX) + s * (0.6 + rnd() * 2.68), WATER, -18 + rnd() * 23)
       const w = 0.34 + rnd() * 0.895
+      if (sandAt(origin) > WATER - 0.09) continue
       near.put(
         sparse || i % 6 ? 'stone' : 'clod',
         origin,
@@ -110,14 +115,15 @@ export const vik: Designer = (course, detail) => {
       if (i % 4 === 0) mist.patch(origin.x, origin.z, 0, w * 2.71, w * 3.94)
     }
   }
-  const shift = groundShift(course, -0.233)
-  for (let i = 0; i < 2; i++) {
-    const z = i === 0 ? maxZ + 2 : minZ - 1.49
+  for (const [i, { z }] of banks.entries()) {
     const strand = volcanicBeach(z, i, shift, sparse, land)
     group.add(strand)
     for (let j = 0; j < 95; j++) {
       const x = rnd() * 20 - 10
       const a = point(x, WATER + 0.25, z + (i === 0 ? -1 : 1) * (3.1 + rnd() * 2.9))
+      // Keep the breaker line offshore. Dense, metre-wide boulders in
+      // the ash would completely swallow a ball at the dry impact point.
+      if (sandAt(a) > WATER - 0.112) continue
       land.put(
         sparse || j % 6 ? 'stone' : 'clod',
         a,
@@ -152,12 +158,15 @@ export const vik: Designer = (course, detail) => {
     }
   }
   const vanes = new Windsocks()
+  const stands = new Art({ hex: 'basalt', rod: 'alloy' })
   for (let i = 0; i < 4; i++) {
     const q = point(minX - 0.197, WATER - 0.035, -3.42 - i * 2.88)
-    near.put('hex', place(q, 0, 0.147), 0.58, 0.72, 0.58, tint('#323848', 0.95 + 0.13 * i))
-    near.put('rod', place(q, 0, 0.524), 0.235, 0.06, 0.235, '#594e35')
-    vanes.add(near, place(q, 0, 0.5), 2.49 - 0.049 * i)
+    stands.put('hex', place(q, 0, 0.147), 0.58, 0.72, 0.58, tint('#323848', 0.95 + 0.13 * i))
+    stands.put('rod', place(q, 0, 0.524), 0.235, 0.06, 0.235, '#594e35')
+    vanes.add(stands, place(q, 0, 0.5), 2.49 - 0.049 * i)
   }
+  const flags = stands.build()
+  flags.add(vanes.build())
   const foam = mist.build()
   const birds = gulls(point(-0.618, 4.168, minZ - 6.264), 9.998, 3.17, sparse ? 3 : 7)
   group.add(
@@ -167,11 +176,12 @@ export const vik: Designer = (course, detail) => {
     land.build(false),
     near.build(),
     foam,
-    vanes.build(),
+    flags,
     birds.flock,
   )
   return {
     group,
+    foreground: new SceneryCut(flags, []),
     update(t) {
       const sec = t.reduced ? 0 : t.seconds
       vanes.update(t)
@@ -190,7 +200,7 @@ function volcanicBeach(z: number, end: number, shift: number, sparse: boolean, r
   for (let i = 0; i < (sparse ? 189 : 1300); i++) {
     const p = sample(random(), random())
     if (p.y < WATER - 0.09 || (p.y > -0.6 && random() > 0.29)) continue
-    const l = 0.044 + 0.259 * random() ** 3
+    const l = 0.028 + (p.y > WATER - 0.02 ? 0.083 : 0.259) * random() ** 3
     const c = tint(random() > 0.93 ? '#78837f' : '#474850', 0.32 + 1.27 * random())
     rocks.put(
       sparse || i % 14 ? 'stone' : 'clod',

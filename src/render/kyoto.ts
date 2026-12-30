@@ -7,7 +7,7 @@ import { gardenLamp } from './objects/gardenLamp'
 import { landscapeGrid, perimeter } from './coast'
 import { lotus } from './botany'
 import { Foliage } from './foliage'
-import { sceneryBounds } from './clearance'
+import { SceneryCut, sceneryBounds } from './clearance'
 import { batches, local, buildKit } from './objects/kit'
 import { wildlife } from './objects/wildlife'
 import { plant } from './objects/plants'
@@ -269,19 +269,14 @@ export const kyoto: Designer = (course, detail) => {
   )
   const grove = stalks.build()
   const bulbs = halos(toros)
-  group.add(bulbs.mesh, canopy.build(false))
-  buildKit(group, kit)
-  group.add(
-    paving.build(false),
-    forest.build(false),
-    garden.build(),
-    candle.build(false),
-    cedar.build(),
-    branches.build(),
-    grove,
-  )
+  // Keep the banks and pond intact when a portrait orbit passes through a grove.
+  const banks = new T.Group()
+  group.add(bulbs.mesh, banks, paving.build(false), garden.build(), candle.build(false))
+  buildKit(banks, kit)
+  banks.add(canopy.build(false), forest.build(false), cedar.build(), branches.build(), grove)
   return {
     group,
+    foreground: new SceneryCut(banks, []),
     update(t) {
       const glow = (t.ambience ?? course.hole.conditions).lights
       bulbs.update(glow * (0.139 + Math.max(0, 0.74 - t.daylight) * 1.32), t.seconds, t.reduced)

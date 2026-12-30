@@ -86,20 +86,23 @@ export class SceneryCut {
     const planes = [this.plane]
     decorations.traverse((node) => {
       if (node instanceof Mesh || node instanceof Points) {
-        for (const mat of Array.isArray(node.material) ? node.material : [node.material])
+        for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+          // A material can be shared by all the trunks in a grove.
+          if (mat.clippingPlanes?.includes(this.plane)) continue
           mat.clippingPlanes = mat.clippingPlanes?.length ? [...mat.clippingPlanes, ...planes] : planes
+        }
       }
     })
   }
   off() {
     this.plane.constant = 10000
   }
-  follow(eye: Point, ball: Point) {
+  follow(eye: Point, ball: Point, clearance = R * 1.6) {
     const n = this.plane.normal
     n.set(ball.x - eye.x, 0, ball.z - eye.z)
     if (n.lengthSq() < 1e-6) n.set(0, -1, 0)
     else n.normalize()
-    let gap = R * 1.6
+    let gap = clearance
     // A very large prop may straddle the playing surface. Cut past its full
     // footprint so the interior of a stepped pyramid is never left in mid-air.
     for (const { p, height, radius, cos, sin } of this.solids) {

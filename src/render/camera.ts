@@ -126,9 +126,12 @@ export function fitPoints(
 }
 /** Raise and shorten the boom when the sightline crosses a railing or tunnel wall. */
 function boom(c: Course, focus: Point, yaw: number, back: number, height: number) {
-  let h = height,
+  // Below the last playable layer the edge we just crossed is a floor,
+  // not a tunnel roof. Keep the camera above it as the ball drops away.
+  const drop = Math.max(0, c.bounds.minY - focus.y)
+  let h = drop ? Math.max(height, 0.48 + drop + Math.min(0.63, 1.86 * drop)) : height,
     limit = Infinity,
-    bed = focus.y - R
+    bed = drop ? c.bounds.minY : focus.y - R
   const samples = Math.max(16, Math.ceil(back / 0.11))
   for (let i = 1; i <= samples; i++) {
     const t = i / samples
@@ -164,16 +167,20 @@ function boom(c: Course, focus: Point, yaw: number, back: number, height: number
       h = Math.max(h, Math.min(back * 2.2, required))
     }
   }
+  if (drop && h > 2.65 + drop && back > 0.12) return boom(c, focus, yaw, back * 0.55, height * 0.73)
   if (limit < h && back > 0.51) return boom(c, focus, yaw, back * 0.72, Math.min(h * 0.72, limit))
   return offset(focus, yaw, -back, 0, Math.min(h, limit))
 }
 /**
  * The desired boom can be clear while the damped camera cuts the inside
  * of a turn. Clip the *actual* horizontal sightline against each overhead
- * face in barycentric space. A plane is affine, so the two ends of the
+ * or receding face in barycentric space. A plane is affine, so the two ends of the
  * clipped segment bound the entire sightline, including very thin roofs.
  */
 export function ceilingHeight(c: Course, focus: Point, eye: Point) {
+  return sightHeight(c, focus, eye, false)
+}
+function sightHeight(c: Course, focus: Point, eye: Point, fall: boolean) {
   let limit = eye.y
   const dx = eye.x - focus.x,
     dz = eye.z - focus.z
@@ -182,7 +189,9 @@ export function ceilingHeight(c: Course, focus: Point, eye: Point) {
     for (const f of cell.faces) {
       // A playable deck on another level is also a ceiling. Never duck
       // below the current playing surface when backing up a ramp.
-      if (!f.roof && Math.max(f.a.y, f.b.y, f.c.y) < focus.y + DECK + 0.18) continue
+      if (fall) {
+        if (f.roof || Math.min(f.a.y, f.b.y, f.c.y) > c.bounds.minY + 0.2) continue
+      } else if (!f.roof && Math.max(f.a.y, f.b.y, f.c.y) < focus.y + DECK + 0.18) continue
       const x = focus.x - f.a.x,
         z = focus.z - f.a.z
       const u = x * f.ux + z * f.uz,
@@ -204,6 +213,15 @@ export function ceilingHeight(c: Course, focus: Point, eye: Point) {
       }
       if (max < min || max <= 1e-6) continue
       const rise = dx * f.dx + dz * f.dz
+      if (fall) {
+        // Keep the entire radius visible above the last edge. Only an
+        // edge between the ball and eye matters, never one over the ball.
+        if (min > 1e-6) {
+          const top = planeY(f, focus.x, focus.z) - focus.y + R + 0.017
+          limit = Math.max(limit, focus.y + rise + top / (top >= 0 ? min : max))
+        }
+        continue
+      }
       const ceiling = planeY(f, focus.x, focus.z) - DECK - focus.y
       // Seen from above at its nearest edge, this is the approach to a
       // downhill putt, not a ceiling. Preserve the boom over the crest.
@@ -423,10 +441,12 @@ export class Rig {
                 (R * baseScale) / (1.665 * Math.hypot(1, eye + drop) * Math.cos(0.229) * 0.0235),
               )
             : d
-        const reach = Math.min(5.1, back + chase.back * (vertical ? 0.84 : 1))
+        const fall = clamp((c.bounds.minY - ball.y) / 0.35, 0, 1)
+        const reach = Math.min(5.1, back + chase.back * (vertical ? 0.84 : 1)) * (1 - 0.17 * fall)
         start = boom(c, ball, yaw, reach, reach * (pitch + chase.lift))
         // Preserve the projected ball position when walls force a much shorter boom.
-        const tilt = Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229 + chase.centre
+        const tilt =
+          Math.atan2(start.y - ball.y, distance(start, ball)) - 0.229 + chase.centre + 0.146 * fall
         look = offset(start, yaw, 2, 0, -2 * Math.tan(tilt))
         if (vertical && area && zoom === 1 && !frame.pitch && !frame.offsetY) {
           // Fitting the furthest direction (looking straight at the cup) keeps
@@ -515,11 +535,18 @@ export class Rig {
     if ((mode === 'shot' && !frame.fly) || mode === 'cup') {
       const d = distance(ball, cam.position)
       if (d < 6.1 && d > 0.04) {
-        const y = ceilingHeight(c, ball, cam.position)
-        if (y < cam.position.y) {
+        const fall = ball.y < c.bounds.minY && mode === 'shot'
+        const y = sightHeight(c, ball, cam.position, fall)
+        if (y !== cam.position.y) {
           // Counter-rotate so the ball stays at the same screen height.
           cam.rotateX(Math.atan2(cam.position.y - ball.y, d) - Math.atan2(y - ball.y, d))
           cam.position.y = y
+          // For a ball rolling off at almost zero speed, step closer
+          // along that same unobstructed ray instead of zooming far out.
+          if (fall && y > c.bounds.minY + 1.94) {
+            const scale = (c.bounds.minY + 1.94 - ball.y) / (y - ball.y)
+            cam.position.lerp(v3(ball), 1 - scale)
+          }
         }
       }
     }

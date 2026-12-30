@@ -1,6 +1,7 @@
 import type * as T from 'three'
 import type { Part, Conditions } from '../course/model'
 import type { Course } from '../course/geometry'
+import type { SceneryCut } from './clearance'
 import type { windAt } from '../simulation/world'
 export type Wind = ReturnType<typeof windAt>
 export type Quality = 'auto' | 'low' | 'medium' | 'high'
@@ -25,6 +26,8 @@ export interface SceneTime {
 }
 export interface Landscape {
   group: T.Group
+  /** Tall bankside props that the orbit can enter on a portrait display. */
+  foreground?: SceneryCut
   update: (time: SceneTime) => void
 }
 export type Designer = (course: Course, detail: Detail) => Landscape

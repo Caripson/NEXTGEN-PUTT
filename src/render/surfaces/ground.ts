@@ -30,6 +30,7 @@ uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
 uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
 uniform vec2 ngGust;
 uniform vec4 ngPlan,ngPondEntry,ngSalute;
+uniform vec3 ngColours[4];
 uniform vec3 ngPondHeight;
 uniform float ngDay,ngLantern,ngClock,ngWet,ngLights;
 #ifdef NG_BOUNDARY
@@ -255,9 +256,9 @@ const pigment = `
     vec2 l=origin+.83*ngSalute.yz, h=origin-.84*ngSalute.yz;
     float flash=exp(-sec*4.9)*exp(-r*r*5.7);
     float left=max(0.,sec-.54), right=max(0.,sec-.805), top=max(0.,sec-1.095);
-    vec3 incoming=vec3(.03,.38,.54)*step(.54,sec)*exp(-left*5.-dot(l,l)*1.69);
-    incoming+=vec3(.67,.111,.044)*step(.805,sec)*exp(-right*4.9-dot(h,h)*1.42);
-    incoming+=vec3(.46,.238,.052)*step(1.095,sec)*exp(-top*3.1-dot(origin,origin)*.57);
+    vec3 incoming=ngColours[0]*.561*step(.54,sec)*exp(-left*5.-dot(l,l)*1.69);
+    incoming+=ngColours[1]*.615*step(.805,sec)*exp(-right*4.9-dot(h,h)*1.42);
+    incoming+=ngColours[2]*.538*step(1.095,sec)*exp(-top*3.1-dot(origin,origin)*.57);
     incoming+=vec3(1.,.64,.18)*flash;
     base+=incoming*(.52+.64*base);
   }

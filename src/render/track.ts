@@ -513,7 +513,11 @@ export function track(
   shore.traverse((node) => {
     if (node instanceof T.Mesh && node.material.clippingPlanes) node.material.userData.footprint = plan
   })
-  objects.group.add(bases.build(), shore)
+  objects.group.add(bases.build())
+  // A cut through the foreground trees must never slice away the sand
+  // supporting a ball at landfall.
+  const cut = new SceneryCut(objects.group, c.hole.parts)
+  objects.group.add(shore)
   markLayer(objects.group, DECOR_LAYER)
   // Keep author-made islands in the same depth pass as dunes and the sea.
   // Trees and buildings retain the inspection layer's foreground treatment.
@@ -537,7 +541,7 @@ export function track(
   return {
     group: root,
     pile: makePile(root, c, detail, maps, plan),
-    cut: new SceneryCut(objects.group, c.hole.parts),
+    cut,
     plan,
     update(t: SceneTime, hidePole: boolean) {
       // Re-target the existing atlas in-place while the user is dragging.

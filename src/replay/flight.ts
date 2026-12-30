@@ -69,12 +69,14 @@ export function tail(
 ) {
   const {
     cursor,
-    track: { data, length, stride },
+    track: { data, length, stride, impact },
   } = motion
-  const last = Math.min(cursor, length)
+  // A dry hit has a visible end before the rules finish the loss. Do not
+  // draw the remaining (subterranean) samples, even while seeking a replay.
+  const last = Math.min(cursor, impact?.frame ?? length)
   const remaining = 1 - (cursor - last) / trailTicks
   if (remaining <= 0 || last <= 0) return
-  let { x, y, z } = head
+  let { x, y, z } = impact && cursor >= impact.frame ? impact.event : head
   emit(x, y, z, remaining, last, 0)
   let distance = 0
   for (let i = Math.ceil(last) - 1; i >= 0 && cursor - i < trailTicks; i--) {
