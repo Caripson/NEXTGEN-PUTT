@@ -160,6 +160,9 @@ test('The welcome practice green can show all four results using the same fixed-
   for (const a of [-54, 0, 54]) {
     const [tee, first] = putt(a, 52).frames
     assert.ok(Math.abs((Math.atan2(first.x - tee.x, tee.y - first.y) * 180) / Math.PI - a) < 1e-8)
+    const { x, y, up } = first.mark
+    assert.ok(Math.abs(Math.hypot(x, y, up) - 1) < 1e-10)
+    assert.ok(Math.abs((Math.atan2(x, -y) * 180) / Math.PI - a) < 1e-8)
   }
   assert.deepEqual(putt(-21, 45), putt(-21, 45))
 })

@@ -58,6 +58,7 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
   const ball =
     outcome?.frames[index] ??
     position(offset(lane.tee, direction, -0.47 * (draw ? (draw / 100) ** 0.72 : 0)))
+  const mark = outcome?.frames[index]?.mark ?? { x: 0, y: 0, up: 1 }
   const amount = (draw ?? power) / 100
   const lateral = Math.abs(Math.sin((direction * Math.PI) / 180))
   const gap = Math.min(10, (94 / (lateral || 0.001) - 25) / 13)
@@ -225,9 +226,17 @@ export function Practice({ t, reduced }: { t: WelcomeText; reduced: boolean }) {
                 {!outcome && (
                   <circle r="20" stroke="#fff8e4" opacity=".59" strokeWidth="1.5" fill="none" />
                 )}
-                <ellipse rx="9" ry="8" cx="4" cy="5" fill="#073b2c" opacity=".59" />
+                <circle r="9" cx="1.8" cy="2.2" fill="#073b2c" opacity=".62" />
                 <circle r={success ? R * 66 : R * 152} fill="url(#shine)" />
                 {!success && <circle r={R * 144} fill="url(#dimples)" />}
+                {!success && (
+                  <circle
+                    cx={7 * mark.x}
+                    cy={7 * mark.y}
+                    r={1.7 * Math.sqrt(Math.abs(mark.up))}
+                    fill={mark.up > 0 ? '#162f46' : '#db3a2f'}
+                  />
+                )}
               </g>
             </g>
           </svg>

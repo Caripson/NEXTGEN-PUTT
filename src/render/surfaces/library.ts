@@ -55,6 +55,7 @@ export class Materials {
   readonly water = new SeaLight()
   readonly waves = this.water.waves
   readonly uniforms = {
+    ngBall: { value: new T.Vector4(0, 0, 0, 0) },
     ngDeckMap: { value: null as T.Texture | null },
     ngDeckProjection: { value: new T.Matrix4() },
     ngDeck: { value: new T.Vector3() },

@@ -76,6 +76,7 @@ export interface Frame {
   pull?: BallPull
   meter?: number
   motion?: Motion
+  playbackRate?: number
   entry?: WaterEntry
   preview?: () => Preview | undefined
 }
@@ -619,6 +620,7 @@ export class World {
       !!frame.hidden || (!!entry && !entry.visible),
       !!entry,
       entry?.dry ? entry.origin.y : undefined,
+      this.motionBlur && !t.reduced ? (frame.playbackRate ?? 1) : 0,
     )
     const { locator, target } = this.player
     target.visible = false

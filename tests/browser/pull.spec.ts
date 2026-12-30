@@ -184,7 +184,8 @@ test('The welcome green teaches the same pull without writing a match', async ({
   await expect(page.locator('.lab-power')).toHaveText(charge)
   await page.mouse.move(x + 62, y + 45)
   const angle = (Math.atan2(-62, 45) * 180) / Math.PI
-  expect(Number(await heading.inputValue())).toBeCloseTo(angle, 1)
+  // React can commit a pointer move on the next frame, especially in WebKit.
+  await expect.poll(async () => Number(await heading.inputValue())).toBeCloseTo(angle, 1)
   const projected = await page.locator('.practice-field').evaluate((el) => {
     const centre = (selector: string) =>
       el.querySelector<SVGGElement>(selector)!.transform.baseVal.getItem(0).matrix

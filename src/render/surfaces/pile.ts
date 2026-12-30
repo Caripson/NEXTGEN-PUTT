@@ -7,7 +7,7 @@ import type { Materials } from './library'
 import type { contact } from './contact'
 import { finishOf } from '../../course/contour'
 import { groundColour } from './pigment'
-import { teeSpan } from './ground'
+import { ballContact, teeSpan } from './ground'
 
 // A repeatable field anchored in integer world cells. It must not move
 // with the eye or change as a player orbits one particular shot.
@@ -125,6 +125,7 @@ export class PilePatch {
 }
 
 const attributes = `
+${ballContact}
 attribute vec4 ngRoot, ngBed;
 attribute vec3 ngShade;
 uniform vec3 ngLie;
@@ -156,7 +157,9 @@ const blades = `
   float lift=dot(ngBed.xy,delta)+height*fibre-.00031;
   vec3 transformed=ngRoot.xyz+vec3(delta.x,lift,delta.y);
   float bright=(.61+fibre*.92)*(.67+life*.47+seed*.34)*(.886+.117*cutting);
+  vec2 ballLight=ngBallLight(ngRoot.xyz);
   ngTuft=ngShade*bright*vec3(.94+fibre*.22,.91,.779+life*.18);
+  ngTuft*=ballLight.x*mix(.56,1.,ballLight.y);
   ngFoot=vec3(ngRoot.xz,high);
 `
 

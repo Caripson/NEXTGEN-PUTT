@@ -3,7 +3,7 @@ import type { Materials } from './surfaces/library'
 import { panorama } from './surfaces/panorama'
 import { groundColour } from './surfaces/pigment'
 import { R, floorAt, patchAt, planeY, type Course } from '../course/geometry'
-import { clamp, point, type Point } from '../course/model'
+import type { Point } from '../course/model'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
 import { radialTexture, texture, v3 } from './art'
@@ -11,12 +11,46 @@ import { radialTexture, texture, v3 } from './art'
 import { colors, classic, type Style } from '../rules/styles'
 export { classic, colors, patterns, type Pattern, type Style } from '../rules/styles'
 export function patternMap(style: Style) {
-  return texture(512, 256, (ctx) => {
+  const map = texture(512, 256, (ctx) => {
     ctx.fillStyle = style.color
     ctx.fillRect(0, 0, 512, 256)
     ctx.fillStyle = style.color === colors[7] ? '#fff9e7' : '#162f46'
     ctx.strokeStyle = ctx.fillStyle
     switch (style.pattern) {
+      case 'classic': {
+        // The club flag and the alignment mark on the opposite face
+        // are different so even a half turn is visible on a small ball.
+        const ink = ctx.fillStyle
+        const accent = style.color === colors[1] ? '#fff9e7' : '#db3a2f'
+        ctx.lineWidth = 4.5
+        ctx.beginPath()
+        ctx.ellipse(128, 132, 18, 5, 0, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.fillRect(120, 94, 5, 39)
+        ctx.fillStyle = accent
+        ctx.beginPath()
+        ctx.moveTo(125, 94)
+        ctx.lineTo(151, 103)
+        ctx.lineTo(125, 113)
+        ctx.fill()
+        ctx.beginPath()
+        ctx.arc(384, 128, 6, 0, 2 * Math.PI)
+        ctx.fill()
+        ctx.fillStyle = ink
+        for (const sign of [-1, 1]) {
+          ctx.beginPath()
+          ctx.moveTo(384 + sign * 10, 124)
+          ctx.lineTo(384 + sign * 51, 128)
+          ctx.lineTo(384 + sign * 10, 132)
+          ctx.fill()
+          // Opposite off-axis dots also travel across the visible face
+          // when the putt runs sideways to the flag.
+          ctx.beginPath()
+          ctx.ellipse(356 + sign * 128, 128 + sign * 59, 12, 9, 0, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        break
+      }
       case 'stripe':
         ctx.fillRect(0, 110, 512, 36)
         break
@@ -60,6 +94,8 @@ export function patternMap(style: Style) {
         ctx.stroke()
     }
   })
+  map.wrapS = T.RepeatWrapping
+  return map
 }
 /** Latitude-correct dimple spacing baked into a reusable tangent normal map. */
 const w = 1024,
@@ -102,12 +138,57 @@ function dimples() {
   map.needsUpdate = true
   return map
 }
-type Light = Pick<Materials['uniforms'], 'ngSun' | 'ngDisc' | 'ngDay' | 'ngSky' | 'ngCapture' | 'ngWet'>
+type Light = Pick<
+  Materials['uniforms'],
+  'ngSun' | 'ngDisc' | 'ngDay' | 'ngSky' | 'ngCapture' | 'ngWet' | 'ngBall'
+>
+
+// Integrate only the rotating cover. The silhouette, highlights and contact
+// stay sharp. The exposure is centred on the sampled pose and has no history.
+const shutter = `
+uniform vec4 ngTurn;
+varying vec3 ngSphere;
+vec3 ngRotate(vec3 v,float direction){
+  return v+2.*cross(ngTurn.xyz,cross(ngTurn.xyz,v)+direction*ngTurn.w*v);
+}
+vec2 ngSurfaceUv(vec3 p){
+  return vec2(atan(p.z,-p.x)*.15915494,.5+asin(clamp(p.y,-1.,1.))*.31830989);
+}
+`
+const cover = `
+  vec4 paint=texture2D(map,vMapUv);
+  vec4 mould=texture2D(normalMap,vNormalMapUv);
+  if(ngTurn.w<1.){
+    vec3 n=normalize(ngSphere);
+    vec3 ahead=n,behind=n;
+    paint*=2.;
+    mould*=2.;
+    // Explicit gradients keep taps on either side of the UV seam sharp.
+    vec2 dx=dFdx(vMapUv),dy=dFdy(vMapUv);
+    float width=.32*length(cross(ngTurn.xyz,n));
+    if(width>max(length(dx),length(dy))){
+      dx=vec2(.5*width,0.);
+      dy=vec2(0.,width);
+    }
+    for(int i=0;i<2;i++){
+      ahead=ngRotate(ahead,1.);
+      behind=ngRotate(behind,-1.);
+      vec2 a=ngSurfaceUv(ahead),b=ngSurfaceUv(behind);
+      paint+=textureGrad(map,a,dx,dy)+textureGrad(map,b,dx,dy);
+      mould+=textureGrad(normalMap,a,dx,dy)+textureGrad(normalMap,b,dx,dy);
+    }
+    paint/=6.;
+    mould/=6.;
+  }
+  diffuseColor*=paint;
+`
 export function ballMesh(
   style: Style,
   normal = dimples(),
   light?: Light,
   bounce = new T.Vector4(0, 0, 0, 0),
+  support = new T.Vector3(0, 1, 0),
+  turn = new T.Quaternion(),
 ) {
   const m = new T.MeshStandardMaterial({
     roughness: 0.285,
@@ -121,6 +202,8 @@ export function ballMesh(
     const sun = { value: new T.Vector3(-0.37, 0.68, 0.64).normalize() }
     Object.assign(shader.uniforms, {
       ngBounce: { value: bounce },
+      ngSupport: { value: support },
+      ngTurn: { value: turn },
       ngSun: light?.ngSun ?? sun,
       ngDisc: light?.ngDisc ?? sun,
       ngDay: light?.ngDay ?? { value: 0.72 },
@@ -128,18 +211,35 @@ export function ballMesh(
       ngCapture: light?.ngCapture ?? { value: new T.Vector3() },
       ngWet: light?.ngWet ?? { value: 0 },
     })
+    shader.vertexShader =
+      'varying vec3 ngSphere;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n ngSphere=normal;',
+      )
     shader.fragmentShader =
       panorama +
-      'uniform vec3 ngSun,ngDisc;uniform float ngDay,ngWet;uniform vec4 ngBounce;\n' +
-      shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `
+      shutter +
+      'uniform vec3 ngSun,ngDisc,ngSupport;uniform float ngDay,ngWet;uniform vec4 ngBounce;\n' +
+      shader.fragmentShader
+        .replace('#include <map_fragment>', cover)
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+        vec3 dents=mould.xyz*2.-1.;
+        dents.xy*=normalScale;
+        normal=normalize(tbn*dents);
+      `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
       vec3 eyeBall=normalize(vViewPosition);
       vec3 facing=inverseTransformDirection(normal,viewMatrix);
       vec3 ray=inverseTransformDirection(reflect(-eyeBall,normal),viewMatrix);
       float cosine=clamp(dot(eyeBall,normal),0.,1.);
       float fres=pow(1.-cosine,3.);
-      float pit=texture2D(normalMap,vNormalMapUv).a;
+      float pit=mould.a;
       vec3 skylight=mix(vec3(.32,.43,.815),vec3(.69,.86,1.),ngDay);
       vec3 key=mix(vec3(1.,.51,.215),vec3(1.,.956,.791),ngDay);
       vec3 ground=mix(vec3(.135,.115,.084),ngBounce.xyz,ngBounce.w*.72);
@@ -171,16 +271,15 @@ export function ballMesh(
       outgoingLight+=diffuseColor.rgb*(.133+.078*upper)*(1.-.56*ngDay);
       // Colour from the lie falls off with height. Darken the actual
       // contact cap with the interpolated normal, independent of dimples.
-      float slope=inverseTransformDirection(vNormal,viewMatrix).y;
+      float slope=dot(inverseTransformDirection(normalize(vNormal),viewMatrix),ngSupport);
       float fill=(1.-smoothstep(-.85,.13,slope))*ngBounce.w;
       outgoingLight+=diffuseColor.rgb*ngBounce.xyz*fill*(.125+.275*ngDay);
-      outgoingLight*=1.-.74*(1.-smoothstep(-1.,-.54,slope))*ngBounce.w;
+      outgoingLight*=1.-.89*(1.-smoothstep(-1.,-.4,slope))*ngBounce.w;
       #include <opaque_fragment>
     `,
-      )
+        )
   }
   const sphere = new T.Mesh(new T.SphereGeometry(R, 56, 36), m)
-  sphere.castShadow = true
   sphere.receiveShadow = true
   return sphere
 }
@@ -205,16 +304,26 @@ export function projectPull(position: T.Vector3, camera: T.PerspectiveCamera, pu
   return { radius, scale: (k * radius) / grip.radius }
 }
 
+/** A straight line between two supported ticks can cut across a dip or
+ * crest. Follow the local face, without snapping to a different deck. */
+export function rollingHeight(ball: Ball, floorY: number) {
+  const y = floorY + R
+  return ball.ground && Math.abs(y - ball.y) < R * 0.25 ? y : ball.y
+}
+
 export function golfer(light?: Light) {
   const group = new T.Group()
+  const contact = light?.ngBall.value ?? new T.Vector4()
+  const support = new T.Vector3(0, 1, 0)
+  const axis = new T.Vector3(),
+    turn = new T.Quaternion()
   const bounce = new T.Vector4(0, 0, 0, 0),
     ink = new T.Color()
-  const ball = ballMesh(classic, undefined, light, bounce)
+  const ball = ballMesh(classic, undefined, light, bounce, support, turn)
   // A second view of the same dimpled ball stays at the true lie while
   // pulling. It shares the live paint and geometry, and never enters physics.
   const lie = new T.Mesh(ball.geometry, ball.material)
   lie.visible = false
-  lie.castShadow = true
   // Draw only the fragments occluded by scenery or rails. A copied geometry
   // with the same depth as the visible ball never paints over its dimples.
   const behind = new T.Mesh(
@@ -229,7 +338,8 @@ export function golfer(light?: Light) {
   )
   behind.renderOrder = 10
   ball.add(behind)
-  const shadow = new T.Mesh(
+  // The beach beyond the playable deck has its own landscape material.
+  const shoreShadow = new T.Mesh(
     new T.PlaneGeometry(1, 1),
     new T.MeshBasicMaterial({
       map: radialTexture([
@@ -240,12 +350,14 @@ export function golfer(light?: Light) {
       ]),
       color: '#0c1519',
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.86,
       depthWrite: false,
       polygonOffset: true,
       polygonOffsetFactor: -1,
     }),
   )
+  shoreShadow.rotation.x = -Math.PI / 2
+  shoreShadow.scale.set(0.225, 0.227, 1)
   const locator = new T.Sprite(
     new T.SpriteMaterial({
       map: radialTexture([
@@ -278,7 +390,7 @@ export function golfer(light?: Light) {
     return mesh
   })
   let lastStyle = classic
-  group.add(lie, ball, shadow, locator, target, ...ghosts)
+  group.add(lie, ball, shoreShadow, locator, target, ...ghosts)
   return {
     group,
     ball,
@@ -300,10 +412,8 @@ export function golfer(light?: Light) {
       ball.quaternion.premultiply(
         new T.Quaternion().setFromAxisAngle(axis, Math.hypot(delta.x, delta.y) / radius),
       )
-      ball.castShadow = false
       behind.visible = false
-      shadow.visible = shadow.visible && lie.visible
-      shadow.material.opacity *= size
+      contact.w *= size
     },
     update(
       c: Course,
@@ -313,13 +423,20 @@ export function golfer(light?: Light) {
       hidden: boolean,
       immersing = false,
       bank?: number,
+      rate = 1,
     ) {
       lie.visible = false
       ball.visible = !hidden
       ball.scale.setScalar(1)
-      ball.castShadow = !hidden
       ball.position.set(b.x, b.y, b.z)
       ball.quaternion.set(...b.q)
+      // One fifth of a 1/320 s exposure, in the ball's local coordinates.
+      axis.set(b.omegaX, b.omegaY, b.omegaZ)
+      const step = (rate * axis.length()) / 1600
+      if (step > 0.001) {
+        axis.normalize().applyQuaternion(turn.copy(ball.quaternion).invert())
+        turn.setFromAxisAngle(axis, step)
+      } else turn.identity()
       if (lastStyle.color !== style.color || lastStyle.pattern !== style.pattern) {
         ball.material.map?.dispose()
         ball.material.map = patternMap(style)
@@ -330,25 +447,17 @@ export function golfer(light?: Light) {
         !immersing &&
         b.y > -0.6 &&
         (Math.hypot(b.x - c.cup.x, b.z - c.cup.z) > 0.22 || b.y > c.cup.y + R * 0.9)
-      shadow.visible = !hidden && (bank !== undefined || (!immersing && !!floor))
+      shoreShadow.visible = !hidden && bank !== undefined
+      if (bank !== undefined) shoreShadow.position.set(b.x, bank + 0.009, b.z)
+      contact.set(b.x, b.y, b.z, hidden || immersing || bank !== undefined ? 0 : 1)
       bounce.w = 0
-      if (bank !== undefined) {
-        shadow.position.set(b.x, bank + 0.009, b.z)
-        shadow.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), -Math.PI / 2)
-        shadow.scale.set(0.225, 0.227, 1)
-        shadow.material.opacity = 0.86
-      } else if (floor) {
+      if (contact.w && floor) {
         const h = planeY(floor, b.x, b.z)
-        const air = clamp(b.y - h - R, 0, 1.8)
+        ball.position.y = contact.y = rollingHeight(b, h)
+        const air = contact.y - h - R
+        support.set(-floor.dx, 1, -floor.dz).normalize()
         ink.set(groundColour(c, floor, patchAt(c, b.x, h, b.z)))
         bounce.set(ink.r, ink.g, ink.b, 1 - T.MathUtils.smoothstep(air, 0, 0.33))
-        shadow.position.set(b.x - 0.004, h + 0.0015, b.z + 0.009)
-        shadow.quaternion.setFromUnitVectors(
-          new T.Vector3(0, 0, 1),
-          v3(point(-floor.dx, 1, -floor.dz)).normalize(),
-        )
-        shadow.scale.set(0.213 + air * 0.24, 0.226 + air * 0.24, 1)
-        shadow.material.opacity = 0.94 / (1 + air * 2.7)
       }
       ghosts.forEach((g, i) => {
         const other = others[i]

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compile, phaseAt } from '../src/course/geometry'
+import { R, compile, phaseAt } from '../src/course/geometry'
 import { active, commit, createRound, seedFor, settle } from '../src/rules/match'
 import { Archive, MAX_ARCHIVE_BYTES } from '../src/replay/archive'
 import { summaries, unpack, type PackedHole } from '../src/replay/packed'
@@ -9,11 +9,12 @@ import {
   Recorder,
   challengeRound,
   highlight,
+  interpolateBall,
   sample,
   trace,
   type Clip,
 } from '../src/replay/timeline'
-import { step } from '../src/simulation/physics'
+import { launch, startBall, step } from '../src/simulation/physics'
 import { DT, daylightAt, windAt } from '../src/simulation/world'
 import { Database } from '../src/storage/database'
 import { original } from './helpers'
@@ -38,6 +39,50 @@ function record() {
   settle(r, s, r.serial)
   return { r, s, clip, c, poses }
 }
+test('A fast level putt rolls exactly one turn per circumference, including between ticks', () => {
+  const hole = original('tylosand')
+  hole.conditions.wind = 0
+  const c = compile(hole)
+  const s = launch(c, startBall(c), { yaw: 0, power: 1, tick: 0 }, 7)
+  for (let i = 0; i < 21; i++) {
+    const from = structuredClone(s.ball)
+    step(c, s)
+    for (const t of [0, 0.13, 0.25, 0.58, 0.875, 1]) {
+      const b = interpolateBall(from, s.ball, t)
+      const angle = (b.z - c.tee.z) / R
+      assert.ok(Math.abs(b.y - c.tee.y - R) < 1e-10)
+      assert.ok(Math.abs(b.q[0] - Math.sin(angle / 2)) < 1e-10)
+      assert.ok(Math.abs(b.q[3] - Math.cos(angle / 2)) < 1e-10)
+      assert.ok(Math.abs(b.omegaX * R * DT - (s.ball.z - from.z)) < 1e-10)
+    }
+  }
+})
+
+test('A replay seek shows the live rotation and centre at the same fraction of each tick', () => {
+  const { clip, poses } = record()
+  for (let i = poses.length - 2; i >= 0; i--) {
+    const t = (i % 7) / 7
+    const live = interpolateBall(poses[i], poses[i + 1], t)
+    const { ball } = sample(clip, i + t)
+    assert.ok(live.q.every((v, n) => Math.abs(v - ball.q[n]) < 1e-6))
+    for (const k of ['x', 'y', 'z'] as const) assert.ok(Math.abs(live[k] - ball[k]) < 2e-6)
+    for (const k of ['omegaX', 'omegaY', 'omegaZ'] as const)
+      assert.ok(Math.abs(live[k] - ball[k]) < 5e-5)
+    assert.ok(Math.abs(Math.hypot(...ball.q) - 1) < 1e-12)
+  }
+})
+
+test('A sign change in the recorded quaternion does not spin a stationary ball', () => {
+  const c = compile(original('tylosand'))
+  const a = startBall(c)
+  const b = startBall(c)
+  b.q = [0, 0, 0, -1]
+  const middle = interpolateBall(a, b, 0.5)
+  assert.deepEqual(middle.q, a.q)
+  assert.equal(Math.hypot(middle.omegaX, middle.omegaY, middle.omegaZ), 0)
+  assert.deepEqual(b.q, [0, 0, 0, -1])
+})
+
 test('Timeline preserves pose, rotation, sound, daylight, wind and moving parts without stepping the match', () => {
   const { r, s, clip, c, poses } = record()
   const frozen = structuredClone(r),

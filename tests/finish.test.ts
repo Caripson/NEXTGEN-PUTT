@@ -11,6 +11,25 @@ import { Rig } from '../src/render/camera'
 import { CupOrbit } from '../src/render/cup-orbit'
 import { shotEffects } from '../src/render/shot-effects'
 import { wake } from '../src/render/wake'
+import { rollingHeight } from '../src/render/ball'
+import { interpolateBall } from '../src/replay/timeline'
+
+test('A rolling ball follows dips and crests between samples but clears the ramp and cup lip', () => {
+  const c = lane()
+  const a = startBall(c)
+  const b = { ...a, z: a.z - 0.06 }
+  const halfway = interpolateBall(a, b, 0.5)
+  for (const height of [-0.006, 0.006]) assert.equal(rollingHeight(halfway, height), height + R)
+  assert.equal(rollingHeight(halfway, -1), a.y)
+  for (const dy of [0.01, -0.01]) {
+    const free = { ...b, ground: false, y: a.y + dy }
+    for (const frame of [interpolateBall(a, free, 0.5), interpolateBall(free, a, 0.5)]) {
+      assert.equal(frame.ground, false)
+      assert.equal(rollingHeight(frame, 0), frame.y)
+      assert.notEqual(frame.y, a.y)
+    }
+  }
+})
 
 test('Missed Krabi jump passes below the waterline and leaves spray in place without moving the lie', () => {
   const c = compile(original('krabi'))
@@ -82,6 +101,7 @@ test('Every trail particle is shed behind the head. A seek recreates the very sa
   const now = state(64)
   assert(now.length > 10)
   assert(now.every(([x]) => x < 64 * 0.045 - R))
+  assert(now.every(([, y]) => y >= 0 && y < R * 0.5))
   assert(now.some(([, , z]) => z < -0.012) && now.some(([, , z]) => z > 0.012))
   assert.notDeepEqual(state(73), now)
   assert.deepEqual(state(64), now)

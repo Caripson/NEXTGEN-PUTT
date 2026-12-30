@@ -1,6 +1,6 @@
 import { landfall, localEvents, type Impact } from './immersion'
 import { phaseAt, type Course } from '../course/geometry'
-import { clamp, distance, mix, point, surfaces, type Hole, type Point } from '../course/model'
+import { blend, clamp, distance, mix, point, surfaces, type Hole, type Point } from '../course/model'
 import { active, createRound, current, type Mode, type Player, type Round } from '../rules/match'
 import { linger, type Reel } from './reels'
 import {
@@ -9,6 +9,7 @@ import {
   type Ball,
   type Outcome,
   type PhysicsEvent,
+  type Rotation,
   type Shot,
   type Simulation,
 } from '../simulation/physics'
@@ -115,7 +116,52 @@ export class Recorder {
     }
   }
 }
-/** Sample only the recording. Keep the centre continuous and normalize quaternion interpolation. */
+/** A hard putt turns through more than 75 degrees per tick. Interpolate
+ * along the rotation arc so each fraction of a tick covers the same
+ * fraction of the distance rolled. A quaternion and its negative coincide. */
+function turn(ball: Ball, from: Rotation, to: Rotation, t: number) {
+  const [x, y, z, w] = from
+  const [u, v, s, r] = to
+  const dot = x * u + y * v + z * s + w * r
+  const sign = dot < 0 ? -1 : 1
+  let left = 1 - t,
+    right = t,
+    spin = 2 * HZ * sign
+  if (Math.abs(dot) < 0.99999) {
+    const angle = Math.acos(Math.abs(dot))
+    const scale = 1 / Math.sin(angle)
+    left = Math.sin(left * angle) * scale
+    right = Math.sin(right * angle) * scale
+    spin *= angle * scale
+  }
+  const q = ball.q
+  for (let k = 0; k < 4; k++) q[k] = left * from[k] + sign * right * to[k]
+  const length = Math.hypot(...q) || 1
+  for (let k = 0; k < 4; k++) q[k] /= length
+  // Vector part of to * conjugate(from). Recover the actual angular
+  // velocity for the shutter even when a replay starts in mid-air.
+  ball.omegaX = spin * (u * w - r * x - v * z + s * y)
+  ball.omegaY = spin * (v * w - r * y - s * x + u * z)
+  ball.omegaZ = spin * (s * w - r * z - u * y + v * x)
+}
+
+/** Present a live stroke on the same fractional clock as a replay. */
+export function interpolateBall(a: Ball, b: Ball, t: number): Ball {
+  const ball = atRest(blend(a, b, t))
+  turn(ball, a.q, b.q, t)
+  ball.vx = mix(a.vx, b.vx, t)
+  ball.vy = mix(a.vy, b.vy, t)
+  ball.vz = mix(a.vz, b.vz, t)
+  const state = t < 1 ? a : b
+  // Only an interval supported at both ends can follow a seam on the
+  // deck. Keep the free path into a jump, a bounce or the cup.
+  ball.ground = t === 0 || t === 1 ? state.ground : a.ground && b.ground
+  ball.surface = state.surface
+  ball.shelter = state.shelter
+  return ball
+}
+
+/** Sample only the recording. */
 export function sample(clip: Clip, frame: number) {
   const age = clamp(frame, 0, clip.length)
   const { data, stride } = clip
@@ -125,14 +171,12 @@ export function sample(clip: Clip, frame: number) {
     b = Math.min(i + 1, clip.length) * stride
   const at = (k: number) => mix(data[a + k], data[b + k], t)
   const ball = atRest(point(at(0), at(1), at(2)))
-  const q = ball.q
-  for (let k = 0; k < 4; k++) q[k] = at(k + 3)
-  const length = Math.hypot(...q) || 1
-  for (let k = 0; k < 4; k++) q[k] /= length
+  const orientation = (k: number): Rotation => [data[k + 3], data[k + 4], data[k + 5], data[k + 6]]
+  turn(ball, orientation(a), orientation(b), t)
   ball.vx = at(7)
   ball.vy = at(8)
   ball.vz = at(9)
-  ball.ground = !!data[a + 10]
+  ball.ground = !!data[a + 10] && (t === 0 || !!data[b + 10])
   ball.surface = surfaces[data[a + 11]]
   ball.shelter = at(12)
   const wind = { x: at(13), z: at(14), speed: at(15), bearing: at(16) }
@@ -189,6 +233,9 @@ export class Playback {
   get done() {
     return this.cursor >= this.clip.length
   }
+  get rate() {
+    return this.paused ? 0 : this.slow ? 0.33 : 1
+  }
   get coast() {
     return this.hold
   }
@@ -220,7 +267,7 @@ export class Playback {
   }
   advance(dt: number, emit: (event: PhysicsEvent) => void) {
     if (this.paused) return false
-    this.cursor = Math.min(this.clip.length, this.cursor + dt * HZ * (this.slow ? 0.33 : 1))
+    this.cursor = Math.min(this.clip.length, this.cursor + dt * HZ * this.rate)
     while (
       this.event < this.clip.events.length &&
       this.clip.events[this.event].tick <= this.clip.shot.tick + this.cursor

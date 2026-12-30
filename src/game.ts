@@ -1,7 +1,14 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · GPL-3.0-only */
 import { Online } from './online/client'
 import { golfer, installState, type MatchState, type Table, type Update } from './online/protocol'
-import { Recorder, Playback, challengeRound, trace, type Clip } from './replay/timeline'
+import {
+  Recorder,
+  Playback,
+  challengeRound,
+  interpolateBall,
+  trace,
+  type Clip,
+} from './replay/timeline'
 import { Flight, afterglow } from './replay/flight'
 import { immerse, rippleTime, lossKey, replayImpact, landfall } from './replay/immersion'
 import { Archive } from './replay/archive'
@@ -22,7 +29,6 @@ import { available, fetchHole, fetchRound } from './course/catalog'
 import { bonusHole } from './bonus'
 import { compile, type Course } from './course/geometry'
 import {
-  blend,
   clamp,
   direction,
   distance,
@@ -1873,6 +1879,7 @@ export class Game {
       this.world.draw(
         {
           ball,
+          playbackRate: this.playback.rate,
           time: { ...time, reduced },
           view: {
             ...neutral(),
@@ -1929,7 +1936,7 @@ export class Game {
     const clock = this.sim?.tick ?? r?.tick ?? this.previewTime / DT
     const interp =
       this.previous && this.sim?.outcome === 'moving'
-        ? { ...b, ...blend(this.previous, b, this.fraction) }
+        ? interpolateBall(this.previous, b, this.fraction)
         : b
     let mode: CameraMode = r
       ? this.view.mode

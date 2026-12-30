@@ -1,7 +1,15 @@
 import { exposedDeck } from './deck'
 import * as T from 'three'
 import { triangulate } from '../../course/triangulate'
-import { CUP, floorAt, normalize, patchCorners, paintSupport, type Course } from '../../course/geometry'
+import {
+  CUP,
+  R,
+  floorAt,
+  normalize,
+  patchCorners,
+  paintSupport,
+  type Course,
+} from '../../course/geometry'
 import { DEG, MAX_KNOTS, isArc, offset, type Part, type Point, type Surface } from '../../course/model'
 import { patchWindow } from './clipping'
 import { lamps } from './practicals'
@@ -17,9 +25,30 @@ import { finishOf, isPatch } from '../../course/contour'
 import { colour, groundColour } from './pigment'
 
 const channel = { felt: 0, wood: 1, stone: 2, sand: 3, rough: 4, water: 5 }
+// The atlas bias for large scenery can detach the shadow of a 55 mm ball.
+// Test the sun ray against the sphere at the actual turf, inlay or cup rim.
+// Ambient occlusion on the tangent plane falls as (radius / distance)^3.
+export const ballContact = `
+uniform vec4 ngBall;
+uniform vec3 ngSun;
+vec2 ngBallLight(vec3 p){
+  vec3 delta=(ngBall.xyz-p)*${1 / R};
+  float d2=dot(delta,delta);
+  if(ngBall.w<=0. || d2>=400.) return vec2(1.);
+  float ratio=1./max(1.,d2);
+  float cover=ratio*sqrt(ratio)*(1.-smoothstep(4.,16.,d2));
+  float along=max(0.,dot(delta,ngSun));
+  float radial=sqrt(max(0.,d2-along*along));
+  float blur=.12+.105*along;
+  float shade=(1.-smoothstep(1.-blur,1.+blur,radial))*smoothstep(0.,.4,along);
+  shade*=(1.-smoothstep(4.,18.,along))/max(1.,blur*blur);
+  return 1.-ngBall.w*vec2(.983*cover,.96*shade);
+}
+`
 const varying =
   'varying vec3 ngPos; varying vec3 ngTerrain; varying vec4 ngEdge; varying vec2 ngStrip;\n'
 const declarations = `
+${ballContact}
 ${precipitation}
 #ifdef NG_POLISH
 uniform sampler2D ngDeckMap;
@@ -27,7 +56,7 @@ uniform mat4 ngDeckProjection;
 uniform vec3 ngDeck;
 #endif
 uniform sampler2D ngTeak,ngGrass,ngWave,ngCliff,ngContact;
-uniform vec3 ngCup,ngSun,ngTee,ngTeeBasis;
+uniform vec3 ngCup,ngTee,ngTeeBasis;
 uniform vec2 ngGust;
 uniform vec4 ngPlan,ngPondEntry,ngSalute;
 uniform vec3 ngColours[4];
@@ -492,6 +521,15 @@ export function ground(
       `,
         )
         .replace(
+          '#include <lights_fragment_end>',
+          `
+        #include <lights_fragment_end>
+        vec2 ballLight=ngBallLight(ngPos);
+        reflectedLight.directDiffuse*=ballLight.y;
+        reflectedLight.directSpecular*=ballLight.y;
+      `,
+        )
+        .replace(
           '#include <opaque_fragment>',
           `
         vec3 viewDir=normalize(vViewPosition);
@@ -509,6 +547,7 @@ export function ground(
         float dropoff=.871*exp(-led*8.6)+.129*exp(-led*2.8);
         outgoingLight+=vec3(.058,1.,1.33)*spill*dropoff*(.041+1.12*diffuseColor.g);
         ${polish}
+        outgoingLight*=ballLight.x;
         #include <opaque_fragment>
       `,
         )

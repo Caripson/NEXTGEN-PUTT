@@ -6,7 +6,7 @@ The sphere model is local TypeScript, shared by live play, shot search, regressi
 
 +X points east, +Y up, and −Z north. Yaw is clockwise from north in degrees. Positions and speeds use metres and seconds. A ball centre sits 0.055 m above a level floor. The opening radius is 0.161 m. Both dimensions are deliberately scaled for legibility on a small screen. All players use the same sphere.
 
-The clock runs at 120 Hz. Fast shots subdivide each tick to target a step shorter than 0.48 radii. The render loop interpolates centres between ticks. A shot records aim, normalised power, the release tick, starting pose and a reproducible seed. A full-power putt launches at 8.8 m/s.
+The clock runs at 120 Hz. Fast shots subdivide each tick to target a step shorter than 0.48 radii. A shot records aim, normalised power, the release tick, starting pose and a reproducible seed. A full-power putt launches at 8.8 m/s.
 
 Each track compiles to height planes over triangles and finite rail segments. A spatial grid indexes all vertical layers. Support is the highest surface the ball can reach from its current layer. Tangent speed is conserved on small changes of grade. The downslope acceleration uses the solid-sphere factor 5/7 with g = 9.81 m/s². Rolling resistance opposes motion. Wind only acts while the solver is running. Air drag tends towards the seeded wind velocity more strongly than the lateral drift on an exposed green. Shelter can remove all rolling drift.
 
@@ -21,6 +21,10 @@ Each track compiles to height planes over triangles and finite rail segments. A 
 Wood, brass, stone and rubber rails return 74%, 88%, 78% and 93% of normal velocity respectively. Rolling angular velocity uses the local surface normal crossed with the tangent velocity, divided by the ball radius. It integrates into a unit quaternion used by live play and recorded highlights. Tangential loss depends on the impact. A rotating arm resolves impacts relative to its local velocity. A gate has two posts, an overhead lintel and four radial blades clipped at the current sphere height. The blade speed at the contact changes the outgoing velocity.
 
 ## Drawing, timing and contact
+
+Live play and replay use the same fraction of a tick for the centre and the quaternion rotation. The rotation follows the shorter arc between samples. On a straight, level putt the ball turns once every 0.346 m. When both samples have ground contact, the renderer follows the local triangle across crests and dips within a quarter radius (13.75 mm) of the interpolated height. A takeoff, landing or cup entry retains the recorded path.
+
+The deck and grass calculate the shadow from the ball centre, radius and sun direction. The classic ball carries a flag, an alignment mark and two side dots. With motion blur enabled, a short exposure follows the rotation of the paint and dimples. Slow playback shortens that exposure. Pause and reduced motion show the exact pose. These presentation steps leave the recorded samples and the multiplayer simulation unchanged.
 
 [Ball pull](../src/input/pull.ts) reads the projected ball and uses the available screen space along the drag. After a neutral 9 px, power is the clamped fraction of available travel raised to 1.39. Values below 1% leave the gesture unarmed. The ball follows the drag visually. Its physical lie stays fixed until a valid release commits one ordinary shot command. This keeps the recorded start independent of both resolution and finger travel.
 

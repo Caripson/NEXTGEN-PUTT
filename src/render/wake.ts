@@ -40,7 +40,7 @@ export function wake() {
       varying vec3 glint;
       void main() {
         vec4 mv=modelViewMatrix*vec4(centre,1.);
-        float size=max(-mv.z*pixel*(2.5+grain.z*1.25),grain.x);
+        float size=max(-mv.z*pixel*(1.55+grain.z*.7),grain.x);
         uvGrain=position.xy;
         glint=grain.yzw;
         mv.xy+=position.xy*size;
@@ -55,8 +55,8 @@ export function wake() {
         float centre=1.-smoothstep(.05,.33,d);
         float halo=1.-smoothstep(.01,.98,d);
         vec3 hue=mix(tint,fleck,glint.z);
-        vec3 colour=mix(hue,vec3(1.,1.,.96),centre*.91);
-        float glow=halo*halo*.43+centre*(.39+.32*glint.y);
+        vec3 colour=mix(hue,vec3(1.,1.,.96),centre*.57);
+        float glow=halo*halo*.25+centre*(.26+.2*glint.y);
         gl_FragColor=vec4(colour,glow*glint.x);
         #include <colorspace_fragment>
       }`,
@@ -78,16 +78,18 @@ export function wake() {
     const u = fract(tick * 0.75487766),
       v = fract(tick * 0.56984029)
     const bright = fract(tick * 0.21037 + v * 0.08) < 0.24
-    const spread = (0.01 + age * 0.32 * venue.spread) * (0.35 + u)
+    const spread = (0.008 + age * 0.23 * venue.spread) * (0.35 + u)
     const angle = tick * 2.39996323
-    const lift = age * (0.13 + 0.47 * v * venue.lift - 0.87 * age)
-    const fade = clamp((metres - R * 1.12) / (R * 1.8), 0, 1) * clamp((spacing - 0.002) * 41, 0, 1)
-    const energy = fade * life ** 1.25 * (bright ? 0.99 : 0.38 + 0.31 * v)
+    // Samples are centres. Shed a short glint at the bottom of the ball,
+    // clear of its contact shadow. A jump still follows the recorded arc.
+    const lift = 0.006 + age * (0.025 + 0.105 * v * venue.lift - 0.2 * age)
+    const fade = clamp((metres - R * 2) / (R * 2), 0, 1) * clamp((spacing - 0.002) * 41, 0, 1)
+    const energy = fade * life ** 2 * (bright ? 0.91 : 0.34 + 0.27 * v)
     if (energy < 0.022) return
-    centre.setXYZ(count, x + Math.cos(angle) * spread, y + lift, z + Math.sin(angle) * spread)
+    centre.setXYZ(count, x + Math.cos(angle) * spread, y - R + lift, z + Math.sin(angle) * spread)
     grain.setXYZW(
       count,
-      (bright ? 0.048 : 0.019 + 0.015 * u) * (0.58 + 0.42 * life),
+      (bright ? 0.023 : 0.011 + 0.008 * u) * (0.58 + 0.42 * life),
       energy,
       bright ? 1 : 0,
       u > 0.78 ? 0.6 : 0,
