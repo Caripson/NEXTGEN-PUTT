@@ -67,7 +67,7 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   await button(page, 'Snabbspel').tap()
   await expect(button(page, 'Slå')).toBeVisible()
   await button(page, 'Sikta höger').tap()
-  await expect(page.locator('.angle')).toHaveText('0.2°')
+  await expect(page.locator('.angle')).toHaveText('0,2°')
   await page.setViewportSize({ width: 844, height: 390 })
   await checkViewport(page, 844, 390, 3)
   await button(page, 'Återställ vy').tap()
@@ -123,6 +123,21 @@ test('Swedish touch phone at 3× density rotates, putts, saves a draft and compl
   expect(issues).toEqual([])
 })
 
+test('A second person can replace the computer without adding a third seat', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./play/')
+  await button(page, 'Lokal match').tap()
+  const second = page.locator('.seat').nth(1)
+  const type = second.getByRole('combobox')
+  await expect(type).toBeInViewport({ ratio: 1 })
+  await expect(second.locator('.seat-kind > span')).toContainText('Dator')
+  await checkControls(page, 'Local match')
+  await type.selectOption({ label: 'Person' })
+  await expect(second.getByRole('textbox')).toHaveValue('Spelare 2')
+  await expect(page.locator('.seat')).toHaveCount(2)
+  await expect(button(page, 'Starta match')).toBeEnabled()
+})
+
 test.describe('Tablet in landscape', () => {
   test.use({
     viewport: { width: 1180, height: 820 },
@@ -147,11 +162,11 @@ test.describe('Tablet in landscape', () => {
     for (const title of ['Översikt', 'Uppifrån', 'Slagvy']) {
       await camera.tap()
       await expect(camera).toHaveAttribute('title', title)
-      await expect(page.locator('.angle')).toHaveText('-0.2°')
+      await expect(page.locator('.angle')).toHaveText('-0,2°')
       await expect(strokes(page)).toHaveText('0')
     }
     await button(page, 'Återställ vy').tap()
-    await expect(page.locator('.angle')).toHaveText('0.0°')
+    await expect(page.locator('.angle')).toHaveText('0,0°')
     await page.getByLabel('Kraft', { exact: true }).fill('155')
     await checkControls(page, 'Tablet')
     // Let the glide down from the overhead camera finish before capturing the HUD.

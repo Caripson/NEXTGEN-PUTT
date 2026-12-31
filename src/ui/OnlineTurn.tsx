@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Game } from '../game'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
@@ -5,15 +6,44 @@ import { Modal } from './Modal'
 import { OnlineCard, teeText } from './OnlineCard'
 import { strokeCount } from '../lang/counts'
 
-function turnStatus(g: Game) {
+export function turnStatus(g: Game) {
   const net = g.online!
   if (!net.active) return net.status === 'offline' ? 'retry' : 'reconnecting'
   if (!net.table) return 'practising'
   if (net.table.players.some((p) => !p.connected && !p.left)) return 'away'
   if (g.transition || g.round!.stage === 'moving') return 'shooting'
+  if (g.round!.stage === 'final') return 'complete'
   if (net.pending) return 'sending'
-  const turn = g.screen === 'pause' ? net.table.match?.turn : g.displayTurn
-  return net.table.you === turn ? 'turn' : 'waitingFor'
+  return net.table.you === g.displayTurn ? 'turn' : 'waitingFor'
+}
+
+/** Only explicit confirmation ends an unfinished online match. */
+export function LeaveMatch({ g, className = 'secondary' }: { g: Game; className?: string }) {
+  const [confirm, ask] = useState(false)
+  const net = g.online!
+  const t = g.lang.online
+  const duel = net.table!.players.filter((p) => !p.left).length === 2
+  return (
+    <>
+      <button className={className} aria-haspopup="dialog" onClick={() => ask(true)}>
+        {t.leaveGame}
+      </button>
+      {confirm && (
+        <Modal label={t.leaveQuestion} dismiss={() => ask(false)} confirm>
+          <section className="panel compact club-leave">
+            <h1>{t.leaveQuestion}</h1>
+            <p>{duel ? t.leaveDuel : t.leaveGroup}</p>
+            <button className="primary" data-initial-focus onClick={() => ask(false)}>
+              {g.lang.stay}
+            </button>
+            <button className="secondary" onClick={() => net.leave()}>
+              {t.confirmLeave}
+            </button>
+          </section>
+        </Modal>
+      )}
+    </>
+  )
 }
 
 export function OnlineTurn({ g, open }: { g: Game; open: () => void }) {
@@ -55,15 +85,15 @@ export function OnlineScores({ g, close }: { g: Game; close: () => void }) {
   const series = table.series
   const card = series && series.holes.length > 1
   const status = turnStatus(g)
-  const current = g.screen === 'pause' ? table.match!.turn : g.displayTurn
-  const seats = g.screen === 'pause' ? table.match!.seats : r.seats
+  const current = g.displayTurn
+  const seats = r.seats
   return (
     <Modal label={card ? g.lang.score : t.score} dismiss={close}>
       <section className={'panel club-result' + (card ? ' club-series club-live' : '')}>
         {card && <OnlineCard g={g} close={close} />}
-        <h1 className={card ? 'club-label' : undefined}>
+        <h1 className={card ? 'club-label' : undefined} aria-live="polite">
           {series && (card || series.index > 0) ? teeText(g.lang, series) : t.score}
-          {card && status === 'waitingFor' && (
+          {status === 'waitingFor' && (
             <span>
               {t.waitingFor} <bdi>{table.players[current].name}</bdi>
             </span>
@@ -75,7 +105,7 @@ export function OnlineScores({ g, close }: { g: Game; close: () => void }) {
             <li key={i} aria-current={i === current || undefined}>
               <Avatar id={member.avatar} size={card ? 32 : 38} />
               <b>{member.name}</b>
-              {i === table.you && <em>{status === 'turn' ? t.turn : t.you}</em>}
+              {i === table.you && <em>{!card && status === 'turn' ? t.turn : t.you}</em>}
               <span>
                 {member.left
                   ? t.gone
@@ -86,12 +116,16 @@ export function OnlineScores({ g, close }: { g: Game; close: () => void }) {
             </li>
           ))}
         </ol>
-        <button className="primary" onClick={close}>
+        <button
+          className="primary"
+          onClick={() => {
+            close()
+            if (g.screen === 'pause') g.resume()
+          }}
+        >
           {g.lang.continue}
         </button>
-        <button className="secondary" onClick={() => net.leave()}>
-          {t.leaveGame}
-        </button>
+        <LeaveMatch g={g} />
       </section>
     </Modal>
   )

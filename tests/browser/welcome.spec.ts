@@ -32,6 +32,7 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
     /play\/\?online$/,
   )
   await expect(online).toContainText('QR code')
+  await expect(online).toContainText('1, 9 or 18 holes')
   await expect(online).toContainText('practise while you queue')
   await expect(page.locator('.tour-photo')).toContainText('Krabi, Thailand')
   await expect(page.locator('.tour-photo')).toHaveAccessibleName(
@@ -55,12 +56,12 @@ test('Welcome is a lightweight bilingual guide. The lab, gallery, files and dire
     /play\/\?online$/,
   )
   await expect(online).toContainText('rumskod')
+  await expect(online).toContainText('1, 9 eller 18 hål')
   await expect(online).toContainText('träna medan du köar')
   await expect(page.locator('.tour-remix')).toHaveAccessibleName('Bygg om · Skyline Drop')
   await page.locator('.launch .text-link').click()
   await expect(page).toHaveURL(/#play$/)
-  // The tablet layout puts the lab below the instructions. Finish the
-  // anchor navigation before scrolling the controls into the viewport.
+  // Finish the anchor navigation before using the practice green.
   await expect
     .poll(() => page.locator('#play').evaluate((el) => Math.abs(el.getBoundingClientRect().top)))
     .toBeLessThan(1.5)

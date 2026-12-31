@@ -34,6 +34,19 @@ export function invite(code: string) {
   url.searchParams.set('room', code)
   return url.href
 }
+
+// When names repeat, number the whole room. Otherwise someone named
+// "1 · Maja" could still be confused with the first of two Majas. Keep
+// the seat visible even when the compact HUD trims the end of a name.
+function distinguishPlayers(table: Table): Table {
+  const keys = table.players.map(({ name }) => name.normalize('NFKC').toLowerCase())
+  if (new Set(keys).size === keys.length) return table
+  const players = table.players.map((member, seat) => ({
+    ...member,
+    name: seat + 1 + ' · ' + member.name,
+  }))
+  return { ...table, players }
+}
 type Status = 'connecting' | 'connected' | 'reconnecting' | 'offline'
 type Notice = Exclude<Exit, 'left'> | Failure | 'load' | 'stopped'
 
@@ -42,6 +55,9 @@ type Notice = Exclude<Exit, 'left'> | Failure | 'load' | 'stopped'
 export class Online {
   status: Status = 'connecting'
   notice?: Notice
+  // Two submissions can fail with the same notice. Refocus the field on
+  // each attempt, without moving focus for unrelated presence updates.
+  invalidProfileAttempts = 0
   code = ''
   hole: OriginalId = 'tylosand'
   length: MatchLength = 1
@@ -165,7 +181,7 @@ export class Online {
         this.queued = false
         this.notice = undefined
         if (this.table?.match?.id !== event.table.match?.id) this.shots = []
-        this.table = event.table
+        this.table = distinguishPlayers(event.table)
         if (event.type === 'stroke') this.shots.push(event)
         break
       }
@@ -201,6 +217,7 @@ export class Online {
       const p = readProfile(cmd.profile)
       if (!p) {
         this.notice = 'profile'
+        this.invalidProfileAttempts++
         this.notify()
         return
       }

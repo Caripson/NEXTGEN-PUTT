@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Game } from '../game'
+import { decimal } from '../lang/counts'
 import type { Clip } from '../replay/timeline'
 import { lossKey } from '../replay/immersion'
 import { highlight } from '../replay/timeline'
@@ -23,7 +24,7 @@ function description(g: Game, clip: Clip) {
           : clip.outcome === 'fault'
             ? t.fault
             : '',
-    length.toFixed(1).replace('.', g.prefs.language === 'sv' ? ',' : '.') + '\u00a0m',
+    decimal(g.prefs.language, length) + '\u00a0m',
     banks ? t.bankCount + ' ×' + banks : '',
     jump ? t.landing : '',
     rim ? t.lip : '',

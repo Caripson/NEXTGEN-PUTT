@@ -7,13 +7,10 @@ export const sv = {
   playHere: 'Starta en match här',
   guide: 'Modulguide',
   intro: 'Spela 18 hål från Tylösand till Rio. Bygg en bana eller möt vänner online.',
-  onlineTitle: 'Olika skärmar, samma green.',
-  onlineIntro:
-    'Välj ett smeknamn och en av tio avatarer. Turas om att putta och följ varje slag direkt på din skärm.',
-  onlineFriends:
-    'Välj ett hål och bjud in vänner med rumskod, länk eller QR-kod. Du startar när alla är med.',
-  onlineDuel:
-    'Se hur många som väntar och träna medan du köar. När en motståndare ansluter ser du ett meddelande och matchen startar automatiskt.',
+  onlineTitle: 'Minigolf på varsin skärm',
+  onlineIntro: 'Tryck på spelarnamnet för att se scorekortet.',
+  onlineFriends: 'Värden väljer 1, 9 eller 18 hål och bjuder in med rumskod, länk eller QR-kod.',
+  onlineDuel: 'Du kan träna medan du köar. Vid lika blir det särspel. Ni kan spela igen om båda vill.',
   play: 'Starta spelet',
   how: 'Så spelar du',
   hole: 'Hål',
@@ -22,24 +19,20 @@ export const sv = {
   scene: 'Vy från spelet',
   photo: 'Bild från banan',
   gameTitle: 'Din första putt',
-  start:
-    'Försök nå koppen med så få slag som möjligt. Snabbspel börjar i Krabi. Aktivera spelhistorik för att starta på ditt senaste hål nästa gång.',
+  start: 'Dra bollen bakåt och släpp, eller välj kraft och tryck på Slå.',
   steps: [
-    [
-      'Sikta',
-      'Dra i sidled på banan. Använd pilarna för att finjustera. Med två fingrar kan du vrida vyn och zooma.',
-    ],
+    ['Sikta', 'Dra i sidled på banan. Finjustera med pilarna. Vrid och zooma med två fingrar.'],
     [
       'Ladda och slå',
-      'Dra bollen bakåt. Pilarna visar kraften. Dra åt vänster för att sikta åt höger eller tvärtom. Släpp för att slå, för tillbaka för att avbryta. Med tangentbordet styr du med ← → och väljer kraft med ↑ ↓. Slå med Enter eller håll och släpp mellanslag.',
+      'Ju längre du drar bollen bakåt, desto hårdare slår du. Dra åt vänster för att slå åt höger. För tillbaka bollen för att avbryta.',
     ],
     [
       'Läs banan',
-      'Lutning, vind och underlag påverkar slaget. Testa att valla mot sargen. Hamnar du i vattnet får du ett pliktslag och slår om från samma plats.',
+      'Ta hjälp av lutningen eller valla mot sargen. Hamnar bollen i vattnet får du ett pliktslag.',
     ],
   ],
   controls:
-    'Efter hålet går du automatiskt vidare i Snabbspel. Välj Stanna kvar om du vill spela om. I Inställningar kan du stänga av automatiken och välja en separat slagknapp.',
+    'Med tangentbordet siktar du med ← → och väljer kraft med ↑ ↓. Slå med Enter eller håll och släpp mellanslag.',
   practice: 'Prova här',
   pitch: 'Övningsgreen',
   distance: '4,0 m',
@@ -60,30 +53,25 @@ export const sv = {
     'Hoppa över vatten i Waitomos grottor, korsa bron under Lofotens norrsken och spela bland Rios toppar. Den andra nian har spelvägar på cirka 49–76 meter.',
   tryOne: 'Spela hålet',
   world: 'Världstour',
-  worldInfo:
-    'Spela nio hål i ordning, från svenska västkusten till den sista solstrimman i Thailand. Par 27.',
+  worldInfo: 'Nio hål från Tylösand till Krabi. Par 27.',
   match: 'Lokal match',
   matchInfo:
-    'Blanda upp till åtta spelare på samma enhet. Datorn har sex nivåer. Välj 1, 3, 9 eller 18 hål eller gör en egen spellista.',
+    'Turas om på en skärm med upp till åtta spelare. Välj 1, 3, 9 eller 18 hål eller sätt ihop en egen runda.',
   beat: 'Slå det där!',
   beatInfo:
     'Se hela matchen under Repriser eller välj ett slag och turas om att slå från samma läge i samma vind.',
   studio: 'Course Studio',
   studioTitle: 'Bygg ditt första hål',
-  studioIntro:
-    'Följ guiden från första kurvan till första putten. I Snabbbygge kan du börja med en färdig form, från en enkel raksträcka till en bro i två plan.',
+  studioIntro: 'Rita med fingret eller börja med en färdig form i Snabbbygge.',
   build: [
     [
       'Rita vägen',
-      'Tryck på de tre numrerade punkterna eller dra med fingret för att rita fritt. Flytta punkterna för att justera kurvan och tryck på Bygg.',
+      'Tryck på de tre punkterna eller rita fritt. Flytta punkterna tills du är nöjd och tryck på Bygg.',
     ],
-    [
-      'Forma miljön',
-      'Måla palmer med fingret eller välj Kanta banan. Lägg en grotta eller pyramidport över raksträckan och titta på banan i 3D.',
-    ],
+    ['Forma miljön', 'Plantera palmer, lägg en grotta över raksträckan och titta på banan i 3D.'],
     [
       'Provspela och dela',
-      'Spela själv eller välj AI-test. Öppna Alla verktyg för att ändra vind, måla sand eller analysera ett hopp. Dela hålet med en länk eller en .ngputt.json-fil.',
+      'Prova hålet själv eller välj AI-test. Dela det med en länk eller exportera en .ngputt.json-fil.',
     ],
   ],
   bonus: 'Fler hål byggda i Course Studio',

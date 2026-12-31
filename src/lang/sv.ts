@@ -848,9 +848,9 @@ export const sv: Language = {
   choose: 'Välj hål',
   round: 'Runda',
   addPlayer: 'Lägg till spelare',
-  human: 'Människa',
+  human: 'Person',
   computer: 'Dator',
-  oneHuman: 'Minst en människa måste delta.',
+  oneHuman: 'Välj Person för minst en spelare.',
   level: 'Svårighet',
   ball: 'Boll',
   pattern: 'Mönster',
@@ -1285,14 +1285,26 @@ export const sv: Language = {
   sounds: 'Ljud',
   on: 'På',
   storage: 'Lokal lagring fungerar inte. Håll fliken öppen och exportera ditt arbete.',
-  helpSections: [
-    'Dra i sidled på banan för att sikta. Pilarna finjusterar 0,2° i taget. Dra bollen bakåt för kraft. Fler pilar tänds ju längre du drar. Håll kvar och dra bollen åt vänster för att sikta åt höger, eller tvärtom. Släpp för att slå. För tillbaka bollen till startpunkten för att avbryta. Med Dra och släpp följer slaget dragets linje. Med Pendel släpper du i mittfältet för ett rakt slag. I översikten och uppifrån kan du dra åt alla håll.',
-    'Vrid och zooma vyn med två fingrar. På dator kan du dra med Skift nedtryckt och använda mushjulet. C byter vy och R återställer den.',
-    'Sikta med vänster och höger. Välj kraft med upp och ned och slå med Enter, eller håll mellanslag och släpp. Escape avbryter eller pausar. Välj Kraft + knapp om du vill slå utan att tajma släppet.',
-    'Vatten eller fall kostar slaget och ett pliktslag. Du fortsätter från senaste säkra läget. Stannar bollen i vägen för ett rörligt hinder får du fri dropp där bollen senast gick fri. Teknisk återställning ger ingen plikt. Max åtta slag per hål.',
-    'I en lokal match slår ni ett slag var. Den som hade lägst resultat på hålet börjar nästa. Datorn spelar med samma underlag, vind och rörliga hinder som du.',
-    'Öppna Bygg bana, välj en mall och placera en del vid en fästpunkt. Provspela hålet till kopp för att verifiera det. Exportera en kopia innan du rensar webbläsaren.',
-  ],
+  helpSections: {
+    aim: 'Sikta och slå',
+    pull: 'Dra i sidled på banan för att sikta. Dra bollen bakåt för att välja kraft och släpp för att slå. Dra åt vänster för att slå åt höger. För tillbaka bollen till startläget för att avbryta.',
+    set: 'Dra i sidled på banan för att sikta. Finjustera med pilarna. Välj kraft med reglaget och tryck på Slå.',
+    swing:
+      'Sikta och dra bollen bakåt för att välja kraft. Släpp när markören är i mitten för att slå rakt. Annars går bollen åt markörens håll.',
+    online:
+      'Tryck på spelarnamnet för att se scorekortet. Du kan slå när det står Din tur. Spelet fortsätter i pausmenyn. Vid lika i en duell blir det särspel. Båda behöver tacka ja till en returmatch.',
+    view: 'Byt kameravinkel',
+    camera:
+      'Vrid och zooma med två fingrar. På datorn kan du dra med Skift nedtryckt och zooma med mushjulet. C byter vy och R återställer den.',
+    rules: 'Vatten, hinder och pliktslag',
+    penalty:
+      'Hamnar bollen i vattnet eller utanför banan får du ett pliktslag och fortsätter från senaste säkra läget. Om ett rörligt hinder blockerar bollen får du fri dropp. Max åtta slag per hål.',
+    local:
+      'Delar ni skärm? Tryck på Dator och välj Person. Ni turas om att slå. Den som vinner hålet börjar på nästa.',
+    studio:
+      'Välj en mall och placera en del vid en fästpunkt. Provspela hålet och slå bollen i koppen för att verifiera det. Exportera en kopia innan du rensar webbläsaren.',
+    keys: 'Tryck på Escape för att avbryta ett slag eller pausa.',
+  },
   creditsBody: 'Spel, banor, grafik och ljuddesign © 2026 Johan Caripson',
   licenseTerms: 'Du får dela och ändra spelet enligt GNU GPL version 3. Spelet ges ut utan garantier.',
   sourceCode: 'Källkod',
@@ -1329,7 +1341,7 @@ export const sv: Language = {
     slow: 'WebGPU hann inte med. WebGL har tagit över.',
   },
   qualityChange:
-    'Hög använder en HDRI-himmel i 4K. Mellan och Låg använder 2K. Auto anpassar upplösning, reflektioner, skuggor och dekor under spelet.',
+    'Auto anpassar grafiken medan du spelar. Välj Låg om spelet hackar eller Hög för fler detaljer.',
   quick: 'Snabbspel',
   tour: 'Världstour',
   match: 'Lokal match',

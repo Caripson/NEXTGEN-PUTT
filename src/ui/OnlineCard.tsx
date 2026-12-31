@@ -103,7 +103,7 @@ export function OnlineCard({ g, close }: { g: Game; close?: () => void }) {
           ))}
         </tbody>
       </table>
-      {scores.length > 0 && (
+      {scores.length > 0 && scores.length < holes.length && (
         <div className="club-card-note">
           <span>
             {t.online.after} {holesText(t, scores.length)}
@@ -114,8 +114,6 @@ export function OnlineCard({ g, close }: { g: Game; close?: () => void }) {
               <>
                 <bdi>{leaders[0].player.name}</bdi> {t.online.leader}
               </>
-            ) : scores.length === holes.length ? (
-              t.online.tied
             ) : (
               t.online.level
             )}

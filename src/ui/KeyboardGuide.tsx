@@ -1,7 +1,7 @@
 import { supportsFullscreen } from '../input/display'
 import type { Game } from '../game'
 
-export function KeyboardGuide({ g }: { g: Game }) {
+export function KeyboardGuide({ g, inline = false }: { g: Game; inline?: boolean }) {
   const t = g.lang.shortcuts
   const entries = [
     ['Tab · ⇧ Tab', t.tab],
@@ -20,7 +20,7 @@ export function KeyboardGuide({ g }: { g: Game }) {
   ]
   return (
     <section className="key-guide">
-      <h2>{t.title}</h2>
+      {!inline && <h2>{t.title}</h2>}
       <dl>
         {entries.map(([key, text]) => (
           <div key={key}>

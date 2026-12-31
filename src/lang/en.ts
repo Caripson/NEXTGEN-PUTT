@@ -855,7 +855,7 @@ export const en = {
   choose: 'Choose a hole',
   round: 'Round',
   addPlayer: 'Add player',
-  human: 'Human',
+  human: 'Person',
   computer: 'Computer',
   oneHuman: 'At least one person must play.',
   level: 'Difficulty',
@@ -1294,14 +1294,26 @@ export const en = {
   sounds: 'Audio',
   on: 'On',
   storage: 'Local storage unavailable. Keep this tab open and export your work.',
-  helpSections: [
-    'Drag sideways on the course to aim. The arrows adjust your aim by 0.2°. Pull the ball back for power. More arrows light up as you pull. While holding, move the ball left to aim right, or right to aim left. Release to putt. Return it to the starting point to cancel. In Pull and release the shot follows your pull. In Pendulum, release in the centre zone to hit straight. You can draw in any direction in the overview and top views.',
-    'Use two fingers to turn and zoom the camera. On a computer, use Shift + drag and the mouse wheel. C switches views. R resets the view.',
-    'Use left and right to aim. Choose power with up and down and putt with Enter, or hold Space and release. Escape cancels a stroke or pauses. Choose Power + button to putt without timing your release.',
-    'Water or a fall costs the stroke plus one penalty. Play again from the last safe lie. If the ball stops in the path of a moving obstacle, take a free drop where it last ran clear. A technical reset adds no penalty. Eight strokes is the limit per hole.',
-    'In local play, take one stroke each. The lowest score on a hole plays first on the next. Computer players use the same surfaces, wind and moving obstacles as you.',
-    'Open Course Studio, pick a template, place a part on a connection point and playtest. Finish the hole to verify your design. Export a copy before clearing browser storage.',
-  ],
+  helpSections: {
+    aim: 'Aim and putt',
+    pull: 'Drag sideways on the course to aim. Pull the ball back for power and release to putt. Pull left to putt right. Return the ball to its starting point to cancel.',
+    set: 'Drag sideways on the course to aim. Use the arrows for small adjustments. Set the power with the slider and tap Putt.',
+    swing:
+      'Aim and pull the ball back for power. Release when the marker is in the centre to hit straight. Otherwise the ball veers towards the marker.',
+    online:
+      'Tap the player’s name to open the scorecard. You can putt when you see Your turn. Play continues while the menu is open. Tied duels go to a playoff. A rematch needs both players to agree.',
+    view: 'Change the camera angle',
+    camera:
+      'Turn and zoom with two fingers. On a computer, hold Shift and drag to turn. Use the wheel to zoom. C changes the view and R resets it.',
+    rules: 'Water, obstacles and penalties',
+    penalty:
+      'Water or a fall adds one penalty stroke. Play from your last safe lie. If a moving obstacle blocks the ball, you get a free drop. Eight strokes is the limit per hole.',
+    local:
+      'Sharing a screen? Tap Computer and choose Person. Take one stroke each. The player with the fewest strokes goes first on the next hole.',
+    studio:
+      'Pick a template and place a part at a connection point. Playtest and finish the hole to verify your design. Export a copy before clearing browser storage.',
+    keys: 'Press Escape to cancel a stroke or pause.',
+  },
   creditsBody: 'Game, courses, art and sound design © 2026 Johan Caripson',
   licenseTerms: 'You can share and modify the game under GNU GPL version 3. It comes without warranty.',
   sourceCode: 'Source code',
@@ -1338,7 +1350,7 @@ export const en = {
     slow: 'WebGPU fell behind. WebGL has taken over.',
   },
   qualityChange:
-    'High uses a 4K HDRI sky. Medium and Low use 2K. Auto adapts resolution, reflections, shadows and scenery while you play.',
+    'Auto adjusts graphics as you play. Choose Low for smoother play or High for more detail.',
   quick: 'Quick Play',
   tour: 'World Tour',
   match: 'Local Match',

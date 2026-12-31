@@ -37,7 +37,8 @@ function activate(e: KeyboardEvent, selector: string) {
 export function navigation(g?: Game) {
   const onKey = (e: KeyboardEvent) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.isComposing) return
-    const dialog = document.querySelector('dialog[open]')
+    const dialogs = document.querySelectorAll('dialog[open]')
+    const dialog = dialogs[dialogs.length - 1]
     if (e.altKey) {
       if (
         !dialog &&

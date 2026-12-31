@@ -19,12 +19,14 @@ Spela 18 hål från Tylösand till Rio i en webbläsare med WebGL 2. Välj svens
 
 ## Run locally
 
-Use Node.js 22 (22.13+) or 24+ with npm. The welcome page is at `/` and the game is at `/play/`. Both run on static hosting without keys or separate services.
+Use Node.js 22 (22.13+) or 24+ with npm. The welcome page at `/` and local play at `/play/` run on static hosting.
 
 ```sh
 npm ci
 npm run dev
 ```
+
+For [multiplayer](docs/ONLINE.md), also run `npm run online:dev` in a second terminal. Open `/play/?online` in two browser windows. Local development uses a Worker on port 8787 and requires no Cloudflare credentials.
 
 Run `npm test` for the simulation and rules suite or `npm run check` for the complete static build checks. Use `npm run build` followed by `npm run preview` to play the production build. Set `BASE_PATH=/NEXTGEN-PUTT/` for a project subdirectory.
 

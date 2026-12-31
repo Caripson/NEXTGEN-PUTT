@@ -67,13 +67,28 @@ In **Settings → Game**, turn on **Measure frame times**. Play a few shots, pau
 
 **Export frame times** downloads the last 1,800 measurements as JSON with the effective graphics level, viewport, rendering size and course environment per interval. It contains no player or custom hole names. The switch is off by default. Turning it off or reloading clears the in-memory sample. Use **Reset measurement** to start a new comparison.
 
+## Online on separate devices
+
+Choose **Play online** and enter a nickname. Leave personal details out of it. Other players can save your name, avatar and shots in replays. On a phone, tap your portrait to change it. If two people pick the same name, everyone in the room gets a seat number before their name.
+
+- **Play with friends** lets the host choose one hole, nine or all 18 for 2–8 players. Share the room code, link or QR code. An invitation fills in the code. Each guest taps **Join room**, then the host starts the match.
+- **Random 1v1** starts with one hole. You can practise while you wait. Practice ends when a match is found.
+
+The name beside **Waiting for** shows who is playing. **Your turn** means you can putt. Tap the name or choose **Pause → Scorecard** for live scores. On longer rounds the total covers completed holes. Switch between **1–9** and **10–18** to see each half. The list below shows the current hole.
+
+The menu and scorecard let other players finish their shots. Each screen starts a six-second countdown after the final putt. **Next hole** skips your own countdown. The next tee opens when everyone is ready. Confirming **Leave match** ends a duel for both players. After a network interruption, keep the tab open so it can reconnect.
+
+In a two-player match, a tie after the last scheduled hole leads to a playoff on a new hole. A rematch starts when both players agree on its length. In a private room the host chooses the length. Groups of three or more can share a win.
+
+Duels allow one silent reaction per result. You can applaud or congratulate the winner. Use **Hide reactions** to turn them off. There is no chat.
+
 ## On one device
 
 Quick Play starts on Last Light in Krabi. Turn on **Play history** in **Cookie settings** to remember the last hole between visits. On the original holes you have five seconds on the results screen before the next tee. Krabi leads to Tylösand within World Tour. Rio leads to Bagan within Expedition. Choose **Next hole** to leave immediately or **Stay here** to look at the result and play again. Interacting with the scorecard or hiding the tab also stops the countdown. You can disable **Settings → Game → Auto-advance to next hole**.
 
 **World Tour** runs from Tylösand to Krabi over nine holes, par 27. **[Expedition](https://caripson.github.io/NEXTGEN-PUTT/play/?expedition)** runs from Bagan to Rio over nine long holes, par 45. **[All 18](https://caripson.github.io/NEXTGEN-PUTT/play/?tour=grand-tour)** combines the two in order, par 72. Choose your first tee in the preview. Starting Expedition on hole 16 takes you through 16, 17, 18 and then 10–15. The scorecard keeps the original numbers. A custom playlist keeps your exact order. Inspect each preview for the approximate playing distance. During play the HUD shows the direct distance to the cup, which can be much shorter around a bend or at an overpass.
 
-For a group, choose Local Match. Pick one hole, three, nine, Hard nine, All 18 or your own playlist and choose participants on the same screen. The group moves on together after seven seconds on the scorecard between holes. The last result stays open. Playoffs, practice challenges and editor tests stay under manual control.
+For a group, choose **Local Match**. Pick one hole, three, nine, Hard nine, All 18 or your own playlist. To share the device with another person, select **Computer** on the second row and choose **Person**. Use **Add player** for more seats. The group moves on together after seven seconds on the scorecard between holes. The last result stays open. Playoffs, practice challenges and editor tests stay under manual control.
 
 Rotate the ball preview by dragging. Colour and pattern have no physical effect. At least one person plays. Each computer has an independent difficulty from Rookie through Master. The speed control shortens the computer presentation.
 

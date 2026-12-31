@@ -1449,9 +1449,9 @@ export class Studio {
     if (!this.surface) return
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     this.surface.setPointerCapture(e.pointerId)
-    // A mobile sheet can close just before a stroke begins. The first
-    // pen sample must use the same projection as the rest of the gesture.
-    if (this.sketch && !this.d.view.inspect)
+    // The drawer can close before the next WebGL frame. A quick tap must
+    // place a part or a set under the finger, just like the first pen sample.
+    if ((this.sketch || this.tool || this.assembly) && !this.d.view.inspect)
       this.world.rig.update(this.d.course, this.view(0), 0, innerWidth, innerHeight)
     const at = { x: e.clientX, y: e.clientY }
     this.fingers.set(e.pointerId, at)

@@ -94,10 +94,15 @@ test('Full World Tour with two human seats, one worker and two reloads, real-tim
       if (!reloadPass) {
         const before = await journal(page)
         await page.reload()
+        // Settling a shot saves the new lie immediately. pagehide may
+        // save it again with the scenery clock at the end of the animation.
+        const saved = await journal(page)
+        expect(saved.seconds).toBeGreaterThanOrEqual(before.seconds)
+        expect(saved).toEqual({ ...before, seconds: saved.seconds })
         await button(page, 'Continue round').click()
         await expect(page.locator('.handoff')).toBeVisible()
         const after = await journal(page)
-        expect(after).toEqual(before)
+        expect(after).toEqual(saved)
         expect(seedFor(after)).toEqual(seedFor(before))
         reloadPass = true
       }

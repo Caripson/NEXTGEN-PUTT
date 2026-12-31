@@ -213,6 +213,39 @@ function WeatherStatus({ g }: { g: Game }) {
     </>
   )
 }
+function Instructions({ g }: { g: Game }) {
+  const t = g.lang
+  const help = t.helpSections
+  const start = g.keyboardHelp ? t.shortcuts.title : g.online?.table ? t.online.title : help.aim
+  const topics: [string, ReactNode][] = [
+    [help.aim, help[g.prefs.controls]],
+    [t.online.title, help.online],
+    [t.match, help.local],
+    [help.view, help.camera],
+    [help.rules, help.penalty],
+    [t.studio, help.studio],
+    [
+      t.shortcuts.title,
+      <>
+        <p>{help.keys}</p>
+        <KeyboardGuide inline g={g} />
+      </>,
+    ],
+  ]
+  return (
+    <div className="instructions">
+      {topics
+        .sort(([a], [b]) => Number(b === start) - Number(a === start))
+        .map(([title, body]) => (
+          <details key={title} name="play-help" open={title === start}>
+            <summary>{title}</summary>
+            {typeof body === 'string' ? <p>{body}</p> : body}
+          </details>
+        ))}
+    </div>
+  )
+}
+
 export function Settings({ g }: { g: Game }) {
   const [tab, setTab] = useState<'general' | 'controls' | 'sounds' | 'help' | 'credits'>(
     g.keyboardHelp ? 'help' : 'general',
@@ -381,17 +414,7 @@ export function Settings({ g }: { g: Game }) {
               </small>
             </>
           )}
-          {tab === 'help' && (
-            <div className="instructions">
-              <KeyboardGuide g={g} />
-              {t.helpSections.map((p, i) => (
-                <p key={i}>
-                  <b>{String(i + 1).padStart(2, '0')}</b>
-                  {p}
-                </p>
-              ))}
-            </div>
-          )}
+          {tab === 'help' && <Instructions g={g} />}
           {tab === 'credits' && (
             <div className="credits-page">
               <Logo />

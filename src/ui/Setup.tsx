@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { decimal } from '../lang/counts'
 import type { Game } from '../game'
 import { levels, type Level, type Player } from '../rules/match'
 import { ready, type ListMode } from '../rules/setup'
@@ -70,7 +71,7 @@ function Preview({ g }: { g: Game }) {
         </b>
         <span>
           <Icon name="wind" size={17} />
-          {h.conditions.wind.toFixed(1)} m/s
+          {decimal(g.prefs.language, h.conditions.wind)} m/s
         </span>
       </div>
       <p>
@@ -230,6 +231,13 @@ export function Configure({ g }: { g: Game }) {
   const t = g.lang,
     s = g.setup!
   const [custom, setCustom] = useState(false)
+  const seats = useRef<HTMLDivElement>(null)
+  const count = useRef(s.players.length)
+  useLayoutEffect(() => {
+    if (s.players.length > count.current)
+      seats.current?.lastElementChild?.scrollIntoView({ block: 'nearest' })
+    count.current = s.players.length
+  }, [s.players.length])
   const choices: [ListMode, string][] = [
     ['one', t.one],
     ['three', t.three],
@@ -284,8 +292,20 @@ export function Configure({ g }: { g: Game }) {
           <div className="players-heading">
             <h2>{t.players}</h2>
             <span>{s.players.length}/8</span>
+            {s.players.length < 8 && (
+              <button
+                className="add-player"
+                onClick={() => {
+                  s.addPlayer(t.player)
+                  g.changed()
+                }}
+              >
+                <Icon name="plus" size={17} />
+                {t.addPlayer}
+              </button>
+            )}
           </div>
-          <div className="seats">
+          <div className="seats" ref={seats}>
             {s.players.map((p, i) => (
               <div className="seat" key={i}>
                 <button
@@ -305,26 +325,34 @@ export function Configure({ g }: { g: Game }) {
                   change={(name) => change(i, { name })}
                   max={22}
                 />
-                <select
-                  aria-label={t.level + ' ' + (i + 1)}
-                  value={p.cpu ?? 'human'}
-                  onChange={(e) => {
-                    const cpu = e.target.value === 'human' ? undefined : (e.target.value as Level)
-                    const name = /^(Player|Spelare|CPU) \d$/.test(p.name)
-                      ? (cpu ? 'CPU' : t.player) + ' ' + (i + 1)
-                      : p.name
-                    change(i, { cpu, name })
-                  }}
-                >
-                  <option value="human">{t.human}</option>
-                  <optgroup label={t.computer}>
-                    {levels.map((l) => (
-                      <option key={l} value={l}>
-                        {l}
-                      </option>
-                    ))}
-                  </optgroup>
-                </select>
+                <label className="seat-kind">
+                  <span aria-hidden="true">
+                    {p.cpu ? t.computer : t.human}
+                    {p.cpu && <small>{p.cpu}</small>}
+                  </span>
+                  <Icon name="down" size={14} />
+                  <select
+                    aria-label={t.level + ' ' + (i + 1)}
+                    aria-description={t.human + ' / ' + t.computer}
+                    value={p.cpu ?? 'human'}
+                    onChange={(e) => {
+                      const cpu = e.target.value === 'human' ? undefined : (e.target.value as Level)
+                      const name = /^(Player|Spelare|CPU) \d$/.test(p.name)
+                        ? (cpu ? 'CPU' : t.player) + ' ' + (i + 1)
+                        : p.name
+                      change(i, { cpu, name })
+                    }}
+                  >
+                    <option value="human">{t.human}</option>
+                    <optgroup label={t.computer}>
+                      {levels.map((l) => (
+                        <option key={l} value={l}>
+                          {l}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                </label>
                 <button
                   aria-label={t.remove + ' ' + (i + 1)}
                   disabled={s.players.length === 1}
@@ -339,18 +367,6 @@ export function Configure({ g }: { g: Game }) {
               </div>
             ))}
           </div>
-          {s.players.length < 8 && (
-            <button
-              className="secondary add-player"
-              onClick={() => {
-                s.addPlayer(t.player)
-                g.changed()
-              }}
-            >
-              <Icon name="plus" size={18} />
-              {t.addPlayer}
-            </button>
-          )}
           {!s.players.some((p) => !p.cpu) && <p className="notice">{t.oneHuman}</p>}
         </div>
         <footer className="setup-go">

@@ -1,8 +1,15 @@
-import { useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { renderSVG } from 'uqr'
 import type { Game } from '../game'
 import { originals, placeName } from '../course/catalog'
-import { cleanCode, seatsPerRoom, validCode, type Table } from '../online/protocol'
+import {
+  alphabet,
+  cleanCode,
+  codeLength,
+  seatsPerRoom,
+  validCode,
+  type Table,
+} from '../online/protocol'
 import { invite } from '../online/client'
 import { strokeCount } from '../lang/counts'
 import { Icon } from './Icon'
@@ -10,8 +17,14 @@ import { Avatar } from './Avatar'
 import { LanguageButton } from './LanguageButton'
 import { OnlineCard, holesText, teeText } from './OnlineCard'
 import { LengthOptions, ReactionSwitch, SeriesResult } from './OnlineSeries'
+import { LeaveMatch } from './OnlineTurn'
 import './online.css'
 import './series.css'
+
+function roomIssue(g: Game) {
+  const notice = g.online!.notice
+  if (notice === 'missing' || notice === 'started' || notice === 'full') return notice
+}
 
 function Status({ g }: { g: Game }) {
   const n = g.online!,
@@ -26,7 +39,7 @@ function Status({ g }: { g: Game }) {
         </button>
       </div>
     )
-  if (n.notice)
+  if (n.notice && (n.table || (n.notice !== 'profile' && !roomIssue(g))))
     return (
       <p className="club-warning" role="alert">
         {t.notices[n.notice]}
@@ -65,14 +78,31 @@ function PlayerSetup({ g }: { g: Game }) {
   const n = g.online!,
     t = g.lang.online
   const p = n.profile
+  const [choosing, choose] = useState(false)
+  const edit = useRef<HTMLButtonElement>(null)
+  const invalid = n.notice === 'profile'
   return (
-    <section className="club-identity">
+    <section className="club-identity" data-choosing={choosing || undefined}>
       <div className="club-label">
         <Icon name="players" size={18} />
         {t.profile}
       </div>
       <div className="club-name">
-        <Avatar id={p.avatar} size={66} />
+        <span className="club-portrait">
+          <Avatar id={p.avatar} size={66} />
+        </span>
+        <button
+          ref={edit}
+          className="club-edit-avatar"
+          aria-expanded={choosing}
+          aria-controls="club-avatars"
+          aria-label={t.avatar}
+          title={t.avatar}
+          onClick={() => choose(!choosing)}
+        >
+          <Avatar id={p.avatar} size={54} />
+          <Icon name={choosing ? 'close' : 'pencil'} size={18} />
+        </button>
         <label>
           {t.name}
           <input
@@ -86,7 +116,8 @@ function PlayerSetup({ g }: { g: Game }) {
               if (n.notice === 'profile') n.notice = undefined
               g.changed()
             }}
-            aria-invalid={n.notice === 'profile'}
+            aria-invalid={invalid}
+            aria-describedby={invalid ? 'club-name-issue club-privacy' : 'club-privacy'}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.nativeEvent.isComposing && validCode(n.code))
                 n.request({ type: 'join', profile: p, code: n.code })
@@ -94,8 +125,13 @@ function PlayerSetup({ g }: { g: Game }) {
           />
         </label>
       </div>
+      {invalid && (
+        <p className="club-input-error" role="alert" id="club-name-issue">
+          {t.notices.profile}
+        </p>
+      )}
       <div className="club-label avatar-label">{t.avatar}</div>
-      <div className="club-avatars" role="group" aria-label={t.avatar}>
+      <div className="club-avatars" id="club-avatars" role="group" aria-label={t.avatar}>
         {t.animals.map((name, i) => (
           <button
             key={i}
@@ -104,6 +140,10 @@ function PlayerSetup({ g }: { g: Game }) {
             aria-pressed={p.avatar === i}
             onClick={() => {
               p.avatar = i
+              if (choosing) {
+                edit.current?.focus({ preventScroll: true })
+                choose(false)
+              }
               g.changed()
             }}
           >
@@ -116,11 +156,10 @@ function PlayerSetup({ g }: { g: Game }) {
           </button>
         ))}
       </div>
-      <p className="club-privacy">
+      <p className="club-privacy" id="club-privacy">
         <Icon name="lock" size={15} />
         {t.privacy}
       </p>
-      <ReactionSwitch g={g} />
     </section>
   )
 }
@@ -128,8 +167,15 @@ function PlayerSetup({ g }: { g: Game }) {
 function Choices({ g }: { g: Game }) {
   const n = g.online!,
     t = g.lang.online
-  const [invitation] = useState(() => validCode(n.code))
+  const [invitation, invited] = useState(() => !!n.code)
   const disabled = !n.active || n.pending
+  const issue = roomIssue(g)
+  const badCode = n.code.length > codeLength || [...n.code].some((c) => !alphabet.includes(c))
+  const codeMessage = badCode ? t.codeFormat : issue && t.notices[issue]
+  const codeWarning = useRef<HTMLParagraphElement>(null)
+  useLayoutEffect(() => {
+    if (badCode) codeWarning.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [badCode])
   const join = (
     <form
       className="club-join"
@@ -144,12 +190,14 @@ function Choices({ g }: { g: Game }) {
         value={n.code}
         autoCapitalize="characters"
         maxLength={9}
+        aria-invalid={!!codeMessage}
+        aria-describedby={codeMessage ? 'club-code-issue' : undefined}
         placeholder={t.codeHint}
         autoComplete="off"
         spellCheck={false}
         onChange={(e) => {
           n.code = cleanCode(e.target.value)
-          n.notice = undefined
+          if (issue) n.notice = undefined
           g.changed()
         }}
       />
@@ -160,83 +208,115 @@ function Choices({ g }: { g: Game }) {
         {t.join}
         <Icon name="arrow" size={17} />
       </button>
+      {codeMessage && (
+        <p ref={codeWarning} className="club-input-error" role="alert" id="club-code-issue">
+          {codeMessage}
+        </p>
+      )}
     </form>
   )
-  return (
-    <section className="club-choices">
-      {invitation && (
-        <div className="club-invite-first">
-          <h2>
-            <Icon name="link" />
-            {t.invitation}
-          </h2>
-          {join}
-        </div>
-      )}
-      <div className="club-random">
+  if (invitation)
+    return (
+      <section className="club-choices club-invite-first">
         <h2>
-          <Icon name="shuffle" />
-          {t.match}
+          <Icon name="link" />
+          {t.invitation}
         </h2>
-        <p>{t.how}</p>
+        {join}
         <button
-          className={validCode(n.code) ? 'secondary' : 'primary'}
-          disabled={disabled}
-          onClick={() => n.request({ type: 'queue', profile: n.profile })}
-        >
-          {t.find}
-          <Icon name="arrow" size={19} />
-        </button>
-      </div>
-      <div className="club-friends">
-        <h2>
-          <Icon name="players" />
-          {t.friends} <small>2–{seatsPerRoom}</small>
-        </h2>
-        <LengthOptions
-          g={g}
-          value={n.length}
-          choose={(length) => {
-            n.length = length
+          className="club-other"
+          disabled={n.pending}
+          onClick={() => {
+            n.code = ''
+            n.notice = undefined
+            invited(false)
             g.changed()
           }}
-        />
-        <div className="club-create">
-          {n.length === 1 ? (
-            <select
-              aria-label={t.hole}
-              value={n.hole}
-              onChange={(e) => {
-                n.hole = originals[e.target.selectedIndex].id
-                g.changed()
-              }}
-            >
-              {originals.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {placeName(h.place, g.lang.studioLocations)} · {h.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <strong className="club-itinerary">
-              {g.lang.tour}
-              {n.length === 18 && ' + ' + g.lang.expedition.name}
-            </strong>
-          )}
+        >
+          {t.otherOptions}
+          <Icon name="chevron" size={16} />
+        </button>
+      </section>
+    )
+  return (
+    <>
+      <section className="club-choices">
+        <div className="club-random">
+          <h2>
+            <Icon name="shuffle" />
+            {t.match}
+          </h2>
+          <p>{t.how}</p>
           <button
-            className="secondary"
+            className={validCode(n.code) ? 'secondary' : 'primary'}
             disabled={disabled}
-            onClick={() =>
-              n.request({ type: 'create', profile: n.profile, hole: n.hole, length: n.length })
-            }
+            onClick={() => n.request({ type: 'queue', profile: n.profile })}
           >
-            <Icon name="plus" size={16} />
-            {t.create}
+            {t.find}
+            <Icon name="arrow" size={19} />
           </button>
         </div>
-        {!invitation && join}
-      </div>
-    </section>
+        <div className="club-friends">
+          <h2>
+            <Icon name="players" />
+            {t.friends} <small>2–{seatsPerRoom}</small>
+          </h2>
+          <LengthOptions
+            g={g}
+            value={n.length}
+            choose={(length) => {
+              n.length = length
+              g.changed()
+            }}
+          />
+          <div className="club-create">
+            {n.length === 1 ? (
+              <label className="club-course">
+                <span aria-hidden="true">
+                  {
+                    placeName(
+                      originals.find((h) => h.id === n.hole)!.place,
+                      g.lang.studioLocations,
+                    ).split(' · ')[0]
+                  }
+                </span>
+                <Icon name="down" size={16} />
+                <select
+                  aria-label={t.hole}
+                  value={n.hole}
+                  onChange={(e) => {
+                    n.hole = originals[e.target.selectedIndex].id
+                    g.changed()
+                  }}
+                >
+                  {originals.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {placeName(h.place, g.lang.studioLocations)} · {h.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <strong className="club-itinerary">
+                {g.lang.tour}
+                {n.length === 18 && ' + ' + g.lang.expedition.name}
+              </strong>
+            )}
+            <button
+              className="secondary"
+              disabled={disabled}
+              onClick={() =>
+                n.request({ type: 'create', profile: n.profile, hole: n.hole, length: n.length })
+              }
+            >
+              <Icon name="plus" size={16} />
+              {t.create}
+            </button>
+          </div>
+        </div>
+      </section>
+      {join}
+    </>
   )
 }
 function Queue({ g }: { g: Game }) {
@@ -278,12 +358,18 @@ function Invite({ g, table }: { g: Game; table: Table }) {
   )
   const link = useRef<HTMLInputElement>(null)
   const [message, set] = useState('')
+  const [manual, showLink] = useState(false)
+  useLayoutEffect(() => {
+    if (manual) link.current?.select()
+  }, [manual])
   async function copy(code = false) {
     try {
       await navigator.clipboard.writeText(code ? table.code : url)
+      showLink(false)
       set(code ? t.copiedCode : t.copied)
     } catch {
-      link.current?.select()
+      showLink(true)
+      if (manual) link.current?.select()
       set(t.manual)
     }
   }
@@ -302,7 +388,14 @@ function Invite({ g, table }: { g: Game; table: Table }) {
       </button>
       <img alt={t.qr} src={qr} width={156} height={156} />
       <p>{t.invite}</p>
-      <input readOnly ref={link} aria-label={t.url} value={url} onFocus={(e) => e.target.select()} />
+      <input
+        readOnly
+        data-manual={manual || undefined}
+        ref={link}
+        aria-label={t.url}
+        value={url}
+        onFocus={(e) => e.target.select()}
+      />
       <div className="club-share">
         <button className="secondary" onClick={() => void copy()}>
           <Icon name="link" size={18} />
@@ -342,7 +435,8 @@ function Room({ g, table }: { g: Game; table: Table }) {
                 : g.lang.tour + (table.length === 18 ? ' + ' + g.lang.expedition.name : '')}
             </h2>
             <p>
-              {placeName(h.place, g.lang.studioLocations)} · Par {h.par}
+              {(table.length ?? 1) > 1 && g.lang.hole + ' 1 · '}
+              {placeName(h.place, g.lang.studioLocations)} · {g.lang.par} {h.par}
             </p>
           </div>
         </div>
@@ -363,7 +457,7 @@ function Room({ g, table }: { g: Game; table: Table }) {
             </li>
           ))}
         </ol>
-        <p>{table.players.length > 2 ? t.groupRules : t.duelRules}</p>
+        {table.players.length > 1 && <p>{table.players.length > 2 ? t.groupRules : t.duelRules}</p>}
         {table.you === 0 ? (
           <>
             {table.players.length < 2 && <p>{t.inviteWait}</p>}
@@ -441,18 +535,40 @@ export function Lobby({ g }: { g: Game }) {
     table = n.table
   const inGame = !!table?.match
   const compact = inGame || n.queued
+  const title = table ? t.room : t.title
+  const club = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const root = club.current
+    if (!root) return
+    root.scrollTop = 0
+  }, [table?.code, compact])
+  useLayoutEffect(() => {
+    const root = club.current
+    if (!root || (!n.notice && n.status !== 'offline')) return
+    const field = n.notice === 'profile' ? '.club-name input' : roomIssue(g) ? '#club-code' : null
+    const input = field && root.querySelector<HTMLInputElement>(field)
+    if (input) input.focus({ preventScroll: true })
+    root
+      .querySelector<HTMLElement>('[role=alert]')
+      ?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [g, n.notice, n.status, n.invalidProfileAttempts])
   return (
-    <main className="club">
+    <main className="club" ref={club}>
       <div className={'club-card' + (compact ? ' compact-club' : '')}>
         <header>
-          <button
-            className="club-back"
-            onClick={() => (table ? n.leave() : void g.home())}
-            aria-label={table ? (inGame ? t.leaveGame : t.leave) : g.lang.home}
-          >
-            <Icon name="back" size={19} />
-            {table ? (inGame ? t.leaveGame : t.leave) : g.lang.home}
-          </button>
+          {inGame ? (
+            <LeaveMatch g={g} className="club-back" />
+          ) : (
+            <button
+              className="club-back"
+              onClick={() => (table ? n.leave() : void g.home())}
+              aria-label={table ? t.leave : g.lang.home}
+            >
+              <Icon name="back" size={19} />
+              <span>{table ? t.leave : g.lang.home}</span>
+            </button>
+          )}
+          {!compact && <h1>{title}</h1>}
           {!compact && !table && n.status !== 'offline' && <Presence g={g} />}
           <LanguageButton
             home
@@ -480,13 +596,15 @@ export function Lobby({ g }: { g: Game }) {
           )
         ) : (
           <>
-            <h1>{table ? t.room : t.title}</h1>
             {table ? (
               <Room g={g} table={table} />
             ) : (
-              <div className="club-grid">
+              <div className="club-grid club-setup">
                 <PlayerSetup g={g} />
                 <Choices g={g} />
+                <div className="club-preferences">
+                  <ReactionSwitch g={g} />
+                </div>
               </div>
             )}
           </>
@@ -525,7 +643,9 @@ export function OnlineResult({ g }: { g: Game }) {
           {table
             ? winners.length === 1
               ? rows[0].player?.name + ' ' + t.wins
-              : t.tied
+              : table.players.length > 2
+                ? t.shared
+                : t.tied
             : rows[0].seat.max
               ? g.lang.limit
               : rows[0].seat.strokes === 1

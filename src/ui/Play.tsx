@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { OnlineScores, OnlineTurn } from './OnlineTurn'
+import { LeaveMatch, OnlineScores, OnlineTurn, turnStatus } from './OnlineTurn'
 import { NextHole } from './NextHole'
 import { BallGrip } from './BallGrip'
 import { playableArea } from '../render/framing'
 import { readHud } from './hudLayout'
-import { strokeCount } from '../lang/counts'
+import { decimal, strokeCount } from '../lang/counts'
 import { type Game } from '../game'
 import { active } from '../rules/match'
 import { MiniBall } from './BallPicker'
@@ -93,7 +93,7 @@ export function Play({ g }: { g: Game }) {
                 <span>
                   {t.strokes} <strong data-testid="strokes">{strokes}</strong>
                 </span>
-                <span aria-label={t.distance}>{g.remaining.toFixed(1)} m</span>
+                <span aria-label={t.distance}>{decimal(g.prefs.language, g.remaining)} m</span>
               </span>
             </span>
           </div>
@@ -102,7 +102,7 @@ export function Play({ g }: { g: Game }) {
           <span style={{ transform: `rotate(${w.bearing - g.view.yaw}deg)` }}>
             <Icon name="compass" size={20} />
           </span>
-          {w.speed.toFixed(1)} m/s
+          {decimal(g.prefs.language, w.speed)} m/s
         </div>
         <ScreenMode t={t} surface="hud" disabled={charging || g.flying} />
         <button
@@ -269,17 +269,35 @@ export function Play({ g }: { g: Game }) {
 export function Pause({ g }: { g: Game }) {
   const t = g.lang
   const [scores, showScores] = useState(false)
+  const table = g.online?.table
+  const status = table ? turnStatus(g) : undefined
+  if (scores && table) return <OnlineScores g={g} close={() => showScores(false)} />
   return (
     <main className="shade">
       <section className="panel compact">
-        <h1>{g.round?.mode === 'online' ? t.online.title : t.paused}</h1>
-        {g.round?.mode === 'online' && <p>{t.online.paused}</p>}
+        <h1 className={table ? 'club-menu-status' : undefined}>
+          {!status ? (
+            t.paused
+          ) : status === 'retry' ? (
+            t.online.offline
+          ) : status === 'waitingFor' ? (
+            <>
+              {t.online.waitingFor} <bdi>{table!.players[g.displayTurn].name}</bdi>
+            </>
+          ) : status === 'shooting' ? (
+            t.online.title
+          ) : (
+            t.online[status]
+          )}
+        </h1>
+        {table && <p>{t.online.paused}</p>}
         {g.round && (
           <div className="paused-player">
             <MiniBall player={g.round.players[g.displayTurn]} />
             <strong>{g.round.players[g.displayTurn].name}</strong>
             <span>
-              {strokeCount(t, g.round.seats[g.displayTurn].strokes)} · {g.remaining.toFixed(1)} m
+              {strokeCount(t, g.round.seats[g.displayTurn].strokes)} ·{' '}
+              {decimal(g.prefs.language, g.remaining)} m
             </span>
           </div>
         )}
@@ -293,11 +311,10 @@ export function Pause({ g }: { g: Game }) {
             {t.score}
           </button>
         )}
-        {scores && g.online?.table && <OnlineScores g={g} close={() => showScores(false)} />}
-        {g.online && (
+        {g.online?.queued && (
           <button className="secondary" onClick={() => g.online?.leave()}>
             <Icon name="back" />
-            {g.online.queued ? t.online.cancel : t.online.leaveGame}
+            {t.online.cancel}
           </button>
         )}
         {g.round?.mode === 'test' && (
@@ -315,10 +332,14 @@ export function Pause({ g }: { g: Game }) {
           <Icon name="settings" />
           {t.settings}
         </button>
-        <button className="secondary" onClick={() => void g.home()}>
-          <Icon name="home" />
-          {t.home}
-        </button>
+        {table ? (
+          <LeaveMatch g={g} />
+        ) : (
+          <button className="secondary" onClick={() => void g.home()}>
+            <Icon name="home" />
+            {t.home}
+          </button>
+        )}
       </section>
     </main>
   )

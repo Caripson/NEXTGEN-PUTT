@@ -36,6 +36,12 @@ async function player(
   await page.getByLabel(language === 'sv' ? 'Spelarnamn' : 'Display name').fill(name)
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+async function leaveMatch(page: Page) {
+  await button(page, 'Leave match').click()
+  await expect(page.getByRole('alertdialog')).toBeVisible()
+  await expect(button(page, 'Stay here')).toBeFocused()
+  await button(page, 'Leave').click()
+}
 function localQueue(baseURL?: string) {
   test.skip(
     !baseURL || !['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname),
@@ -61,6 +67,53 @@ async function scan(page: Page) {
   })
   return jsQR(new Uint8ClampedArray(pixels), 196, 196)?.data
 }
+test('on a phone, all ways to play and errors next to the relevant field stay visible', async ({
+  page,
+  baseURL,
+}) => {
+  localQueue(baseURL)
+  const errors: string[] = []
+  await page.setViewportSize({ width: 390, height: 760 })
+  await player(page, './play/?online', '', errors)
+  for (const viewport of [
+    { width: 390, height: 760 },
+    { width: 844, height: 390 },
+    { width: 375, height: 667 },
+    { width: 568, height: 320 },
+    { width: 320, height: 568 },
+  ]) {
+    await page.setViewportSize(viewport)
+    for (const label of ['Find an opponent', 'Create room', 'Join room'])
+      await expect(button(page, label)).toBeInViewport({ ratio: 1 })
+  }
+  await button(page, 'Create room').click()
+  await expect(page.getByLabel('Display name')).toBeFocused()
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 320, height: 270 })
+  await page.getByLabel('Display name').fill(' ')
+  for (const action of ['Create room', 'Find an opponent']) {
+    await button(page, action).click()
+    await expect(page.getByLabel('Display name')).toBeFocused()
+    await expect(page.getByLabel('Display name')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  }
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.getByLabel('Display name').fill('Maja')
+  const code = page.getByLabel('Room code')
+  await code.fill('OQAB12')
+  await expect(button(page, 'Join room')).toBeDisabled()
+  await expect(page.getByRole('alert')).toContainText('I, O, 0 or 1')
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  await code.fill('ABCDEF')
+  await button(page, 'Join room').click()
+  await expect(page.getByRole('alert')).toContainText('Room not found')
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 })
+  await expect(code).toBeFocused()
+  await code.fill('')
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('room code, actual QR, invitation, turn ownership and synchronized shots', async ({
   page,
   browser,
@@ -81,6 +134,9 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     await friend.emulateMedia({ reducedMotion: 'no-preference' })
     await player(friend, link, 'Tess', errors, false)
     await expect(friend.getByLabel('Room code')).toHaveValue(code)
+    await expect(button(friend, 'Find an opponent')).toHaveCount(0)
+    await expect(button(friend, 'Join room')).toBeInViewport({ ratio: 1 })
+    await button(friend, 'Choose an avatar').click()
     await button(friend, 'Frog').click()
     await button(friend, 'Join room').click()
     await expect(page.locator('.club-roster')).toContainText('Tess')
@@ -142,6 +198,11 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     }
     await button(friend, 'Live scores').click()
     await button(friend, 'Leave match').click()
+    await expect(friend.getByRole('alertdialog')).toBeVisible()
+    await friend.keyboard.press('Escape')
+    await expect(friend.getByRole('alertdialog')).toHaveCount(0)
+    await expect(friend.getByRole('dialog')).toBeVisible()
+    await leaveMatch(friend)
     await expect(page.getByRole('alert')).toContainText('other player left')
     expect(errors).toEqual([])
   } finally {
@@ -230,7 +291,7 @@ test('a private duel records the result, plays it back and requires both players
     await expect(page.getByRole('table').locator('tbody td:last-child')).toHaveText(['–', '–'])
     await expect(page.locator('.club-result li span')).toHaveText(['0 strokes', '0 strokes'])
     await expect(page.locator('.club-cheers')).toHaveCount(0)
-    await button(page, 'Leave match').click()
+    await leaveMatch(page)
     await expect(button(page, 'Create room')).toBeEnabled()
     await expect(friend.getByRole('alert')).toContainText('other player left')
     expect(errors).toEqual([])
@@ -277,7 +338,7 @@ test('a bilingual private tie automatically opens a new playoff without a rematc
       await expect(client.getByTestId('strokes')).toHaveText('0')
     }
     await button(page, 'Live scores').click()
-    await button(page, 'Leave match').click()
+    await leaveMatch(page)
     await expect(button(friend, 'Skapa rum')).toBeEnabled()
     expect(errors).toEqual([])
   } finally {
@@ -304,6 +365,7 @@ test('an eighteen-hole room shares its length, scores and both halves of the car
       await expect(client.locator('.club-round')).toContainText('18 holes')
     await button(page, 'Start match').click()
     await expect(friend.locator('.club-turn')).toHaveAttribute('data-status', 'waitingFor')
+    await button(friend, 'Pause').click()
     await button(friend, 'Scorecard').click()
     await button(friend, '10–18').click()
     const nameCell = friend.getByRole('rowheader', { name: longName })
@@ -316,6 +378,12 @@ test('an eighteen-hole room shares its length, scores and both halves of the car
     await page.locator('.dial button.primary').click()
     await expect(friend.locator('.club-result li[aria-current] b')).toHaveText('Alex')
     await button(friend, 'Close').click()
+    await expect(friend.getByRole('heading', { name: 'Your turn' })).toBeVisible()
+    await button(friend, 'Resume').click()
+    // The host keeps the game menu and scorecard open during the last putt.
+    // Both clients must still see the result and continue without intervention.
+    await button(page, 'Pause').click()
+    await button(page, 'Scorecard').click()
     await friend.getByRole('slider').fill('630')
     await friend.locator('.dial button.primary').click()
     await expect(page.locator('.club-series table tbody td:last-child')).toHaveText(['1', '1'])
@@ -330,10 +398,43 @@ test('an eighteen-hole room shares its length, scores and both halves of the car
     await expect(page.locator('.club-hole')).toHaveText('2/18')
     await button(page, 'Scorecard').click()
     await expect(page.locator('.club-live table tbody td:first-of-type')).toHaveText(['1', '1'])
-    await button(page, 'Leave match').click()
+    await leaveMatch(page)
     await expect(button(friend, 'Create room')).toBeEnabled()
     expect(errors).toEqual([])
   } finally {
+    await friend.close()
+  }
+})
+
+test('duplicate nicknames stay distinct even if a third player types a seat number', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const friend = await browser.newPage({ baseURL, viewport: { width: 320, height: 568 } })
+  const third = await browser.newPage({ baseURL, viewport: { width: 390, height: 844 } })
+  const errors: string[] = []
+  try {
+    await player(page, './play/?online', 'Maja', errors)
+    await button(page, '9 holes').click()
+    await button(page, 'Create room').click()
+    await player(friend, await page.getByLabel('Invitation link').inputValue(), 'Maja', errors)
+    await expect(button(friend, 'Join room')).toBeInViewport({ ratio: 1 })
+    await button(friend, 'Join room').click()
+    await expect(page.locator('.club-roster li b')).toHaveText(['1 · Maja', '2 · Maja'])
+    await player(third, await page.getByLabel('Invitation link').inputValue(), '1 · Maja', errors)
+    await button(third, 'Join room').click()
+    const names = ['1 · Maja', '2 · Maja', '3 · 1 · Maja']
+    await expect(page.locator('.club-roster li b')).toHaveText(names)
+    await button(page, 'Start match').click()
+    await expect(friend.locator('.club-turn')).toContainText('1 · Maja')
+    await button(friend, 'Scorecard').click()
+    await expect(friend.locator('tbody th')).toHaveText(names)
+    await leaveMatch(friend)
+    await expect(friend.getByLabel('Display name')).toHaveValue('Maja')
+    expect(errors).toEqual([])
+  } finally {
+    await third.close()
     await friend.close()
   }
 })
@@ -367,7 +468,7 @@ test('practice is interrupted when a random opponent joins, even during pause', 
     )
     await noSave(page)
     await button(other, 'Live scores').click()
-    await button(other, 'Leave match').click()
+    await leaveMatch(other)
     await expect(page.locator('.club-avatars')).toBeVisible()
     expect(errors).toEqual([])
   } finally {
@@ -408,9 +509,9 @@ test('a late practice download cannot replace a live match or reopen a cancelled
     await request
     await button(other, 'Find an opponent').click()
     await expect(page.getByRole('alert')).toContainText('Opponent found!')
-    await button(page, 'Leave match').click()
+    await leaveMatch(page)
     await expect(page.locator('.club-avatars')).toBeVisible()
-    await expect(other.locator('.club-avatars')).toBeVisible()
+    await expect(button(other, 'Choose an avatar')).toBeVisible()
     const received = page.waitForResponse('**/holes/krabi.ngputt.json')
     release()
     expect((await received).ok()).toBe(true)

@@ -575,6 +575,28 @@ figcaption p {
   margin-top: 3px;
   line-height: 1.53;
 }
+@media (min-width: 841px) {
+  .play-guide .guide-grid {
+    row-gap: 0;
+  }
+  .guide-grid .copy {
+    align-self: end;
+  }
+  .guide-grid .putt-tips {
+    align-self: start;
+  }
+  .guide-grid .lab {
+    grid-area: 1 / 2 / span 2;
+  }
+}
+@media (max-width: 840px) {
+  .play-guide .guide-grid {
+    row-gap: 24px;
+  }
+  .putt-tips .steps {
+    margin-top: 0;
+  }
+}
 .lab {
   min-width: 0;
   background: linear-gradient(137deg, #103d50, #09263a 66%);
@@ -1839,10 +1861,10 @@ footer a:hover {
   .multiplayer-guide > .wrap {
     grid-template-columns: 1fr;
     max-width: 650px;
-    gap: 32px;
+    gap: 24px;
   }
   .online-photo {
-    aspect-ratio: 1.66;
+    aspect-ratio: 2.15;
   }
   .online-photo > div {
     margin-bottom: 4%;

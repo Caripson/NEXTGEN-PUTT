@@ -1195,6 +1195,7 @@ input[type='range'] {
   flex: none;
 }
 .settings-panel {
+  height: min(730px, 100%);
   width: 685px;
   min-height: min(610px, 100%);
   overflow: hidden;
@@ -1418,21 +1419,48 @@ input[type='range'] {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.instructions {
-  display: grid;
-  gap: 18px;
+.instructions details + details {
+  border-top: 1px solid #badee82b;
+}
+.instructions summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 4px;
+  min-height: 49px;
+  cursor: pointer;
+  line-height: 1.35;
+  font-weight: 690;
+}
+.instructions summary::-webkit-details-marker {
+  display: none;
+}
+.instructions summary::after {
+  content: '';
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  transform: rotate(45deg);
+  flex: none;
+}
+.instructions details[open] summary {
+  color: var(--sea);
+}
+.instructions details[open] summary::after {
+  transform: rotate(-135deg);
+}
+.instructions summary:focus-visible {
+  outline: 3px solid #ffe085;
+  outline-offset: -3px;
 }
 .instructions p {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
+  padding: 0 4px 16px;
   color: #d4e4e6;
-  line-height: 1.55;
-}
-.instructions b {
-  font-size: 20px;
-  line-height: 1.18;
-  color: var(--sea);
+  font-size: 15px;
+  line-height: 1.5;
 }
 .credits-page {
   display: flex;

@@ -35,7 +35,7 @@ Klarar du samma hopp två gånger? I Krabi spelar du först i kvällssol. När d
 
 [Stående telefon](screens/1.2/round-phone.jpg) · [Liggande telefon](screens/1.2/round-side.jpg)
 
-Välj **Lokal match** eller **Spela**. Lägg till en vän och välj **Människa** för båda platserna. Välj namn, bollar och mönster. Låt spelaren vars namn visas ta över och trycka på **Jag är redo**. Dra i sidled på banan för att sikta. Dra bollen bakåt tills pilarna och siffrorna visar önskad kraft. Du kan [justera vinkeln medan du håller kvar](WORKSHOP.md#sikta-och-ladda-i-samma-drag). Släpp för att slå. När alla är klara visar spelet scorekortet och går vidare till nästa hål.
+Välj **Lokal match** eller **Spela**. Om ni är två på samma skärm, tryck på **Dator** på andra raden och välj **Person**. Med **Lägg till spelare** kan fler vara med. Välj namn, bollar och mönster. Låt spelaren vars namn visas ta över och trycka på **Jag är redo**. Dra i sidled på banan för att sikta. Dra bollen bakåt tills pilarna och siffrorna visar önskad kraft. Du kan [justera vinkeln medan du håller kvar](WORKSHOP.md#sikta-och-ladda-i-samma-drag). Släpp för att slå. När alla är klara visar spelet scorekortet och går vidare till nästa hål.
 
 I ett [provspel från direktlänken](screens/1.2/coast-score.jpg) kostade ett besök i vattnet på tredje hålet ett extra slag. Sista hoppet gick i på ett. Kan ni slå sju totalt?
 

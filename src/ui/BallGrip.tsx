@@ -159,11 +159,7 @@ export function BallGrip({ g, label }: { g: Game; label: string }) {
           >
             {swing && <Timing swing={swing} />}
             <b className="grip-value">{pct ? label : g.lang.cancel}</b>
-            {pct > 0 && (
-              <span className="grip-heading">
-                {g.prefs.language === 'sv' ? heading.replace('.', ',') : heading}°
-              </span>
-            )}
+            {pct > 0 && <span className="grip-heading">{heading}°</span>}
             {input?.charge.source === 'keys' && pct > 0 && <kbd>Enter ↵</kbd>}
           </div>
         </>

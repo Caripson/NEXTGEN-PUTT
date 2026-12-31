@@ -6,6 +6,7 @@ import { lengths, type MatchLength, type Reaction } from '../online/series'
 import { Avatar } from './Avatar'
 import { Icon } from './Icon'
 import { OnlineCard, holesText, standings, teeText } from './OnlineCard'
+import { LeaveMatch } from './OnlineTurn'
 
 export function LengthOptions({
   g,
@@ -275,12 +276,16 @@ export function SeriesResult({ g, children }: { g: Game; children: ReactNode }) 
                 {reel.complete ? t.replay : g.lang.reels.recorded}
               </button>
             )}
-            <button
-              className={!series.next && (!duel || otherLeft) ? 'primary' : 'club-exit'}
-              onClick={() => net.leave()}
-            >
-              {series.next ? t.leaveGame : duel && !otherLeft ? t.noThanks : t.lobby}
-            </button>
+            {series.next ? (
+              <LeaveMatch className="club-exit" g={g} />
+            ) : (
+              <button
+                className={!duel || otherLeft ? 'primary' : 'club-exit'}
+                onClick={() => net.leave()}
+              >
+                {duel && !otherLeft ? t.noThanks : t.lobby}
+              </button>
+            )}
           </footer>
         </div>
       </section>

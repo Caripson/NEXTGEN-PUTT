@@ -63,7 +63,8 @@ async function dragTo(yaw: number, power: number) {
   // For a steering run, leave the last few degrees to the hand on the
   // ball. Read the meter, without inverting the game's steering function.
   const coarse = STEER === '1' ? normalAngle(yaw + (captures.length % 4 < 2 ? 2.8 : -2.8)) : yaw
-  let delta = normalAngle(coarse - parseFloat(await page.locator('.angle').innerText()))
+  const readAim = async () => parseFloat((await page.locator('.angle').innerText()).replace(',', '.'))
+  let delta = normalAngle(coarse - (await readAim()))
   const x = Math.round(w * 0.48),
     y = Math.round(h * 0.4)
   while (Math.abs(delta) > 0.105) {
@@ -75,10 +76,7 @@ async function dragTo(yaw: number, power: number) {
     delta -= 0.208 * dx
   }
   await expect
-    .poll(
-      async () => Math.abs(normalAngle(parseFloat(await page.locator('.angle').innerText()) - coarse)),
-      { timeout: 15000 },
-    )
+    .poll(async () => Math.abs(normalAngle((await readAim()) - coarse)), { timeout: 15000 })
     .toBeLessThan(0.25)
   // The target angle updates immediately. The shot camera turns smoothly
   // towards it and the player can start pulling during that turn. For this

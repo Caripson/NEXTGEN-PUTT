@@ -1,5 +1,6 @@
 /** NEXTGEN PUTT · Mini Golf World Tour · Created by Johan Caripson · GPL-3.0-only */
 import { Online } from './online/client'
+import { decimal } from './lang/counts'
 import { golfer, installState, type MatchState, type Table, type Update } from './online/protocol'
 import {
   Recorder,
@@ -306,7 +307,7 @@ export class Game {
   get headingText() {
     // Preserve the hundredth for 0.05° keyboard steps at every bearing.
     const centidegrees = Math.round(this.heading * 100)
-    return (centidegrees / 100).toFixed(centidegrees % 10 ? 2 : 1)
+    return decimal(this.prefs.language, centidegrees / 100, centidegrees % 10 ? 2 : 1)
   }
   get power() {
     return this.prefs.controls === 'set' ? this.dial : (this.input?.charge.effective ?? 0)
@@ -739,6 +740,14 @@ export class Game {
     if (!this.online?.queued || this.loading || this.onlineStarting) return
     void this.enterOnline()
   }
+  // The online menu only blocks input. Let acknowledged shots finish
+  // behind the menu so every player sees the same result.
+  private get onlineMenu() {
+    return (
+      this.round?.mode === 'online' &&
+      (this.screen === 'pause' || (this.screen === 'settings' && this.returnScreen === 'pause'))
+    )
+  }
   private async enterOnline(table?: Table) {
     const net = this.online!
     const generation = ++this.onlineGeneration
@@ -782,7 +791,7 @@ export class Game {
       r.mode !== 'online' ||
       this.sim ||
       this.onlineStarting ||
-      this.screen !== 'game' ||
+      (this.screen !== 'game' && !this.onlineMenu) ||
       state.id !== r.id
     )
       return
@@ -1500,6 +1509,8 @@ export class Game {
   }
   escape() {
     if (this.loading) return
+    // Leaving an active room requires confirmation, even between tees.
+    if (this.screen === 'online' && this.online?.table?.match) return
     if (this.flying && this.screen === 'game' && this.round?.stage === 'ready') {
       this.skipIntro()
       return
@@ -1761,7 +1772,7 @@ export class Game {
     return this.busy > 0
   }
   private advance = (): void | false => {
-    if (this.screen !== 'game' || !this.round || !this.course) return
+    if ((this.screen !== 'game' && !this.onlineMenu) || !this.round || !this.course) return
     const r = this.round
     // Keep scenery in flight during a flyover, a computer's planning
     // pause and the end of a shot. Only tick (wind, obstacles and ball)
@@ -2010,7 +2021,9 @@ export class Game {
         menuTop: this.menuTop,
         chase: this.prefs.chase && mode === 'shot' ? motion : undefined,
         locked:
-          !!this.input?.charge.active ||
+          // A fast key press after changing views can arrive before the ball
+          // is in frame. Only a pointer drag needs a fixed camera.
+          (!!this.input?.charge.active && !this.input.charge.keyboard) ||
           (launch !== undefined &&
             ease === 0 &&
             !!r?.pending &&
@@ -2145,7 +2158,8 @@ export class Game {
       this.intervals?.interrupt()
       return
     }
-    const dt = this.screen === 'game' || this.playback ? this.presentation.advance(elapsed) : elapsed
+    const playing = this.screen === 'game' || this.onlineMenu
+    const dt = playing || this.playback ? this.presentation.advance(elapsed) : elapsed
     if (this.screen === 'studio') {
       this.studio?.lab?.advance(dt)
       this.studio?.timing?.advance(dt)
@@ -2195,9 +2209,12 @@ export class Game {
       }
     }
     if (this.round?.mode === 'online') this.syncOnlineRound()
-    if (this.screen === 'game') {
+    if (playing) {
       const fast = this.round?.players[this.displayTurn].cpu && this.opponent.fast
       this.fraction = this.clock.advance(dt * (fast ? 4 : 1), this.advance)
+      // The result starts this browser's own countdown. An open menu
+      // cannot leave everyone else waiting for an acknowledgement.
+      if (this.onlineMenu && this.round?.stage === 'final' && !this.transition) this.resume()
     }
     const staticPage =
       this.stillMenu ||

@@ -8,13 +8,11 @@ export const en: WelcomeText = {
   playHere: 'Set up a match here',
   guide: 'Module guide',
   intro: 'Play 18 holes from Tylösand to Rio. Build a hole or play friends online.',
-  onlineTitle: 'Different screens, one green.',
-  onlineIntro:
-    'Pick a nickname and one of ten avatars. Take turns putting and watch every shot live on your own screen.',
+  onlineTitle: 'Play on separate screens',
+  onlineIntro: 'Tap the player’s name to see the scorecard.',
   onlineFriends:
-    'Pick a hole and invite friends with a room code, link or QR code. Start when everyone is in.',
-  onlineDuel:
-    'See how many players are waiting and practise while you queue. When an opponent joins, you’ll see a message and the match starts automatically.',
+    'The host picks 1, 9 or 18 holes and invites friends with a room code, link or QR code.',
+  onlineDuel: 'You can practise while you queue. Ties go to a playoff. Play again if you both agree.',
   play: 'Enter the game',
   how: 'How to play',
   hole: 'Hole',
@@ -23,24 +21,20 @@ export const en: WelcomeText = {
   scene: 'In-game view',
   photo: 'Course view',
   gameTitle: 'Your first putt',
-  start:
-    'Reach the cup in as few strokes as possible. Quick Play starts in Krabi. Turn on play history to return to your last hole next time.',
+  start: 'Pull the ball back and release, or set the power and tap Putt.',
   steps: [
     [
       'Line it up',
-      'Drag sideways on the course. Use the arrows to fine-tune your aim. Use two fingers to rotate the view and zoom.',
+      'Drag sideways on the course. Fine-tune with the arrows. Use two fingers to turn and zoom.',
     ],
     [
       'Set power and putt',
-      'Pull back on the ball. The arrows show power. Drag left to aim right, or right to aim left. Release to putt or return to the start to cancel. Use ← → to aim and ↑ ↓ to set power. Press Enter to putt or hold and release Space.',
+      'Pull further back for more power. Pull left to putt right. Return the ball to its starting point to cancel.',
     ],
-    [
-      'Read the course',
-      'Slopes, wind and surfaces change your shot. Try banking off a rail. A water hazard costs a penalty stroke and returns you to your last lie.',
-    ],
+    ['Read the course', 'Use the slope or bank off a rail. Landing in water costs one penalty stroke.'],
   ],
   controls:
-    'Quick Play moves on automatically after each original hole. Choose Stay here to play it again. In Settings you can turn off auto-advance and choose a separate Putt button.',
+    'On a keyboard, aim with ← → and set power with ↑ ↓. Press Enter to putt, or hold and release Space.',
   practice: 'Try it here',
   pitch: 'Practice green',
   distance: '4.0 m',
@@ -61,30 +55,25 @@ export const en: WelcomeText = {
     'Jump the water in Waitomo, cross a bridge under the northern lights in Lofoten and putt high above Rio. The back nine has routes of about 49–76 metres.',
   tryOne: 'Play this hole',
   world: 'World Tour',
-  worldInfo:
-    'Play nine holes in order, from the west coast of Sweden to the last rays of sunlight in Thailand. Par 27.',
+  worldInfo: 'Nine holes from Tylösand to Krabi. Par 27.',
   match: 'Local match',
   matchInfo:
-    'Mix up to eight players on one device, including computers with six difficulty levels. Play 1, 3, 9 or all 18 holes, or make a playlist.',
+    'Take turns on one device with up to eight players. Choose 1, 3, 9 or 18 holes, or build your own round.',
   beat: 'Beat That Shot',
   beatInfo:
     'Watch the full match in Replays or pick a shot and take turns trying to beat it from the same spot in the same wind.',
   studio: 'Course Studio',
   studioTitle: 'Build your first hole',
-  studioIntro:
-    'Follow the guide from the first curve to the first putt. In Quick build you can also start with a layout, from a straight to a two-level crossing.',
+  studioIntro: 'Draw with your finger or pick a layout in Quick build.',
   build: [
     [
       'Draw a path',
-      'Tap the three numbered points or draw a freehand path with your finger. Drag the points to shape the bend and choose Apply.',
+      'Tap the three points or draw a freehand path. Drag the points to shape the bend and choose Apply.',
     ],
-    [
-      'Set the scene',
-      'Plant palms with your finger or choose Line the course. Place a cave or a pyramid passage over the straight and explore your hole in 3D.',
-    ],
+    ['Set the scene', 'Plant palms, place a cave over the straight and explore your hole in 3D.'],
     [
       'Playtest and share',
-      'Play it yourself or run an AI test. Open All tools to change the wind, paint sand or analyse a jump. Share a link or export the hole as a .ngputt.json file.',
+      'Play the hole yourself or run an AI test. Share a link or export a .ngputt.json file.',
     ],
   ],
   bonus: 'More holes made with Course Studio',

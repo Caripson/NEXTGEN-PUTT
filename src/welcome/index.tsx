@@ -205,10 +205,12 @@ function Welcome({ guide }: { guide: ReturnType<typeof createRoot> }) {
               </div>
               <h2>{t.gameTitle}</h2>
               <p>{t.start}</p>
+            </div>
+            <Practice t={t} reduced={prefs.reduced} />
+            <div className="putt-tips">
               <Steps items={t.steps} />
               <p className="fine">{t.controls}</p>
             </div>
-            <Practice t={t} reduced={prefs.reduced} />
           </div>
           <Modes t={t} />
         </section>

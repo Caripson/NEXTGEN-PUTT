@@ -170,10 +170,10 @@ select optgroup {
 }
 .players-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 4px;
 }
 .players-heading h2 {
   font-size: 18px;
@@ -204,7 +204,7 @@ select optgroup {
   padding: 0 4px;
 }
 .seat input,
-.seat select,
+.seat-kind,
 .queue select,
 .queue input {
   background: #092235a8;
@@ -220,9 +220,42 @@ select optgroup {
   flex: 1;
   font-weight: 620;
 }
-.seat select {
+.seat-kind {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #ffffff18;
   color: #d8f6f2;
   width: 31%;
+  font-weight: 620;
+  line-height: 1.15;
+}
+.seat-kind small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.seat-kind:focus-within {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+.seat-kind select {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.seat-kind .icon {
+  flex-shrink: 0;
 }
 .queue select {
   max-width: 100%;
@@ -249,10 +282,14 @@ select optgroup {
 .queue {
   margin-bottom: 19px;
 }
-.add-player {
-  width: 100%;
-  font-size: 14px;
-  margin: 5px 0 10px;
+.players-heading .add-player {
+  margin-left: auto;
+  font-size: 13px;
+  min-height: 44px;
+  color: var(--sea);
+  gap: 5px;
+  padding: 0 6px;
+  font-weight: 700;
 }
 .setup-go {
   display: flex;
@@ -596,7 +633,7 @@ tbody tr.leading {
     gap: 3px;
   }
   .seat input,
-  .seat select {
+  .seat-kind {
     font-size: 13px;
   }
 }
@@ -619,6 +656,9 @@ tbody tr.leading {
   .setup {
     background: linear-gradient(#041e2c32, #061e32b8);
     --panel-h: 51%;
+  }
+  .setup:has(.configuration > .choices) {
+    --panel-h: min(64%, max(370px, 55%));
   }
   .setup-panel {
     bottom: 0;
@@ -805,8 +845,9 @@ tbody tr.leading {
     width: 65px;
     font-size: 13px;
   }
-  .seat select {
+  .seat-kind {
     width: 33%;
+    padding-inline: 5px;
     font-size: 12px;
   }
   .setup-panel .choices button {
@@ -1022,8 +1063,33 @@ tbody tr.leading {
   .setup .seat {
     padding-inline: 1px;
   }
-  .setup .seat select {
+  .setup .seat-kind {
     max-width: 34%;
+    padding-inline: 4px;
     font-size: 12px;
+  }
+}
+@media (orientation: landscape) and (max-height: 350px) {
+  .setup-panel {
+    padding-block: 7px;
+    gap: 2px;
+  }
+  .setup-panel .configuration {
+    padding-block: 0;
+  }
+  .setup-panel .configuration > .choices,
+  .setup .players-heading {
+    margin-bottom: 0;
+  }
+  .setup .seat {
+    padding-block: 0;
+    margin: 0 0 5px;
+  }
+  .setup .seat-kind {
+    width: 34%;
+    padding-inline: 4px;
+  }
+  .setup-go {
+    padding-top: 4px;
   }
 }
