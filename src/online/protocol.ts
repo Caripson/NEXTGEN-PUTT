@@ -1,11 +1,11 @@
 import { originalIds, type OriginalId } from '../course/model'
-import { colors, patterns } from '../rules/styles'
-import type { Round, Seat } from '../rules/match'
+import { colors, validAvatar } from '../rules/styles'
+import type { Player, Round, Seat } from '../rules/match'
 import type { Shot } from '../simulation/physics'
 import { HZ } from '../simulation/world'
 import type { MatchLength, ResultAction, Series } from './series'
 
-export const avatarCount = 10
+export { avatarCount } from '../rules/styles'
 export const seatsPerRoom = 8
 export const codeLength = 6
 export const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -17,6 +17,8 @@ export const validCourse = (id: unknown): id is OriginalId => originalIds.some((
 export interface Profile {
   name: string
   avatar: number
+  /** A palette colour. Older clients and rooms omit it. */
+  color?: string
 }
 export function displayName(name: string) {
   return name
@@ -27,18 +29,17 @@ export function displayName(name: string) {
 }
 export function readProfile(input: unknown): Profile | undefined {
   if (!input || typeof input !== 'object') return
-  const { name, avatar } = input as Profile
-  if (typeof name !== 'string' || !Number.isInteger(avatar) || avatar < 0 || avatar >= avatarCount)
-    return
+  const { name, avatar, color } = input as Profile
+  if (typeof name !== 'string' || !validAvatar(avatar)) return
+  if (color !== undefined && !colors.includes(color)) return
   const clean = displayName(name)
   if (clean.length > 18 || !/[\p{L}\p{N}]/u.test(clean)) return
-  return { name: clean, avatar }
+  return { name: clean, avatar, ...(color !== undefined && { color }) }
 }
-export const golfer = ({ name }: Profile, i: number) => ({
-  name,
-  color: colors[i],
-  pattern: patterns[i],
-})
+/** One cover per profile, independent of the seat or who tees off first. */
+export function golfer({ name, avatar, color = colors[0] }: Profile): Player {
+  return { name, avatar, color, pattern: color === colors[0] ? 'classic' : 'stripe' }
+}
 
 export function readShot(input: unknown): Shot | undefined {
   if (!input || typeof input !== 'object') return

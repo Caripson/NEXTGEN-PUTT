@@ -20,8 +20,13 @@ export const patterns = [
   'wave',
 ] as const
 export type Pattern = (typeof patterns)[number]
+export const avatarCount = 10
+export const validAvatar = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < avatarCount
 export interface Style {
   color: string
   pattern: Pattern
+  /** Printed mascot. Absent on local balls and previously recorded shots. */
+  avatar?: number
 }
 export const classic: Style = { color: colors[0], pattern: 'classic' }

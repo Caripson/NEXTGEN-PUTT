@@ -69,7 +69,11 @@ In **Settings → Game**, turn on **Measure frame times**. Play a few shots, pau
 
 ## Online on separate devices
 
-Choose **Play online** and enter a nickname. Leave personal details out of it. Other players can save your name, avatar and shots in replays. On a phone, tap your portrait to change it. If two people pick the same name, everyone in the room gets a seat number before their name.
+Choose **Play online** and enter a nickname. Leave personal details out of it. Other players can save your name, avatar and shots in replays. If two people pick the same name, everyone in the room gets a seat number before their name.
+
+Start with the white ball or tap the ball beside your name to change colour. Drag the preview to turn it. Choose an avatar to change the small mark printed on the ball. The mark rolls with the ball. The turn list shows your colour beside your avatar.
+
+You keep your colour on your screen, whoever hosts. If other players pick the same colour, your screen shows them in different available colours. This means the colours can differ between screens. Enable **My settings** under **Cookies** to keep your colour and avatar for future visits on this device.
 
 - **Play with friends** lets the host choose one hole, nine or all 18 for 2–8 players. Share the room code, link or QR code. An invitation fills in the code. Each guest taps **Join room**, then the host starts the match.
 - **Random 1v1** starts with one hole. You can practise while you wait. Practice ends when a match is found.

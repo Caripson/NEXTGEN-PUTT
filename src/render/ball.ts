@@ -3,17 +3,18 @@ import type { Materials } from './surfaces/library'
 import { panorama } from './surfaces/panorama'
 import { groundColour } from './surfaces/pigment'
 import { R, floorAt, patchAt, planeY, type Course } from '../course/geometry'
-import type { Point } from '../course/model'
 import type { BallPull } from '../input/pull'
 import type { Ball } from '../simulation/physics'
 import { radialTexture, texture, v3 } from './art'
-
-import { colors, classic, type Style } from '../rules/styles'
+import { printBall } from './ball-mark'
+import { colors, classic, validAvatar, type Style } from '../rules/styles'
 export { classic, colors, patterns, type Pattern, type Style } from '../rules/styles'
-export function patternMap(style: Style) {
-  const map = texture(512, 256, (ctx) => {
+export function patternMap(style: Style, scale = style.avatar === undefined ? 1 : 2) {
+  const map = texture(512 * scale, 256 * scale, (ctx) => {
+    ctx.scale(scale, scale)
     ctx.fillStyle = style.color
     ctx.fillRect(0, 0, 512, 256)
+    if (validAvatar(style.avatar)) return printBall(ctx, style.avatar, style.color)
     ctx.fillStyle = style.color === colors[7] ? '#fff9e7' : '#162f46'
     ctx.strokeStyle = ctx.fillStyle
     switch (style.pattern) {
@@ -284,8 +285,21 @@ export function ballMesh(
   return sphere
 }
 export interface Ghost {
-  position: Point
+  position: Ball
   style: Style
+}
+
+function samePaint(a: Style | undefined, b: Style) {
+  return a?.color === b.color && a.pattern === b.pattern && a.avatar === b.avatar
+}
+
+/** The silhouettes can overlap even when the lies are far apart on the green.
+ * Fade the waiting ball over one angular radius before it can tint the putt. */
+export function ghostOpacity(toBall: T.Vector3, toGhost: T.Vector3, scale = 1) {
+  const active = Math.asin(Math.min(1, (R * scale) / toBall.length()))
+  const other = Math.asin(Math.min(1, R / toGhost.length()))
+  const gap = toBall.angleTo(toGhost) - active - other
+  return 0.32 * T.MathUtils.smoothstep(gap, 0, other)
 }
 /** Project a pulled ball through the target pixel, in front of the scenery.
  * A zoomed-out camera advances its near plane to retain depth precision on
@@ -390,12 +404,24 @@ export function golfer(light?: Light) {
     return mesh
   })
   let lastStyle = classic
+  const ghostStyles: Style[] = []
+  const toBall = new T.Vector3(),
+    toGhost = new T.Vector3()
   group.add(lie, ball, shoreShadow, locator, target, ...ghosts)
   return {
     group,
     ball,
     locator,
     target,
+    separateGhosts(eye: T.Vector3) {
+      toBall.subVectors(ball.position, eye)
+      for (const ghost of ghosts) {
+        if (!ghost.visible) continue
+        toGhost.subVectors(ghost.position, eye)
+        ghost.material.opacity = ghostOpacity(toBall, toGhost, ball.scale.x)
+        ghost.visible = ghost.material.opacity > 0
+      }
+    },
     /** Draw a pull in front of the course on the same camera rays. The
      * anchor, simulation, guide, replay and wind all keep the real lie. */
     drawBack(camera: T.PerspectiveCamera, pull: BallPull) {
@@ -437,7 +463,7 @@ export function golfer(light?: Light) {
         axis.normalize().applyQuaternion(turn.copy(ball.quaternion).invert())
         turn.setFromAxisAngle(axis, step)
       } else turn.identity()
-      if (lastStyle.color !== style.color || lastStyle.pattern !== style.pattern) {
+      if (!samePaint(lastStyle, style)) {
         ball.material.map?.dispose()
         ball.material.map = patternMap(style)
         lastStyle = style
@@ -464,7 +490,15 @@ export function golfer(light?: Light) {
         g.visible = !!other && !hidden
         if (other) {
           g.position.copy(v3(other.position))
-          g.material.color.set(other.style.color)
+          g.quaternion.set(...other.position.q)
+          if (!samePaint(ghostStyles[i], other.style)) {
+            const marked = validAvatar(other.style.avatar)
+            g.material.map?.dispose()
+            g.material.map = marked ? patternMap(other.style, 0.5) : null
+            g.material.color.set(marked ? 0xffffff : other.style.color)
+            g.material.needsUpdate = true
+            ghostStyles[i] = other.style
+          }
         }
       })
     },

@@ -3,7 +3,9 @@ import { test } from 'node:test'
 import { R, compile, phaseAt } from '../src/course/geometry'
 import { active, commit, createRound, seedFor, settle } from '../src/rules/match'
 import { Archive, MAX_ARCHIVE_BYTES } from '../src/replay/archive'
-import { summaries, unpack, type PackedHole } from '../src/replay/packed'
+import { pack, summaries, unpack, type PackedHole } from '../src/replay/packed'
+import { golfer } from '../src/online/protocol'
+import { colors } from '../src/rules/styles'
 import {
   Playback,
   Recorder,
@@ -120,6 +122,21 @@ test('Beat That Shot reuses the release clock and lie, keeping the original resu
   assert.deepEqual(attempt.ball, s.ball)
   assert.deepEqual(attempt.events, s.events)
   assert.deepEqual(r, frozen)
+})
+test('Saved online putts and challenges keep the exact printed ball and its final rotation', () => {
+  const { c, clip, poses } = record()
+  const player = golfer({ name: 'Rita', avatar: 2, color: colors[1] })
+  const book: PackedHole = { id: 'one', kind: 'replay-hole-v1', hole: clip.hole, shots: [] }
+  assert.ok(pack(book, { ...clip, mode: 'online', player }))
+  const saved = structuredClone(book)
+  const replay = unpack(saved, summaries(saved)[0])
+  assert.ok(replay)
+  assert.deepEqual(replay.player, player)
+  const rotation = sample(replay, replay.length).ball.q
+  assert.ok(rotation.every((v, i) => Math.abs(v - poses.at(-1)!.q[i]) < 1e-6))
+  const trial = challengeRound(c, replay, 'Next')
+  assert.deepEqual(trial.players[0], { ...player, name: 'Next' })
+  assert.equal(challengeRound(c, clip, 'Next').players[0].avatar, undefined)
 })
 test('Favourites and the best recent shot survive eviction in a bounded archive without IndexedDB', async () => {
   const { clip } = record()

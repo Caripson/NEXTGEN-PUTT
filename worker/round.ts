@@ -47,9 +47,10 @@ export function table(room: Room, you: number): Table {
     length: room.length,
     series: room.series,
     you,
-    players: room.members.map(({ name, avatar, ready, away, left }) => ({
+    players: room.members.map(({ name, avatar, color, ready, away, left }) => ({
       name,
       avatar,
+      color,
       ready,
       connected: !away && !left,
       left: left === 'withdrew',

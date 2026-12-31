@@ -282,7 +282,7 @@ export function challengeRound(c: Course, clip: Clip, name: string) {
   const r = createRound(
     'challenge',
     [clip.hole],
-    [{ name, color: clip.player.color, pattern: clip.player.pattern }],
+    [{ name, color: clip.player.color, pattern: clip.player.pattern, avatar: clip.player.avatar }],
     c,
     shotSeed(clip.seed, 0, 0),
   )

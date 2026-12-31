@@ -317,6 +317,9 @@ select optgroup {
   overflow: hidden;
   --decal: #1e344e;
 }
+.mini-ball[data-dark] {
+  --decal: #fff9e7;
+}
 .mini-ball::before {
   content: '';
   position: absolute;
@@ -800,7 +803,7 @@ tbody tr.leading {
     grid-template-columns: 124px 1fr;
     width: 660px;
   }
-  .customize header {
+  .customize .panel-heading {
     grid-column: span 2;
   }
   .customize .ball-preview {

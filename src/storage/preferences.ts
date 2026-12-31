@@ -1,4 +1,5 @@
 import { preferencesAllowed, languageKey, settingsKey } from './consent'
+import { colors, validAvatar } from '../rules/styles'
 import type { ControlStyle } from '../input/controls'
 import { soundtracks, type Playlist } from '../audio/suite'
 import type { Assist } from '../input/guide'
@@ -7,6 +8,8 @@ import type { Quality } from '../render/types'
 import type { ParticleMode } from '../render/particles/runtime'
 export interface Preferences {
   language: 'sv' | 'en'
+  onlineColor: string
+  onlineAvatar: number
   assist: Assist
   quality: Quality
   resolution: Resolution
@@ -37,6 +40,8 @@ let local: Partial<Preferences> = {}
 export function preferences(): Preferences {
   const fallback: Preferences = {
     language: navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en',
+    onlineColor: colors[0],
+    onlineAvatar: 0,
     assist: 'line',
     quality: 'auto',
     resolution: '100',
@@ -67,6 +72,7 @@ export function preferences(): Preferences {
     if (manualLanguage === 'en' || manualLanguage === 'sv') fallback.language = manualLanguage
     const options = {
       language: ['sv', 'en'],
+      onlineColor: colors,
       assist: ['off', 'line', 'bank'],
       soundtrack: [...soundtracks] as string[],
       quality: ['auto', 'low', 'medium', 'high'],
@@ -80,6 +86,10 @@ export function preferences(): Preferences {
       const value = stored?.[k]
       if (typeof value !== typeof fallback[k]) continue
       if (typeof value === 'string' && !options[k as keyof typeof options]?.includes(value)) continue
+      if (k === 'onlineAvatar') {
+        if (validAvatar(value)) result.onlineAvatar = value
+        continue
+      }
       if (
         typeof value === 'number' &&
         (!Number.isFinite(value) ||

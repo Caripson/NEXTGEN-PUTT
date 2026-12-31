@@ -24,7 +24,7 @@ export const sv: Language = {
       'Ditt val här, språket du väljer, lokala rundor, egna banor och spellistor, fästa verktyg och favoritrepriser sparas på enheten.',
     preferences: 'Mina inställningar',
     preferenceInfo:
-      'Spara grafik, ljud, styrning, hjälp och senaste verktygen i Course Studio. En kaka minns i ett år om du sett eller hoppat över introt.',
+      'Spara grafik, ljud, styrning, hjälp, avatar, bollfärg och senaste verktygen i Course Studio. En kaka minns i ett år om du sett eller hoppat över introt.',
     history: 'Spelhistorik',
     historyInfo:
       'Kom ihåg senaste hålet och spara matchrepriser med spelarnamn, även smeknamn online. Repriser och favoriter delar på 12 MiB.',

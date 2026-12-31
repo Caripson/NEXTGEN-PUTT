@@ -5,13 +5,23 @@ import { Charge } from '../src/input/controls'
 import { Rig, midPoint } from '../src/render/camera'
 import { v3 } from '../src/render/art'
 import { compile, R } from '../src/course/geometry'
-import { projectPull } from '../src/render/ball'
+import { ghostOpacity, projectPull } from '../src/render/ball'
 import { DEG, normalAngle, originalIds, type Point } from '../src/course/model'
 import { guideline } from '../src/input/guide'
 import { launch, startBall } from '../src/simulation/physics'
 import { lane, original } from './helpers'
 
 const handle: Handle = { x: 195, y: 510, width: 390, height: 844, radius: 18, back: { x: 0, y: 1 } }
+test('a waiting ball fades before it can cover the active ball, including a drawn-back putt', () => {
+  const active = v3({ x: 0, y: 0, z: -2 })
+  const other = (x: number) => v3({ x: x * R, y: 0, z: -1 })
+  assert.equal(ghostOpacity(active, other(0)), 0)
+  assert.equal(ghostOpacity(active, other(1.48)), 0)
+  const edge = ghostOpacity(active, other(2))
+  assert(edge > 0 && edge < 0.32)
+  assert.equal(ghostOpacity(active, other(3)), 0.32)
+  assert.equal(ghostOpacity(active, other(2), 2.2), 0)
+})
 test('Ball power stays constant while steering and releases once', () => {
   const press = { x: 201, y: 520 }
   const a = new Charge()

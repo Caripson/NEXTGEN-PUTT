@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import jsQR from 'jsqr'
 import { consentKey, settingsKey } from '../../src/storage/consent'
+import { colors } from '../../src/rules/styles'
 
 async function player(
   page: Page,
@@ -36,6 +37,94 @@ async function player(
   await page.getByLabel(language === 'sv' ? 'Spelarnamn' : 'Display name').fill(name)
 }
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
+const ivory = 'rgb(255, 250, 240)'
+const coral = 'rgb(255, 87, 77)'
+const sky = 'rgb(93, 211, 255)'
+const activeBall = (page: Page) => page.locator('.club-turn .mini-ball')
+async function chooseBall(page: Page, color: string) {
+  await button(page, 'Choose ball').click()
+  await button(page, color).click()
+  await button(page, 'Done').click()
+  await expect(button(page, 'Choose ball')).toHaveAccessibleDescription(color)
+}
+
+test('online ball and mascot are optional preferences and the preview shows the selected ink', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 })
+  const enter = async () => {
+    await page.goto('./play/?online')
+    await expect(button(page, 'Choose ball')).toBeVisible()
+  }
+  await enter()
+  const pick = button(page, 'Choose ball')
+  await expect(pick).toHaveAccessibleDescription('Ivory')
+  await page.getByLabel('Display name').fill('Rita')
+  await button(page, 'Choose an avatar').click()
+  await button(page, 'Frog').click()
+  await pick.click()
+  const palette = page.getByRole('group', { name: 'Colour' })
+  await expect(palette.getByRole('button')).toHaveCount(colors.length)
+  for (const viewport of [
+    { width: 320, height: 568 },
+    { width: 568, height: 320 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await expect(palette).toBeInViewport({ ratio: 1 })
+    await expect(button(page, 'Done')).toBeInViewport({ ratio: 1 })
+    await expect(button(page, 'Close')).toBeInViewport({ ratio: 1 })
+  }
+  await button(page, 'Coral').click()
+  const canvas = page.locator('canvas.ball-preview')
+  const redMinusGreen = (y: number) =>
+    canvas.evaluate((node: HTMLCanvasElement, y) => {
+      const sample = node
+        .getContext('2d')!
+        .getImageData(node.width / 2 - 5, node.height * y - 5, 10, 10).data
+      let total = 0
+      for (let i = 0; i < sample.length; i += 4) total += sample[i] - sample[i + 1]
+      return total / 100
+    }, y)
+  await expect.poll(() => redMinusGreen(0.74)).toBeGreaterThan(50)
+  await expect.poll(() => redMinusGreen(0.5)).toBeLessThan(-5)
+  await canvas.press('ArrowDown')
+  await canvas.press('ArrowDown')
+  await expect.poll(() => redMinusGreen(0.5)).toBeGreaterThan(50)
+  await page.keyboard.press('Escape')
+  await expect(pick).toBeFocused()
+  await expect(pick).toHaveAccessibleDescription('Coral')
+  // Avatar IDs above one must also survive the settings range checks.
+  await enter()
+  await button(page, 'Choose an avatar').click()
+  await expect(button(page, 'Frog')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Fox').click()
+  await enter()
+  await expect(page.getByLabel('Display name')).toHaveValue('')
+  await expect(pick).toHaveAccessibleDescription('Coral')
+  await pick.click()
+  await expect(button(page, 'Coral')).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => redMinusGreen(0.5)).toBeGreaterThan(5)
+  await button(page, 'Done').click()
+  const saved = await page.evaluate((key) => localStorage.getItem(key)!, settingsKey)
+  expect(saved).not.toContain('Rita')
+  expect(JSON.parse(saved)).toMatchObject({ onlineColor: colors[1], onlineAvatar: 1 })
+})
+
+test('declining preferences keeps an online ball for the visit and writes no player settings', async ({
+  page,
+}) => {
+  await page.addInitScript((key) => {
+    localStorage.setItem(key, JSON.stringify({ preferences: false, history: false }))
+  }, consentKey)
+  await page.goto('./play/?online')
+  await chooseBall(page, 'Sky')
+  await button(page, 'Main menu').click()
+  await button(page, 'Play online').click()
+  await expect(button(page, 'Choose ball')).toHaveAccessibleDescription('Sky')
+  expect(await page.evaluate((key) => localStorage.getItem(key), settingsKey)).toBeNull()
+  await page.goto('./play/?online')
+  await expect(button(page, 'Choose ball')).toHaveAccessibleDescription('Ivory')
+})
 async function leaveMatch(page: Page) {
   await button(page, 'Leave match').click()
   await expect(page.getByRole('alertdialog')).toBeVisible()
@@ -147,6 +236,9 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     await expect(page.locator('.club-your-turn')).toHaveCSS('animation-name', 'none')
     const turn = friend.locator('.club-turn')
     await expect(turn).toContainText(/Waiting for\s*Ari/)
+    // Both kept the default. Each device reserves ivory for its own golfer.
+    await expect(activeBall(page)).toHaveCSS('background-color', ivory)
+    await expect(activeBall(friend)).toHaveCSS('background-color', coral)
     await expect(turn).toHaveCSS('animation-name', 'club-wait')
     const announcement = friend.locator('.club-your-turn')
     await expect(announcement).toHaveCount(0)
@@ -168,6 +260,8 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
     await page.getByRole('slider').fill('160')
     await page.locator('.dial button.primary').click()
     await expect(turn).toContainText('Your turn')
+    await expect(activeBall(friend)).toHaveCSS('background-color', ivory)
+    await expect(activeBall(page)).toHaveCSS('background-color', coral)
     await expect(turn).toHaveCSS('animation-name', 'none')
     await expect(announcement).toHaveText('Your turn')
     await expect(announcement).toHaveCSS('animation-name', 'club-announce')
@@ -187,6 +281,10 @@ test('room code, actual QR, invitation, turn ownership and synchronized shots', 
       await expect(client.locator('.club-result li span')).toHaveText(['1 stroke', '1 stroke'])
       const current = client.locator('.club-result [aria-current]')
       await expect(current.locator('b')).toHaveText('Ari')
+      await expect(current.locator('.mini-ball')).toHaveCSS(
+        'background-color',
+        client === page ? ivory : coral,
+      )
       if (client === friend) {
         await expect(current.locator('.putt-avatar')).toHaveCSS('animation-name', 'club-wait')
         await expect(button(client, 'Resume')).toHaveCSS('position', 'static')
@@ -219,13 +317,17 @@ test('a private duel records the result, plays it back and requires both players
   const friend = await browser.newPage({ baseURL, viewport: { width: 720, height: 465 } })
   try {
     await player(page, './play/?online', 'Liv', errors)
+    await chooseBall(page, 'Sky')
     await button(page, 'Create room').click()
     const code = await page.locator('.club-room-code b').innerText()
     await player(friend, './play/?online', 'Noah', errors)
+    await chooseBall(friend, 'Coral')
     await friend.getByLabel('Room code').fill(code.toLowerCase())
     await button(friend, 'Join room').click()
     await button(page, 'Start match').click()
     await expect(page.locator('.club-turn')).toContainText('Your turn')
+    for (const device of [page, friend])
+      await expect(activeBall(device)).toHaveCSS('background-color', sky)
     if (['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL!).hostname)) {
       // Interrupt only this canvas. The other player stays connected
       // and the host should regain the same live turn, without a reload.
@@ -285,6 +387,8 @@ test('a private duel records the result, plays it back and requires both players
     await button(friend, 'Yes, play 9 holes').click()
     await expect(friend.locator('.club-turn')).toContainText('Your turn')
     await expect(page.locator('.club-turn')).toContainText('Noah')
+    for (const device of [page, friend])
+      await expect(activeBall(device)).toHaveCSS('background-color', coral)
     await expect(page.locator('.course-title b')).toHaveText('The Bank Shot')
     await expect(page.locator('.club-hole')).toHaveText('1/9')
     await button(page, 'Scorecard').click()
@@ -450,10 +554,12 @@ test('practice is interrupted when a random opponent joins, even during pause', 
   try {
     await player(page, './play/?online', 'Pia', errors)
     await player(other, './play/?online', 'Bo', errors)
+    await chooseBall(page, 'Coral')
     await button(page, 'Find an opponent').click()
     await expect(other.locator('.club-presence')).toContainText('1 in the 1v1 queue')
     await button(page, 'Practise while waiting').click()
     await expect(page.locator('.club-turn')).toContainText('Practice')
+    await expect(activeBall(page)).toHaveCSS('background-color', coral)
     await page.getByRole('slider').fill('180')
     await page.locator('.dial button.primary').click()
     await expect(page.getByTestId('strokes')).toHaveText('1')
@@ -462,6 +568,8 @@ test('practice is interrupted when a random opponent joins, even during pause', 
     await expect(page.getByRole('alert')).toContainText('Opponent found!')
     await expect(page.locator('.club-turn')).toContainText('Your turn')
     await expect(other.locator('.club-turn')).toContainText('Pia')
+    for (const device of [page, other])
+      await expect(activeBall(device)).toHaveCSS('background-color', coral)
     await expect(page.getByTestId('strokes')).toHaveText('0')
     await expect(page.locator('.course-title b')).toHaveText(
       await other.locator('.course-title b').innerText(),

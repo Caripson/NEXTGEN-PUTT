@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { validCode, type Command, type Update } from '../../src/online/protocol'
+import { colors } from '../../src/rules/styles'
 
 const endpoint = 'ws://127.0.0.1:8787/v1/play'
-const ari = { name: 'Ari', avatar: 2 }
-const tess = { name: 'Tess', avatar: 7 }
+const ari = { name: 'Ari', avatar: 2, color: colors[6] }
+const tess = { name: 'Tess', avatar: 7, color: colors[3] }
 
 class Peer {
   ws = new WebSocket(endpoint)
@@ -72,6 +73,11 @@ test('live queue, authoritative strokes, recovery and release', async (t) => {
   assert.equal(one.you, 0)
   assert.equal(two.you, 1)
   assert.equal(one.kind, 'random')
+  assert.deepEqual(
+    one.players.map((p) => p.color),
+    [ari.color, tess.color],
+  )
+  assert.deepEqual(two.players, one.players)
   assert.deepEqual(one.match, two.match)
   assert(!JSON.stringify(one).includes(b.token))
   assert(!JSON.stringify(two).includes(a.token))
@@ -96,6 +102,7 @@ test('live queue, authoritative strokes, recovery and release', async (t) => {
   t.after(() => again.close())
   const resumed = (await again.next('table')).table
   assert.equal(resumed.you, 1)
+  assert.equal(resumed.players[resumed.you].color, tess.color)
   assert.deepEqual(resumed.match, first.table.match)
   await a.next('table', (e) => e.table.players.every((p) => p.connected))
   again.send({ ...cmd, serial: 1 })
@@ -274,6 +281,10 @@ test('two queued players tie, acknowledge the score independently and rotate on 
   const tee = (await a.next('table', (e) => e.table.series?.index === 1)).table
   assert.equal(tee.hole, next)
   assert.equal(tee.match!.turn, 1)
+  assert.deepEqual(
+    tee.players.map((p) => p.color),
+    [ari.color, tess.color],
+  )
   assert.equal(tee.match!.serial, 0)
   assert.equal(tee.series!.offset, 16)
   assert(tee.players.every((p) => !p.ready))

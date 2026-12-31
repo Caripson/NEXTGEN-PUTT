@@ -1,10 +1,30 @@
 import { useState } from 'react'
 import type { Game } from '../game'
 import { Avatar } from './Avatar'
+import { MiniBall } from './BallPicker'
+import { golfer, type Profile } from '../online/protocol'
+import { colors } from '../rules/styles'
 import { Icon } from './Icon'
 import { Modal } from './Modal'
 import { OnlineCard, teeText } from './OnlineCard'
 import { strokeCount } from '../lang/counts'
+
+/** A fixed colour cue even when the ball rolls with its print facing the turf. */
+export function PlayerAvatar({ g, player, size }: { g: Game; player: Profile; size: number }) {
+  const ball = golfer(player)
+  return (
+    <i
+      className="club-player"
+      role="img"
+      aria-label={
+        g.lang.online.animals[player.avatar] + ' · ' + g.lang.colorNames[colors.indexOf(ball.color)]
+      }
+    >
+      <Avatar id={player.avatar} size={size} />
+      <MiniBall player={ball} />
+    </i>
+  )
+}
 
 export function turnStatus(g: Game) {
   const net = g.online!
@@ -67,7 +87,7 @@ export function OnlineTurn({ g, open }: { g: Game; open: () => void }) {
         else net.leave()
       }}
     >
-      <Avatar id={p.avatar} size={30} />
+      <PlayerAvatar g={g} player={p} size={30} />
       <span id="club-turn-status" role="status" aria-atomic="true">
         <strong>{status === 'retry' ? g.lang.retry : t[status]}</strong>
         {table && <b>{p.name}</b>}
@@ -103,7 +123,7 @@ export function OnlineScores({ g, close }: { g: Game; close: () => void }) {
         <ol data-status={status}>
           {table.players.map((member, i) => (
             <li key={i} aria-current={i === current || undefined}>
-              <Avatar id={member.avatar} size={card ? 32 : 38} />
+              <PlayerAvatar g={g} player={member} size={card ? 32 : 38} />
               <b>{member.name}</b>
               {i === table.you && <em>{!card && status === 'turn' ? t.turn : t.you}</em>}
               <span>

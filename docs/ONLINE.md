@@ -1,6 +1,10 @@
 # Spela online
 
-Välj [Spela online](https://caripson.github.io/NEXTGEN-PUTT/play/?online). Ange ett smeknamn på högst 18 tecken. Undvik personuppgifter eftersom andra kan spara ditt namn, din avatar och dina slag i repriser. På mobilen trycker du på figuren för att byta avatar. Om flera har samma smeknamn visas platsnummer framför alla namn i rummet.
+Välj [Spela online](https://caripson.github.io/NEXTGEN-PUTT/play/?online). Ange ett smeknamn på högst 18 tecken. Undvik personuppgifter eftersom andra kan spara ditt namn, din avatar och dina slag i repriser. Om flera har samma smeknamn visas platsnummer framför alla namn i rummet.
+
+Du kan spela direkt med en vit boll. Tryck på bollen bredvid namnet för att byta färg och dra för att se den från olika håll. Välj en avatar för att byta märket på bollen. Märket följer med när bollen rullar. Färgen syns också vid avataren i turordningen.
+
+Du ser alltid din egen färg, oavsett vem som startar matchen. Om flera väljer samma färg får de andra lediga färger på din skärm. Därför kan färgerna skilja sig mellan skärmarna. Välj **Mina inställningar** under **Kakor** för att behålla färg och avatar till nästa besök på enheten.
 
 Siffran online räknar anslutna spelare, inklusive dig. Kön visar hur många som just nu söker en motspelare.
 

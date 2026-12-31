@@ -6,6 +6,7 @@ import {
   alphabet,
   cleanCode,
   codeLength,
+  golfer,
   seatsPerRoom,
   validCode,
   type Table,
@@ -14,10 +15,12 @@ import { invite } from '../online/client'
 import { strokeCount } from '../lang/counts'
 import { Icon } from './Icon'
 import { Avatar } from './Avatar'
+import { BallPicker, BallPreview } from './BallPicker'
+import { colors } from '../rules/styles'
 import { LanguageButton } from './LanguageButton'
 import { OnlineCard, holesText, teeText } from './OnlineCard'
 import { LengthOptions, ReactionSwitch, SeriesResult } from './OnlineSeries'
-import { LeaveMatch } from './OnlineTurn'
+import { LeaveMatch, PlayerAvatar } from './OnlineTurn'
 import './online.css'
 import './series.css'
 
@@ -79,6 +82,8 @@ function PlayerSetup({ g }: { g: Game }) {
     t = g.lang.online
   const p = n.profile
   const [choosing, choose] = useState(false)
+  const [choosingBall, chooseBall] = useState(false)
+  const player = golfer(p)
   const edit = useRef<HTMLButtonElement>(null)
   const invalid = n.notice === 'profile'
   return (
@@ -97,6 +102,7 @@ function PlayerSetup({ g }: { g: Game }) {
           aria-expanded={choosing}
           aria-controls="club-avatars"
           aria-label={t.avatar}
+          disabled={n.pending}
           title={t.avatar}
           onClick={() => choose(!choosing)}
         >
@@ -124,7 +130,35 @@ function PlayerSetup({ g }: { g: Game }) {
             }}
           />
         </label>
+        <button
+          className="club-edit-ball"
+          aria-label={g.lang.pickBall}
+          aria-description={g.lang.colorNames[colors.indexOf(player.color)]}
+          title={g.lang.pickBall}
+          aria-haspopup="dialog"
+          disabled={n.pending}
+          onClick={(event) => {
+            // WebKit can leave the name input focused when tapping a button.
+            // Give the dialog a return target that won't reopen the keyboard.
+            event.currentTarget.focus({ preventScroll: true })
+            choose(false)
+            chooseBall(true)
+          }}
+        >
+          <BallPreview style={player} reduced thumbnail />
+          <Icon name="pencil" size={18} />
+        </button>
       </div>
+      {choosingBall && (
+        <BallPicker
+          g={g}
+          player={player}
+          onChange={({ color }) => {
+            if (color) g.option('onlineColor', color)
+          }}
+          onClose={() => chooseBall(false)}
+        />
+      )}
       {invalid && (
         <p className="club-input-error" role="alert" id="club-name-issue">
           {t.notices.profile}
@@ -138,13 +172,13 @@ function PlayerSetup({ g }: { g: Game }) {
             title={name}
             aria-label={name}
             aria-pressed={p.avatar === i}
+            disabled={n.pending}
             onClick={() => {
-              p.avatar = i
+              g.option('onlineAvatar', i)
               if (choosing) {
                 edit.current?.focus({ preventScroll: true })
                 choose(false)
               }
-              g.changed()
             }}
           >
             <Avatar id={i} size={52} />
@@ -449,7 +483,7 @@ function Room({ g, table }: { g: Game; table: Table }) {
         <ol>
           {table.players.map((p, i) => (
             <li key={i}>
-              <Avatar id={p.avatar} size={34} />
+              <PlayerAvatar g={g} player={p} size={34} />
               <b>{p.name}</b>
               {i === table.you && <em>{t.you}</em>}
               {i === 0 && <span>{t.host}</span>}
@@ -655,7 +689,7 @@ export function OnlineResult({ g }: { g: Game }) {
         <ol>
           {rows.map(({ i, seat, player }) => (
             <li key={i}>
-              <Avatar id={player?.avatar ?? net.profile.avatar} size={40} />
+              <PlayerAvatar g={g} player={player ?? net.profile} size={40} />
               <b>{r.players[i].name}</b>
               {i === table?.you && <em>{t.you}</em>}
               <span>{player?.left ? t.gone : strokeCount(g.lang, seat.strokes)}</span>

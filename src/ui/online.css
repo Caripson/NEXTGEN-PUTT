@@ -59,6 +59,110 @@
 .club-edit-avatar {
   display: none;
 }
+.club .club-edit-ball {
+  position: relative;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+}
+.club-edit-ball canvas {
+  display: block;
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(0 4px 3px #00162766);
+}
+.club-edit-avatar .icon,
+.club-edit-ball .icon {
+  position: absolute;
+  bottom: -1px;
+  right: -3px;
+  border-radius: 50%;
+  padding: 4px;
+  width: 23px;
+  height: 23px;
+  color: #072639;
+  background: var(--sea);
+  border: 1px solid #082438;
+}
+.club-identity .shade {
+  background: #011626b8;
+}
+.panel.club-ball-picker {
+  width: 368px;
+  padding: 16px 22px 22px;
+  gap: 12px;
+  background: linear-gradient(135deg, #12384d, #082034 76%);
+}
+.club-ball-picker .ball-preview {
+  width: min(212px, 33dvh);
+}
+.club-ball-picker small,
+.club-ball-picker h3 {
+  text-align: center;
+}
+.club-ball-picker h3 {
+  margin: 3px 0 0;
+  font-size: 16px;
+}
+.club-ball-picker .ball-choices {
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  gap: 6px;
+}
+.club-ball-picker .ball-choices button {
+  min-height: 48px;
+  background-color: #ffffff06;
+}
+.club-player {
+  display: block;
+  position: relative;
+  flex: none;
+  width: fit-content;
+}
+.club-player .mini-ball {
+  position: absolute;
+  bottom: -1px;
+  right: -2px;
+  width: 44%;
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 0 1.5px #082034,
+    inset -2px -3px 4px #0f233e4d,
+    inset 2px 2px 3px #ffffff63;
+}
+@media (max-height: 590px) {
+  .panel.club-ball-picker {
+    gap: 6px;
+    padding: 9px 16px 14px;
+  }
+  .club-ball-picker .ball-preview {
+    width: min(162px, 28dvh);
+  }
+}
+@media (max-height: 500px) and (min-width: 486px) {
+  .panel.club-ball-picker {
+    width: 554px;
+    display: grid;
+    grid-template-columns: minmax(154px, 0.9fr) minmax(202px, 1.1fr);
+    grid-template-rows: auto auto auto auto;
+    gap: 6px 16px;
+  }
+  .club-ball-picker .panel-heading {
+    grid-column: span 2;
+  }
+  .club-ball-picker .ball-preview {
+    grid-area: 2 / 1 / 4;
+    width: min(100%, 42dvh);
+    justify-self: center;
+  }
+  .club-ball-picker small {
+    grid-area: 4 / 1;
+    align-self: center;
+  }
+  .club-ball-picker .primary {
+    min-height: 44px;
+  }
+}
 .club-input-error {
   grid-column: 1 / -1;
 }
@@ -736,20 +840,8 @@
     padding: 0;
     border-radius: 50%;
   }
-  .club-edit-avatar .icon {
-    position: absolute;
-    bottom: -1px;
-    right: -3px;
-    border-radius: 50%;
-    padding: 4px;
-    width: 23px;
-    height: 23px;
-    color: #072639;
-    background: var(--sea);
-    border: 1px solid #082438;
-  }
   .club .club-name {
-    gap: 14px;
+    gap: 12px;
     margin: 0 0 10px;
   }
   .club-identity .club-input-error {
@@ -767,6 +859,23 @@
   }
   .club-preferences .club-reaction-switch {
     margin-block: 0;
+  }
+}
+@media (max-width: 365px), (min-width: 560px) and (max-width: 800px) {
+  .club .club-name {
+    gap: 9px;
+  }
+  .club-edit-ball canvas,
+  .club-edit-avatar .putt-avatar,
+  .club-portrait .putt-avatar {
+    width: 44px;
+    height: 44px;
+  }
+  .club-edit-avatar .icon,
+  .club-edit-ball .icon {
+    width: 19px;
+    height: 19px;
+    padding: 3px;
   }
 }
 @media (max-width: 559px), (max-width: 680px) and (min-height: 521px) {
@@ -1200,8 +1309,10 @@
     min-height: 40px;
     padding: 2px 0;
   }
-  .club-roster ol:has(li:nth-child(4)) .putt-avatar {
+  .club-roster ol:has(li:nth-child(4)) .club-player {
     grid-area: 1 / 1 / span 2;
+  }
+  .club-roster ol:has(li:nth-child(4)) .putt-avatar {
     width: 30px;
     height: 30px;
   }

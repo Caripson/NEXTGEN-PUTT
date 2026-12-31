@@ -11,6 +11,7 @@ import {
   type Update,
 } from './protocol'
 import type { OriginalId } from '../course/model'
+import { colors } from '../rules/styles'
 import type { MatchLength, ResultAction } from './series'
 
 async function address() {
@@ -35,15 +36,46 @@ export function invite(code: string) {
   return url.href
 }
 
-// When names repeat, number the whole room. Otherwise someone named
-// "1 · Maja" could still be confused with the first of two Majas. Keep
-// the seat visible even when the compact HUD trims the end of a name.
+/** Reserve all requested colours before assigning any spare ones. Use the same
+ * order after reconnects, changes of host and rematches. Only the two players
+ * sharing a colour need to swap it in the local view. Never edit a profile. */
+export function ballColors(players: readonly Profile[], you: number): string[] {
+  const requested = players.map((p) => p.color ?? colors[0])
+  if (new Set(requested).size === players.length) return requested
+  const spare = colors.filter((color) => !requested.includes(color))
+  const order = players
+    .map((_, i) => i)
+    .sort((a, b) => {
+      const first = players[a],
+        second = players[b]
+      return (
+        first.avatar - second.avatar ||
+        (first.name < second.name ? -1 : first.name > second.name ? 1 : 0)
+      )
+    })
+  const owner = new Map<string, number>()
+  const shown = [...requested]
+  for (const seat of order) {
+    const color = requested[seat]
+    if (owner.has(color)) shown[seat] = spare.shift()!
+    else owner.set(color, seat)
+  }
+  const mine = requested[you]
+  shown[owner.get(mine)!] = shown[you]
+  shown[you] = mine
+  return shown
+}
+
 function distinguishPlayers(table: Table): Table {
+  // When names repeat, number the whole room. Otherwise someone named
+  // "1 · Maja" could still be confused with the first of two Majas.
   const keys = table.players.map(({ name }) => name.normalize('NFKC').toLowerCase())
-  if (new Set(keys).size === keys.length) return table
+  const numberSeats = new Set(keys).size !== keys.length
+  const palette = ballColors(table.players, table.you)
   const players = table.players.map((member, seat) => ({
     ...member,
-    name: seat + 1 + ' · ' + member.name,
+    name: numberSeats ? seat + 1 + ' · ' + member.name : member.name,
+    color: palette[seat],
   }))
   return { ...table, players }
 }

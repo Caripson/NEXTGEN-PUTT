@@ -188,7 +188,7 @@
 .club-series ol:has(li:nth-child(5)) span {
   font-size: 12px;
 }
-.club-series ol:has(li:nth-child(5)) .putt-avatar {
+.club-series ol:has(li:nth-child(5)) .club-player {
   grid-row: span 2;
 }
 .club-series ol:has(li:nth-child(5)) em {

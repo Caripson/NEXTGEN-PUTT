@@ -700,6 +700,7 @@ export class World {
       u.ngGust.value,
     )
     if (frame.pull?.travel) this.player.drawBack(camera, frame.pull)
+    if (frame.ghosts.length) this.player.separateGhosts(camera.position)
     const lens =
       !plan &&
       this.lens.begin(r, camera, this.detail, u.ngDisc.value, t.daylight, this.quality === 'auto')

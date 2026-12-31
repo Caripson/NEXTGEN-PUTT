@@ -437,6 +437,7 @@ export class Game {
           this.world?.configure(next.quality, next.resolution)
         }
         this.prefs = next
+        this.syncOnlineStyle()
         document.documentElement.lang = next.language
         if (!savePreferences(next)) this.storageError = true
       }
@@ -576,6 +577,7 @@ export class Game {
   }
   option<K extends keyof Preferences>(key: K, value: Preferences[K]) {
     this.prefs = { ...this.prefs, [key]: value }
+    if (key === 'onlineColor' || key === 'onlineAvatar') this.syncOnlineStyle()
     if (!savePreferences(this.prefs, key)) this.storageError = true
     if (key === 'language') document.documentElement.lang = this.prefs.language
     if (key === 'reduced' || key === 'particles' || key === 'motionBlur' || key === 'shafts')
@@ -662,8 +664,12 @@ export class Game {
       await this.home()
     }
   }
-  // Profiles last for this visit. Online play never uses the two local save slots.
-  private profile = { name: '', avatar: 0 }
+  // Only the artwork and colour are preferences. Keep the name in this tab.
+  private profile = { name: '', avatar: this.prefs.onlineAvatar, color: this.prefs.onlineColor }
+  private syncOnlineStyle() {
+    this.profile.avatar = this.prefs.onlineAvatar
+    this.profile.color = this.prefs.onlineColor
+  }
   online?: Online
   private onlineMatch?: string
   private authoritative?: MatchState
@@ -765,7 +771,7 @@ export class Game {
           : undefined,
       ])
       if (generation !== this.onlineGeneration) return
-      const players = table ? table.players.map(golfer) : [golfer(net.profile, 0)]
+      const players = table ? table.players.map(golfer) : [golfer(net.profile)]
       await this.start(state ? 'online' : 'training', [hole], players, state?.seed, state)
       if (generation !== this.onlineGeneration) return
       this.onlineStarting = false

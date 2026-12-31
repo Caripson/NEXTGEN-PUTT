@@ -8,11 +8,11 @@ Spelet läser tillgänglig information om grafikdrivrutinen lokalt för att väl
 
 ## Spela online
 
-När du öppnar [online](ONLINE.md) ansluter spelet till en Cloudflare Worker. Den räknar anslutna spelare och spelare i kön. När du går med i kön eller ett rum skickas ditt smeknamn och din valda figur. I en match delar du också slag, bollägen och resultat med de andra spelarna. Använd ett smeknamn och dela bara rumskoden, länken eller QR-koden med dem du vill bjuda in. QR-koden skapas på din enhet.
+När du öppnar [online](ONLINE.md) ansluter spelet till en Cloudflare Worker. Den räknar anslutna spelare och spelare i kön. När du går med i kön eller ett rum skickas ditt smeknamn, din avatar och din bollfärg. I en match delar du också slag, bollägen och resultat med de andra spelarna. Använd ett smeknamn och dela bara rumskoden, länken eller QR-koden med dem du vill bjuda in. QR-koden skapas på din enhet.
 
 Servern håller kön och rummen medan ni spelar. Matchlängd, scorekort och eventuella reaktioner och svar på en returmatch delas inom rummet. Reaktioner och svar rensas när nästa hål eller match börjar. Inaktiva rum rensas efter 15 minuter och slutresultat efter tre minuter vid nästa städning. En plats reserveras i 45 sekunder efter ett avbrott. Webbläsarens nyckel för återanslutning finns bara i flikens minne. Träning och onlinematcher fyller inga lokala sparplatser.
 
-Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en onlinematch kan ses igen i fliken. Spelarna kan spara egna och andras slag med smeknamn på sin enhet via **Spelhistorik** eller genom att markera en favorit. Varken inbjudan eller nyckeln för återanslutning ingår i reprisen.
+Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en onlinematch kan ses igen i fliken. Spelarna kan spara egna och andras slag med smeknamn, avatar och bollfärgen som visades på deras skärm via **Spelhistorik** eller genom att markera en favorit. Varken inbjudan eller nyckeln för återanslutning ingår i reprisen.
 
 ## Vad som kan sparas
 
@@ -22,7 +22,7 @@ Träningsslag stannar på din enhet och hamnar aldrig i reprisarkivet. Slag i en
 | Fortsätt rundan | Oavslutade matcher med namn, bollar, banversion, vindfrö och påbörjat slag | `ngputt.match.v1.quick`, `ngputt.match.v1.group` och motsvarande poster i `matches` |
 | Ditt skapande | Banor med miniatyrer och upp till 18 tidigare versioner, spellistor, sparade byggsatser och fästa verktyg | `holes`, `playlists`, `sets` och `ngputt.tools.v1` |
 | Favoriter | Slag du själv markerar med stjärna, högst 6 MiB | `replays` |
-| **Mina inställningar**, valfritt | Bland annat grafik, ljud, styrning, hjälp och nyligen använda verktyg | `ngputt.preferences.v1` och fältet `recent` i `ngputt.tools.v1` |
+| **Mina inställningar**, valfritt | Grafik, ljud, styrning, hjälp, avatar och bollfärg online samt nyligen använda verktyg. Smeknamnet ingår inte. | `ngputt.preferences.v1` och fältet `recent` i `ngputt.tools.v1` |
 | **Mina inställningar**, valfritt | Introt har spelats upp eller hoppats över | Kakan `ngputt.intro.v1=1` i ett år |
 | **Spelhistorik**, valfritt | Senaste hålet och automatiska repriser | `last` i `matches` och ej stjärnmärkta poster i `replays` |
 

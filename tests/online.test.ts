@@ -2,6 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { originalIds } from '../src/course/model'
 import { createRound } from '../src/rules/match'
+import { avatarCount, colors } from '../src/rules/styles'
+import { portraits } from '../src/online/portraits'
+import { ballColors } from '../src/online/client'
 import {
   cleanCode,
   validCode,
@@ -9,6 +12,7 @@ import {
   readShot,
   installState,
   golfer,
+  seatsPerRoom,
 } from '../src/online/protocol'
 import { begin, play, table, withdraw, type Room } from '../worker/round'
 import { layout } from '../worker/courses'
@@ -31,6 +35,61 @@ function group(count = 2): Room {
   }
 }
 const putt = { yaw: 0, power: 0.02, tick: 120 }
+
+test('each seat sees its own cover and a distinct ball for everyone, even with eight identical profiles', () => {
+  assert.equal(colors.length, seatsPerRoom)
+  for (const color of [...colors, undefined]) {
+    const same = Object.freeze({ name: 'Maja', avatar: 0, color })
+    for (let count = 2; count <= seatsPerRoom; count++) {
+      const players = Array.from({ length: count }, () => same)
+      for (let me = 0; me < count; me++) {
+        const shown = ballColors(players, me)
+        assert.equal(shown[me], color ?? colors[0])
+        assert.equal(new Set(shown).size, count)
+        assert(shown.every((value) => colors.includes(value)))
+        assert.deepEqual(ballColors(structuredClone(players), me), shown)
+      }
+    }
+  }
+})
+
+test('a collision never takes a different player’s colour or depends on order of entry', () => {
+  const players = [0, 0, 1, 1, 4, 0, 2, 6].map((c, i) => ({
+    name: 'P' + i,
+    avatar: i % 3,
+    color: colors[c],
+  }))
+  const reversed = [...players].reverse()
+  for (const [me, player] of players.entries()) {
+    const shown = ballColors(players, me)
+    assert.equal(shown[me], player.color)
+    assert.deepEqual(new Set(shown), new Set(colors))
+    for (const seat of [4, 6, 7]) assert.equal(shown[seat], players[seat].color)
+    assert.deepEqual(ballColors(reversed, reversed.indexOf(player)).reverse(), shown)
+  }
+  const both = players.slice(0, 2)
+  assert.deepEqual(ballColors(both, 0), [colors[0], colors[1]])
+  assert.deepEqual(ballColors(both, 1), [colors[1], colors[0]])
+})
+
+test('online balls only accept built-in colours and mascots, including avatar zero', () => {
+  assert.equal(portraits.length, avatarCount)
+  const legacy = { name: 'Liv', avatar: 0 }
+  assert.deepEqual(golfer(legacy), { ...legacy, color: colors[0], pattern: 'classic' })
+  for (const [avatar] of portraits.entries()) {
+    for (const color of colors) {
+      const profile = { name: 'Liv', avatar, color }
+      const clean = readProfile({ ...profile, pattern: 'dots', image: 'portrait.svg', token: 'guest' })
+      assert.deepEqual(clean, profile)
+      assert.deepEqual(golfer(clean!), {
+        ...profile,
+        pattern: color === colors[0] ? 'classic' : 'stripe',
+      })
+    }
+  }
+  for (const color of [null, 1, [], {}, '', 'red', '#ffffff', 'url(avatar.svg)'])
+    assert.equal(readProfile({ ...legacy, color }), undefined)
+})
 
 test('online identities, codes and shot inputs are bounded and stripped of extra fields', () => {
   assert.equal(cleanCode(' abC-d23 '), 'ABCD23')

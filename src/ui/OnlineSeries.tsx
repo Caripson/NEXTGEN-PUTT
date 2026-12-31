@@ -3,10 +3,9 @@ import { originals, placeName } from '../course/catalog'
 import type { Game } from '../game'
 import { strokeCount } from '../lang/counts'
 import { lengths, type MatchLength, type Reaction } from '../online/series'
-import { Avatar } from './Avatar'
 import { Icon } from './Icon'
 import { OnlineCard, holesText, standings, teeText } from './OnlineCard'
-import { LeaveMatch } from './OnlineTurn'
+import { LeaveMatch, PlayerAvatar } from './OnlineTurn'
 
 export function LengthOptions({
   g,
@@ -251,7 +250,7 @@ export function SeriesResult({ g, children }: { g: Game; children: ReactNode }) 
             <ol>
               {table.players.map((player, i) => (
                 <li key={i} data-winner={i === leader || undefined}>
-                  <Avatar id={player.avatar} size={38} />
+                  <PlayerAvatar g={g} player={player} size={38} />
                   <b>{player.name}</b>
                   {i === table.you && <em>{t.you}</em>}
                   <span>{strokeCount(g.lang, score.seats[i].strokes)}</span>

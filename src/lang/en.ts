@@ -23,7 +23,7 @@ export const en = {
       'Your choice here, a language you select, local rounds, your own courses and playlists, pinned tools and favourite replays stay on this device.',
     preferences: 'My settings',
     preferenceInfo:
-      'Save graphics, audio, controls, help and recent Studio tools. A cookie remembers for one year if you watched or skipped the intro.',
+      'Save graphics, audio, controls, help, avatar, ball colour and recent Studio tools. A cookie remembers for one year if you watched or skipped the intro.',
     history: 'Play history',
     historyInfo:
       'Remember the last hole and save match replays with player names, including online nicknames. Replays and favourites share 12 MiB.',

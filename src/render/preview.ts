@@ -4,8 +4,11 @@ import { dimpleField, patternMap, type Style } from './ball'
 
 /** Orthographic ray/sphere intersections use the same material maps as the
  * playing ball. The picker can spin freely with just one WebGL context per tab. */
-export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
-  const size = (canvas.width = canvas.height = 268)
+export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean, thumbnail = false) {
+  // Give stationary previews more detail on high-density screens. Keep the
+  // lighter buffer for auto-spin and a single frame for the name field.
+  const size = thumbnail ? 160 : reduced && window.devicePixelRatio > 1 ? 352 : 268
+  canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')
   const surface = document.createElement('canvas')
   surface.width = surface.height = size
@@ -28,7 +31,7 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
       rays[3 * i + 1] = ny
       rays[3 * i + 2] = Math.sqrt(Math.max(0, 1 - radius * radius))
     }
-  const rotation = new Quaternion().setFromEuler(new Euler(0.19, 0.62, -0.29))
+  const rotation = new Quaternion()
   const transform = new Matrix4()
   let paint: ImageData | undefined
   function draw() {
@@ -47,10 +50,17 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
         c = m[8] * x + m[9] * y + m[10] * z
       const u = (1 + Math.atan2(c, -a) / (2 * Math.PI)) % 1
       const v = Math.acos(clamp(b, -1, 1)) / Math.PI
-      const color =
-        4 *
-        (Math.min(paint.height - 1, Math.floor(v * paint.height)) * paint.width +
-          Math.floor(u * paint.width))
+      // Interpolate across texel centres so the thin printed edges stay
+      // smooth as the ball turns. Longitude wraps, latitude stops at the poles.
+      const px = u * paint.width - 0.5
+      const py = clamp(v * paint.height - 0.5, 0, paint.height - 1)
+      const x0 = Math.floor(px),
+        y0 = Math.floor(py)
+      const a0 = 4 * (y0 * paint.width + (x0 < 0 ? paint.width - 1 : x0))
+      const a1 = 4 * (y0 * paint.width + (x0 + 1 === paint.width ? 0 : x0 + 1))
+      const row = y0 < paint.height - 1 ? 4 * paint.width : 0
+      const dx = px - x0,
+        dy = py - y0
       const k = 4 * (Math.min(h - 1, Math.floor((1 - v) * h)) * w + Math.floor(u * w))
       // Lift the normal-map sample into the tangent frame, then return to view space.
       const d = Math.sqrt(a * a + c * c) || 1
@@ -66,9 +76,15 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
       const diffuse = 0.51 + 0.105 * ny + 0.437 * Math.max(0, -0.46 * nx + 0.61 * ny + 0.64 * nz)
       const shine = 85 * Math.pow(clamp(-0.26 * nx + 0.34 * ny + 0.904 * nz, 0, 1), 50)
       const edge = (1 - z) ** 2 * (1.15 + 0.45 * x)
-      data[i] = ink[color] * diffuse + shine + 13 * edge
-      data[i + 1] = ink[color + 1] * diffuse + shine + 35 * edge
-      data[i + 2] = ink[color + 2] * diffuse + shine + 51 * edge
+      for (let channel = 0; channel < 3; channel++) {
+        const left = a0 + channel,
+          right = a1 + channel
+        const top = ink[left] * (1 - dx) + ink[right] * dx
+        const bottom = ink[left + row] * (1 - dx) + ink[right + row] * dx
+        const color = top + dy * (bottom - top)
+        const rim = channel === 0 ? 13 : channel === 1 ? 35 : 51
+        data[i + channel] = color * diffuse + shine + rim * edge
+      }
     }
     // A single, stationary putImageData can leave a stale composited frame in
     // reduced-motion mode. Explicitly blit the complete image into the visible layer.
@@ -87,6 +103,7 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
   function rotate(yaw: number, pitch: number) {
     rotation.premultiply(turn.setFromEuler(angles.set(pitch, yaw, 0))).normalize()
     dirty = true
+    if (!raf) raf = requestAnimationFrame(frame)
   }
   function frame(now: number) {
     if (now - last >= 32) {
@@ -95,9 +112,24 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
       last = now
       dirty = false
     }
-    raf = requestAnimationFrame(frame)
+    raf = dirty || !reduced ? requestAnimationFrame(frame) : 0
   }
-  raf = requestAnimationFrame(frame)
+  function change(style: Style) {
+    // Show the printed face on opening the picker. Keep manual rotation
+    // across colour changes so the player can compare any side of the ball.
+    if (!paint)
+      rotation.setFromEuler(
+        style.avatar === undefined ? new Euler(0.19, 0.62, -0.29) : new Euler(0.035, -0.04, 0.12),
+      )
+    const texture = patternMap(style, thumbnail ? 1 : undefined)
+    const map = texture.image as HTMLCanvasElement
+    paint = map.getContext('2d')!.getImageData(0, 0, map.width, map.height)
+    texture.dispose()
+    dirty = true
+    if (thumbnail) draw()
+    else if (!raf) raf = requestAnimationFrame(frame)
+  }
+  if (thumbnail) return { change, dispose() {} }
   canvas.onpointerdown = (e) => {
     if (drag !== undefined) return
     canvas.setPointerCapture(e.pointerId)
@@ -126,13 +158,7 @@ export function spherePreview(canvas: HTMLCanvasElement, reduced: boolean) {
     )
   }
   return {
-    change(style: Style) {
-      const texture = patternMap(style)
-      const map = texture.image as HTMLCanvasElement
-      paint = map.getContext('2d')!.getImageData(0, 0, map.width, map.height)
-      texture.dispose()
-      dirty = true
-    },
+    change,
     dispose() {
       cancelAnimationFrame(raf)
       canvas.onpointerdown =
